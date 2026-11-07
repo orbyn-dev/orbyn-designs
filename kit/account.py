@@ -553,6 +553,11 @@ def code_boxes(v="", err=False):
     cells = "".join(f'<span class="cbox{" err" if err else ""}{" on" if i==len(v) and not err else ""}">{v[i] if i < len(v) else ""}</span>' for i in range(6))
     return f'<div class="cboxes" role="group" aria-label="6-digit code">{cells}</div>'
 
+def su_step(n):
+    names = ["Invite code", "Email and password", "Check your email", "Protection"]
+    bars = "".join(f'<i style="height:3px;width:22px;border-radius:2px;display:inline-block;background:{"var(--t1)" if k < n else "var(--line2)"}"></i>' for k in range(4))
+    return f'<div style="display:flex;flex-direction:column;gap:6px"><span style="display:flex;gap:4px">{bars}</span><span class="t3" style="font-size:12px">Step {n} of 4 · {names[n-1]}</span></div>'
+
 def check_email(state):
     v, extra, resend = {
      "empty": ("", "", '<span class="t3" style="font-size:12.5px">Send a new code in 0:42</span>'),
@@ -560,7 +565,7 @@ def check_email(state):
      "wrong": ("482913", '<small class="err" style="color:var(--red);font-size:12px">That code isn’t right. Use the code in the newest email.</small>', '<span class="link" style="font-size:12.5px">Send a new code</span>'),
      "resend": ("", f'<div class="banner warn" style="font-size:12.5px">{ic("clock", style="color:var(--amber-text)")}You’ve asked for several codes. Try again later, or check your spam folder.</div>', '<span class="t4" style="font-size:12.5px">Send a new code · not available right now</span>'),
     }[state]
-    return f'''<div class="authcard" style="width:400px;gap:12px"><b style="font-weight:500;font-size:18px;color:var(--t1)">Check your email</b>
+    return f'''<div class="authcard" style="width:400px;gap:12px">{su_step(3)}<b style="font-weight:500;font-size:18px;color:var(--t1)">Check your email</b>
 <span class="t2">We sent a 6-digit code to sam@example.com. It works for 30 minutes.</span>
 {code_boxes(v, state=="wrong")}{extra}
 {btn("Verify", kind="btn lg" + ("" if len(v)==6 and state!="wrong" else " dis"), style="justify-content:center")}
@@ -1182,6 +1187,116 @@ EMAIL_GROUP = ("Emails", [
 ])
 
 # ---------- Start over: delete an empty account by email (inserted after the Emails block) ----------
+INVITE_CODE = "K7QM-2XWH-9QXA-LC2D"
+INVITE_ERR = "This invite code didn’t work. Check it and try again."
+
+def su_invite(state, w="420px"):
+    val = "" if state == "default" else INVITE_CODE
+    fstate = {"error": "error", "checking": "disabled", "limited": "disabled"}.get(state, "")
+    hint = INVITE_ERR if state == "error" else ""
+    fld = field("Invite code", val, placeholder="XXXX-XXXX-XXXX-XXXX", state=fstate, hint=hint, mono=True)
+    banner = ""
+    if state == "limited":
+        banner = '<div class="banner warn" style="font-size:12.5px">' + ic("clock", style="color:var(--amber-text)") + 'Too many tries. Try again later.</div>'
+    if state == "network":
+        banner = '<div class="banner warn" style="font-size:12.5px">' + ic("alert", style="color:var(--amber-text)") + 'Couldn’t check the code. Nothing was changed.</div>'
+    if state == "checking":
+        action = btn('<i class="spin" style="width:13px;height:13px"></i>Checking…', kind="btn lg dis", style="justify-content:center")
+    elif state == "network":
+        action = btn("Try again", kind="btn lg", style="justify-content:center")
+    elif state in ("default", "limited"):
+        action = btn("Continue", kind="btn lg dis", style="justify-content:center")
+    else:
+        action = btn("Continue", kind="btn lg", style="justify-content:center")
+    return f'''<div class="authcard" style="width:{w};gap:12px">{su_step(1)}<b style="font-weight:500;font-size:18px;color:var(--t1)">Orbyn is invite-only for now</b>{banner}{fld}<span class="t3" style="font-size:12px">Paste it with or without dashes.</span>{action}<span class="t3" style="font-size:12px">Already have an account? <span class="link">Sign in</span></span><span class="t3" style="font-size:12px;text-decoration:underline">Use without an account</span></div>'''
+
+def su_email(w="420px"):
+    return f'''<div class="authcard" style="width:{w};gap:12px">{su_step(2)}{status("Invite accepted", "ok")}<b style="font-weight:500;font-size:18px;color:var(--t1)">Create your account</b>{field("Email", "sam@example.com")}{field("Password", "••••••••••", hint="Your password never leaves this device. Orbyn checks it without ever seeing it. We email a code to confirm your address.")}{btn("Continue", kind="btn lg", style="justify-content:center")}<span class="t3" style="font-size:12px">Already have an account? <span class="link">Sign in</span></span></div>'''
+
+def su_rejected(w="400px"):
+    return f'''<div class="authcard" style="width:{w};gap:12px">{su_step(3)}<b style="font-weight:500;font-size:18px;color:var(--t1)">Check your email</b><div class="banner warn" style="font-size:12.5px">{ic("alert", style="color:var(--amber-text)")}<span>{INVITE_ERR}</span><div class="end">{ghost("Back to the form", kind="ghost sm")}</div></div><span class="t2">We sent a 6-digit code to sam@example.com. It works for 30 minutes.</span>{code_boxes("482913")}{btn("Verify", kind="btn lg dis", style="justify-content:center")}</div>'''
+
+def su_win(card):
+    return win("", f'<div class="public">{card}</div>', url="account.orbyn.dev/sign-up")
+
+def su_phone(*cards):
+    return phones(*[phone(None, None, f'<div style="padding:20px 4px">{c}</div>') for c in cards])
+
+SU_GROUP = ("Sign up: invite code", [
+ ("su-invite-default", "Invite code (step 1 of 4)", "The first beta is invite-only. The invite code is its own first step, before the email is asked, so an error can never show anything about an email. Format XXXX-XXXX-XXXX-XXXX (16 characters); pasting with or without dashes, in any case, works, and the field turns it into upper case with dashes. Continue is disabled until the code is complete. There is no way to ask for a code here: how invites are given out is not decided. Sign in and Use without an account stay. The code is checked here without being spent; it is consumed when the account is created (contract confirmed).", su_win(su_invite("default"))),
+ ("su-invite-filled", "Invite code, filled", "A full code is typed or pasted; Continue is enabled.", su_win(su_invite("filled"))),
+ ("su-invite-checking", "Invite code, checking", "Continue shows a spinner and “Checking…” and the field is disabled. With reduced motion the spinner is a still ring.", su_win(su_invite("checking"))),
+ ("su-invite-error", "Invite code that can’t be used", "ONE state for an unknown, used, expired or revoked code: the field turns red and says “This invite code didn’t work. Check it and try again.” The server gives one answer on purpose, so a reply never shows whether a code exists, and the text stays the same even if a cause could be told apart.", su_win(su_invite("error"))),
+ ("su-invite-limited", "Invite code, too many tries", "After 10 failed codes in an hour: a neutral banner “Too many tries. Try again later.” with the field and Continue disabled. No wait time is shown because the engine gives none.", su_win(su_invite("limited"))),
+ ("su-invite-network", "Invite code, couldn’t check", "The check could not reach Orbyn: “Couldn’t check the code. Nothing was changed.” with Try again.", su_win(su_invite("network"))),
+ ("su-invite-email", "Email and password (step 2 of 4)", "After an accepted code, the existing email and password step shows a small “Invite accepted” chip. Signing up with an email that already has an account keeps the existing non-revealing “Check your email” answer; nothing here shows whether an email has an account.", su_win(su_email())),
+ ("su-invite-rejected-later", "Code rejected after step 1", "The rare case where the invite was spent by another sign-up in the meantime and the account can’t be created: the person stays on the step they are on, with a banner above it in the same words as the step 1 error, and “Back to the form” returns to step 1. Shown here on step 3, the six-box code step.", su_win(su_rejected())),
+ ("su-invite-phone", "Invite code on a phone", "Default, the can’t-be-used error and too many tries, at phone width. The form is full width and Continue sits under the field.", su_phone(su_invite("default", "100%"), su_invite("error", "100%"), su_invite("limited", "100%"))),
+])
+
+INV_HELP = bare('''<div class="cmp"><h5>Invites: --help</h5><span class="spec">stdout, exit status 0</span>
+<pre class="mtext">Manages invite codes for the beta.
+
+Usage: orbyn invite &lt;COMMAND&gt;
+
+Commands:
+  create  Create invite codes
+  list    List invites and their status
+  revoke  Revoke an invite
+  help    Print this message or the help of a command
+
+Options:
+  -h, --help  Print help
+
+Usage: orbyn invite create [OPTIONS]
+
+Options:
+  --count &lt;N&gt;          How many invites to create (at most 100)
+  --expires-days &lt;D&gt;  Days until they expire (at most 90)
+  --label &lt;TEXT&gt;      A short note to find them later. It can’t contain @
+  -h, --help          Print help</pre></div>''')
+
+INV_CREATE = bare('''<div class="cmp"><h5>Invites: create</h5><span class="spec">Success goes to stdout with exit status 0; errors go to stderr with exit status 1. Each code is shown once and is not stored in a readable form. The codes and ids are made up.</span>
+<pre class="mtext">Created 3 invites. Each code is shown once. Save them now.
+7f3a  K7QM-2XWH-9QXA-LC2D
+a91c  4TPV-8RNE-ZB3J-6MWF
+c4e8  H2KY-7DQS-R8NU-3GLC
+
+(stdout, exit status 0)
+
+error: --count must be 100 or fewer
+  Run the command again for more.
+
+error: --expires-days must be 90 or fewer
+  Choose a shorter time.
+
+error: --label can’t contain @
+  Use a short note that doesn’t name a person, such as a batch name.</pre></div>''')
+
+INV_LIST = bare('''<div class="cmp"><h5>Invites: list</h5><span class="spec">stdout, exit status 0. Status is Active, Used, Expired or Revoked. Codes are never listed.</span>
+<pre class="mtext">id    created  expires  label    status
+7f3a  3 Nov    17 Nov   batch-1  Active
+a91c  3 Nov    17 Nov   batch-1  Used
+5d02  1 Nov    8 Nov    friends  Expired
+c4e8  2 Nov    16 Nov   batch-2  Revoked
+
+No invites yet.   (shown instead of the table when there are none)</pre></div>''')
+
+INV_REVOKE = bare('''<div class="cmp"><h5>Invites: revoke</h5><span class="spec">Success goes to stdout with exit status 0; the error goes to stderr with exit status 1.</span>
+<pre class="mtext">Revoked invite 7f3a.
+
+(stdout, exit status 0)
+
+error: no invite with id 7f3a
+  Run orbyn invite list to see the ids.</pre></div>''')
+
+INV_GROUP = ("Invites", [
+ ("inv-help", "Help text", "The invite commands: create, list and revoke, with the limits in the option lines.", INV_HELP),
+ ("inv-create", "create", "Prints each new code once. Errors for a count over 100, an expiry over 90 days, and a label containing @.", INV_CREATE),
+ ("inv-list", "list", "One row per invite: id, created, expires, label and status. Codes are never listed. An empty list says so.", INV_LIST),
+ ("inv-revoke", "revoke", "Revokes an invite by id; an unknown id says so and points to list.", INV_REVOKE),
+])
+
 def so_card(w="440px"):
     return f'''<div class="authcard" style="width:{w};gap:12px">{ic("alert", sm=False, style="width:22px;height:22px;color:var(--red)")}<b style="font-weight:500;font-size:18px;color:var(--t1)">Your account was created, but this browser can’t keep its keys</b>
 <span class="t2">sam@example.com now has an Orbyn account, but its keys couldn’t be held in this browser, so you can’t use it here.</span>
@@ -1211,21 +1326,22 @@ def so_land(state):
     icon_info = ic("info", sm=False, style="width:24px;height:24px")
     icon_err = ic("alert", sm=False, style="width:24px;height:24px;color:var(--red)")
     t, d, a, i = {
-     "ready": ("Delete this empty account?", "sam@example.com has nothing stored in it. Deleting it lets you sign up again. Only an empty account can be deleted this way.", f'<div style="display:flex;gap:8px">{ghost("Cancel")}{btn("Delete this account", kind="danger")}</div>', icon_info),
+     "ready": ("Delete this empty account?", "sam@example.com has nothing stored in it. Deleting it lets you sign up again. Only an empty account can be deleted this way. If you signed up with an invite code, deleting this account may release the code so you can use it again.", f'<div style="display:flex;gap:8px">{ghost("Cancel")}{btn("Delete this account", kind="danger")}</div>', icon_info),
      "loading": ("Checking your link", "This takes a moment.", "", '<i class="spin" style="width:20px;height:20px"></i>'),
-     "deleted": ("Account deleted", "sam@example.com was deleted. You can sign up again with this email.", btn("Sign up again"), icon_ok),
+     "deleted-released": ("Account deleted", "Your invite code works again. You can use it to sign up once more. It keeps its original expiry.", btn("Sign up again"), icon_ok),
+     "deleted-not-released": ("Account deleted", "The account was deleted. No invite code was released.", btn("Sign up again"), icon_ok),
      "expired": ("This link doesn’t work any more", "It may have been used already, or it may have expired after 24 hours. Go back to sign-up and choose Start over to get a new one.", btn("Back to sign-up"), icon_info),
      "notempty": ("This account can’t be deleted this way", "Something has been stored in it, or a device now holds its keys. Nothing was deleted. To delete it, sign in and use Settings › Account › Delete account, or email hello@orbyn.dev.", f'<div style="display:flex;gap:8px">{btn("Sign in")}{ghost("Copy address", "copy")}</div>', icon_info),
      "error": ("Couldn’t delete the account", "Orbyn didn’t answer, so nothing changed. The account still exists.", btn("Try again"), icon_err),
     }[state]
     return f'<div class="authcard" role="status" style="width:400px;gap:10px;align-items:flex-start">{i}<b style="font-weight:500;font-size:18px;color:var(--t1)">{t}</b><span class="t2">{d}</span>{a}</div>'
 
-so_land_win = win("", '<div class="public" style="flex-direction:row;flex-wrap:wrap;gap:20px;align-content:center">' + "".join(f'<div style="display:flex;flex-direction:column;gap:8px;align-items:center"><span class="mono t4" style="font-size:11px">{s}</span>{so_land(s)}</div>' for s in ["ready","loading","deleted","expired","notempty","error"]) + '</div>', url="account.orbyn.dev/delete-unused#…", style="height:1040px")
+so_land_win = win("", '<div class="public" style="flex-direction:row;flex-wrap:wrap;gap:20px;align-content:center">' + "".join(f'<div style="display:flex;flex-direction:column;gap:8px;align-items:center"><span class="mono t4" style="font-size:11px">{s}</span>{so_land(s)}</div>' for s in ["ready","loading","deleted-released","deleted-not-released","expired","notempty","error"]) + '</div>', url="account.orbyn.dev/delete-unused#…", style="height:1240px")
 
 so_phone = phones(
   phone(None, None, f'<div style="padding:20px 4px">{so_card("100%")}</div>'),
   phone(None, None, f'<div style="padding:30px 4px;display:flex;flex-direction:column;gap:12px"><span class="mono t4" style="font-size:11px">account.orbyn.dev/delete-unused</span>{so_land("ready").replace("width:400px","width:100%")}</div>'),
-  phone(None, None, f'<div style="padding:30px 4px;display:flex;flex-direction:column;gap:12px">{so_land("deleted").replace("width:400px","width:100%")}{so_land("expired").replace("width:400px","width:100%")}</div>'),
+  phone(None, None, f'<div style="padding:30px 4px;display:flex;flex-direction:column;gap:12px">{so_land("deleted-released").replace("width:400px","width:100%")}{so_land("expired").replace("width:400px","width:100%")}</div>'),
 )
 
 SO_GROUP = ("Start over: delete an empty account", [
@@ -1233,7 +1349,9 @@ SO_GROUP = ("Start over: delete an empty account", [
  ("so-check", "Check your email", "After Start over, the same answer whether or not anything was sent, so nobody can tell if an account exists: “If this account can be deleted this way, we’ve sent a link…”. It works once and expires in 24 hours. Resend has a 60-second countdown and an amber limit state with no wait time. Without an account site the email has no link and explains what to do, and the screen says so.", so_check_win),
  ("so-email", "The email", "Subject “Delete your unused Orbyn account”. One red button, a note that only an empty account is deleted and nothing else, and a line for anyone who didn’t ask. HTML and plain text, sent from Orbyn <hello@orbyn.dev>.", E_SO),
  ("so-email-local", "The email without an account site", "No link when ORBYN_ACCOUNT_URL is unset: it says to ask whoever runs the server to delete the empty account, then sign up again.", E_SO_LOCAL),
- ("so-landing", "The link’s landing page and its states", "account.orbyn.dev/delete-unused#…: ready (a confirm step: Cancel and a red Delete this account, so a mail scanner opening the link deletes nothing), loading, deleted, one state for a link that doesn’t work any more (used or expired, which the engine answers the same way), can’t be deleted this way (something was stored, or a device holds keys; kept separate on purpose, because only someone holding a valid mailed token sees it), and an error that leaves the account in place. The token is in the fragment. The page asks the engine to check again that the account is still empty before it deletes.", so_land_win),
+ ("so-landing", "The link’s landing page and its states", "account.orbyn.dev/delete-unused#…: ready (a confirm step: Cancel and a red Delete this account, so a mail scanner opening the link deletes nothing; it says that deleting may release an invite code, in words that are true whether or not the account had one), loading, deleted with the invite released once (“Your invite code works again. You can use it to sign up once more. It keeps its original expiry.”), deleted with nothing released (“The account was deleted. No invite code was released.”), one state for a link that doesn’t work any more (used or expired, which the engine answers the same way), can’t be deleted this way (something was stored, or a device holds keys; kept separate on purpose, because only someone holding a valid mailed token sees it), and an error that leaves the account in place. The token is in the fragment. The page asks the engine to check again that the account is still empty before it deletes.", so_land_win),
+ ("so-done-released", "Done: invite released", "The deleted account had been created with an invite code that is now released once: “Your invite code works again. You can use it to sign up once more. It keeps its original expiry.” The engine reports which done screen to show in its answer to the confirm step. A second start-over does not release the code again.", win("", f'<div class="public">{so_land("deleted-released")}</div>', url="account.orbyn.dev/delete-unused#…")),
+ ("so-done-not-released", "Done: no invite released", "The account never had an invite, or it was released before: “The account was deleted. No invite code was released.” Which screen shows comes from the engine’s answer to the confirm step.", win("", f'<div class="public">{so_land("deleted-not-released")}</div>', url="account.orbyn.dev/delete-unused#…")),
  ("so-phone", "Start over on a phone", "The card, the landing page, and the deleted and expired states at phone width.", so_phone),
 ])
 
@@ -1255,10 +1373,12 @@ groups = [
   ("account-states", "Empty, loading and offline", "The account site needs a connection; the apps never do.", states),
  ]),
  DEL_GROUP,
+ SU_GROUP,
  PROT_GROUP,
  EMAIL_GROUP,
  WITNESS_GROUP,
  KS_GROUP,
+ INV_GROUP,
  SO_GROUP,
  ("Connected-app consent", [
   ("consent", "Consent screen", "One screen any app or agent opens to ask for access. Scopes are ticked one by one, with plain words for each.", consent),
