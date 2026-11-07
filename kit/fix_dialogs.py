@@ -52,6 +52,11 @@ NOTES = {
 LIB = [("a1b2c3d", "Tighten the review gate checklist"), ("e4f5a6b", "Add a reduced-motion check to motion-match"), ("c7d8e9f", "Fix a typo in the worktree skill")]
 
 
+DISCLOSURE_ROWS = ("Orbyn Engineering", "Skills library")
+CLI_NOTE = ("Agent CLI rows have no release notes: the update status carries versions only (data-gated). "
+            "They would get the chevron if the service ever supplies notes.")
+
+
 def _rows(dlg):
     return list(re.finditer(r'<div class="tr" style="grid-template-columns:minmax\(0,1fr\) 120px"><span><b style="font-weight:500">([^<]+)</b><br><span class="t3" style="font-size:12px">([^<]*)</span></span>.*?</span></div>', dlg, re.S))
 
@@ -62,7 +67,7 @@ def _with_disclosure(sec, open_name=None):
     for m in _rows(sec):
         name, ver = m.group(1), m.group(2)
         row = m.group(0)
-        if "→" not in ver or 'class="wn"' in row:
+        if "→" not in ver or 'class="wn"' in row or name not in DISCLOSURE_ROWS:
             continue
         opened = (name == open_name)
         wn = '<br><span class="wn">%s What’s new</span>' % _ic("down" if opened else "right")
@@ -131,7 +136,7 @@ RULE = ("A dialog with no footer actions shows a close X at the top right; a dia
         "The X is the page’s icon button with the tooltip “Close”, and focus returns to the control that opened the dialog. "
         "The rule covers item details, workflow controls, sent files, linked pull requests, Switch branch and the Base directory picker.")
 UPD = ("Update everything is the only update action in this dialog; updating one item at a time stays in Providers (agent CLIs) and Projects (the Skills library). "
-       "Each row that has an update has a “What’s new” disclosure that opens its release notes; the Skills library lists the incoming changes. Rows that are up to date have none.")
+       "The app row has a “What’s new” disclosure that opens its release notes, and the Skills library row lists the incoming changes; agent CLI rows and rows that are up to date have none.")
 
 
 def fix(e):
@@ -170,6 +175,24 @@ def fix(e):
         e = _toc(e, "toasts", "dialog-switch-branch", "Dialog without a footer: Switch branch")
         e = _toc(e, "dialog-switch-branch", "dialog-base-directory", "Dialog without a footer: Base directory")
         e = _toc(e, "dialog-base-directory", "dialog-sent-files", "Dialog without a footer: Sent files")
+
+    e = e.replace('Each row that has an update has a “What’s new” disclosure that opens its release notes; the Skills library lists the incoming changes. Rows that are up to date have none.', 'The app row has a “What’s new” disclosure that opens its release notes, and the Skills library row lists the incoming changes; agent CLI rows and rows that are up to date have none.')
+    # 3. agent CLI rows have no release notes ------------------------------------------------------
+    for sid in ("update", "update-current", "update-notes", "update-notes-library"):
+        m = _sec(e, sid)
+        if not m:
+            continue
+        sec = m.group(0)
+        sec = re.sub(r'(<b style="font-weight:500">([^<]+)</b><br><span class="t3" style="font-size:12px">[^<]*</span>)<br><span class="wn">.*?</span>',
+                     lambda k: k.group(0) if k.group(2) in DISCLOSURE_ROWS else k.group(1), sec, flags=re.S)
+        e = e[:m.start()] + sec + e[m.end():]
+        if CLI_NOTE not in e:
+            e = _p_append(e, sid, CLI_NOTE)
+        else:
+            m2 = _sec(e, sid)
+            if CLI_NOTE not in m2.group(0):
+                e = _p_append(e, sid, CLI_NOTE)
+    e = _p_append(e, "new-thread", "The side panel is closed on a draft; there is no launcher.")
     cnt = e.count("<section id=")
     e = re.sub(r"\b\d+ screens, each drawn", "%d screens, each drawn" % cnt, e)
     e = _p_append(e, "toasts", "Dialogs without footer actions show a close X (see dialog-switch-branch, dialog-base-directory and dialog-sent-files); dialogs with footer buttons stay as drawn.")
