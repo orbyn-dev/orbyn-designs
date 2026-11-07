@@ -976,27 +976,36 @@ K_HELP = bare('''<div class="cmp"><h5>Key service: --help</h5><span class="spec"
 Usage: orbyn-keyservice &lt;COMMAND&gt;
 
 Commands:
-  serve    Run the key service
-  migrate  Create or update the database tables
-  init     Create the service identity key in the HSM
-  help     Print this message or the help of a command
+  serve         Run the key service
+  migrate       Create or update the database tables
+  init          Create the service identity key in the HSM
+  init-log-key  Create log key 1 in the HSM and print its public key
+  help          Print this message or the help of a command
 
 Options:
   -h, --help  Print help</pre></div>''')
 K_HELP_SET = bare('''<div class="cmp"><h5>Key service: settings</h5><span class="spec">stdout, exit status 0. Each setting is an environment variable; the help lists them after the commands.</span>
-<pre class="mtext">Settings (environment variables). None has a default, and the service does not start without them.
+<pre class="mtext">Settings (environment variables). Only ORBYN_KS_IDENTITY_VERSION has a default (1). The service does not start without the others.
 
   ORBYN_KEYSERVICE_DATABASE_URL          Database the key service uses (never printed)
   ORBYN_KS_INTERNAL_BIND                 Internal address to listen on
   ORBYN_KS_TLS_CERT                      Path to the server certificate file
   ORBYN_KS_TLS_KEY                       Path to the server private key file
   ORBYN_KS_CLIENT_CA                     Path to the authority file that signs client certificates
-  ORBYN_KS_IDENTITY_VERSION              Version of the service identity key in the HSM to use
+  ORBYN_KS_IDENTITY_VERSION              Version of the service identity key in the HSM to use [default: 1]
   ORBYN_KEYSERVICE_MIGRATE_DATABASE_URL  Owner database connection, used only by migrate (never printed)
   ORBYN_KEYSERVICE_RUNTIME_ROLE          Database role the service runs as; not a superuser, not a member of the owner role
   ORBYN_HSM_MODULE                       Path to the HSM's PKCS#11 module
   ORBYN_HSM_SLOT                         HSM slot that holds the keys
-  ORBYN_HSM_PIN                          PIN for the HSM slot (never printed)</pre></div>''')
+  ORBYN_HSM_PIN                          PIN for the HSM slot (never printed)
+
+Head publisher settings:
+
+  ORBYN_KS_WITNESSES                     Witness URLs (https)
+  ORBYN_KS_WITNESS_KEYS                  Public keys of the witnesses, 64 hex digits each
+  ORBYN_KS_WITNESS_THRESHOLD             How many witnesses must cosign (more than half)
+  ORBYN_KS_LOG_KEY_VERSION               Version of the log key in the HSM to sign heads with
+  ORBYN_KS_HEAD_INTERVAL_SECS            How often to publish a head, 60 to 900 seconds</pre></div>''')
 K_INIT = bare('''<div class="cmp"><h5>Key service: init</h5><span class="spec">Success goes to stdout with exit status 0; errors go to stderr with exit status 1. Trigger: the HSM settings are wrong, or init runs twice. The PIN and database addresses are never printed. The key shown is made up.</span>
 <pre class="mtext">Created the service identity key (version 1). Public key:
 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
@@ -1004,7 +1013,7 @@ K_INIT = bare('''<div class="cmp"><h5>Key service: init</h5><span class="spec">S
 (stdout, exit status 0)
 
 error: the key service is already initialised
-  Nothing was changed. Set ORBYN_KS_IDENTITY_VERSION to choose the version serve should use.
+  Nothing was changed. serve uses the existing key (version 1).
 
 error: the HSM can't be reached (ORBYN_HSM_MODULE)
   Check that the module path exists and the HSM is connected, then try again.
@@ -1015,8 +1024,11 @@ error: ORBYN_HSM_MODULE is missing or can't be loaded
 error: ORBYN_HSM_SLOT is not a slot the HSM has
   Check the slot number your HSM reports.
 
-error: the HSM did not accept ORBYN_HSM_PIN
-  Check the PIN. It is never printed, and too many wrong tries can lock the slot.</pre></div>''')
+error: the HSM refused to log in (ORBYN_HSM_PIN)
+  Check the PIN. It is never printed, and too many wrong tries can lock the slot.
+
+error: the HSM returned an error (CKR_DEVICE_ERROR)
+  Check the HSM's own log. If it keeps happening, restart the HSM.</pre></div>''')
 K_MIGRATE = bare('''<div class="cmp"><h5>Key service: migrate</h5><span class="spec">stderr, exit status 1. Trigger: the database can't be reached, the runtime role is wrong, or a migration fails. Database addresses and credentials are never printed.</span>
 <pre class="mtext">error: the database can't be reached (ORBYN_KEYSERVICE_MIGRATE_DATABASE_URL)
   Check the host, port and credentials in that setting, and that the database is running. The setting is never printed.
@@ -1027,26 +1039,44 @@ error: ORBYN_KEYSERVICE_RUNTIME_ROLE is not a valid role name
 error: the runtime role doesn't exist (orbyn_keyservice_runtime)
   Create it first, or choose another with ORBYN_KEYSERVICE_RUNTIME_ROLE.
 
-error: the runtime role is a superuser (orbyn_keyservice_runtime)
-  The service must not run as a superuser. Choose a role without that privilege.
+error: the runtime role is a superuser or can create roles (orbyn_keyservice_runtime)
+  The service must not run with those privileges. Choose a role without them with ORBYN_KEYSERVICE_RUNTIME_ROLE.
 
 error: the runtime role is a member of the owner role (orbyn_keyservice_runtime)
   The service must not be able to change its own tables. Remove it from the owner role.
 
 error: migration 0004 failed
-  Migrations before 0004 are applied. Check the database log for the cause, then run migrate again.</pre></div>''')
-K_SERVE = bare('''<div class="cmp"><h5>Key service: serve start-up</h5><span class="spec">stderr, exit status 1. Trigger: serve starts with a missing HSM key, an unreachable HSM or database, an unsafe role, a bad certificate, key or client authority file, or an address it can't bind. The messages name the setting, never its value.</span>
+  Migrations before 0004 are applied. Check the database log for the cause, then run migrate again.
+
+error: migration 0004 was changed after it was applied
+  Don't edit applied migrations. Restore the original file.
+
+error: migration 0004 is recorded as applied, but its file is missing
+  Use a build that includes it.
+
+error: migration 0004 did not finish
+  The database may be half-migrated. Restore it from a backup, then run migrate again.</pre></div>''')
+K_SERVE = bare('''<div class="cmp"><h5>Key service: serve start-up</h5><span class="spec">stderr, exit status 1. Trigger: serve starts with a missing HSM key, an unreachable or failing HSM, an unreachable database, an unsafe database user, a bad certificate, key or client authority file, or an address it can't bind. The messages name the setting, never its value.</span>
 <pre class="mtext">error: the service identity key isn't in the HSM (version 1)
   Run init first, or set ORBYN_KS_IDENTITY_VERSION to a version the HSM has.
 
 error: the HSM can't be reached (ORBYN_HSM_MODULE)
   Check that the module path exists and the HSM is connected, then try again.
 
+error: the HSM refused to log in (ORBYN_HSM_PIN)
+  Check the PIN. It is never printed, and too many wrong tries can lock the slot.
+
+error: ORBYN_HSM_SLOT is not a slot the HSM has
+  Check the slot number your HSM reports.
+
+error: the HSM returned an error (CKR_DEVICE_ERROR)
+  Check the HSM's own log. If it keeps happening, restart the HSM.
+
 error: the database can't be reached (ORBYN_KEYSERVICE_DATABASE_URL)
   Check the host, port and credentials in that setting, and that the database is running. The setting is never printed.
 
-error: the runtime role is unsafe (orbyn_keyservice_runtime)
-  It must not be a superuser or a member of the owner role. Choose another with ORBYN_KEYSERVICE_RUNTIME_ROLE.
+error: the database user is unsafe (ORBYN_KEYSERVICE_DATABASE_URL)
+  The service runs as the user in that setting. Use a role that is not a superuser, cannot create roles, and is not a member of the owner role.
 
 error: the server certificate can't be read, or is empty (ORBYN_KS_TLS_CERT)
   Check the path, and that the user running the service can read the file.
@@ -1071,35 +1101,71 @@ K_RELOAD = bare('''<div class="cmp"><h5>Key service: reload on SIGHUP</h5><span 
 info: reloaded the certificates
 warn: could not reload the certificates, still using the old ones
   (the warning names the setting whose file could not be read, for example ORBYN_KS_TLS_KEY)</pre></div>''')
-K_PUBLISHER = bare('''<div class="cmp"><h5>Key service: head publisher start-up</h5><span class="spec">stderr, exit status 1. Trigger: the witness settings for the head publisher are wrong. From the next engine change; setting names are to be confirmed by the engine, so the messages say the witness settings.</span>
-<pre class="mtext">error: a witness URL is not a valid address (the witness settings)
-  Give a full http or https address for each witness.
+K_PUBLISHER = bare('''<div class="cmp"><h5>Key service: head publisher start-up</h5><span class="spec">stderr, exit status 1. Trigger: the head publisher settings are wrong. From the next engine change. The service takes no log public key: the log key lives in the HSM.</span>
+<pre class="mtext">error: a witness URL is not a valid https address (ORBYN_KS_WITNESSES)
+  Use an https address. Plain http is allowed only on a loopback address in development.
 
-error: a witness key is not 64 hex digits (the witness settings)
+error: a witness key is not 64 hex digits (ORBYN_KS_WITNESS_KEYS)
   Give each witness public key as 64 hex digits.
 
 error: the number of witness keys does not match the number of witness URLs
   Give one key for each URL, in the same order.
 
-error: a witness key is pinned twice
-  Remove the duplicate from the witness settings.
+error: a witness key is pinned twice (ORBYN_KS_WITNESS_KEYS)
+  Remove the duplicate.
 
-error: the witness threshold must be more than half of the witnesses
+error: the witness threshold must be more than half of the witnesses (ORBYN_KS_WITNESS_THRESHOLD)
   With 3 witnesses it must be at least 2.
 
-error: the log key is missing
-  Give the log's public key in the witness settings.
+error: the log key isn't in the HSM (ORBYN_KS_LOG_KEY_VERSION)
+  Run init-log-key to create log key 1, or set ORBYN_KS_LOG_KEY_VERSION to a version the HSM has.
 
-error: the publish interval is out of range
+error: ORBYN_KS_HEAD_INTERVAL_SECS is out of range
   Use a value from 60 to 900 seconds.</pre></div>''')
+K_INITLOG = bare('''<div class="cmp"><h5>Key service: init-log-key</h5><span class="spec">Success goes to stdout with exit status 0; errors go to stderr with exit status 1. Trigger: first run, or run twice. It shares the HSM errors of init (module unreachable, bad slot, PIN refused, HSM error). The key shown is made up.</span>
+<pre class="mtext">Created log key 1. Public key:
+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+This is the only time the public key is printed. Save it.
+
+(stdout, exit status 0)
+
+error: log key 1 already exists
+  Nothing was changed.
+
+error: the HSM can't be reached (ORBYN_HSM_MODULE)
+  Check that the module path exists and the HSM is connected, then try again.
+
+error: the HSM refused to log in (ORBYN_HSM_PIN)
+  Check the PIN. It is never printed, and too many wrong tries can lock the slot.</pre></div>''')
+K_CONFIG = bare('''<div class="cmp"><h5>Key service: missing settings and bad commands</h5><span class="spec">stderr, exit status 1. Trigger: a required setting is not set or is not valid, or the command line is wrong. Values are never printed.</span>
+<pre class="mtext">error: ORBYN_KS_INTERNAL_BIND is not set
+  Set it to the address to listen on, for example 10.0.0.5:8443.
+
+error: ORBYN_KS_INTERNAL_BIND is not a valid address
+  Use host:port, for example 10.0.0.5:8443.
+
+The general pattern for any other required setting:
+error: ORBYN_KS_TLS_CERT is not set
+  Set it in the environment. Run orbyn-keyservice --help to see what it does.
+
+error: ORBYN_HSM_SLOT is not set
+  Set it in the environment. Run orbyn-keyservice --help to see what it does.
+
+error: no command given
+  Run orbyn-keyservice --help to see the commands.
+
+error: unknown command 'frobnicate'
+  Run orbyn-keyservice --help to see the commands.</pre></div>''')
 KS_GROUP = ("Key service", [
- ("ks-help", "Help text: commands", "The top-level help: what the key service is, and its three commands, serve, migrate and init.", K_HELP),
- ("ks-help-settings", "Help text: settings", "One line per environment variable. None has a default. The PIN and database addresses are marked as never printed.", K_HELP_SET),
- ("ks-init", "init", "What init prints on success, and its errors. The public key is made up.", K_INIT),
- ("ks-migrate", "migrate errors", "Database and runtime-role errors, and a failed migration. Each hint gives the next step.", K_MIGRATE),
+ ("ks-help", "Help text: commands", "The top-level help: what the key service is, and its four commands, serve, migrate, init and init-log-key.", K_HELP),
+ ("ks-help-settings", "Help text: settings", "One line per environment variable, with the head publisher settings in a second block. Only the identity version has a default. The PIN and database addresses are marked as never printed.", K_HELP_SET),
+ ("ks-init", "init", "What init prints on success, and its errors, including HSM login and device errors. The public key is made up.", K_INIT),
+ ("ks-init-log-key", "init-log-key", "Makes log key 1 in the HSM and prints its public key once. Its help line is in ks-help.", K_INITLOG),
+ ("ks-config-errors", "Missing settings and bad commands", "A required setting that is not set or not valid, no command, and an unknown command.", K_CONFIG),
+ ("ks-migrate", "migrate errors", "Database and runtime-role errors, and the migration states: failed, changed after it was applied, file missing, did not finish. Each hint gives the next step.", K_MIGRATE),
  ("ks-serve", "serve start-up errors", "Everything that can stop serve before it listens. One message per file, named by its setting.", K_SERVE),
  ("ks-reload", "Reload on SIGHUP", "A success line and a failure line, in the log, not stderr.", K_RELOAD),
- ("ks-publisher", "Head publisher start-up errors", "Errors for the witness settings of the head publisher. Setting names are to be confirmed by the engine.", K_PUBLISHER),
+ ("ks-publisher", "Head publisher start-up errors", "Errors for the head publisher settings. Plain http is allowed only on a loopback address in development; the log key is chosen by version, never given as a public key.", K_PUBLISHER),
 ])
 
 EMAIL_GROUP = ("Emails", [
