@@ -735,6 +735,105 @@ warn: email job 42 (verification code) gave up: the mail server refused it for g
 warn: email job 42 (account deletion notice) gave up: it waited in the queue for 24 hours and expired
 info: email job 42 (verification code) dropped: its account was deleted</pre></div>''')
 
+W_START = bare('''<div class="cmp"><h5>Witness: first start and bootstrap flags</h5><span class="spec">stderr, exit status 1. Trigger: the witness starts with the wrong combination of saved state and bootstrap flags.</span>
+<pre class="mtext">error: there is no saved state, so the witness can't start
+  A first start needs --bootstrap-empty or --bootstrap-replay.
+
+error: there is saved state already, so the bootstrap was refused
+  Start without a bootstrap flag. A bootstrap would replace it.
+
+error: give one of --bootstrap-empty and --bootstrap-replay, not both
+  Remove one of them and start again.
+
+error: --bootstrap-replay needs all four pins
+  Give --pin-size, --pin-log-root, --pin-head-hash and --pin-head-time-ms.</pre></div>''')
+W_REPLAY = bare('''<div class="cmp"><h5>Witness: replay does not match the pinned head</h5><span class="spec">stderr, exit status 1. Trigger: --bootstrap-replay read the entries file, and the log it built is not the head given by the pins. One message per cause, because each points to a different pin.</span>
+<pre class="mtext">error: the replayed log is not the pinned head (its size is not --pin-size)
+  Check that the entries file and the four pins describe the same head.
+
+error: the replayed log is not the pinned head (its root is not --pin-log-root)
+  Check that the entries file and the four pins describe the same head.
+
+error: the replayed log is not the pinned head (its head hash is not --pin-head-hash)
+  Check that the entries file and the four pins describe the same head.
+
+error: the entries file can't be read, or an entry in it is damaged
+  Check the file you gave to --bootstrap-replay, then start again.
+
+error: the saved state can't be read, or is damaged (its checksum does not match)
+  Restore the state directory from a backup. Don't edit it by hand.</pre></div>''')
+W_CONFIG = bare('''<div class="cmp"><h5>Witness: keys and options</h5><span class="spec">stderr, exit status 1. Trigger: a key option or the key file is wrong. Key files and key values are never printed.</span>
+<pre class="mtext">error: --log-keys is not a value the witness can read
+  Check the value you gave and try again.
+  (the same line names whichever option was given a value the witness can't read)
+
+error: no log key is pinned
+  Give at least one in --log-keys.
+
+error: the key file can't be read (/etc/orbyn-witness/witness.key)
+  It holds 64 hex digits: the 32-byte signing key.
+  To make one, run keygen --out.
+
+error: the key file exists already, so it was not replaced (/etc/orbyn-witness/witness.key)
+  Choose another file for --out, or move the old one first.
+
+keygen --out succeeded (stdout, exit status 0), with a made-up example key:
+public key: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef</pre></div>''')
+W_RUN = bare('''<div class="cmp"><h5>Witness: saving state, listening, and the log</h5><span class="spec">The first two go to stderr with exit status 1. The log lines are tracing output, never stderr.</span>
+<pre class="mtext">error: the state can't be saved to the state directory (/var/lib/orbyn-witness)
+  Make the directory writable by the user running the witness, or choose another.
+
+error: the witness can't listen on 127.0.0.1:8480
+  Another program may be using that port, or the address isn't one this machine has.
+  Choose another with --bind.
+
+Log lines, by level (tracing; no addresses or keys beyond what is shown):
+info: the witness is listening on 127.0.0.1:8480
+info: cosigned a head (size 18342)
+warn: refused a request (reason: &lt;code&gt;)
+warn: the newest head could not be cosigned again
+error: the state could not be saved, so nothing was signed</pre></div>''')
+W_HELP = bare('''<div class="cmp"><h5>Witness: --help</h5><span class="spec">stdout, exit status 0. Option names are a proposal until the engine confirms them.</span>
+<pre class="mtext">Cosigns the heads of a transparency log.
+
+Usage: witness [OPTIONS]
+       witness keygen --out &lt;FILE&gt;
+
+Options:
+  --bind &lt;ADDRESS&gt;           Address to listen on [default: 127.0.0.1:8480]
+  --state-dir &lt;DIRECTORY&gt;    Where the witness keeps its saved state
+  --key-file &lt;FILE&gt;          File holding the signing key (64 hex digits)
+  --log-keys &lt;KEYS&gt;          Public keys of the logs this witness cosigns for
+  --recosign-secs &lt;SECONDS&gt;  How often to cosign the newest head again [default: 600]
+  --newest-per-hour &lt;COUNT&gt;  Most cosignatures of the newest head per hour [default: 60]
+  --bootstrap-empty          First start with an empty log
+  --bootstrap-replay &lt;FILE&gt;  First start by replaying the entries in FILE
+  --pin-size &lt;COUNT&gt;         Size the replayed log must have
+  --pin-log-root &lt;HEX&gt;       Root the replayed log must have
+  --pin-head-hash &lt;HEX&gt;      Hash of the head the replayed log must end at
+  --pin-head-time-ms &lt;MS&gt;   Time of that head, in milliseconds
+  -h, --help                 Print help</pre></div>''')
+
+W_KEYGEN = bare('''<div class="cmp"><h5>Witness: keygen --help</h5><span class="spec">stdout, exit status 0</span>
+<pre class="mtext">Makes a signing key and prints its public key.
+
+Usage: witness keygen --out &lt;FILE&gt;
+
+Options:
+  --out &lt;FILE&gt;  Where to save the new key. Won't replace an existing file.
+  -h, --help    Print help
+
+The HTTP refusals the witness sends to other programs are fixed codes with a detail (reason and detail). They are for machines, so they have no design here.</pre></div>''')
+
+WITNESS_GROUP = ("Witness", [
+ ("wit-start", "First start and bootstrap flags", "The four errors for a first start that is missing something or combines the wrong flags. Trigger: starting with no saved state and no bootstrap flag, a bootstrap while state exists, both bootstrap flags, or a replay without all four pins.", W_START),
+ ("wit-replay", "Replay and saved-state errors", "Three mismatch causes, each naming its pin, plus the unreadable entries file and the damaged saved state. Trigger: a replay that does not reach the pinned head, an unreadable or damaged entries file, or a saved state that fails its checksum.", W_REPLAY),
+ ("wit-config", "Keys and options", "Option and key-file errors, and what keygen prints on success. Trigger: a --log-keys value the witness can't read, an empty --log-keys, a missing or bad key file, or keygen --out on a file that exists.", W_CONFIG),
+ ("wit-run", "State, address and log lines", "Two start-up errors and the five log lines at their three levels. Trigger: the state directory is not writable, the address can't be bound, or the running witness cosigns, refuses a request, or fails to save.", W_RUN),
+ ("wit-help", "Help text", "One line per option, with defaults. Option names are a proposal for the engine to confirm.", W_HELP),
+ ("wit-keygen", "keygen help", "The keygen subcommand, and a note that the HTTP refusal bodies need no design.", W_KEYGEN),
+])
+
 EMAIL_GROUP = ("Emails", [
  ("em-rules", "How Orbyn email works", "Every email is sent as HTML and plain text together; clients pick one. The HTML is one column, 560px wide, system fonts, no images or tracking, and reads in dark mode because it uses only text colour on the client’s background plus one filled button. Times are in UTC and say so, because the server doesn’t know the reader’s time zone. Links carry tokens after #, so opening a link never acts by itself. From: the ORBYN_MAIL_FROM setting, for example Orbyn &lt;hello@orbyn.dev&gt;.", bare('<p class="t2" style="margin:0">One rule per email: one purpose, the subject says it, the first line repeats it, and the only button does it.</p>')),
  ("em-code", "Verification code", "The code is in the subject so it shows on a lock screen; it only finishes a sign-up. No expired email: an expired code just fails in the app with the wrong-code message, so we don’t send mail about it.", E_CODE),
@@ -824,6 +923,7 @@ groups = [
  DEL_GROUP,
  PROT_GROUP,
  EMAIL_GROUP,
+ WITNESS_GROUP,
  SO_GROUP,
  ("Connected-app consent", [
   ("consent", "Consent screen", "One screen any app or agent opens to ask for access. Scopes are ticked one by one, with plain words for each.", consent),
