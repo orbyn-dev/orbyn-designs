@@ -724,7 +724,7 @@ warn: ORBYN_MAIL=log-codes: codes are written to this log with the address they 
 
 With each code (one line per message):
 warn: staging only, not emailed: code 482913 for sam@example.com</pre></div>''')
-E_OPS6 = bare('''<div class="cmp"><h5>Staging only: ORBYN_MAIL=log-codes (refusals)</h5><span class="spec">stderr, exit status 1. Trigger: the server starts with ORBYN_MAIL=log-codes outside a safe staging setup. The mode never runs on production: it needs ORBYN_ENV=staging, ORBYN_SIGNUP=invite and no production host in the account URL or the allowed origins.</span>
+E_OPS6 = bare('''<div class="cmp"><h5>Staging only: ORBYN_MAIL=log-codes (refusals)</h5><span class="spec">stderr, exit status 1. Trigger: the server starts with ORBYN_MAIL=log-codes outside a safe staging setup. The mode never runs on production: it needs ORBYN_ENV=staging, ORBYN_SIGNUP=invite, ORBYN_AUTH_SETUP (so the worker can open messages) and no production host in the account URL or the allowed origins.</span>
 <pre class="mtext">error: ORBYN_MAIL=log-codes is for staging only
   Set ORBYN_ENV=staging to use it, or set ORBYN_SMTP_URL to send real email.
 
@@ -738,7 +738,10 @@ error: ORBYN_MAIL=log-codes can't be used with a production address (account.orb
 error: ORBYN_MAIL=log-codes can't be used with a production address (orbyn.dev)
   Remove api.orbyn.dev, account.orbyn.dev, engineer.orbyn.dev and orbyn.dev from the account URL and the allowed origins.
   Production never writes codes to the log.
-  (the host in brackets is the one found)</pre></div>''')
+  (the host in brackets is the one found)
+
+error: ORBYN_MAIL=log-codes needs ORBYN_AUTH_SETUP
+  Without it the worker can’t open messages, so no codes would be logged. Set ORBYN_AUTH_SETUP, or set ORBYN_SMTP_URL to send real email.</pre></div>''')
 
 EMAIL_CSS = """
 .mpair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
@@ -1207,7 +1210,7 @@ EMAIL_GROUP = ("Emails", [
  ("em-ops-config", "SMTP address, TLS and companion settings", "Five TLS messages, one per cause, because each has a different fix; the library refusal; and the four missing-setting errors. Same shape: an error line plus hint lines.", E_OPS4),
  ("em-ops-more", "More certificate-file checks", "Not PEM, a private key instead of a certificate, a server certificate instead of a CA, and an expired CA (a warning; the server still starts).", E_OPS2),
  ("em-ops-log-codes", "Staging only: codes in the log", "ORBYN_MAIL=log-codes writes each message's address and code to the server log so sign-up can be tested on staging. The warning says plainly that codes are being written to the log, that no email is sent, and that this is for staging only. Never enable it on production.", E_OPS5),
- ("em-ops-log-codes-refused", "Staging only: when it refuses to start", "Three refusals, one per cause, each with the setting to change: ORBYN_ENV isn't staging, ORBYN_SIGNUP isn't invite, or the account URL or allowed origins name a production host. The message names the host it found.", E_OPS6),
+ ("em-ops-log-codes-refused", "Staging only: when it refuses to start", "Four refusals, one per cause, each with the setting to change: ORBYN_ENV isn't staging, ORBYN_SIGNUP isn't invite, the account URL or allowed origins name a production host (the message names the host it found), or ORBYN_AUTH_SETUP is missing so the worker could not open messages.", E_OPS6),
 ])
 
 # ---------- Start over: delete an empty account by email (inserted after the Emails block) ----------
@@ -1281,7 +1284,12 @@ Options:
   -h, --help          Print help</pre></div>''')
 
 INV_CREATE = bare('''<div class="cmp"><h5>Invites: create</h5><span class="spec">Success goes to stdout with exit status 0; errors go to stderr with exit status 1. Each code is shown once and is not stored in a readable form. The codes and ids are made up.</span>
-<pre class="mtext">Created 3 invites. Each code is shown once. Save them now.
+<pre class="mtext">Created 1 invite. The code is shown once. Save it now.
+7f3a  K7QM-2XWH-9QXA-LC2D
+
+(one invite: no --count, or --count 1)
+
+Created 3 invites. Each code is shown once. Save them now.
 7f3a  K7QM-2XWH-9QXA-LC2D
 a91c  4TPV-8RNE-ZB3J-6MWF
 c4e8  H2KY-7DQS-R8NU-3GLC
@@ -1314,11 +1322,36 @@ INV_REVOKE = bare('''<div class="cmp"><h5>Invites: revoke</h5><span class="spec"
 error: no invite with id 7f3a
   Run orbyn invite list to see the ids.</pre></div>''')
 
+INV_USAGE = bare('''<div class="cmp"><h5>Invites: usage errors</h5><span class="spec">stderr, exit status 1. Trigger: the command line is wrong. These replace printing the whole help. A count over 100 or an expiry over 90 days keeps its own message (see create).</span>
+<pre class="mtext">error: no command given
+  Use create, list or revoke. Run orbyn invite --help to see how.
+
+error: unknown command 'frobnicate'
+  Use create, list or revoke. Run orbyn invite --help to see how.
+
+error: --count must be a whole number from 1 to 100
+  Leave it out to create one invite.
+
+error: --expires-days must be a whole number from 1 to 90
+  Give a number of days, for example 30.
+
+error: revoke needs an invite id
+  Run orbyn invite list to see the ids, then orbyn invite revoke &lt;id&gt;.</pre></div>''')
+
+INV_DB = bare('''<div class="cmp"><h5>Invites: database error</h5><span class="spec">stderr, exit status 1. Trigger: create, list or revoke cannot reach the database. The name in brackets is the setting the command read: ORBYN_DATABASE_URL, or DATABASE_URL when that is the one set. The password is never printed, and neither is the rest of the address.</span>
+<pre class="mtext">error: the database can't be reached (ORBYN_DATABASE_URL)
+  Check the host, port and credentials in that setting, and that the database is running. The setting is never printed.
+
+error: the database can't be reached (DATABASE_URL)
+  Check the host, port and credentials in that setting, and that the database is running. The setting is never printed.</pre></div>''')
+
 INV_GROUP = ("Invites", [
  ("inv-help", "Help text", "The invite commands: create, list and revoke, with the limits in the option lines.", INV_HELP),
- ("inv-create", "create", "Prints each new code once. Errors for a count over 100, an expiry over 90 days, and a label containing @.", INV_CREATE),
+ ("inv-create", "create", "Prints each new code once, in singular wording for one invite and plural for several. Errors for a count over 100, an expiry over 90 days, and a label containing @. A count of 0 or not a number, and an expiry of 0 or not a number, use the usage errors in inv-usage-errors.", INV_CREATE),
  ("inv-list", "list", "One row per invite: id, created, expires, label and status. Codes are never listed. An empty list says so.", INV_LIST),
  ("inv-revoke", "revoke", "Revokes an invite by id; an unknown id says so and points to list.", INV_REVOKE),
+ ("inv-usage-errors", "Usage errors", "No command, an unknown command, a count or an expiry that is 0 or not a number, and a revoke without an id: each one error line and a hint, instead of the whole help.", INV_USAGE),
+ ("inv-db-error", "Database error", "When the database can't be reached the operator sees one line naming the setting the command read, without the password or the address.", INV_DB),
 ])
 
 def so_card(w="440px"):
