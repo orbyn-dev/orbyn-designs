@@ -72,14 +72,14 @@ MAP += [("Scheduled tasks → task list", ["s-x-tasks-list", "s-x-tasks-states"]
 add("s-x-projects-general", "Settings · Projects: name, checkouts and defaults",
  "One project’s own settings. Name is how it appears in the sidebar. Checkouts are the folders for the project, with the branch each is on. Workspace, Fallback model, Effort and options and Skill library override the general settings for this project and say so.",
  frame("s-x-projects-general", "x", "x", "Projects", "Projects",
- '<div class="sel" style="width:max-content;margin:2px 0 10px">orbyn-engineering' + I("down") + '</div>' +
+ scopebar() +
  row("Name", "", tin("orbyn-engineering", 200)) +
  '<div class="srow" style="align-items:flex-start"><div class="lab2"><b>Checkouts</b><small>Folders for this project</small></div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">' +
  '<span class="t2" style="font-size:12.5px"><span class="mono">~/Documents/Github/orbyn-engineering</span> · main</span><span class="t2" style="font-size:12.5px"><span class="mono">…/orbyn-engineering-wt/design-shell</span> · feat/design-shell</span>' + ghost("Add checkout", "plus", sm=True) + '</div></div>' +
- row("Workspace", "Overrides General", sel("A new worktree")) +
- row("Fallback model", "Used when the default model is unavailable", sel("Sonnet 5.5")) +
- row("Effort and options", "Overrides General", sel("High")) +
- row("Skill library", "Skills this project can use", sel("Orbyn skills · 39")) +
+ row("Workspace", "Overrides General", wi("project", sel("A new worktree"))) +
+ row("Fallback model", "Used when the default model is unavailable", wi("project", sel("Sonnet 5.5"))) +
+ row("Effort and options", "Overrides General", wi("project", sel("High"))) +
+ row("Skill library", "Skills this project can use", wi("project", sel("Orbyn skills · 39"))) +
  grp("Danger") + row("Remove project", "Stops tracking it in Orbyn. Files on disk stay.", redlink("Remove…"))))
 
 add("s-x-projects-remove", "Settings · Projects: remove a project",
@@ -100,8 +100,9 @@ def host(n, sub, st, act):
 add("s-x-source-more", "Settings · Source control: writing style, pulling and hosts",
  "Writing style shapes generated commit messages. Automatic pull keeps branches current. Hosts lists the Git hosts Orbyn found from your remotes, whether you are signed in, and Rescan looks again.",
  frame("s-x-source-more", "x", "x", "Source control", "Source control",
- row("Writing style", "How generated commit messages read", sel("Conventional", 160)) +
- row("Automatic pull", "Keep tracked branches up to date in the background", tg(True)) +
+ scopebar() +
+ row("Writing style", "How generated commit messages read", wi("project", sel("Conventional", 160))) +
+ row("Automatic pull", "Keep tracked branches up to date in the background", wi("device", tg(True))) +
  '<div style="display:flex;align-items:center;padding:16px 0 8px"><span class="grp" style="padding:0;flex:1">Hosts</span>' + ghost("Rescan", "refresh", sm=True) + '</div>' +
  '<div class="tbl">' + host("GitHub", "github.com · sam-arden", pill(I("check") + "Signed in"), ghost("Sign out", sm=True)) +
  host("GitLab", "gitlab.com", pill("Not signed in", "amber"), btn("Sign in")) +
@@ -121,6 +122,7 @@ MAP += [("Source control → Writing style, Automatic pull, Hosts list with Resc
 add("s-x-worktrees-new", "Settings · Worktrees: new worktrees",
  "What a new worktree starts from and how its branch is named. Branch prefix is added in front of every name Orbyn makes.",
  frame("s-x-worktrees-new", "x", "x", "Worktrees", "Worktrees",
+ scopebar() +
  row("Start from origin", "Base new worktrees on the remote branch, not the local one", tg(True)) +
  row("Submodules", "Initialise submodules in each new worktree", tg(False)) +
  row("Branch naming", "", seg(["From the thread title", "Random"], 0)) +
@@ -130,9 +132,10 @@ CC = "minmax(0,1fr) 140px 60px"
 add("s-x-worktrees-cleanup", "Settings · Worktrees: cleanup rules",
  "Automatic cleanup is a switch for each project. Delete settled worktrees removes finished ones now and can’t be undone, so it is red and asks again.",
  frame("s-x-worktrees-cleanup", "x", "x", "Worktrees", "Worktrees",
+ scopebar() +
  '<div class="tbl">' + tr(CC, ["Project", "Settled worktrees", "Clean up"], h=True) +
- tr(CC, ["orbyn-engineering", '<span class="t3">3 · 1.4 GB</span>', tg(True)]) + tr(CC, ["orbyn-planner", '<span class="t3">1 · 0.7 GB</span>', tg(True)]) +
- tr(CC, ["orbyn-engine", '<span class="t3">0</span>', tg(False)]) + '</div>' +
+ tr(CC, ["orbyn-engineering", '<span class="t3">3 · 1.4 GB</span>', wi("project", tg(True))]) + tr(CC, ["orbyn-planner", '<span class="t3">1 · 0.7 GB</span>', wi("project", tg(True))]) +
+ tr(CC, ["orbyn-engine", '<span class="t3">0</span>', wi("default", tg(False))]) + '</div>' +
  row("Delete settled worktrees", "Removes 4 finished worktrees (2.1 GB) from disk. One has uncommitted changes and is kept.", redlink("Delete…"), "margin-top:14px")))
 
 add("s-x-worktrees-delete", "Settings · Worktrees: delete settled worktrees",

@@ -173,6 +173,7 @@ MAP += [("Providers → Check again", ["s-providers"]), ("Providers → Provider
 add("s-x-threads-settle", "Settings · Threads: settling, the browser and updates",
  "Settling files a quiet thread away automatically. Each rule is its own switch; a thread with an open pull request can be kept out of it. Let agents use the browser decides whether an agent may drive the Browser panel. Continue threads after an update resumes work an update interrupted.",
  frame("s-x-threads-settle", "x", "x", "Threads", "Threads",
+ scopebar() +
  row("Settle idle threads", "Move a thread out of the way after it has been idle", tg(True)) +
  row("Settle on merge", "When its pull request merges", tg(True)) +
  row("Keep threads with open pull requests", "Never settle a thread whose pull request is still open", tg(True)) +
@@ -180,13 +181,14 @@ add("s-x-threads-settle", "Settings · Threads: settling, the browser and update
  row("Continue threads after an update", "Resume threads the update interrupted", tg(True))))
 
 add("s-x-threads-titles", "Settings · Threads: titles and snooze presets",
- "Title instructions and Title model control how a new thread is named. Snooze presets are the choices in the Snooze menu: each can be removed, and Add takes a name and a length of time.",
+ "Title instructions and Title model control how a new thread is named. Snooze presets are the choices in the Snooze menu: each can be removed, and Add takes a name and a number of minutes.",
  frame("s-x-threads-titles", "x", "x", "Threads", "Threads",
+ scopebar() +
  '<div class="srow" style="align-items:flex-start"><div class="lab2"><b>Title instructions</b><small>How a thread’s name is written</small></div>' + tx("A short noun phrase, no trailing full stop, under six words.", 380, 60) + '</div>' +
  row("Title model", "", sel("Haiku 5.5", 170)) +
  grp("Snooze presets") +
  ''.join('<div class="srow" style="min-height:42px;padding:4px 0"><div class="lab2"><b>' + n + '</b></div><span class="t3">' + d + '</span>' + ghost("Remove", sm=True) + '</div>' for n, d in [("An hour", "1 hour"), ("Later today", "4 hours"), ("Tomorrow morning", "Tomorrow at 09:00")]) +
- '<div style="display:flex;gap:8px;align-items:center;padding-top:10px">' + tin("Name", 150, ph=True) + tin("Length of time", 150, ph=True) + btn("Add", dis=True) + '</div>'))
+ '<div style="display:flex;gap:8px;align-items:center;padding-top:10px">' + tin("Name", 150, ph=True) + tin("Minutes", 150, ph=True) + btn("Add", dis=True) + '</div>'))
 
 MAP += [("Threads → Settle idle threads, Settle on merge, Keep threads with open pull requests", ["s-x-threads-settle"]),
  ("Threads → Let agents use the browser", ["s-x-threads-settle"]), ("Threads → Continue threads after an update", ["s-x-threads-settle"]),

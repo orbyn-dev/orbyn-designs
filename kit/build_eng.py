@@ -51,6 +51,12 @@ for _s in _MA.S:
     if _s[0] in _redo:
         e, _k = re.subn(r'<section id="%s">.*?</section>' % _s[0], lambda m, h=_section(*_s): h, e, count=1, flags=re.S)
         assert _k == 1, _s[0]
+# Settings decisions (2026-11-07): the phone panel has no PRs tab; its section is redrawn from eng_more_b
+import eng_more_b as _MB
+for _s in _MB.P:
+    if _s[0] == "x-phone-panel":
+        e, _k = re.subn(r'<section id="x-phone-panel">.*?</section>', lambda m, h=_section(*_s): h, e, count=1, flags=re.S)
+        assert _k == 1
 _PN = " The thread header’s Terminal button toggles the bottom terminal drawer; the terminal is not a panel tab. Show side panel is pressed while the panel is open, and Maximise panel ends the tab row."
 e, _k = re.subn(r'(<section id="panel-diff"><h2>[^<]*</h2><p>[^<]*)(</p>)', lambda m: m.group(1) + _PN + m.group(2), e, count=1)
 assert _k == 1
