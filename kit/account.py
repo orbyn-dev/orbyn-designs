@@ -718,6 +718,28 @@ error: ORBYN_SMTP_CA_FILE (/etc/orbyn/smtp-ca.pem) has no certificates in it
   Orbyn always trusts the public web roots; this file only adds to them.
   To use just the public roots, unset ORBYN_SMTP_CA_FILE.</pre></div>''')
 
+E_OPS5 = bare('''<div class="cmp"><h5>Staging only: ORBYN_MAIL=log-codes (log lines)</h5><span class="spec">tracing output, never stderr; the server starts. This mode must never be enabled on production: the codes in the log are as sensitive as the emails they replace.</span>
+<pre class="mtext">Start-up (once):
+warn: ORBYN_MAIL=log-codes: codes are written to this log with the address they belong to, and no email is sent. This is for staging only.
+
+With each code (one line per message):
+warn: staging only, not emailed: code 482913 for sam@example.com</pre></div>''')
+E_OPS6 = bare('''<div class="cmp"><h5>Staging only: ORBYN_MAIL=log-codes (refusals)</h5><span class="spec">stderr, exit status 1. Trigger: the server starts with ORBYN_MAIL=log-codes outside a safe staging setup. The mode never runs on production: it needs ORBYN_ENV=staging, ORBYN_SIGNUP=invite and no production host in the account URL or the allowed origins.</span>
+<pre class="mtext">error: ORBYN_MAIL=log-codes is for staging only
+  Set ORBYN_ENV=staging to use it, or set ORBYN_SMTP_URL to send real email.
+
+error: ORBYN_MAIL=log-codes needs invite-only sign-up
+  Set ORBYN_SIGNUP=invite, so only people with an invite can create accounts while codes are in the log.
+
+error: ORBYN_MAIL=log-codes can't be used with a production address (account.orbyn.dev)
+  Remove api.orbyn.dev, account.orbyn.dev, engineer.orbyn.dev and orbyn.dev from the account URL and the allowed origins.
+  Production never writes codes to the log.
+
+error: ORBYN_MAIL=log-codes can't be used with a production address (orbyn.dev)
+  Remove api.orbyn.dev, account.orbyn.dev, engineer.orbyn.dev and orbyn.dev from the account URL and the allowed origins.
+  Production never writes codes to the log.
+  (the host in brackets is the one found)</pre></div>''')
+
 EMAIL_CSS = """
 .mpair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
 .mwin{background:var(--main);border-radius:12px;box-shadow:0 0 0 1px var(--line);overflow:hidden}
@@ -1184,6 +1206,8 @@ EMAIL_GROUP = ("Emails", [
  ("em-ops-smtp", "Certificate library, SMTP address and log lines", "More operator messages in the same shape: an error line plus hint lines. Credentials are never printed: both the user and the password show as ***, because some providers use an API token as the username. The log line carries the job id and reason, never the address or body.", E_OPS3),
  ("em-ops-config", "SMTP address, TLS and companion settings", "Five TLS messages, one per cause, because each has a different fix; the library refusal; and the four missing-setting errors. Same shape: an error line plus hint lines.", E_OPS4),
  ("em-ops-more", "More certificate-file checks", "Not PEM, a private key instead of a certificate, a server certificate instead of a CA, and an expired CA (a warning; the server still starts).", E_OPS2),
+ ("em-ops-log-codes", "Staging only: codes in the log", "ORBYN_MAIL=log-codes writes each message's address and code to the server log so sign-up can be tested on staging. The warning says plainly that codes are being written to the log, that no email is sent, and that this is for staging only. Never enable it on production.", E_OPS5),
+ ("em-ops-log-codes-refused", "Staging only: when it refuses to start", "Three refusals, one per cause, each with the setting to change: ORBYN_ENV isn't staging, ORBYN_SIGNUP isn't invite, or the account URL or allowed origins name a production host. The message names the host it found.", E_OPS6),
 ])
 
 # ---------- Start over: delete an empty account by email (inserted after the Emails block) ----------
