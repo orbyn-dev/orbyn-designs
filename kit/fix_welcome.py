@@ -136,7 +136,7 @@ def fix(e):
         info.setdefault("empty_folder_left", []).append(m.group(1))
 
     # 3/4. Welcome steps and Connect an agent ---------------------------------------------------
-    e = _sub(e, "welcome", "Supervised, Auto or Full access", "Supervised, Auto, Full access or Plan")
+    e = _sub(e, "welcome", "Supervised, Auto or Full access", "Supervised, Auto-accept edits, Auto or Full access")
     ca = _sec(e, "connect-agent").group(0)
     if 'id="connect-agent-ready"' not in e:
         ca2 = ca
@@ -177,7 +177,7 @@ def fix(e):
                     '<h2>Welcome: Add a project</h2><p>Step 2 of 3. The same path field and folder list as Add a project, with New project and Clone a repository below. Skip for now leaves the app with no project; Continue is enabled once a folder is chosen.</p>', wa, count=1)
         e = _after(e, "connect-agent-ready", wa)
         # step 3 --------------------------------------------------------------------------------
-        modes = [("Supervised", "Asks before commands"), ("Auto", "Asks only when risky"), ("Full access", "Never asks"), ("Plan", "Proposes, no edits")]
+        modes = [("Supervised", "Asks before commands"), ("Auto-accept edits", "Applies edits, asks before commands"), ("Auto", "Asks only when risky"), ("Full access", "Never asks")]
         ch = "".join('<div class="choice%s"><span class="radio%s" style="margin-top:3px"></span><div><b>%s</b><small>%s</small></div></div>'
                      % (" on" if i == 0 else "", " on" if i == 0 else "", n, d) for i, (n, d) in enumerate(modes))
         ebody3 = ('<div class="doc" style="max-width:720px;gap:14px">' + stepper(3) +
