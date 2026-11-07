@@ -73,9 +73,11 @@ def STATE(p, extra=""):
         return '<span class="t3">Draft</span>'
     return '<span class="pillx">Open</span>' + extra
 
+WATCH_TIP = "Tells you when a check fails, all checks pass, the branch conflicts with its base, or there are new comments or reviews. Yours are skipped."
+
 def WATCH(on=False, dis=False):
-    return '<span class="wt%s"><span>Watch</span><span class="tgl%s" role="switch" aria-checked="%s" aria-label="Watch"></span></span>' % (
-        " dis" if dis else "", " on" if on else "", "true" if on else "false")
+    return '<span class="wt%s" title="%s"><span>Watch</span><span class="tgl%s" role="switch" aria-checked="%s" aria-label="Watch"></span></span>' % (
+        " dis" if dis else "", WATCH_TIP, " on" if on else "", "true" if on else "false")
 
 def ROW(p, ck, watch=False, review="", foc=False, dis=False):
     st = STATE(p)
@@ -116,20 +118,20 @@ def SCREEN(chip, over="", card=None, panel_open=True, slim=False):
 NOTE_COMMON = (" Build note: the popover replaces the old Pull requests panel tab; values shown (numbers, titles, repositories, counts) are samples, "
                "and the status labels are the ones the Pull requests page uses.")
 
-THREE = (ROW(P142, CKS("fail"), review="Review requested") + ROW(P3, CKS("pass"), review="Ready to merge") + ROW(P57, CKS("none")))
+THREE = (ROW(P3, CKS("pass"), review="Ready to merge") + ROW(P57, CKS("none")) + ROW(P142, CKS("fail"), review="Review requested"))
 
 add("thread-prs-one", "Pull request chip, one linked pull request",
     "The thread header carries a chip: the pull request icon, the number and a small dot for the checks (blue while they run). One linked pull request reads “#142”. Clicking the chip opens a popover with that pull request: title, status label, checks summary, a Watch switch, and the repository and branch. Clicking the row opens the pull request page." + NOTE_COMMON,
     SCREEN(CHIP("#142", "", open_=True), POP(ROW(P142, CKS("run"), review="Review requested"))))
 
 add("thread-prs-three", "Pull request chip, three linked pull requests",
-    "With more than one pull request linked the chip reads “PRs 3”. The popover lists each one. A failing check leads in red and is the first thing in its row; a pull request that is approved with passing checks says “Ready to merge” in quiet ink; a draft is muted and has no review asked. The rows keep the thread’s own order (most recently linked first)." + NOTE_COMMON,
+    "With more than one pull request linked the chip reads “PRs 3”. The popover lists each one. A failing check leads in red and is the first thing in its row; a pull request that is approved with passing checks says “Ready to merge” in quiet ink; a draft is muted and has no review asked. The rows follow the order the service returns them: by pull request number, ascending." + NOTE_COMMON,
     SCREEN(CHIP("PRs 3", "red", open_=True), POP(THREE, head='<div class="ph0">3 linked pull requests</div>')))
 
 add("thread-prs-watch", "Pull request popover, watching",
-    "Watch is a switch on each row. Turned on, the app tells the person when that pull request’s checks finish or its review changes. It does not merge anything. The switch changes at once and the row keeps its place. Build note: what a watch notifies about is an assumption taken from the Pull requests tab it replaces.",
+    "Watch is a switch on each row. Turned on, the app tells the person when a check fails, all checks pass, the branch conflicts with its base, or there are new comments or reviews. Their own are skipped. It does not merge anything. The switch changes at once and the row keeps its place. The same text is the tooltip on the switch.",
     SCREEN(CHIP("PRs 3", "red", open_=True),
-           POP(ROW(P142, CKS("fail"), watch=True, review="Review requested") + ROW(P3, CKS("pass"), watch=True, review="Ready to merge") + ROW(P57, CKS("none")),
+           POP(ROW(P3, CKS("pass"), watch=True, review="Ready to merge") + ROW(P57, CKS("none")) + ROW(P142, CKS("fail"), watch=True, review="Review requested"),
                head='<div class="ph0">3 linked pull requests</div>')))
 
 add("thread-prs-loading", "Pull request popover, loading",
@@ -146,7 +148,7 @@ NB_OFF = '<div class="nb" role="status">' + ic("cloudoff") + "<span>You’re off
 add("thread-prs-offline", "Pull request popover, offline",
     "With no network the list stays as it was loaded and says so, with no button, because trying again can’t help yet. Refresh and the Watch switches are muted; the rows still open the cached page. It recovers by itself when the connection returns. “Offline” here means this device has no network.",
     SCREEN(CHIP("PRs 3", "red", open_=True),
-           POP(ROW(P142, CKS("fail"), dis=True, review="Review requested") + ROW(P3, CKS("pass"), dis=True, review="Ready to merge") + ROW(P57, CKS("none"), dis=True),
+           POP(ROW(P3, CKS("pass"), dis=True, review="Ready to merge") + ROW(P57, CKS("none"), dis=True) + ROW(P142, CKS("fail"), dis=True, review="Review requested"),
                FOOT("Updated 4 min ago", dis=True), head='<div class="ph0">3 linked pull requests</div>', banner=NB_OFF)))
 
 EMPTY_PR = DROW("pr", "Pull requests", '<span class="t3">No pull request yet</span>', extra=ghost("Open a pull request", None, "margin-left:8px", "ghost sm"))
@@ -158,14 +160,14 @@ add("thread-prs-empty", "Pull request chip, none linked",
 
 add("thread-prs-focus", "Pull request popover, keyboard focus",
     "Enter or Space on the chip opens the popover and puts focus on the first row. Arrow keys move between rows; Tab reaches each row’s Watch switch, then Refresh. Escape closes the popover and returns focus to the chip, as for every menu. The focus ring is 2px in --t1.",
-    SCREEN(CHIP("PRs 3", "red", open_=True), POP(ROW(P142, CKS("fail"), foc=True, review="Review requested") + ROW(P3, CKS("pass"), review="Ready to merge") + ROW(P57, CKS("none")),
+    SCREEN(CHIP("PRs 3", "red", open_=True), POP(ROW(P3, CKS("pass"), foc=True, review="Ready to merge") + ROW(P57, CKS("none")) + ROW(P142, CKS("fail"), review="Review requested"),
                                               head='<div class="ph0">3 linked pull requests</div>')))
 
 add("thread-prs-focus-closed", "Pull request chip, focus after closing",
     "After Escape or a click outside, the popover closes and focus is back on the chip, which shows the 2px ring. The chip is closed again (not pressed).",
     SCREEN(CHIP("PRs 3", "red", foc=True)))
 
-INL = ('<div class="dpr">' + ROW(P142, CKS("fail"), review="Review requested") + ROW(P3, CKS("pass"), review="Ready to merge") + ROW(P57, CKS("none")) +
+INL = ('<div class="dpr">' + ROW(P3, CKS("pass"), review="Ready to merge") + ROW(P57, CKS("none")) + ROW(P142, CKS("fail"), review="Review requested") +
        '<div class="ft"><span>' + ghost("Refresh", "refresh", "", "ghost sm") + '</span><span class="r">Updated 2 min ago</span></div></div>')
 add("thread-prs-inline", "Pull requests row in the details card, listed inline",
     "In the details card the Pull requests row opens in place and shows the same list as the popover, with the same rows, Watch switches and footer. The row’s summary reads “3 pull requests”. Rows are the same component, so a change to one is a change to both. The card is shown with only Branch and Pull requests turned on, so the list has room.",
@@ -178,7 +180,7 @@ def PTHREAD(sheet=False):
     scrim = '<div style="position:absolute;inset:0;background:rgba(0,0,0,.32);z-index:4"></div>' if sheet else ""
     shr = ""
     if sheet:
-        rows = "".join(ROW(p, c, review=r) for p, c, r in [(P142, CKS("fail"), "Review requested"), (P3, CKS("pass"), "Ready to merge"), (P57, CKS("none"), "")])
+        rows = "".join(ROW(p, c, review=r) for p, c, r in [(P3, CKS("pass"), "Ready to merge"), (P57, CKS("none"), ""), (P142, CKS("fail"), "Review requested")])
         rows = rows.replace('class="prr', 'style="" class="prr')
         shr = ('<div class="bsheet" style="height:560px" role="dialog" aria-label="Pull requests"><div class="grab"></div>'
                '<div class="sh"><b style="font-weight:500">3 linked pull requests</b><span style="margin-left:auto">' + B("x", "Close") + "</span></div>"
