@@ -12,9 +12,11 @@ This repo is the one place for the design files and the briefs that go with them
 
 ## Edit and publish
 
+Changes go through a pull request the owner reviews; see [CONTRIBUTING.md](CONTRIBUTING.md). The steps below are what the designer does on that branch.
+
 1. Edit the file in `artifacts/` (or regenerate it from `kit/`).
-2. Publish the same file path to its URL in `artifacts.json`. Publishing the same path creates a new version at the same URL.
-3. Commit and push.
+2. Commit, push the branch and open a pull request.
+3. After the owner merges, publish the same file path to its URL in `artifacts.json`. Publishing the same path creates a new version at the same URL.
 
 Keep both in step: this repo and the Artifact server should show the same version.
 
