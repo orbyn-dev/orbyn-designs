@@ -104,6 +104,8 @@ from fix_gaps import fix as fix_gaps
 e = fix_gaps(e)
 from fix_delivery import fix as fix_delivery
 e = fix_delivery(e)
+from fix_banner import fix as fix_banner
+e = fix_banner(e)
 count = e.count("<section id=")
 e = re.sub(r"\b\d+ screens, each drawn", f"{count} screens, each drawn", e)
 open(S + "/pub/orbyn-engineer-designs.html", "w").write(e)
