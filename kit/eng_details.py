@@ -51,9 +51,9 @@ R = {
     "Branch": lambda **k: DROW("branch", "Branch", M("fix/login"), "~/orbyn-engineering", **k),
     "Changes": lambda **k: DROW("diff", "Changes", num(4, 3) + ' <span class="t3">· 2 files</span>', **k),
     "Pull requests": lambda **k: DROW("pr", "Pull requests", '<span class="t2">#142</span>' + PILL_OPEN, **k),
-    "Automations": lambda **k: DROW("clock", "Automations", '<span class="t2">1 task</span>', "Next: Friday 16:00", **k),
+    "Automations": lambda **k: DROW("clock", "Automations", '<span class="t2">1 task</span>', "Next run 18:00", **k),
     "Local servers": lambda **k: DROW("globe", "Local servers", M("localhost:5173"), **k),
-    "Limits": lambda **k: DROW("activity", "Limits", '<span class="t2">62%</span>' + BAR(62), "Resets at 18:00", **k),
+    "Limits": lambda **k: DROW("activity", "Limits", '<span class="t2">5h 62% left <span class="t4">·</span> Weekly 88% left</span>', **k),
     "Usage": lambda **k: DROW("chart", "Usage", '<span class="t2">38k tokens</span>', "This thread", **k),
     "Scripts": lambda **k: DROW("term", "Scripts", '<span class="t2">4 scripts</span>', "dev · typecheck · lint · build", **k),
     "Open in editor": lambda **k: DROW("edit", "Open in editor", "⌘O", act=True, **k),
@@ -74,8 +74,9 @@ def THR(status):
 def DONE():
     return ic("check") + "Done · 1m 16s"
 
-def CONSOLE(card, thread_status=None):
-    panel = PANEL("Diff", PB(FILE("auth/redirect.ts", num(2, 1), on=True) + FILE("auth/redirect.test.ts", num(2, 2)) + HUNK()),
+def CONSOLE(card, thread_status=None, slim=False):
+    _body = FILE("auth/redirect.ts", num(2, 1), on=True) + FILE("auth/redirect.test.ts", num(2, 2)) + ("" if slim else HUNK())
+    panel = PANEL("Diff", PB(_body),
                   tabs=["Diff", "Files", "Browser", "Activity", "Side chat"], pre=card)
     return APP(THR(thread_status or DONE()), panel)
 
@@ -99,10 +100,31 @@ add("thread-details-collapsed", "Thread details card, collapsed",
     "The header collapses the card to one line and the chevron points right. The choice is remembered per window. Build note: collapsing is assumed from the card having a header; remove it if the app has no collapse.",
     CONSOLE(CARD(collapsed=True)))
 
+CSS += """
+.dauto{margin:0 8px 4px 40px;display:flex;flex-direction:column;gap:4px}
+.dauto .tk{text-align:left;display:flex;align-items:center;gap:8px;min-height:32px;padding:4px 8px;border-radius:8px;background:var(--raise);font-size:12px;color:var(--t1)}
+.dauto .tk b{font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dauto .tk small{color:var(--t3);font-size:11px}
+.dauto .tk .end{margin-left:auto;display:flex;gap:2px;flex:none}
+"""
+def TASK(name, sched, nxt, paused=False):
+    ctl = B("play" if paused else "pause", "Resume" if paused else "Pause") + B("play", "Run now") + B("edit", "Edit")
+    if paused:
+        ctl = B("play", "Resume") + B("edit", "Edit")
+    return ('<div class="tk"><span style="display:flex;flex-direction:column;align-items:flex-start;min-width:0;flex:1"><b>%s</b><small>%s · %s</small></span>'
+            '<span class="end">%s</span></div>') % (name, sched, nxt, ctl)
+
+AUTO_ROW = (DROW("clock", "Automations", '<span class="t2">2 tasks</span>', "Next run 18:00", extra=ic("down"))
+            + '<div class="dauto">' + TASK("Nightly typecheck", "Every day at 18:00", "Next run 18:00")
+            + TASK("Weekly dependency check", "Mondays at 09:00", "Paused", paused=True) + '</div>')
+add("thread-details-automations", "Thread details card, Automations open",
+    "The row lists only the scheduled tasks bound to this thread, with the same controls as Settings › Scheduled tasks: Pause or Resume, Run now and Edit. An enabled task shows its next run time, refreshed every 30 seconds; a paused task says Paused and offers Resume. With none, the row says “No automations on this thread” (see the empty card). The card is shown with three rows turned on so the open list has room.",
+    CONSOLE(CARD(on=["Branch", "Automations", "Open in editor"], over={"Automations": AUTO_ROW}), slim=True))
+
 EMPTY = {
     "Changes": DROW("diff", "Changes", '<span class="t3">No changes</span>'),
     "Pull requests": DROW("pr", "Pull requests", '<span class="t3">Not opened</span>'),
-    "Automations": DROW("clock", "Automations", '<span class="t3">None</span>'),
+    "Automations": DROW("clock", "Automations", '<span class="t3">No automations on this thread</span>'),
     "Local servers": DROW("globe", "Local servers", '<span class="t3">None running</span>'),
     "Scripts": DROW("term", "Scripts", '<span class="t3">None in this project</span>'),
 }
@@ -110,14 +132,14 @@ add("thread-details-empty", "Thread details card, nothing yet",
     "A new thread with no changes, no pull request, no tasks, no running servers and no scripts. Each row says so in quiet text instead of disappearing, so the card keeps its shape. Branch, Limits and Open in editor still show.",
     CONSOLE(CARD(over=EMPTY), thread_status=ic("clock") + "Ready"))
 
-NEAR = DROW("activity", "Limits", '<span class="amb">82%</span>' + BAR(82, True), "Resets at 18:00")
+NEAR = DROW("activity", "Limits", '<span class="amb">5h 18% left</span> <span class="t4">·</span> <span class="t2">Weekly 88% left</span>')
 add("thread-details-limit-near", "Thread details card, a limit near the cap",
-    "From 80% the value turns amber with --amber-text and the bar fills in amber. Nothing else on the card changes. The 80% threshold is an assumption.",
+    "The row shows exactly what the app shows, “<window> N% left” for each limit window, on a fixed check interval. A window turns amber with --amber-text at 20% left or less; the other window stays quiet. Build note: the amber state is new behaviour, built together with the card.",
     CONSOLE(CARD(over={"Limits": NEAR})))
 
-REACHED = DROW("activity", "Limits", '<span class="amb">Reached</span>' + BAR(100, True), "Resets at 18:00")
+REACHED = DROW("activity", "Limits", '<span class="amb">5h 0% left</span> <span class="t4">·</span> <span class="t2">Weekly 88% left</span>')
 add("thread-details-limit-reached", "Thread details card, a limit reached",
-    "At the cap the row says Reached in amber with a full bar and when it resets. The thread shows its own limit banner as before; the card only repeats the state. Amber because the limit needs you (wait or switch model), not because anything failed.",
+    "At 0% left the window reads “5h 0% left” and stays amber, not red, because the next step is the person’s call (wait or switch model) and nothing has failed. The thread’s limit banner carries the action; the card only repeats the state.",
     CONSOLE(CARD(over={"Limits": REACHED}),
             thread_status='<span class="dot amber"></span>Usage limit reached'))
 
