@@ -102,6 +102,8 @@ from fix_dialogs2 import fix as fix_dialogs2
 e = fix_dialogs2(e)
 from fix_gaps import fix as fix_gaps
 e = fix_gaps(e)
+from fix_delivery import fix as fix_delivery
+e = fix_delivery(e)
 count = e.count("<section id=")
 e = re.sub(r"\b\d+ screens, each drawn", f"{count} screens, each drawn", e)
 open(S + "/pub/orbyn-engineer-designs.html", "w").write(e)
