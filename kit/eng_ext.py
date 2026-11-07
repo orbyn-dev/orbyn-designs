@@ -25,7 +25,7 @@ mem_rows = [
  ("Effort capped at medium on Sonnet", "Personal", "Claude", "19 Oct", status("Stale","planned")),
 ]
 def memtable():
-    return '<div class="tbl" style="padding:0 28px">' + '<div class="mem" style="min-height:26px;color:var(--t4);font-size:11.5px;border-top:0"><span>Memory</span><span>Saved by</span><span>When</span><span></span></div>' + "".join(
+    return '<div class="tbl" style="padding:0 28px">' + '<div class="mem" style="min-height:26px;color:var(--t3);font-size:11.5px;border-top:0"><span>Memory</span><span>Saved by</span><span>When</span><span></span></div>' + "".join(
         f'<div class="mem"><div><span class="t">{t}</span><small>{s}</small></div><span class="t3">{b}</span><span class="t3">{w}</span><span>{st}</span></div>' for t,s,b,w,st in mem_rows) + '</div>'
 
 memory = ew("Memory", ph("Memory", "148 entries · synced on 2 machines", ghost("Export") + btn("Add memory","plus")) +

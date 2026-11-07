@@ -445,7 +445,7 @@ def pcard(state):
      "unknown": (status("Can’t confirm","err"), "Standard protection, last confirmed 3 Nov", "The latest change is signed by a device this Mac doesn’t know. This device keeps the setting it last confirmed.", f'{btn("Review devices", kind="btn sm")}{ghost("Details", kind="ghost sm")}'),
     }[state]
     st, title, body, acts = rows
-    adv = f'<div class="srow" style="opacity:.6"><div class="lab2"><b>Advanced protection</b><small>Only your devices hold the keys.</small></div>{status("Planned","planned")}</div>'
+    adv = f'<div class="srow"><div class="lab2"><b>Advanced protection</b><small>Only your devices hold the keys.</small></div>{status("Planned","planned")}</div>'
     red = ' style="box-shadow:inset 0 0 0 1px var(--red-bg)"' if state in ("rollback","fork","unknown","badsig","gap","invalid","nodate") else ""
     return f'''<div class="card"{red} style="gap:8px;background:var(--main);box-shadow:0 0 0 1px var(--line)"><div style="display:flex;gap:10px;align-items:center">{ic("shield")}<b style="font-weight:500;color:var(--t1)">{title}</b><span style="margin-left:auto">{st}</span></div><span class="t2" style="font-size:12.5px">{body}</span>{f'<div style="display:flex;gap:6px">{acts}</div>' if acts else ""}</div>{adv}'''
 
@@ -725,7 +725,7 @@ EMAIL_CSS = """
 .mlogo{display:flex;align-items:center;gap:8px;color:var(--t1)}.mlogo b{font-weight:500}
 .mcode{font-family:var(--mono);font-size:30px;letter-spacing:.18em;color:var(--t1);background:var(--raise);border-radius:10px;padding:14px 18px;width:max-content}
 .mbtn{display:inline-flex;align-items:center;height:40px;padding:0 18px;border-radius:10px;background:var(--btn);color:var(--btnt);font-weight:500;width:max-content;text-decoration:none}
-.mfoot{border-top:1px solid var(--line);padding-top:12px;font-size:12px;color:var(--t4)}
+.mfoot{border-top:1px solid var(--line);padding-top:12px;font-size:12px;color:var(--t3)}
 .mtext{margin:0;padding:16px;font-family:var(--mono);font-size:12px;line-height:1.6;color:var(--t1);white-space:pre-wrap}
 """
 

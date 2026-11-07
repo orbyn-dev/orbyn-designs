@@ -39,7 +39,7 @@ EMAIL_CSS = """
 .mlogo{display:flex;align-items:center;gap:8px;color:var(--t1)}.mlogo b{font-weight:500}
 .mcode{font-family:var(--mono);font-size:30px;letter-spacing:.18em;color:var(--t1);background:var(--raise);border-radius:10px;padding:14px 18px;width:max-content}
 .mbtn{display:inline-flex;align-items:center;height:40px;padding:0 18px;border-radius:10px;background:var(--btn);color:var(--btnt);font-weight:500;width:max-content;text-decoration:none}
-.mfoot{border-top:1px solid var(--line);padding-top:12px;font-size:12px;color:var(--t4)}
+.mfoot{border-top:1px solid var(--line);padding-top:12px;font-size:12px;color:var(--t3)}
 .mtext{margin:0;padding:16px;font-family:var(--mono);font-size:12px;line-height:1.6;color:var(--t1);white-space:pre-wrap}
 """
 

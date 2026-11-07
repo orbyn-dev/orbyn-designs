@@ -141,7 +141,7 @@ CSS = """
 .numin{display:inline-flex;align-items:center;gap:8px;font-size:12.5px}
 .numin .box{min-width:56px;height:28px;border:1px solid var(--line2);border-radius:8px;display:inline-flex;align-items:center;padding:0 10px;color:var(--t1);background:var(--main);font-variant-numeric:tabular-nums}
 .tin{height:28px;border:1px solid var(--line2);border-radius:8px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;color:var(--t1);background:var(--main);font-size:12.5px;overflow:hidden;white-space:nowrap}
-.tin.mono{font-family:var(--mono);font-size:11.5px;color:var(--t2)}.tin.ph{color:var(--t4)}
+.tin.mono{font-family:var(--mono);font-size:11.5px;color:var(--t2)}.tin.ph{color:var(--t3)}
 .tx{border:1px solid var(--line2);border-radius:10px;padding:8px 10px;color:var(--t1);background:var(--main);font-size:12.5px;line-height:1.5;overflow:hidden}
 .swc{display:inline-block;width:18px;height:18px;border-radius:5px;box-shadow:inset 0 0 0 1px var(--line2);flex:none}
 .tokg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}

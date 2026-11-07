@@ -106,7 +106,7 @@ BASE_STEPS = STEPS(STEP("eye", "Read 4 files"),
 
 
 def DIV(t, st=""):
-    return ('<div style="display:flex;align-items:center;gap:10px;color:var(--t4);font-size:12px;%s">'
+    return ('<div style="display:flex;align-items:center;gap:10px;color:var(--t3);font-size:12px;%s">'
             '<span style="flex:1;height:1px;background:var(--line)"></span>%s<span style="flex:1;height:1px;background:var(--line)"></span></div>') % (st, t)
 
 

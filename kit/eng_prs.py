@@ -18,7 +18,7 @@ CSS = EXTRA + """
 .pillx.blue{background:var(--blue-bg);color:var(--blue)}
 .plog{font-family:var(--mono);font-size:11.5px;line-height:1.7;color:var(--t2);background:var(--main);box-shadow:inset 0 0 0 1px var(--line);border-radius:10px;padding:10px 12px;white-space:pre;overflow:hidden}
 .plog .f{color:var(--red)}
-.plog .d{color:var(--t4)}
+.plog .d{color:var(--t3)}
 .phone .prow{display:flex;flex-direction:column;gap:3px;padding:12px 0;border-top:1px solid var(--line)}
 .phone .prow:first-child{border-top:0}
 """

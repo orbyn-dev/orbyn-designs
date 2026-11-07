@@ -13,7 +13,7 @@ TOOLCSS = """
 .tcr .tlb.tlfill{flex:1 1 auto}
 .tcr .tln{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono);font-size:11px;color:var(--t3)}
 .tcr .tln a{font-family:var(--sans);font-size:12.5px;color:var(--t2);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
-.tcr .du{font-family:var(--mono);font-size:11px;color:var(--t4);text-align:right;white-space:nowrap}
+.tcr .du{font-family:var(--mono);font-size:11px;color:var(--t3);text-align:right;white-space:nowrap}
 .tcr .chev{display:grid;place-items:center;color:var(--t4)}
 .tcr.is-open .chev svg{transform:rotate(90deg)}
 .tcr.is-open .tla{color:var(--t2)}
@@ -22,7 +22,7 @@ TOOLCSS = """
 .tcr .du .er,.cf .er{color:var(--red)}
 .tcr.s-warn .tic,.tcr.s-warn .tlb{color:var(--amber)}
 .tcr .du .am{color:var(--amber)}
-.tcr.s-stop .tic,.tcr.s-stop .tlb,.tcr.s-wait .tic,.tcr.s-wait .tlb,.tcr.s-wait .tla{color:var(--t4)}
+.tcr.s-stop .tic,.tcr.s-stop .tlb,.tcr.s-wait .tic,.tcr.s-wait .tlb,.tcr.s-wait .tla{color:var(--t3)}
 .tctip{position:absolute;left:22px;right:4px;top:30px;z-index:3;background:var(--main);border-radius:10px;padding:8px 10px;box-shadow:0 10px 30px rgba(0,0,0,.14),0 0 0 1px var(--line2);font:11.5px/1.6 var(--mono);color:var(--t1);white-space:pre-wrap;overflow-wrap:anywhere}
 .app[data-th="dark"] .tctip,.app[data-th="dim"] .tctip{box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 1px var(--line2)}
 .cb{margin:2px 4px 8px 22px;background:var(--raise);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0;display:flex;flex-direction:column;flex:none}
@@ -35,17 +35,17 @@ TOOLCSS = """
 .cm .cx{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .cm .cx.sans{font-family:var(--sans);font-size:12.5px;line-height:1.5;padding-top:1px}
 .cm .icb{width:24px;height:24px;margin-top:-2px}
-.cm .ex{font-family:var(--sans);font-size:11.5px;color:var(--t4);align-self:center;flex:none}
+.cm .ex{font-family:var(--sans);font-size:11.5px;color:var(--t3);align-self:center;flex:none}
 .co{padding:8px 12px;font:11.5px/1.65 var(--mono);color:var(--t2);white-space:pre-wrap;overflow-wrap:anywhere}
-.co .p{color:var(--t4)}.co .ok{color:var(--t1)}.co .er{color:var(--red)}.co .wa{color:var(--amber)}
+.co .p{color:var(--t3)}.co .ok{color:var(--t1)}.co .er{color:var(--red)}.co .wa{color:var(--amber)}
 .co.cap{max-height:244px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 calc(100% - 44px),transparent);mask-image:linear-gradient(#000 calc(100% - 44px),transparent)}
 .co.scr{max-height:260px;overflow:auto}
 .co.nowrap{white-space:pre;overflow-wrap:normal;overflow-x:auto}
-.co.mute{font-family:var(--sans);font-size:12px;color:var(--t4)}
+.co.mute{font-family:var(--sans);font-size:12px;color:var(--t3)}
 .co.tail{padding-top:6px;padding-bottom:6px}
 .mo{display:flex;align-items:center;gap:6px;height:28px;padding:0 12px;font-size:12px;color:var(--t2)}
 .mo .sp{flex:1}.mo .t4{font-size:11.5px}
-.cf{display:flex;align-items:center;gap:8px;min-height:30px;padding:3px 5px 3px 12px;font-size:11.5px;color:var(--t4)}
+.cf{display:flex;align-items:center;gap:8px;min-height:30px;padding:3px 5px 3px 12px;font-size:11.5px;color:var(--t3)}
 .cf .tfm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cf .bt{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 7px;border-radius:7px;color:var(--t3);flex:none;white-space:nowrap}
 .cf .bt:hover,.cf .bt.on{background:var(--sel);color:var(--t1)}
@@ -54,7 +54,7 @@ TOOLCSS = """
 .wn .ac{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .wn .ac .sp{flex:1}
 .kvs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;padding:8px 12px;font:11.5px/1.65 var(--mono)}
-.kvs b{font-weight:400;color:var(--t4)}.kvs span{color:var(--t1);min-width:0;overflow-wrap:anywhere}
+.kvs b{font-weight:400;color:var(--t3)}.kvs span{color:var(--t1);min-width:0;overflow-wrap:anywhere}
 .cb .src{overflow:hidden;padding:6px 0}
 .cb .hunk{margin:0;border:0;border-radius:0}
 .cb .hunk .hh{background:transparent}
@@ -65,20 +65,20 @@ TOOLCSS = """
 .rs .r1.one{grid-template-columns:14px minmax(0,1fr) auto}
 .td{display:flex;flex-direction:column;padding:4px 0}
 .td .t1r{display:flex;align-items:center;gap:9px;min-height:26px;padding:0 12px;font-size:12.5px;color:var(--t2)}
-.td .t1r.tdone{color:var(--t4)}
+.td .t1r.tdone{color:var(--t3)}
 .td .t1r.tnow{color:var(--t1)}
 .td .bx{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--line2);flex:none;display:grid;place-items:center}
 .td .tdone .bx{border:0;color:var(--t3)}
 .thumb2{width:120px;height:80px;border-radius:8px;background:var(--main);box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;color:var(--t4);flex:none}
 .imgrow{display:flex;gap:12px;align-items:center;padding:10px 12px}
 .imgrow .mt{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:12.5px;color:var(--t1)}
-.tchint{display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:var(--t4);font-size:11.5px}
+.tchint{display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:var(--t3);font-size:11.5px}
 .tchint kbd{font-family:var(--mono);font-size:10.5px;color:var(--t2);background:var(--raise);border-radius:5px;padding:1px 5px;margin-right:4px}
 .tcmini{display:flex;align-items:center;gap:6px;justify-content:flex-end;margin:0 0 4px;color:var(--t3);font-size:12px}
 .tcmini .sep{width:1px;height:12px;background:var(--line2)}
 .tcmini .lk{color:var(--t2);height:24px;padding:0 8px;border-radius:7px;display:inline-flex;align-items:center}
 .tcmini .lk:hover{background:var(--raise)}
-.tcmini .cnt{margin-right:auto;color:var(--t4)}
+.tcmini .cnt{margin-right:auto;color:var(--t3)}
 .pscrim{position:absolute;inset:0;background:rgba(0,0,0,.16);z-index:3}
 .psheet{position:absolute;left:0;right:0;bottom:0;z-index:4;background:var(--main);border-radius:20px 20px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.14),0 0 0 1px var(--line2);padding:8px 16px 26px;display:flex;flex-direction:column;gap:10px;max-height:78%}
 .app[data-th="dark"] .psheet,.app[data-th="dim"] .psheet{box-shadow:0 -10px 30px rgba(0,0,0,.6),0 0 0 1px var(--line2)}

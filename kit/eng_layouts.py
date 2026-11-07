@@ -21,7 +21,7 @@ CSS = EXTRA + """
 .ldrawer .side{width:224px;flex:none}
 .bptbl{display:grid;grid-template-columns:150px 120px minmax(0,1fr) minmax(0,1fr);gap:0;font-size:12.5px;color:var(--t2);line-height:1.5}
 .bptbl>div{padding:10px 12px;border-top:1px solid var(--line)}
-.bptbl>div.h{color:var(--t4);font-size:11.5px;border-top:0}
+.bptbl>div.h{color:var(--t3);font-size:11.5px;border-top:0}
 .bptbl>div.w{color:var(--t1);font-family:var(--mono);font-size:12px}
 .bpbar{display:flex;height:34px;border-radius:9px;overflow:hidden;font-size:11.5px;color:var(--t2);margin:6px 0 0;box-shadow:inset 0 0 0 1px var(--line)}
 .bpbar span{display:flex;align-items:center;justify-content:center;border-left:1px solid var(--line);white-space:nowrap;padding:0 8px}

@@ -12,7 +12,7 @@ CSS = E.CSS + """
 .tbx.narrow .tbs .fld{flex:1}
 .fld.sr{width:210px;flex:none}
 .fld.sr .inp{height:28px;border-radius:9px;padding:0 6px 0 9px;gap:6px;font-size:12.5px}
-.fld.sr .inp kbd{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--t4);padding-right:3px}
+.fld.sr .inp kbd{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--t3);padding-right:3px}
 .fld.sr .inp .v{flex:1;min-width:0}
 .fld .inp .ph{padding:0;display:inline;flex:1;white-space:nowrap;overflow:hidden}
 .tok{display:inline-flex;align-items:center;gap:2px;height:20px;padding:0 2px 0 7px;border-radius:6px;background:var(--raise);color:var(--t1);font-size:11.5px;flex:none}
@@ -20,7 +20,7 @@ CSS = E.CSS + """
 .tok .icb svg,.fchip .icb svg{width:10px;height:10px}
 .caret{display:inline-block;width:1.5px;height:14px;background:var(--t1);margin-left:1px;vertical-align:-3px}
 .sel.on{box-shadow:inset 0 0 0 1px var(--line2);background:var(--main)}
-.sel .t4,.tbr .upd{color:var(--t4);font-size:11.5px;white-space:nowrap}
+.sel .t4,.tbr .upd{color:var(--t3);font-size:11.5px;white-space:nowrap}
 .dots{display:inline-flex}
 .dots i{width:8px;height:8px;border-radius:50%;margin-right:-3px;box-shadow:0 0 0 1.5px var(--raise)}
 .chiprow{display:flex;gap:6px;padding:0 28px 10px;align-items:center;flex-wrap:wrap}
@@ -57,7 +57,7 @@ CSS = E.CSS + """
 .prs{display:flex;align-items:center;gap:8px;height:30px;padding:0 9px;border-radius:8px;color:var(--t3);white-space:nowrap;font-size:12.5px}
 .prs.kf{background:var(--raise);box-shadow:inset 0 0 0 1.5px var(--t2)}
 .prs .pn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.prs .hd{color:var(--t4);font-size:11.5px}
+.prs .hd{color:var(--t3);font-size:11.5px}
 .prs b{font-weight:500;color:var(--t1)}
 .av{width:20px;height:20px;border-radius:50%;background:var(--line2);color:var(--t1);font-size:9.5px;display:grid;place-items:center;flex:none}
 .phone .bsheet{height:650px;padding:8px 0 0;gap:0}

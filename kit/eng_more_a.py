@@ -30,7 +30,7 @@ add("x-diff-binary", "Diff: binary file",
     "No hunk for a binary file. Show its size change and a preview when it is an image.",
     WITH_PANEL("Diff", PB(FILE("auth/redirect.ts", num(2, 1)) + FILE("public/logo.png", '<span class="num">binary</span>', on=True) +
                           '<div style="padding:12px 14px;display:flex;flex-direction:column;gap:10px"><div class="card" style="flex-direction:row;gap:14px;align-items:center">'
-                          '<div style="width:96px;height:72px;border-radius:8px;background:var(--main);box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;color:var(--t4)">' + ic("image", False) + '</div>'
+                          '<div style="width:96px;height:72px;border-radius:8px;background:var(--main);box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;color:var(--t3)">' + ic("image", False) + '</div>'
                           '<div style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:500">logo.png</b><span class="t3">Binary file · 18 kB to 22 kB</span><span class="t3">256 × 256 · PNG</span></div></div>'
                           '<div style="display:flex;gap:6px">' + SEG("After", "Before", "Side by side") + '</div></div>')))
 

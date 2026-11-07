@@ -44,7 +44,7 @@ def down(restarting=False, tab="Diff"):
               f'<span class="icb" style="opacity:.4" aria-label="Pick element, unavailable">{ic("cursor")}</span></div>'
               f'<div class="banner" style="margin:10px">{ic("clock")}Sending to the thread is paused while the service is away.</div>'
               f'<div style="padding:18px 22px;display:flex;flex-direction:column;gap:10px;max-width:300px"><b style="font-weight:500;font-size:16px;color:var(--t1)">Sign in</b>'
-              f'<span class="card" style="padding:8px 10px;color:var(--t4)">Email</span><span class="card" style="padding:8px 10px;color:var(--t4)">Password</span></div></div>')
+              f'<span class="card" style="padding:8px 10px;color:var(--t3)">Email</span><span class="card" style="padding:8px 10px;color:var(--t3)">Password</span></div></div>')
     else:
         pb = (f'<div class="pbody" style="padding:20px 16px;gap:8px"><div class="card" style="gap:8px"><b style="font-weight:500;color:var(--t1)">Waiting for the Orbyn service</b>'
               f'<span class="t3" style="font-size:12.5px">{lines[tab]}</span></div></div>')
@@ -68,7 +68,7 @@ def phone_remote():
 CSS = """
 .cdefs{display:flex;flex-direction:column;font-size:12.5px}
 .cdef{display:grid;grid-template-columns:150px repeat(5,minmax(0,1fr));gap:14px;padding:10px 0;border-top:1px solid var(--line);color:var(--t2);line-height:1.5}
-.cdef b{font-weight:500;color:var(--t1)}.cdef.h{color:var(--t4);font-size:11.5px;border-top:0}
+.cdef b{font-weight:500;color:var(--t1)}.cdef.h{color:var(--t3);font-size:11.5px;border-top:0}
 """
 
 HID = " Hidden in the app until the service reports it (data-gated)."
