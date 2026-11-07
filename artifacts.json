@@ -1,0 +1,20 @@
+{
+  "note": "Every file here is published to the Artifact server at the url shown. Edit the file, then publish the same file path to that url, then commit and push.",
+  "artifacts": [
+    {"file": "artifacts/planner-designs.html", "title": "Orbyn Planner Designs", "url": "https://claude.ai/artifact/7DCiHUzLLfBa3t8ojwiPVM"},
+    {"file": "artifacts/engineer-designs.html", "title": "Orbyn Engineer Designs", "url": "https://claude.ai/artifact/3eQpeKJkUAYqLZM84HuqJS"},
+    {"file": "artifacts/notes-designs.html", "title": "Orbyn Notes Designs", "url": "https://claude.ai/artifact/2XHLdGD3EGn8PVckxpf7BE"},
+    {"file": "artifacts/studio-designs.html", "title": "Orbyn Studio Designs", "url": "https://claude.ai/artifact/YYzXn99Cs4VXAAgmVBka9S"},
+    {"file": "artifacts/account-designs.html", "title": "Orbyn Account Designs", "url": "https://claude.ai/artifact/WhGSaHqkZr7A8SSK7rFFBv"},
+    {"file": "artifacts/orbyn-dev-designs.html", "title": "orbyn.dev Designs", "url": "https://claude.ai/artifact/9P4GXKMwzexyif5B84Jage", "also": "previews/*.html are the iframe previews"},
+    {"file": "artifacts/motion-designs.html", "title": "Orbyn Motion Designs", "url": "https://claude.ai/artifact/5jzYRwCi69H8iFp7PFhRnT"},
+    {"file": "artifacts/components.html", "title": "Orbyn Components", "url": "https://claude.ai/artifact/Frmh7mz3Pb5oeas9ktrG5N"},
+    {"file": "artifacts/platform-plan.html", "title": "Orbyn Platform Plan", "url": "https://claude.ai/artifact/BBhxZSmXRg1DawhLVRbsNc"},
+    {"file": "artifacts/engineering-phase-0.html", "title": "Engineering Redesign Phase 0", "url": "https://claude.ai/artifact/3wm55rnLNQG4YQwCvQQDLq"}
+  ],
+  "not_here": [
+    {"title": "Orbyn Product Line Plan", "url": "https://claude.ai/artifact/ARvZq9n6jayX42VGaAcibJ", "why": "Claude Docs document; content lives in the Docs service"},
+    {"title": "Orbyn Monetization Plan", "url": "https://claude.ai/artifact/Y4Rf8BoZDjRS5dFwUxrtv9", "why": "Claude Docs document"},
+    {"title": "Orbyn Domains and Hosting Plan", "url": "https://claude.ai/artifact/WTsLDhHaXKwNxdUzHJuyTU", "why": "Claude Docs document"}
+  ]
+}

@@ -1,0 +1,842 @@
+from kit import *
+
+URL = "account.orbyn.dev"
+APPS = [("pl", "calcheck", "Orbyn Planner"), ("no", "note", "Orbyn Notes"), ("st", "film", "Orbyn Studio"), ("en", "term", "Orbyn Engineering")]
+
+def appi(k, sm=True):
+    a = {x[0]: x for x in APPS}[k]
+    return f'<span class="appi{" sm" if sm else ""} ap-{k}" aria-hidden="true">{ic(a[1])}</span>'
+
+def aside(active):
+    items = [("Overview", "home"), ("Devices", "laptop"), ("Protection", "shield"), ("Recovery", "key"), ("Connected apps", "plug"), ("Plan and billing", "card"), ("Activity", "activity")]
+    head = '<div style="display:flex;align-items:center;gap:10px;padding:8px 8px 12px"><span class="avatar" style="background:#3b82f6">SA</span><div style="display:flex;flex-direction:column;line-height:1.3"><b style="font-weight:500;color:var(--t1)">Sam Arden</b><small class="t3" style="font-size:11.5px">sam@example.com</small></div></div>'
+    return side([dict(label=l, icon=i, on=(l == active)) for l, i in items], search="Search settings", head=head,
+                bottom=nav("Sign out", "x"))
+
+def acct(active, body, url=URL, style=""):
+    return win("", body, url=url, sidebar=aside(active), style=style)
+
+# Overview
+overview = acct("Overview", ph("Account", "Sam Arden · Plus", btn("Upgrade to Pro", kind="btn accent")) + f"""
+<div class="grid4" style="padding:6px 28px 0">
+<div class="stat"><small>Plan</small><b>Plus</b></div><div class="stat"><small>Devices</small><b>3</b></div>
+<div class="stat"><small>Protection</small><b>Standard</b></div><div class="stat"><small>Connected apps</small><b>4</b></div></div>
+<div class="cols"><div class="blk">
+<div class="bh"><b>Your apps</b><span>One account, signed in everywhere</span></div>
+{''.join(f'<div class="srow">{appi(k)}<div class="lab2"><b>{n}</b><small>{s}</small></div>{st}</div>' for k,n,s,st in [
+ ("pl","Orbyn Planner","Synced on 3 devices · 2 minutes ago",status("Synced","ok")),
+ ("no","Orbyn Notes","Synced on 2 devices · just now",status("Synced","ok")),
+ ("st","Orbyn Studio","Local only · Pro adds storage and sharing",status("Free","neutral",False)),
+ ("en","Orbyn Engineering","This Mac · Pro adds remote access and sync",status("Free","neutral",False))])}
+</div><div class="blk">
+<div class="bh"><b>Needs you</b><span>1</span></div>
+<div class="ask" style="flex-direction:column;align-items:stretch;gap:8px"><span class="lab"><span class="dot amber"></span>Needs you</span><span class="q">Save a recovery key</span><span class="why">If you lose every device, a recovery key is the only other way back in.</span><div style="display:flex;gap:6px">{btn("Create recovery key", kind="btn sm")}{ghost("Later", kind="ghost sm")}</div></div>
+<div class="bh" style="padding-top:16px"><b>Recent activity</b></div>
+{kv("Signed in on Pixel 8","Today 08:12")}{kv("Orbyn Notes granted to Orbyn Engineering","Yesterday")}{kv("Plan renewed · $4.00","1 Nov")}
+</div></div>""")
+
+devices = acct("Devices", ph("Devices", "3 trusted devices", ghost("Add a device", "plus")) + f"""
+<div class="pad"><div class="tbl">
+<div class="tr h" style="grid-template-columns:28px minmax(0,1fr) 180px 150px 110px"><span></span><span>Device</span><span>Apps</span><span>Last active</span><span></span></div>
+{''.join(f'<div class="tr" style="grid-template-columns:28px minmax(0,1fr) 180px 150px 110px">{ic(i, sm=False)}<span><span style="color:var(--t1)">{n}</span><br><small class="t3">{d}</small></span><span style="display:flex;gap:4px">{"".join(appi(a) for a in ap)}</span><span class="t3">{l}</span><span>{r}</span></div>' for i,n,d,ap,l,r in [
+ ("laptop","MacBook Air","This device · macOS 16",["pl","no","st","en"],"Now",status("This device","neutral",False)),
+ ("phone","iPhone 16","iOS 20 · Planner, Notes",["pl","no"],"8 minutes ago",ghost("Remove", kind="ghost sm")),
+ ("phone","Pixel 8","Android 17 · Planner",["pl"],"Today 08:12",ghost("Remove", kind="ghost sm")),
+ ("globe","Chrome on Windows","Web · approved for 1 hour",["pl"],"Expired 3 Nov",status("Expired","planned",False))])}
+</div>
+<div class="banner">{ic("info")}Removing a device signs it out of every Orbyn app and deletes its keys. Its unsynced changes are lost.</div></div>""")
+
+remove_dlg = acct("Devices", ph("Devices", "3 trusted devices") + f"""<div class="scrim"><div class="dlg" style="width:420px"><h4>Remove Pixel 8?</h4><p>Pixel 8 is signed out of Orbyn Planner and its keys are deleted. It can sign in again only with a trusted device or your recovery key.</p><div class="acts">{ghost("Cancel")}{btn("Remove device", kind="danger")}</div></div></div>""")
+
+approve = acct("Devices", f"""<div class="public" style="background:var(--main)"><div class="authcard" style="width:420px;gap:14px">
+<span class="lab" style="display:inline-flex;gap:7px;align-items:center;color:var(--amber);font-weight:500;font-size:12px"><span class="dot amber"></span>Needs you</span>
+<h4 style="font-size:18px;font-weight:500;margin:0;text-align:left">Approve a new sign-in</h4>
+<p class="t3" style="text-align:left;margin:0">Someone is signing in to Orbyn Notes. Approve only if it’s you.</p>
+{kv("Device","iPad Air · Safari")}{kv("Near","Lisbon, Portugal")}{kv("Time","Today 14:02")}
+<div style="display:flex;justify-content:center;gap:10px;padding:8px 0"><span class="mono" style="font-size:22px;letter-spacing:.2em;color:var(--t1)">482 913</span></div>
+<span class="t3" style="font-size:12px">Check the same code shows on the new device.</span>
+<div style="display:flex;gap:8px">{ghost("This wasn’t me", kind="ghost lg", style="flex:1;justify-content:center")}{btn("Approve", kind="btn lg", style="flex:1;justify-content:center")}</div></div></div>""")
+
+protection = acct("Protection", ph("Data protection", "Applies to every Orbyn app") + f"""
+<div class="pad" style="max-width:760px">
+<div class="choice on"><span class="radio on" style="margin-top:3px"></span><div style="flex:1"><b>Standard protection</b><small>Your data is encrypted on your devices before it’s uploaded. Orbyn keeps a recovery key in a hardware vault, so you can get back in with your email and a trusted device.</small></div>{status("On","ok")}</div>
+<div class="choice"><span class="radio" style="margin-top:3px"></span><div style="flex:1"><b>Advanced protection</b><small>Only your devices hold the keys. Orbyn can’t read your data or recover it. Web sign-in needs approval from a trusted device each time, and share links are off.</small></div>{status("Plus and Pro","neutral",False)}</div>
+<div class="bh" style="padding-top:8px"><b>What each app encrypts</b></div>
+{''.join(srow(n, s, status("Encrypted","ok")) for n,s in [("Orbyn Planner","Tasks, lists, projects, events, attachments"),("Orbyn Notes","Notes, clips, cards, journal pages"),("Orbyn Studio","Projects, audio, renders in cloud storage"),("Orbyn Engineering","Memory, threads and settings that sync")])}
+<div style="display:flex;gap:8px;justify-content:flex-end">{btn("Turn on Advanced protection")}</div></div>""")
+
+adv_flow = acct("Protection", ph("Turn on Advanced protection", "Step 2 of 3") + f"""
+<div class="pad" style="max-width:640px;gap:14px">
+<div class="prog"><i style="width:66%"></i></div>
+<h5 style="margin:6px 0 0;font-size:16px;font-weight:500;color:var(--t1)">Save your recovery key</h5>
+<p class="t3" style="margin:0">With Advanced protection, this key and your trusted devices are the only ways back in. Orbyn can’t reset it.</p>
+<div class="card" style="font-family:var(--mono);font-size:15px;letter-spacing:.06em;color:var(--t1);align-items:center;padding:20px">ORB4 K2P9 7TQM XW3H 9QXA LC2D</div>
+<div style="display:flex;gap:8px">{ghost("Copy", "copy")}{ghost("Download as PDF", "download")}{ghost("Print")}</div>
+<span class="chk"><span class="check done"></span>I saved my recovery key somewhere safe</span>
+<div style="display:flex;gap:8px;justify-content:space-between">{ghost("Back")}{btn("Continue")}</div></div>""")
+
+recovery = acct("Recovery", ph("Recovery", "Ways back in if you lose a device") + f"""
+<div class="pad" style="max-width:760px">
+{srow("Trusted devices", "MacBook Air, iPhone 16, Pixel 8", ghost("Manage", kind="ghost sm"))}
+{srow("Recovery key", "Not created yet", status("Needs you","warn"))}
+{srow("Recovery contact", "Maya Lin can confirm it’s you. She can’t see your data.", ghost("Change", kind="ghost sm"))}
+{srow("Email", "sam@example.com · verified", ghost("Change", kind="ghost sm"))}
+<div class="banner warn"><span class="lab" style="display:inline-flex;gap:7px;align-items:center;color:var(--amber);font-weight:500"><span class="dot amber"></span>Needs you</span>Create a recovery key before you turn on Advanced protection.<div class="end">{btn("Create recovery key", kind="btn sm")}</div></div></div>""")
+
+recover_flow = win("", f"""<div class="public"><div class="authcard" style="width:400px">
+<b style="font-weight:500;font-size:18px;color:var(--t1)">Recover your account</b>
+<p class="t3" style="margin:0;text-align:left">Enter your recovery key. Every device you don’t approve again will be signed out.</p>
+{field("Recovery key", "ORB4 K2P9 7TQM XW3H 9QXA LC2", state="error", hint="That key is one group short. Recovery keys have 6 groups of 4.", mono=True)}
+{btn("Recover", kind="btn lg dis", style="justify-content:center")}
+<span class="t3" style="font-size:12px">No key? <span class="link">Ask your recovery contact</span></span></div></div>""", url=URL + "/recover")
+
+connected = acct("Connected apps", ph("Connected apps", "What each app and agent can see") + f"""
+<div class="pad"><div class="tbl">
+<div class="tr h" style="grid-template-columns:28px minmax(0,1fr) 230px 120px 90px"><span></span><span>App or agent</span><span>Can</span><span>Last used</span><span></span></div>
+{''.join(f'<div class="tr" style="grid-template-columns:28px minmax(0,1fr) 230px 120px 90px">{lead}<span><span style="color:var(--t1)">{n}</span><br><small class="t3">{d}</small></span><span class="t2" style="font-size:12px">{c}</span><span class="t3">{l}</span><span>{r}</span></div>' for lead,n,d,c,l,r in [
+ (appi("en"),"Orbyn Engineering","Mac · this account","Read Planner tasks; read and add Notes","Today",ghost("Manage", kind="ghost sm")),
+ ('<span class="icb fill" style="width:24px;height:24px">'+ic("agent")+'</span>',"Claude (MCP)","Through Orbyn Engineering memory","Read and save memory · asks before saving","2 hours ago",ghost("Manage", kind="ghost sm")),
+ ('<span class="icb fill" style="width:24px;height:24px">'+ic("cal")+'</span>',"Google Calendar","sam@gmail.com","Read busy times only","Today",ghost("Manage", kind="ghost sm")),
+ ('<span class="icb fill" style="width:24px;height:24px">'+ic("term")+'</span>',"orbyn CLI","MacBook Air","Read and add Planner tasks","3 Nov",ghost("Manage", kind="ghost sm")),
+ ('<span class="icb fill" style="width:24px;height:24px">'+ic("agent")+'</span>',"Codex (MCP)","Revoked by you","—","28 Oct",status("Revoked","planned",False))])}
+</div></div>""")
+
+grant_detail = acct("Connected apps", ph("Orbyn Engineering", "Connected 2 Nov · Mac", btn("Revoke access", kind="danger")) + f"""
+<div class="cols"><div class="blk">
+<div class="bh"><b>What it can do</b><span>Change any time</span></div>
+{srow("Read Planner tasks and projects","Titles, due dates, lists. Not attachments.",tgl(True))}
+{srow("Add Planner tasks","Asks before adding more than 5 at once.",tgl(False))}
+{srow("Read Notes","All notes except locked ones.",tgl(True))}
+{srow("Add Notes","New notes land in “From Engineering”.",tgl(True))}
+{srow("Read busy times","Only free or busy, never event details.",tgl(False))}
+</div><div class="blk">
+<div class="bh"><b>What it did</b><span>Last 7 days</span></div>
+{''.join(f'<div class="row" style="grid-template-columns:62px minmax(0,1fr) auto"><span class="time">{t}</span><span class="what">{w}</span><span class="meta">{m}</span></div>' for t,w,m in [("10:42","Read 12 tasks in Spring launch","Planner"),("10:40","Added note “Login redirect fix”","Notes"),("Yesterday","Read note “API design”","Notes"),("5 Nov","Read 3 tasks","Planner")])}
+<span class="link" style="padding-top:10px">Download the full log</span></div></div>""")
+
+billing = acct("Plan and billing", ph("Plan and billing", "Plus · renews 1 Dec", ghost("Manage payment")) + f"""
+<div class="pad">
+<div class="grid4" style="gap:12px">
+{''.join(f'<div class="price{" on" if on else ""}" style="background:var(--raise)"><h6>{n}</h6><div class="amt">{p}<small>{u}</small></div><span class="t3" style="font-size:12px">{d}</span>{x}</div>' for n,p,u,d,x,on in [
+ ("Free","$0","","Every app on one device. Engineering and Studio run locally.",ghost("Downgrade", kind="ghost sm"),False),
+ ("Plus","$4","/ month","Sync Planner and Notes on every device. Advanced protection.",status("Current plan","neutral",False),True),
+ ("Pro","$12","/ month","Plus, with Engineering remote access and memory sync, and Studio storage and sharing.",btn("Upgrade", kind="btn sm accent"),False),
+ ("Family","$7","/ month","Plus for up to 6 people, with shared family lists and calendar.",ghost("Switch", kind="ghost sm"),False)])}
+</div>
+<div class="banner">{ic("users")}Teams is planned. {status("Planned","planned")}</div>
+<div class="bh"><b>Invoices</b></div>
+<div class="tbl">{''.join(f'<div class="tr" style="grid-template-columns:120px minmax(0,1fr) 100px 90px"><span class="t3">{d}</span><span>{w}</span><span>{a}</span><span>{s}</span></div>' for d,w,a,s in [("1 Nov 2026","Plus · monthly","$4.00",status("Paid","ok")),("1 Oct 2026","Plus · monthly","$4.00",status("Paid","ok")),("1 Sep 2026","Plus · monthly","$4.00",status("Paid","ok"))])}</div>
+</div>""")
+
+pay_failed = acct("Plan and billing", ph("Plan and billing", "Plus · payment failed") + f"""
+<div class="pad"><div class="banner warn"><span class="lab" style="display:inline-flex;gap:7px;align-items:center;color:var(--amber);font-weight:500"><span class="dot amber"></span>Needs you</span>Your card ending 4242 was declined on 1 Dec. Sync keeps working until 15 Dec. Nothing is deleted after that; devices just stop syncing.<div class="end">{btn("Update card", kind="btn sm")}</div></div>
+<div class="grid3">{''.join(f'<div class="stat"><small>{k}</small><b style="font-size:16px">{v}</b></div>' for k,v in [("Plan","Plus"),("Next try","4 Dec"),("Sync ends","15 Dec")])}</div></div>""")
+
+family = acct("Plan and billing", ph("Family", "3 of 6 people", btn("Invite", "plus")) + f"""
+<div class="pad"><div class="tbl">
+{''.join(f'<div class="tr" style="grid-template-columns:28px minmax(0,1fr) 140px 90px"><span class="avatar" style="background:{c}">{i}</span><span><span style="color:var(--t1)">{n}</span><br><small class="t3">{e}</small></span><span>{s}</span><span>{a}</span></div>' for c,i,n,e,s,a in [
+ ("#3b82f6","SA","Sam Arden","sam@example.com · organiser",status("Owner","neutral",False),""),
+ ("#16a34a","MY","Maya Lin","maya@example.com",status("Joined","ok"),ghost("Remove", kind="ghost sm")),
+ ("#a855f7","JA","Jo Arden","jo@example.com",status("Invited","info"),ghost("Resend", kind="ghost sm"))])}
+</div><p class="t3" style="margin:0">Each person keeps their own private data. You manage the plan, not what they store.</p></div>""")
+
+# Consent
+def consent_card(state="ask"):
+    scopes = [("Read your Planner tasks and projects","Titles, due dates, lists and projects",True),("Read your Notes","All notes except locked ones",True),("Add Notes","New notes go to “From Engineering”",False)]
+    rows = "".join(f'<div class="scope2"><span class="check{" done" if on else ""}" style="margin-top:2px"></span><div><b>{t}</b><small>{s}</small></div></div>' for t,s,on in scopes)
+    if state == "ask":
+        foot = f'<div style="display:flex;gap:8px">{ghost("Cancel", kind="ghost lg", style="flex:1;justify-content:center")}{btn("Allow", kind="btn lg", style="flex:1;justify-content:center")}</div>'
+    elif state == "done":
+        return f'<div class="consent" style="align-items:center;text-align:center">{ic("ok", sm=False, style="width:28px;height:28px")}<b style="font-weight:500;font-size:16px;color:var(--t1)">Orbyn Engineering is connected</b><span class="t3">You can close this window. Change or revoke it any time in Connected apps.</span>{ghost("Open Connected apps")}</div>'
+    elif state == "unknown":
+        return f'<div class="consent"><div class="pair"><span class="icb fill" style="width:40px;height:40px">{ic("agent", sm=False)}</span>{ic("right")}<span class="logo" style="width:40px;height:40px;border-radius:11px"></span></div><b style="font-weight:500;font-size:16px;color:var(--t1);text-align:center">“planner-sync-tool” wants access</b><div class="banner warn" style="font-size:12px"><span class="dot amber"></span>Orbyn hasn’t checked this app. It says it’s made by an unknown developer. Only allow it if you trust where you got it.</div>{rows}<div style="display:flex;gap:8px">{ghost("Cancel", kind="ghost lg", style="flex:1;justify-content:center")}{btn("Allow anyway", kind="btn lg", style="flex:1;justify-content:center")}</div></div>'
+    else:
+        foot = f'<div class="banner err" style="font-size:12px">{ic("alert", style="color:var(--red)")}Advanced protection is on. Approve this on a trusted device to finish.</div><div style="display:flex;gap:8px">{ghost("Cancel", kind="ghost lg", style="flex:1;justify-content:center")}{btn("Waiting for approval", kind="btn lg dis", style="flex:1;justify-content:center")}</div>'
+    return f'''<div class="consent"><div class="pair">{appi("en", sm=False)}{ic("right")}<span class="logo" style="width:32px;height:32px;border-radius:9px"></span></div>
+<b style="font-weight:500;font-size:16px;color:var(--t1);text-align:center">Orbyn Engineering wants to use your Orbyn account</b>
+<span class="t3" style="text-align:center;font-size:12.5px">Signed in as sam@example.com · <span class="link">Not you?</span></span>
+{rows}
+<span class="t3" style="font-size:12px">It sees only what you tick. Every read is logged, and you can revoke it in Connected apps.</span>
+{foot}</div>'''
+
+consent = win("", f'<div class="public" style="flex-direction:row;gap:28px">{consent_card("ask")}{consent_card("done")}</div>', url=URL + "/connect?app=orbyn-engineering")
+consent2 = win("", f'<div class="public" style="flex-direction:row;gap:28px">{consent_card("unknown")}{consent_card("adv")}</div>', url=URL + "/connect?app=planner-sync-tool")
+
+# Launcher
+def launcher(state="ok"):
+    rows = [("pl","Orbyn Planner","1.2.0 · up to date",btn("Open", kind="btn sm")),
+            ("no","Orbyn Notes","1.4.0 ready · installs on restart",ghost("Restart", kind="ghost sm")),
+            ("st","Orbyn Studio","Downloading 0.9.0 · 64%",'<span style="width:70px" class="prog blue"><i style="width:64%"></i></span>'),
+            ("en","Orbyn Engineering","0.12.3 · up to date",btn("Open", kind="btn sm"))]
+    if state == "first":
+        rows = [("pl","Orbyn Planner","Tasks, lists, projects and calendar",btn("Install", kind="btn sm")),
+                ("no","Orbyn Notes","Encrypted notes linked to tasks",btn("Install", kind="btn sm")),
+                ("st","Orbyn Studio","Films and posts made with your agent",status("Beta","beta")),
+                ("en","Orbyn Engineering","Workspace for coding agents",btn("Install", kind="btn sm"))]
+    if state == "err":
+        rows[2] = ("st","Orbyn Studio","Update failed · the download was interrupted",ghost("Retry", kind="ghost sm"))
+    body = "".join(f'<div class="lrow">{appi(k, sm=False)}<div class="nm2"><b>{n}</b><small>{s}</small></div>{r}</div>' for k,n,s,r in rows)
+    head = f'<div style="display:flex;align-items:center;gap:10px;padding:12px 14px"><span class="logo"></span><b style="font-weight:500;color:var(--t1)">Orbyn</b><span class="t3" style="margin-left:auto;font-size:12px">sam@example.com</span><span class="icb" aria-label="Settings">{ic("gear")}</span></div>'
+    search = f'<div style="padding:0 14px 10px"><div class="search" style="margin:0">{ic("search")}Open an app or search<kbd>⌥Space</kbd></div></div>'
+    foot = f'<div class="lrow" style="font-size:12px;color:var(--t3)">{status("Synced","ok")}<span>3 devices</span><span style="margin-left:auto" class="link">Account</span></div>'
+    return f'<div class="launch">{head}{search}{body}{foot}</div>'
+
+def desktop(inner, w=1160):
+    return f'<div class="app" style="grid-template-rows:26px minmax(0,1fr)"><div class="menubar"><span class="logo" style="width:14px;height:14px;border-radius:4px"></span><b style="font-weight:500;color:var(--t1)">Orbyn</b><span>Edit</span><span>Window</span><span style="margin-left:auto">Fri 7 Nov 9:41</span></div><div class="dsk">{inner}</div></div>'
+
+launch1 = desktop(f'<div style="position:absolute;right:16px;top:8px">{launcher()}</div>')
+launch2 = desktop(f'<div style="position:absolute;left:40px;top:40px;display:flex;gap:28px;align-items:flex-start">{launcher("first")}{launcher("err")}</div>')
+launch_sign = desktop(f'''<div style="position:absolute;inset:0;display:grid;place-items:center"><div class="authcard" style="width:380px">
+<div style="display:flex;gap:8px;align-items:center"><span class="logo"></span><b style="font-weight:500;color:var(--t1)">Sign in to Orbyn</b></div>
+<span class="t3">One sign-in for Planner, Notes, Studio and Engineering on this Mac.</span>
+{field("Email","sam@example.com")}{btn("Continue", kind="btn lg", style="justify-content:center")}
+<span class="t3" style="font-size:12px">New to Orbyn? <span class="link">Create an account</span></span></div></div>''')
+
+# Phone
+ph_acct = phones(
+ phone("Account", "Sam Arden · Plus", f'''{''.join(srow(n,s,r) for n,s,r in [("Devices","3 trusted",ic("right")),("Protection","Standard",ic("right")),("Recovery",'<span style="color:var(--amber)">Key not saved</span>',ic("right")),("Connected apps","4",ic("right")),("Plan","Plus · renews 1 Dec",ic("right"))])}''', tabbar=[("home","Overview",True),("laptop","Devices",False),("plug","Apps",False),("card","Plan",False)]),
+ phone(None, None, f'''<div style="padding:20px 4px;display:flex;flex-direction:column;gap:14px"><span class="lab" style="display:inline-flex;gap:7px;align-items:center;color:var(--amber);font-weight:500;font-size:12px"><span class="dot amber"></span>Needs you</span><b style="font-weight:500;font-size:20px;color:var(--t1)">Approve a new sign-in</b><span class="t3">MacBook Pro · Orbyn Engineering · Lisbon · now</span><div class="card" style="align-items:center"><span class="mono" style="font-size:24px;letter-spacing:.2em;color:var(--t1)">482 913</span></div><span class="t3" style="font-size:12.5px">Check the code matches the one on the Mac.</span><div style="display:flex;gap:8px">{ghost("Not me", kind="ghost lg", style="flex:1;justify-content:center")}{btn("Approve", kind="btn lg", style="flex:1;justify-content:center")}</div></div>'''),
+ phone(None, None, f'<div style="padding:24px 0;display:flex;justify-content:center">{consent_card("ask").replace("width:440px","width:340px") if False else consent_card("ask")}</div>', cls="consentphone"),
+)
+
+states = acct("Devices", f"""<div class="grid3" style="padding:28px;gap:16px;flex:1">
+<div class="card" style="justify-content:center;gap:10px"><b style="font-weight:500;font-size:15px">No connected apps</b><span class="t3">When an app or agent asks to use your account, it shows here with what it can see.</span>{ghost("Learn about grants")}</div>
+<div class="card" style="justify-content:center;gap:10px"><i class="spin"></i><span class="t3">Loading devices</span><span class="skel" style="width:80%"></span><span class="skel" style="width:50%"></span></div>
+<div class="card" style="justify-content:center;gap:10px">{ic("cloudoff")}<b style="font-weight:500">You’re offline</b><span class="t3">Account changes need a connection. Your apps keep working on each device.</span>{ghost("Try again")}</div>
+</div>""")
+
+css = ".consentphone .consent{width:340px;box-shadow:none;padding:16px}"
+
+# ---------- Delete account (inserted into account.py) ----------
+DEL_DATE = "Saturday 14 November"
+def amber_lab(t="Needs you"):
+    return f'<span style="display:inline-flex;gap:7px;align-items:center;color:var(--amber-text);font-weight:500;font-size:12px"><span class="dot amber"></span>{t}</span>'
+
+def grace_banner(days=7, today=None):
+    if today:
+        return (f'<div class="banner warn" role="status">{amber_lab("Deletion scheduled")}<span>Your Orbyn account and everything in it will be deleted today at 12:00 UTC, {today}.</span>'
+                f'<div class="end">{btn("Cancel deletion", kind="btn sm")}</div></div>')
+    return grace_banner_days(days)
+
+def grace_banner_days(days=7):
+    return (f'<div class="banner warn" role="status">{amber_lab("Deletion scheduled")}<span>Your Orbyn account and everything in it will be deleted on {DEL_DATE}, in {days} days.</span>'
+            f'<div class="end">{btn("Cancel deletion", kind="btn sm")}</div></div>')
+
+def _p_side(active):
+    items = [("Today","home",None,False),("Tasks","check","2 due",True),("Calendar","cal",None,False),("Booking","calcheck",None,False),("Lists","list",None,False),("Projects","folder",None,False),("Notifications","bell","2",False)]
+    return side([dict(label=l, icon=i, on=(l==active), n=n, amber=a) for l,i,n,a in items], search="Search or add", bottom=nav("Settings","gear", on=True))
+
+def planner_settings(row, banner=""):
+    body = ph("Settings · Privacy", "Sam Arden · sam@example.com") + f'''<div class="pad" style="max-width:760px">{banner}
+{srow("Data protection", "Standard · confirmed on this browser", ghost("Manage", kind="ghost sm"))}
+{srow("Web access", "Sign-ins on the web", ghost("Manage", kind="ghost sm"))}
+{srow("Export your data", "Everything in Planner as JSON and calendar files", ghost("Export", kind="ghost sm"))}
+{row}</div>'''
+    return win("Settings", body, app="Orbyn Planner", sidebar=_p_side(None))
+
+DEL_ROW = srow("Delete account", "Deletes your Orbyn account and its data in every Orbyn app, after 7 days.", ghost("Delete account…", kind="ghost sm", style="color:var(--red)"))
+DEL_ROW_GRACE = srow(f'Deletion scheduled for {DEL_DATE}', "Everything still works until then. Cancel any time.", btn("Cancel deletion", kind="btn sm"))
+
+def acct_overview_with(row, banner=""):
+    return acct("Overview", ph("Account", "Sam Arden · Plus") + f'<div class="pad" style="max-width:820px">{banner}{srow("Plan","Plus · renews 1 Dec",ghost("Manage", kind="ghost sm"))}{srow("Export your data","Every Orbyn app, as open files",ghost("Export", kind="ghost sm"))}{row}</div>')
+
+LOSE = [("pl","Orbyn Planner","148 tasks, 12 lists, 3 projects, 4 calendars"),("no","Orbyn Notes","64 notes, 2 study decks, journal"),("st","Orbyn Studio","Projects stored in Orbyn. Files on your Mac stay."),("en","Orbyn Engineering","Memory and synced settings. Repositories stay.")]
+
+def del_dialog(code="", phone_=False, mode="code"):
+    """mode: code (2FA code), recovery (recovery code), stale (sign-in too old), untrusted (not a trusted device)"""
+    lose = "".join(f'<div class="scope2">{appi(k)}<div><b>{n}</b><small>{d}</small></div></div>' for k,n,d in LOSE)
+    w = "100%" if phone_ else "480px"
+    lg = " lg" if phone_ else ""
+    stack = "flex-direction:column-reverse;align-items:stretch" if phone_ else ""
+    cancel = ghost("Cancel", kind="ghost" + lg, style="outline:2px solid var(--t1);outline-offset:2px")
+    head = f'<h4 id="dt">Delete your Orbyn account?</h4>'
+    if mode == "stale":
+        return f'''<div class="dlg" role="alertdialog" style="width:{w};gap:12px">{head}<p>For your safety, deleting an account needs a sign-in from the last 10 minutes. Sign in again and you’ll come straight back here.</p><div class="acts" style="{stack}">{cancel}{btn("Sign in again", kind="btn" + lg)}</div></div>'''
+    if mode == "untrusted":
+        return f'''<div class="dlg" role="alertdialog" style="width:{w};gap:12px">{head}<p>You can only delete your account from a trusted device. This browser isn’t one. Use the Orbyn app on your Mac or phone, or approve this browser from a trusted device first.</p><div class="acts" style="{stack}">{cancel}{btn("Approve this browser", kind="btn" + lg)}</div></div>'''
+    ready = len(code.replace(" ", "")) >= 6
+    if mode == "recovery":
+        fld = field("Recovery code", code, placeholder="XXXX-XXXX-XXXX", mono=True, hint="Each recovery code works once.") + '<span class="link" style="font-size:12.5px">Use your authenticator code instead</span>'
+    else:
+        fld = field("Two-factor code", code, placeholder="6-digit code", mono=True, state="focus" if code and not ready else "", hint="From your authenticator app.") + '<span class="link" style="font-size:12.5px">Use a recovery code</span>'
+    confirm = btn("Delete account", kind="danger" + lg, style="" if ready else "opacity:.45")
+    return f'''<div class="dlg" role="alertdialog" aria-labelledby="dt" style="width:{w};gap:12px">{head}
+<p>Your account will be deleted on <b style="color:var(--t1);font-weight:500">{DEL_DATE}</b>, 7 days from now. Until then everything keeps working, and you can cancel from Settings or from the email we send.</p>
+<div style="display:flex;flex-direction:column">{lose}</div>
+<p style="font-size:12.5px">After {DEL_DATE}, it is gone from Orbyn’s servers and from every device the next time it opens. Orbyn keeps a record that the account was deleted and the day, with no email and no content. This can’t be undone. Your Plus plan stops renewing today. <span class="link">Export your data first</span></p>
+{fld}
+<div class="acts" style="{stack}">{cancel}{confirm}</div></div>'''
+
+def scheduled_card():
+    return f'''<div class="authcard" style="width:440px;gap:12px">{ic("clock", sm=False, style="width:22px;height:22px")}<b style="font-weight:500;font-size:18px;color:var(--t1)">Deletion scheduled</b>
+<span class="t2">Your account will be deleted on {DEL_DATE}. Everything keeps working until then.</span>
+<span class="t3" style="font-size:12.5px">We emailed sam@example.com a link to cancel. It works without signing in.</span>
+<span class="t3" style="font-size:12.5px">Until then you can’t add or remove devices, change protection, change two-factor or sign out everywhere.</span>
+<div style="display:flex;gap:8px">{btn("Cancel deletion")}{ghost("Done")}</div></div>'''
+
+def mail_page(state):
+    title, body, acts, icon = {
+     "ready": ("Cancel account deletion?", "Your Orbyn account is scheduled to be deleted. Nothing happens until you press the button. Opening this page doesn’t cancel anything.", btn("Cancel deletion"), ic("info", sm=False, style="width:24px;height:24px")),
+     "loading": ("Cancelling…", "This takes a moment.", "", '<i class="spin" style="width:20px;height:20px"></i>'),
+     "_old_loading": ("Checking your link", "This takes a moment.", "", '<i class="spin" style="width:20px;height:20px"></i>'),
+     "success": ("Deletion cancelled", "Your Orbyn account is safe and nothing was deleted. Your devices pick this up the next time they sync.", btn("Open Orbyn"), ic("ok", sm=False, style="width:24px;height:24px")),
+     "invalid": ("This link doesn’t work any more", "It may have been used already, or the deletion may have finished or been cancelled. Sign in to check.", btn("Sign in"), ic("link", sm=False, style="width:24px;height:24px")),
+     "error": ("Couldn’t cancel deletion", "Orbyn didn’t answer, so nothing changed yet. Your deletion is still scheduled.", btn("Try again"), ic("alert", sm=False, style="width:24px;height:24px;color:var(--red)")),
+    }[state]
+    return f'<div class="authcard" role="status" style="width:400px;gap:10px;align-items:flex-start">{icon}<b style="font-weight:500;font-size:18px;color:var(--t1)">{title}</b><span class="t2">{body}</span>{acts}</div>'
+
+def mail_win(states):
+    cards = "".join(f'<div style="display:flex;flex-direction:column;gap:8px;align-items:center"><span class="mono t4" style="font-size:11px">{s}</span>{mail_page(s)}</div>' for s in states)
+    return win("", f'<div class="public" style="flex-direction:row;flex-wrap:wrap;gap:20px;align-content:center">{cards}</div>', url="account.orbyn.dev/cancel-deletion?t=…", style="height:760px")
+
+def planner_today_banner_today():
+    rows = "".join(f'<div class="row"><span class="time">{t}</span><span class="sw" style="background:{c}"></span><span class="what">{w}</span><span class="meta">{m}</span></div>' for t,c,w,m in [("09:00","var(--c1)","Team planning: spring launch","Event"),("11:30","var(--c2)","Send the launch brief to Priya","Work")])
+    return win("Today", ph("Good morning, Sam", "Saturday 14 November") + f'<div style="padding:0 28px 6px">{grace_banner(today="in 3 hours")}</div><div class="pad">{rows}</div>', app="Orbyn Planner", sidebar=_p_side("Today"))
+
+frozen = acct("Protection", ph("Data protection", "Applies to every Orbyn app") + f'''<div class="pad" style="max-width:760px">{grace_banner(6)}
+<div class="choice on"><span class="radio on" style="margin-top:3px"></span><div style="flex:1"><b>Standard protection</b><small>Encrypted on your devices before upload.</small></div>{status("On","ok")}</div>
+<div class="choice" style="opacity:.55"><span class="radio" style="margin-top:3px"></span><div style="flex:1"><b>Advanced protection</b><small>Only your devices hold the keys.</small></div></div>
+<div style="display:flex;gap:10px;align-items:center;justify-content:flex-end"><span class="t3" style="font-size:12.5px">{ic("lock")} Paused while your account is scheduled for deletion.</span>{btn("Turn on Advanced protection", kind="btn dis")}</div>
+<div style="display:flex;gap:10px;align-items:center;margin-top:8px"><span class="tip">Cancel deletion to change protection</span><span class="t4" style="font-size:11.5px">tooltip on hover or focus of the disabled button</span></div></div>''')
+
+frozen_devices = acct("Devices", ph("Devices", "3 trusted devices", btn("Add a device", "plus", kind="btn dis") + ghost("Sign out everywhere", kind="ghost dis")) + f'''<div class="pad">{grace_banner(6)}<div class="card" style="gap:6px"><b style="font-weight:500;color:var(--t1)">{ic("lock")} Adding devices is paused</b><span class="t3" style="font-size:12.5px">While your account is scheduled for deletion you can’t add or remove devices, change protection, turn two-factor on or off, or sign out everywhere. Signing out on this device still works.</span><span>{btn("Cancel deletion", kind="btn sm")}</span></div></div>''')
+
+def planner_today_banner(after_cancel=False):
+    rows = "".join(f'<div class="row"><span class="time">{t}</span><span class="sw" style="background:{c}"></span><span class="what">{w}</span><span class="meta">{m}</span></div>' for t,c,w,m in [("09:00","var(--c1)","Team planning: spring launch","Event"),("11:30","var(--c2)","Send the launch brief to Priya","Due 12:00"),("13:00","var(--c2)","Lunch with Maya","Event")])
+    top = "" if after_cancel else f'<div style="padding:0 28px 6px">{grace_banner(6)}</div>'
+    toast = f'<div class="toast" role="status">{ic("check2")}Deletion cancelled. Your account stays as it is.</div>' if after_cancel else ""
+    return win("Today", ph("Good morning, Sam", "7 November") + top + f'<div class="pad">{rows}</div>{toast}', app="Orbyn Planner", sidebar=_p_side("Today"))
+
+def deleted_choice(state="choose"):
+    if state == "choose":
+        lines = '<span class="t2">sam@example.com was deleted on '+DEL_DATE+'. Its data on Orbyn’s servers is gone and can’t be restored.</span><span class="t3" style="font-size:12.5px">A copy is still on this Mac, and it’s the only one left. Export it first if you want to keep anything. Nothing else opens until you choose.</span>'
+        acts = f'<div style="display:flex;flex-direction:column;gap:8px">{btn("Export what’s on this Mac", "download", kind="btn lg", style="justify-content:center")}{ghost("Remove it now", kind="ghost lg", style="justify-content:center;color:var(--red)")}</div>'
+    else:
+        lines = '<span class="t2" style="display:flex;gap:8px;align-items:center">'+ic("check2", style="color:var(--green)")+'Exported to Downloads · orbyn-planner-export.zip · 2.4 MB</span><span class="t3" style="font-size:12.5px">The copy on this Mac is still here until you remove it.</span>'
+        acts = f'<div style="display:flex;flex-direction:column;gap:8px">{btn("Remove it now", kind="btn lg", style="justify-content:center")}{ghost("Export again", "download", kind="ghost lg", style="justify-content:center")}</div>'
+    return win("", f'''<div class="public"><div class="authcard" style="width:440px;gap:12px"><b style="font-weight:500;font-size:18px;color:var(--t1)">This account was deleted</b>{lines}{acts}<span class="t4" style="font-size:12px">Removing it deletes this Mac’s copy for good.</span></div></div>''', app="Orbyn Planner")
+
+def deleted_removing():
+    return win("", f'''<div class="public"><div class="authcard" style="width:420px;gap:12px"><b style="font-weight:500;font-size:18px;color:var(--t1)">This account was deleted</b>
+<span class="t2">sam@example.com was deleted on {DEL_DATE}. Its data can’t be restored.</span>
+<span class="t3" style="font-size:12.5px;display:flex;gap:8px;align-items:center"><i class="spin"></i>Removing its copy from this Mac</span>
+<div class="prog blue"><i style="width:55%"></i></div><span class="t4" style="font-size:12px">This takes a moment. Nothing else opens until it’s done.</span></div></div>''', app="Orbyn Planner")
+
+def deleted_open():
+    return win("", f'''<div class="public"><div class="authcard" style="width:420px;gap:12px"><b style="font-weight:500;font-size:18px;color:var(--t1)">This account was deleted</b>
+<span class="t2">sam@example.com was deleted on {DEL_DATE}, after its 7 days ended. Its data can’t be restored.</span>
+<span class="t3" style="font-size:12.5px">Orbyn removed its copy from this Mac.</span>
+<div style="display:flex;gap:8px">{btn("Create a new account")}{ghost("Sign in with another account")}</div></div></div>''', app="Orbyn Planner")
+
+ph_del = phones(
+  phone(None, None, f'<div style="padding:8px 0;display:flex;flex-direction:column;gap:8px;height:100%">' + srow("Export your data","Planner as open files",ic("right")) + srow("Delete account", "After 7 days", f'<span style="color:var(--red);font-size:13px">Delete…</span>') + f'<div class="scrim" style="position:absolute;inset:0;align-items:end;display:grid;padding:10px">{del_dialog("482 913", phone_=True).replace("width:100%","width:100%;max-height:690px;overflow:hidden")}</div></div>', back="Settings"),
+  phone("Today", "7 November", f'<div class="banner warn" style="flex-direction:column;align-items:stretch;gap:8px">{amber_lab("Deletion scheduled")}<span>Your account will be deleted on {DEL_DATE}, in 6 days.</span>{btn("Cancel deletion", kind="btn lg", style="justify-content:center")}</div>' + "".join(f'<div class="row"><span class="time">{t}</span><span class="sw" style="background:var(--c1)"></span><span class="what">{w}</span><span></span></div>' for t,w in [("09:00","Team planning"),("13:00","Lunch with Maya")]), tabbar=[("home","Today",True),("check","Tasks",False),("cal","Calendar",False),("list","Lists",False),("gear","Settings",False)]),
+  phone(None, None, f'<div style="display:flex;flex-direction:column;gap:12px;padding:30px 4px"><span class="mono t4" style="font-size:11px">account.orbyn.dev/cancel-deletion</span>{mail_page("success").replace("width:400px","width:100%")}{mail_page("error").replace("width:400px","width:100%")}</div>'),
+)
+
+DEL_GROUP = ("Delete account", [
+ ("del-entry", "Delete account in Settings", "account.orbyn.dev › Overview and every app’s Settings › Account end with a Delete account… row in red text. It opens the same dialog everywhere, because deletion covers every Orbyn app.", acct_overview_with(DEL_ROW)),
+ ("del-entry-planner", "Delete account in Planner settings", "In Orbyn Planner the row sits in Settings › Privacy, under Export your data, because that is where Planner keeps its data controls; export comes first. It opens the same dialog.", planner_settings(DEL_ROW)),
+ ("del-dialog", "Confirm deletion", "Cancel has focus when the dialog opens. It names the date, lists what each app loses and offers export. It works only on a trusted device signed in within 10 minutes; with two-factor on it asks for the current code, or a recovery code. Delete account stays disabled until a full code is entered. Escape or Cancel closes with nothing changed.", acct_overview_with(DEL_ROW) .replace('</main>', f'<div class="scrim">{del_dialog("482 9")}</div></main>', 1)),
+ ("del-dialog-ready", "Confirm deletion, code entered", "The red filled button enables once a full code is entered, with white on --danger-bg. A wrong code shows under the field and keeps the dialog open.", acct_overview_with(DEL_ROW).replace('</main>', f'<div class="scrim">{del_dialog("482 913")}</div></main>', 1)),
+ ("del-dialog-recovery", "Confirm with a recovery code", "Use a recovery code swaps the field. Each code works once; the link swaps back.", acct_overview_with(DEL_ROW).replace('</main>', f'<div class="scrim">{del_dialog("K7QM-2XWH-9QXA", mode="recovery")}</div></main>', 1)),
+ ("del-dialog-stale", "Sign-in too old", "If the last sign-in is more than 10 minutes old, the dialog asks to sign in again. Sign-in returns straight to this dialog with nothing lost.", acct_overview_with(DEL_ROW).replace('</main>', f'<div class="scrim">{del_dialog(mode="stale")}</div></main>', 1)),
+ ("del-dialog-untrusted", "Not a trusted device", "On a device that isn’t trusted, deletion can’t start here. It names where it can: the app on a trusted device, or this browser once approved.", acct_overview_with(DEL_ROW).replace('</main>', f'<div class="scrim">{del_dialog(mode="untrusted")}</div></main>', 1)),
+ ("del-scheduled", "Deletion scheduled", "Straight after confirming: the date, the email with the cancel link, what is paused, and Cancel deletion as the main action.", acct("Overview", f'<div class="public" style="background:var(--main)">{scheduled_card()}</div>')),
+ ("del-banner", "Banner during the 7 days", "On every screen of every app: amber, because keeping the account needs the person to act. It counts days and offers Cancel deletion. It can’t be dismissed.", planner_today_banner()),
+ ("del-banner-today", "Banner on the last day", "Under 24 hours: it says “today at 12:00 UTC” with the time left in hours (“in 3 hours”, then “in under an hour”). It stays amber and keeps Cancel deletion for as long as the engine allows cancelling.", planner_today_banner_today()),
+ ("del-row-grace", "Settings during the 7 days", "The Delete account row becomes the scheduled date with Cancel deletion as a primary button.", planner_settings(DEL_ROW_GRACE, grace_banner(6))),
+ ("del-frozen", "Paused actions: protection", "A blocked action stays visible but disabled, with one line saying why and a tooltip naming the way out.", frozen),
+ ("del-frozen-devices", "Paused actions: devices", "Paused: adding or removing a device, changing protection, turning two-factor on or off, and signing out everywhere. Signing out on this one device still works.", frozen_devices),
+ ("del-cancelled", "Deletion cancelled in the app", "The banner goes, and a toast confirms with the 200ms toast motion.", planner_today_banner(True)),
+ ("del-mail", "Cancel from the email link", "account.orbyn.dev/cancel-deletion, opened without signing in. Opening the link cancels nothing, because mail scanners open links: the page says the account is scheduled to be deleted, with no date because the link carries only a token, and shows a Cancel deletion button; nothing happens until it is pressed. Then: busy, cancelled, and one state for every link that can’t be used, because the engine answers a used, expired, voided or wrong token the same way and the page must not reveal anything about the account. Plus an error that keeps the deletion scheduled", mail_win(["ready","loading","success","invalid","error"])),
+ ("del-choose", "The account was deleted: export or remove", "When an app first learns its account is gone, it doesn’t remove the local copy at once, because that copy is now the only one. It offers Export what’s on this Mac (primary) and Remove it now (red text). Nothing else in the app opens until the person chooses. Removing deletes the copy for good, so there is no further confirmation.", deleted_choice("choose")),
+ ("del-exported", "After exporting", "The export is saved and named, the copy is still on the device, and Remove it now becomes the primary button. Export again stays available.", deleted_choice("exported")),
+ ("del-removing", "Removing this device’s copy (after Remove it now)", "When an app first learns its account is gone, it shows the deletion and removes its local copy before anything else opens.", deleted_removing()),
+ ("del-final", "Opening an app after deletion", "The app says the account was deleted and when, that this device’s copy was removed, and offers a new account or another sign-in.", deleted_open()),
+ ("del-phone", "Delete account on a phone", "The dialog as a bottom sheet with stacked buttons and Cancel focused, the grace banner on Today, and the email-link page.", ph_del),
+])
+
+# ---------- Protection confirmation and sign-up verification (inserted into account.py) ----------
+def pcard(state):
+    rows = {
+     "verified": (status("Verified","ok"), "Standard protection", "Confirmed by your devices. Last change 3 Nov on MacBook Air.<br><span class=\"t3\">With Standard, Orbyn keeps a recovery copy of your keys, so it can read your data. Advanced protection, planned, removes that copy.</span>", ""),
+     "provisional": (status("Confirming","info"), "Standard protection", "Confirmed on this browser. Your other devices confirm it the next time they open.", ""),
+     "rollback": (status("Can’t confirm","err"), "Standard protection, last confirmed 3 Nov", "The server showed an older setting than this device has already confirmed. This device keeps the setting it last confirmed until a trusted device confirms it again.", f'<span class="t2" style="font-size:12.5px;display:flex;gap:7px;align-items:center">{ic("laptop")}Open Orbyn on a trusted device to fix this.</span>{ghost("Details", kind="ghost sm")}'),
+     "fork": (status("Can’t confirm","err"), "Standard protection, last confirmed 3 Nov", "The server showed two different settings. This device keeps the setting it last confirmed until a trusted device confirms it again.", f'<span class="t2" style="font-size:12.5px;display:flex;gap:7px;align-items:center">{ic("laptop")}Open Orbyn on a trusted device to fix this.</span>{ghost("Details", kind="ghost sm")}'),
+     "badsig": (status("Can’t confirm","err"), "Standard protection, last confirmed 3 Nov", "The latest change has a signature that doesn’t check out. This device keeps the setting it last confirmed.", f'<span class="t2" style="font-size:12.5px;display:flex;gap:7px;align-items:center">{ic("laptop")}Open Orbyn on a trusted device to fix this.</span>{ghost("Details", kind="ghost sm")}'),
+     "gap": (status("Can’t confirm","err"), "Standard protection, last confirmed 3 Nov", "Some changes are missing between the setting this device confirmed and the newest one. This device keeps the setting it last confirmed.", f'<span class="t2" style="font-size:12.5px;display:flex;gap:7px;align-items:center">{ic("laptop")}Open Orbyn on a trusted device to fix this.</span>{ghost("Details", kind="ghost sm")}'),
+     "invalid": (status("Can’t confirm","err"), "Standard protection, last confirmed 3 Nov", "One of the changes isn’t in a form this device can read. This device keeps the setting it last confirmed.", f'<span class="t2" style="font-size:12.5px;display:flex;gap:7px;align-items:center">{ic("laptop")}Open Orbyn on a trusted device to fix this.</span>{ghost("Details", kind="ghost sm")}'),
+     "nodate": (status("Can’t confirm","err"), "Standard protection, last confirmed on this browser", "The server showed an older setting than this browser has already confirmed. This browser keeps the setting it last confirmed until a trusted device confirms it again.", f'<span class="t2" style="font-size:12.5px;display:flex;gap:7px;align-items:center">{ic("laptop")}Open Orbyn on a trusted device to fix this.</span>{ghost("Details", kind="ghost sm")}'),
+     "unset": (status("Not set","neutral"), "Choose your protection level", "No device has set a protection level for this account yet. Until one does, your data uses Standard protection.", f'{btn("Choose", kind="btn sm")}'),
+     "unlisted": (status("Can’t confirm","err"), "Standard protection, last confirmed 3 Nov", "The latest change is signed by a device this account doesn’t list. This browser keeps the setting it last confirmed.", f'{btn("Review devices", kind="btn sm")}{ghost("Details", kind="ghost sm")}'),
+     "unknown": (status("Can’t confirm","err"), "Standard protection, last confirmed 3 Nov", "The latest change is signed by a device this Mac doesn’t know. This device keeps the setting it last confirmed.", f'{btn("Review devices", kind="btn sm")}{ghost("Details", kind="ghost sm")}'),
+    }[state]
+    st, title, body, acts = rows
+    adv = f'<div class="srow" style="opacity:.6"><div class="lab2"><b>Advanced protection</b><small>Only your devices hold the keys.</small></div>{status("Planned","planned")}</div>'
+    red = ' style="box-shadow:inset 0 0 0 1px var(--red-bg)"' if state in ("rollback","fork","unknown","badsig","gap","invalid","nodate") else ""
+    return f'''<div class="card"{red} style="gap:8px;background:var(--main);box-shadow:0 0 0 1px var(--line)"><div style="display:flex;gap:10px;align-items:center">{ic("shield")}<b style="font-weight:500;color:var(--t1)">{title}</b><span style="margin-left:auto">{st}</span></div><span class="t2" style="font-size:12.5px">{body}</span>{f'<div style="display:flex;gap:6px">{acts}</div>' if acts else ""}</div>{adv}'''
+
+def prot_page(state, extra=""):
+    return acct("Protection", ph("Data protection", "Applies to every Orbyn app") + f'<div class="pad" style="max-width:760px">{extra}{pcard(state)}</div>')
+
+def bspin(sz=12):
+    return f'<i class="spin bl" style="width:{sz}px;height:{sz}px"></i>'
+
+def pcard_loading():
+    return f'''<div class="card" role="status" aria-busy="true" style="gap:10px;background:var(--main);box-shadow:0 0 0 1px var(--line)"><div style="display:flex;gap:10px;align-items:center">{ic("shield")}<b style="font-weight:500;color:var(--t1)">Protection</b></div><span class="t3" style="font-size:12.5px;display:flex;gap:8px;align-items:center">{bspin()}Checking protection…</span><span class="skel" style="width:86%"></span><span class="skel" style="width:58%"></span></div>'''
+
+def pcard_error():
+    return f'''<div class="card" role="alert" style="gap:8px;background:var(--main);box-shadow:0 0 0 1px var(--line),inset 0 0 0 1px var(--red-bg)"><div style="display:flex;gap:10px;align-items:center">{ic("alert", style="color:var(--red)")}<b style="font-weight:500;color:var(--t1)">Couldn’t check protection</b></div><span class="t2" style="font-size:12.5px">Orbyn didn’t answer. This device keeps the setting it last confirmed.</span><div style="display:flex;gap:6px">{btn("Try again", kind="btn sm")}</div></div>'''
+
+def prot_page_raw(inner):
+    return acct("Protection", ph("Data protection", "Applies to every Orbyn app") + f'<div class="pad" style="max-width:760px">{inner}</div>')
+
+def busy_btn(idle, busy, on, kind="btn lg"):
+    sp = '<i class="spin" style="border-color:color-mix(in srgb,currentColor 30%,transparent);border-top-color:currentColor"></i>'
+    ghosts = f'<span style="grid-area:1/1;visibility:hidden;display:inline-flex;gap:6px;align-items:center;white-space:nowrap">{sp}{busy}</span><span style="grid-area:1/1;visibility:hidden;white-space:nowrap">{idle}</span>'
+    face = f'<span style="grid-area:1/1;display:inline-flex;gap:6px;align-items:center;justify-content:center;white-space:nowrap">{sp if on else ""}{busy if on else idle}</span>'
+    dis = ' dis" aria-disabled="true" aria-busy="true' if on else ""
+    return f'<span class="{kind}{dis}" style="justify-content:center"><span style="display:inline-grid;justify-items:center">{ghosts}{face}</span></span>'
+
+def busy_sheet():
+    pairs = [("Verify", "Checking…", "Verify", "btn lg"), ("Confirm", "Confirming…", "Confirm", "btn"), ("Try saving again", "Saving…", "Try saving again", "btn lg")]
+    rows = "".join(f'<div class="cmp"><span class="spec">{n}</span><div style="display:flex;gap:28px;align-items:center;flex-wrap:wrap"><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start"><span class="t4" style="font-size:11.5px">Idle</span>{busy_btn(i, b, False, k)}</div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start"><span class="t4" style="font-size:11.5px">Busy</span>{busy_btn(i, b, True, k)}</div></div></div>' for i, b, n, k in pairs)
+    return bare(f'<div class="sgrid" style="grid-template-columns:minmax(0,1fr)">{rows}</div>')
+
+def prot_states():
+    cards = "".join(f'<div class="cmp"><span class="spec">{s}</span>{pcard(s)}</div>' for s in ["verified","provisional","rollback","fork","unknown","unlisted","badsig","gap","invalid","unset","nodate"])
+    return bare(f'<div class="sgrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">{cards}</div>')
+
+def confirm_dialog(conflict=False, failed=False, unset=False):
+    top = (f'<div class="banner info" style="font-size:12.5px">{ic("refresh", style="color:var(--blue)")}Protection was just changed on iPhone 16, so this shows the current setting. Check it and confirm again.</div>' if conflict else "")
+    bold = '<b style="color:var(--t1);font-weight:500">Standard protection</b>'
+    if unset:
+        text = f"No device has set a protection level for this account yet. Confirming sets {bold}."
+        row, label = "", "Set Standard protection"
+    else:
+        text = f"Your account uses {bold}: data is encrypted on your devices, and Orbyn keeps a recovery copy of the keys. Confirming lets this Mac check every later change."
+        row, label = kv("Set on", "MacBook Air · 3 Nov" if not conflict else "iPhone 16 · just now"), "Confirm"
+    err = '<small class="err" role="alert" style="color:var(--red);font-size:12px;text-align:right">Couldn’t confirm. Check your connection and try again.</small>' if failed else ""
+    return f'''<div class="dlg" role="dialog" style="width:440px;gap:12px"><h4>Confirm your protection level</h4>{top}
+<p>{text}</p>
+{row}
+<div class="acts">{ghost("Not now")}{btn(label)}</div>{err}</div>'''
+
+def details_dialog():
+    rows = "".join(kv(k, v) for k, v in [("Reason", "The server showed an older setting"), ("Other reasons", "Signed by a device this account doesn’t list · Signed by a device this browser doesn’t know"), ("Newest setting on the server", "Standard · change 12"), ("Signed by", "MacBook Air · 3 Nov 10:02"), ("Last confirmed on this browser", "Standard · change 14 · 5 Nov")])
+    return f'''<div class="dlg" role="dialog" style="width:460px;gap:10px"><h4>Protection details</h4><p>For you or Orbyn support. Nothing here is secret.</p><div style="display:flex;flex-direction:column">{rows}</div><div class="acts">{ghost("Copy details", "copy")}{btn("Done")}</div></div>'''
+
+def details_unlisted():
+    rows = "".join(kv(k, v) for k, v in [("Reason", "Signed by a device this account doesn’t list"), ("Newest setting on the server", "Standard · change 15"), ("Signed by", "A device this account doesn’t list · 6 Nov 22:14"), ("Last confirmed on this browser", "Standard · change 14 · 5 Nov")])
+    return f'''<div class="dlg" role="dialog" style="width:460px;gap:10px"><h4>Protection details</h4><p>For you or Orbyn support. Nothing here is secret.</p><div style="display:flex;flex-direction:column">{rows}</div><p class="t3" style="font-size:12.5px">The device has no name because this account doesn’t list it. If you don’t recognise it, review your devices.</p><div class="acts">{ghost("Copy details", "copy")}{btn("Review devices")}</div></div>'''
+
+def notif_list():
+    rows = [("shield", "Protection was changed to Standard on iPhone 16", "Opens Data protection in your account", "09:41", True),
+            ("bell", "Reminder: Send the launch brief to Priya", "Due 12:00", "09:00", False),
+            ("users", "Maya shared “Weekend trip” with you", "List", "Yesterday", False)]
+    body = "".join(f'<div class="row" style="grid-template-columns:28px minmax(0,1fr) auto 10px"><span>{ic(i)}</span><span class="what" style="white-space:normal"><span style="color:var(--t1)">{t}</span><br><small class="t3">{d}</small></span><span class="meta">{w}</span><span>{"<span class=dot style=background:var(--blue-solid)></span>" if u else ""}</span></div>' for i,t,d,w,u in rows)
+    return win("Notifications", ph("Notifications", "1 unread", ghost("Mark all as read", "check2")) + f'<div class="pad">{body}</div>', app="Orbyn Planner", sidebar=_p_side("Notifications"))
+
+notice = acct("Protection", f'<div class="pad" style="max-width:760px;padding-top:24px"><div class="banner" role="status">{ic("shield")}<span>Protection was changed to Standard on <b style="font-weight:500">iPhone 16</b> · today 09:41</span><div class="end">{ghost("Review", kind="ghost sm")}{ghost("Dismiss", kind="ghost sm")}</div></div>{pcard("verified")}</div>')
+
+def code_boxes(v="", err=False):
+    cells = "".join(f'<span class="cbox{" err" if err else ""}{" on" if i==len(v) and not err else ""}">{v[i] if i < len(v) else ""}</span>' for i in range(6))
+    return f'<div class="cboxes" role="group" aria-label="6-digit code">{cells}</div>'
+
+def check_email(state):
+    v, extra, resend = {
+     "empty": ("", "", '<span class="t3" style="font-size:12.5px">Send a new code in 0:42</span>'),
+     "typing": ("4829", "", '<span class="t3" style="font-size:12.5px">Send a new code in 0:31</span>'),
+     "wrong": ("482913", '<small class="err" style="color:var(--red);font-size:12px">That code isn’t right. Use the code in the newest email.</small>', '<span class="link" style="font-size:12.5px">Send a new code</span>'),
+     "resend": ("", f'<div class="banner warn" style="font-size:12.5px">{ic("clock", style="color:var(--amber-text)")}You’ve asked for several codes. Try again later, or check your spam folder.</div>', '<span class="t4" style="font-size:12.5px">Send a new code · not available right now</span>'),
+    }[state]
+    return f'''<div class="authcard" style="width:400px;gap:12px"><b style="font-weight:500;font-size:18px;color:var(--t1)">Check your email</b>
+<span class="t2">We sent a 6-digit code to sam@example.com. It works for 30 minutes.</span>
+{code_boxes(v, state=="wrong")}{extra}
+{btn("Verify", kind="btn lg" + ("" if len(v)==6 and state!="wrong" else " dis"), style="justify-content:center")}
+{resend}<span class="t4" style="font-size:12px">Wrong address? <span class="link">Change email</span></span></div>'''
+
+def signup_win(states):
+    cards = "".join(f'<div style="display:flex;flex-direction:column;gap:6px;align-items:center"><span class="mono t4" style="font-size:11px">{s}</span>{check_email(s)}</div>' for s in states)
+    return win("", f'<div class="public" style="flex-direction:row;flex-wrap:wrap;gap:18px;align-content:center">{cards}</div>', url="account.orbyn.dev/sign-up", style="height:1260px")
+
+def keys_fail_card(again=False):
+    if again:
+        first = btn("Approve another device from this tab", "laptop", kind="btn lg", style="justify-content:center")
+        second = ghost("Try saving again", kind="ghost lg", style="justify-content:center")
+        err = '<small class="err" role="alert" style="color:var(--red);font-size:12px">Still couldn’t save. This browser may not allow it. Approve another device from this tab instead.</small>'
+    else:
+        first = btn("Try saving again", kind="btn lg", style="justify-content:center")
+        second = ghost("Approve another device from this tab", "laptop", kind="ghost lg", style="justify-content:center")
+        err = ""
+    return f'''<div class="authcard" style="width:440px;gap:12px">{ic("alert", sm=False, style="width:22px;height:22px;color:var(--red)")}<b style="font-weight:500;font-size:18px;color:var(--t1)">Your account is ready, but this browser couldn’t save its keys</b>
+<span class="t2">Your keys exist only in this tab right now. Keep it open until they’re saved.</span>
+<span class="t3" style="font-size:12.5px">This usually happens in a private window, or when the browser blocks or is out of site storage.</span>
+<div style="display:flex;flex-direction:column;gap:8px">{first}{second}</div>{err}
+<span class="t4" style="font-size:12px">Approving a device you already use gives it the keys while this tab is still open. It uses the same matching digits as Add a device.</span></div>'''
+
+def keys_win(card, scrim=""):
+    return win("", f'<div class="public">{card}</div>{scrim}', url="account.orbyn.dev/sign-up")
+
+no_memory = win("", f'''<div class="public"><div class="authcard" style="width:440px;gap:12px">{ic("alert", sm=False, style="width:22px;height:22px;color:var(--red)")}<b style="font-weight:500;font-size:18px;color:var(--t1)">This browser can’t create an Orbyn account</b>
+<span class="t2">Orbyn has to keep your encryption keys, and this browser won’t store them or hold them in memory. Nothing was created.</span>
+<span class="t3" style="font-size:12.5px">This often means WebAssembly is turned off or blocked. Try another browser, or turn off any setting that blocks it.</span>
+<div style="display:flex;flex-direction:column;gap:8px">{btn("See the Orbyn apps", kind="btn lg", style="justify-content:center")}<span class="t4" style="font-size:12px;text-align:center">The apps aren’t out yet. This page lists what’s being built.</span>{ghost("Copy this page’s address", "copy", kind="ghost lg", style="justify-content:center")}</div>
+<span class="t4" style="font-size:12px">Your email wasn’t verified or saved, so you can start again in another browser.</span></div></div>''', url="account.orbyn.dev/sign-up")
+
+def choose_dialog():
+    devs = [("iPhone 16","Phone","Waiting 1 minute", True), ("MacBook Pro","Computer","Waiting 4 minutes", False), ("Chrome on Windows","Browser","Waiting 9 minutes", False)]
+    rows = "".join(f'<div class="choice{" on" if on else ""}" style="align-items:center"><span class="radio{" on" if on else ""}"></span><div style="flex:1"><b>{n}</b><small>{k} · {w}</small></div></div>' for n,k,w,on in devs)
+    return f'''<div class="scrim"><div class="dlg" role="dialog" style="width:440px;gap:12px"><h4>Which device is it?</h4><p>More than one device is waiting. Choose the one you’re holding.</p><div style="display:flex;flex-direction:column;gap:8px">{rows}</div><div class="acts">{ghost("Cancel")}{btn("Continue")}</div></div></div>'''
+keys_choose = keys_win(keys_fail_card(), choose_dialog())
+
+
+
+keys_fail = keys_win(keys_fail_card())
+keys_fail_again = keys_win(keys_fail_card(True))
+
+approve_dlg = f'''<div class="scrim"><div class="dlg" role="dialog" style="width:440px;gap:14px"><h4>Approve another device</h4>
+<ol style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px">
+<li style="display:flex;gap:12px;align-items:flex-start"><span class="mono t3" style="font-size:12px;width:16px;padding-top:2px">1</span><span class="t2">Open Orbyn on your other device.</span></li>
+<li style="display:flex;gap:12px;align-items:flex-start"><span class="mono t3" style="font-size:12px;width:16px;padding-top:2px">2</span><div style="display:flex;flex-direction:column;gap:8px;flex:1"><span class="t2">Check the 6 digits match.</span><span class="card" style="align-items:center;padding:12px"><span class="mono" style="font-size:24px;letter-spacing:.2em;color:var(--t1)">482 913</span></span></div></li>
+<li style="display:flex;gap:12px;align-items:flex-start"><span class="mono t3" style="font-size:12px;width:16px;padding-top:2px">3</span><div style="display:flex;flex-direction:column;gap:8px;flex:1"><span class="t2">Compare the key fingerprint.</span><span class="mono" style="font-size:13px;letter-spacing:.06em;color:var(--t1)">7F3A 91C2 4D0E B8A6</span></div></li></ol>
+<span class="t3" style="font-size:12.5px">Only continue if both match exactly. If they don’t, press Cancel: someone else may be trying to add a device.</span><div class="acts">{ghost("Cancel")}{btn("They match")}</div></div></div>'''
+keys_approve = keys_win(keys_fail_card(), approve_dlg)
+_after = approve_dlg.replace('Only continue if both match exactly. If they don’t, press Cancel: someone else may be trying to add a device.', f'<span style="display:flex;gap:8px;align-items:center">{ic("check2", style="color:var(--green)")}You said the digits and fingerprint match.</span>').replace('<div class="acts">{ghost("Cancel")}{btn("They match")}</div>'.replace('{ghost("Cancel")}',ghost("Cancel")).replace('{btn("They match")}',btn("They match")), '<div style="display:flex;align-items:center;gap:8px"><span class="t3" role="status" style="display:flex;gap:8px;align-items:center;font-size:12.5px">'+bspin()+'Waiting for your other device to finish…</span><span style="margin-left:auto">'+ghost("Cancel")+'</span></div>')
+keys_approve_after = keys_win(keys_fail_card(), _after)
+keys_approve_timeout = keys_win(keys_fail_card(), approve_dlg.replace('Only continue if both match exactly. If they don’t, press Cancel: someone else may be trying to add a device.', f'<span style="display:flex;gap:8px;align-items:center;color:var(--red)">{ic("alert")}Your other device didn’t answer in 10 minutes. Nothing was shared.</span>').replace(ghost("They match") if False else btn("They match"), btn("Start again")))
+
+keys_approve_cancelled = keys_win(keys_fail_card(), approve_dlg.replace('Only continue if both match exactly. If they don’t, press Cancel: someone else may be trying to add a device.', f'<span style="display:flex;gap:8px;align-items:center;color:var(--red)">{ic("alert")}Your other device cancelled. Nothing was shared.</span>').replace(btn("They match"), btn("Start again")))
+keys_approve_mismatch = keys_win(keys_fail_card(), approve_dlg.replace('Only continue if both match exactly. If they don’t, press Cancel: someone else may be trying to add a device.', f'<span style="display:flex;gap:8px;align-items:center;color:var(--red)">{ic("alert")}The digits didn’t match, so nothing was shared. If you didn’t start this, someone else may be trying to add a device.</span>').replace(btn("They match"), btn("Start again")))
+
+keys_approve_failed = keys_win(keys_fail_card(), approve_dlg.replace('Only continue if both match exactly. If they don’t, press Cancel: someone else may be trying to add a device.', f'<span style="display:flex;gap:8px;align-items:center;color:var(--red)">{ic("alert")}Couldn’t finish approving. Check your connection. Nothing was shared.</span>').replace(btn("They match"), btn("Start again")))
+
+keys_moved = keys_win(f'''<div class="authcard" style="width:440px;gap:12px">{ic("check2", sm=False, style="width:22px;height:22px;color:var(--green)")}<b style="font-weight:500;font-size:18px;color:var(--t1)">Your keys are on iPhone 16 now.</b>
+<span class="t2">This browser still can’t keep them, so you’ll sign in again here next time.</span>
+<div style="display:flex;flex-direction:column;gap:8px">{btn("Continue", kind="btn lg", style="justify-content:center")}{ghost("Sign out of this browser", kind="ghost lg", style="justify-content:center")}</div></div>''')
+
+codes_note = bare(f'''<div style="display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start"><div class="authcard" style="width:400px;gap:10px"><b style="font-weight:500;color:var(--t1)">Recovery codes</b><div class="card mono" style="font-size:12.5px;display:grid;grid-template-columns:1fr 1fr;gap:6px;color:var(--t1)"><span>K7QM-2XWH</span><span>9QXA-LC2D</span><span>4TPV-8RNE</span><span>ZB3J-6MWF</span><span>H2KY-7DQS</span><span>R8NU-3GLC</span></div><div style="display:flex;gap:6px">{ghost("Copy","copy")}{ghost("Download","download")}</div>
+<div class="toast static" role="status">{ic("check2")}<span>Copied. Paste them somewhere safe, then copy something else so they don’t stay on your clipboard.</span></div></div>
+<div class="cmp" style="max-width:360px"><h5>Wording</h5><span class="t2" style="font-size:12.5px">Replaces “Copied codes stay on your clipboard…”. It says what happened, what to do next, and why, in one line. Shown as a toast for 8 seconds; it doesn’t clear the clipboard for them.</span></div></div>''')
+
+ph_prot = phones(
+  phone("Protection", None, pcard("rollback"), back="Settings"),
+  phone(None, None, f'<div style="padding:20px 4px">{check_email("typing").replace("width:400px","width:100%")}</div>'),
+)
+
+PROT_CSS = """
+.cboxes{display:flex;gap:8px}
+.cbox{width:44px;height:52px;border-radius:10px;border:1px solid var(--line2);display:grid;place-items:center;font-family:var(--mono);font-size:20px;color:var(--t1);background:var(--main)}
+.cbox.on{border-color:var(--t2);box-shadow:0 0 0 3px var(--sel)}
+.cbox.err{border-color:var(--red)}
+.spin.bl{border-top-color:var(--blue)}
+"""
+
+PROT_GROUP = ("Protection and verification", [
+ ("pv-card", "Protection card, every state", "Account › Protection. Verified says plainly that with Standard Orbyn can read the data. Verified and Confirming need nothing from the person. Bad signature, gap, invalid entry, rollback, fork and unknown device all use the same Can’t confirm card with their own reason line; when the last-confirmed date isn’t known on this browser, the title drops the date. Not set appears on a new account before any device has chosen. Can’t confirm is red with the reason in plain words and one way forward. In every Can’t confirm case this device keeps the setting it last confirmed, because it can’t repair a rollback or fork by itself; the fix is to open Orbyn on a trusted device. Advanced shows as Planned.", prot_states()),
+ ("pv-card-loading", "Protection card, checking", "The card while Orbyn checks the setting. Nothing shows for the first 400ms, so a quick answer never flashes. After 400ms a blue spinner, “Checking protection…” and two static skeleton lines appear; the lines don’t shimmer.", prot_page_raw(pcard_loading())),
+ ("pv-card-error", "Protection card, couldn’t check", "Red because the check failed, not because anything is wrong with the setting. It says Orbyn didn’t answer and that this device keeps the setting it last confirmed. Try again reruns the check, and shows the loading card only after 400ms.", prot_page_raw(pcard_error())),
+ ("pv-verified", "Protection, verified", "The card in place on the Protection page.", prot_page("verified")),
+ ("pv-rollback", "Protection, can’t confirm", "Opening Orbyn on a trusted device signs the current setting, and every device re-checks. Details shows the versions and devices involved, for support.", prot_page("rollback")),
+ ("pv-details", "Protection details", "Details from any Can’t confirm card: the reason, the newest setting and who signed it, and what this device last confirmed. Copy details for support. The Reason line reads, by cause: rollback, “The server showed an older setting”; fork, “The server showed two different settings”; unknown device, “Signed by a device this one doesn’t know”; bad signature, “A signature doesn’t check out”; gap, “Some changes are missing”; invalid entry, “A change this device can’t read”.", prot_page("rollback").replace('</main>', f'<div class="scrim">{details_dialog()}</div></main>', 1)),
+ ("pv-details-unlisted", "Protection details: signer not listed", "The Signed by row has no name, so it says “A device this account doesn’t list” with the date and time. A protection change carries no signer key, so there is no fingerprint row. The primary button is Review devices.", prot_page("unlisted").replace('</main>', f'<div class="scrim">{details_unlisted()}</div></main>', 1)),
+ ("pv-notif-row", "Protection change in an app’s notifications", "One row in each app’s notification list: shield icon, the change and the device, the time, and an unread dot in info blue. Selecting it opens Data protection in the account.", notif_list()),
+ ("pv-confirm", "Confirm your protection level", "Shown once per device after sign-in, and after a change it hasn’t confirmed yet.", acct("Protection", ph("Data protection") + '<div class="pad"></div>').replace('</main>', f'<div class="scrim">{confirm_dialog()}</div></main>', 1)),
+ ("pv-confirm-unset", "Confirm: no level set yet", "For an account where no device has set a protection level. There is no Set on row, and the primary button names what it does: Set Standard protection.", acct("Protection", ph("Data protection") + '<div class="pad"></div>').replace('</main>', f'<div class="scrim">{confirm_dialog(unset=True)}</div></main>', 1)),
+ ("pv-confirm-failed", "Confirm couldn’t finish", "A red line under the buttons when the request fails. The dialog stays open and the buttons are usable again. The busy label (Confirming…) shows only after 400ms.", acct("Protection", ph("Data protection") + '<div class="pad"></div>').replace('</main>', f'<div class="scrim">{confirm_dialog(failed=True)}</div></main>', 1)),
+ ("pv-busy", "Busy buttons", "Verify, Confirm and Try saving again while they work. The spinner and busy label (Checking…, Confirming…, Saving…) appear only after 400ms; before that the button looks idle. A busy button is disabled and keeps the width of its idle label, so nothing shifts.", busy_sheet()),
+ ("pv-confirm-conflict", "Changed on another device first", "If another device changed protection while the dialog was open, it refreshes to the current setting, says so in blue, and asks again.", acct("Protection", ph("Data protection") + '<div class="pad"></div>').replace('</main>', f'<div class="scrim">{confirm_dialog(True)}</div></main>', 1)),
+ ("pv-notice", "Protection was changed on another device", "A quiet banner on the Protection page and a matching notification in each app. Review opens the change; Dismiss hides it on this device.", notice),
+ ("pv-signup-code", "Check your email: 6-digit code", "Replaces the earlier link-based card. Six boxes that accept paste, Verify enabled at six digits, a 60-second resend countdown, and one wrong-code message that also covers a code that has stopped working. The amber limit appears only on resend, with no wait time because the engine gives none.", signup_win(["empty","typing","wrong","resend"])),
+ ("pv-keys-fail", "Account created, keys not saved", "Red because it needs the person now. Try saving again first; if this browser can’t store keys, approve another device from this tab so the keys reach a device that can keep them.", keys_fail),
+ ("pv-no-memory", "Sign-up: this browser can’t hold the account", "When storage fails and memory fails too, for example WebAssembly is off: red, says nothing was created, gives the likely cause, and offers another browser and a link to the apps page, which says they aren’t out yet. No retry button, because retrying can’t help.", no_memory),
+ ("pv-approve-choose", "Approve another device: which device is it?", "When several devices are waiting, the dialog asks which one before showing digits: name, kind and how long it has waited, one choice selected, Continue to go on. With one device waiting it’s skipped.", keys_choose),
+ ("pv-keys-fail-again", "Keys still not saved", "After a second failed save. A red line under the buttons says so and points to the way that can work: Approve another device from this tab is now primary, and Try saving again is secondary.", keys_fail_again),
+ ("pv-approve-dialog", "Approve another device", "Opens over the keys-not-saved page. Three steps: open Orbyn on the other device, check the 6 digits match, compare the key fingerprint. They match (primary) confirms both, Cancel closes the dialog and leaves the keys in this tab. A warning says to cancel if they don’t match.", keys_approve),
+ ("pv-approve-after", "Approve another device: after They match", "After pressing They match: the dialog says what the person confirmed, the buttons are replaced by a waiting line (spinner after 400ms) while the other device finishes, and only Cancel remains. When the other device completes, the dialog closes into the keys-moved card.", keys_approve_after),
+ ("pv-approve-timeout", "Approve another device: no answer", "The approval expires after 10 minutes, or when the engine reports it has expired. The dialog then shows a red line saying the other device didn’t answer and nothing was shared, and the primary button becomes Start again.", keys_approve_timeout),
+ ("pv-approve-cancelled", "Approve another device: the other device cancelled", "If the other device cancels while this tab waits: a red line says it cancelled and nothing was shared. The primary button is Start again, which restarts the approval from this tab.", keys_approve_cancelled),
+ ("pv-approve-mismatch", "Approve another device: the digits didn’t match", "One message and one action on this tab for a mismatch, whether the person pressed Cancel or the other device reported it: nothing was shared, and a warning that someone else may be trying to add a device. The primary button is Start again, here. The other device doesn’t need to do anything first.", keys_approve_mismatch),
+ ("pv-approve-failed", "Approve another device: it failed", "A network or server error during approval, not a cancel, a mismatch or a timeout: a red line says it couldn’t finish and nothing was shared, and the primary button is Start again. The same line and action apply in Account › Devices › Add a device. There, a mismatch uses the pv-approve-mismatch wording.", keys_approve_failed),
+ ("pv-keys-moved", "Keys moved to another device", "The calm result once another device holds the keys. It says this browser still can’t keep them, so the person signs in again here next time.", keys_moved),
+ ("pv-codes-copied", "Recovery codes copied", "The note after copying two-factor recovery codes.", codes_note),
+ ("pv-phone", "Protection and sign-up on a phone", "The Can’t confirm card and the code entry at phone width.", ph_prot),
+])
+
+# ---------- Emails (inserted into account.py) ----------
+def mail_frame(subject, html_body, text_body, to="sam@example.com"):
+    head = (f'<div class="mhd"><b>{subject}</b><span class="t3">Orbyn &lt;hello@orbyn.dev&gt; · to {to}</span></div>')
+    html = f'<div class="mail"><div class="mlogo"><span class="logo"></span><b>Orbyn</b></div>{html_body}<div class="mfoot">Sent by Orbyn because of an action on your account. You can reply to this email. Orbyn never asks for your password or codes by email.</div></div>'
+    text = f'<pre class="mtext">{text_body}</pre>'
+    return bare(f'<div class="mpair"><div><div class="lbl">HTML</div><div class="mwin">{head}{html}</div></div><div><div class="lbl">Plain text (same message, sent together)</div><div class="mwin">{head}{text}</div></div></div>')
+
+E_CODE = mail_frame("Your Orbyn code is 482913",
+ '<h1>Your code</h1><p>Use this code to finish creating your Orbyn account.</p><div class="mcode">482 913</div><p>It works for 30 minutes.</p><p class="mq">Didn’t try to create an Orbyn account? You can ignore this email. No account is created without the code.</p>',
+ "Your Orbyn code is 482913\n\nUse this code to finish creating your Orbyn account:\n\n    482913\n\nIt works for 30 minutes.\n\nDidn't try to create an Orbyn account? You can ignore\nthis email. No account is created without the code.\n\n--\nSent by Orbyn because of an action on your account.\nYou can reply to this email. Orbyn never asks for your\npassword or codes by email.")
+
+E_EXISTS = mail_frame("Someone tried to create an Orbyn account with your email",
+ '<h1>You already have an Orbyn account</h1><p>Someone tried to create a new Orbyn account with sam@example.com on Saturday 7 November 2026 at 09:41 UTC.</p><p><b>If this was you,</b> sign in instead.</p><a class="mbtn">Sign in to Orbyn</a><p class="mq"><b>If it wasn’t,</b> you don’t need to do anything. Nothing on your account changed, and no one can get in with your email address alone.</p>',
+ "Someone tried to create an Orbyn account with your email\n\nSomeone tried to create a new Orbyn account with\nsam@example.com on Saturday 7 November 2026 at 09:41 UTC.\n\nIf this was you, sign in instead:\nhttps://account.orbyn.dev/sign-in\n\nIf it wasn't, you don't need to do anything. Nothing on\nyour account changed, and no one can get in with your\nemail address alone.\n\n--\nSent by Orbyn because of an action on your account.\nYou can reply to this email. Orbyn never asks for your\npassword or codes by email.")
+
+E_DELETE = mail_frame("Your Orbyn account will be deleted on 14 November",
+ '<h1>Your account will be deleted</h1><p>You asked to delete your Orbyn account, sam@example.com. It will be deleted on <b>Saturday 14 November 2026 at 12:00 UTC</b>, with everything in it in every Orbyn app. Until then, everything keeps working.</p><p><b>Changed your mind?</b></p><a class="mbtn">Cancel deletion</a><p class="mq">The button works once and doesn’t need you to sign in. You can also cancel from any device where you’re signed in: Settings › Account › Cancel deletion.</p><p class="mq">If you asked for this, there’s nothing else to do. If you didn’t, cancel now and then check your devices at account.orbyn.dev.</p>',
+ "Your Orbyn account will be deleted on 14 November\n\nYou asked to delete your Orbyn account, sam@example.com.\nIt will be deleted on Saturday 14 November 2026 at 12:00 UTC,\nwith everything in it in every Orbyn app. Until then,\neverything keeps working.\n\nChanged your mind? Cancel deletion:\nhttps://account.orbyn.dev/cancel-deletion#…\n\nThis link works once and doesn't need you to sign in. You\ncan also cancel from any device where you're signed in:\nSettings > Account > Cancel deletion.\n\nIf you asked for this, there's nothing else to do. If you\ndidn't, cancel now and then check your devices at\naccount.orbyn.dev.\n\n--\nSent by Orbyn because of an action on your account.\nYou can reply to this email. Orbyn never asks for your\npassword or codes by email.")
+
+E_OPS = bare('''<div class="cmp"><h5>Server start-up errors (operators)</h5><span class="spec">printed to stderr; the server exits with status 1</span>
+<pre class="mtext">error: can't read ORBYN_SMTP_CA_FILE (/etc/orbyn/smtp-ca.pem): permission denied
+  Check the path, and that the user running Orbyn can read the file.
+  Orbyn always trusts the public web roots; this file only adds to them.
+  To use just the public roots, unset ORBYN_SMTP_CA_FILE.
+
+error: ORBYN_SMTP_CA_FILE (/etc/orbyn/smtp-ca.pem) has no certificates in it
+  The file should hold the PEM certificate that signed your mail server's
+  certificate: a block starting -----BEGIN CERTIFICATE-----.
+  Orbyn always trusts the public web roots; this file only adds to them.
+  To use just the public roots, unset ORBYN_SMTP_CA_FILE.</pre></div>''')
+
+EMAIL_CSS = """
+.mpair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.mwin{background:var(--main);border-radius:12px;box-shadow:0 0 0 1px var(--line);overflow:hidden}
+.mhd{display:flex;flex-direction:column;gap:2px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:12.5px}
+.mhd b{font-weight:500;color:var(--t1);font-size:14px}
+.mail{padding:24px 28px;display:flex;flex-direction:column;gap:12px;font-size:14px;line-height:1.6;color:var(--t2);max-width:560px}
+.mail h1{margin:0;font-size:20px;font-weight:500;color:var(--t1)}
+.mail p{margin:0}.mail b{font-weight:500;color:var(--t1)}
+.mail .mq{font-size:13px;color:var(--t3)}
+.mlogo{display:flex;align-items:center;gap:8px;color:var(--t1)}.mlogo b{font-weight:500}
+.mcode{font-family:var(--mono);font-size:30px;letter-spacing:.18em;color:var(--t1);background:var(--raise);border-radius:10px;padding:14px 18px;width:max-content}
+.mbtn{display:inline-flex;align-items:center;height:40px;padding:0 18px;border-radius:10px;background:var(--btn);color:var(--btnt);font-weight:500;width:max-content;text-decoration:none}
+.mfoot{border-top:1px solid var(--line);padding-top:12px;font-size:12px;color:var(--t4)}
+.mtext{margin:0;padding:16px;font-family:var(--mono);font-size:12px;line-height:1.6;color:var(--t1);white-space:pre-wrap}
+"""
+
+E_DELETE_LOCAL = mail_frame("Your Orbyn account will be deleted on 14 November",
+ '<h1>Your account will be deleted</h1><p>You asked to delete your Orbyn account, sam@example.com. It will be deleted on <b>Saturday 14 November 2026 at 12:00 UTC</b>, with everything in it in every Orbyn app. Until then, everything keeps working.</p><p><b>Changed your mind?</b> Open Orbyn on any device where you’re signed in and go to Settings › Account › Cancel deletion. You have until the date above.</p><p class="mq">If you asked for this, there’s nothing else to do. If you didn’t, cancel now and then check your devices in Settings › Account › Devices.</p>',
+ "Your Orbyn account will be deleted on 14 November\n\nYou asked to delete your Orbyn account, sam@example.com.\nIt will be deleted on Saturday 14 November 2026 at 12:00 UTC,\nwith everything in it in every Orbyn app. Until then,\neverything keeps working.\n\nChanged your mind? Open Orbyn on any device where you're\nsigned in and go to Settings > Account > Cancel deletion.\nYou have until the date above.\n\nIf you asked for this, there's nothing else to do. If you\ndidn't, cancel now and then check your devices in\nSettings > Account > Devices.\n\n--\nSent by Orbyn because of an action on your account.\nYou can reply to this email. Orbyn never asks for your\npassword or codes by email.")
+
+E_EXISTS_LOCAL = mail_frame("Someone tried to create an Orbyn account with your email",
+ '<h1>You already have an Orbyn account</h1><p>Someone tried to create a new Orbyn account with sam@example.com on Saturday 7 November 2026 at 09:41 UTC.</p><p><b>If this was you,</b> open Orbyn and sign in with sam@example.com instead of creating a new account.</p><p class="mq"><b>If it wasn’t,</b> you don’t need to do anything. Nothing on your account changed, and no one can get in with your email address alone.</p>',
+ "Someone tried to create an Orbyn account with your email\n\nSomeone tried to create a new Orbyn account with\nsam@example.com on Saturday 7 November 2026 at 09:41 UTC.\n\nIf this was you, open Orbyn and sign in with\nsam@example.com instead of creating a new account.\n\nIf it wasn't, you don't need to do anything. Nothing on\nyour account changed, and no one can get in with your\nemail address alone.\n\n--\nSent by Orbyn because of an action on your account.\nYou can reply to this email. Orbyn never asks for your\npassword or codes by email.")
+
+E_OPS2 = bare('''<div class="cmp"><h5>More ORBYN_SMTP_CA_FILE checks</h5><span class="spec">errors stop the server with status 1; the warning is printed and the server starts</span>
+<pre class="mtext">error: ORBYN_SMTP_CA_FILE (/etc/orbyn/smtp-ca.pem) isn't a PEM file
+  It should hold one or more blocks starting -----BEGIN CERTIFICATE-----.
+  If you have a binary (DER) certificate, convert it first:
+    openssl x509 -inform der -in ca.der -out ca.pem
+
+error: ORBYN_SMTP_CA_FILE (/etc/orbyn/smtp-ca.pem) holds a private key, not a certificate
+  Take the private key out of this file; it should hold only CA certificates.
+  Keep private keys out of files that other services read.
+
+error: ORBYN_SMTP_CA_FILE (/etc/orbyn/smtp-ca.pem) holds a server certificate, not a CA (CN=mail.example.com)
+  [Without a common name, show the whole subject, e.g. (O=Acme, C=US), or (no subject).]
+  Use the certificate of the authority that signed your mail server,
+  not the mail server's own certificate.
+
+error: ORBYN_SMTP_CA_FILE (/etc/orbyn/smtp-ca.pem) holds a certificate revocation list, not a certificate
+  It should hold only CA certificates, each starting -----BEGIN CERTIFICATE-----.
+  (Same pattern for a public key, a certificate request, or a "DH PARAMETERS" section.)
+
+error: ORBYN_SMTP_CA_FILE (/etc/orbyn/smtp-ca.pem) holds a trusted certificate, not a certificate
+  This is OpenSSL's trusted-certificate format. Convert it to a plain certificate:
+    openssl x509 -in ca.pem -out ca-plain.pem
+
+error: certificate 2 in ORBYN_SMTP_CA_FILE (/etc/orbyn/smtp-ca.pem) is damaged
+  Its text may be cut off or changed. Copy the certificate again from where you got it.
+
+warning: a certificate in ORBYN_SMTP_CA_FILE (/etc/orbyn/smtp-ca.pem) expired on 2026-03-01 (CN=Example Mail CA)
+  Orbyn is starting anyway, but mail servers signed only by it will fail to connect.
+  Replace it with the authority's current certificate.
+
+Each error (not the warning) also ends with:
+  Orbyn always trusts the public web roots; this file only adds to them.
+  To use just the public roots, unset ORBYN_SMTP_CA_FILE.</pre></div>''')
+
+E_OPS3 = bare('''<div class="cmp"><h5>Certificate library, SMTP address and log lines</h5><span class="spec">errors stop the server with status 1; warnings start it; the log line is never printed to stderr</span>
+<pre class="mtext">error: ORBYN_SMTP_CA_FILE (/etc/orbyn/smtp-ca.pem) has certificates the TLS library won't trust
+  The library said: &lt;its message&gt;. This often means an unsupported key or signature type.
+  Check each certificate with: openssl x509 -in /etc/orbyn/smtp-ca.pem -noout -text
+  Orbyn always trusts the public web roots; this file only adds to them.
+  To use just the public roots, unset ORBYN_SMTP_CA_FILE.
+
+warning: a certificate in ORBYN_SMTP_CA_FILE (/etc/orbyn/smtp-ca.pem) has expired (CN=Example Mail CA)
+  Orbyn can't show its expiry date. Orbyn is starting anyway, but mail servers
+  signed only by it will fail to connect. Replace it with the authority's current certificate.
+
+error: ORBYN_SMTP_URL isn't an address
+  It should look like smtps://mail.example.com:465 or smtp://***:***@mail.example.com:587.
+
+error: ORBYN_SMTP_URL has no host
+  Add your mail server's name after the scheme, for example smtps://mail.example.com:465.
+
+error: ORBYN_SMTP_URL uses the scheme "http", which isn't a mail scheme
+  Use smtps:// for encryption from the start (usually port 465), or smtp:// with STARTTLS (usually port 587).
+
+warning: a certificate in ORBYN_SMTP_CA_FILE (/etc/orbyn/smtp-ca.pem) has an expiry date Orbyn can't read (CN=Example Mail CA)
+  Orbyn can't tell whether it is still valid. Orbyn is starting anyway.
+  If mail servers signed only by it fail to connect, check its dates:
+    openssl x509 -in /etc/orbyn/smtp-ca.pem -noout -dates
+
+Subject parts: known names CN, O, OU, C, L, ST; others as oid:2.5.4.97=value; a non-text value as (binary value);
+a PEM section with no readable label as: an unlabelled section.</pre></div>''')
+
+E_OPS4 = bare('''<div class="cmp"><h5>SMTP address, TLS and companion settings</h5><span class="spec">stderr, exit status 1; passwords are never printed</span>
+<pre class="mtext">error: ORBYN_SMTP_URL (smtp://mail.example.com:587) doesn't say how to encrypt
+  Orbyn only sends mail over TLS. Add ?tls=required to the address:
+    smtp://mail.example.com:587?tls=required
+  Or use smtps://mail.example.com:465.
+  (covers a missing tls= and an empty ?)
+
+error: ORBYN_SMTP_URL asks for tls=opportunistic, which can send mail without encryption
+  Orbyn only sends mail over TLS. Use tls=required, or use smtps://.
+  (same message for tls=none, with that value in the first line)
+
+error: ORBYN_SMTP_URL has more than one tls= setting (tls=required, tls=none)
+  Keep one: ?tls=required
+
+error: ORBYN_SMTP_URL has tls=required after a '#', where it has no effect
+  Put it before the '#': smtp://mail.example.com:587?tls=required
+
+error: ORBYN_SMTP_URL has "tls=required" inside another setting (other=tls=required)
+  Write it as its own setting: ?tls=required
+
+error: the mail library didn't accept ORBYN_SMTP_URL
+  The library said: &lt;its message&gt;. Check the host, the port, and any special characters
+  in the password (write them as %xx).
+
+error: ORBYN_SMTP_URL is set, but ORBYN_MAIL_FROM isn't
+  Orbyn needs a sender address. Set ORBYN_MAIL_FROM, for example: Orbyn &lt;hello@orbyn.dev&gt;
+
+error: ORBYN_MAIL_FROM isn't an email address
+  It should look like: Orbyn <hello@orbyn.dev>
+  or just: hello@orbyn.dev
+
+error: ORBYN_SMTP_CA_FILE is set, but ORBYN_SMTP_URL isn't
+  The CA file only applies to mail sent through ORBYN_SMTP_URL.
+  Set ORBYN_SMTP_URL, or unset ORBYN_SMTP_CA_FILE.
+
+error: the worker has ORBYN_SMTP_URL but no ORBYN_AUTH_SETUP
+  The worker needs ORBYN_AUTH_SETUP to open queued messages.
+  Set it to the same value the server uses.
+
+error: the worker has no ORBYN_SMTP_URL, so it can't send mail
+  Set ORBYN_SMTP_URL. For development only, set ORBYN_MAIL=log to skip sending:
+  the log notes each email that wasn't sent, without its contents.
+
+Log only (never stderr), when the worker stops trying an email. Never the address or body; any address in a server message shows as &lt;address&gt;:
+warn: email job 42 (verification code) gave up: the message couldn't be built (the mail library refused it: &lt;detail&gt;)
+warn: email job 42 (verification code) gave up: the mail server refused it for good (550 5.1.1 &lt;address&gt;: user unknown)
+warn: email job 42 (account deletion notice) gave up: it waited in the queue for 24 hours and expired
+info: email job 42 (verification code) dropped: its account was deleted</pre></div>''')
+
+EMAIL_GROUP = ("Emails", [
+ ("em-rules", "How Orbyn email works", "Every email is sent as HTML and plain text together; clients pick one. The HTML is one column, 560px wide, system fonts, no images or tracking, and reads in dark mode because it uses only text colour on the client’s background plus one filled button. Times are in UTC and say so, because the server doesn’t know the reader’s time zone. Links carry tokens after #, so opening a link never acts by itself. From: the ORBYN_MAIL_FROM setting, for example Orbyn &lt;hello@orbyn.dev&gt;.", bare('<p class="t2" style="margin:0">One rule per email: one purpose, the subject says it, the first line repeats it, and the only button does it.</p>')),
+ ("em-code", "Verification code", "The code is in the subject so it shows on a lock screen; it only finishes a sign-up. No expired email: an expired code just fails in the app with the wrong-code message, so we don’t send mail about it.", E_CODE),
+ ("em-exists", "Sign-up with an email that already has an account", "Says what happened and when, gives the way in, and reassures without alarming. No details about who tried.", E_EXISTS),
+ ("em-delete", "Account will be deleted", "Matches the Delete account flow: the date and time in UTC, one Cancel deletion button that works once without signing in, the other ways to cancel, and what to do if it wasn’t them.", E_DELETE),
+ ("em-delete-local", "Account will be deleted, no account site", "When ORBYN_ACCOUNT_URL isn’t set (a self-hosted server without the account site): no button or link. It names where to cancel inside the app and points device checks to Settings › Account › Devices.", E_DELETE_LOCAL),
+ ("em-exists-local", "Sign-up with an existing email, no account site", "No Sign in button: it tells them to open Orbyn and sign in with the address instead of creating a new account.", E_EXISTS_LOCAL),
+ ("em-ops", "Operator start-up errors", "Operators running Orbyn are users too. Each message names the variable, the path and the cause, then the fix.", E_OPS),
+ ("em-ops-smtp", "Certificate library, SMTP address and log lines", "More operator messages in the same shape: an error line plus hint lines. Credentials are never printed: both the user and the password show as ***, because some providers use an API token as the username. The log line carries the job id and reason, never the address or body.", E_OPS3),
+ ("em-ops-config", "SMTP address, TLS and companion settings", "Five TLS messages, one per cause, because each has a different fix; the library refusal; and the four missing-setting errors. Same shape: an error line plus hint lines.", E_OPS4),
+ ("em-ops-more", "More certificate-file checks", "Not PEM, a private key instead of a certificate, a server certificate instead of a CA, and an expired CA (a warning; the server still starts).", E_OPS2),
+])
+
+# ---------- Start over: delete an empty account by email (inserted after the Emails block) ----------
+def so_card(w="440px"):
+    return f'''<div class="authcard" style="width:{w};gap:12px">{ic("alert", sm=False, style="width:22px;height:22px;color:var(--red)")}<b style="font-weight:500;font-size:18px;color:var(--t1)">Your account was created, but this browser can’t keep its keys</b>
+<span class="t2">sam@example.com now has an Orbyn account, but its keys couldn’t be held in this browser, so you can’t use it here.</span>
+<span class="t3" style="font-size:12.5px">Nothing is stored in the account yet, so nothing is lost. You can delete this empty account and sign up again.</span>
+<div style="display:flex;flex-direction:column;gap:8px">{btn("Start over", kind="btn lg", style="justify-content:center")}<span class="t4" style="font-size:12px;text-align:center">If this account can be deleted this way, we’ll email sam@example.com a link. It only works because the account is empty.</span></div>
+<div style="border-top:1px solid var(--line);padding-top:10px;display:flex;gap:10px;align-items:center"><span class="t3" style="font-size:12.5px;flex:1">Something else wrong? Email <span class="mono t1">hello@orbyn.dev</span></span>{ghost("Copy address", "copy", kind="ghost sm")}</div></div>'''
+so_card_win = win("", f'<div class="public">{so_card()}</div>', url="account.orbyn.dev/sign-up")
+
+def so_check(state="sent"):
+    body = {"sent": ("Check your email", "If this account can be deleted this way, we’ve sent a link to sam@example.com. It works once and expires in 24 hours.", '<span class="t3" style="font-size:12.5px">Send a new link in 0:42</span>', None),
+            "limited": ("Check your email", "If this account can be deleted this way, we’ve sent a link to sam@example.com. It works once and expires in 24 hours.", '<span class="t4" style="font-size:12.5px">Send a new link · not available right now</span>', '<div class="banner warn" style="font-size:12.5px">' + ic("clock", style="color:var(--amber-text)") + 'You’ve asked for several links. Try again later, or check your spam folder.</div>'),
+            "local": ("Check your email", "If this account can be deleted this way, we’ve emailed sam@example.com. This server has no account site, so the email explains what to do instead of giving a link.", '<span class="t3" style="font-size:12.5px">Send it again in 0:42</span>', None)}[state]
+    t, d, r, extra = body
+    return f'''<div class="authcard" style="width:420px;gap:12px"><b style="font-weight:500;font-size:18px;color:var(--t1)">{t}</b><span class="t2">{d}</span>{extra or ""}{r}<span class="t4" style="font-size:12px">Wrong address? <span class="link">Change email</span></span></div>'''
+so_check_win = win("", '<div class="public" style="flex-direction:row;flex-wrap:wrap;gap:18px;align-content:center">' + "".join(f'<div style="display:flex;flex-direction:column;gap:6px;align-items:center"><span class="mono t4" style="font-size:11px">{s}</span>{so_check(s)}</div>' for s in ["sent","limited","local"]) + '</div>', url="account.orbyn.dev/sign-up", style="height:700px")
+
+E_SO = mail_frame("Delete your unused Orbyn account",
+ '<h1>Delete your empty Orbyn account</h1><p>You asked to delete the Orbyn account sam@example.com so you can sign up again. It has nothing stored in it.</p><a class="mbtn" style="background:var(--danger-bg);color:#fff">Delete this account</a><p class="mq">The button works once and expires in 24 hours. It doesn’t need you to sign in. It only deletes an account with nothing stored in it. If the account has anything in it, nothing is deleted.</p><p class="mq">If you didn’t ask for this, ignore this email. Nothing happens unless the button is pressed.</p>',
+ "Delete your unused Orbyn account\\n\\nYou asked to delete the Orbyn account sam@example.com so\\nyou can sign up again. It has nothing stored in it.\\n\\nDelete this account:\\nhttps://account.orbyn.dev/delete-unused#…\\n\\nThis link works once and expires in 24 hours. It doesn't need\\nyou to sign in. It only deletes an account with nothing\\nstored in it. If the account has anything in it, nothing\\nis deleted.\\n\\nIf you didn't ask for this, ignore this email. Nothing\\nhappens unless the link is opened and the button pressed.\\n\\n--\\nSent by Orbyn because of an action on your account.\\nYou can reply to this email. Orbyn never asks for your\\npassword or codes by email.")
+
+E_SO_LOCAL = mail_frame("Delete your unused Orbyn account",
+ '<h1>Your empty Orbyn account</h1><p>You asked to delete the Orbyn account sam@example.com so you can sign up again. It has nothing stored in it.</p><p>This server has no account site, so there’s no link. Ask whoever runs this server to delete the empty account sam@example.com. Then sign up again.</p><p class="mq">If you didn’t ask for this, you can ignore this email.</p>',
+ "Your empty Orbyn account\\n\\nYou asked to delete the Orbyn account sam@example.com so\\nyou can sign up again. It has nothing stored in it.\\n\\nThis server has no account site, so there's no link. Ask\\nwhoever runs this server to delete the empty account\\nsam@example.com. Then sign up again.\\n\\nIf you didn't ask for this, you can ignore this email.\\n\\n--\\nSent by Orbyn because of an action on your account.\\nYou can reply to this email. Orbyn never asks for your\\npassword or codes by email.")
+
+def so_land(state):
+    icon_ok = ic("ok", sm=False, style="width:24px;height:24px")
+    icon_info = ic("info", sm=False, style="width:24px;height:24px")
+    icon_err = ic("alert", sm=False, style="width:24px;height:24px;color:var(--red)")
+    t, d, a, i = {
+     "ready": ("Delete this empty account?", "sam@example.com has nothing stored in it. Deleting it lets you sign up again. Only an empty account can be deleted this way.", f'<div style="display:flex;gap:8px">{ghost("Cancel")}{btn("Delete this account", kind="danger")}</div>', icon_info),
+     "loading": ("Checking your link", "This takes a moment.", "", '<i class="spin" style="width:20px;height:20px"></i>'),
+     "deleted": ("Account deleted", "sam@example.com was deleted. You can sign up again with this email.", btn("Sign up again"), icon_ok),
+     "expired": ("This link doesn’t work any more", "It may have been used already, or it may have expired after 24 hours. Go back to sign-up and choose Start over to get a new one.", btn("Back to sign-up"), icon_info),
+     "notempty": ("This account can’t be deleted this way", "Something has been stored in it, or a device now holds its keys. Nothing was deleted. To delete it, sign in and use Settings › Account › Delete account, or email hello@orbyn.dev.", f'<div style="display:flex;gap:8px">{btn("Sign in")}{ghost("Copy address", "copy")}</div>', icon_info),
+     "error": ("Couldn’t delete the account", "Orbyn didn’t answer, so nothing changed. The account still exists.", btn("Try again"), icon_err),
+    }[state]
+    return f'<div class="authcard" role="status" style="width:400px;gap:10px;align-items:flex-start">{i}<b style="font-weight:500;font-size:18px;color:var(--t1)">{t}</b><span class="t2">{d}</span>{a}</div>'
+
+so_land_win = win("", '<div class="public" style="flex-direction:row;flex-wrap:wrap;gap:20px;align-content:center">' + "".join(f'<div style="display:flex;flex-direction:column;gap:8px;align-items:center"><span class="mono t4" style="font-size:11px">{s}</span>{so_land(s)}</div>' for s in ["ready","loading","deleted","expired","notempty","error"]) + '</div>', url="account.orbyn.dev/delete-unused#…", style="height:1040px")
+
+so_phone = phones(
+  phone(None, None, f'<div style="padding:20px 4px">{so_card("100%")}</div>'),
+  phone(None, None, f'<div style="padding:30px 4px;display:flex;flex-direction:column;gap:12px"><span class="mono t4" style="font-size:11px">account.orbyn.dev/delete-unused</span>{so_land("ready").replace("width:400px","width:100%")}</div>'),
+  phone(None, None, f'<div style="padding:30px 4px;display:flex;flex-direction:column;gap:12px">{so_land("deleted").replace("width:400px","width:100%")}{so_land("expired").replace("width:400px","width:100%")}</div>'),
+)
+
+SO_GROUP = ("Start over: delete an empty account", [
+ ("so-card", "Account created, browser can’t keep its keys", "Anh chose delete by email. The card gains a primary Start over, with the line that only an empty account can be deleted this way and that nothing else is removed. The hello@orbyn.dev line stays for any other stuck case.", so_card_win),
+ ("so-check", "Check your email", "After Start over, the same answer whether or not anything was sent, so nobody can tell if an account exists: “If this account can be deleted this way, we’ve sent a link…”. It works once and expires in 24 hours. Resend has a 60-second countdown and an amber limit state with no wait time. Without an account site the email has no link and explains what to do, and the screen says so.", so_check_win),
+ ("so-email", "The email", "Subject “Delete your unused Orbyn account”. One red button, a note that only an empty account is deleted and nothing else, and a line for anyone who didn’t ask. HTML and plain text, sent from Orbyn <hello@orbyn.dev>.", E_SO),
+ ("so-email-local", "The email without an account site", "No link when ORBYN_ACCOUNT_URL is unset: it says to ask whoever runs the server to delete the empty account, then sign up again.", E_SO_LOCAL),
+ ("so-landing", "The link’s landing page and its states", "account.orbyn.dev/delete-unused#…: ready (a confirm step: Cancel and a red Delete this account, so a mail scanner opening the link deletes nothing), loading, deleted, one state for a link that doesn’t work any more (used or expired, which the engine answers the same way), can’t be deleted this way (something was stored, or a device holds keys; kept separate on purpose, because only someone holding a valid mailed token sees it), and an error that leaves the account in place. The token is in the fragment. The page asks the engine to check again that the account is still empty before it deletes.", so_land_win),
+ ("so-phone", "Start over on a phone", "The card, the landing page, and the deleted and expired states at phone width.", so_phone),
+])
+
+groups = [
+ ("account.orbyn.dev", [
+  ("overview", "Overview", "Plan, devices, protection and your apps at a glance. The only amber is what needs Sam: a missing recovery key.", overview),
+  ("devices", "Devices", "Every trusted device across all four apps, with the apps each one runs. Removing one signs it out everywhere.", devices),
+  ("remove-device", "Remove a device", "Says what happens to the device and how it can come back.", remove_dlg),
+  ("approve-sign-in", "Approve a new sign-in", "A new device asks a trusted one. Matching codes on both screens.", approve),
+  ("protection", "Data protection", "One choice for the whole account. Standard by default; Advanced on every paid plan.", protection),
+  ("advanced-flow", "Turn on Advanced protection", "Three steps: explain, save the recovery key, confirm on a trusted device.", adv_flow),
+  ("recovery", "Recovery", "Trusted devices, a recovery key, a recovery contact and email, each with its status.", recovery),
+  ("recover", "Recover with a key", "The error says exactly what is wrong with the key.", recover_flow),
+  ("connected", "Connected apps and grants", "Every Orbyn app, outside agent, CLI and calendar that can use the account, with what it can do.", connected),
+  ("grant", "A grant in detail", "Toggles per permission and a log of what the app actually did.", grant_detail),
+  ("billing", "Plan and billing", "Free, Plus, Pro and Family on one page, with the current plan marked. Teams shows as Planned.", billing),
+  ("payment-failed", "Payment failed", "Says what still works, until when, and that nothing is deleted.", pay_failed),
+  ("family", "Family", "The organiser manages people and the plan, never what anyone stores.", family),
+  ("account-states", "Empty, loading and offline", "The account site needs a connection; the apps never do.", states),
+ ]),
+ DEL_GROUP,
+ PROT_GROUP,
+ EMAIL_GROUP,
+ SO_GROUP,
+ ("Connected-app consent", [
+  ("consent", "Consent screen", "One screen any app or agent opens to ask for access. Scopes are ticked one by one, with plain words for each.", consent),
+  ("consent-edge", "Unknown app and Advanced protection", "An unchecked app gets an amber warning. With Advanced protection, a trusted device must approve before the grant exists.", consent2),
+ ]),
+ ("Orbyn launcher", [
+  ("launcher", "Launcher in the menu bar", "One install that adds, updates and signs in every Orbyn app. Updates show as a line per app.", launch1),
+  ("launcher-first", "First run and update failed", "First run offers each app; Studio shows its Beta label. A failed update says why and offers Retry.", launch2),
+  ("launcher-sign-in", "Sign in once", "One sign-in on the Mac signs every Orbyn app in.", launch_sign),
+ ]),
+ ("Phone", [
+  ("phone", "Account, approval and consent on a phone", "The account site at phone width: a list of sections, a full-screen approval, and the consent screen.", ph_acct),
+ ]),
+]
+
+open("/private/tmp/claude-501/-Users-anhdang-Documents-Github-orbyn-engineering/7f8989a2-8032-45bc-a45a-f3338b757961/scratchpad/out/account.html", "w").write(page(
+ "Orbyn Account Designs",
+ "The surfaces every Orbyn app shares: account.orbyn.dev (devices, protection, recovery, connected apps and billing), the connected-app consent screen and the Orbyn launcher. Same tokens and components as the Planner and Engineer designs.",
+ groups,
+ "Sample data, not a real account. Windows drawn at 1160 by 700, phones at 390 by 780. Prices from the Monetization Plan: Free, Plus $4, Pro $12, Family $7, Teams later. Scroll each window sideways on a narrow screen.", css + PROT_CSS + EMAIL_CSS))
+print("ok")

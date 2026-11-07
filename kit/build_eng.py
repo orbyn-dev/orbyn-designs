@@ -1,0 +1,56 @@
+"""Build the final Orbyn Engineer Designs page from the last published source (pub/orbyn-engineer-designs.html,
+pre-chrome) plus new section groups, then apply fix_chrome (unified title bar, browser-style tabs, no PR tab)."""
+import json, os, re, sys
+sys.path.insert(0, os.path.dirname(__file__))
+from fix_chrome import fix
+
+S = "/private/tmp/claude-501/-Users-anhdang-Documents-Github-orbyn-engineering/7f8989a2-8032-45bc-a45a-f3338b757961/scratchpad"
+src = S + "/pub/orbyn-engineer-designs.src.html"
+if not os.path.exists(src):
+    os.rename(S + "/pub/orbyn-engineer-designs.html", src)
+e = open(src).read()
+
+def splice(e, jpath, before_group, after_toc_id):
+    if not os.path.exists(jpath):
+        print("skip", jpath); return e, 0
+    x = json.load(open(jpath))
+    ids = re.findall(r'<section id="([^"]+)">', x["body"])
+    clash = [i for i in ids if f'<section id="{i}">' in e]
+    assert not clash, clash
+    style_end = e.rfind("</style>")
+    e = e[:style_end] + "\n" + x.get("css", "") + "\n" + e[style_end:]
+    g = f'<p class="group-h">{before_group}</p>'
+    assert e.count(g) == 1, before_group
+    e = e.replace(g, x["body"] + g)
+    a = f'<a href="#{after_toc_id}">'
+    k = e.index(a); k = e.index("</a>", k) + 4
+    e = e[:k] + x["toc"] + e[k:]
+    return e, len(ids)
+
+e, n_prs = splice(e, S + "/out/eng_prs.json", "Settings", "task-new")
+e, n_tb = splice(e, S + "/out/eng_prtb.json", "Settings", "pr-phone-detail")
+e, n_tc = splice(e, S + "/out/eng_tools.json", "Side panel and terminal", "thread-empty")
+e, n_conn = splice(e, S + "/out/eng_conn.json", "Updates, dialogs and toasts", "x-phone-panel")
+OFF = "“Offline” here means this device has no network; see Connection states for the other failures. "
+for sid in ["x-browser-offline", "x-panel-offline", "x-chat-offline", "pr-list-offline", "pr-detail-offline"]:
+    e, k = re.subn(r'(<section id="%s"><h2>[^<]*</h2><p>)' % sid, r'\1' + OFF, e)
+    assert k == 1, sid
+
+DATA_RULE = "The toolbar shows the target set of options. Build note: an option whose data hasn’t landed yet is hidden until it does, then appears in its drawn place. Today that is Most comments, Needs my review, Me, and Created and Oldest when the list spans several repositories. "
+e, k = re.subn(r'(<section id="pr-tb-default"><h2>[^<]*</h2><p>)', r'\1' + DATA_RULE, e)
+assert k == 1
+# copy that described the old six-tab panel
+e = e.replace("the side panel on the right with six tabs: Browser, Diff, Files, Activity, Pull requests and Side chat.",
+              "the side panel on the right with browser-style tabs you can close, reopen from + and reorder: Browser, Diff, Files, Activity and Side chat. Pull requests has its own page in the sidebar.")
+e = e.replace("all six side-panel tabs and the terminal", "the side-panel tabs and the terminal")
+e = e.replace("every state of each side-panel tab, the thread and the terminal,",
+              "every state of each side-panel tab, the thread, tool calls, the terminal and the Pull requests pages, in a unified title bar,")
+
+j = e.rfind("</style>"); e = e[:j] + "\n.app .pill{white-space:nowrap;flex:none}\n" + e[j:]
+e = e.replace("kinqsradio.com", "orbyn-engine").replace("kinqsradio/", "orbyn-dev/")
+e, info = fix(e, tabs=True, drop_pr=True)
+count = e.count("<section id=")
+e = re.sub(r"\b\d+ screens, each drawn", f"{count} screens, each drawn", e)
+open(S + "/pub/orbyn-engineer-designs.html", "w").write(e)
+open(S + "/out/eng.html", "w").write(e)
+print({"prs": n_prs, "pr_toolbar": n_tb, "tool_calls": n_tc, "conn": n_conn, "sections": count, **{k: v for k, v in info.items() if k != "sections_dropped"}})
