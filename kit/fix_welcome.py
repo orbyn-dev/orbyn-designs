@@ -192,6 +192,37 @@ def fix(e):
         e = _toc(e, "connect-agent", "connect-agent-ready", "Connect an agent: everything found")
         e = _toc(e, "connect-agent-ready", "welcome-add-project", "Welcome: Add a project")
         e = _toc(e, "welcome-add-project", "welcome-access", "Welcome: Choose how agents ask")
+    # 6. Welcome step 2: Continue is disabled until a project is added; Skip for now goes on with no project -------------
+    if 'id="welcome-add-project-added"' not in e:
+        foot_old = ('</div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="ghost">Back</span>'
+                    '<div style="display:flex;gap:8px"><span class="ghost">Skip for now</span><span class="btn">Continue</span></div></div>')
+        quiet = '<span class="t3" style="font-size:12px">You can import past agent sessions later in Settings › Providers.</span>'
+        foot_new = ('</div>' + quiet + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="ghost">Back</span>'
+                    '<div style="display:flex;gap:8px"><span class="ghost">Skip for now</span><span class="btn dis" aria-disabled="true">Continue</span></div></div>')
+        e = _sub(e, "welcome-add-project", foot_old, foot_new)
+        old_p = "Skip for now leaves the app with no project; Continue is enabled once a folder is chosen."
+        new_p = ("Nothing is added yet, so Continue is disabled. Skip for now goes to step 3 and the app then starts with no project (the no-projects screen). "
+                 "Continue is enabled once a project has been added: see the next frame. A quiet line points to Settings › Providers for importing past agent sessions; it is text, not a control.")
+        e = _sub(e, "welcome-add-project", old_p, new_p)
+        base = _sec(e, "welcome-add-project").group(0)
+        added = base.replace('<section id="welcome-add-project">', '<section id="welcome-add-project-added">', 1)
+        added = re.sub(r'<h2>[^<]*</h2><p>[^<]*</p>',
+                       '<h2>Welcome: Add a project, one added</h2><p>Step 2 of 3 once a project has been added. It is listed with a check and Continue is enabled. Skip for now is no longer shown, because there is nothing to skip. Continue goes to step 3 with this project open.</p>',
+                       added, count=1)
+        row = ('<div class="mh2">Added</div><div class="mi">' + _ic("check", st="color:var(--green)") +
+               '<span class="mono">~/Documents/Github/orbyn-engine</span><span class="k">Git · main</span></div><div class="msep"></div>')
+        mk = '<div class="mh2">Folders</div>'
+        assert mk in added
+        k = added.index(mk)
+        added = added[:k] + row + added[k:]
+        foot_added = ('<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="ghost">Back</span>'
+                      '<div style="display:flex;gap:8px"><span class="btn">Continue</span></div></div>')
+        fa = ('<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="ghost">Back</span>'
+              '<div style="display:flex;gap:8px"><span class="ghost">Skip for now</span><span class="btn dis" aria-disabled="true">Continue</span></div></div>')
+        assert fa in added
+        added = added.replace(fa, foot_added, 1)
+        e = _after(e, "welcome-add-project", added)
+        e = _toc(e, "welcome-add-project", "welcome-add-project-added", "Welcome: Add a project, one added")
     count = e.count("<section id=")
     e = re.sub(r"\b\d+ screens, each drawn", "%d screens, each drawn" % count, e)
     info["sections"] = count
