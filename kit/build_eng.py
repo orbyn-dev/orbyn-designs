@@ -106,6 +106,8 @@ from fix_delivery import fix as fix_delivery
 e = fix_delivery(e)
 from fix_banner import fix as fix_banner
 e = fix_banner(e)
+from fix_term import fix as fix_term
+e = fix_term(e)
 count = e.count("<section id=")
 e = re.sub(r"\b\d+ screens, each drawn", f"{count} screens, each drawn", e)
 open(S + "/pub/orbyn-engineer-designs.html", "w").write(e)
