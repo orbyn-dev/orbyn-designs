@@ -70,21 +70,30 @@ REPL["s-labs"] = frame("s-labs", "Settings · Labs",
  row("Agent cursor in the browser", "Shows where the agent is clicking", tg(False)) +
  row("Voice input", "Dictate into the composer", tg(False)) +
  row("MCP apps in threads", "Show MCP app pages inside a thread", tg(False)) +
- row("Multiline rows", "Sidebar thread rows can use more than one line", tg(False)) +
- row("Plan mode", "Legacy option", tg(False)) +
- row("Context window indicator", "Legacy option", tg(False)))
+ grp("Sidebar") +
+ row("Multiline rows", "Let thread titles in folders wrap.", tg(False)) +
+ grp("Legacy") +
+ row("Plan mode", "Keeps the Plan button, /plan, /default and Shift+Tab. Off uses Build.", tg(False)) +
+ row("Context window indicator", "Shows how full the context is, as a circle in the composer.", tg(False)))
 MAP += [("Labs → Multiline rows, Plan mode, Context window indicator", ["s-labs"])]
 
 # ---------------------------------------------------------------- About
 LIC = [("react", "19.1.0", "MIT"), ("zustand", "5.0.3", "MIT"), ("@tanstack/react-query", "5.62.0", "MIT"), ("lucide-react", "0.468.0", "ISC")]
 add("s-x-about", "Settings · About: platform, triage and licences",
- "Platform names the operating system and chip. Triage a problem gathers a report to look at before you send anything. Open-source licences opens a list for the app and one for the service.",
+ "Platform names the operating system and chip. Triage a problem starts a thread with a support playbook for this version; nothing is sent until you send it. Open-source licences opens a list for the app and one for the service.",
  frame("s-x-about", "x", "x", "About", "About",
  '<div class="card" style="gap:4px;margin-bottom:10px"><div class="kv"><span>Version</span><b>0.42.1</b></div><div class="kv"><span>Platform</span><b>macOS 15.2 · Apple silicon</b></div></div>' +
  row("Check for updates automatically", "Same setting as Background checks in Maintenance", tg(True)) +
- row("Triage a problem", "Gather a report you can read before sending it", ghost("Start", sm=True)) +
+ row("Triage a problem", "Starts a thread with a support playbook for this version. Nothing is sent until you send it.", ghost("Start triage", sm=True)) +
  row("Agent CLIs", "Versions Orbyn found", ghost("Show", sm=True)) +
  row("Open-source licences", "The app and the service", ghost("View lists", sm=True))))
+
+add("s-x-about-triage-error", "Settings · About: triage couldn’t start",
+ "If the service can’t start triage, a toast says why. The reason after the colon comes from the service. No thread draft opens and nothing is sent.",
+ frame("s-x-about-triage-error", "x", "x", "About", "About",
+ '<div class="card" style="gap:4px;margin-bottom:10px"><div class="kv"><span>Version</span><b>0.42.1</b></div><div class="kv"><span>Platform</span><b>macOS 15.2 · Apple silicon</b></div></div>' +
+ row("Triage a problem", "Starts a thread with a support playbook for this version. Nothing is sent until you send it.", ghost("Start triage", sm=True)) +
+ '<div class="toast static" role="status" style="margin-top:14px">' + I("alert") + 'Couldn’t start triage: the service didn’t answer.</div>'))
 
 add("s-x-licences", "Settings · About: open-source licences",
  "Two lists, one for the app and one for the service, each searchable, with every package’s version and licence.",
@@ -93,7 +102,7 @@ add("s-x-licences", "Settings · About: open-source licences",
  '<div class="tbl">' + tr("minmax(0,1fr) 110px 110px", ["Package", "Version", "Licence"], h=True) + ''.join(tr("minmax(0,1fr) 110px 110px", [n, '<span class="t3">' + v + '</span>', '<span class="t3">' + l + '</span>']) for n, v, l in LIC) + '</div>',
  back="About"))
 
-MAP += [("About → Platform, Triage a problem, open-source licence lists", ["s-x-about", "s-x-licences"])]
+MAP += [("About → Platform, Triage a problem, open-source licence lists", ["s-x-about", "s-x-about-triage-error", "s-x-licences"])]
 
 # ---------------------------------------------------------------- Archive
 AC = "minmax(0,1fr) 110px 190px"
