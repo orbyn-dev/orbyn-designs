@@ -28,9 +28,16 @@ add("s-x-tasks-list", "Settings · Scheduled tasks: the task list",
 add("s-x-task-edit", "Settings · Scheduled tasks: edit a task",
  "Edit uses the same dialog as New scheduled task, filled in. Save changes is the primary action; Delete task is the one red action and asks again.",
  sframe_scrim("s-x-tasks-list", "s-x-task-edit", dlg(500, "Edit scheduled task",
-  '<div style="display:flex;flex-direction:column;gap:12px"><div class="fld"><label>What should the agent do?</label><div class="inp" style="height:64px;align-items:flex-start;padding-top:10px"><span class="v" style="white-space:normal">Check for outdated dependencies, update the safe ones and open one pull request.</span></div></div>' +
+  '<div style="display:flex;flex-direction:column;gap:12px"><div class="fld"><label>Name</label><div class="inp"><span class="v">Update dependencies</span></div></div><div class="fld"><label>What should the agent do?</label><div class="inp" style="height:64px;align-items:flex-start;padding-top:10px"><span class="v" style="white-space:normal">Check for outdated dependencies, update the safe ones and open one pull request.</span></div></div>' +
   '<div class="sgrid2"><div class="fld"><label>Project</label><div class="inp"><span class="v">orbyn-planner</span></div></div><div class="fld"><label>When</label><div class="inp"><span class="v">Every Monday 07:00</span></div></div></div></div>',
   '<span style="margin-right:auto;color:var(--red);align-self:center">Delete task…</span>' + ghost("Cancel") + btn("Save changes"))))
+
+add("s-x-task-edit-error", "Settings · Scheduled tasks: edit a task, no name",
+ "Every task needs a name; the name does not come from the prompt. An empty Name is outlined red with “Give the task a name.” under it, and Save changes stays disabled.",
+ sframe_scrim("s-x-tasks-list", "s-x-task-edit-error", dlg(500, "Edit scheduled task",
+  '<div style="display:flex;flex-direction:column;gap:12px"><div class="fld"><label>Name</label><div class="inp" style="border-color:var(--red)"><span class="ph">Name this task</span></div><small class="err">Give the task a name.</small></div><div class="fld"><label>What should the agent do?</label><div class="inp" style="height:64px;align-items:flex-start;padding-top:10px"><span class="v" style="white-space:normal">Check for outdated dependencies, update the safe ones and open one pull request.</span></div></div>' +
+  '<div class="sgrid2"><div class="fld"><label>Project</label><div class="inp"><span class="v">orbyn-planner</span></div></div><div class="fld"><label>When</label><div class="inp"><span class="v">Every Monday 07:00</span></div></div></div></div>',
+  '<span style="margin-right:auto;color:var(--red);align-self:center">Delete task…</span>' + ghost("Cancel") + btn("Save changes", dis=True))))
 
 RC = "minmax(0,1fr) 110px 100px 130px"
 add("s-x-task-history", "Settings · Scheduled tasks: run history",
@@ -65,32 +72,31 @@ add("s-x-tasks-states", "Settings · Scheduled tasks: empty, loading, error and 
  ("Run history · offline", banner("You’re offline. Showing runs from 09:12. Run now is unavailable.", "cloudoff") + tr("minmax(0,1fr) 70px 90px", ["Mon 2 Nov 07:00", '<span class="t3">6 min</span>', pill(I("check") + "Done")])),
  ("Deliveries · couldn’t load", banner("Couldn’t load deliveries.", "alert", "err", ghost("Retry", "refresh", sm=True)))], cols=2, h=230))
 
-MAP += [("Scheduled tasks → task list", ["s-x-tasks-list", "s-x-tasks-states"]), ("Scheduled tasks → new/edit task", ["s-x-task-edit"]),
+MAP += [("Scheduled tasks → task list", ["s-x-tasks-list", "s-x-tasks-states"]), ("Scheduled tasks → new/edit task", ["s-x-task-edit", "s-x-task-edit-error"]),
  ("Scheduled tasks → run history", ["s-x-task-history", "s-x-tasks-states"]), ("Scheduled tasks → webhook address and deliveries", ["s-x-task-webhook", "s-x-tasks-states"])]
 
 # ---------------------------------------------------------------- Projects
 add("s-x-projects-general", "Settings · Projects: name, checkouts and defaults",
- "One project’s own settings. Name is how it appears in the sidebar. Checkouts are the folders for the project, with the branch each is on. Workspace, Fallback model, Effort and options and Skill library override the general settings for this project and say so.",
+ "One project’s own settings. Name is how it appears in the sidebar. Checkouts are the folders for the project, with the branch each is on. Fallback model, Effort and options and Skill library override the general settings for this project and say so. There is no Workspace row: where new threads start is a device setting.",
  frame("s-x-projects-general", "x", "x", "Projects", "Projects",
  scopebar() +
  row("Name", "", tin("orbyn-engineering", 200)) +
  '<div class="srow" style="align-items:flex-start"><div class="lab2"><b>Checkouts</b><small>Folders for this project</small></div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">' +
  '<span class="t2" style="font-size:12.5px"><span class="mono">~/Documents/Github/orbyn-engineering</span> · main</span><span class="t2" style="font-size:12.5px"><span class="mono">…/orbyn-engineering-wt/design-shell</span> · feat/design-shell</span>' + ghost("Add checkout", "plus", sm=True) + '</div></div>' +
- row("Workspace", "Overrides General", wi("project", sel("A new worktree"))) +
  row("Fallback model", "Used when the default model is unavailable", wi("project", sel("Sonnet 5.5"))) +
  row("Effort and options", "Overrides General", wi("project", sel("High"))) +
  row("Skill library", "Skills this project can use", wi("project", sel("Orbyn skills · 39"))) +
  grp("Danger") + row("Remove project", "Stops tracking it in Orbyn. Files on disk stay.", redlink("Remove…"))))
 
 add("s-x-projects-remove", "Settings · Projects: remove a project",
- "Danger is the last group on the page. Remove project asks again in a dialog with Cancel focused, uses the red button, and says what stays on disk.",
+ "Danger is the last group on the page. Remove project asks again in a dialog with Cancel focused, uses the red button, and says what stays on disk. Its threads are not deleted: they stay in Archive, grouped under the project’s name with a Removed tag.",
  sframe_scrim("s-x-projects-general", "s-x-projects-remove", dlg(460, "Remove orbyn-engineering?",
   '<div class="card" style="gap:4px"><div class="kv"><span>Folder</span><b class="mono">~/Documents/Github/orbyn-engineering</b></div><div class="kv"><span>Threads</span><b>12 · stay in Archive</b></div></div>',
   ghost("Cancel", style="outline:2px solid var(--t1);outline-offset:2px") + danger("Remove project"),
   "Orbyn stops tracking this project. Files on disk are not touched.")))
 
 MAP += [("Projects → Name, Checkouts", ["s-x-projects-general"]), ("Projects → Danger (remove)", ["s-x-projects-remove"]),
- ("Projects → Workspace, Fallback model, Effort and options, Skill library", ["s-x-projects-general"])]
+ ("Projects → Workspace, Fallback model, Effort and options, Skill library (Workspace is device-only: New threads start in)", ["s-x-projects-general"])]
 
 # ---------------------------------------------------------------- Source control
 HC = "28px minmax(0,1fr) 150px 80px"
