@@ -1,9 +1,9 @@
 from kit import *
 
 ROWS = [
- ("Who holds the keys", "Your trusted devices, and a copy in Orbyn’s key service, kept in hardware security modules", "Only your trusted devices"),
- ("Can Orbyn read your data?", "Technically yes, for account recovery and server features such as reminder email. Staff access needs approval and is logged.", "No"),
- ("You lose every device", "Recover with your email, a trusted phone number and a waiting period", "Your recovery key or a recovery contact. Without them, the data is lost."),
+ ("Who holds the keys", f"Your trusted devices. A recovery copy in Orbyn’s key service, kept in hardware security modules, is {status('Planned','planned',False)}", "Only your trusted devices"),
+ ("Can Orbyn read your data?", f"Not today: the key service is not built, so Orbyn holds no copy of your keys. When Standard’s recovery copy ships, Orbyn will technically be able to read your data, for account recovery and server features such as reminder email, and staff access will need approval and be logged. {status('Planned','planned',False)}", 'No<sup><a href="#sec-backups">1</a></sup>'),
+ ("You lose every device", f"Recover with your email, a trusted phone number and a waiting period. Account recovery is {status('Planned','planned',False)}", "Your recovery key or a recovery contact. Without them, the data is lost."),
  ("Adding a device", "Sign in, then approve with a code on a trusted device", "The same. The keys come from a trusted device, your recovery key or a recovery contact."),
  ("On the web", "Works after sign-in", "Off by default. Each sign-in is approved on a trusted device and lasts one hour."),
  ("Reminders", "On the device, plus push and email from the server", "On the device. The push says only when; the phone decrypts the text."),
@@ -26,7 +26,8 @@ ENGINE = [
 def table():
     head = '<div class="sec-row sec-head"><span></span><span>Standard <span class="t4">(default)</span></span><span>Advanced</span></div>'
     rows = "".join(f'<div class="sec-row"><b>{a}</b><span>{b}</span><span>{c}</span></div>' for a, b, c in ROWS)
-    return f'<div class="sec-table">{head}{rows}</div>'
+    note = '<p id="sec-backups" class="sec-limit"><sup>1</sup> Switching from Standard to Advanced deletes Orbyn’s copy of your keys at once. Server backups made before the switch may keep a copy until the keys are rotated, which is Planned. An account that starts on Advanced never had a server copy.</p>'
+    return f'<div class="sec-table">{head}{rows}</div>{note}'
 
 def flow():
     dev = "".join(f'<div class="sec-dev">{ic(i)}<b>{n}</b><small>Keeps everything · works offline</small></div>' for i, n in [("phone","Phone"),("laptop","Computer"),("globe","Browser")])
@@ -76,6 +77,7 @@ CSS = """
 .sec-steps li{background:var(--main);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;counter-increment:s;font-size:12.5px;color:var(--t2);line-height:1.5}
 .sec-steps li::before{content:counter(s);font-family:var(--mono);font-size:11px;color:var(--t4)}
 .sec-steps b{font-weight:500;color:var(--t1)}
+.sec-limit{margin:10px 0 0;font-size:12.5px;line-height:1.6;color:var(--t2);max-width:68ch;background:var(--main);border-radius:12px;padding:10px 14px}.sec-limit sup{color:var(--t3)}.sec-row sup a{color:var(--t3);text-decoration:none}
 .sec-table{background:var(--main);border-radius:14px;padding:4px 14px;font-size:12.5px}
 .sec-row{display:grid;grid-template-columns:180px minmax(0,1fr) minmax(0,1fr);gap:16px;padding:9px 0;border-top:1px solid var(--line);color:var(--t2);line-height:1.5}
 .sec-row:first-child{border-top:0}.sec-row b{font-weight:500;color:var(--t1)}
