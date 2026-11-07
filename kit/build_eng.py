@@ -108,6 +108,8 @@ from fix_banner import fix as fix_banner
 e = fix_banner(e)
 from fix_term import fix as fix_term
 e = fix_term(e)
+from fix_toolcalls import fix as fix_toolcalls
+e = fix_toolcalls(e)
 from fix_prpages import fix as fix_prpages
 e = fix_prpages(e)
 count = e.count("<section id=")
