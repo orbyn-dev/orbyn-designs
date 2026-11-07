@@ -251,7 +251,7 @@ addp("x-phone-stream", "Phone: streaming and offline",
              "Fix login redirect", "orbyn-engineering · offline") + '</div>')
 
 def PTABS(on):
-    return '<div style="display:flex;gap:6px;padding:0 16px 8px;overflow:hidden">' + "".join('<span class="pill%s">%s</span>' % (" on" if t == on else "", t) for t in ["Thread", "Diff", "Files", "Activity", "PRs"]) + '</div>'
+    return '<div style="display:flex;gap:6px;padding:0 16px 8px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent)">' + "".join('<span class="pill%s">%s</span>' % (" on" if t == on else "", t) for t in ["Thread", "Diff", "Files", "Browser", "Activity", "Side chat"]) + '</div>'
 
 
 def PRHEAD_P():
@@ -263,7 +263,7 @@ def PRHEAD_P():
 
 
 addp("x-phone-panel", "Phone: Diff and checks",
-     "On a phone the side panel becomes tabs under the title. Diff reads one file at a time, and pull request checks are one list.",
+     "On a phone the side panel becomes tabs under the title. Diff reads one file at a time. The tabs scroll sideways with a fade. There is no pull request tab: the pull request chip in the thread header opens a sheet with the checks (see thread-prs-phone).",
      '<div class="phonepair">' + PHONE(PTABS("Diff") + '<div class="list" style="gap:0">' + FILE("auth/redirect.ts", num(2, 1), on=True) + FILE("auth/redirect.test.ts", num(2, 2)) + HUNK(st="margin:8px 0") +
                                       '<div style="display:flex;gap:6px;padding:4px 0">' + G("Discard") + G("Open pull request", "pr") + '</div></div>', "Fix login redirect", "2 files changed")
-     + PHONE(PTABS("PRs") + '<div class="list" style="gap:10px;padding:0 16px">' + PRHEAD_P() + '</div>', "Fix login redirect", "#142 · checks running") + '</div>')
+     + PHONE(PTABS("Files") + '<div class="list" style="gap:0">' + FILE("auth/redirect.ts", num(2, 1), on=True) + FILE("auth/redirect.test.ts", num(2, 2)) + FILE("auth/session.ts", num(0, 0)) + '</div>', "Fix login redirect", "orbyn-engineering · 3 files") + '</div>')

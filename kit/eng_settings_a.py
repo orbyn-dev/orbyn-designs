@@ -143,24 +143,36 @@ MAP += [("Appearance → Default theme, Environment icon (Environment group)", [
 
 # ---------------------------------------------------------------- Chat
 REPL["s-chat"] = frame("s-chat", "Settings · Chat",
- "How the thread reads and how the composer behaves. Send shortcut has three choices. Build note: Render diagrams and maths shows only Maths until diagrams exist (Diagrams is a later phase).",
+ "How the thread reads and how the composer behaves. Chat width is Comfortable, Wide or Full. Send shortcut has three choices. While a turn runs, Enter either queues the message or steers the running turn. Show answers and Default access mode are device settings, not per-project ones. Build note: until diagrams exist the app shows the row as Render maths; the diagrams half is data-gated and appears in this drawn row later (Diagrams is a later phase).",
  "Chat", "Chat",
- row("Chat width", "", seg(["Narrow", "Standard", "Wide"], 1)) +
+ scope() +
+ row("Chat width", "", seg(["Comfortable", "Wide", "Full"], 0)) +
  row("Send shortcut", "What sends a message", sel("Enter", 250)) +
- row("While a turn runs, Enter", "", sel("Queues the message")) +
- row("Render diagrams and maths", "", tg(True)) +
- row("Show answers", "", sel("As they stream")) +
+ row("While a turn runs, Enter", "Steer sends it into the turn that is running.", sel("Queues the message", 190)) +
+ row("Render diagrams and maths", "Mermaid and TeX in answers", tg(True)) +
+ row("Show answers", "", seg(["By paragraph", "When the turn ends"], 0)) +
  row("Default access mode", "", sel("Supervised")))
+
+add("s-x-chat-steer", "Settings · Chat: while a turn runs, Enter",
+ "While a turn runs, Enter either queues the message to send when the turn ends, or steers the running turn by sending the message into it. It is a select with two options; the open menu is shown.",
+ frame("s-x-chat-steer", "x", "x", "Chat", "Chat",
+ scope() +
+ row("Chat width", "", seg(["Comfortable", "Wide", "Full"], 0)) +
+ '<div class="srow" style="position:relative;z-index:3"><div class="lab2"><b>While a turn runs, Enter</b><small>Steer sends it into the turn that is running.</small></div><span style="position:relative;display:inline-block">' + sel("Queues the message", 190) +
+ '<div class="menu" style="position:absolute;right:0;top:34px;width:230px;box-shadow:0 0 0 1px var(--line2),0 12px 32px rgba(0,0,0,.14);background:var(--main);border-radius:12px;padding:6px;z-index:5">'
+ '<div class="nav on" style="height:34px;justify-content:space-between">Queues the message' + I("check") + '</div><div class="nav" style="height:34px">Steers the running turn</div></div></span></div>' +
+ row("Render diagrams and maths", "Mermaid and TeX in answers", tg(True))))
 
 add("s-x-chat-shortcut", "Settings · Chat: send shortcut",
  "Send shortcut is a menu of three: Enter; Mod+Enter when the message has several lines (Enter makes a new line then); Mod+Enter always. Mod is ⌘ on a Mac.",
  frame("s-x-chat-shortcut", "x", "x", "Chat", "Chat",
- row("Chat width", "", seg(["Narrow", "Standard", "Wide"], 1)) +
+ scope() +
+ row("Chat width", "", seg(["Comfortable", "Wide", "Full"], 0)) +
  '<div class="srow" style="position:relative;z-index:3"><div class="lab2"><b>Send shortcut</b><small>What sends a message</small></div><span style="position:relative;display:inline-block">' + sel("Enter", 250) +
  '<div class="menu" style="position:absolute;right:0;top:34px;width:290px;box-shadow:0 0 0 1px var(--line2),0 12px 32px rgba(0,0,0,.14);background:var(--main);border-radius:12px;padding:6px;z-index:5">'
  '<div class="nav on" style="height:34px;justify-content:space-between">Enter' + I("check") + '</div><div class="nav" style="height:34px">⌘ Enter when the message has several lines</div><div class="nav" style="height:34px">⌘ Enter</div></div></span></div>' +
- row("While a turn runs, Enter", "", sel("Queues the message")) +
- row("Render diagrams and maths", "", tg(True))))
+ row("While a turn runs, Enter", "Steer sends it into the turn that is running.", sel("Queues the message", 190)) +
+ row("Render diagrams and maths", "Mermaid and TeX in answers", tg(True))))
 
 add("s-x-chat-display", "Settings · Chat: reading and the composer",
  "Timestamps, wrapping, what stays visible above the composer and what opens by itself.",
@@ -190,7 +202,7 @@ MAP += [("Chat → Timestamp format", ["s-x-chat-display"]), ("Chat → Word wra
  ("Chat → Keep checkout and branch visible", ["s-x-chat-display"]), ("Chat → Show skills in the slash menu", ["s-x-chat-display"]),
  ("Chat → Send shortcut", ["s-chat", "s-x-chat-shortcut"]), ("Chat → Open links from other apps here", ["s-x-chat-links"]),
  ("Chat → Compact idle threads, Idle compaction", ["s-x-chat-links"]), ("Chat → Snooze until limits reset, Resume after usage limits", ["s-x-chat-links"]),
- ("Chat → Render diagrams and maths", ["s-chat"])]
+ ("Chat → Render diagrams and maths", ["s-chat"]), ("Chat → While a turn runs, Enter (Queue or Steer)", ["s-chat", "s-x-chat-steer"])]
 
 # ---------------------------------------------------------------- Diffs
 add("s-x-diffs-more", "Settings · Diffs & pull requests: links, credits and review guides",

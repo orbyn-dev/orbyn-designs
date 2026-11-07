@@ -1,6 +1,6 @@
 """Engineer: Settings, every option. New frames s-x-*, plus in-place corrections to s-general, s-chat, s-providers, s-labs, s-archive."""
 import json
-from eng_settings_d import *
+from eng_settings_e import *
 
 body = '<p class="group-h">Settings, every option</p>' + "".join(x[3] for x in NEW)
 toc = "".join('<a href="#' + x[0] + '">' + x[1] + '</a>' for x in NEW)

@@ -35,6 +35,24 @@ def grp(t):
 def scope(t="Applies to this computer"):
     return '<div class="scope">' + I("info") + t + '</div>'
 
+def scopebar(project="orbyn-engineering", device="This Mac", opened=None):
+    """Applying settings for [project] on [device]: the scope of a project-scoped Settings page."""
+    def one(t, key):
+        menu = ""
+        if opened == key:
+            items = ["orbyn-engineering", "orbyn-planner", "orbyn-engine"] if key == "p" else ["This Mac", "Work laptop"]
+            menu = '<div class="menu" style="position:absolute;left:0;top:32px;min-width:190px;box-shadow:0 0 0 1px var(--line2),0 12px 32px rgba(0,0,0,.14);background:var(--main);border-radius:12px;padding:6px;z-index:6">' + "".join('<div class="nav' + (' on' if x == t else '') + '" style="height:32px;justify-content:space-between">' + x + (I("check") if x == t else "") + '</div>' for x in items) + '</div>'
+        return '<span style="position:relative;display:inline-block">' + sel(t) + menu + '</span>'
+    return '<div class="scopebar" style="position:relative;z-index:5">Applying settings for ' + one(project, "p") + ' on ' + one(device, "d") + '</div>'
+
+def inh(kind="project"):
+    """Small layers icon: where a value comes from. kind: project, device or default."""
+    tip = {"project": "Set for this project", "device": "From this device", "default": "Default"}[kind]
+    return '<span class="inh" title="' + tip + '" aria-label="' + tip + '">' + I("layers") + '</span>'
+
+def wi(kind, ctl):
+    return '<span style="display:inline-flex;align-items:center;gap:10px">' + inh(kind) + ctl + '</span>'
+
 def pill(t, k=""):
     return '<span class="pillx ' + k + '">' + t + '</span>'
 
@@ -117,6 +135,9 @@ def states_section(id, title, desc, items, cols=2, h=300):
     return '<section id="' + id + '"><h2>' + title + '</h2><p>' + desc + '</p>' + panes(items, cols, h) + '</section>'
 
 CSS = """
+.scopebar{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--t2);padding:2px 0 12px;flex-wrap:wrap}
+.inh{display:inline-flex;align-items:center;color:var(--t3);flex:none}.inh .ic{width:14px;height:14px}
+.tipx{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:7px;background:var(--t1);color:var(--main);font-size:12px;white-space:nowrap}
 .numin{display:inline-flex;align-items:center;gap:8px;font-size:12.5px}
 .numin .box{min-width:56px;height:28px;border:1px solid var(--line2);border-radius:8px;display:inline-flex;align-items:center;padding:0 10px;color:var(--t1);background:var(--main);font-variant-numeric:tabular-nums}
 .tin{height:28px;border:1px solid var(--line2);border-radius:8px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;color:var(--t1);background:var(--main);font-size:12.5px;overflow:hidden;white-space:nowrap}
