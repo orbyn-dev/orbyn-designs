@@ -18,10 +18,6 @@ STEPS = [
  ("Stored as ciphertext", "The server keeps a new encrypted version and tells your other devices something changed, without saying what."),
  ("Decrypted on your devices", "Each device fetches the change and decrypts it. If two devices edited the same thing, they merge field by field."),
 ]
-ENGINE = [
- ("Device side", "Encryption, keychain, sync client and planner rules", "MIT or Apache-2.0", "Anyone can read and audit the code that encrypts your data."),
- ("Server side", "Record store, key service, accounts and push", "AGPL-3.0", "Self-hosting stays free; a company running it as a service must publish its changes."),
-]
 
 def table():
     head = '<div class="sec-row sec-head"><span></span><span>Standard <span class="t4">(default)</span></span><span>Advanced</span></div>'
@@ -44,7 +40,6 @@ def report(mode="final"):
 def body(phone=False, rmode="github"):
     steps = "".join(f'<li><b>{t}</b><span>{d}</span></li>' for t, d in STEPS)
     sees = "".join(f'<li>{ic("eye")}{s}</li>' for s in SEES)
-    eng = "".join(f'<div class="sec-card"><b>{a}</b><span class="t3">{b}</span><span class="mono" style="font-size:11.5px">{c}</span><span class="t2">{d}</span></div>' for a, b, c, d in ENGINE)
     return f'''<div class="sec-page{" ph" if phone else ""}">
 <div class="sec-hero">{status("Building","info")}<h4>How Orbyn protects your data</h4><p>This is how Orbyn is being built. Nothing has launched yet, and details may change before it does.</p></div>
 <div class="sec-sec"><h5>Every device keeps everything</h5><p>Each phone, computer and browser keeps a full copy and works offline. Changes reach your other devices as soon as they’re online. You can export everything at any time.</p>{flow()}</div>
@@ -52,7 +47,7 @@ def body(phone=False, rmode="github"):
 <div class="sec-sec"><h5>Standard or Advanced protection</h5><p>Every account has one of two levels. Sync and the apps work the same in both; what changes is who can hold the keys. Advanced will be in every paid plan.</p>{table()}</div>
 <div class="sec-sec"><h5>Recovery key and recovery contacts</h5><div class="sec-two"><div class="sec-card"><b>{ic("key")} Recovery key</b><span class="t2">A long code only you keep. With Advanced, it is one of the only ways back in if you lose every device.</span></div><div class="sec-card"><b>{ic("users")} Recovery contact</b><span class="t2">Someone you trust can confirm it’s you. They can’t see your data.</span></div></div><p class="t3" style="font-size:12.5px">Turning on Advanced needs a recovery key or a recovery contact first. Orbyn then deletes its copy of your keys.</p></div>
 <div class="sec-sec"><h5>What Orbyn can always see</h5><p>Under both levels, the servers need a little information to sync and run your account:</p><ul class="sec-sees">{sees}</ul><p class="t3" style="font-size:12.5px">Never the content of your tasks, notes, films or code under Advanced. Wake-ups carry no content: Apple or Google learns only that a wake-up went to a device, and when, never what changed. After an account is deleted, Orbyn keeps a record that it was deleted and the day. That record holds no email and no content, and nothing in it names you.</p></div>
-<div class="sec-sec"><h5>An engine you can audit</h5><p>The engine under every Orbyn app is being built in the open, so the privacy claims can be checked rather than trusted.</p><div class="sec-two">{eng}</div><p class="t3" style="font-size:12.5px">Licences as planned; the licence files land in the repository before release.</p></div>
+<div class="sec-sec"><h5>An engine you can audit</h5><p>The whole engine is open source under MIT or Apache-2.0, your choice. That is what lets the privacy claims be checked rather than trusted.</p><p class="t3" style="font-size:12.5px">The licence files are in the engine’s repository.</p></div>
 {report(rmode)}
 </div>'''
 
