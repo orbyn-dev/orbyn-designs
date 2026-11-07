@@ -329,26 +329,29 @@ add("x-gate-error", "Review gate: couldn't run",
 
 # ---------------- Whole panel ----------------
 add("x-panel-collapsed", "Panel: collapsed",
-    "With the panel closed, the thread takes the width. A header button brings it back, with the tab that was open.",
-    APP(THREAD(hdr=HDR(acts=B("diff", "Show Diff panel") + B("side", "Show side panel", True))), "", ""))
+    "With the panel closed, the thread takes the width. Show side panel is plain while the panel is closed and pressed while it is open, and brings the panel back with the tab that was open. Terminal sits beside it: it toggles the bottom terminal drawer, is pressed while the drawer is open, and the terminal is not a panel tab.",
+    APP(THREAD(hdr=HDR(acts=B("diff", "Show Diff panel") + HACTS(False))), "", ""))
 
+_TICK = "position:absolute;top:44px;bottom:0;width:0;border-left:1px dashed var(--t3);z-index:5;pointer-events:none"
+_TLAB = "position:absolute;bottom:92px;transform:translateX(-50%);font-family:var(--mono);font-size:10.5px;color:var(--t2);background:var(--main);padding:1px 5px;border-radius:5px;box-shadow:0 0 0 1px var(--line);z-index:6"
 add("x-panel-resized", "Panel: resized",
-    "Drag the left edge to resize. The width shows while dragging and snaps to a few sizes.",
+    "Drag the left edge to resize. A pill shows the width while dragging, with faint ticks at the three snap points: 360, 520 (the default) and 720 px. The width snaps to a point when it is within 12 px of it. The narrowest is 320 px and the widest is 60% of the window. Double-click the edge to return to 520 px.",
     APP(THREAD(), PANEL("Diff", PB(FILES2 + HUNK()), st="width:520px;position:relative;box-shadow:inset 2px 0 0 var(--t3)",
-                        pre='<span class="pillx" style="position:absolute;left:12px;top:50%;background:var(--btn);color:var(--btnt)">520 px</span>')))
+                        pre='<span class="pillx" style="position:absolute;left:12px;top:50%;background:var(--btn);color:var(--btnt)">520 px</span>'),
+        '<span style="%s;right:360px"></span><span style="%s;right:360px;margin-right:0">360</span><span style="%s;right:720px"></span><span style="%s;right:720px">720</span>' % (_TICK, _TLAB.replace("transform:translateX(-50%)", "transform:translateX(50%)"), _TICK, _TLAB.replace("transform:translateX(-50%)", "transform:translateX(50%)"))))
 
 add("x-panel-maximised", "Panel: maximised",
-    "One tab can fill the window for a long diff or the browser. Restore returns the thread beside it.",
-    APP("", PANEL("Browser", BROW(), end=B("side", "Restore side panel") + B("x", "Close side panel"), st="width:auto"), cols="minmax(0,1fr)"))
+    "One tab can fill the window for a long diff or the browser. Maximise panel, at the right end of the tab row, does this; it becomes Restore, which returns the thread beside it.",
+    APP("", PANEL("Browser", BROW(), end=B("restore", "Restore side panel") + B("x", "Close side panel"), st="width:auto"), cols="minmax(0,1fr)"))
 
 add("x-panel-tabs-more", "Panel: tabs overflow",
     "When the panel is narrow, extra tabs fold into More. The tab that is open always stays visible.",
     APP(THREAD(), PANEL("Gate", PB(PEMPTY("Review gate", "Reviews run before each commit.", "")), tabs=["Diff", "Files", "Browser", "Gate"],
-                        end=B("more", "More tabs", True) + B("x", "Close side panel")),
-        MENU(["Hidden tabs", ("Activity", "activity"), ("PRs", "pr", "2"), ("Side chat", "chat"), "-", ("Reset tab order", "refresh")], pos="right:12px;top:52px", w=210)))
+                        end=B("more", "More tabs", True) + B("max", "Maximise panel") + B("x", "Close side panel")),
+        MENU(["Hidden tabs", ("Activity", "activity"), ("Side chat", "chat"), "-", ("Reset tab order", "refresh")], pos="right:12px;top:52px", w=210)))
 
 add("x-panel-offline", "Panel: offline",
-    "Offline marks only the tabs that need the network. Diff, Files and Terminal keep working.",
-    APP(THREAD(hdr=HDR(status=ic("cloudoff") + "Offline")), PANEL("PRs", PRP('<div class="banner">' + ic("cloudoff") + '<span>You’re offline. Showing what was loaded 4 min ago.</span></div>' + PRHEAD() +
-                                                                              '<div class="card" style="gap:2px;opacity:.7"><div class="kv"><span>Checks</span><b>2 of 4 done</b></div><div class="kv"><span>Review</span><b class="t3">Requested from @sam</b></div></div>'),
-                                                      tabs=["Diff", "Files", ("Browser", "", "opacity:.5"), "Activity", ("PRs", "", "opacity:.5"), ("Side chat", "", "opacity:.5")])))
+    "Offline marks only the tabs that need the network: here the Browser tab is open and marked, and says pages that need the network load when the device is back. Diff, Files and Activity keep working and are not marked, and so does the Terminal button in the header. Localhost pages in the Browser still open.",
+    APP(THREAD(hdr=HDR(status=ic("cloudoff") + "Offline", acts=HACTS(True))),
+        PANEL("Browser", PB(PEMPTY("You’re offline", "Pages that need the network will load when you’re back.", G("Retry", "refresh", st="margin-top:6px"), icon="cloudoff")),
+              tabs=["Diff", "Files", ("Browser", ic("cloudoff")), "Activity", "Side chat"])))

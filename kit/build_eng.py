@@ -3,6 +3,7 @@ pre-chrome) plus new section groups, then apply fix_chrome (unified title bar, b
 import json, os, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from fix_chrome import fix
+from fix_panel import fix as fix_panel
 
 S = "/private/tmp/claude-501/-Users-anhdang-Documents-Github-orbyn-engineering/7f8989a2-8032-45bc-a45a-f3338b757961/scratchpad"
 src = S + "/pub/orbyn-engineer-designs.src.html"
@@ -40,6 +41,21 @@ _AP = "Accent colour has no app setting yet, so it stays hidden until it does, t
 e, _k = re.subn(r'(<section id="s-appearance"><h2>[^<]*</h2><p>[^<]*)(</p>)', lambda m: m.group(1) + " Build note: " + _AP + m.group(2), e, count=1)
 assert _k == 1
 e, n_conn = splice(e, S + "/out/eng_conn.json", "Updates, dialogs and toasts", "x-phone-panel")
+# Panel and connection answers (2026-11-07): redrawn panel frames come from eng_more_a, notes get the data-gated line
+import eng_more_a as _MA
+from eng_more_lib import section as _section
+_redo = {"x-panel-collapsed", "x-panel-resized", "x-panel-maximised", "x-panel-tabs-more", "x-panel-offline"}
+for _s in _MA.S:
+    if _s[0] in _redo:
+        e, _k = re.subn(r'<section id="%s">.*?</section>' % _s[0], lambda m, h=_section(*_s): h, e, count=1, flags=re.S)
+        assert _k == 1, _s[0]
+_PN = " The thread header’s Terminal button toggles the bottom terminal drawer; the terminal is not a panel tab. Show side panel is pressed while the panel is open, and Maximise panel ends the tab row."
+e, _k = re.subn(r'(<section id="panel-diff"><h2>[^<]*</h2><p>[^<]*)(</p>)', lambda m: m.group(1) + _PN + m.group(2), e, count=1)
+assert _k == 1
+_HID = " Hidden in the app until the service reports it (data-gated)."
+for _sid in ["conn-service-down", "conn-service-restart", "conn-compare", "pr-list-offline", "pr-detail-offline", "x-chat-offline"]:
+    e, _k = re.subn(r'(<section id="%s"><h2>[^<]*</h2><p>[^<]*)(</p>)' % _sid, lambda m: m.group(1) + _HID + m.group(2), e, count=1)
+    assert _k == 1, _sid
 OFF = "“Offline” here means this device has no network; see Connection states for the other failures. "
 for sid in ["x-browser-offline", "x-panel-offline", "x-chat-offline", "pr-list-offline", "pr-detail-offline"]:
     e, k = re.subn(r'(<section id="%s"><h2>[^<]*</h2><p>)' % sid, r'\1' + OFF, e)
@@ -59,8 +75,9 @@ e = e.replace("every state of each side-panel tab, the thread and the terminal,"
 j = e.rfind("</style>"); e = e[:j] + "\n.app .pill{white-space:nowrap;flex:none}\n" + e[j:]
 e = e.replace("kinqsradio.com", "orbyn-engine").replace("kinqsradio/", "orbyn-dev/")
 e, info = fix(e, tabs=True, drop_pr=True)
+e, info_p = fix_panel(e)
 count = e.count("<section id=")
 e = re.sub(r"\b\d+ screens, each drawn", f"{count} screens, each drawn", e)
 open(S + "/pub/orbyn-engineer-designs.html", "w").write(e)
 open(S + "/out/eng.html", "w").write(e)
-print({"settings": n_set, "prs": n_prs, "pr_toolbar": n_tb, "tool_calls": n_tc, "details": n_det, "conn": n_conn, "sections": count, **{k: v for k, v in info.items() if k != "sections_dropped"}})
+print(info_p, {"settings": n_set, "prs": n_prs, "pr_toolbar": n_tb, "tool_calls": n_tc, "details": n_det, "conn": n_conn, "sections": count, **{k: v for k, v in info.items() if k != "sections_dropped"}})

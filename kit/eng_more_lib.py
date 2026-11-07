@@ -124,10 +124,15 @@ def PANEL(on, body, end=None, st="", tabs=None, pre=""):
         lab, extra, sty = (list(x) + ["", ""])[:3] if isinstance(x, tuple) else (x, "", "")
         t += '<span class="ptab%s"%s>%s%s</span>' % (" on" if lab == on else "", (' style="%s"' % sty) if sty else "", lab, extra)
     if end is None:
-        end = B("x", "Close side panel")
+        end = B("max", "Maximise panel") + B("x", "Close side panel")
     sty = (' style="%s"' % st) if st else ""
     return ('<aside class="panel"%s>%s<div class="ptabs">%s<span class="end" style="margin-left:auto;display:flex">%s</span></div>'
             '<div class="pbody">%s</div></aside>') % (sty, pre, t, end, body)
+
+
+def HACTS(panel_open, term_open=False):
+    """Thread header group: Terminal toggles the bottom drawer; Show side panel is pressed while the panel is open."""
+    return B("term", "Terminal", term_open) + B("panel", "Show side panel", panel_open)
 
 
 def PB(inner, st=""):
