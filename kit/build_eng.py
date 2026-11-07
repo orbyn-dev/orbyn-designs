@@ -94,6 +94,8 @@ from fix_naming import fix as fix_naming
 e, info_n = fix_naming(e)
 from fix_gated import fix as fix_gated
 e = fix_gated(e)
+from fix_details import fix as fix_details
+e = fix_details(e)
 count = e.count("<section id=")
 e = re.sub(r"\b\d+ screens, each drawn", f"{count} screens, each drawn", e)
 open(S + "/pub/orbyn-engineer-designs.html", "w").write(e)
