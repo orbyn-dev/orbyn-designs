@@ -1296,12 +1296,6 @@ c4e8  H2KY-7DQS-R8NU-3GLC
 
 (stdout, exit status 0)
 
-error: --count must be 100 or fewer
-  Run the command again for more.
-
-error: --expires-days must be 90 or fewer
-  Choose a shorter time.
-
 error: --label can’t contain @
   Use a short note that doesn’t name a person, such as a batch name.</pre></div>''')
 
@@ -1347,10 +1341,10 @@ error: the database can't be reached (DATABASE_URL)
 
 INV_GROUP = ("Invites", [
  ("inv-help", "Help text", "The invite commands: create, list and revoke, with the limits in the option lines.", INV_HELP),
- ("inv-create", "create", "Prints each new code once, in singular wording for one invite and plural for several. Errors for a count over 100, an expiry over 90 days, and a label containing @. A count of 0 or not a number, and an expiry of 0 or not a number, use the usage errors in inv-usage-errors.", INV_CREATE),
+ ("inv-create", "create", "Prints each new code once, in singular wording for one invite and plural for several. An error for a label containing @. For --count and --expires-days one message each covers zero, a value that is not a number, and a value over the limit (1 to 100 and 1 to 90); see inv-usage-errors.", INV_CREATE),
  ("inv-list", "list", "One row per invite: id, created, expires, label and status. Codes are never listed. An empty list says so.", INV_LIST),
  ("inv-revoke", "revoke", "Revokes an invite by id; an unknown id says so and points to list.", INV_REVOKE),
- ("inv-usage-errors", "Usage errors", "No command, an unknown command, a count or an expiry that is 0 or not a number, and a revoke without an id: each one error line and a hint, instead of the whole help.", INV_USAGE),
+ ("inv-usage-errors", "Usage errors", "No command, an unknown command, a count or an expiry that is 0, not a number or over the limit (one message each), and a revoke without an id: each one error line and a hint, instead of the whole help.", INV_USAGE),
  ("inv-db-error", "Database error", "When the database can't be reached the operator sees one line naming the setting the command read, without the password or the address.", INV_DB),
 ])
 
