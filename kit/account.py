@@ -773,11 +773,11 @@ W_REPLAY = bare('''<div class="cmp"><h5>Witness: replay does not match the pinne
 error: the replayed log is not the pinned head (its root is not --pin-log-root)
   Check that the entries file and the four pins describe the same head.
 
-error: the replayed log is not the pinned head (its head hash is not --pin-head-hash)
-  Check that the entries file and the four pins describe the same head.
-
 error: the entries file can't be read, or an entry in it is damaged
   Check the file you gave to --bootstrap-replay, then start again.
+
+error: an entry in the entries file does not continue its account's history
+  Check the file you gave to --bootstrap-replay: it must hold the log's entries in order.
 
 error: the saved state can't be read, or is damaged (its checksum does not match)
   Restore the state directory from a backup. Don't edit it by hand.</pre></div>''')
@@ -796,11 +796,17 @@ error: the key file can't be read (/etc/orbyn-witness/witness.key)
 error: the key file exists already, so it was not replaced (/etc/orbyn-witness/witness.key)
   Choose another file for --out, or move the old one first.
 
+error: the key file could not be written (/etc/orbyn-witness/witness.key)
+  Check that the directory exists and is writable, and that the disk has room.
+
 keygen --out succeeded (stdout, exit status 0), with a made-up example key:
 public key: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef</pre></div>''')
 W_RUN = bare('''<div class="cmp"><h5>Witness: saving state, listening, and the log</h5><span class="spec">The first two go to stderr with exit status 1. The log lines are tracing output, never stderr.</span>
 <pre class="mtext">error: the state can't be saved to the state directory (/var/lib/orbyn-witness)
   Make the directory writable by the user running the witness, or choose another.
+
+error: the state directory can't be created (/var/lib/orbyn-witness)
+  Check that its parent exists and is writable, or choose another with --state-dir.
 
 error: the witness can't listen on 127.0.0.1:8480
   Another program may be using that port, or the address isn't one this machine has.
@@ -809,14 +815,15 @@ error: the witness can't listen on 127.0.0.1:8480
 Log lines, by level (tracing; no addresses or keys beyond what is shown):
 info: the witness is listening on 127.0.0.1:8480
 info: cosigned a head (size 18342)
-warn: refused a request (reason: &lt;code&gt;)
+warn: refused a request (reason: rollback)
+  (reason is one of: clock_skew, fork, rollback, bad_proof, map_mismatch, bad_signature, bad_request)
 warn: the newest head could not be cosigned again
 error: the state could not be saved, so nothing was signed</pre></div>''')
-W_HELP = bare('''<div class="cmp"><h5>Witness: --help</h5><span class="spec">stdout, exit status 0. Option names are a proposal until the engine confirms them.</span>
+W_HELP = bare('''<div class="cmp"><h5>Witness: --help</h5><span class="spec">stdout, exit status 0. Option names confirmed by the engine.</span>
 <pre class="mtext">Cosigns the heads of a transparency log.
 
-Usage: witness [OPTIONS]
-       witness keygen --out &lt;FILE&gt;
+Usage: orbyn-witness [OPTIONS]
+       orbyn-witness keygen --out &lt;FILE&gt;
 
 Options:
   --bind &lt;ADDRESS&gt;           Address to listen on [default: 127.0.0.1:8480]
@@ -824,32 +831,34 @@ Options:
   --key-file &lt;FILE&gt;          File holding the signing key (64 hex digits)
   --log-keys &lt;KEYS&gt;          Public keys of the logs this witness cosigns for
   --recosign-secs &lt;SECONDS&gt;  How often to cosign the newest head again [default: 600]
-  --newest-per-hour &lt;COUNT&gt;  Most cosignatures of the newest head per hour [default: 60]
+  --newest-per-hour &lt;COUNT&gt;  Most reads of the newest cosignature per address per hour [default: 60]
   --bootstrap-empty          First start with an empty log
   --bootstrap-replay &lt;FILE&gt;  First start by replaying the entries in FILE
   --pin-size &lt;COUNT&gt;         Size the replayed log must have
   --pin-log-root &lt;HEX&gt;       Root the replayed log must have
   --pin-head-hash &lt;HEX&gt;      Hash of the head the replayed log must end at
-  --pin-head-time-ms &lt;MS&gt;   Time of that head, in milliseconds
+  --pin-head-time-ms &lt;MS&gt;    Time of that head, in milliseconds
   -h, --help                 Print help</pre></div>''')
 
 W_KEYGEN = bare('''<div class="cmp"><h5>Witness: keygen --help</h5><span class="spec">stdout, exit status 0</span>
 <pre class="mtext">Makes a signing key and prints its public key.
 
-Usage: witness keygen --out &lt;FILE&gt;
+Usage: orbyn-witness keygen --out &lt;FILE&gt;
 
 Options:
   --out &lt;FILE&gt;  Where to save the new key. Won't replace an existing file.
   -h, --help    Print help
 
+A missing or unknown option is reported in the argument parser's own standard text (for example, running without --state-dir); it is not redesigned here.
+
 The HTTP refusals the witness sends to other programs are fixed codes with a detail (reason and detail). They are for machines, so they have no design here.</pre></div>''')
 
 WITNESS_GROUP = ("Witness", [
  ("wit-start", "First start and bootstrap flags", "The four errors for a first start that is missing something or combines the wrong flags. Trigger: starting with no saved state and no bootstrap flag, a bootstrap while state exists, both bootstrap flags, or a replay without all four pins.", W_START),
- ("wit-replay", "Replay and saved-state errors", "Three mismatch causes, each naming its pin, plus the unreadable entries file and the damaged saved state. Trigger: a replay that does not reach the pinned head, an unreadable or damaged entries file, or a saved state that fails its checksum.", W_REPLAY),
- ("wit-config", "Keys and options", "Option and key-file errors, and what keygen prints on success. Trigger: a --log-keys value the witness can't read, an empty --log-keys, a missing or bad key file, or keygen --out on a file that exists.", W_CONFIG),
- ("wit-run", "State, address and log lines", "Two start-up errors and the five log lines at their three levels. Trigger: the state directory is not writable, the address can't be bound, or the running witness cosigns, refuses a request, or fails to save.", W_RUN),
- ("wit-help", "Help text", "One line per option, with defaults. Option names are a proposal for the engine to confirm.", W_HELP),
+ ("wit-replay", "Replay and saved-state errors", "Two mismatch causes (size and root), each naming its pin, plus the unreadable entries file, a broken account chain and the damaged saved state. The head hash and head time are trusted as pinned, so they cannot mismatch. Trigger: a replay that does not reach the pinned head, an unreadable or damaged entries file, or a saved state that fails its checksum.", W_REPLAY),
+ ("wit-config", "Keys and options", "Option and key-file errors, and what keygen prints on success. Trigger: a --log-keys value the witness can't read, an empty --log-keys, a missing or bad key file, or keygen --out on a file that exists or can't be written, that exists.", W_CONFIG),
+ ("wit-run", "State, address and log lines", "Three start-up errors (state can't be saved, state directory can't be created, can't listen) and the five log lines at their three levels. Trigger: the state directory is not writable, the address can't be bound, or the running witness cosigns, refuses a request, or fails to save.", W_RUN),
+ ("wit-help", "Help text", "One line per option, with defaults. Option names confirmed by the engine.", W_HELP),
  ("wit-keygen", "keygen help", "The keygen subcommand, and a note that the HTTP refusal bodies need no design.", W_KEYGEN),
 ])
 
