@@ -494,13 +494,11 @@ def trow(i, cls, text, ck=False, extra="", meta=""):
 
 def s_checkoff(rm=False, label=""):
     rows = trow(0, "r0", "Book flights to Lisbon", meta="Today") + trow(1, "r1", "Send invoice to Mara", meta="Today") + trow(2, "r2", "Call the dentist", meta="Today")
-    lst = ('<div class="sl" style="--h:36px;height:216px"><div class="slh" style="--i:3">Done</div>' + rows + "</div>")
-    toast = '<div class="toast ts t1">' + ic("check2") + '<span class="tx">Task completed</span><div class="ta"><span class="ghost sm mb undo">Undo</span></div></div>'
+    lst = ('<div class="sl" style="--h:36px;height:216px">' + rows + "</div>")
+    toast = '<div class="toast ts t1">' + ic("check2") + '<span class="tx">Marked done</span><div class="ta"><span class="ghost sm mb undo">Undo</span></div></div>'
     seq = [A(250, ".r0 .mck", "on"), A(250, ".r0", "done"), A(250, ".t1", "in"), A(400, ".r0", "dim"),
-           A(1800, ".r0", "mv"), V(1800, ".r0", "--i", "4"), V(1800, ".r1", "--i", "0"), V(1800, ".r2", "--i", "1"), X(1800, ".tx", "Moved to Done"),
-           A(3200, ".undo", "act"), R(3350, ".undo", "act"), R(3350, ".t1", "in"), R(3350, ".r0", "dim"), R(3350, ".r0 .mck", "on"), R(3350, ".r0", "done"),
-           V(3350, ".r0", "--i", "0"), V(3350, ".r1", "--i", "1"), V(3350, ".r2", "--i", "2")]
-    spec = sp("tick opacity and scale; strike transform scaleX; row opacity; row translateY to Done after a 1.5s pause with Undo", "fast+base+slow", "out", "move starts 1.5s after the tick so Undo is possible", "tick and strike appear; row fades and reappears in Done")
+           A(3200, ".undo", "act"), R(3350, ".undo", "act"), R(3350, ".t1", "in"), R(3350, ".r0", "dim"), R(3350, ".r0 .mck", "on"), R(3350, ".r0", "done")]
+    spec = sp("tick opacity and scale (the check draws); strike transform scaleX; title colour fades to the quiet colour in place; nothing moves; the open counter updates", "fast+base", "out", "none; the Undo toast (“Marked done. Undo”) stays for 5s", "check and strike appear without the draw; crossfade at the fast token")
     return demo("checkoff", W(mc(lst) + toast, 460, 330, "Orbyn Planner", "Today"), spec, seq, label=label, rm=rm)
 
 def s_additem():
@@ -959,8 +957,8 @@ groups = [
   ("button", "Button states", "Colour changes in 150ms. Press shrinks slightly; focus draws a ring.", G(s_button())),
   ("toggle", "Toggle switch", "The knob slides and the track changes colour together.", G(s_toggle())),
   ("checkbox", "Checkbox tick", "The box fills and the tick fades in at full size.", G(s_checkbox())),
-  ("segmented", "Segmented control", "One thumb slides to the chosen segment.", G(s_segmented())),
-  ("tabs", "Tabs and underline", "The underline slides; the pane cross-fades.", G(s_tabs())),
+  ("segmented", "Segmented control", "One thumb slides to the chosen segment. " + status("Planned","planned") + " After the first beta. " + "Until then the control switches instantly, with a fade at the fast token.", G(s_segmented())),
+  ("tabs", "Tabs and underline", "The underline slides; the pane cross-fades. " + status("Planned","planned") + " After the first beta. " + "Until then the active tab switches instantly, with a fade at the fast token.", G(s_tabs())),
   ("pill", "Pill filters", "One filter is filled at a time, with colour only.", G(s_pill())),
   ("input", "Input focus", "The border darkens and a soft ring fades in.", G(s_input())),
   ("inputerr", "Error reveal", "The message fades in beneath the field. Nothing shakes and nothing shifts.", G(s_inputerr())),
@@ -983,7 +981,7 @@ groups = [
  ]),
  ("Feedback", [
   ("toast", "Toasts", "Toasts arrive from below, stack upward, and leave when undone or after a pause.", G(s_toast())),
-  ("banner", "Banner", "A banner appears in a reserved slot, so nothing below it moves.", G(s_banner())),
+  ("banner", "Banner", "A banner appears in a reserved slot, so nothing below it moves. " + status("Planned","planned") + " After the first beta. " + "Until then the banner appears in place.", G(s_banner())),
   ("spinner", "Spinner", "A spinner appears only if the wait passes 400ms.", G(s_spinner())),
   ("skeleton", "Skeleton to content", "Fast loads skip the skeleton. Slow ones cross-fade to content.", G(s_skeleton())),
   ("progress", "Progress bar", "The fill grows from the left. Blue while running, green when done.", G(s_progress())),
@@ -991,7 +989,7 @@ groups = [
   ("status", "Status labels", "A label changes word and tint together. Amber means you must act; red means failed.", G(s_status())),
  ]),
  ("Lists and content", [
-  ("checkoff", "Task check-off", "Tick, strike, fade, then move to Done after a pause. Undo brings it back.", G(s_checkoff())),
+  ("checkoff", "Task check-off", "Tick, strike, fade, all in place: a finished task stays where it is, struck through and quiet. Undo brings it back.", G(s_checkoff())),
   ("additem", "Add an item", "The new row arrives at the top and the rest make room.", G(s_additem())),
   ("delete", "Delete with collapse", "The row fades and the list closes up at once.", G(s_delete())),
   ("reorder", "Drag reorder", "The lifted row follows the pointer; neighbours step aside.", G(s_reorder())),
