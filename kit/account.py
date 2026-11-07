@@ -324,26 +324,48 @@ def planner_today_banner(after_cancel=False):
     toast = f'<div class="toast" role="status">{ic("check2")}Deletion cancelled. Your account stays as it is.</div>' if after_cancel else ""
     return win("Today", ph("Good morning, Sam", "7 November") + top + f'<div class="pad">{rows}</div>{toast}', app="Orbyn Planner", sidebar=_p_side("Today"))
 
-def deleted_choice(state="choose"):
-    if state == "choose":
-        lines = '<span class="t2">sam@example.com was deleted on '+DEL_DATE+'. Its data on Orbyn’s servers is gone and can’t be restored.</span><span class="t3" style="font-size:12.5px">A copy is still on this Mac, and it’s the only one left. Export it first if you want to keep anything. Nothing else opens until you choose.</span>'
-        acts = f'<div style="display:flex;flex-direction:column;gap:8px">{btn("Export what’s on this Mac", "download", kind="btn lg", style="justify-content:center")}{ghost("Remove it now", kind="ghost lg", style="justify-content:center;color:var(--red)")}</div>'
+def deleted_choice(state="choose", web=False, fail=None, phone_=False):
+    dev = "this browser" if web else "this Mac"
+    if fail == "export":
+        lines = '<span class="t2" style="display:flex;gap:8px;align-items:center">'+ic("alert", style="color:var(--red)")+'Couldn’t export your data. Nothing was removed from this browser.</span><span class="t3" style="font-size:12.5px">The copy on this browser is the only one left.</span>'
+        acts = f'<div style="display:flex;flex-direction:column;gap:8px">{btn("Try again", kind="btn lg", style="justify-content:center")}{ghost("Remove it anyway", kind="ghost lg", style="justify-content:center;color:var(--red)")}</div>'
+    elif fail == "remove":
+        lines = '<span class="t2" style="display:flex;gap:8px;align-items:center">'+ic("alert", style="color:var(--red)")+'Couldn’t remove this browser’s copy. Try again, or clear this site’s data in your browser settings.</span>'
+        acts = f'<div style="display:flex;flex-direction:column;gap:8px">{btn("Try again", kind="btn lg", style="justify-content:center")}</div>'
+    elif state == "choose":
+        lines = '<span class="t2">sam@example.com was deleted on '+DEL_DATE+'. Its data on Orbyn’s servers is gone and can’t be restored.</span><span class="t3" style="font-size:12.5px">A copy is still on '+dev+', and it’s the only one left. Export it first if you want to keep anything. Nothing else opens until you choose.</span>'
+        acts = f'<div style="display:flex;flex-direction:column;gap:8px">{btn("Export what’s on "+dev, "download", kind="btn lg", style="justify-content:center")}{ghost("Remove it now", kind="ghost lg", style="justify-content:center;color:var(--red)")}</div>'
     else:
-        lines = '<span class="t2" style="display:flex;gap:8px;align-items:center">'+ic("check2", style="color:var(--green)")+'Exported to Downloads · orbyn-planner-export.zip · 2.4 MB</span><span class="t3" style="font-size:12.5px">The copy on this Mac is still here until you remove it.</span>'
+        lines = '<span class="t2" style="display:flex;gap:8px;align-items:center">'+ic("check2", style="color:var(--green)")+('Downloaded orbyn-planner-export.zip · 2.4 MB' if web else 'Exported to Downloads · orbyn-planner-export.zip · 2.4 MB')+'</span><span class="t3" style="font-size:12.5px">The copy on '+dev+' is still here until you remove it.</span>'
         acts = f'<div style="display:flex;flex-direction:column;gap:8px">{btn("Remove it now", kind="btn lg", style="justify-content:center")}{ghost("Export again", "download", kind="ghost lg", style="justify-content:center")}</div>'
-    return win("", f'''<div class="public"><div class="authcard" style="width:440px;gap:12px"><b style="font-weight:500;font-size:18px;color:var(--t1)">This account was deleted</b>{lines}{acts}<span class="t4" style="font-size:12px">Removing it deletes this Mac’s copy for good.</span></div></div>''', app="Orbyn Planner")
+    card = f'''<div class="authcard" style="width:{'100%' if phone_ else '440px'};gap:12px"><b style="font-weight:500;font-size:18px;color:var(--t1)">This account was deleted</b>{lines}{acts}<span class="t4" style="font-size:12px">Removing it deletes {dev}{"’s" if not web else "’s"} copy for good.</span></div>'''
+    if phone_:
+        return card
+    return win("", f'<div class="public">{card}</div>', app="Orbyn Planner", url="app.orbyn.dev" if web else None) if web else win("", f'<div class="public">{card}</div>', app="Orbyn Planner")
 
-def deleted_removing():
-    return win("", f'''<div class="public"><div class="authcard" style="width:420px;gap:12px"><b style="font-weight:500;font-size:18px;color:var(--t1)">This account was deleted</b>
+def deleted_removing(web=False, phone_=False):
+    dev = "this browser" if web else "this Mac"
+    card = f'''<div class="authcard" style="width:420px;gap:12px"><b style="font-weight:500;font-size:18px;color:var(--t1)">This account was deleted</b>
 <span class="t2">sam@example.com was deleted on {DEL_DATE}. Its data can’t be restored.</span>
-<span class="t3" style="font-size:12.5px;display:flex;gap:8px;align-items:center"><i class="spin"></i>Removing its copy from this Mac</span>
-<div class="prog blue"><i style="width:55%"></i></div><span class="t4" style="font-size:12px">This takes a moment. Nothing else opens until it’s done.</span></div></div>''', app="Orbyn Planner")
+<span class="t3" style="font-size:12.5px;display:flex;gap:8px;align-items:center"><i class="spin"></i>Removing its copy from {dev}</span>
+<div class="prog blue"><i style="width:55%"></i></div><span class="t4" style="font-size:12px">This takes a moment. Nothing else opens until it’s done.</span></div>'''
+    return win("", f'<div class="public">{card}</div>', app="Orbyn Planner", url="app.orbyn.dev") if web else win("", f'<div class="public">{card}</div>', app="Orbyn Planner")
 
-def deleted_open():
-    return win("", f'''<div class="public"><div class="authcard" style="width:420px;gap:12px"><b style="font-weight:500;font-size:18px;color:var(--t1)">This account was deleted</b>
-<span class="t2">sam@example.com was deleted on {DEL_DATE}, after its 7 days ended. Its data can’t be restored.</span>
-<span class="t3" style="font-size:12.5px">Orbyn removed its copy from this Mac.</span>
-<div style="display:flex;gap:8px">{btn("Create a new account")}{ghost("Sign in with another account")}</div></div></div>''', app="Orbyn Planner")
+def deleted_open(web=False, nothing=False, phone_=False):
+    if nothing:
+        sub = "This browser had no copy to remove."
+        first = f"sam@example.com was deleted on {DEL_DATE}. Its data on Orbyn’s servers is gone and can’t be restored."
+    else:
+        sub = "Orbyn removed its copy from " + ("this browser" if web else "this Mac") + "."
+        first = f"sam@example.com was deleted on {DEL_DATE}, after its 7 days ended. Its data can’t be restored."
+    acts = f'<div style="display:flex;gap:8px;{"flex-direction:column;align-items:stretch" if phone_ else ""}">{btn("Create a new account", kind="btn lg" if phone_ else "btn", style="justify-content:center" if phone_ else "")}{ghost("Sign in with another account", kind="ghost lg" if phone_ else "ghost", style="justify-content:center" if phone_ else "")}</div>'
+    card = f'''<div class="authcard" style="width:{'100%' if phone_ else '420px'};gap:12px"><b style="font-weight:500;font-size:18px;color:var(--t1)">This account was deleted</b>
+<span class="t2">{first}</span>
+<span class="t3" style="font-size:12.5px">{sub}</span>
+{acts}</div>'''
+    if phone_:
+        return card
+    return win("", f'<div class="public">{card}</div>', app="Orbyn Planner", url="app.orbyn.dev") if web else win("", f'<div class="public">{card}</div>', app="Orbyn Planner")
 
 ph_del = phones(
   phone(None, None, f'<div style="padding:8px 0;display:flex;flex-direction:column;gap:8px;height:100%">' + srow("Export your data","Planner as open files",ic("right")) + srow("Delete account", "After 7 days", f'<span style="color:var(--red);font-size:13px">Delete…</span>') + f'<div class="scrim" style="position:absolute;inset:0;align-items:end;display:grid;padding:10px">{del_dialog("482 913", phone_=True).replace("width:100%","width:100%;max-height:690px;overflow:hidden")}</div></div>', back="Settings"),
@@ -368,16 +390,24 @@ DEL_GROUP = ("Delete account", [
  ("del-frozen-devices", "Paused actions: devices", "Paused: adding or removing a device, changing protection, turning two-factor on or off, and signing out everywhere. Signing out on this one device still works.", frozen_devices),
  ("del-cancelled", "Deletion cancelled in the app", "The banner goes, and a toast confirms with the 200ms toast motion.", planner_today_banner(True)),
  ("del-mail", "Cancel from the email link", "account.orbyn.dev/cancel-deletion, opened without signing in. Opening the link cancels nothing, because mail scanners open links: the page says the account is scheduled to be deleted, with no date because the link carries only a token, and shows a Cancel deletion button; nothing happens until it is pressed. Then: busy, cancelled, and one state for every link that can’t be used, because the engine answers a used, expired, voided or wrong token the same way and the page must not reveal anything about the account. Plus an error that keeps the deletion scheduled", mail_win(["ready","loading","success","invalid","error"])),
- ("del-choose", "The account was deleted: export or remove", "When an app first learns its account is gone, it doesn’t remove the local copy at once, because that copy is now the only one. It offers Export what’s on this Mac (primary) and Remove it now (red text). Nothing else in the app opens until the person chooses. Removing deletes the copy for good, so there is no further confirmation.", deleted_choice("choose")),
- ("del-exported", "After exporting", "The export is saved and named, the copy is still on the device, and Remove it now becomes the primary button. Export again stays available.", deleted_choice("exported")),
+ ("del-choose", "The account was deleted: export or remove (Mac app)", "When an app first learns its account is gone, it doesn’t remove the local copy at once, because that copy is now the only one. It offers Export what’s on this Mac (primary) and Remove it now (red text). Nothing else in the app opens until the person chooses. Removing deletes the copy for good, so there is no further confirmation.", deleted_choice("choose")),
+ ("del-exported", "After exporting (Mac app)", "The export is saved and named, the copy is still on the device, and Remove it now becomes the primary button. Export again stays available.", deleted_choice("exported")),
  ("del-dialog-wrong", "Wrong two-factor code", "The field turns red and says “That code isn’t right. Use the current code from your authenticator app.” The dialog stays open, the code stays in the field and Delete account stays enabled so it can be corrected.", acct_overview_with(DEL_ROW).replace('</main>', f'<div class="scrim">{del_dialog("482 913", err=True)}</div></main>', 1)),
  ("del-dialog-recovery-wrong", "Wrong recovery code", "The field says “That recovery code isn’t right, or it has been used already.” Recovery codes are 10 characters, shown as XXXXX-XXXXX.", acct_overview_with(DEL_ROW).replace('</main>', f'<div class="scrim">{del_dialog("K7QM2-XWH9Q", mode="recovery", err=True)}</div></main>', 1)),
  ("del-dialog-busy", "Deleting…", "After Delete account is pressed, the button shows a spinner and “Deleting…”. The field and Cancel are disabled until the answer arrives. With reduced motion the spinner is a still ring.", acct_overview_with(DEL_ROW).replace('</main>', f'<div class="scrim">{del_dialog("482 913", busy=True)}</div></main>', 1)),
  ("del-dialog-check-failed", "Couldn’t check two-factor", "When the app can’t tell whether two-factor is on, it can’t show the right form. The dialog says so, that nothing was deleted, and offers Try again. There is no Delete account button in this state.", acct_overview_with(DEL_ROW).replace('</main>', f'<div class="scrim">{del_dialog(mode="check-failed")}</div></main>', 1)),
  ("del-cancel-busy", "Cancelling… (banner and settings row)", "While Cancel deletion is in flight, its button shows a spinner and “Cancelling…” and is disabled, in the banner and in the Settings row.", acct_overview_with(DEL_ROW_GRACE_BUSY, grace_banner_days(6, "busy"))),
  ("del-cancel-error", "Couldn’t cancel deletion (banner and settings row)", "If cancelling fails (network or server), the banner stays amber because the deletion is still scheduled, adds a red line saying nothing changed, and the button becomes Try again. The Settings row says the same in red.", acct_overview_with(DEL_ROW_GRACE_ERR, grace_banner_days(6, "error"))),
- ("del-removing", "Removing this device’s copy (after Remove it now)", "When an app first learns its account is gone, it shows the deletion and removes its local copy before anything else opens.", deleted_removing()),
- ("del-final", "Opening an app after deletion", "The app says the account was deleted and when, that this device’s copy was removed, and offers a new account or another sign-in.", deleted_open()),
+ ("del-removing", "Removing this device’s copy (Mac app, after Remove it now)", "When an app first learns its account is gone, it shows the deletion and removes its local copy before anything else opens.", deleted_removing()),
+ ("del-final", "Opening an app after deletion (Mac app)", "The app says the account was deleted and when, that this device’s copy was removed, and offers a new account or another sign-in.", deleted_open()),
+ ("del-choose-web", "The account was deleted: export or remove (web)", "The same screen in the web planner. Device words follow the surface: the native app says “this Mac” (or “this phone”), the web says “this browser”. If the status check can’t be reached, nothing is shown: it is treated as an ordinary signed-out state and checked again on the next 401.", deleted_choice("choose", web=True)),
+ ("del-exported-web", "After exporting (web)", "A browser can’t know where a download went, so the line names the file and its size only: “Downloaded orbyn-planner-export.zip · 2.4 MB”. The file name is the one the app gives the export.", deleted_choice("exported", web=True)),
+ ("del-export-failed", "Export failed (web)", "If the export fails, nothing is removed. The line says so and that the copy on this browser is the only one left. Try again is primary; Remove it anyway is red text.", deleted_choice("choose", web=True, fail="export")),
+ ("del-remove-failed", "Remove failed (web)", "If removing the copy fails, for example because storage refuses the delete, the line says so and points to clearing this site’s data in the browser settings. Try again is the one action.", deleted_choice("choose", web=True, fail="remove")),
+ ("del-removing-web", "Removing this browser’s copy (web)", "Same as the Mac app, with “this browser”.", deleted_removing(web=True)),
+ ("del-final-web", "Opening the web app after deletion", "The deletion date is the UTC date, the same as the banner. Create a new account goes to the normal sign-up screen and Sign in with another account to the normal sign-in screen.", deleted_open(web=True)),
+ ("del-final-nothing", "Nothing to remove (web)", "If the browser held the account in memory only, there is nothing to export or remove, so the flow goes straight to this screen and says so. The choose and removing screens are skipped.", deleted_open(web=True, nothing=True)),
+ ("del-removal-phone", "The deleted-account flow on a phone", "The responsive single-column form of the same screens: choose, exported and final, with full-width buttons stacked. The failure and nothing-to-remove variants take the same layout.", phones(phone(None, None, '<div style="padding:12px 4px;display:flex;flex-direction:column">'+deleted_choice("choose", web=True, phone_=True)+'</div>'), phone(None, None, '<div style="padding:12px 4px;display:flex;flex-direction:column">'+deleted_choice("exported", web=True, phone_=True)+'</div>'), phone(None, None, '<div style="padding:12px 4px;display:flex;flex-direction:column">'+deleted_open(web=True, phone_=True)+'</div>'))),
  ("del-phone", "Delete account on a phone", "The responsive form of the desktop frames, not a separate design: the dialog becomes a bottom sheet with stacked buttons and Cancel focused, the grace banner stacks its button under the text, and the email-link page fills the width. Every state above (wrong code, Deleting…, check failed, Cancelling…, couldn’t cancel) takes the same copy and the same stacking.", ph_del),
 ])
 
