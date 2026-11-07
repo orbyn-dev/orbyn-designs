@@ -18,7 +18,7 @@ EXTRA = """
 .ncard.on{box-shadow:inset 0 0 0 1.5px var(--t1)}
 .ncard b{font-weight:500;color:var(--t1);font-size:14px}
 .ncard p{margin:0;color:var(--t3);font-size:12.5px;line-height:1.5;overflow:hidden;max-height:4.6em}
-.ncard .ft{margin-top:auto;display:flex;gap:10px;align-items:center;color:var(--t4);font-size:11.5px}
+.ncard .ft{margin-top:auto;display:flex;gap:10px;align-items:center;color:var(--t3);font-size:11.5px}
 mark.hl{background:var(--sel);color:var(--t1);border-radius:3px;padding:0 2px;box-shadow:inset 0 -2px 0 var(--t3)}
 .sug{border-radius:12px;box-shadow:0 0 0 1px var(--line);padding:12px 14px;display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:12px;background:var(--main);align-items:start}
 .sug.on{box-shadow:inset 0 0 0 1.5px var(--t1)}
@@ -32,13 +32,13 @@ mark.hl{background:var(--sel);color:var(--t1);border-radius:3px;padding:0 2px;bo
 .vrow small{display:block;color:var(--t3);font-size:12px}
 .habit{display:inline-flex;align-items:center;gap:9px;height:36px;padding:0 13px;border-radius:10px;background:var(--raise);color:var(--t2)}
 .habit.done{color:var(--t1)}
-.habit small{color:var(--t4);font-size:11.5px}
+.habit small{color:var(--t3);font-size:11.5px}
 .heat.lg{grid-template-columns:repeat(7,30px);gap:5px}
 .heat.lg i{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;font-style:normal;font-size:11px;color:var(--t3)}
 .heat.lg i.l1{color:var(--t1)}.heat.lg i.l2,.heat.lg i.l3{color:var(--btnt)}
 .heat.lg i.fut{background:transparent;color:var(--t4);box-shadow:inset 0 0 0 1px var(--line)}
 .heat.lg i.today{box-shadow:0 0 0 2px var(--main),0 0 0 3.5px var(--t1)}
-.hdays{display:grid;grid-template-columns:repeat(7,30px);gap:5px;font-size:10.5px;color:var(--t4);text-align:center}
+.hdays{display:grid;grid-template-columns:repeat(7,30px);gap:5px;font-size:10.5px;color:var(--t3);text-align:center}
 .kbd{background:var(--raise);padding:8px 4px 26px;display:flex;flex-direction:column;gap:9px;margin:0 -16px}
 .kbd div{display:flex;gap:5px;justify-content:center}
 .kbd i{display:block;width:30px;height:38px;border-radius:6px;background:var(--main);box-shadow:0 1px 0 var(--line2)}
@@ -56,7 +56,9 @@ mark.hl{background:var(--sel);color:var(--t1);border-radius:3px;padding:0 2px;bo
 .lockc p{margin:0;color:var(--t3)}
 .art{height:11px;border-radius:5px;background:var(--raise)}
 .drawer2{position:absolute;left:0;top:0;bottom:0;width:240px;background:var(--bg);z-index:5;box-shadow:0 10px 30px rgba(0,0,0,.2),0 0 0 1px var(--line2)}
-.cap{font-size:11.5px;color:var(--t4)}
+.cap{font-size:11.5px;color:var(--t3)}
+.kb{font-style:normal;font-family:var(--mono);font-size:10.5px;color:var(--t3);background:var(--raise);border-radius:4px;padding:0 5px;margin-top:2px}
+.srcmark{border-bottom:1.5px dotted var(--t3)}
 @media (max-width:640px){.ngrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 """
 
@@ -412,54 +414,6 @@ pop_dup = (f'<div class="launch" style="width:340px"><div class="lrow" style="bo
            f'<div class="lrow">{ghost("Save again")}<span style="margin-left:auto">{btn("Open clip")}</span></div></div>')
 clip_failed = bare(f'<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;background:var(--bg);padding:24px;border-radius:12px">{pop_fail}{pop_off}{pop_dup}</div>')
 
-# ============ 6. Study ============
-def trow_d(n, src, cards, due, last):
-    return (f'<div class="tr" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 80px 90px 110px"><span style="color:var(--t1)">{n}</span><span class="t3">{src}</span><span class="t3">{cards}</span>'
-            f'<span>{status(due + " due", "info", False) if due != "0" else status("Nothing due", "neutral", False)}</span><span class="t3">{last}</span></div>')
-decks = win("Study", ph("Study", "12 cards due today", ghost("New deck", "plus") + btn("Study 12 cards", "play"))
-            + '<div class="pad"><div class="grid3">'
-              '<div class="stat"><small>Due today</small><b>12</b></div><div class="stat"><small>Reviewed this week</small><b>86</b></div><div class="stat"><small>Remembered</small><b>91%</b></div></div>'
-              '<div class="tbl" style="margin-top:8px"><div class="tr h" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 80px 90px 110px"><span>Deck</span><span>Made from</span><span>Cards</span><span>Due</span><span>Last studied</span></div>'
-            + trow_d("Biology: chapter 5", "Note · Biology: chapter 5", 24, "7", "Yesterday")
-            + trow_d("Exam study plan", "Note · Exam study plan", 18, "5", "Today")
-            + trow_d("Portuguese basics", "Note · Pastel de nata, Lisbon", 40, "0", "5 Nov")
-            + trow_d("Spring launch FAQ", "Note · Spring launch checklist", 12, "0", "2 Nov") + '</div></div>',
-            app="Orbyn Notes", sidebar=sb("study"))
-
-sug_data = [("Which molecule carries electrons from the Krebs cycle to the electron transport chain?", "NADH and FADH2", "ok"),
-            ("Where does glycolysis take place?", "In the cytoplasm", "ok"),
-            ("How many net ATP does glycolysis make per glucose?", "2 ATP", "ok"),
-            ("What is the final electron acceptor in aerobic respiration?", "Oxygen", "pend"),
-            ("Krebs cycle location", "Mitochondrial matrix", "skip"),
-            ("Why does fermentation regenerate NAD+?", "So glycolysis can continue without oxygen", "pend")]
-def sugcard(q, a, k, edit=False):
-    if k == "ok":
-        lead, acts = f'<span class="check done" aria-label="Approved"></span>', f'{status("Approved", "ok", False)}{ghost("Edit", kind="ghost sm")}'
-    elif k == "skip":
-        lead, acts = '<span class="check" aria-label="Skipped"></span>', f'{status("Skipped", "planned", False)}{ghost("Undo", kind="ghost sm")}'
-    else:
-        lead, acts = '<span class="check" aria-label="Not reviewed"></span>', f'{ghost("Skip", kind="ghost sm")}{ghost("Edit", kind="ghost sm")}{btn("Approve", kind="btn sm")}'
-    return f'<div class="sug{" skip" if k == "skip" else ""}"><span style="margin-top:2px">{lead}</span><div><div class="q">{q}</div><div class="a">{a}</div></div><div class="acts">{acts}</div></div>'
-make_cards = win("Make cards", ph("Make cards from “Biology: chapter 5”", "6 suggested", ghost("Cancel"))
-                 + f'<div class="pad"><div class="banner">{ic("info")}Nothing is saved until you approve it. Skipped suggestions are discarded.</div>'
-                 + "".join(sugcard(*s) for s in sug_data)
-                 + f'<div style="display:flex;align-items:center;gap:12px;padding-top:6px"><span class="t3">3 approved · 1 skipped · 2 left to review</span><span style="margin-left:auto">{btn("Save 3 cards")}</span></div></div>',
-                 app="Orbyn Notes", sidebar=sb("study"))
-
-def study_win(inner, crumb, w=570, h=540):
-    return win(crumb, inner, app="Orbyn Notes", style=f"width:{w}px;height:{h}px")
-sess_top = f'<div style="display:flex;align-items:center;gap:12px;padding:16px 24px"><div class="prog" style="flex:1" aria-label="Card 4 of 12"><i style="width:33%"></i></div><span class="t3">4 of 12</span>{ib("x","End session")}</div>'
-front = study_win(sess_top + f'<div style="flex:1;display:grid;place-items:center;background:var(--main)"><div class="flash2" style="width:460px"><span class="cap">Biology: chapter 5</span><div class="q">Which molecule carries electrons from the Krebs cycle to the electron transport chain?</div><span style="margin-top:14px">{btn("Show answer", kind="btn lg")}</span><span class="cap">Space</span></div></div>', "Study · Biology: chapter 5")
-back = study_win(sess_top + f'<div style="flex:1;display:grid;place-items:center;background:var(--main)"><div class="flash2" style="width:480px"><span class="cap">Biology: chapter 5</span><div class="t3" style="font-size:13px">Which molecule carries electrons from the Krebs cycle to the electron transport chain?</div><div style="height:1px;background:var(--line2);width:100%"></div><div class="a" style="font-size:18px;color:var(--t1)">NADH and FADH2</div>'
-                 f'<div class="rate" style="margin-top:12px"><span>Again<small>1 min</small></span><span>Hard<small>6 min</small></span><span>Good<small>3 days</small></span><span>Easy<small>8 days</small></span></div><span class="cap">Press 1, 2, 3 or 4</span></div></div>', "Study · Biology: chapter 5")
-session = f'<div style="display:flex;gap:24px;flex-wrap:wrap">{front}{back}</div>'
-
-bars = "".join(f'<div style="display:grid;grid-template-columns:60px minmax(0,1fr) 24px;gap:10px;align-items:center"><span class="t3">{l}</span><div class="meter"><i style="width:{p}%"></i></div><span class="t3">{n}</span></div>' for l, p, n in [("Again", 8, 1), ("Hard", 17, 2), ("Good", 58, 7), ("Easy", 17, 2)])
-done_win = study_win(f'<div style="flex:1;display:grid;place-items:center;background:var(--main)"><div style="width:400px;display:flex;flex-direction:column;gap:14px"><div>{status("Done", "ok")}</div><b style="font-size:22px;font-weight:500;color:var(--t1);letter-spacing:-.02em">12 cards reviewed in 6 minutes</b>'
-                     f'<div style="display:flex;flex-direction:column;gap:8px">{bars}</div><div class="card"><span class="t3">Next review</span><span style="color:var(--t1)">Tomorrow, 09:00 · 5 cards</span></div><div style="display:flex;gap:6px">{btn("Done")}{ghost("Study ahead")}</div></div></div>', "Study · Biology: chapter 5")
-none_win = study_win(f'<div class="empty" style="align-items:center;text-align:center;background:var(--main)"><span class="icb fill" style="width:40px;height:40px;border-radius:12px">{ic("cards", sm=False)}</span><h4>Nothing due</h4><p>You’re caught up. The next 5 cards are due tomorrow at 09:00.</p>{ghost("Make cards from a note")}</div>', "Study")
-session_end = f'<div style="display:flex;gap:24px;flex-wrap:wrap">{done_win}{none_win}</div>'
-
 # ============ 7. Journal ============
 priv = f'<span class="status">{ic("lock")}Private · locked with Touch ID</span>'
 habits = "".join(f'<span class="habit{" done" if d else ""}"><span class="check{" done" if d else ""}"></span>{n}<small>{s}</small></span>' for n, d, s in [("Read 20 minutes", True, "6 days"), ("Walk 30 minutes", True, "2 days"), ("Drink water", False, "0 days"), ("No phone before 9", True, "4 days")])
@@ -628,7 +582,7 @@ phones_a = phones(ph_lib, ph_ed)
 
 c_study = (f'<div style="display:flex;align-items:center;gap:10px;padding-bottom:12px"><div class="prog" style="flex:1" aria-label="Card 4 of 12"><i style="width:33%"></i></div><span class="t3">4 of 12</span></div>'
            f'<div class="flash2" style="width:100%;padding:28px 20px"><span class="cap">Biology: chapter 5</span><div class="q" style="font-size:18px">Where does glycolysis take place?</div><div style="height:1px;background:var(--line2);width:100%"></div><div class="a" style="font-size:17px;color:var(--t1)">In the cytoplasm</div></div>'
-           f'<div class="rate" style="margin-top:14px;grid-template-columns:repeat(2,1fr)"><span>Again<small>1 min</small></span><span>Hard<small>6 min</small></span><span>Good<small>3 days</small></span><span>Easy<small>8 days</small></span></div>')
+           f'<div class="rate" style="margin-top:14px;grid-template-columns:repeat(2,1fr)"><span>Again<small>10 min</small></span><span>Hard<small>2 d</small></span><span>Good<small>4 d</small></span><span>Easy<small>9 d</small></span></div>')
 ph_study = phone(back="Study", body=c_study, head_acts=ib("x", "End session"))
 j_habits = "".join(f'<span class="habit{" done" if d else ""}" style="width:100%"><span class="check{" done" if d else ""}"></span>{n}</span>' for n, d in [("Read 20 minutes", True), ("Walk 30 minutes", True), ("Drink water", False), ("No phone before 9", True)])
 ph_j = phone("Today", "Saturday, 7 November", f'<div style="display:flex;flex-direction:column;gap:12px"><span class="status">{ic("lock")}Private · locked with Face ID</span>'
@@ -638,6 +592,9 @@ off_rows = "".join(f'<div class="noteli{" on" if i == 0 else ""}"><b>{t}</b><sma
 ph_off = phone("Notes", "Offline · 3 changes waiting", f'<div class="banner" style="margin-bottom:8px">{ic("cloudoff")}<span>You’re offline. Everything here still works and syncs later.</span></div>' + off_rows +
                f'<div class="noteli" style="color:var(--t4)"><b style="color:var(--t3)">Clips</b><small>Saved pages can be read. New ones wait for a connection.</small></div>', tabbar=tab5("Notes"))
 phones_b = phones(ph_study, ph_j, ph_off)
+
+# ============ 6. Study (Planned) ============
+exec(open(os.path.join(HERE, "notes_study.py")).read())
 
 groups = [
  ("Getting started", [
@@ -675,11 +632,48 @@ groups = [
   ("reader", "Reader view and highlights", "The article without the page around it. Highlights collect in a panel and can become a note.", reader),
   ("clip-failed", "Clip failed, offline and already saved", "Red only when it failed. Offline waits quietly. A duplicate offers Open clip.", clip_failed),
  ]),
- ("Study", [
-  ("decks", "Decks", "Decks are made from notes. The count of cards due is the main number.", decks),
-  ("make-cards", "Make cards from a note", "The person approves each suggested card. Nothing is saved before that.", make_cards),
-  ("session", "Study session, front and back", "A question, then the answer and four ratings with the next interval on each.", session),
-  ("session-end", "Session done and nothing due", "A short summary and the next review time. Nothing due says so and offers one action.", session_end),
+ ("Study (Planned)", [
+  ("st-home", "Study home", "Planned. Decks with the cards due, a quiet week ahead and a streak that is easy to ignore.", st_home),
+  ("st-home-empty", "Study home, no decks", "Planned. One idea: select words in a note and make a card.", st_home_empty),
+  ("st-home-loading", "Study home, loading", "Planned. A static skeleton appears only after 400 ms.", st_home_loading),
+  ("st-home-error", "Study home, couldn’t load", "Planned. Says the cards are safe on this device and offers Try again.", st_home_error),
+  ("st-home-offline", "Study home, offline", "Planned. Reviewing still works offline; grades are saved on this device and sync later.", st_home_offline),
+  ("st-home-phone", "Phone: Study home and offline", "Planned. One large action, the numbers that matter and the decks.", st_home_phone),
+  ("st-deck", "Deck", "Planned. Cards with their type, next review and the note each came from.", st_deck),
+  ("st-deck-empty", "Deck with no cards", "Planned. Points back to the note, or to adding a card by hand.", st_deck_empty),
+  ("st-deck-phone", "Phone: deck and empty deck", "Planned. The same deck page in one column.", st_deck_phone),
+  ("st-review-front", "Review: question", "Planned. A question and Show answer. No timer and no score while reviewing.", st_review_front),
+  ("st-review-back", "Review: answer and grades", "Planned. Again, Hard, Good and Easy, each with the date of the next review and a key from 1 to 4.", st_review_back),
+  ("st-review-undo", "Review: undo the last grade", "Planned. A quiet toast offers Undo for the grade you just gave, or press ⌘Z.", st_review_undo),
+  ("st-review-done", "Review: done for today", "Planned. Says it is done, shows the next review, and offers Study more as an option.", st_review_done),
+  ("st-review-offline", "Review: offline", "Planned. Reviewing works offline. A quiet note says the grades are saved on this device.", st_review_offline),
+  ("st-review-phone", "Phone: question, answer and undo", "Planned. The same review in one column with large grade buttons.", st_review_phone),
+  ("st-card-basic", "Card type: basic", "Planned. One question and one answer, reviewed once.", st_card_basic),
+  ("st-card-reversed", "Card type: reversed", "Planned. One entry is reviewed in both directions, as two cards.", st_card_reversed),
+  ("st-card-cloze", "Card type: fill in the blank", "Planned. Made by selecting words in a note. The front shows [...], the back reveals the words.", st_card_cloze),
+  ("st-card-editor", "Edit a card", "Planned. Type, front and back, deck, tags and the link to the note the card came from.", st_card_editor),
+  ("st-card-occlusion-later", "Image occlusion", "Planned for later. Placeholder only; there is no design yet.", st_card_occlusion),
+  ("st-make-toolbar", "Make a card: selection toolbar", "Planned. Select text in the editor and the floating toolbar offers Make a card.", st_make_toolbar),
+  ("st-make-popover", "Make a card: choose the type", "Planned. Basic, Reversed or Fill in the blank, the deck and a preview. Selected words become the blank.", st_make_popover),
+  ("st-make-added", "Make a card: added", "Planned. The words are quietly underlined in the note and a toast confirms, with Undo.", st_make_added),
+  ("st-jump-source", "Jump back to the source passage", "Planned. Open in note scrolls to the passage, which is highlighted, with a way back to the card.", st_jump_source),
+  ("st-make-phone", "Phone: make a card", "Planned. The selection toolbar, then a bottom sheet to choose the type and deck.", st_make_phone),
+  ("st-planner-task", "Planner: the daily Study task", "Planned. Due cards become one task, “Study N cards”, in Planner. It completes when the session is done.", st_planner_task),
+  ("st-planner-settings", "Study settings: the Planner task", "Planned. A daily Study task, its time, and spreading cards before an exam.", st_planner_settings),
+  ("st-exam-spread", "Exam date spreads the cards", "Planned. An exam date set in Planner spreads the cards over the days before it. Calm wording, no countdown.", st_exam_spread),
+  ("st-progress", "Progress", "Planned. The reviews due ahead, how much you remember, and a streak you can hide.", st_progress),
+  ("st-progress-phone", "Phone: progress", "Planned. The same numbers in one column.", st_progress_phone),
+  ("st-import", "Import from Anki or CSV", "Planned. Choose a file, match CSV columns, preview, then see what came in and what was skipped.", st_import),
+  ("st-import-error", "Import: couldn’t read the file", "Planned. Says nothing was imported and offers another file.", st_import_error),
+  ("st-import-phone", "Phone: import", "Planned. The import choice and the error, in one column.", st_import_phone),
+  ("st-export", "Export a deck", "Planned. CSV or Anki deck. CSV leaves out the schedule.", st_export),
+  ("st-shared-planned", "Shared decks", "Planned until sharing exists. The share button is off and the way out is exporting a copy.", st_shared_planned),
+  ("st-agent-consent", "Cards from your own agent: allow", "Planned. What the agent may read and write, that it cannot delete, and that Orbyn pays for no model calls.", st_agent_consent),
+  ("st-agent-working", "Cards from your agent: working", "Planned. A quiet progress line with Cancel. Nothing is added yet.", st_agent_working),
+  ("st-agent-review", "Cards from your agent: review", "Planned. Keep, Edit or Discard each proposed card. Nothing is added until it is kept.", st_agent_review),
+  ("st-agent-error", "Cards from your agent: no answer", "Planned. Says the agent did not answer and that nothing was added.", st_agent_error),
+  ("st-agent-review-phone", "Phone: review proposed cards", "Planned. Keep, Edit or Discard in one column.", st_agent_review_phone),
+  ("st-motion", "Study motion", "Planned. Every value is from Motion Designs; there are no timers or countdowns.", st_motion),
  ]),
  ("Journal", [
   ("journal-today", "Today’s page", "A prompt, a free page, a habits row and a month at a glance. The lock status is always visible.", journal_today),
