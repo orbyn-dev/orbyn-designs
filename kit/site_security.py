@@ -11,7 +11,7 @@ ROWS = [
  ("Shared lists and projects", "Standard", "End-to-end when everyone sharing uses Advanced"),
  ("Calendars other apps use", "Standard", "Standard, so calendar apps and invitations keep working"),
 ]
-SEES = ["Your email address", "Your devices", "Record ids and versions", "Record sizes", "When records change", "That an account was deleted, and on what day, for 400 days"]
+SEES = ["Your email address", "Your devices", "Record ids and versions", "Record sizes", "When records change", "Which push provider your phone uses (Apple or Google), and when a wake-up is sent", "That an account was deleted, and on what day, for 400 days"]
 STEPS = [
  ("Saved on the device", "A new task is saved in the device’s own database at once, so it works with no signal."),
  ("Encrypted before it leaves", "The device encrypts the record with its own key before uploading it."),
@@ -50,7 +50,7 @@ def body(phone=False, rmode="github"):
 <div class="sec-sec"><h5>Encrypted on your device before upload</h5><p>Under both protection levels, records are encrypted before they leave your device.</p><ol class="sec-steps">{steps}</ol></div>
 <div class="sec-sec"><h5>Standard or Advanced protection</h5><p>Every account has one of two levels. Sync and the apps work the same in both; what changes is who can hold the keys. Advanced will be in every paid plan.</p>{table()}</div>
 <div class="sec-sec"><h5>Recovery key and recovery contacts</h5><div class="sec-two"><div class="sec-card"><b>{ic("key")} Recovery key</b><span class="t2">A long code only you keep. With Advanced, it is one of the only ways back in if you lose every device.</span></div><div class="sec-card"><b>{ic("users")} Recovery contact</b><span class="t2">Someone you trust can confirm it’s you. They can’t see your data.</span></div></div><p class="t3" style="font-size:12.5px">Turning on Advanced needs a recovery key or a recovery contact first. Orbyn then deletes its copy of your keys.</p></div>
-<div class="sec-sec"><h5>What Orbyn can always see</h5><p>Under both levels, the servers need a little information to sync and run your account:</p><ul class="sec-sees">{sees}</ul><p class="t3" style="font-size:12.5px">Never the content of your tasks, notes, films or code under Advanced. After an account is deleted, Orbyn keeps a record that it was deleted and the day. That record holds no email and no content, and nothing in it names you.</p></div>
+<div class="sec-sec"><h5>What Orbyn can always see</h5><p>Under both levels, the servers need a little information to sync and run your account:</p><ul class="sec-sees">{sees}</ul><p class="t3" style="font-size:12.5px">Never the content of your tasks, notes, films or code under Advanced. Wake-ups carry no content: Apple or Google learns only that a wake-up went to a device, and when, never what changed. After an account is deleted, Orbyn keeps a record that it was deleted and the day. That record holds no email and no content, and nothing in it names you.</p></div>
 <div class="sec-sec"><h5>An engine you can audit</h5><p>The engine under every Orbyn app is being built in the open, so the privacy claims can be checked rather than trusted.</p><div class="sec-two">{eng}</div><p class="t3" style="font-size:12.5px">Licences as planned; the licence files land in the repository before release.</p></div>
 {report(rmode)}
 </div>'''
