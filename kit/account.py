@@ -59,8 +59,8 @@ approve = acct("Devices", f"""<div class="public" style="background:var(--main)"
 
 protection = acct("Protection", ph("Data protection", "Applies to every Orbyn app") + f"""
 <div class="pad" style="max-width:760px">
-<div class="choice on"><span class="radio on" style="margin-top:3px"></span><div style="flex:1"><b>Standard protection</b><small>Your data is encrypted on your devices before it’s uploaded. Orbyn keeps a recovery key in a hardware vault, so you can get back in with your email and a trusted device.</small></div>{status("On","ok")}</div>
-<div class="choice"><span class="radio" style="margin-top:3px"></span><div style="flex:1"><b>Advanced protection</b><small>Only your devices hold the keys. Orbyn can’t read your data or recover it. Web sign-in needs approval from a trusted device each time, and share links are off.</small></div>{status("Plus and Pro","neutral",False)}</div>
+<div class="choice on"><span class="radio on" style="margin-top:3px"></span><div style="flex:1"><b>Standard protection</b><small>Your data is encrypted on your devices before it’s uploaded. Right now only your trusted devices hold your keys.<br>{status("Planned","planned",False)} Standard’s recovery copy and account recovery. Until then, only your trusted devices hold the keys.</small></div>{status("On","ok")}</div>
+<div class="choice"><span class="radio" style="margin-top:3px"></span><div style="flex:1"><b>Advanced protection</b><small>Only your devices hold the keys. Orbyn can’t read your data or recover it. If you switch from Standard, Orbyn deletes its copy of your keys at once; server backups made before the switch may keep a copy until the keys are rotated, which is Planned. An account that starts on Advanced never had one. Web sign-in needs approval from a trusted device each time, and share links are off.</small></div>{status("Plus and Pro","neutral",False)}</div>
 <div class="bh" style="padding-top:8px"><b>What each app encrypts</b></div>
 {''.join(srow(n, s, status("Encrypted","ok")) for n,s in [("Orbyn Planner","Tasks, lists, projects, events, attachments"),("Orbyn Notes","Notes, clips, cards, journal pages"),("Orbyn Studio","Projects, audio, renders in cloud storage"),("Orbyn Engineering","Memory, threads and settings that sync")])}
 <div style="display:flex;gap:8px;justify-content:flex-end">{btn("Turn on Advanced protection")}</div></div>""")
@@ -432,7 +432,7 @@ DEL_GROUP = ("Delete account", [
 # ---------- Protection confirmation and sign-up verification (inserted into account.py) ----------
 def pcard(state):
     rows = {
-     "verified": (status("Verified","ok"), "Standard protection", "Confirmed by your devices. Last change 3 Nov on MacBook Air.<br><span class=\"t3\">With Standard, Orbyn keeps a recovery copy of your keys, so it can read your data. Advanced protection, planned, removes that copy.</span>", ""),
+     "verified": (status("Verified","ok"), "Standard protection", "Confirmed by your devices. Last change 3 Nov on MacBook Air.<br><span class=\"t3\">Right now only your trusted devices hold your keys, and Orbyn holds no copy of them. Standard’s recovery copy and account recovery are Planned, and so is Advanced protection.</span>", ""),
      "provisional": (status("Confirming","info"), "Standard protection", "Confirmed on this browser. Your other devices confirm it the next time they open.", ""),
      "rollback": (status("Can’t confirm","err"), "Standard protection, last confirmed 3 Nov", "The server showed an older setting than this device has already confirmed. This device keeps the setting it last confirmed until a trusted device confirms it again.", f'<span class="t2" style="font-size:12.5px;display:flex;gap:7px;align-items:center">{ic("laptop")}Open Orbyn on a trusted device to fix this.</span>{ghost("Details", kind="ghost sm")}'),
      "fork": (status("Can’t confirm","err"), "Standard protection, last confirmed 3 Nov", "The server showed two different settings. This device keeps the setting it last confirmed until a trusted device confirms it again.", f'<span class="t2" style="font-size:12.5px;display:flex;gap:7px;align-items:center">{ic("laptop")}Open Orbyn on a trusted device to fix this.</span>{ghost("Details", kind="ghost sm")}'),
@@ -464,6 +464,43 @@ def pcard_error():
 def prot_page_raw(inner):
     return acct("Protection", ph("Data protection", "Applies to every Orbyn app") + f'<div class="pad" style="max-width:760px">{inner}</div>')
 
+
+def scard(title, text, st, acts="", extra="", icon="shield"):
+    return f'''<div class="card" style="gap:8px;background:var(--main);box-shadow:0 0 0 1px var(--line)"><div style="display:flex;gap:10px;align-items:center">{ic(icon)}<b style="font-weight:500;color:var(--t1)">{title}</b><span style="margin-left:auto">{st}</span></div><span class="t2" style="font-size:12.5px;line-height:1.55">{text}</span>{extra}<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">{acts}</div></div>'''
+
+STD_TEXT = "A trusted device will give Orbyn an encrypted recovery copy of your keys. Orbyn will be able to read your data for server features. Account recovery is Planned. You can switch to Advanced any time; that deletes the copy."
+STD_TEXT2 = "A trusted device will give Orbyn an encrypted copy of your keys, so you can get back in if you lose every device. Orbyn will be able to read your data for recovery and server features. You can switch to Advanced any time; that deletes the copy."
+STD_TODAY = "Standard adds a recovery copy of your keys that Orbyn holds. It is Planned, and so is account recovery; until they ship, only your trusted devices hold the keys."
+
+def std_planned_card():
+    return scard("Standard protection", STD_TODAY, status("Planned","planned"), btn("Turn on Standard", kind="btn dis") + '<span class="t3" style="font-size:12.5px">Not available yet.</span>')
+
+def std_offer(state="offer"):
+    if state == "done":
+        return f'''<div class="srow"><div class="lab2"><b>{ic("check2", style="color:var(--green)")} Standard protection is on</b><small>Orbyn now holds an encrypted recovery copy of your keys.</small></div>{status("On","ok")}</div>'''
+    sp = bspin(13)
+    acts = {
+     "offer": btn("Turn on Standard") + ghost("Not now"),
+     "untrusted": '<span class="t3" style="font-size:12.5px">Open Orbyn on a trusted device to turn this on.</span>',
+     "busy": btn(sp + "Turning on…", kind="btn dis") + ghost("Not now", kind="ghost dis"),
+     "failed": btn("Try again") + ghost("Not now"),
+    }[state]
+    extra = ""
+    if state == "busy":
+        extra = f'<span class="t3" style="font-size:12.5px;display:flex;gap:8px;align-items:center">{sp}Wrapping your keys on this device.</span>'
+    text = STD_TEXT
+    title = "Turn on Standard protection?"
+    if state == "failed":
+        extra = '<small class="err" role="alert" style="color:var(--red);font-size:12.5px">Couldn’t turn on Standard. Nothing changed. Your keys are still only on your devices.</small>'
+    return scard(title, text, status("After slice 8","neutral",False), acts, extra)
+
+def adv_confirm_dialog(new=False):
+    if new:
+        body = "Only your trusted devices will hold the keys. Orbyn never held a copy of your keys and will not keep one. If you lose every device and your recovery key and contacts, nobody can restore your data, Orbyn included."
+    else:
+        body = "Orbyn deletes its copy of your keys at once, and only your trusted devices will hold them. Server backups made before the switch may keep a copy until the keys are rotated, which is Planned. An account that starts on Advanced never had one. If you lose every device and your recovery key and contacts, nobody can restore your data, Orbyn included."
+    return f'''<div class="dlg" role="alertdialog" aria-labelledby="adt" style="width:500px;gap:12px"><h4 id="adt">Turn on Advanced protection?</h4><p>{body}</p><div class="acts">{ghost("Cancel", style="outline:2px solid var(--t1);outline-offset:2px")}{btn("Turn on Advanced protection")}</div></div>'''
+
 def busy_btn(idle, busy, on, kind="btn lg"):
     sp = '<i class="spin" style="border-color:color-mix(in srgb,currentColor 30%,transparent);border-top-color:currentColor"></i>'
     ghosts = f'<span style="grid-area:1/1;visibility:hidden;display:inline-flex;gap:6px;align-items:center;white-space:nowrap">{sp}{busy}</span><span style="grid-area:1/1;visibility:hidden;white-space:nowrap">{idle}</span>'
@@ -487,7 +524,7 @@ def confirm_dialog(conflict=False, failed=False, unset=False):
         text = f"No device has set a protection level for this account yet. Confirming sets {bold}."
         row, label = "", "Set Standard protection"
     else:
-        text = f"Your account uses {bold}: data is encrypted on your devices, and Orbyn keeps a recovery copy of the keys. Confirming lets this Mac check every later change."
+        text = f"Your account uses {bold}: data is encrypted on your devices, and only your trusted devices hold the keys; Standard’s recovery copy is Planned. Confirming lets this Mac check every later change."
         row, label = kv("Set on", "MacBook Air · 3 Nov" if not conflict else "iPhone 16 · just now"), "Confirm"
     err = '<small class="err" role="alert" style="color:var(--red);font-size:12px;text-align:right">Couldn’t confirm. Check your connection and try again.</small>' if failed else ""
     return f'''<div class="dlg" role="dialog" style="width:440px;gap:12px"><h4>Confirm your protection level</h4>{top}
@@ -606,10 +643,19 @@ PROT_CSS = """
 """
 
 PROT_GROUP = ("Protection and verification", [
- ("pv-card", "Protection card, every state", "Account › Protection. Verified says plainly that with Standard Orbyn can read the data. Verified and Confirming need nothing from the person. Bad signature, gap, invalid entry, rollback, fork and unknown device all use the same Can’t confirm card with their own reason line; when the last-confirmed date isn’t known on this browser, the title drops the date. Not set appears on a new account before any device has chosen. Can’t confirm is red with the reason in plain words and one way forward. In every Can’t confirm case this device keeps the setting it last confirmed, because it can’t repair a rollback or fork by itself; the fix is to open Orbyn on a trusted device. Advanced shows as Planned.", prot_states()),
+ ("pv-standard-planned", "Standard protection, Planned (today)", "Today’s state for an account whose keys live only on its trusted devices. Standard’s recovery copy and account recovery are Planned, because the key service that holds the recovery copy (key-service slices 5 and 8) is not built. The button is disabled and says so. Nothing here says Orbyn keeps a copy.", prot_page_raw(std_planned_card())),
+ ("pv-standard-offer", "Turn on Standard protection? (After slice 8; not built)", "Planned. Shown only on a trusted device and only for accounts made before slice 8 (device-held keys): a neutral card at the top of Account › Protection, and the same offer as a row in Orbyn Planner Settings › Privacy › Data protection. Not now hides the card until the next sign-in. This is the stage 1 text (after slice 8; recovery still Planned). After account recovery ships (stage 2) the body reads: “A trusted device will give Orbyn an encrypted copy of your keys, so you can get back in if you lose every device. Orbyn will be able to read your data for recovery and server features. You can switch to Advanced any time; that deletes the copy.” Nothing here promises getting back in until stage 2.", prot_page_raw(std_offer("offer"))),
+ ("pv-standard-offer-planner", "Standard offer in Planner Settings (After slice 8; not built)", "Planned. The same offer as a row under Settings › Privacy › Data protection in Orbyn Planner, on a trusted device.", planner_settings(srow("Turn on Standard protection?", "A trusted device gives Orbyn an encrypted recovery copy of your keys. Orbyn can then read your data for server features. Account recovery is Planned.", btn("Turn on Standard", kind="btn sm") + ghost("Not now", kind="ghost sm")))),
+ ("pv-standard-offer-untrusted", "Standard offer on a device that isn’t trusted (After slice 8; not built)", "Planned. On a device that is not trusted the card has no button; it says to open Orbyn on a trusted device.", prot_page_raw(std_offer("untrusted"))),
+ ("pv-standard-offer-busy", "Turning on Standard… (After slice 8; not built)", "Planned. The button shows a spinner and “Turning on…”, Not now is disabled, and a line says what is happening. With reduced motion the spinner is a still ring.", prot_page_raw(std_offer("busy"))),
+ ("pv-standard-offer-done", "Standard protection is on (After slice 8; not built)", "Planned. The card becomes a status row with the green check: “Standard protection is on. Orbyn now holds an encrypted recovery copy of your keys.” (Stage 1; no recovery promise.)", prot_page_raw(std_offer("done"))),
+ ("pv-standard-offer-failed", "Couldn’t turn on Standard (After slice 8; not built)", "Planned. Red text says nothing changed and the keys are still only on the person’s devices. Try again reruns it.", prot_page_raw(std_offer("failed"))),
+ ("pv-advanced-confirm", "Turn on Advanced protection? Switching from Standard", "The confirm step of the Advanced flow when the account had a server copy of its keys. It states the backup limit plainly: Orbyn deletes its copy at once, but backups made before the switch may keep a copy until the keys are rotated, which is Planned.", prot_page_raw(std_planned_card()).replace('</main>', f'<div class="scrim">{adv_confirm_dialog()}</div></main>', 1)),
+ ("pv-advanced-confirm-new", "Turn on Advanced protection? Account never had a server copy", "For an account that starts on Advanced, or whose keys only ever lived on its devices: the same dialog without the backup sentence, because there is no copy to delete.", prot_page_raw(std_planned_card()).replace('</main>', f'<div class="scrim">{adv_confirm_dialog(True)}</div></main>', 1)),
+ ("pv-card", "Protection card, every state", "Account › Protection. Verified says plainly that right now only your trusted devices hold the keys and Orbyn holds no copy; Standard’s recovery copy, account recovery and Advanced protection are Planned. Verified and Confirming need nothing from the person. Bad signature, gap, invalid entry, rollback, fork and unknown device all use the same Can’t confirm card with their own reason line; when the last-confirmed date isn’t known on this browser, the title drops the date. Not set appears on a new account before any device has chosen. Can’t confirm is red with the reason in plain words and one way forward. In every Can’t confirm case this device keeps the setting it last confirmed, because it can’t repair a rollback or fork by itself; the fix is to open Orbyn on a trusted device. Advanced shows as Planned.", prot_states()),
  ("pv-card-loading", "Protection card, checking", "The card while Orbyn checks the setting. Nothing shows for the first 400ms, so a quick answer never flashes. After 400ms a blue spinner, “Checking protection…” and two static skeleton lines appear; the lines don’t shimmer.", prot_page_raw(pcard_loading())),
  ("pv-card-error", "Protection card, couldn’t check", "Red because the check failed, not because anything is wrong with the setting. It says Orbyn didn’t answer and that this device keeps the setting it last confirmed. Try again reruns the check, and shows the loading card only after 400ms.", prot_page_raw(pcard_error())),
- ("pv-verified", "Protection, verified", "The card in place on the Protection page.", prot_page("verified")),
+ ("pv-verified", "Protection, verified", "The card in place on the Protection page. After slice 8 (not shown today), stage 1, recovery still Planned: “With Standard, Orbyn keeps an encrypted recovery copy of your keys, so it can read your data. Account recovery is Planned. Advanced protection removes that copy.” After account recovery ships, stage 2: “With Standard, Orbyn keeps an encrypted recovery copy of your keys, so it can read your data and help you get back in. Advanced protection removes that copy.”", prot_page("verified")),
  ("pv-rollback", "Protection, can’t confirm", "Opening Orbyn on a trusted device signs the current setting, and every device re-checks. Details shows the versions and devices involved, for support.", prot_page("rollback")),
  ("pv-details", "Protection details", "Details from any Can’t confirm card: the reason, the newest setting and who signed it, and what this device last confirmed. Copy details for support. The Reason line reads, by cause: rollback, “The server showed an older setting”; fork, “The server showed two different settings”; unknown device, “Signed by a device this one doesn’t know”; bad signature, “A signature doesn’t check out”; gap, “Some changes are missing”; invalid entry, “A change this device can’t read”.", prot_page("rollback").replace('</main>', f'<div class="scrim">{details_dialog()}</div></main>', 1)),
  ("pv-details-unlisted", "Protection details: signer not listed", "The Signed by row has no name, so it says “A device this account doesn’t list” with the date and time. A protection change carries no signer key, so there is no fingerprint row. The primary button is Review devices.", prot_page("unlisted").replace('</main>', f'<div class="scrim">{details_unlisted()}</div></main>', 1)),
@@ -992,7 +1038,7 @@ groups = [
   ("remove-device", "Remove a device", "Says what happens to the device and how it can come back.", remove_dlg),
   ("approve-sign-in", "Approve a new sign-in", "A new device asks a trusted one. Matching codes on both screens.", approve),
   ("protection", "Data protection", "One choice for the whole account. Standard by default; Advanced on every paid plan.", protection),
-  ("advanced-flow", "Turn on Advanced protection", "Three steps: explain, save the recovery key, confirm on a trusted device.", adv_flow),
+  ("advanced-flow", "Turn on Advanced protection", "Three steps: explain, save the recovery key, confirm on a trusted device. The confirm step states the backup limit; see pv-advanced-confirm.", adv_flow),
   ("recovery", "Recovery", "Trusted devices, a recovery key, a recovery contact and email, each with its status.", recovery),
   ("recover", "Recover with a key", "The error says exactly what is wrong with the key.", recover_flow),
   ("connected", "Connected apps and grants", "Every Orbyn app, outside agent, CLI and calendar that can use the account, with what it can do.", connected),
