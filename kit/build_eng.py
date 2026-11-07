@@ -30,6 +30,14 @@ def splice(e, jpath, before_group, after_toc_id):
 e, n_prs = splice(e, S + "/out/eng_prs.json", "Settings", "task-new")
 e, n_tb = splice(e, S + "/out/eng_prtb.json", "Settings", "pr-phone-detail")
 e, n_tc = splice(e, S + "/out/eng_tools.json", "Side panel and terminal", "thread-empty")
+e, n_set = splice(e, S + "/out/eng_settings.json", "Tools", "s-search")
+_sj = json.load(open(S + "/out/eng_settings.json"))
+for _id, _html in _sj["replace"].items():
+    e, _k = re.subn(r'<section id="%s">.*?</section>' % _id, lambda m: _html, e, count=1, flags=re.S)
+    assert _k == 1, _id
+_AP = "Accent colour has no app setting yet, so it stays hidden until it does, then appears in its drawn place."
+e, _k = re.subn(r'(<section id="s-appearance"><h2>[^<]*</h2><p>[^<]*)(</p>)', lambda m: m.group(1) + " Build note: " + _AP + m.group(2), e, count=1)
+assert _k == 1
 e, n_conn = splice(e, S + "/out/eng_conn.json", "Updates, dialogs and toasts", "x-phone-panel")
 OFF = "“Offline” here means this device has no network; see Connection states for the other failures. "
 for sid in ["x-browser-offline", "x-panel-offline", "x-chat-offline", "pr-list-offline", "pr-detail-offline"]:
@@ -42,6 +50,7 @@ assert k == 1
 # copy that described the old six-tab panel
 e = e.replace("the side panel on the right with six tabs: Browser, Diff, Files, Activity, Pull requests and Side chat.",
               "the side panel on the right with browser-style tabs you can close, reopen from + and reorder: Browser, Diff, Files, Activity and Side chat. Pull requests has its own page in the sidebar.")
+e = e.replace("all 15 settings sections,", "all 15 settings sections with every option,")
 e = e.replace("all six side-panel tabs and the terminal", "the side-panel tabs and the terminal")
 e = e.replace("every state of each side-panel tab, the thread and the terminal,",
               "every state of each side-panel tab, the thread, tool calls, the terminal and the Pull requests pages, in a unified title bar,")
@@ -53,4 +62,4 @@ count = e.count("<section id=")
 e = re.sub(r"\b\d+ screens, each drawn", f"{count} screens, each drawn", e)
 open(S + "/pub/orbyn-engineer-designs.html", "w").write(e)
 open(S + "/out/eng.html", "w").write(e)
-print({"prs": n_prs, "pr_toolbar": n_tb, "tool_calls": n_tc, "conn": n_conn, "sections": count, **{k: v for k, v in info.items() if k != "sections_dropped"}})
+print({"settings": n_set, "prs": n_prs, "pr_toolbar": n_tb, "tool_calls": n_tc, "conn": n_conn, "sections": count, **{k: v for k, v in info.items() if k != "sections_dropped"}})

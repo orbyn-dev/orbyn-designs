@@ -1,0 +1,146 @@
+from eng_settings_b import *
+
+def sframe_scrim(base_id, new_id, scrim):
+    f = [x for x in NEW if x[0] == base_id][0][3]
+    f = f.replace('<section id="' + base_id + '">', '<section id="' + new_id + '">', 1)
+    return f.replace(TAIL_END, '<div class="scrim">' + scrim + '</div>' + TAIL_END)
+
+# ---------------------------------------------------------------- Scheduled tasks
+TC = "minmax(0,1fr) 190px 150px 50px 130px"
+def trow(name, proj, when, last, on, kind=""):
+    lastc = {"": '<span class="t3">' + last + '</span>', "amber": pill("Needs you", "amber"), "red": pill("Failed · limit", "red")}[kind]
+    return tr(TC, ['<b style="font-weight:500">' + name + '</b><br><span class="t3" style="font-size:12px">' + proj + '</span>', '<span class="t3">' + when + '</span>', lastc, tg(on), '<span style="display:flex;gap:6px">' + ghost("History", sm=True) + ghost("Edit", sm=True) + '</span>'])
+THEAD = tr(TC, ["Task", "When", "Last run", "On", ""], h=True)
+
+add("s-x-tasks-list", "Settings · Scheduled tasks: the task list",
+ "Every task with when it runs, its last result and an on switch. History opens the run history; Edit opens the task. New task and the defaults above it share this page. The Scheduled tasks page in the sidebar shows the same list.",
+ frame("s-x-tasks-list", "x", "x", "Scheduled tasks", "Scheduled tasks",
+ row("Run tasks while the app is closed", "orbynd keeps running in the background", tg(True)) +
+ row("Skip a run when a limit is near", "", tg(True)) +
+ row("Notify me", "", sel("Only when a task needs me")) +
+ '<div style="display:flex;align-items:center;padding:16px 0 8px"><span class="grp" style="padding:0;flex:1">Tasks</span>' + btn("New task", "plus") + '</div>' +
+ '<div class="tbl">' + THEAD +
+ trow("Triage new issues", "orbyn-engineering", "Weekdays at 09:00", "Today 09:00 · done", True) +
+ trow("Update dependencies", "orbyn-planner", "Mondays at 07:00", "", True, "amber") +
+ trow("Weekly security audit", "orbyn-engine", "Fridays at 16:00", "", True, "red") +
+ trow("Changelog draft", "orbyn-engine", "1st of the month", "1 Nov 08:00 · done", False) + '</div>'))
+
+add("s-x-task-edit", "Settings · Scheduled tasks: edit a task",
+ "Edit uses the same dialog as New scheduled task, filled in. Save changes is the primary action; Delete task is the one red action and asks again.",
+ sframe_scrim("s-x-tasks-list", "s-x-task-edit", dlg(500, "Edit scheduled task",
+  '<div style="display:flex;flex-direction:column;gap:12px"><div class="fld"><label>What should the agent do?</label><div class="inp" style="height:64px;align-items:flex-start;padding-top:10px"><span class="v" style="white-space:normal">Check for outdated dependencies, update the safe ones and open one pull request.</span></div></div>' +
+  '<div class="sgrid2"><div class="fld"><label>Project</label><div class="inp"><span class="v">orbyn-planner</span></div></div><div class="fld"><label>When</label><div class="inp"><span class="v">Every Monday 07:00</span></div></div></div></div>',
+  '<span style="margin-right:auto;color:var(--red);align-self:center">Delete task…</span>' + ghost("Cancel") + btn("Save changes"))))
+
+RC = "minmax(0,1fr) 110px 100px 130px"
+add("s-x-task-history", "Settings · Scheduled tasks: run history",
+ "Every run of one task, newest first, with how long it took and how it ended. A run opens the thread it made. Run now starts one outside the schedule.",
+ frame("s-x-task-history", "x", "x", "Scheduled tasks", "Update dependencies",
+ '<div class="tbl">' + tr(RC, ["Started", "Took", "Result", ""], h=True) +
+ tr(RC, ["Mon 2 Nov 07:00", '<span class="t3">6 min</span>', pill(I("check") + "Done"), ghost("Open thread", sm=True)]) +
+ tr(RC, ["Mon 26 Oct 07:00", '<span class="t3">9 min</span>', pill("Needs you", "amber"), ghost("Open thread", sm=True)]) +
+ tr(RC, ["Mon 19 Oct 07:00", '<span class="t3">—</span>', pill("Skipped · limit"), '']) +
+ tr(RC, ["Mon 12 Oct 07:00", '<span class="t3">4 min</span>', pill("Failed", "red"), ghost("Open thread", sm=True)]) + '</div>',
+ back="Scheduled tasks", acts=btn("Run now", "play")))
+
+DC = "minmax(0,1fr) 120px 110px 100px"
+add("s-x-task-webhook", "Settings · Scheduled tasks: webhook",
+ "A webhook address starts a task from another service. The address is secret: Copy copies it, Regenerate makes a new one and the old one stops working. Deliveries lists what arrived, with the answer sent back.",
+ frame("s-x-task-webhook", "x", "x", "Scheduled tasks", "Update dependencies",
+ row("Webhook address", "Anyone with this address can start the task. Keep it private.", tin("https://orbyn.local/hooks/ab12…f9", 250, True) + ghost("Copy", "copy", sm=True) + ghost("Regenerate", sm=True)) +
+ grp("Deliveries") +
+ '<div class="tbl">' + tr(DC, ["Received", "From", "Answer", ""], h=True) +
+ tr(DC, ["Today 10:12", '<span class="t3">github.com</span>', pill(I("check") + "202 Accepted"), ghost("Open thread", sm=True)]) +
+ tr(DC, ["Yesterday 16:40", '<span class="t3">github.com</span>', pill("429 Skipped", "amber"), '']) +
+ tr(DC, ["3 Nov 09:02", '<span class="t3">unknown</span>', pill("401 Refused", "red"), '']) + '</div>',
+ back="Scheduled tasks"))
+
+add("s-x-tasks-states", "Settings · Scheduled tasks: empty, loading, error and offline",
+ "The task list, a task’s run history and the webhook deliveries each load from the service, so each has these states. Offline keeps the last list and disables Run now and New task.",
+ states_section("s-x-tasks-states", "x", "x", [
+ ("Task list · empty", '<div class="empty" style="align-items:flex-start"><h4>No scheduled tasks</h4><p>Run a prompt on a schedule: dependency updates, issue triage, a weekly audit.</p>' + btn("New task", "plus") + '</div>'),
+ ("Run history · loading", skel(60, 80, 50, 70)),
+ ("Deliveries · empty", '<div class="empty" style="align-items:flex-start"><h4>No deliveries yet</h4><p>When a service calls the address, each call shows here.</p></div>'),
+ ("Task list · couldn’t load", banner("Couldn’t load your tasks. orbynd stopped answering. Your tasks are saved.", "alert", "err", ghost("Retry", "refresh", sm=True))),
+ ("Run history · offline", banner("You’re offline. Showing runs from 09:12. Run now is unavailable.", "cloudoff") + tr("minmax(0,1fr) 70px 90px", ["Mon 2 Nov 07:00", '<span class="t3">6 min</span>', pill(I("check") + "Done")])),
+ ("Deliveries · couldn’t load", banner("Couldn’t load deliveries.", "alert", "err", ghost("Retry", "refresh", sm=True)))], cols=2, h=230))
+
+MAP += [("Scheduled tasks → task list", ["s-x-tasks-list", "s-x-tasks-states"]), ("Scheduled tasks → new/edit task", ["s-x-task-edit"]),
+ ("Scheduled tasks → run history", ["s-x-task-history", "s-x-tasks-states"]), ("Scheduled tasks → webhook address and deliveries", ["s-x-task-webhook", "s-x-tasks-states"])]
+
+# ---------------------------------------------------------------- Projects
+add("s-x-projects-general", "Settings · Projects: name, checkouts and defaults",
+ "One project’s own settings. Name is how it appears in the sidebar. Checkouts are the folders for the project, with the branch each is on. Workspace, Fallback model, Effort and options and Skill library override the general settings for this project and say so.",
+ frame("s-x-projects-general", "x", "x", "Projects", "Projects",
+ '<div class="sel" style="width:max-content;margin:2px 0 10px">orbyn-engineering' + I("down") + '</div>' +
+ row("Name", "", tin("orbyn-engineering", 200)) +
+ '<div class="srow" style="align-items:flex-start"><div class="lab2"><b>Checkouts</b><small>Folders for this project</small></div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">' +
+ '<span class="t2" style="font-size:12.5px"><span class="mono">~/Documents/Github/orbyn-engineering</span> · main</span><span class="t2" style="font-size:12.5px"><span class="mono">…/orbyn-engineering-wt/design-shell</span> · feat/design-shell</span>' + ghost("Add checkout", "plus", sm=True) + '</div></div>' +
+ row("Workspace", "Overrides General", sel("A new worktree")) +
+ row("Fallback model", "Used when the default model is unavailable", sel("Sonnet 5.5")) +
+ row("Effort and options", "Overrides General", sel("High")) +
+ row("Skill library", "Skills this project can use", sel("Orbyn skills · 39")) +
+ grp("Danger") + row("Remove project", "Stops tracking it in Orbyn. Files on disk stay.", redlink("Remove…"))))
+
+add("s-x-projects-remove", "Settings · Projects: remove a project",
+ "Danger is the last group on the page. Remove project asks again in a dialog with Cancel focused, uses the red button, and says what stays on disk.",
+ sframe_scrim("s-x-projects-general", "s-x-projects-remove", dlg(460, "Remove orbyn-engineering?",
+  '<div class="card" style="gap:4px"><div class="kv"><span>Folder</span><b class="mono">~/Documents/Github/orbyn-engineering</b></div><div class="kv"><span>Threads</span><b>12 · stay in Archive</b></div></div>',
+  ghost("Cancel", style="outline:2px solid var(--t1);outline-offset:2px") + danger("Remove project"),
+  "Orbyn stops tracking this project. Files on disk are not touched.")))
+
+MAP += [("Projects → Name, Checkouts", ["s-x-projects-general"]), ("Projects → Danger (remove)", ["s-x-projects-remove"]),
+ ("Projects → Workspace, Fallback model, Effort and options, Skill library", ["s-x-projects-general"])]
+
+# ---------------------------------------------------------------- Source control
+HC = "28px minmax(0,1fr) 150px 80px"
+def host(n, sub, st, act):
+    return tr(HC, ['<span class="pl" style="background:var(--sel);color:var(--t1)">' + n[0] + '</span>', '<b style="font-weight:500">' + n + '</b><br><span class="t3" style="font-size:12px">' + sub + '</span>', st, act])
+
+add("s-x-source-more", "Settings · Source control: writing style, pulling and hosts",
+ "Writing style shapes generated commit messages. Automatic pull keeps branches current. Hosts lists the Git hosts Orbyn found from your remotes, whether you are signed in, and Rescan looks again.",
+ frame("s-x-source-more", "x", "x", "Source control", "Source control",
+ row("Writing style", "How generated commit messages read", sel("Conventional", 160)) +
+ row("Automatic pull", "Keep tracked branches up to date in the background", tg(True)) +
+ '<div style="display:flex;align-items:center;padding:16px 0 8px"><span class="grp" style="padding:0;flex:1">Hosts</span>' + ghost("Rescan", "refresh", sm=True) + '</div>' +
+ '<div class="tbl">' + host("GitHub", "github.com · sam-arden", pill(I("check") + "Signed in"), ghost("Sign out", sm=True)) +
+ host("GitLab", "gitlab.com", pill("Not signed in", "amber"), btn("Sign in")) +
+ host("Bitbucket", "bitbucket.org", pill("Not signed in", "amber"), btn("Sign in")) + '</div>'))
+
+add("s-x-source-states", "Settings · Source control: hosts, scanning, error and offline",
+ "Rescan reads your remotes and checks each host. While it runs the list stays; a host that can’t be reached says so by name; offline disables Rescan and sign-in.",
+ states_section("s-x-source-states", "x", "x", [
+ ("Hosts · scanning", '<div style="display:flex;align-items:center;gap:8px;padding:6px 0"><i class="spin"></i><span class="t2">Rescanning your remotes…</span></div>' + host("GitHub", "github.com · sam-arden", pill(I("check") + "Signed in"), '')),
+ ("Hosts · none found", '<div class="empty" style="align-items:flex-start"><h4>No Git hosts found</h4><p>Add a project with a remote and they appear here.</p>' + ghost("Rescan", "refresh") + '</div>'),
+ ("Hosts · one can’t be reached", host("GitLab", "gitlab.com", pill("Can’t reach GitLab", "red"), ghost("Retry", sm=True))),
+ ("Hosts · offline", banner("You’re offline. Showing the last scan from 09:12. Rescan and sign-in are unavailable.", "cloudoff"))], h=240))
+
+MAP += [("Source control → Writing style, Automatic pull, Hosts list with Rescan and sign-in pills", ["s-x-source-more", "s-x-source-states"])]
+
+# ---------------------------------------------------------------- Worktrees
+add("s-x-worktrees-new", "Settings · Worktrees: new worktrees",
+ "What a new worktree starts from and how its branch is named. Branch prefix is added in front of every name Orbyn makes.",
+ frame("s-x-worktrees-new", "x", "x", "Worktrees", "Worktrees",
+ row("Start from origin", "Base new worktrees on the remote branch, not the local one", tg(True)) +
+ row("Submodules", "Initialise submodules in each new worktree", tg(False)) +
+ row("Branch naming", "", seg(["From the thread title", "Random"], 0)) +
+ row("Branch prefix", "Added in front of every branch Orbyn creates", tin("feat/", 140, True))))
+
+CC = "minmax(0,1fr) 140px 60px"
+add("s-x-worktrees-cleanup", "Settings · Worktrees: cleanup rules",
+ "Automatic cleanup is a switch for each project. Delete settled worktrees removes finished ones now and can’t be undone, so it is red and asks again.",
+ frame("s-x-worktrees-cleanup", "x", "x", "Worktrees", "Worktrees",
+ '<div class="tbl">' + tr(CC, ["Project", "Settled worktrees", "Clean up"], h=True) +
+ tr(CC, ["orbyn-engineering", '<span class="t3">3 · 1.4 GB</span>', tg(True)]) + tr(CC, ["orbyn-planner", '<span class="t3">1 · 0.7 GB</span>', tg(True)]) +
+ tr(CC, ["orbyn-engine", '<span class="t3">0</span>', tg(False)]) + '</div>' +
+ row("Delete settled worktrees", "Removes 4 finished worktrees (2.1 GB) from disk. One has uncommitted changes and is kept.", redlink("Delete…"), "margin-top:14px")))
+
+add("s-x-worktrees-delete", "Settings · Worktrees: delete settled worktrees",
+ "Lists what will go. The red button names the count, Cancel has focus, and the worktree with uncommitted changes is shown as kept.",
+ sframe_scrim("s-x-worktrees-cleanup", "s-x-worktrees-delete", dlg(480, "Delete 4 settled worktrees?",
+  '<div class="card" style="gap:4px"><div class="kv"><span>orbyn-engineering</span><b>design-shell, fix-login, icon-picker</b></div><div class="kv"><span>orbyn-planner</span><b>calendar-feed</b></div><div class="kv"><span>Kept</span><b>1 with uncommitted changes</b></div></div>',
+  ghost("Cancel", style="outline:2px solid var(--t1);outline-offset:2px") + danger("Delete 4 worktrees"),
+  "They are removed from disk. This can’t be undone.")))
+
+MAP += [("Worktrees → Start from origin, Submodules, Branch naming, Branch prefix", ["s-x-worktrees-new"]),
+ ("Worktrees → Automatic worktree cleanup (per project), Delete settled worktrees", ["s-x-worktrees-cleanup", "s-x-worktrees-delete"])]
