@@ -23,7 +23,7 @@ def _row(icon, label, chevron=True):
             % (_ic(icon), label, _ic("right", "ic sm", "color:var(--t3)") if chevron else ""))
 
 
-def _base_dialog(body, use_disabled=False, path="~ / Documents / Github"):
+def _base_dialog(body, use_disabled=False, path="~/Documents/Github"):
     use = '<span class="btn%s"%s>Use this folder</span>' % (" dis" if use_disabled else "", ' aria-disabled="true"' if use_disabled else "")
     return ('<div class="dlg" role="dialog" aria-label="Base directory" style="width:460px"><h4>Base directory</h4>'
             '<p>New projects are created in this folder. Open a folder to look inside it, then use the folder that is shown.</p>'
@@ -99,6 +99,16 @@ def fix(e):
                       "<h2>Dialog without a footer: Sent files%s</h2><p>Planned: all files and images sent in a thread, opened from the thread’s menu (Sent files). "
                       "Today a sent attachment opens in the image dialog. " % PLANNED, 1)
         e = e[:m.start()] + s + e[m.end():]
+    # 4. Raw path text and typed-path rule; Create-row rule with partial matches ---------------------
+    for sid in ("dialog-base-directory", "dialog-base-directory-empty", "dialog-base-directory-error"):
+        m = _sec(e, sid)
+        e = e[:m.start()] + m.group(0).replace("~ / Documents / Github", "~/Documents/Github") + e[m.end():]
+    e = _p_append(e, "dialog-base-directory",
+                  "The picker jumps to a typed path on Enter or when the field loses focus, never on each keystroke (a partial path would otherwise show “Couldn’t read this folder.”).")
+    CREATE_RULE = ("The Create row shows whenever no branch has exactly the typed name, even when other branches partly match (for example “fix” when “fix/login” exists). "
+                   "Enter creates only when nothing matches at all; otherwise Enter picks the highlighted match and the Create row is reached with the arrow keys or a click.")
+    e = _p_append(e, "dialog-switch-branch", CREATE_RULE)
+    e = _p_append(e, "dialog-switch-branch-create", CREATE_RULE)
     cnt = e.count("<section id=")
     e = re.sub(r"\b\d+ screens, each drawn", "%d screens, each drawn" % cnt, e)
     return e
