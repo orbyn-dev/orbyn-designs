@@ -6,7 +6,7 @@ ROWS = [
  ("You lose every device", f"Recover with your email, a trusted phone number and a waiting period. Account recovery is {status('Planned','planned',False)}", "Your recovery key or a recovery contact. Without them, the data is lost."),
  ("Adding a device", "Sign in, then approve with a code on a trusted device", "The same. The keys come from a trusted device, your recovery key or a recovery contact."),
  ("On the web", "Works after sign-in", "Off by default. Each sign-in is approved on a trusted device and lasts one hour."),
- ("Reminders", "On the device, plus push and email from the server", "On the device. The push says only when; the phone decrypts the text."),
+ ("Reminders", f"On the device today. Server push and email reminders are {status('Planned','planned',False)}", f"On the device. Phone push, which says only when, is {status('Planned','planned',False)}"),
  ("Search", "On the device", "On the device"),
  ("Shared lists and projects", "Standard", "End-to-end when everyone sharing uses Advanced"),
  ("Calendars other apps use", "Standard", "Standard, so calendar apps and invitations keep working"),
