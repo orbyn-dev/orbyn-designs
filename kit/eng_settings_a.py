@@ -20,7 +20,7 @@ REPL["s-general"] = frame("s-general", "Settings · General",
  row("New threads start in", "", sel("A new worktree")) +
  row("Thread notifications", "When a thread finishes, fails or needs you", seg(["Off", "Notifications", "Sound", "Both"], 3)) +
  row("In-app notifications", "A toast when another thread finishes, fails or needs input", tg(True)) +
- row("Quit confirmation", "How ⌘Q quits", sel("Ask while agents are running", 230)) +
+ row("Quit confirmation", "How ⌘Q quits the desktop app on macOS. The Quit menu item always quits.", seg(["Quit at once", "Hold ⌘Q", "Press ⌘Q twice"], 0)) +
  row("Send anonymous crash reports", "", tg(False)))
 
 add("s-x-general-lists", "Settings · General: sidebar and lists",
@@ -31,7 +31,17 @@ add("s-x-general-lists", "Settings · General: sidebar and lists",
  row("Project order", "", seg(["Last user message", "Created"], 0)) +
  row("Thread order", "", seg(["Last user message", "Created"], 0)) +
  row("Working section", "Fold working threads into a shelf at the top of the sidebar", tg(True)) +
- row("Rows", "Which rows the thread details card shows", '<span class="t2" style="font-size:12.5px">Branch, Changes, Cost +2</span>' + ghost("Choose rows", sm=True)) +
+ row("Rows", "Choose what the details card shows. You can also right-click the card.", ghost("3 of 5 on", "down", sm=True)) +
+ row("Activity profile", "How often the app refreshes in the background", seg(["Balanced", "Saver", "Performance"], 0))))
+
+add("s-x-general-rows", "Settings · General: thread details rows",
+ "The Rows button reads “N of M on” and opens a menu of checkable rows. Checking a row shows it on the thread details card; the same menu opens from a right-click on the card. Row names in the menu come from the app.",
+ frame("s-x-general-rows", "x", "x", "General", "General",
+ scope() +
+ row("Working section", "Fold working threads into a shelf at the top of the sidebar", tg(True)) +
+ '<div class="srow" style="position:relative;z-index:3"><div class="lab2"><b>Rows</b><small>Choose what the details card shows. You can also right-click the card.</small></div><span style="position:relative;display:inline-block">' + ghost("3 of 5 on", "down", sm=True) +
+ '<div class="menu" style="position:absolute;right:0;top:34px;width:200px;box-shadow:0 0 0 1px var(--line2),0 12px 32px rgba(0,0,0,.14);background:var(--main);border-radius:12px;padding:6px;z-index:5">'
+ '<div class="nav on" style="height:32px;justify-content:space-between">Branch' + I("check") + '</div><div class="nav on" style="height:32px;justify-content:space-between">Changes' + I("check") + '</div><div class="nav on" style="height:32px;justify-content:space-between">Cost' + I("check") + '</div><div class="nav" style="height:32px">Checks</div><div class="nav" style="height:32px">Review</div></div></span></div>' +
  row("Activity profile", "How often the app refreshes in the background", seg(["Balanced", "Saver", "Performance"], 0))))
 
 add("s-x-general-background", "Settings · General: background work and confirmations",
@@ -59,7 +69,7 @@ add("s-x-general-desktop", "Settings · General: desktop app",
 
 MAP += [("General → Command line tool, Accessibility, Screen Recording", ["s-x-general-desktop"]),
  ("General → Thread notifications", ["s-general"]), ("General → In-app notifications", ["s-general"]),
- ("General → Rows", ["s-x-general-lists"]), ("General → Working section", ["s-x-general-lists"]),
+ ("General → Rows", ["s-x-general-lists", "s-x-general-rows"]), ("General → Working section", ["s-x-general-lists"]),
  ("General → Project grouping", ["s-x-general-lists"]), ("General → Project order", ["s-x-general-lists"]),
  ("General → Thread order", ["s-x-general-lists"]), ("General → Activity profile", ["s-x-general-lists"]),
  ("General → Git fetch interval", ["s-x-general-background"]), ("General → Provider health interval", ["s-x-general-background"]),
@@ -80,23 +90,23 @@ add("s-x-appearance-display", "Settings · Appearance: themes, rendering and mot
  row("Panel animations", "How long the side panel takes to open. 0 turns it off.", num("0", "ms"))))
 
 add("s-x-appearance-sizes", "Settings · Appearance: sizes",
- "Four text sizes, one per surface, each in pixels with a reset. Changes apply as they are made, and the preview line under each row shows the size.",
+ "Four text sizes, one per surface, each in pixels with its range, its default and a reset. Interface size is applied as page zoom, so 16 is 100%. Changes apply as they are made, and the preview line under each row shows the size.",
  frame("s-x-appearance-sizes", "x", "x", "Appearance", "Appearance",
  scope() +
- row("Interface size", "Sidebar, settings and menus", num("13", "px") + ghost("Reset", sm=True)) +
- row("Chat size", "Messages and tool calls", num("14", "px") + ghost("Reset", sm=True)) +
- row("Code size", "Diffs, code blocks and files", num("12.5", "px") + ghost("Reset", sm=True)) +
- row("Terminal size", "The terminal drawer", num("12", "px") + ghost("Reset", sm=True)) +
+ row("Interface size", "Sidebar, settings and menus. Applied as page zoom: 16 = 100%.", '<span class="t3" style="font-size:12px">12–22 · default 16</span>' + num("16", "px") + ghost("Reset", sm=True)) +
+ row("Chat size", "Messages and tool calls", '<span class="t3" style="font-size:12px">11–22 · default 14</span>' + num("14", "px") + ghost("Reset", sm=True)) +
+ row("Code size", "Diffs, code blocks and files", '<span class="t3" style="font-size:12px">10–22 · default 13</span>' + num("13", "px") + ghost("Reset", sm=True)) +
+ row("Terminal size", "The terminal drawer", '<span class="t3" style="font-size:12px">8–24 · default 12</span>' + num("12", "px") + ghost("Reset", sm=True)) +
  '<div class="card" style="margin-top:14px;gap:6px"><small class="t3">Preview</small><span style="font-size:14px">The redirect ignores the next parameter.</span><span class="mono t2" style="font-size:12.5px">const next = params.get("next");</span></div>'))
 
 add("s-x-appearance-env", "Settings · Appearance: environment",
- "The Environment group is what other viewers of this computer see: the default theme and the machine icon are published to everyone who connects. Environment identification is how this build marks itself in the sidebar when it is a Dev or Nightly build. The option list is the app’s own; the frame shows the control closed.",
+ "The Environment group is what other viewers of this computer see: the default theme and the machine icon are published to everyone who connects. Environment identification is how this build marks itself in the sidebar when it is a Dev or Nightly build.",
  frame("s-x-appearance-env", "x", "x", "Appearance", "Appearance",
  scope("Published to every viewer of this computer") +
  row("Default theme", "The theme a viewer starts with", sel("Orbyn Dark", 190)) +
  row("Environment icon", "Shown next to this computer’s name", '<span class="swc" style="width:28px;height:28px;display:grid;place-items:center;background:var(--raise)">' + I("laptop") + '</span>' + ghost("Change", sm=True)) +
  banner("Anyone who opens this computer’s threads from another device sees this theme and icon.", "info") +
- row("Environment identification", "How the sidebar marks a Dev or Nightly build", sel("Label", 190), "")))
+ row("Environment identification", "How the sidebar marks a Dev or Nightly build of this environment.", seg(["Artwork", "Version pill", "None"], 0), "")))
 
 TOKS = [("Window", "#f6f6f6"), ("Surface", "#ffffff"), ("Raised", "rgba(0,0,0,.035)"), ("Selected", "rgba(0,0,0,.065)"), ("Line", "rgba(0,0,0,.07)"), ("Line, strong", "rgba(0,0,0,.12)"),
         ("Text 1", "rgba(0,0,0,.92)"), ("Text 2", "rgba(0,0,0,.74)"), ("Text 3", "rgba(0,0,0,.56)"), ("Text 4", "rgba(0,0,0,.44)"), ("Button", "#111111"), ("Button text", "#ffffff"),
@@ -164,14 +174,14 @@ add("s-x-chat-display", "Settings · Chat: reading and the composer",
  row("Open Changes after large turns", "Opens the Changes panel by itself", tg(True))))
 
 add("s-x-chat-links", "Settings · Chat: links, idle threads and usage limits",
- "Where links open, and what happens to idle threads and to threads that hit a usage limit. Search engine is the one the Browser panel’s address bar uses for words that are not addresses.",
+ "Where links open, and what happens to idle threads and to threads that hit a usage limit. Search engine is the one the Browser panel’s address bar uses for words that are not addresses: DuckDuckGo (default), Google, Bing, Brave, Kagi or Startpage. Idle compaction is a choice of when: on return, before the cache expires, or never.",
  frame("s-x-chat-links", "x", "x", "Chat", "Chat",
  row("Search engine", "For the Browser panel’s address bar", sel("DuckDuckGo", 170)) +
  row("Open links in", "", seg(["System browser", "Browser panel"], 1)) +
  row("Open links from other apps here", "macOS links open in the Browser panel", tg(False)) +
  grp("Idle threads and limits") +
  row("Compact idle threads", "", tg(True)) +
- row("Idle compaction", "How long a thread sits before it is compacted", num("30", "minutes")) +
+ row("Idle compaction", "When an idle thread is compacted", seg(["On return", "Before cache expiry", "Never"], 0)) +
  row("Snooze until limits reset", "", tg(True)) +
  row("Resume after usage limits", "", tg(True))))
 
