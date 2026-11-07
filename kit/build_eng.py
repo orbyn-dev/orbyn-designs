@@ -86,8 +86,10 @@ e, info = fix(e, tabs=True, drop_pr=True)
 e, info_p = fix_panel(e)
 from fix_scope import fix as fix_scope
 e, info_s = fix_scope(e)
+from fix_shell import fix as fix_shell
+e, info_sh = fix_shell(e)
 count = e.count("<section id=")
 e = re.sub(r"\b\d+ screens, each drawn", f"{count} screens, each drawn", e)
 open(S + "/pub/orbyn-engineer-designs.html", "w").write(e)
 open(S + "/out/eng.html", "w").write(e)
-print(info_p, {"settings": n_set, "prs": n_prs, "pr_toolbar": n_tb, "tool_calls": n_tc, "details": n_det, "chip": n_chip, "layouts": n_lay, "conn": n_conn, "sections": count, **{k: v for k, v in info.items() if k != "sections_dropped"}})
+print(info_p, info_sh, {"settings": n_set, "prs": n_prs, "pr_toolbar": n_tb, "tool_calls": n_tc, "details": n_det, "chip": n_chip, "layouts": n_lay, "conn": n_conn, "sections": count, **{k: v for k, v in info.items() if k != "sections_dropped"}})
