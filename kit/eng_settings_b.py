@@ -41,7 +41,7 @@ def prow(init, name, sub, ver, state, use):
 PHEAD = tr("28px minmax(0,1fr) 90px 130px 60px 56px", ["", "Provider", "Version", "Status", "", "In use"], h=True)
 
 REPL["s-providers"] = frame("s-providers", "Settings · Providers",
- "Every agent installation, signed in or not. A row opens its detail; Edit opens the instance editor. In use turns an instance on or off for new threads. Check again re-reads every version and sign-in. Agent history import, Native sessions and the ACP registry are their own groups below.",
+ "Every agent installation, signed in or not. A row opens its detail; Edit opens the instance editor. In use is the per-project switch for an instance and the only one: instances have no enabled or disabled setting of their own. Check again re-reads every version and sign-in. Agent history import, Native sessions and the ACP registry are their own groups below.",
  "Providers", "Providers",
  '<div class="tbl">' + PHEAD +
  prow("C", "Claude Code", "Personal · sam@example.com", "2.1.318", pill(I("check") + "Ready"), True) +
@@ -64,10 +64,18 @@ def pdetail(models_html, ver_ctl, login_row, extra=""):
       row("Send feedback", "About this provider in Orbyn", ghost("Open", sm=True), "margin-top:12px") + \
       row("Remove", "Removes this instance from Orbyn. Its sign-in and sessions stay with the CLI.", redlink("Remove…"))
 
-MODELS = ''.join('<div class="srow" style="min-height:40px;padding:4px 0"><div class="lab2"><b>' + m + '</b></div>' + (pill("Custom") if c else '') + tg(on) + '</div>' for m, c, on in [("Opus 5.5", False, True), ("Sonnet 5.5", False, True), ("Haiku 5.5", False, False), ("sonnet-5-5-1m", True, True)])
+def _model_row(m, c, on, pos=None):
+    if not c:
+        return '<div class="srow" style="min-height:40px;padding:4px 0"><div class="lab2"><b>' + m + '</b></div>' + tg(on) + '</div>'
+    first, last = pos == "first", pos == "last"
+    arrows = ghost("", "up", sm=True, style="padding:0 6px" + (";opacity:.4" if first else "")) + ghost("", "down", sm=True, style="padding:0 6px" + (";opacity:.4" if last else ""))
+    return ('<div class="srow" style="min-height:40px;padding:4px 0"><div class="lab2"><b>' + m + '</b></div>' + pill("Custom") +
+            '<span style="display:inline-flex;gap:2px;margin-left:8px">' + arrows + '</span>' +
+            '<span style="margin-left:10px">' + redlink("Remove") + '</span><span style="margin-left:14px;display:inline-flex">' + tg(on) + '</span></div>')
+MODELS = ''.join(_model_row(m, c, on, pos) for m, c, on, pos in [("Opus 5.5", False, True, None), ("Sonnet 5.5", False, True, None), ("Haiku 5.5", False, False, None), ("sonnet-5-5-1m", True, True, "first"), ("haiku-5-5-fast", True, False, "last")])
 
 add("s-x-provider-detail", "Settings · Providers: one provider",
- "A drill-in page inside Settings, opened by clicking a provider row; the back link returns to the list. It shows the version with Update, the login, where the binary is, the models (built-in and custom, each on or off), Send feedback, and Remove at the end in red.",
+ "A drill-in page inside Settings, opened by clicking a provider row; the back link returns to the list. It shows the version with Update, the login, where the binary is, the models (built-in and custom, each on or off; a custom model has move-up and move-down arrows, disabled at the ends, and a red Remove that is always visible), Send feedback, and Remove at the end in red.",
  frame("s-x-provider-detail", "x", "x", "Providers", "Claude Code · Personal",
  pdetail(MODELS, ghost("Check for update", sm=True), row("Login", "Signed in as sam@example.com", ghost("Sign out", sm=True))),
  back="Providers", acts=ghost("Edit", "edit", sm=True)))
@@ -111,12 +119,13 @@ def prov_scrim_frame(id, scrim):
     return f.replace(TAIL_END, '<div class="scrim">' + scrim + '</div>' + TAIL_END)
 
 add("s-x-instance-editor", "Settings · Providers: edit an instance",
- "Edit on a provider row opens this dialog over the list. Display name and colour tell instances of the same provider apart; Binary path points at the executable and is checked as you type; Auto-compact and Arguments are the instance’s own. Save is disabled until something changes.",
+ "Edit on a provider row opens this dialog over the list. Display name and colour tell instances of the same provider apart; Binary path points at the executable and is checked as you type; Auto-compact and Arguments are the instance’s own. Colour is the swatch row only, with no custom picker. Auto-compact is a switch; when it is on, a number sets the percentage of the context at which a thread is compacted (80 here), and when it is off the number is hidden. Arguments is shown only for providers that run as a command; it is hidden for native providers. Save is disabled until something changes.",
  prov_scrim_frame("s-x-instance-editor", dlg(480, "Edit Claude Code · Personal",
   '<div style="display:flex;flex-direction:column;gap:12px">' + fld("Display name", "Personal") +
   '<div class="fld"><label>Colour</label>' + swatches(3) + '</div>' +
   fld("Binary path", "/opt/homebrew/bin/claude", mono=True, hint="Found. Version 2.1.318.") +
   '<div class="srow" style="border:0;min-height:36px;padding:0"><div class="lab2"><b>Auto-compact</b><small>Compact long threads on this instance</small></div>' + tg(True) + '</div>' +
+  '<div class="srow" style="border:0;min-height:36px;padding:0 0 0 16px"><div class="lab2"><small>Compact at</small></div>' + num("80", "% of context") + '</div>' +
   fld("Arguments", "--add-dir ~/Documents/Github", mono=True, hint="Added after the command every time.") + '</div>',
   ghost("Cancel") + btn("Save", dis=True))))
 

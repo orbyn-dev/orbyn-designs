@@ -109,13 +109,15 @@ AC = "minmax(0,1fr) 110px 190px"
 def ar(t, d):
     return tr(AC, [t, '<span class="t3">' + d + '</span>', '<span style="display:flex;gap:6px">' + ghost("Unarchive", sm=True) + ghost("Delete", style="color:var(--red)", sm=True) + '</span>'])
 REPL["s-archive"] = frame("s-archive", "Settings · Archive",
- "Archived threads, listed by project in the same order as the sidebar, with Unarchive and Delete. Delete is the one red action and asks again. Build note: the search box is drawn but the app has no search here yet, so it stays hidden until it does.",
+ "Archived threads, listed by project in the same order as the sidebar, with Unarchive and Delete. Delete is the one red action and asks again. Threads of a project that was removed stay here, grouped under the project’s name with a Removed tag. Build note: the search box is drawn but the app has no search here yet, so it stays hidden until it does.",
  "Archive", "Archive",
  '<div class="search" style="margin:4px 0 8px">' + I("search") + 'Find an archived thread</div>' +
  '<div class="grp" style="padding:10px 0 4px;display:flex;align-items:center;gap:8px"><span class="sw" style="background:#3b82f6"></span>orbyn-engineering</div>' +
  '<div class="tbl">' + ar("Usage cost filters", "6 Nov") + ar("Settings scoped rows", "2 Nov") + '</div>' +
  '<div class="grp" style="padding:16px 0 4px;display:flex;align-items:center;gap:8px"><span class="sw" style="background:#a855f7"></span>orbyn-engine</div>' +
- '<div class="tbl">' + ar("Old onboarding copy", "28 Oct") + '</div>')
+ '<div class="tbl">' + ar("Old onboarding copy", "28 Oct") + '</div>' +
+ '<div class="grp" style="padding:16px 0 4px;display:flex;align-items:center;gap:8px"><span class="sw" style="background:#64748b"></span>orbyn-references ' + pill("Removed") + '</div>' +
+ '<div class="tbl">' + ar("Compare the license lists", "20 Oct") + ar("Pin the upstream revisions", "19 Oct") + '</div>')
 
 add("s-x-archive-delete", "Settings · Archive: delete a thread",
  "Delete asks again. The red button names what is deleted; Cancel has focus.",
