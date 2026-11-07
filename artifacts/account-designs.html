@@ -1172,7 +1172,7 @@ error: give one of --bootstrap-empty and --bootstrap-replay, not both
   Remove one of them and start again.
 
 error: --bootstrap-replay needs --pin-head
-  Give the signed head the replayed log must end at.</pre></div></div></div></div></section><section id="wit-replay"><h2>Replay and saved-state errors</h2><p>Three mismatch causes (size, log root and map roots), each compared with the one signed --pin-head, plus a pinned head that no pinned log key signed, the unreadable entries file, a broken account chain and the damaged saved state. The head hash and time are taken from the signed head, so they cannot mismatch. Trigger: a replay that does not reach the pinned head, a pin not signed by a pinned log key, an unreadable or damaged entries file, a saved state that fails its checksum, or a saved state from an older format, which has its own message.</p><div class="stage"><div class="app sheetonly "><div class="sheetpad"><div class="cmp"><h5>Witness: replay does not match the pinned head</h5><span class="spec">stderr, exit status 1. Trigger: --bootstrap-replay read the entries file, and the log it built is not the head given by --pin-head, or the pinned head is not signed by a pinned log key. One message per cause.</span>
+  Give the signed head the replayed log must end at.</pre></div></div></div></div></section><section id="wit-replay"><h2>Replay and saved-state errors</h2><p>Three mismatch causes (size, log root and map roots), each compared with the one signed --pin-head, plus a pinned head that no pinned log key signed, the unreadable entries file, a broken account chain and the damaged saved state. The head hash and time are taken from the signed head, so they cannot mismatch. Trigger: a replay that does not reach the pinned head, a pin not signed by a pinned log key, an unreadable or damaged entries file, a saved state that fails its checksum, or a saved state from an older or a newer format, each of which has its own message.</p><div class="stage"><div class="app sheetonly "><div class="sheetpad"><div class="cmp"><h5>Witness: replay does not match the pinned head</h5><span class="spec">stderr, exit status 1. Trigger: --bootstrap-replay read the entries file, and the log it built is not the head given by --pin-head, or the pinned head is not signed by a pinned log key. One message per cause.</span>
 <pre class="mtext">error: the pinned head is not signed by a pinned log key
   Check that --pin-head is a head signed by one of the keys in --log-keys.
 
@@ -1193,6 +1193,10 @@ error: an entry in the entries file does not continue its account's history
 
 error: the saved state is from an older version of the witness, and this version can't read it (/var/lib/orbyn-witness)
   Start the previous version of orbyn-witness to keep using this state.
+  Or move the state directory aside, then start again with --bootstrap-replay and --pin-head.
+
+error: the saved state is from a newer version of the witness, and this version can't read it (/var/lib/orbyn-witness)
+  Start the version that wrote it, or a newer one, to keep using this state.
   Or move the state directory aside, then start again with --bootstrap-replay and --pin-head.
 
 error: the saved state can't be read, or is damaged (its checksum does not match)

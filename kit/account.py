@@ -883,6 +883,10 @@ error: the saved state is from an older version of the witness, and this version
   Start the previous version of orbyn-witness to keep using this state.
   Or move the state directory aside, then start again with --bootstrap-replay and --pin-head.
 
+error: the saved state is from a newer version of the witness, and this version can't read it (/var/lib/orbyn-witness)
+  Start the version that wrote it, or a newer one, to keep using this state.
+  Or move the state directory aside, then start again with --bootstrap-replay and --pin-head.
+
 error: the saved state can't be read, or is damaged (its checksum does not match)
   Restore the state directory from a backup. Don't edit it by hand.</pre></div>''')
 W_CONFIG = bare('''<div class="cmp"><h5>Witness: keys and options</h5><span class="spec">stderr, exit status 1. Trigger: a key option or the key file is wrong. Key files and key values are never printed.</span>
@@ -959,7 +963,7 @@ The HTTP refusals the witness sends to other programs are fixed codes with a det
 
 WITNESS_GROUP = ("Witness", [
  ("wit-start", "First start and bootstrap flags", "The four errors for a first start that is missing something or combines the wrong flags. Trigger: starting with no saved state and no bootstrap flag, a bootstrap while state exists, both bootstrap flags, or a replay without --pin-head.", W_START),
- ("wit-replay", "Replay and saved-state errors", "Three mismatch causes (size, log root and map roots), each compared with the one signed --pin-head, plus a pinned head that no pinned log key signed, the unreadable entries file, a broken account chain and the damaged saved state. The head hash and time are taken from the signed head, so they cannot mismatch. Trigger: a replay that does not reach the pinned head, a pin not signed by a pinned log key, an unreadable or damaged entries file, a saved state that fails its checksum, or a saved state from an older format, which has its own message.", W_REPLAY),
+ ("wit-replay", "Replay and saved-state errors", "Three mismatch causes (size, log root and map roots), each compared with the one signed --pin-head, plus a pinned head that no pinned log key signed, the unreadable entries file, a broken account chain and the damaged saved state. The head hash and time are taken from the signed head, so they cannot mismatch. Trigger: a replay that does not reach the pinned head, a pin not signed by a pinned log key, an unreadable or damaged entries file, a saved state that fails its checksum, or a saved state from an older or a newer format, each of which has its own message.", W_REPLAY),
  ("wit-config", "Keys and options", "Option and key-file errors, and what keygen prints on success. Trigger: a --log-keys value the witness can't read, an empty --log-keys, a missing or bad key file, a key file other users can read, or keygen --out on a file that exists or can't be written.", W_CONFIG),
  ("wit-run", "State, address and log lines", "Three start-up errors (state can't be saved, state directory can't be created, can't listen) and the five log lines at their three levels. Trigger: the state directory is not writable, the address can't be bound, or the running witness cosigns, refuses a request, or fails to save.", W_RUN),
  ("wit-help", "Help text", "One line per option, with defaults. Option names confirmed by the engine.", W_HELP),
