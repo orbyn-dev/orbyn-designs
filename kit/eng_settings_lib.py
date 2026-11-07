@@ -128,3 +128,13 @@ CSS = """
 .tokg .tkn b{font-weight:400;color:var(--t1);flex:1;min-width:0}.tokg .tkn .mono{font-size:11.5px;color:var(--t2)}
 .sgrid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px}
 """
+
+
+DETAIL_ROWS = ["Branch", "Changes", "Pull requests", "Automations", "Local servers", "Limits", "Usage", "Scripts", "Open in editor"]
+DETAIL_DEFAULT = [r for r in DETAIL_ROWS if r != "Usage"]
+
+def rows_menu(on=None, style="", width=220):
+    """The checkable Rows menu. Same menu from the Settings button and from a right-click on the details card. Stays open on toggle."""
+    on = DETAIL_DEFAULT if on is None else on
+    items = "".join('<div class="nav' + (' on' if r in on else '') + '" role="menuitemcheckbox" aria-checked="' + ('true' if r in on else 'false') + '" style="height:32px;justify-content:space-between">' + r + (I("check") if r in on else '') + '</div>' for r in DETAIL_ROWS)
+    return '<div class="menu" role="menu" aria-label="Rows" style="width:' + str(width) + 'px;box-shadow:0 0 0 1px var(--line2),0 12px 32px rgba(0,0,0,.14);background:var(--main);border-radius:12px;padding:6px;z-index:5;' + style + '">' + items + '</div>'

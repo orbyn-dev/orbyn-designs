@@ -30,6 +30,7 @@ def splice(e, jpath, before_group, after_toc_id):
 e, n_prs = splice(e, S + "/out/eng_prs.json", "Settings", "task-new")
 e, n_tb = splice(e, S + "/out/eng_prtb.json", "Settings", "pr-phone-detail")
 e, n_tc = splice(e, S + "/out/eng_tools.json", "Side panel and terminal", "thread-empty")
+e, n_det = splice(e, S + "/out/eng_details.json", "Side panel and terminal", "tc-phone-needs-you")
 e, n_set = splice(e, S + "/out/eng_settings.json", "Tools", "s-search")
 _sj = json.load(open(S + "/out/eng_settings.json"))
 for _id, _html in _sj["replace"].items():
@@ -62,4 +63,4 @@ count = e.count("<section id=")
 e = re.sub(r"\b\d+ screens, each drawn", f"{count} screens, each drawn", e)
 open(S + "/pub/orbyn-engineer-designs.html", "w").write(e)
 open(S + "/out/eng.html", "w").write(e)
-print({"settings": n_set, "prs": n_prs, "pr_toolbar": n_tb, "tool_calls": n_tc, "conn": n_conn, "sections": count, **{k: v for k, v in info.items() if k != "sections_dropped"}})
+print({"settings": n_set, "prs": n_prs, "pr_toolbar": n_tb, "tool_calls": n_tc, "details": n_det, "conn": n_conn, "sections": count, **{k: v for k, v in info.items() if k != "sections_dropped"}})
