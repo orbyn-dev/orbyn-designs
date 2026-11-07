@@ -218,9 +218,14 @@ def grace_banner(days=7, today=None, day_word="today"):
                 f'<div class="end">{btn("Cancel deletion", kind="btn sm")}</div></div>')
     return grace_banner_days(days)
 
-def grace_banner_days(days=7):
-    return (f'<div class="banner warn" role="status">{amber_lab("Deletion scheduled")}<span>Your Orbyn account and everything in it will be deleted on {DEL_DATE}, in {days} days.</span>'
-            f'<div class="end">{btn("Cancel deletion", kind="btn sm")}</div></div>')
+def grace_banner_days(days=7, state=None):
+    msg = f"Your Orbyn account and everything in it will be deleted on {DEL_DATE}, in {days} days."
+    if state == "error":
+        msg += '<br><span style="color:var(--red)">Couldn’t cancel deletion. Nothing changed, so it is still scheduled.</span>'
+    lab = "Try again" if state == "error" else "Cancel deletion"
+    b = btn('<i class="spin" style="width:11px;height:11px"></i>Cancelling…', kind="btn sm dis") if state == "busy" else btn(lab, kind="btn sm")
+    return (f'<div class="banner warn" role="status">{amber_lab("Deletion scheduled")}<span>{msg}</span>'
+            f'<div class="end">{b}</div></div>')
 
 def _p_side(active):
     items = [("Today","home",None,False),("Tasks","check","2 due",True),("Calendar","cal",None,False),("Booking","calcheck",None,False),("Lists","list",None,False),("Projects","folder",None,False),("Notifications","bell","2",False)]
@@ -235,6 +240,8 @@ def planner_settings(row, banner=""):
     return win("Settings", body, app="Orbyn Planner", sidebar=_p_side(None))
 
 DEL_ROW = srow("Delete account", "Deletes your Orbyn account and its data in every Orbyn app, after 7 days.", ghost("Delete account…", kind="ghost sm", style="color:var(--red)"))
+DEL_ROW_GRACE_BUSY = srow(f'Deletion scheduled for {DEL_DATE}', "Everything still works until then. Cancel any time.", btn('<i class="spin" style="width:11px;height:11px"></i>Cancelling…', kind="btn sm dis"))
+DEL_ROW_GRACE_ERR = srow(f'Deletion scheduled for {DEL_DATE}', '<span style="color:var(--red)">Couldn’t cancel deletion. Nothing changed, so it is still scheduled.</span>', btn("Try again", kind="btn sm"))
 DEL_ROW_GRACE = srow(f'Deletion scheduled for {DEL_DATE}', "Everything still works until then. Cancel any time.", btn("Cancel deletion", kind="btn sm"))
 
 def acct_overview_with(row, banner=""):
@@ -242,7 +249,7 @@ def acct_overview_with(row, banner=""):
 
 LOSE = [("pl","Orbyn Planner","148 tasks, 12 lists, 3 projects, 4 calendars"),("no","Orbyn Notes","64 notes, 2 study decks, journal"),("st","Orbyn Studio","Projects stored in Orbyn. Files on your Mac stay."),("en","Orbyn Engineering","Memory and synced settings. Repositories stay.")]
 
-def del_dialog(code="", phone_=False, mode="code"):
+def del_dialog(code="", phone_=False, mode="code", err=False, busy=False):
     """mode: code (2FA code), recovery (recovery code), stale (sign-in too old), untrusted (not a trusted device)"""
     lose = "".join(f'<div class="scope2">{appi(k)}<div><b>{n}</b><small>{d}</small></div></div>' for k,n,d in LOSE[:1]) + '<p class="t3" style="font-size:12.5px;margin:0">And anything you’ve saved in other Orbyn apps.</p>'
     w = "100%" if phone_ else "480px"
@@ -254,12 +261,18 @@ def del_dialog(code="", phone_=False, mode="code"):
         return f'''<div class="dlg" role="alertdialog" style="width:{w};gap:12px">{head}<p>For your safety, deleting an account needs a sign-in from the last 10 minutes. Sign in again and you’ll come straight back here.</p><div class="acts" style="{stack}">{cancel}{btn("Sign in again", kind="btn" + lg)}</div></div>'''
     if mode == "untrusted":
         return f'''<div class="dlg" role="alertdialog" style="width:{w};gap:12px">{head}<p>You can only delete your account from a trusted device. This browser isn’t one. Use the Orbyn app on your Mac or phone, or approve this browser from a trusted device first.</p><div class="acts" style="{stack}">{cancel}{btn("Approve this browser", kind="btn" + lg)}</div></div>'''
+    if mode == "check-failed":
+        return f'''<div class="dlg" role="alertdialog" style="width:{w};gap:12px">{head}<p>Orbyn couldn’t check whether two-factor is on for your account, so it can’t ask for the right code. Nothing was deleted.</p><div class="acts" style="{stack}">{cancel}{btn("Try again", kind="btn" + lg)}</div></div>'''
     ready = len(code.replace(" ", "")) >= 6
     if mode == "recovery":
-        fld = field("Recovery code", code, placeholder="XXXX-XXXX-XXXX", mono=True, hint="Each recovery code works once.") + '<span class="link" style="font-size:12.5px">Use your authenticator code instead</span>'
+        fld = field("Recovery code", code, placeholder="XXXXX-XXXXX", mono=True, state="error" if err else "", hint="That recovery code isn’t right, or it has been used already." if err else "Each recovery code works once.") + '<span class="link" style="font-size:12.5px">Use your authenticator code instead</span>'
     else:
-        fld = field("Two-factor code", code, placeholder="6-digit code", mono=True, state="focus" if code and not ready else "", hint="From your authenticator app.") + '<span class="link" style="font-size:12.5px">Use a recovery code</span>'
+        fld = field("Two-factor code", code, placeholder="6-digit code", mono=True, state="error" if err else ("focus" if code and not ready else ""), hint="That code isn’t right. Use the current code from your authenticator app." if err else "From your authenticator app.") + '<span class="link" style="font-size:12.5px">Use a recovery code</span>'
     confirm = btn("Delete account", kind="danger" + lg, style="" if ready else "opacity:.45")
+    if busy:
+        confirm = btn('<i class="spin" style="width:13px;height:13px;border-color:rgba(255,255,255,.4);border-top-color:#fff"></i>Deleting…', kind="danger" + lg, style="opacity:.8")
+        cancel = ghost("Cancel", kind="ghost dis" + lg)
+        fld = '<div style="opacity:.55;pointer-events:none;display:flex;flex-direction:column;gap:6px">' + fld + '</div>'
     return f'''<div class="dlg" role="alertdialog" aria-labelledby="dt" style="width:{w};gap:12px">{head}
 <p>Your account will be deleted on <b style="color:var(--t1);font-weight:500">{DEL_DATE}</b>, 7 days from now. Until then everything keeps working, and you can cancel from Settings or from the email we send.</p>
 <div style="display:flex;flex-direction:column">{lose}</div>
@@ -343,7 +356,7 @@ DEL_GROUP = ("Delete account", [
  ("del-entry-planner", "Delete account in Planner settings", "In Orbyn Planner the row sits in Settings › Privacy, under Export your data, because that is where Planner keeps its data controls; export comes first. It opens the same dialog.", planner_settings(DEL_ROW)),
  ("del-dialog", "Confirm deletion", "Cancel has focus when the dialog opens. It names the date, lists what the app can count (Planner’s tasks, lists, projects and calendars), adds a general line for anything saved in other Orbyn apps without naming them, and offers export. It works only on a trusted device signed in within 10 minutes; with two-factor on it asks for the current code, or a recovery code. Delete account stays disabled until a full code is entered. Escape or Cancel closes with nothing changed.", acct_overview_with(DEL_ROW) .replace('</main>', f'<div class="scrim">{del_dialog("482 9")}</div></main>', 1)),
  ("del-dialog-ready", "Confirm deletion, code entered", "The red filled button enables once a full code is entered, with white on --danger-bg. A wrong code shows under the field and keeps the dialog open.", acct_overview_with(DEL_ROW).replace('</main>', f'<div class="scrim">{del_dialog("482 913")}</div></main>', 1)),
- ("del-dialog-recovery", "Confirm with a recovery code", "Use a recovery code swaps the field. Each code works once; the link swaps back.", acct_overview_with(DEL_ROW).replace('</main>', f'<div class="scrim">{del_dialog("K7QM-2XWH-9QXA", mode="recovery")}</div></main>', 1)),
+ ("del-dialog-recovery", "Confirm with a recovery code", "Use a recovery code swaps the field. Each code works once; the link swaps back.", acct_overview_with(DEL_ROW).replace('</main>', f'<div class="scrim">{del_dialog("K7QM2-XWH9Q", mode="recovery")}</div></main>', 1)),
  ("del-dialog-stale", "Sign-in too old", "If the last sign-in is more than 10 minutes old, the dialog asks to sign in again. Sign-in returns straight to this dialog with nothing lost.", acct_overview_with(DEL_ROW).replace('</main>', f'<div class="scrim">{del_dialog(mode="stale")}</div></main>', 1)),
  ("del-dialog-untrusted", "Not a trusted device", "On a device that isn’t trusted, deletion can’t start here. It names where it can: the app on a trusted device, or this browser once approved.", acct_overview_with(DEL_ROW).replace('</main>', f'<div class="scrim">{del_dialog(mode="untrusted")}</div></main>', 1)),
  ("del-scheduled", "Deletion scheduled", "Straight after confirming: the date, the email with the cancel link, what is paused, and Cancel deletion as the main action.", acct("Overview", f'<div class="public" style="background:var(--main)">{scheduled_card()}</div>')),
@@ -357,9 +370,15 @@ DEL_GROUP = ("Delete account", [
  ("del-mail", "Cancel from the email link", "account.orbyn.dev/cancel-deletion, opened without signing in. Opening the link cancels nothing, because mail scanners open links: the page says the account is scheduled to be deleted, with no date because the link carries only a token, and shows a Cancel deletion button; nothing happens until it is pressed. Then: busy, cancelled, and one state for every link that can’t be used, because the engine answers a used, expired, voided or wrong token the same way and the page must not reveal anything about the account. Plus an error that keeps the deletion scheduled", mail_win(["ready","loading","success","invalid","error"])),
  ("del-choose", "The account was deleted: export or remove", "When an app first learns its account is gone, it doesn’t remove the local copy at once, because that copy is now the only one. It offers Export what’s on this Mac (primary) and Remove it now (red text). Nothing else in the app opens until the person chooses. Removing deletes the copy for good, so there is no further confirmation.", deleted_choice("choose")),
  ("del-exported", "After exporting", "The export is saved and named, the copy is still on the device, and Remove it now becomes the primary button. Export again stays available.", deleted_choice("exported")),
+ ("del-dialog-wrong", "Wrong two-factor code", "The field turns red and says “That code isn’t right. Use the current code from your authenticator app.” The dialog stays open, the code stays in the field and Delete account stays enabled so it can be corrected.", acct_overview_with(DEL_ROW).replace('</main>', f'<div class="scrim">{del_dialog("482 913", err=True)}</div></main>', 1)),
+ ("del-dialog-recovery-wrong", "Wrong recovery code", "The field says “That recovery code isn’t right, or it has been used already.” Recovery codes are 10 characters, shown as XXXXX-XXXXX.", acct_overview_with(DEL_ROW).replace('</main>', f'<div class="scrim">{del_dialog("K7QM2-XWH9Q", mode="recovery", err=True)}</div></main>', 1)),
+ ("del-dialog-busy", "Deleting…", "After Delete account is pressed, the button shows a spinner and “Deleting…”. The field and Cancel are disabled until the answer arrives. With reduced motion the spinner is a still ring.", acct_overview_with(DEL_ROW).replace('</main>', f'<div class="scrim">{del_dialog("482 913", busy=True)}</div></main>', 1)),
+ ("del-dialog-check-failed", "Couldn’t check two-factor", "When the app can’t tell whether two-factor is on, it can’t show the right form. The dialog says so, that nothing was deleted, and offers Try again. There is no Delete account button in this state.", acct_overview_with(DEL_ROW).replace('</main>', f'<div class="scrim">{del_dialog(mode="check-failed")}</div></main>', 1)),
+ ("del-cancel-busy", "Cancelling… (banner and settings row)", "While Cancel deletion is in flight, its button shows a spinner and “Cancelling…” and is disabled, in the banner and in the Settings row.", acct_overview_with(DEL_ROW_GRACE_BUSY, grace_banner_days(6, "busy"))),
+ ("del-cancel-error", "Couldn’t cancel deletion (banner and settings row)", "If cancelling fails (network or server), the banner stays amber because the deletion is still scheduled, adds a red line saying nothing changed, and the button becomes Try again. The Settings row says the same in red.", acct_overview_with(DEL_ROW_GRACE_ERR, grace_banner_days(6, "error"))),
  ("del-removing", "Removing this device’s copy (after Remove it now)", "When an app first learns its account is gone, it shows the deletion and removes its local copy before anything else opens.", deleted_removing()),
  ("del-final", "Opening an app after deletion", "The app says the account was deleted and when, that this device’s copy was removed, and offers a new account or another sign-in.", deleted_open()),
- ("del-phone", "Delete account on a phone", "The dialog as a bottom sheet with stacked buttons and Cancel focused, the grace banner on Today, and the email-link page.", ph_del),
+ ("del-phone", "Delete account on a phone", "The responsive form of the desktop frames, not a separate design: the dialog becomes a bottom sheet with stacked buttons and Cancel focused, the grace banner stacks its button under the text, and the email-link page fills the width. Every state above (wrong code, Deleting…, check failed, Cancelling…, couldn’t cancel) takes the same copy and the same stacking.", ph_del),
 ])
 
 # ---------- Protection confirmation and sign-up verification (inserted into account.py) ----------
@@ -521,7 +540,7 @@ keys_moved = keys_win(f'''<div class="authcard" style="width:440px;gap:12px">{ic
 <span class="t2">This browser still can’t keep them, so you’ll sign in again here next time.</span>
 <div style="display:flex;flex-direction:column;gap:8px">{btn("Continue", kind="btn lg", style="justify-content:center")}{ghost("Sign out of this browser", kind="ghost lg", style="justify-content:center")}</div></div>''')
 
-codes_note = bare(f'''<div style="display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start"><div class="authcard" style="width:400px;gap:10px"><b style="font-weight:500;color:var(--t1)">Recovery codes</b><div class="card mono" style="font-size:12.5px;display:grid;grid-template-columns:1fr 1fr;gap:6px;color:var(--t1)"><span>K7QM-2XWH</span><span>9QXA-LC2D</span><span>4TPV-8RNE</span><span>ZB3J-6MWF</span><span>H2KY-7DQS</span><span>R8NU-3GLC</span></div><div style="display:flex;gap:6px">{ghost("Copy","copy")}{ghost("Download","download")}</div>
+codes_note = bare(f'''<div style="display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start"><div class="authcard" style="width:400px;gap:10px"><b style="font-weight:500;color:var(--t1)">Recovery codes</b><div class="card mono" style="font-size:12.5px;display:grid;grid-template-columns:1fr 1fr;gap:6px;color:var(--t1)"><span>K7QM2-XWH9Q</span><span>9QXAL-C2D4T</span><span>PV8RN-E3ZB3</span><span>J6MWF-H2KY7</span><span>DQS8R-NU3GL</span><span>C5T7B-X9A4E</span></div><div style="display:flex;gap:6px">{ghost("Copy","copy")}{ghost("Download","download")}</div>
 <div class="toast static" role="status">{ic("check2")}<span>Copied. Paste them somewhere safe, then copy something else so they don’t stay on your clipboard.</span></div></div>
 <div class="cmp" style="max-width:360px"><h5>Wording</h5><span class="t2" style="font-size:12.5px">Replaces “Copied codes stay on your clipboard…”. It says what happened, what to do next, and why, in one line. Shown as a toast for 8 seconds; it doesn’t clear the clipboard for them.</span></div></div>''')
 
