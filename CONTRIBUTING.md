@@ -11,6 +11,10 @@ Every design change goes through a pull request that the owner reviews. Nobody c
 5. After the merge, the designer publishes the same file path to its URL in `artifacts.json`, tells the requesting engineer the URL, version and frame ids, and sends Products Research the one-line version note.
 6. The app pull request links the design pull request. A UI change in the app with no design pull request here does not merge.
 
+## Building frames that are already drawn
+
+An app PR that only builds frames already in the published designs needs no design PR. It cites the artifact version and the frame ids it builds. Anything the designs do not show (a missing state, an undesigned row, a changed layout) is new design work: ask the designer and it goes through a design PR first.
+
 ## Rules
 
 - `main` is the source of truth. Published versions follow `main`, not the other way round.
