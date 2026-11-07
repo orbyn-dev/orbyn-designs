@@ -14,14 +14,17 @@ ICONS = {
                            ("Keep threads with open pull requests", "device", "row"), ("Let agents use the browser", "project", "row"),
                            ("Continue threads after an update", "default", "row")],
     "s-x-threads-titles": [("Title instructions", "project", "row"), ("Title model", "device", "row")],
-    "s-worktrees": [("Clean up finished worktrees", "project", "row")],
+    "s-worktrees": [("Start from origin", "device", "row"), ("Submodules", "default", "row"), ("Branch naming", "project", "row"),
+                    ("Branch prefix", "project", "row"), ("Branch name instructions", "default", "row"), ("Automatic worktree cleanup", "project", "row")],
     "s-x-worktrees-new": [("Start from origin", "device", "row"), ("Submodules", "default", "row"), ("Branch naming", "project", "row"),
                           ("Branch prefix", "project", "row"), ("Branch name instructions", "default", "row")],
     "s-source": [],
     "s-x-source-more": [("Writing style", "default", "row"), ("Automatically pull", "project", "row")],
-    "s-projects": [("Default model", "device", "row"), ("Providers", "project", "row"), ("Actions", "project", "grp")],
-    "s-x-projects-general": [("Fallback model", "project", "row"), ("Effort and options", "device", "row")],
-    "s-x-projects-remove": [("Fallback model", "project", "row"), ("Effort and options", "device", "row")],
+    "s-projects": [("Actions", "project", "grp")],
+    "s-x-projects-general": [("Default model", "project", "grp"), ("Fallback model", "project", "row")],
+    "s-x-projects-remove": [("Default model", "project", "grp"), ("Fallback model", "project", "row")],
+    "s-x-projects-fallback": [("Fallback model", "project", "row")],
+    "s-x-projects-fallback-other": [("Fallback model", "project", "row")],
     "s-providers": [("In use", "project", "th")],
     "s-diffs": [("Merge method", "project", "row")],
     "s-x-diffs-more": [("Remove agent credits on merge", "device", "row"), ("Review guides", "default", "row"),
@@ -29,7 +32,7 @@ ICONS = {
 }
 # pages that carry the scope bar (the original frame and its s-x- frames); everything else carries none
 BAR = ["s-threads", "s-x-threads-settle", "s-x-threads-titles", "s-worktrees", "s-x-worktrees-new", "s-x-worktrees-cleanup", "s-x-worktrees-delete",
-       "s-source", "s-x-source-more", "s-projects", "s-x-projects-general", "s-x-projects-remove", "s-providers", "s-diffs", "s-x-diffs-more"]
+       "s-source", "s-x-source-more", "s-projects", "s-x-projects-general", "s-x-projects-remove", "s-x-projects-fallback", "s-x-projects-fallback-other", "s-providers", "s-diffs", "s-x-diffs-more"]
 KEEP = {"s-x-inherit", "s-x-scope"}  # legend frames draw their own bars and icons
 
 

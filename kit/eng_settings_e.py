@@ -14,6 +14,34 @@ for _sid, _extra in [("s-threads", ""), ("s-worktrees", ""), ("s-projects", ""),
                 lambda m: m.group(1) + " The bar under the title says which project and which device these settings apply to." + m.group(2), _h, count=1)
     REPL[_sid] = _h
 
+# Projects and Worktrees: the full row order (2026-11-07), built over the original frames
+_op = _orig("s-projects")
+_icon = re.search(r'<div class="srow"><div class="lab2"><b>Project icon</b>.*?</span></div>(?=<div class="srow">)', _op, re.S).group(0)
+_ai = _op.index('<div class="bh"><b>Actions</b>')
+_actions = _op[_ai:_op.index(TAIL_MAIN + "</main>", _ai)]
+assert _actions.endswith("</div>") and "Run dev server" in _actions
+REPL["s-projects"] = frame("s-projects", "Settings · Projects",
+ "Per-project icon, name, checkouts and actions such as Run dev server; the model defaults continue on the next frame. Full row order: Project icon, Name, Checkouts, Actions, Default model (provider, model, effort, options), Fallback model, Skill library, then the Danger group with Remove project. Name is how the project appears in the sidebar, and Checkouts are the folders for the project with the branch each is on. A setting here overrides the general one, and the row says so. The bar under the title says which project and which device these settings apply to. Providers in use is not on this page: it is a per-project block on Providers. This frame shows Project icon, Name, Checkouts and Actions; Default model, Fallback model, Skill library and Danger follow on the next frame.",
+ "Projects", "Projects",
+ scopebar() + _icon + row("Name", "", tin("orbyn-engineering", 200)) +
+ '<div class="srow" style="align-items:flex-start"><div class="lab2"><b>Checkouts</b><small>Folders for this project</small></div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">' +
+ '<span class="t2" style="font-size:12.5px"><span class="mono">~/Documents/Github/orbyn-engineering</span> · main</span>' + ghost("Add checkout", "plus", sm=True) + '</div></div>' +
+ _actions)
+
+REPL["s-worktrees"] = frame("s-worktrees", "Settings · Worktrees",
+ "Where worktrees live, how new ones start and how finished ones are cleaned up. Full row order: the scope line, Worktree folder, Setup script, Start from origin, Submodules, Branch naming, Branch prefix, Branch name instructions, then Automatic worktree cleanup (Off or On, with Days when On), then the Delete settled worktrees action. Delete moves nothing to the Trash: it removes finished worktrees from disk, lists what it would do first, and asks again.",
+ "Worktrees", "Worktrees",
+ scopebar() +
+ row("Worktree folder", "Next to each project", '<span class="mono t2">&lt;project&gt;-wt/&lt;purpose&gt;</span>') +
+ row("Setup script", "Runs once in each new worktree", '<span class="mono t2">.orbyn/setup.sh</span>') +
+ row("Start from origin", "Base new worktrees on the remote branch, not the local one", tg(True)) +
+ row("Submodules", "Initialise submodules in each new worktree", tg(False)) +
+ row("Branch naming", "", seg(["From the thread title", "Random"], 0)) +
+ row("Branch prefix", "Added in front of every branch Orbyn creates", tin("feat/", 140, True)) +
+ row("Branch name instructions", "Extra guidance for the names Orbyn generates", tin("Optional", 200, ph=True)) +
+ row("Automatic worktree cleanup", "Merged or archived worktrees, untouched for the days set", sel("On", 74) + num("7", "days")) +
+ row("Delete settled worktrees", "Removes 4 finished worktrees (2.1 GB) from disk. One has uncommitted changes and is kept.", redlink("Delete…")))
+
 # fonts are free text: any installed font name works
 _a = _orig("s-appearance")
 for _n, _sub, _ctl in [("Interface font", "Any installed font name", tin("Geist", 200) + ghost("Reset to default", sm=True)),
