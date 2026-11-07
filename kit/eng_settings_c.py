@@ -98,11 +98,11 @@ def host(n, sub, st, act):
     return tr(HC, ['<span class="pl" style="background:var(--sel);color:var(--t1)">' + n[0] + '</span>', '<b style="font-weight:500">' + n + '</b><br><span class="t3" style="font-size:12px">' + sub + '</span>', st, act])
 
 add("s-x-source-more", "Settings · Source control: writing style, pulling and hosts",
- "Writing style shapes generated commit messages. Automatic pull keeps branches current. Hosts lists the Git hosts Orbyn found from your remotes, whether you are signed in, and Rescan looks again.",
+ "Writing style shapes generated commit messages. Automatically pull keeps branches current. Hosts lists the Git hosts Orbyn found from your remotes, whether you are signed in, and Rescan looks again.",
  frame("s-x-source-more", "x", "x", "Source control", "Source control",
  scopebar() +
  row("Writing style", "How generated commit messages read", wi("project", sel("Conventional", 160))) +
- row("Automatic pull", "Keep tracked branches up to date in the background", wi("device", tg(True))) +
+ row("Automatically pull", "Keep tracked branches up to date in the background", wi("device", tg(True))) +
  '<div style="display:flex;align-items:center;padding:16px 0 8px"><span class="grp" style="padding:0;flex:1">Hosts</span>' + ghost("Rescan", "refresh", sm=True) + '</div>' +
  '<div class="tbl">' + host("GitHub", "github.com · sam-arden", pill(I("check") + "Signed in"), ghost("Sign out", sm=True)) +
  host("GitLab", "gitlab.com", pill("Not signed in", "amber"), btn("Sign in")) +
@@ -116,7 +116,7 @@ add("s-x-source-states", "Settings · Source control: hosts, scanning, error and
  ("Hosts · one can’t be reached", host("GitLab", "gitlab.com", pill("Can’t reach GitLab", "red"), ghost("Retry", sm=True))),
  ("Hosts · offline", banner("You’re offline. Showing the last scan from 09:12. Rescan and sign-in are unavailable.", "cloudoff"))], h=240))
 
-MAP += [("Source control → Writing style, Automatic pull, Hosts list with Rescan and sign-in pills", ["s-x-source-more", "s-x-source-states"])]
+MAP += [("Source control → Writing style, Automatically pull, Hosts list with Rescan and sign-in pills", ["s-x-source-more", "s-x-source-states"])]
 
 # ---------------------------------------------------------------- Worktrees
 add("s-x-worktrees-new", "Settings · Worktrees: new worktrees",
@@ -126,7 +126,8 @@ add("s-x-worktrees-new", "Settings · Worktrees: new worktrees",
  row("Start from origin", "Base new worktrees on the remote branch, not the local one", tg(True)) +
  row("Submodules", "Initialise submodules in each new worktree", tg(False)) +
  row("Branch naming", "", seg(["From the thread title", "Random"], 0)) +
- row("Branch prefix", "Added in front of every branch Orbyn creates", tin("feat/", 140, True))))
+ row("Branch prefix", "Added in front of every branch Orbyn creates", tin("feat/", 140, True)) +
+ row("Branch name instructions", "Extra guidance for the names Orbyn generates", tx("Optional. For example: keep names under 40 characters.", 280, 60))))
 
 CC = "minmax(0,1fr) 140px 60px"
 add("s-x-worktrees-cleanup", "Settings · Worktrees: cleanup rules",
