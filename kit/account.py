@@ -212,9 +212,9 @@ DEL_DATE = "Saturday 14 November"
 def amber_lab(t="Needs you"):
     return f'<span style="display:inline-flex;gap:7px;align-items:center;color:var(--amber-text);font-weight:500;font-size:12px"><span class="dot amber"></span>{t}</span>'
 
-def grace_banner(days=7, today=None):
+def grace_banner(days=7, today=None, day_word="today"):
     if today:
-        return (f'<div class="banner warn" role="status">{amber_lab("Deletion scheduled")}<span>Your Orbyn account and everything in it will be deleted today at 12:00 UTC, {today}.</span>'
+        return (f'<div class="banner warn" role="status">{amber_lab("Deletion scheduled")}<span>Your Orbyn account and everything in it will be deleted {day_word} at 12:00 UTC, {today}.</span>'
                 f'<div class="end">{btn("Cancel deletion", kind="btn sm")}</div></div>')
     return grace_banner_days(days)
 
@@ -244,7 +244,7 @@ LOSE = [("pl","Orbyn Planner","148 tasks, 12 lists, 3 projects, 4 calendars"),("
 
 def del_dialog(code="", phone_=False, mode="code"):
     """mode: code (2FA code), recovery (recovery code), stale (sign-in too old), untrusted (not a trusted device)"""
-    lose = "".join(f'<div class="scope2">{appi(k)}<div><b>{n}</b><small>{d}</small></div></div>' for k,n,d in LOSE)
+    lose = "".join(f'<div class="scope2">{appi(k)}<div><b>{n}</b><small>{d}</small></div></div>' for k,n,d in LOSE[:1]) + '<p class="t3" style="font-size:12.5px;margin:0">And anything you’ve saved in other Orbyn apps.</p>'
     w = "100%" if phone_ else "480px"
     lg = " lg" if phone_ else ""
     stack = "flex-direction:column-reverse;align-items:stretch" if phone_ else ""
@@ -293,13 +293,17 @@ def planner_today_banner_today():
     rows = "".join(f'<div class="row"><span class="time">{t}</span><span class="sw" style="background:{c}"></span><span class="what">{w}</span><span class="meta">{m}</span></div>' for t,c,w,m in [("09:00","var(--c1)","Team planning: spring launch","Event"),("11:30","var(--c2)","Send the launch brief to Priya","Work")])
     return win("Today", ph("Good morning, Sam", "Saturday 14 November") + f'<div style="padding:0 28px 6px">{grace_banner(today="in 3 hours")}</div><div class="pad">{rows}</div>', app="Orbyn Planner", sidebar=_p_side("Today"))
 
+def planner_today_banner_tomorrow():
+    rows = "".join(f'<div class="row"><span class="time">{t}</span><span class="sw" style="background:{c}"></span><span class="what">{w}</span><span class="meta">{m}</span></div>' for t,c,w,m in [("09:00","var(--c1)","Team planning: spring launch","Event"),("11:30","var(--c2)","Send the launch brief to Priya","Work")])
+    return win("Today", ph("Good morning, Sam", "Friday 13 November") + f'<div style="padding:0 28px 6px">{grace_banner(today="in 23 hours", day_word="tomorrow")}</div><div class="pad">{rows}</div>', app="Orbyn Planner", sidebar=_p_side("Today"))
+
 frozen = acct("Protection", ph("Data protection", "Applies to every Orbyn app") + f'''<div class="pad" style="max-width:760px">{grace_banner(6)}
 <div class="choice on"><span class="radio on" style="margin-top:3px"></span><div style="flex:1"><b>Standard protection</b><small>Encrypted on your devices before upload.</small></div>{status("On","ok")}</div>
 <div class="choice" style="opacity:.55"><span class="radio" style="margin-top:3px"></span><div style="flex:1"><b>Advanced protection</b><small>Only your devices hold the keys.</small></div></div>
 <div style="display:flex;gap:10px;align-items:center;justify-content:flex-end"><span class="t3" style="font-size:12.5px">{ic("lock")} Paused while your account is scheduled for deletion.</span>{btn("Turn on Advanced protection", kind="btn dis")}</div>
 <div style="display:flex;gap:10px;align-items:center;margin-top:8px"><span class="tip">Cancel deletion to change protection</span><span class="t4" style="font-size:11.5px">tooltip on hover or focus of the disabled button</span></div></div>''')
 
-frozen_devices = acct("Devices", ph("Devices", "3 trusted devices", btn("Add a device", "plus", kind="btn dis") + ghost("Sign out everywhere", kind="ghost dis")) + f'''<div class="pad">{grace_banner(6)}<div class="card" style="gap:6px"><b style="font-weight:500;color:var(--t1)">{ic("lock")} Adding devices is paused</b><span class="t3" style="font-size:12.5px">While your account is scheduled for deletion you can’t add or remove devices, change protection, turn two-factor on or off, or sign out everywhere. Signing out on this device still works.</span><span>{btn("Cancel deletion", kind="btn sm")}</span></div></div>''')
+frozen_devices = acct("Devices", ph("Devices", "3 trusted devices", btn("Add a device", "plus", kind="btn dis") + ghost("Sign out everywhere", kind="ghost dis")) + f'''<div class="pad">{grace_banner(6)}<div class="card" style="gap:6px"><b style="font-weight:500;color:var(--t1)">{ic("lock")} Adding devices is paused</b><span class="t3" style="font-size:12.5px">While your account is scheduled for deletion you can’t add or remove devices, change protection, turn two-factor on or off, or sign out everywhere. Signing out on this device still works.</span><span>{btn("Cancel deletion", kind="btn sm")}</span></div><div style="display:flex;gap:10px;align-items:center;margin-top:8px"><span class="tip">Cancel deletion to change this</span><span class="t4" style="font-size:11.5px">tooltip on hover or focus of a disabled Remove or two-factor control</span></div></div>''')
 
 def planner_today_banner(after_cancel=False):
     rows = "".join(f'<div class="row"><span class="time">{t}</span><span class="sw" style="background:{c}"></span><span class="what">{w}</span><span class="meta">{m}</span></div>' for t,c,w,m in [("09:00","var(--c1)","Team planning: spring launch","Event"),("11:30","var(--c2)","Send the launch brief to Priya","Due 12:00"),("13:00","var(--c2)","Lunch with Maya","Event")])
@@ -337,13 +341,14 @@ ph_del = phones(
 DEL_GROUP = ("Delete account", [
  ("del-entry", "Delete account in Settings", "account.orbyn.dev › Overview and every app’s Settings › Account end with a Delete account… row in red text. It opens the same dialog everywhere, because deletion covers every Orbyn app.", acct_overview_with(DEL_ROW)),
  ("del-entry-planner", "Delete account in Planner settings", "In Orbyn Planner the row sits in Settings › Privacy, under Export your data, because that is where Planner keeps its data controls; export comes first. It opens the same dialog.", planner_settings(DEL_ROW)),
- ("del-dialog", "Confirm deletion", "Cancel has focus when the dialog opens. It names the date, lists what each app loses and offers export. It works only on a trusted device signed in within 10 minutes; with two-factor on it asks for the current code, or a recovery code. Delete account stays disabled until a full code is entered. Escape or Cancel closes with nothing changed.", acct_overview_with(DEL_ROW) .replace('</main>', f'<div class="scrim">{del_dialog("482 9")}</div></main>', 1)),
+ ("del-dialog", "Confirm deletion", "Cancel has focus when the dialog opens. It names the date, lists what the app can count (Planner’s tasks, lists, projects and calendars), adds a general line for anything saved in other Orbyn apps without naming them, and offers export. It works only on a trusted device signed in within 10 minutes; with two-factor on it asks for the current code, or a recovery code. Delete account stays disabled until a full code is entered. Escape or Cancel closes with nothing changed.", acct_overview_with(DEL_ROW) .replace('</main>', f'<div class="scrim">{del_dialog("482 9")}</div></main>', 1)),
  ("del-dialog-ready", "Confirm deletion, code entered", "The red filled button enables once a full code is entered, with white on --danger-bg. A wrong code shows under the field and keeps the dialog open.", acct_overview_with(DEL_ROW).replace('</main>', f'<div class="scrim">{del_dialog("482 913")}</div></main>', 1)),
  ("del-dialog-recovery", "Confirm with a recovery code", "Use a recovery code swaps the field. Each code works once; the link swaps back.", acct_overview_with(DEL_ROW).replace('</main>', f'<div class="scrim">{del_dialog("K7QM-2XWH-9QXA", mode="recovery")}</div></main>', 1)),
  ("del-dialog-stale", "Sign-in too old", "If the last sign-in is more than 10 minutes old, the dialog asks to sign in again. Sign-in returns straight to this dialog with nothing lost.", acct_overview_with(DEL_ROW).replace('</main>', f'<div class="scrim">{del_dialog(mode="stale")}</div></main>', 1)),
  ("del-dialog-untrusted", "Not a trusted device", "On a device that isn’t trusted, deletion can’t start here. It names where it can: the app on a trusted device, or this browser once approved.", acct_overview_with(DEL_ROW).replace('</main>', f'<div class="scrim">{del_dialog(mode="untrusted")}</div></main>', 1)),
  ("del-scheduled", "Deletion scheduled", "Straight after confirming: the date, the email with the cancel link, what is paused, and Cancel deletion as the main action.", acct("Overview", f'<div class="public" style="background:var(--main)">{scheduled_card()}</div>')),
  ("del-banner", "Banner during the 7 days", "On every screen of every app: amber, because keeping the account needs the person to act. It counts days and offers Cancel deletion. It can’t be dismissed.", planner_today_banner()),
+ ("del-banner-tomorrow", "Banner the day before", "From the start of the last UTC calendar day before deletion, the banner says “tomorrow at 12:00 UTC” with the hours left (“in 23 hours”). It follows the UTC calendar, not a 24-hour count. Two or more days out it keeps the date and days (“on Saturday 14 November, in 2 days”).", planner_today_banner_tomorrow()),
  ("del-banner-today", "Banner on the last day", "Under 24 hours: it says “today at 12:00 UTC” with the time left in hours (“in 3 hours”, then “in under an hour”). It stays amber and keeps Cancel deletion for as long as the engine allows cancelling.", planner_today_banner_today()),
  ("del-row-grace", "Settings during the 7 days", "The Delete account row becomes the scheduled date with Cancel deletion as a primary button.", planner_settings(DEL_ROW_GRACE, grace_banner(6))),
  ("del-frozen", "Paused actions: protection", "A blocked action stays visible but disabled, with one line saying why and a tooltip naming the way out.", frozen),
