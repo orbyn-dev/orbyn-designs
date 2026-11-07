@@ -119,22 +119,28 @@ def prov_scrim_frame(id, scrim):
     return f.replace(TAIL_END, '<div class="scrim">' + scrim + '</div>' + TAIL_END)
 
 add("s-x-instance-editor", "Settings · Providers: edit an instance",
- "Edit on a provider row opens this dialog over the list. Display name and colour tell instances of the same provider apart; Binary path points at the executable and is checked as you type; Auto-compact and Arguments are the instance’s own. Colour is the swatch row only, with no custom picker. Auto-compact is a switch; when it is on, a number sets the percentage of the context at which a thread is compacted (80 here), and when it is off the number is hidden. Arguments is shown only for providers that run as a command; it is hidden for native providers. Save is disabled until something changes.",
+ "Edit on a provider row opens this dialog over the list. Display name and colour tell instances of the same provider apart; Binary path points at the executable and is checked as you type; Auto-compact window is the instance’s own. Colour is the swatch row only, with no custom picker. Auto-compact window is a token count from 100,000 to 1,000,000 (Claude only; it is hidden for other engines); empty uses Claude’s default, it does not turn compaction off. Claude is a native provider, so it has no Arguments field; Arguments is shown only for providers that run as a command (see the Gemini CLI frame). Save is disabled until something changes.",
  prov_scrim_frame("s-x-instance-editor", dlg(480, "Edit Claude Code · Personal",
   '<div style="display:flex;flex-direction:column;gap:12px">' + fld("Display name", "Personal") +
   '<div class="fld"><label>Colour</label>' + swatches(3) + '</div>' +
   fld("Binary path", "/opt/homebrew/bin/claude", mono=True, hint="Found. Version 2.1.318.") +
-  '<div class="srow" style="border:0;min-height:36px;padding:0"><div class="lab2"><b>Auto-compact</b><small>Compact long threads on this instance</small></div>' + tg(True) + '</div>' +
-  '<div class="srow" style="border:0;min-height:36px;padding:0 0 0 16px"><div class="lab2"><small>Compact at</small></div>' + num("80", "% of context") + '</div>' +
-  fld("Arguments", "--add-dir ~/Documents/Github", mono=True, hint="Added after the command every time.") + '</div>',
+  fld("Auto-compact window", "Default", ph=True, hint="100,000 to 1,000,000 tokens. Empty uses Claude’s default.") + '</div>',
+  ghost("Cancel") + btn("Save", dis=True))))
+
+add("s-x-instance-editor-args", "Settings · Providers: edit an instance that runs as a command",
+ "Providers that run as a command (Gemini CLI here) have an Arguments field, added after the command every time. They have no Auto-compact window: that field is Claude only. Claude and the other native providers have no Arguments field.",
+ prov_scrim_frame("s-x-instance-editor-args", dlg(480, "Edit Gemini CLI · Work",
+  '<div style="display:flex;flex-direction:column;gap:12px">' + fld("Display name", "Work") +
+  '<div class="fld"><label>Colour</label>' + swatches(1) + '</div>' +
+  fld("Binary path", "/opt/homebrew/bin/gemini", mono=True, hint="Found. Version 0.31.") +
+  fld("Arguments", "--sandbox", mono=True, hint="Added after the command every time.") + '</div>',
   ghost("Cancel") + btn("Save", dis=True))))
 
 add("s-x-instance-editor-error", "Settings · Providers: edit an instance, path not found",
  "A path that doesn’t run is outlined red with the reason under it, and Save stays disabled. Cancel has focus when the dialog opens.",
  prov_scrim_frame("s-x-instance-editor-error", dlg(480, "Edit Claude Code · Personal",
   '<div style="display:flex;flex-direction:column;gap:12px">' + fld("Display name", "Personal") +
-  fld("Binary path", "/opt/homebrew/bin/claud", mono=True, hint="No file at this path.", err=True) +
-  fld("Arguments", "--add-dir ~/Documents/Github", mono=True) + '</div>',
+  fld("Binary path", "/opt/homebrew/bin/claud", mono=True, hint="No file at this path.", err=True) + '</div>',
   ghost("Cancel", style="outline:2px solid var(--t1);outline-offset:2px") + btn("Save", dis=True))))
 
 add("s-x-provider-add", "Settings · Providers: add a provider",
@@ -175,7 +181,7 @@ add("s-x-acp-states", "Settings · Providers: ACP registry, loading, empty, erro
 
 MAP += [("Providers → Check again", ["s-providers"]), ("Providers → Providers in use toggles", ["s-providers"]), ("Providers → Add provider dialog", ["s-x-provider-add"]),
  ("Providers → per-provider detail (version, login, location, models, update, feedback, remove, custom models)", ["s-x-provider-detail", "s-x-provider-detail-update", "s-x-provider-states"]),
- ("Providers → instance editor (display name, colour, binary path, auto-compact, arguments)", ["s-x-instance-editor", "s-x-instance-editor-error"]),
+ ("Providers → instance editor (display name, colour, binary path, auto-compact window, arguments)", ["s-x-instance-editor", "s-x-instance-editor-args", "s-x-instance-editor-error"]),
  ("Providers → Agent history import", ["s-providers", "s-x-history-import"]), ("Providers → Native sessions", ["s-providers"]), ("Providers → ACP registry panel", ["s-x-acp-registry", "s-x-acp-states"])]
 
 # ---------------------------------------------------------------- Threads

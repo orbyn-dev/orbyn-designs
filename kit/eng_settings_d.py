@@ -11,27 +11,46 @@ add("s-x-maint-otel", "Settings · Maintenance: OpenTelemetry export",
  row("Logs", "", tg(False)) + '<div class="srow" style="min-height:44px;border-top:0;opacity:.55"><div class="lab2"><small>Endpoint</small></div>' + tin("http://localhost:4318/v1/logs", 300, True) + '</div>'))
 
 add("s-x-maint-retention", "Settings · Maintenance: retention",
- "How long old browser artifacts and rotated logs are kept. Delete now applies the rule right away, says how much it would free first, and is red because it can’t be undone.",
+ "How long old browser artifacts and rotated logs are kept. Delete now applies the rule right away, says what it would delete first, and is red because it can’t be undone. Build note: sizes (for example “Would free 640 MB”) are data-gated: until the service reports them, the line gives counts only.",
  frame("s-x-maint-retention", "x", "x", "Maintenance", "Maintenance",
  scope() + grp("Retention") +
  row("Delete old browser artifacts", "Screenshots and downloads the Browser panel saved", num("14", "days")) +
  row("Delete old rotated logs", "Log files that are no longer written to", num("7", "days")) +
- row("Delete now", "Would free 640 MB: 212 browser artifacts and 9 logs", redlink("Delete now…"))))
+ row("Delete now", "Would delete 3 browser artifacts and 1 log", redlink("Delete now…"))))
 
 add("s-x-maint-delete", "Settings · Maintenance: delete now",
- "Names what goes. Cancel has focus and the red button repeats the size.",
+ "Names what goes. Cancel has focus. A Settled worktrees row appears only when the dry run finds some (shown here); otherwise the dialog lists the two rows above it. Counts come first; sizes are data-gated and are added when the service reports them.",
  sframe_scrim("s-x-maint-retention", "s-x-maint-delete", dlg(460, "Delete old files now?",
-  '<div class="card" style="gap:4px"><div class="kv"><span>Browser artifacts older than 14 days</span><b>212 · 590 MB</b></div><div class="kv"><span>Rotated logs older than 7 days</span><b>9 · 50 MB</b></div></div>',
-  ghost("Cancel", style="outline:2px solid var(--t1);outline-offset:2px") + danger("Delete 640 MB"), "They are removed from disk. This can’t be undone.")))
+  '<div class="card" style="gap:4px"><div class="kv"><span>Browser artifacts older than 14 days</span><b>3</b></div><div class="kv"><span>Rotated logs older than 7 days</span><b>1</b></div><div class="kv"><span>Settled worktrees</span><b>2</b></div></div>',
+  ghost("Cancel", style="outline:2px solid var(--t1);outline-offset:2px") + danger("Delete now"), "They are removed from disk. This can’t be undone.")))
 
 add("s-x-maint-diagnostics", "Settings · Maintenance: diagnostics",
- "A read-only look at the background service: whether it is running, what it is doing, the database and memory it uses, recent problems and the last thing it did.",
+ "A look at the background service: whether it is running, what it is doing, the database and memory it uses, recent problems and the last thing it did. Copy report is at the right of the card header and shows the toast “Report copied”. Repair database and Stop process are buttons in the card footer; each asks again in a dialog, and Stop process is red.",
  frame("s-x-maint-diagnostics", "x", "x", "Maintenance", "Maintenance",
  scope() + grp("Diagnostics") +
- '<div class="card" style="gap:4px;margin-bottom:10px"><div class="kv"><span>Service</span><b>Running · 0.42.1 · port 7313</b></div><div class="kv"><span>Active</span><b>2 threads running · 1 waiting</b></div><div class="kv"><span>Database</span><b>41 MB · 3 migrations applied</b></div><div class="kv"><span>Memory</span><b>182 MB</b></div><div class="kv"><span>Last action</span><b>Restarted by you · 09:12</b></div></div>' +
+ '<div class="card" style="gap:4px;margin-bottom:10px"><div style="display:flex;align-items:center;margin-bottom:4px"><b style="font-weight:500;flex:1">Orbyn service</b>' + ghost("Copy report", "copy", sm=True) + '</div><div class="kv"><span>Service</span><b>Running · 0.42.1 · port 7313</b></div><div class="kv"><span>Active</span><b>2 threads running · 1 waiting</b></div><div class="kv"><span>Database</span><b>41 MB · 3 migrations applied</b></div><div class="kv"><span>Memory</span><b>182 MB</b></div><div class="kv"><span>Last action</span><b>Restarted by you · 09:12</b></div><div style="display:flex;gap:8px;justify-content:flex-end;padding-top:8px;border-top:1px solid var(--line);margin-top:6px">' + ghost("Repair database", sm=True) + '<span class="ghost sm" style="color:var(--red)">Stop process</span></div></div>' +
  row("Recent problems", "2 in the last 24 hours", ghost("Show", sm=True)) +
- '<div class="tbl" style="margin-top:6px">' + tr("90px minmax(0,1fr)", ["09:41", "Provider health check for Codex timed out after 10 s."]) + tr("90px minmax(0,1fr)", ["Yesterday 22:03", "Git fetch for orbyn-planner failed: network unreachable."]) + '</div>',
- acts=ghost("Copy report", "copy", sm=True)))
+ '<div class="tbl" style="margin-top:6px">' + tr("90px minmax(0,1fr)", ["09:41", "Provider health check for Codex timed out after 10 s."]) + tr("90px minmax(0,1fr)", ["Yesterday 22:03", "Git fetch for orbyn-planner failed: network unreachable."]) + '</div>'))
+
+add("s-x-maint-diag-copied", "Settings · Maintenance: diagnostics, report copied",
+ "Copy report copies the diagnostics as text and confirms with a toast, “Report copied”. The toast goes away by itself and holds no action.",
+ frame("s-x-maint-diag-copied", "x", "x", "Maintenance", "Maintenance",
+ scope() + grp("Diagnostics") +
+ '<div class="card" style="gap:4px;margin-bottom:10px"><div style="display:flex;align-items:center;margin-bottom:4px"><b style="font-weight:500;flex:1">Orbyn service</b>' + ghost("Copy report", "copy", sm=True) + '</div><div class="kv"><span>Service</span><b>Running · 0.42.1 · port 7313</b></div><div class="kv"><span>Active</span><b>2 threads running · 1 waiting</b></div></div>' +
+ '<div class="toast static" role="status" style="margin-top:14px">' + I("copy") + 'Report copied</div>'))
+
+_DIAG_BASE = "s-x-maint-diagnostics"
+add("s-x-maint-repair-confirm", "Settings · Maintenance: repair the database",
+ "Repair database asks first. Cancel has focus; the primary button repairs. Threads aren’t deleted.",
+ sframe_scrim(_DIAG_BASE, "s-x-maint-repair-confirm", dlg(440, "Repair the database?", "",
+  ghost("Cancel", style="outline:2px solid var(--t1);outline-offset:2px") + btn("Repair database"),
+  "Orbyn will check and repair its local database. Threads aren’t deleted.")))
+
+add("s-x-maint-stop-confirm", "Settings · Maintenance: stop the process",
+ "Stop process asks first and uses the red button. Cancel has focus.",
+ sframe_scrim(_DIAG_BASE, "s-x-maint-stop-confirm", dlg(440, "Stop the Orbyn service?", "",
+  ghost("Cancel", style="outline:2px solid var(--t1);outline-offset:2px") + danger("Stop process"),
+  "Running agents will be stopped. It restarts when you reopen Orbyn.")))
 
 add("s-x-maint-diag-states", "Settings · Maintenance: diagnostics, loading, error and none",
  "Loading shows placeholders after a short wait. If the service can’t be asked at all, the page says so and offers Restart; with no problems it says that instead of an empty list.",
@@ -44,6 +63,7 @@ add("s-x-maint-diag-states", "Settings · Maintenance: diagnostics, loading, err
 UPD_ROWS = {
  "idle": row("Version", "0.42.1 · checked 09:12", ghost("Check for updates", sm=True)),
  "checking": row("Version", "0.42.1", '<span style="display:inline-flex;gap:8px;align-items:center" class="t2"><i class="spin"></i>Checking…</span>'),
+ "dl": row("Version", "0.42.1", '<span style="display:inline-flex;align-items:center;gap:10px" class="t2">Downloading 0.43.0…<span class="prog" style="width:140px"><i style="width:42%"></i></span><span class="t3" style="font-variant-numeric:tabular-nums;min-width:32px;text-align:right">42%</span></span>'),
  "avail": row("Version", "0.42.1 · 0.43.0 is downloaded", btn("Restart to update")),
  "err": banner("Couldn’t check for updates. The update server didn’t answer.", "alert", "err", ghost("Retry", "refresh", sm=True)),
  "off": banner("You’re offline. Updates are checked when you’re back.", "cloudoff"),
@@ -54,13 +74,13 @@ add("s-x-maint-updates", "Settings · Maintenance: app updates",
  scope() + grp("App updates") + UPD_ROWS["idle"] + row("Background checks", "Look for updates while the app runs", tg(True))))
 
 add("s-x-maint-updates-states", "Settings · Maintenance: app updates, every state",
- "Idle, checking, an update ready, a failed check and offline.",
+ "Idle, checking, downloading, an update ready, a failed check and offline. While an update downloads the row reads “Downloading 0.43.0…” with a progress bar and the percentage, and has no button; when the download is done it becomes “Restart to update”.",
  states_section("s-x-maint-updates-states", "x", "x", [
- ("Checking", UPD_ROWS["checking"]), ("Update ready", UPD_ROWS["avail"]), ("Couldn’t check", UPD_ROWS["err"]), ("Offline", UPD_ROWS["off"])], h=200))
+ ("Checking", UPD_ROWS["checking"]), ("Downloading", UPD_ROWS["dl"]), ("Update ready", UPD_ROWS["avail"]), ("Couldn’t check", UPD_ROWS["err"]), ("Offline", UPD_ROWS["off"])], h=200))
 
 MAP += [("Maintenance → OpenTelemetry export (Traces, Metrics, Logs)", ["s-x-maint-otel"]),
  ("Maintenance → Delete old browser artifacts, Delete old rotated logs, Delete now", ["s-x-maint-retention", "s-x-maint-delete"]),
- ("Maintenance → Diagnostics", ["s-x-maint-diagnostics", "s-x-maint-diag-states"]),
+ ("Maintenance → Diagnostics", ["s-x-maint-diagnostics", "s-x-maint-diag-copied", "s-x-maint-repair-confirm", "s-x-maint-stop-confirm", "s-x-maint-diag-states"]),
  ("Maintenance → App updates, Check for updates, Background checks", ["s-x-maint-updates", "s-x-maint-updates-states"])]
 
 # ---------------------------------------------------------------- Labs

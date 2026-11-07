@@ -41,8 +41,9 @@ add("s-x-task-edit-error", "Settings · Scheduled tasks: edit a task, no name",
 
 RC = "minmax(0,1fr) 110px 100px 130px"
 add("s-x-task-history", "Settings · Scheduled tasks: run history",
- "Every run of one task, newest first, with how long it took and how it ended. A run opens the thread it made. Run now starts one outside the schedule.",
+ "History opens with two tabs, Runs and Webhook deliveries. Runs lists every run of one task, newest first, with how long it took and how it ended. A run opens the thread it made. Run now starts one outside the schedule. Build note: until the service has run history, Runs is hidden (data-gated) and History shows the webhook deliveries as it does today.",
  frame("s-x-task-history", "x", "x", "Scheduled tasks", "Update dependencies",
+ '<div style="padding:2px 0 12px">' + seg(["Runs", "Webhook deliveries"], 0) + '</div>' +
  '<div class="tbl">' + tr(RC, ["Started", "Took", "Result", ""], h=True) +
  tr(RC, ["Mon 2 Nov 07:00", '<span class="t3">6 min</span>', pill(I("check") + "Done"), ghost("Open thread", sm=True)]) +
  tr(RC, ["Mon 26 Oct 07:00", '<span class="t3">9 min</span>', pill("Needs you", "amber"), ghost("Open thread", sm=True)]) +
@@ -51,15 +52,21 @@ add("s-x-task-history", "Settings · Scheduled tasks: run history",
  back="Scheduled tasks", acts=btn("Run now", "play")))
 
 DC = "minmax(0,1fr) 120px 110px 100px"
-add("s-x-task-webhook", "Settings · Scheduled tasks: webhook",
- "A webhook address starts a task from another service. The address is secret: Copy copies it, Regenerate makes a new one and the old one stops working. Deliveries lists what arrived, with the answer sent back.",
- frame("s-x-task-webhook", "x", "x", "Scheduled tasks", "Update dependencies",
- row("Webhook address", "Anyone with this address can start the task. Keep it private.", tin("https://orbyn.local/hooks/ab12…f9", 250, True) + ghost("Copy", "copy", sm=True) + ghost("Regenerate", sm=True)) +
- grp("Deliveries") +
+add("s-x-task-history-deliveries", "Settings · Scheduled tasks: history, webhook deliveries",
+ "The second tab of History. Deliveries lists what arrived at the task’s webhook address, with the answer sent back. This is what History shows today; Runs is added when the service has run history.",
+ frame("s-x-task-history-deliveries", "x", "x", "Scheduled tasks", "Update dependencies",
+ '<div style="padding:2px 0 12px">' + seg(["Runs", "Webhook deliveries"], 1) + '</div>' +
  '<div class="tbl">' + tr(DC, ["Received", "From", "Answer", ""], h=True) +
  tr(DC, ["Today 10:12", '<span class="t3">github.com</span>', pill(I("check") + "202 Accepted"), ghost("Open thread", sm=True)]) +
  tr(DC, ["Yesterday 16:40", '<span class="t3">github.com</span>', pill("429 Skipped", "amber"), '']) +
  tr(DC, ["3 Nov 09:02", '<span class="t3">unknown</span>', pill("401 Refused", "red"), '']) + '</div>',
+ back="Scheduled tasks", acts=btn("Run now", "play")))
+
+add("s-x-task-webhook", "Settings · Scheduled tasks: webhook",
+ "A webhook address starts a task from another service. The address is secret: Copy copies it, Regenerate makes a new one and the old one stops working. What arrived is listed under History › Webhook deliveries.",
+ frame("s-x-task-webhook", "x", "x", "Scheduled tasks", "Update dependencies",
+ row("Webhook address", "Anyone with this address can start the task. Keep it private.", tin("https://orbyn.local/hooks/ab12…f9", 250, True) + ghost("Copy", "copy", sm=True) + ghost("Regenerate", sm=True)) +
+ row("Deliveries", "Calls that reached this address", ghost("Open History", sm=True)),
  back="Scheduled tasks"))
 
 add("s-x-tasks-states", "Settings · Scheduled tasks: empty, loading, error and offline",
@@ -73,20 +80,40 @@ add("s-x-tasks-states", "Settings · Scheduled tasks: empty, loading, error and 
  ("Deliveries · couldn’t load", banner("Couldn’t load deliveries.", "alert", "err", ghost("Retry", "refresh", sm=True)))], cols=2, h=230))
 
 MAP += [("Scheduled tasks → task list", ["s-x-tasks-list", "s-x-tasks-states"]), ("Scheduled tasks → new/edit task", ["s-x-task-edit", "s-x-task-edit-error"]),
- ("Scheduled tasks → run history", ["s-x-task-history", "s-x-tasks-states"]), ("Scheduled tasks → webhook address and deliveries", ["s-x-task-webhook", "s-x-tasks-states"])]
+ ("Scheduled tasks → run history", ["s-x-task-history", "s-x-tasks-states"]), ("Scheduled tasks → webhook address and deliveries", ["s-x-task-webhook", "s-x-task-history-deliveries", "s-x-tasks-states"])]
 
 # ---------------------------------------------------------------- Projects
 add("s-x-projects-general", "Settings · Projects: name, checkouts and defaults",
- "One project’s own settings. Name is how it appears in the sidebar. Checkouts are the folders for the project, with the branch each is on. Fallback model, Effort and options and Skill library override the general settings for this project and say so. There is no Workspace row: where new threads start is a device setting.",
+ "One project’s own settings. Full page order: Project icon, Name, Checkouts, Actions, Default model (provider, model, effort, options), Fallback model, Skill library, then the Danger group with Remove project. This frame continues from the first Projects frame (Project icon, Name, Checkouts, Actions) and shows Default model onward. Default model and Fallback model override the general settings for this project and say so. There is no Workspace row: where new threads start is a device setting.",
  frame("s-x-projects-general", "x", "x", "Projects", "Projects",
  scopebar() +
- row("Name", "", tin("orbyn-engineering", 200)) +
- '<div class="srow" style="align-items:flex-start"><div class="lab2"><b>Checkouts</b><small>Folders for this project</small></div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">' +
- '<span class="t2" style="font-size:12.5px"><span class="mono">~/Documents/Github/orbyn-engineering</span> · main</span><span class="t2" style="font-size:12.5px"><span class="mono">…/orbyn-engineering-wt/design-shell</span> · feat/design-shell</span>' + ghost("Add checkout", "plus", sm=True) + '</div></div>' +
- row("Fallback model", "Used when the default model is unavailable", wi("project", sel("Sonnet 5.5"))) +
- row("Effort and options", "Overrides General", wi("project", sel("High"))) +
- row("Skill library", "Skills this project can use", wi("project", sel("Orbyn skills · 39"))) +
+ grp("Default model") +
+ row("Provider", "Overrides General", sel("Claude Code · Personal")) +
+ row("Model", "", sel("Opus 5.5")) +
+ row("Effort", "", sel("High")) +
+ row("Options", "", sel("Default")) +
+ row("Fallback model", "Used when the default model is unavailable", sel("Sonnet 5.5")) +
+ row("Skill library", "Skills this project can use", sel("Orbyn skills · 39")) +
  grp("Danger") + row("Remove project", "Stops tracking it in Orbyn. Files on disk stay.", redlink("Remove…"))))
+
+def _menu(items, on, w=210, top=34):
+    its = "".join('<div class="nav' + (' on' if i == on else '') + '" role="menuitem" style="height:30px;justify-content:space-between">' + t + (I("check") if i == on else '') + '</div>' for i, t in enumerate(items))
+    return '<div class="menu" role="menu" style="position:absolute;right:0;top:' + str(top) + 'px;width:' + str(w) + 'px;box-shadow:0 0 0 1px var(--line2),0 12px 32px rgba(0,0,0,.14);background:var(--main);border-radius:12px;padding:6px;z-index:6">' + its + '</div>'
+
+_FB = ["Sonnet 5.5", "Opus 5.5", "Haiku 5.5", "Other…"]
+add("s-x-projects-fallback", "Settings · Projects: fallback model",
+ "Fallback model is a select of the provider’s known models plus Other…. The model id is free text on the service, so Other… reveals a text field for it (next frame).",
+ frame("s-x-projects-fallback", "x", "x", "Projects", "Projects",
+ scopebar() +
+ '<div style="position:relative">' + row("Fallback model", "Used when the default model is unavailable", sel("Sonnet 5.5")) + _menu(_FB, 0, 200, 38) + '</div>' +
+ '<div style="height:150px"></div>'))
+
+add("s-x-projects-fallback-other", "Settings · Projects: fallback model, Other",
+ "Other… keeps the select and shows a text field under it for a model id. The field is checked when you leave it; a model id the provider doesn’t know is reported under the field.",
+ frame("s-x-projects-fallback-other", "x", "x", "Projects", "Projects",
+ scopebar() +
+ row("Fallback model", "Used when the default model is unavailable", sel("Other…")) +
+ '<div class="srow" style="min-height:48px;border-top:0"><div class="lab2"><small>Model id</small></div>' + tin("claude-fable-5-1", 240, True) + '</div>'))
 
 add("s-x-projects-remove", "Settings · Projects: remove a project",
  "Danger is the last group on the page. Remove project asks again in a dialog with Cancel focused, uses the red button, and says what stays on disk. Its threads are not deleted: they stay in Archive, grouped under the project’s name with a Removed tag.",
@@ -95,8 +122,8 @@ add("s-x-projects-remove", "Settings · Projects: remove a project",
   ghost("Cancel", style="outline:2px solid var(--t1);outline-offset:2px") + danger("Remove project"),
   "Orbyn stops tracking this project. Files on disk are not touched.")))
 
-MAP += [("Projects → Name, Checkouts", ["s-x-projects-general"]), ("Projects → Danger (remove)", ["s-x-projects-remove"]),
- ("Projects → Workspace, Fallback model, Effort and options, Skill library (Workspace is device-only: New threads start in)", ["s-x-projects-general"])]
+MAP += [("Projects → Name, Checkouts", ["s-projects"]), ("Projects → Danger (remove)", ["s-x-projects-remove"]),
+ ("Projects → Workspace, Fallback model, Effort and options, Skill library (Workspace is device-only: New threads start in)", ["s-x-projects-general", "s-x-projects-fallback", "s-x-projects-fallback-other"])]
 
 # ---------------------------------------------------------------- Source control
 HC = "28px minmax(0,1fr) 150px 80px"
@@ -126,7 +153,7 @@ MAP += [("Source control → Writing style, Automatically pull, Hosts list with 
 
 # ---------------------------------------------------------------- Worktrees
 add("s-x-worktrees-new", "Settings · Worktrees: new worktrees",
- "What a new worktree starts from and how its branch is named. Branch prefix is added in front of every name Orbyn makes.",
+ "What a new worktree starts from and how its branch is named. Branch prefix is added in front of every name Orbyn makes. Full page order: the scope line, Worktree folder, Setup script, Start from origin, Submodules, Branch naming, Branch prefix, Branch name instructions, then Automatic worktree cleanup, then the Delete settled worktrees action. This frame shows the new-worktree rows in that order.",
  frame("s-x-worktrees-new", "x", "x", "Worktrees", "Worktrees",
  scopebar() +
  row("Start from origin", "Base new worktrees on the remote branch, not the local one", tg(True)) +
@@ -135,14 +162,14 @@ add("s-x-worktrees-new", "Settings · Worktrees: new worktrees",
  row("Branch prefix", "Added in front of every branch Orbyn creates", tin("feat/", 140, True)) +
  row("Branch name instructions", "Extra guidance for the names Orbyn generates", tx("Optional. For example: keep names under 40 characters.", 280, 60))))
 
-CC = "minmax(0,1fr) 140px 60px"
+CC = "minmax(0,1fr) 130px 230px"
 add("s-x-worktrees-cleanup", "Settings · Worktrees: cleanup rules",
- "Automatic cleanup is a switch for each project. Delete settled worktrees removes finished ones now and can’t be undone, so it is red and asks again.",
+ "Automatic worktree cleanup is set for each project: a select, Off or On. When it is On a Days field appears beside it (7 by default) and a worktree is cleaned up that many days after it settles. Off shows no Days field. Delete settled worktrees removes finished ones now and can’t be undone, so it is red and asks again; it comes last on the page.",
  frame("s-x-worktrees-cleanup", "x", "x", "Worktrees", "Worktrees",
  scopebar() +
- '<div class="tbl">' + tr(CC, ["Project", "Settled worktrees", "Clean up"], h=True) +
- tr(CC, ["orbyn-engineering", '<span class="t3">3 · 1.4 GB</span>', wi("project", tg(True))]) + tr(CC, ["orbyn-planner", '<span class="t3">1 · 0.7 GB</span>', wi("project", tg(True))]) +
- tr(CC, ["orbyn-engine", '<span class="t3">0</span>', wi("default", tg(False))]) + '</div>' +
+ '<div class="tbl">' + tr(CC, ["Project", "Settled worktrees", "Automatic worktree cleanup"], h=True) +
+ tr(CC, ["orbyn-engineering", '<span class="t3">3 · 1.4 GB</span>', wi("project", sel("On", 74) + num("7", "days"))]) + tr(CC, ["orbyn-planner", '<span class="t3">1 · 0.7 GB</span>', wi("project", sel("On", 74) + num("14", "days"))]) +
+ tr(CC, ["orbyn-engine", '<span class="t3">0</span>', wi("default", sel("Off", 74))]) + '</div>' +
  row("Delete settled worktrees", "Removes 4 finished worktrees (2.1 GB) from disk. One has uncommitted changes and is kept.", redlink("Delete…"), "margin-top:14px")))
 
 add("s-x-worktrees-delete", "Settings · Worktrees: delete settled worktrees",
