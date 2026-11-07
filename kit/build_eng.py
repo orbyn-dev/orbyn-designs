@@ -88,6 +88,8 @@ from fix_scope import fix as fix_scope
 e, info_s = fix_scope(e)
 from fix_shell import fix as fix_shell
 e, info_sh = fix_shell(e)
+from fix_welcome import fix as fix_welcome
+e, info_w = fix_welcome(e)
 count = e.count("<section id=")
 e = re.sub(r"\b\d+ screens, each drawn", f"{count} screens, each drawn", e)
 open(S + "/pub/orbyn-engineer-designs.html", "w").write(e)
