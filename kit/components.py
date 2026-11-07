@@ -74,6 +74,7 @@ statuses = bare(f"""
 <div class="cmp"><h5>Spinner</h5><div class="r"><i class="spin"></i><span class="t3">Loading notes</span></div><span class="spec">stops under reduced motion</span></div>
 <div class="cmp"><h5>Skeleton</h5><span class="skel" style="width:80%"></span><span class="skel" style="width:55%"></span><span class="spec">only after 400ms</span></div>
 <div class="cmp"><h5>Avatars</h5><div class="r"><span class="avatar" style="background:#3b82f6">SA</span><span class="avatar" style="background:#16a34a">MY</span><span class="avatar" style="background:#a855f7">PR</span><span class="t3">+2</span></div><span class="spec">the person's own colour</span></div>
+<div class="cmp"><h5>Text colour</h5><div class="r"><span style="color:var(--t1)">Primary text</span><span style="color:var(--t2)">Secondary text</span><span style="color:var(--t3)">Helper text</span><span class="st planned"><i class="sd"></i>Planned</span></div><span class="spec">Text uses t1 to t3; t3 is 4.8:1 on the card in Light, 6.3:1 in Dark and 7.1:1 in Dim. t4 is for icons, borders and dividers only. Planned and “Not available yet.” use --planned-text (= t3).</span></div>
 </div>""")
 
 states = f"""<div class="app" style="height:300px;grid-template-rows:minmax(0,1fr)"><div class="grid4" style="padding:20px;gap:14px;height:100%">

@@ -60,7 +60,7 @@ addt("x-chat-code", "Long code block with copy",
 addt("x-chat-attach", "Attached files and images",
      "Files and images sit above the composer as chips and in the sent message as thumbnails. An upload shows progress.",
      APP(PLAIN(YOU("Here is the broken sign-in screen and the log.") +
-               '<div style="align-self:flex-end;display:flex;gap:8px"><div style="width:132px;height:84px;border-radius:10px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;color:var(--t4)">' + ic("image", False) + '</div>' +
+               '<div style="align-self:flex-end;display:flex;gap:8px"><div style="width:132px;height:84px;border-radius:10px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;color:var(--t3)">' + ic("image", False) + '</div>' +
                '<div class="card" style="width:132px;height:84px;justify-content:center"><span class="mono">login-error.log</span><span class="t3" style="font-size:12px">412 lines · 18 kB</span></div></div>' +
                SAY("I can see the screen redirects to /home. The log shows the same request twice. Looking at the second one now.") + STEPS(STEP("eye", "Read login-error.log")),
           comp=COMP(top='<div class="chips"><span class="fchip">' + ic("image") + 'signin-2.png' + B("x", "Remove signin-2.png", st="width:16px;height:16px") + '</span><span class="fchip">' + ic("doc") + 'login-error.log' + B("x", "Remove login-error.log", st="width:16px;height:16px") + '</span><span class="fchip">' + SP + 'trace.zip · 62%' + B("x", "Cancel upload", st="width:16px;height:16px") + '</span></div>',

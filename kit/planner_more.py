@@ -36,7 +36,7 @@ CSS = """
 .app[data-th="dark"] .menu,.app[data-th="dim"] .menu{box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 1px var(--line2)}
 .mi{display:flex;align-items:center;gap:9px;height:30px;padding:0 9px;border-radius:8px;color:var(--t2);white-space:nowrap}
 .mi.on{background:var(--sel);color:var(--t1)}
-.mi .k{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--t4);padding-left:18px}
+.mi .k{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--t3);padding-left:18px}
 .msep{height:1px;background:var(--line);margin:4px 2px}
 .scrim{position:absolute;inset:0;background:rgba(0,0,0,.16);display:grid;place-items:center;z-index:4}
 .app[data-th="dark"] .scrim,.app[data-th="dim"] .scrim{background:rgba(0,0,0,.5)}
@@ -57,15 +57,15 @@ CSS = """
 .pm-bar{white-space:nowrap;position:absolute;left:50%;transform:translateX(-50%);bottom:18px;z-index:6;display:flex;align-items:center;gap:6px;background:var(--btn);color:var(--btnt);border-radius:12px;padding:8px 10px 8px 16px;font-size:12.5px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
 .pm-bar .gb{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:8px;background:rgba(127,127,127,.28);color:inherit}
 .pm-drag{box-shadow:0 0 0 1px var(--line2),0 12px 28px rgba(0,0,0,.2);transform:rotate(1.5deg)}
-.pm-slot{border:1.5px dashed var(--line2);border-radius:10px;height:44px;display:grid;place-items:center;color:var(--t4);font-size:12px}
+.pm-slot{border:1.5px dashed var(--line2);border-radius:10px;height:44px;display:grid;place-items:center;color:var(--t3);font-size:12px}
 .lane.pm-over{box-shadow:inset 0 0 0 1.5px var(--t3)}
 .ev.busy{border-left-color:var(--t4);color:var(--t3)}
 .ev.busy small{display:none}
 .ev.pm-ld{border-left-color:var(--line2)}
 .pm-mm{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:12px}
 .pm-mm span{height:30px;display:grid;place-items:center;border-radius:8px;color:var(--t2)}
-.pm-mm .h{height:22px;color:var(--t4);font-size:11px}
-.pm-mm .o{color:var(--t4)}.pm-mm .sl{background:var(--btn);color:var(--btnt)}.pm-mm .td{box-shadow:inset 0 0 0 1px var(--line2)}
+.pm-mm .h{height:22px;color:var(--t3);font-size:11px}
+.pm-mm .o{color:var(--t3)}.pm-mm .sl{background:var(--btn);color:var(--btnt)}.pm-mm .td{box-shadow:inset 0 0 0 1px var(--line2)}
 .pm-day{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .pm-day span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;border-radius:12px;background:var(--raise);color:var(--t3);font-size:11.5px}
 .pm-day span b{font-weight:500;font-size:16px;color:var(--t1)}.pm-day span.on{background:var(--btn);color:var(--btnt)}.pm-day span.on b{color:var(--btnt)}
@@ -489,7 +489,7 @@ tzgrid = ''.join([])
 _h = list(range(9, 18))
 cal_tz = W("Calendar", "Calendar", PH("Friday 7 November", "Day", f'<span class="sel">{ICN("clock","ic sm")}Melbourne (AEDT)</span><span class="ghost">Also show Lisbon</span>' + BTN("New event", "plus")) +
            f'''<div style="display:grid;grid-template-columns:minmax(0,1fr) 260px;min-height:0;flex:1"><div class="cal" style="grid-template-columns:62px 62px minmax(0,1fr);padding-right:12px"><div class="dh" style="border:0;padding:6px 0;font-size:11px">Melbourne</div><div class="dh" style="border:0;padding:6px 0;font-size:11px">Lisbon</div><div class="dh today">Fri <b>7</b></div>
-<div>{"".join(f'<div class="hr">{h}:00</div>' for h in _h)}</div><div>{"".join(f'<div class="hr" style="color:var(--t4)">{(h-11)%24:02d}:00</div>' for h in _h)}</div>
+<div>{"".join(f'<div class="hr">{h}:00</div>' for h in _h)}</div><div>{"".join(f'<div class="hr" style="color:var(--t3)">{(h-11)%24:02d}:00</div>' for h in _h)}</div>
 <div class="dcol">{'<div class="slot"></div>' * 9}<div class="ev" style="top:3px;height:99px">Call with Priya<small>9:00 to 11:00 · Thursday 22:00 in Lisbon</small></div><div class="ev c2" style="top:211px;height:47px">Lunch with Maya<small>13:00</small></div><div class="ev c3" style="top:315px;height:99px">Book club<small>15:00 to 17:00</small></div><div class="now" style="top:76px"></div></div></div>
 <aside style="border-left:1px solid var(--line);padding:12px 14px;display:flex;flex-direction:column;gap:6px"><div class="bh" style="padding-top:0"><b>Time zones</b></div>{KV("This device","Melbourne (AEDT)")}{KV("Also shown","Lisbon (WET)")}{KV("Difference","11 hours")}<div class="pm-note">New events use Melbourne time. A guest in Lisbon sees them in Lisbon time.</div><div class="bh"><b>Travelling</b></div><div class="pm-note">When this device changes zone, Orbyn asks before moving your events.</div></aside></div>''')
 

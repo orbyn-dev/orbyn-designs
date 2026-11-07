@@ -36,15 +36,15 @@ CSS = EXTRA + """
 .cks.red{color:var(--red)}
 .cks.blue{color:var(--blue)}
 .cks.ok{color:var(--t2)}
-.prpop .ft{display:flex;align-items:center;gap:8px;padding:6px 6px 2px;margin-top:4px;border-top:1px solid var(--line);font-size:11.5px;color:var(--t4)}
+.prpop .ft{display:flex;align-items:center;gap:8px;padding:6px 6px 2px;margin-top:4px;border-top:1px solid var(--line);font-size:11.5px;color:var(--t3)}
 .prpop .ft .r{margin-left:auto}
 .prpop .nb{display:flex;align-items:center;gap:8px;margin:2px 4px 6px;padding:7px 10px;border-radius:8px;background:var(--raise);font-size:12px;color:var(--t2)}
 .prpop .nb .ic{color:var(--t3);flex:none}
 .prpop .nb .ghost{margin-left:auto}
 .dpr{margin:0 8px 4px 8px;display:flex;flex-direction:column}
-.phone .bsheet .ft{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--t4)}
+.phone .bsheet .ft{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--t3)}
 .phone .bsheet .ft .r{margin-left:auto}
-.dpr .ft{display:flex;align-items:center;gap:8px;padding:6px 6px 2px;margin-top:4px;border-top:1px solid var(--line);font-size:11.5px;color:var(--t4)}
+.dpr .ft{display:flex;align-items:center;gap:8px;padding:6px 6px 2px;margin-top:4px;border-top:1px solid var(--line);font-size:11.5px;color:var(--t3)}
 .dpr .ft .r{margin-left:auto}
 .dpr .prr .tt{align-items:flex-start}
 .dpr .prr .tt b{white-space:normal;overflow:visible}

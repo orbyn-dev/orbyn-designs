@@ -16,7 +16,7 @@ CSS = EXTRA + """
 .drow>.ic{flex:none;color:var(--t3)}
 .drow .dl{flex:none}
 .drow .dv{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;min-width:0;color:var(--t1);text-align:right}
-.drow .dv small{font-size:11px;color:var(--t4);max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drow .dv small{font-size:11px;color:var(--t3);max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .drow .dv .row1{display:flex;align-items:center;gap:8px}
 .drow.act{color:var(--t1)}
 .drow.act .dv{color:var(--t3);font-family:var(--mono);font-size:11.5px}
