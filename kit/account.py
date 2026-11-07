@@ -324,7 +324,7 @@ def planner_today_banner(after_cancel=False):
     toast = f'<div class="toast" role="status">{ic("check2")}Deletion cancelled. Your account stays as it is.</div>' if after_cancel else ""
     return win("Today", ph("Good morning, Sam", "7 November") + top + f'<div class="pad">{rows}</div>{toast}', app="Orbyn Planner", sidebar=_p_side("Today"))
 
-def deleted_choice(state="choose", web=False, fail=None, phone_=False):
+def deleted_choice(state="choose", web=False, fail=None, phone_=False, busy=None):
     dev = "this browser" if web else "this Mac"
     if fail == "export":
         lines = '<span class="t2" style="display:flex;gap:8px;align-items:center">'+ic("alert", style="color:var(--red)")+'Couldn’t export your data. Nothing was removed from this browser.</span><span class="t3" style="font-size:12.5px">The copy on this browser is the only one left.</span>'
@@ -336,8 +336,17 @@ def deleted_choice(state="choose", web=False, fail=None, phone_=False):
         lines = '<span class="t2">sam@example.com was deleted on '+DEL_DATE+'. Its data on Orbyn’s servers is gone and can’t be restored.</span><span class="t3" style="font-size:12.5px">A copy is still on '+dev+', and it’s the only one left. Export it first if you want to keep anything. Nothing else opens until you choose.</span>'
         acts = f'<div style="display:flex;flex-direction:column;gap:8px">{btn("Export what’s on "+dev, "download", kind="btn lg", style="justify-content:center")}{ghost("Remove it now", kind="ghost lg", style="justify-content:center;color:var(--red)")}</div>'
     else:
-        lines = '<span class="t2" style="display:flex;gap:8px;align-items:center">'+ic("check2", style="color:var(--green)")+('Downloaded orbyn-planner-export.zip · 2.4 MB' if web else 'Exported to Downloads · orbyn-planner-export.zip · 2.4 MB')+'</span><span class="t3" style="font-size:12.5px">The copy on '+dev+' is still here until you remove it.</span>'
+        lines = '<span class="t2" style="display:flex;gap:8px;align-items:center">'+ic("check2", style="color:var(--green)")+('Downloaded orbyn-planner-2026-11-07.json · 84 kB' if web else 'Exported to Downloads · orbyn-planner-2026-11-07.json · 84 kB')+'</span><span class="t3" style="font-size:12.5px">The copy on '+dev+' is still here until you remove it.</span>'
         acts = f'<div style="display:flex;flex-direction:column;gap:8px">{btn("Remove it now", kind="btn lg", style="justify-content:center")}{ghost("Export again", "download", kind="ghost lg", style="justify-content:center")}</div>'
+    if busy:
+        spw = '<i class="spin" style="width:13px;height:13px;border-color:rgba(255,255,255,.4);border-top-color:#fff"></i>'
+        if busy == "export":
+            prim = btn(spw + "Exporting…", kind="btn lg", style="justify-content:center;opacity:.8")
+            sec = ghost("Remove it now", kind="ghost lg dis", style="justify-content:center")
+        else:
+            prim = btn(spw + "Removing…", kind="btn lg", style="justify-content:center;opacity:.8")
+            sec = ghost("Export again", "download", kind="ghost lg dis", style="justify-content:center")
+        acts = '<div style="display:flex;flex-direction:column;gap:8px">' + prim + sec + '</div>'
     card = f'''<div class="authcard" style="width:{'100%' if phone_ else '440px'};gap:12px"><b style="font-weight:500;font-size:18px;color:var(--t1)">This account was deleted</b>{lines}{acts}<span class="t4" style="font-size:12px">Removing it deletes {dev}{"’s" if not web else "’s"} copy for good.</span></div>'''
     if phone_:
         return card
@@ -350,6 +359,10 @@ def deleted_removing(web=False, phone_=False):
 <span class="t3" style="font-size:12.5px;display:flex;gap:8px;align-items:center"><i class="spin"></i>Removing its copy from {dev}</span>
 <div class="prog blue"><i style="width:55%"></i></div><span class="t4" style="font-size:12px">This takes a moment. Nothing else opens until it’s done.</span></div>'''
     return win("", f'<div class="public">{card}</div>', app="Orbyn Planner", url="app.orbyn.dev") if web else win("", f'<div class="public">{card}</div>', app="Orbyn Planner")
+
+def deleted_checking():
+    card = '<div class="authcard" role="status" style="width:420px;gap:12px;align-items:flex-start"><span class="t2" style="display:flex;gap:10px;align-items:center"><i class="spin" style="width:16px;height:16px;animation:none"></i><b style="font-weight:500;color:var(--t1)">Checking your account…</b></span><span class="t3" style="font-size:12.5px">This takes a moment.</span></div>'
+    return win("", f'<div class="public">{card}</div>', app="Orbyn Planner", url="app.orbyn.dev")
 
 def deleted_open(web=False, nothing=False, phone_=False):
     if nothing:
@@ -401,10 +414,15 @@ DEL_GROUP = ("Delete account", [
  ("del-removing", "Removing this device’s copy (Mac app, after Remove it now)", "When an app first learns its account is gone, it shows the deletion and removes its local copy before anything else opens.", deleted_removing()),
  ("del-final", "Opening an app after deletion (Mac app)", "The app says the account was deleted and when, that this device’s copy was removed, and offers a new account or another sign-in.", deleted_open()),
  ("del-choose-web", "The account was deleted: export or remove (web)", "The same screen in the web planner. Device words follow the surface: the native app says “this Mac” (or “this phone”), the web says “this browser”. If the status check can’t be reached, nothing is shown: it is treated as an ordinary signed-out state and checked again on the next 401.", deleted_choice("choose", web=True)),
- ("del-exported-web", "After exporting (web)", "A browser can’t know where a download went, so the line names the file and its size only: “Downloaded orbyn-planner-export.zip · 2.4 MB”. The file name is the one the app gives the export.", deleted_choice("exported", web=True)),
+ ("del-exported-web", "After exporting (web)", "A browser can’t know where a download went, so the line names the file and its size only: “Downloaded orbyn-planner-2026-11-07.json · 84 kB”. The export is a JSON file named orbyn-planner-<date>.json. The Mac app’s line is “Exported to Downloads · orbyn-planner-2026-11-07.json · 84 kB”.", deleted_choice("exported", web=True)),
  ("del-export-failed", "Export failed (web)", "If the export fails, nothing is removed. The line says so and that the copy on this browser is the only one left. Try again is primary; Remove it anyway is red text.", deleted_choice("choose", web=True, fail="export")),
  ("del-remove-failed", "Remove failed (web)", "If removing the copy fails, for example because storage refuses the delete, the line says so and points to clearing this site’s data in the browser settings. Try again is the one action.", deleted_choice("choose", web=True, fail="remove")),
- ("del-removing-web", "Removing this browser’s copy (web)", "Same as the Mac app, with “this browser”.", deleted_removing(web=True)),
+ ("del-exporting-web", "Exporting… (web)", "While the export runs, Export shows a spinner and “Exporting…” and Remove it now is disabled. It is the choose screen, not a new page. With reduced motion the spinner is a still ring.", deleted_choice("choose", web=True, busy="export")),
+ ("del-removing-busy-web", "Removing… on the button (web)", "After exporting, pressing Remove it now turns the button into a spinner and “Removing…” and disables Export again. This is the button, on the exported screen; del-removing-web is the separate screen that appears once the removal is under way. With reduced motion the spinner is a still ring.", deleted_choice("exported", web=True, busy="remove")),
+ ("del-exporting", "Exporting… (Mac app)", "The same busy state in the Mac app, with “this Mac”. Export shows a spinner and “Exporting…” and Remove it now is disabled. With reduced motion the spinner is a still ring.", deleted_choice("choose", busy="export")),
+ ("del-removing-busy", "Removing… on the button (Mac app)", "The same busy state in the Mac app, on the exported screen. del-removing is the separate screen that follows. With reduced motion the spinner is a still ring.", deleted_choice("exported", busy="remove")),
+ ("del-checking-web", "Checking your account… (web)", "When a session ends with a 401 the app checks whether the account was deleted, which takes a request. The landing is held blank for 400 ms so nothing flashes. If the check has not returned by then, this neutral card with a still spinner replaces the blank, with no buttons. When the check returns, the right screen appears: the signed-out landing, or del-choose-web.", deleted_checking()),
+ ("del-removing-web", "Removing this browser’s copy (web)", "Same as the Mac app, with “this browser”. This is the screen shown while the removal runs; the busy button before it is del-removing-busy-web.", deleted_removing(web=True)),
  ("del-final-web", "Opening the web app after deletion", "The deletion date is the UTC date, the same as the banner. Create a new account goes to the normal sign-up screen and Sign in with another account to the normal sign-in screen.", deleted_open(web=True)),
  ("del-final-nothing", "Nothing to remove (web)", "If the browser held the account in memory only, there is nothing to export or remove, so the flow goes straight to this screen and says so. The choose and removing screens are skipped.", deleted_open(web=True, nothing=True)),
  ("del-removal-phone", "The deleted-account flow on a phone", "The responsive single-column form of the same screens: choose, exported and final, with full-width buttons stacked. The failure and nothing-to-remove variants take the same layout.", phones(phone(None, None, '<div style="padding:12px 4px;display:flex;flex-direction:column">'+deleted_choice("choose", web=True, phone_=True)+'</div>'), phone(None, None, '<div style="padding:12px 4px;display:flex;flex-direction:column">'+deleted_choice("exported", web=True, phone_=True)+'</div>'), phone(None, None, '<div style="padding:12px 4px;display:flex;flex-direction:column">'+deleted_open(web=True, phone_=True)+'</div>'))),
