@@ -26,19 +26,19 @@ _a = re.sub(r'(<section id="s-appearance"><h2>[^<]*</h2><p>[^<]*)(</p>)',
 REPL["s-appearance"] = _a
 
 add("s-x-inherit", "Settings · where a value comes from",
- "On a project-scoped row a small layers icon says where the value comes from. Hover or keyboard focus shows one of three tips: Set for this project, From this device, or Default. Rows that are device-only, such as Show answers, Default access mode and New threads start in, carry no icon.",
+ "On a project-scoped row a small layers icon says where the value comes from. Hover or keyboard focus shows one of three tips: Set for this project, From this device, or Default. Only settings the service keeps per project carry it: Threads, Worktrees, Source control (Writing style, Automatically pull), Projects (Actions, Default model, Fallback model), the Providers in use column and Diffs & pull requests (Merge method, Remove agent credits on merge, Review guides, Guide instructions, Guide model). Device-only pages (General, Appearance, Chat, Maintenance, Keybindings, Archive, Labs, About) and the three settings kept per device on purpose, Show answers, Default access mode and New threads start in, carry no icon.",
  frame("s-x-inherit", "x", "x", "Projects", "Projects",
  scopebar() +
- row("Workspace", "Overrides General", wi("project", sel("A new worktree"))) +
- row("Fallback model", "Used when the default model is unavailable", wi("device", sel("Sonnet 5.5"))) +
- row("Effort and options", "Overrides General", wi("default", sel("High"))) +
+ row("Branch prefix", "Added in front of every branch Orbyn creates", wi("project", tin("feat/", 140, True))) +
+ row("Automatically pull", "Keep tracked branches up to date in the background", wi("device", tg(True))) +
+ row("Fallback model", "Used when the default model is unavailable", wi("default", sel("Sonnet 5.5"))) +
  '<div class="card" style="margin-top:14px;gap:10px"><small class="t3">The three tips</small>' +
  '<div style="display:flex;align-items:center;gap:10px">' + inh("project") + '<span class="tipx">Set for this project</span></div>' +
  '<div style="display:flex;align-items:center;gap:10px">' + inh("device") + '<span class="tipx">From this device</span></div>' +
  '<div style="display:flex;align-items:center;gap:10px">' + inh("default") + '<span class="tipx">Default</span></div></div>'))
 
 add("s-x-scope", "Settings · project and device scope",
- "Threads, Worktrees, Projects and Source control show a bar under the title: Applying settings for a project on a device, each a select. Both menus are open here. The bar is not shown on Keybindings or Archive, where it would change nothing.",
+ "Threads, Worktrees, Source control, Projects, Providers and Diffs & pull requests show a bar under the title: Applying settings for a project on a device, each a select. Both menus are open here. The bar is not shown on Keybindings or Archive, where it would change nothing.",
  frame("s-x-scope", "x", "x", "Worktrees", "Worktrees",
  '<div style="display:flex;gap:150px">' + scopebar(opened="p") + '</div>' +
  '<div style="height:118px"></div>' +

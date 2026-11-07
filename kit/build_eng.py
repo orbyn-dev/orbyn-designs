@@ -84,6 +84,8 @@ j = e.rfind("</style>"); e = e[:j] + "\n.app .pill{white-space:nowrap;flex:none}
 e = e.replace("kinqsradio.com", "orbyn-engine").replace("kinqsradio/", "orbyn-dev/")
 e, info = fix(e, tabs=True, drop_pr=True)
 e, info_p = fix_panel(e)
+from fix_scope import fix as fix_scope
+e, info_s = fix_scope(e)
 count = e.count("<section id=")
 e = re.sub(r"\b\d+ screens, each drawn", f"{count} screens, each drawn", e)
 open(S + "/pub/orbyn-engineer-designs.html", "w").write(e)
