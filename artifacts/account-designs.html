@@ -1157,7 +1157,7 @@ warning: a certificate in ORBYN_SMTP_CA_FILE (/etc/orbyn/smtp-ca.pem) expired on
 
 Each error (not the warning) also ends with:
   Orbyn always trusts the public web roots; this file only adds to them.
-  To use just the public roots, unset ORBYN_SMTP_CA_FILE.</pre></div></div></div></div></section><p class="group-h">Witness</p><section id="wit-start"><h2>First start and bootstrap flags</h2><p>The four errors for a first start that is missing something or combines the wrong flags. Trigger: starting with no saved state and no bootstrap flag, a bootstrap while state exists, both bootstrap flags, or a replay without all four pins.</p><div class="stage"><div class="app sheetonly "><div class="sheetpad"><div class="cmp"><h5>Witness: first start and bootstrap flags</h5><span class="spec">stderr, exit status 1. Trigger: the witness starts with the wrong combination of saved state and bootstrap flags.</span>
+  To use just the public roots, unset ORBYN_SMTP_CA_FILE.</pre></div></div></div></div></section><p class="group-h">Witness</p><section id="wit-start"><h2>First start and bootstrap flags</h2><p>The four errors for a first start that is missing something or combines the wrong flags. Trigger: starting with no saved state and no bootstrap flag, a bootstrap while state exists, both bootstrap flags, or a replay without --pin-head.</p><div class="stage"><div class="app sheetonly "><div class="sheetpad"><div class="cmp"><h5>Witness: first start and bootstrap flags</h5><span class="spec">stderr, exit status 1. Trigger: the witness starts with the wrong combination of saved state and bootstrap flags.</span>
 <pre class="mtext">error: there is no saved state, so the witness can't start
   A first start needs --bootstrap-empty or --bootstrap-replay.
 
@@ -1167,13 +1167,19 @@ error: there is saved state already, so the bootstrap was refused
 error: give one of --bootstrap-empty and --bootstrap-replay, not both
   Remove one of them and start again.
 
-error: --bootstrap-replay needs all four pins
-  Give --pin-size, --pin-log-root, --pin-head-hash and --pin-head-time-ms.</pre></div></div></div></div></section><section id="wit-replay"><h2>Replay and saved-state errors</h2><p>Two mismatch causes (size and root), each naming its pin, plus the unreadable entries file, a broken account chain and the damaged saved state. The head hash and head time are trusted as pinned, so they cannot mismatch. Trigger: a replay that does not reach the pinned head, an unreadable or damaged entries file, or a saved state that fails its checksum.</p><div class="stage"><div class="app sheetonly "><div class="sheetpad"><div class="cmp"><h5>Witness: replay does not match the pinned head</h5><span class="spec">stderr, exit status 1. Trigger: --bootstrap-replay read the entries file, and the log it built is not the head given by the pins. One message per cause, because each points to a different pin.</span>
-<pre class="mtext">error: the replayed log is not the pinned head (its size is not --pin-size)
-  Check that the entries file and the four pins describe the same head.
+error: --bootstrap-replay needs --pin-head
+  Give the signed head the replayed log must end at.</pre></div></div></div></div></section><section id="wit-replay"><h2>Replay and saved-state errors</h2><p>Three mismatch causes (size, log root and map roots), each compared with the one signed --pin-head, plus a pinned head that no pinned log key signed, the unreadable entries file, a broken account chain and the damaged saved state. The head hash and time are taken from the signed head, so they cannot mismatch. Trigger: a replay that does not reach the pinned head, a pin not signed by a pinned log key, an unreadable or damaged entries file, or a saved state that fails its checksum.</p><div class="stage"><div class="app sheetonly "><div class="sheetpad"><div class="cmp"><h5>Witness: replay does not match the pinned head</h5><span class="spec">stderr, exit status 1. Trigger: --bootstrap-replay read the entries file, and the log it built is not the head given by --pin-head, or the pinned head is not signed by a pinned log key. One message per cause.</span>
+<pre class="mtext">error: the pinned head is not signed by a pinned log key
+  Check that --pin-head is a head signed by one of the keys in --log-keys.
 
-error: the replayed log is not the pinned head (its root is not --pin-log-root)
-  Check that the entries file and the four pins describe the same head.
+error: the replayed log is not the pinned head (its size is not the pinned head's)
+  Check that the entries file and --pin-head describe the same head.
+
+error: the replayed log is not the pinned head (its log root is not the pinned head's)
+  Check that the entries file and --pin-head describe the same head.
+
+error: the replayed log is not the pinned head (its map roots are not the pinned head's)
+  Check that the entries file and --pin-head describe the same head.
 
 error: the entries file can't be read, or an entry in it is damaged
   Check the file you gave to --bootstrap-replay, then start again.
@@ -1182,7 +1188,7 @@ error: an entry in the entries file does not continue its account's history
   Check the file you gave to --bootstrap-replay: it must hold the log's entries in order.
 
 error: the saved state can't be read, or is damaged (its checksum does not match)
-  Restore the state directory from a backup. Don't edit it by hand.</pre></div></div></div></div></section><section id="wit-config"><h2>Keys and options</h2><p>Option and key-file errors, and what keygen prints on success. Trigger: a --log-keys value the witness can't read, an empty --log-keys, a missing or bad key file, or keygen --out on a file that exists or can't be written, that exists.</p><div class="stage"><div class="app sheetonly "><div class="sheetpad"><div class="cmp"><h5>Witness: keys and options</h5><span class="spec">stderr, exit status 1. Trigger: a key option or the key file is wrong. Key files and key values are never printed.</span>
+  Restore the state directory from a backup. Don't edit it by hand.</pre></div></div></div></div></section><section id="wit-config"><h2>Keys and options</h2><p>Option and key-file errors, and what keygen prints on success. Trigger: a --log-keys value the witness can't read, an empty --log-keys, a missing or bad key file, a key file other users can read, or keygen --out on a file that exists or can't be written.</p><div class="stage"><div class="app sheetonly "><div class="sheetpad"><div class="cmp"><h5>Witness: keys and options</h5><span class="spec">stderr, exit status 1. Trigger: a key option or the key file is wrong. Key files and key values are never printed.</span>
 <pre class="mtext">error: --log-keys is not a value the witness can read
   Check the value you gave and try again.
   (the same line names whichever option was given a value the witness can't read)
@@ -1193,6 +1199,9 @@ error: no log key is pinned
 error: the key file can't be read (/etc/orbyn-witness/witness.key)
   It holds 64 hex digits: the 32-byte signing key.
   To make one, run keygen --out.
+
+error: the key file can be read by other users (/etc/orbyn-witness/witness.key)
+  Run chmod 600 on it, then start again.
 
 error: the key file exists already, so it was not replaced (/etc/orbyn-witness/witness.key)
   Choose another file for --out, or move the old one first.
@@ -1228,15 +1237,12 @@ Options:
   --bind &lt;ADDRESS&gt;           Address to listen on [default: 127.0.0.1:8480]
   --state-dir &lt;DIRECTORY&gt;    Where the witness keeps its saved state
   --key-file &lt;FILE&gt;          File holding the signing key (64 hex digits)
-  --log-keys &lt;KEYS&gt;          Public keys of the logs this witness cosigns for
+  --log-keys &lt;KEYS&gt;          Public keys (versions of the log's key) this witness accepts heads from
   --recosign-secs &lt;SECONDS&gt;  How often to cosign the newest head again [default: 600]
   --newest-per-hour &lt;COUNT&gt;  Most reads of the newest cosignature per address per hour [default: 60]
   --bootstrap-empty          First start with an empty log
   --bootstrap-replay &lt;FILE&gt;  First start by replaying the entries in FILE
-  --pin-size &lt;COUNT&gt;         Size the replayed log must have
-  --pin-log-root &lt;HEX&gt;       Root the replayed log must have
-  --pin-head-hash &lt;HEX&gt;      Hash of the head the replayed log must end at
-  --pin-head-time-ms &lt;MS&gt;    Time of that head, in milliseconds
+  --pin-head &lt;HEX&gt;           The signed head the replayed log must end at, in hex
   -h, --help                 Print help</pre></div></div></div></div></section><section id="wit-keygen"><h2>keygen help</h2><p>The keygen subcommand, and a note that the HTTP refusal bodies need no design.</p><div class="stage"><div class="app sheetonly "><div class="sheetpad"><div class="cmp"><h5>Witness: keygen --help</h5><span class="spec">stdout, exit status 0</span>
 <pre class="mtext">Makes a signing key and prints its public key.
 
