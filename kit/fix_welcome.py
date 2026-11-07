@@ -177,7 +177,7 @@ def fix(e):
                     '<h2>Welcome: Add a project</h2><p>Step 2 of 3. The same path field and folder list as Add a project, with New project and Clone a repository below. Skip for now leaves the app with no project; Continue is enabled once a folder is chosen.</p>', wa, count=1)
         e = _after(e, "connect-agent-ready", wa)
         # step 3 --------------------------------------------------------------------------------
-        modes = [("Supervised", "Asks before commands"), ("Auto-accept edits", "Applies edits, asks before commands"), ("Auto", "Asks only when risky"), ("Full access", "Never asks")]
+        modes = [("Supervised", "Ask before commands and file changes."), ("Auto-accept edits", "Auto-approve edits, ask before other actions."), ("Auto", "Supported engines approve routine actions; others still ask."), ("Full access", "Allow commands and edits without prompts.")]
         ch = "".join('<div class="choice%s"><span class="radio%s" style="margin-top:3px"></span><div><b>%s</b><small>%s</small></div></div>'
                      % (" on" if i == 0 else "", " on" if i == 0 else "", n, d) for i, (n, d) in enumerate(modes))
         ebody3 = ('<div class="doc" style="max-width:720px;gap:14px">' + stepper(3) +
