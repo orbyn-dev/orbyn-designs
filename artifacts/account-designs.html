@@ -1484,8 +1484,8 @@ Usage: orbyn invite create [OPTIONS]
 Options:
   --count &lt;N&gt;          How many invites to create (at most 100)
   --expires-days &lt;D&gt;  Days until they expire (at most 90)
-  --label &lt;TEXT&gt;      A short note to find them later. It can’t contain @
-  -h, --help          Print help</pre></div></div></div></div></section><section id="inv-create"><h2>create</h2><p>Prints each new code once, in singular wording for one invite and plural for several. An error for a label containing @. For --count and --expires-days one message each covers zero, a value that is not a number, and a value over the limit (1 to 100 and 1 to 90); see inv-usage-errors.</p><div class="stage"><div class="app sheetonly "><div class="sheetpad"><div class="cmp"><h5>Invites: create</h5><span class="spec">Success goes to stdout with exit status 0; errors go to stderr with exit status 1. Each code is shown once and is not stored in a readable form. The codes and ids are made up.</span>
+  --label &lt;TEXT&gt;      A short note to find them later. Up to 100 characters; it can’t contain @
+  -h, --help          Print help</pre></div></div></div></div></section><section id="inv-create"><h2>create</h2><p>Prints each new code once, in singular wording for one invite and plural for several. Two label errors, kept separate: one for a label containing @ and one for a label longer than 100 characters. For --count and --expires-days one message each covers zero, a value that is not a number, and a value over the limit (1 to 100 and 1 to 90); see inv-usage-errors.</p><div class="stage"><div class="app sheetonly "><div class="sheetpad"><div class="cmp"><h5>Invites: create</h5><span class="spec">Success goes to stdout with exit status 0; errors go to stderr with exit status 1. Each code is shown once and is not stored in a readable form. The codes and ids are made up.</span>
 <pre class="mtext">Created 1 invite. The code is shown once. Save it now.
 7f3a  K7QM-2XWH-9QXA-LC2D
 
@@ -1499,7 +1499,10 @@ c4e8  H2KY-7DQS-R8NU-3GLC
 (stdout, exit status 0)
 
 error: --label can’t contain @
-  Use a short note that doesn’t name a person, such as a batch name.</pre></div></div></div></div></section><section id="inv-list"><h2>list</h2><p>One row per invite: id, created, expires, label and status. Codes are never listed. An empty list says so.</p><div class="stage"><div class="app sheetonly "><div class="sheetpad"><div class="cmp"><h5>Invites: list</h5><span class="spec">stdout, exit status 0. Status is Active, Used, Expired or Revoked. Codes are never listed.</span>
+  Use a short note that doesn’t name a person, such as a batch name.
+
+error: --label must be 100 characters or fewer
+  Use a shorter note.</pre></div></div></div></div></section><section id="inv-list"><h2>list</h2><p>One row per invite: id, created, expires, label and status. Codes are never listed. An empty list says so.</p><div class="stage"><div class="app sheetonly "><div class="sheetpad"><div class="cmp"><h5>Invites: list</h5><span class="spec">stdout, exit status 0. Status is Active, Used, Expired or Revoked. Codes are never listed.</span>
 <pre class="mtext">id    created  expires  label    status
 7f3a  3 Nov    17 Nov   batch-1  Active
 a91c  3 Nov    17 Nov   batch-1  Used
@@ -1512,7 +1515,7 @@ No invites yet.   (shown instead of the table when there are none)</pre></div></
 (stdout, exit status 0)
 
 error: no invite with id 7f3a
-  Run orbyn invite list to see the ids.</pre></div></div></div></div></section><section id="inv-usage-errors"><h2>Usage errors</h2><p>No command, an unknown command, a count or an expiry that is 0, not a number or over the limit (one message each), and a revoke without an id: each one error line and a hint, instead of the whole help.</p><div class="stage"><div class="app sheetonly "><div class="sheetpad"><div class="cmp"><h5>Invites: usage errors</h5><span class="spec">stderr, exit status 1. Trigger: the command line is wrong. These replace printing the whole help. A count over 100 or an expiry over 90 days keeps its own message (see create).</span>
+  Run orbyn invite list to see the ids.</pre></div></div></div></div></section><section id="inv-usage-errors"><h2>Usage errors</h2><p>No command, an unknown command, a count or an expiry that is 0, not a number or over the limit (one message each), a revoke without an id, an unknown option, --label without a value, an extra argument and a label longer than 100 characters: each one error line and a hint, instead of the whole help.</p><div class="stage"><div class="app sheetonly "><div class="sheetpad"><div class="cmp"><h5>Invites: usage errors</h5><span class="spec">stderr, exit status 1. Trigger: the command line is wrong. These replace printing the whole help. One message per flag covers zero, a value that is not a number and a value over the limit. The two label errors are separate: length (100 characters) and the @ character.</span>
 <pre class="mtext">error: no command given
   Use create, list or revoke. Run orbyn invite --help to see how.
 
@@ -1526,11 +1529,20 @@ error: --expires-days must be a whole number from 1 to 90
   Give a number of days, for example 30.
 
 error: revoke needs an invite id
-  Run orbyn invite list to see the ids, then orbyn invite revoke &lt;id&gt;.</pre></div></div></div></div></section><section id="inv-db-error"><h2>Database error</h2><p>When the database can't be reached the operator sees one line naming the setting the command read, without the password or the address.</p><div class="stage"><div class="app sheetonly "><div class="sheetpad"><div class="cmp"><h5>Invites: database error</h5><span class="spec">stderr, exit status 1. Trigger: create, list or revoke cannot reach the database. The name in brackets is the setting the command read: ORBYN_DATABASE_URL, or DATABASE_URL when that is the one set. The password is never printed, and neither is the rest of the address.</span>
-<pre class="mtext">error: the database can't be reached (ORBYN_DATABASE_URL)
-  Check the host, port and credentials in that setting, and that the database is running. The setting is never printed.
+  Run orbyn invite list to see the ids, then orbyn invite revoke &lt;id&gt;.
 
-error: the database can't be reached (DATABASE_URL)
+error: unknown option '--frob'
+  Run orbyn invite --help to see the options.
+
+error: --label needs a value
+  Give a short note, for example --label batch-1.
+
+error: unexpected argument 'extra'
+  Run orbyn invite --help to see how to use it.
+
+error: --label must be 100 characters or fewer
+  Use a shorter note.</pre></div></div></div></div></section><section id="inv-db-error"><h2>Database error</h2><p>When the database can't be reached the operator sees one line naming the setting the command read, without the password or the address.</p><div class="stage"><div class="app sheetonly "><div class="sheetpad"><div class="cmp"><h5>Invites: database error</h5><span class="spec">stderr, exit status 1. Trigger: create, list or revoke cannot reach the database. The name in brackets is the setting the command read: the main engine reads only DATABASE_URL. The password is never printed, and neither is the rest of the address.</span>
+<pre class="mtext">error: the database can't be reached (DATABASE_URL)
   Check the host, port and credentials in that setting, and that the database is running. The setting is never printed.</pre></div></div></div></div></section><p class="group-h">Start over: delete an empty account</p><section id="so-card"><h2>Account created, browser can’t keep its keys</h2><p>Anh chose delete by email. The card gains a primary Start over, with the line that only an empty account can be deleted this way and that nothing else is removed. The hello@orbyn.dev line stays for any other stuck case.</p><div class="stage"><div class="app "><div class="tb web"><div class="lights"><i></i><i></i><i></i></div><span class="urlb mono" style="max-width:520px;margin:0 auto"><svg class="ic sm" aria-hidden="true"><use href="#i-lock"/></svg><span class="mono">account.orbyn.dev/sign-up</span></span></div><div class="body" style="grid-template-columns:minmax(0,1fr)"><main class="sheet flat"><div class="public"><div class="authcard" style="width:440px;gap:12px"><svg class="ic" style="width:22px;height:22px;color:var(--red)" aria-hidden="true"><use href="#i-alert"/></svg><b style="font-weight:500;font-size:18px;color:var(--t1)">Your account was created, but this browser can’t keep its keys</b>
 <span class="t2">sam@example.com now has an Orbyn account, but its keys couldn’t be held in this browser, so you can’t use it here.</span>
 <span class="t3" style="font-size:12.5px">Nothing is stored in the account yet, so nothing is lost. You can delete this empty account and sign up again.</span>

@@ -1280,7 +1280,7 @@ Usage: orbyn invite create [OPTIONS]
 Options:
   --count &lt;N&gt;          How many invites to create (at most 100)
   --expires-days &lt;D&gt;  Days until they expire (at most 90)
-  --label &lt;TEXT&gt;      A short note to find them later. It can’t contain @
+  --label &lt;TEXT&gt;      A short note to find them later. Up to 100 characters; it can’t contain @
   -h, --help          Print help</pre></div>''')
 
 INV_CREATE = bare('''<div class="cmp"><h5>Invites: create</h5><span class="spec">Success goes to stdout with exit status 0; errors go to stderr with exit status 1. Each code is shown once and is not stored in a readable form. The codes and ids are made up.</span>
@@ -1297,7 +1297,10 @@ c4e8  H2KY-7DQS-R8NU-3GLC
 (stdout, exit status 0)
 
 error: --label can’t contain @
-  Use a short note that doesn’t name a person, such as a batch name.</pre></div>''')
+  Use a short note that doesn’t name a person, such as a batch name.
+
+error: --label must be 100 characters or fewer
+  Use a shorter note.</pre></div>''')
 
 INV_LIST = bare('''<div class="cmp"><h5>Invites: list</h5><span class="spec">stdout, exit status 0. Status is Active, Used, Expired or Revoked. Codes are never listed.</span>
 <pre class="mtext">id    created  expires  label    status
@@ -1316,7 +1319,7 @@ INV_REVOKE = bare('''<div class="cmp"><h5>Invites: revoke</h5><span class="spec"
 error: no invite with id 7f3a
   Run orbyn invite list to see the ids.</pre></div>''')
 
-INV_USAGE = bare('''<div class="cmp"><h5>Invites: usage errors</h5><span class="spec">stderr, exit status 1. Trigger: the command line is wrong. These replace printing the whole help. A count over 100 or an expiry over 90 days keeps its own message (see create).</span>
+INV_USAGE = bare('''<div class="cmp"><h5>Invites: usage errors</h5><span class="spec">stderr, exit status 1. Trigger: the command line is wrong. These replace printing the whole help. One message per flag covers zero, a value that is not a number and a value over the limit. The two label errors are separate: length (100 characters) and the @ character.</span>
 <pre class="mtext">error: no command given
   Use create, list or revoke. Run orbyn invite --help to see how.
 
@@ -1330,21 +1333,30 @@ error: --expires-days must be a whole number from 1 to 90
   Give a number of days, for example 30.
 
 error: revoke needs an invite id
-  Run orbyn invite list to see the ids, then orbyn invite revoke &lt;id&gt;.</pre></div>''')
+  Run orbyn invite list to see the ids, then orbyn invite revoke &lt;id&gt;.
 
-INV_DB = bare('''<div class="cmp"><h5>Invites: database error</h5><span class="spec">stderr, exit status 1. Trigger: create, list or revoke cannot reach the database. The name in brackets is the setting the command read: ORBYN_DATABASE_URL, or DATABASE_URL when that is the one set. The password is never printed, and neither is the rest of the address.</span>
-<pre class="mtext">error: the database can't be reached (ORBYN_DATABASE_URL)
-  Check the host, port and credentials in that setting, and that the database is running. The setting is never printed.
+error: unknown option '--frob'
+  Run orbyn invite --help to see the options.
 
-error: the database can't be reached (DATABASE_URL)
+error: --label needs a value
+  Give a short note, for example --label batch-1.
+
+error: unexpected argument 'extra'
+  Run orbyn invite --help to see how to use it.
+
+error: --label must be 100 characters or fewer
+  Use a shorter note.</pre></div>''')
+
+INV_DB = bare('''<div class="cmp"><h5>Invites: database error</h5><span class="spec">stderr, exit status 1. Trigger: create, list or revoke cannot reach the database. The name in brackets is the setting the command read: the main engine reads only DATABASE_URL. The password is never printed, and neither is the rest of the address.</span>
+<pre class="mtext">error: the database can't be reached (DATABASE_URL)
   Check the host, port and credentials in that setting, and that the database is running. The setting is never printed.</pre></div>''')
 
 INV_GROUP = ("Invites", [
  ("inv-help", "Help text", "The invite commands: create, list and revoke, with the limits in the option lines.", INV_HELP),
- ("inv-create", "create", "Prints each new code once, in singular wording for one invite and plural for several. An error for a label containing @. For --count and --expires-days one message each covers zero, a value that is not a number, and a value over the limit (1 to 100 and 1 to 90); see inv-usage-errors.", INV_CREATE),
+ ("inv-create", "create", "Prints each new code once, in singular wording for one invite and plural for several. Two label errors, kept separate: one for a label containing @ and one for a label longer than 100 characters. For --count and --expires-days one message each covers zero, a value that is not a number, and a value over the limit (1 to 100 and 1 to 90); see inv-usage-errors.", INV_CREATE),
  ("inv-list", "list", "One row per invite: id, created, expires, label and status. Codes are never listed. An empty list says so.", INV_LIST),
  ("inv-revoke", "revoke", "Revokes an invite by id; an unknown id says so and points to list.", INV_REVOKE),
- ("inv-usage-errors", "Usage errors", "No command, an unknown command, a count or an expiry that is 0, not a number or over the limit (one message each), and a revoke without an id: each one error line and a hint, instead of the whole help.", INV_USAGE),
+ ("inv-usage-errors", "Usage errors", "No command, an unknown command, a count or an expiry that is 0, not a number or over the limit (one message each), a revoke without an id, an unknown option, --label without a value, an extra argument and a label longer than 100 characters: each one error line and a hint, instead of the whole help.", INV_USAGE),
  ("inv-db-error", "Database error", "When the database can't be reached the operator sees one line naming the setting the command read, without the password or the address.", INV_DB),
 ])
 
