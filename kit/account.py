@@ -432,7 +432,7 @@ DEL_GROUP = ("Delete account", [
 # ---------- Protection confirmation and sign-up verification (inserted into account.py) ----------
 def pcard(state):
     rows = {
-     "verified": (status("Verified","ok"), "Standard protection", "Confirmed by your devices. Last change 3 Nov on MacBook Air.<br><span class=\"t3\">Right now only your trusted devices hold your keys, and Orbyn holds no copy of them. Standard’s recovery copy and account recovery are Planned, and so is Advanced protection.</span>", ""),
+     "verified": (status("Verified","ok"), "Standard protection", "Confirmed by your devices. Last change 3 Nov.<br><span class=\"t3\">Right now only your trusted devices hold your keys, and Orbyn holds no copy of them. Standard’s recovery copy and account recovery are Planned, and so is Advanced protection.</span>", ""),
      "provisional": (status("Confirming","info"), "Standard protection", "Confirmed on this browser. Your other devices confirm it the next time they open.", ""),
      "rollback": (status("Can’t confirm","err"), "Standard protection, last confirmed 3 Nov", "The server showed an older setting than this device has already confirmed. This device keeps the setting it last confirmed until a trusted device confirms it again.", f'<span class="t2" style="font-size:12.5px;display:flex;gap:7px;align-items:center">{ic("laptop")}Open Orbyn on a trusted device to fix this.</span>{ghost("Details", kind="ghost sm")}'),
      "fork": (status("Can’t confirm","err"), "Standard protection, last confirmed 3 Nov", "The server showed two different settings. This device keeps the setting it last confirmed until a trusted device confirms it again.", f'<span class="t2" style="font-size:12.5px;display:flex;gap:7px;align-items:center">{ic("laptop")}Open Orbyn on a trusted device to fix this.</span>{ghost("Details", kind="ghost sm")}'),
@@ -518,14 +518,14 @@ def prot_states():
     return bare(f'<div class="sgrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">{cards}</div>')
 
 def confirm_dialog(conflict=False, failed=False, unset=False):
-    top = (f'<div class="banner info" style="font-size:12.5px">{ic("refresh", style="color:var(--blue)")}Protection was just changed on iPhone 16, so this shows the current setting. Check it and confirm again.</div>' if conflict else "")
+    top = (f'<div class="banner info" style="font-size:12.5px">{ic("refresh", style="color:var(--blue)")}Protection was just changed on another device, so this shows the current setting. Check it and confirm again.</div>' if conflict else "")
     bold = '<b style="color:var(--t1);font-weight:500">Standard protection</b>'
     if unset:
         text = f"No device has set a protection level for this account yet. Confirming sets {bold}."
         row, label = "", "Set Standard protection"
     else:
         text = f"Your account uses {bold}: data is encrypted on your devices, and only your trusted devices hold the keys; Standard’s recovery copy is Planned. Confirming lets this Mac check every later change."
-        row, label = kv("Set on", "MacBook Air · 3 Nov" if not conflict else "iPhone 16 · just now"), "Confirm"
+        row, label = kv("Set on", "A device in your list · 3 Nov" if not conflict else "Another device · just now"), "Confirm"
     err = '<small class="err" role="alert" style="color:var(--red);font-size:12px;text-align:right">Couldn’t confirm. Check your connection and try again.</small>' if failed else ""
     return f'''<div class="dlg" role="dialog" style="width:440px;gap:12px"><h4>Confirm your protection level</h4>{top}
 <p>{text}</p>
@@ -533,7 +533,7 @@ def confirm_dialog(conflict=False, failed=False, unset=False):
 <div class="acts">{ghost("Not now")}{btn(label)}</div>{err}</div>'''
 
 def details_dialog():
-    rows = "".join(kv(k, v) for k, v in [("Reason", "The server showed an older setting"), ("Other reasons", "Signed by a device this account doesn’t list · Signed by a device this browser doesn’t know"), ("Newest setting on the server", "Standard · change 12"), ("Signed by", "MacBook Air · 3 Nov 10:02"), ("Last confirmed on this browser", "Standard · change 14 · 5 Nov")])
+    rows = "".join(kv(k, v) for k, v in [("Reason", "The server showed an older setting"), ("Other reasons", "Signed by a device this account doesn’t list · Signed by a device this browser doesn’t know"), ("Newest setting on the server", "Standard · change 12"), ("Signed by", "A device in your list · 3 Nov 10:02"), ("Last confirmed on this browser", "Standard · change 14 · 5 Nov")])
     return f'''<div class="dlg" role="dialog" style="width:460px;gap:10px"><h4>Protection details</h4><p>For you or Orbyn support. Nothing here is secret.</p><div style="display:flex;flex-direction:column">{rows}</div><div class="acts">{ghost("Copy details", "copy")}{btn("Done")}</div></div>'''
 
 def details_unlisted():
@@ -541,13 +541,13 @@ def details_unlisted():
     return f'''<div class="dlg" role="dialog" style="width:460px;gap:10px"><h4>Protection details</h4><p>For you or Orbyn support. Nothing here is secret.</p><div style="display:flex;flex-direction:column">{rows}</div><p class="t3" style="font-size:12.5px">The device has no name because this account doesn’t list it. If you don’t recognise it, review your devices.</p><div class="acts">{ghost("Copy details", "copy")}{btn("Review devices")}</div></div>'''
 
 def notif_list():
-    rows = [("shield", "Protection was changed to Standard on iPhone 16", "Opens Data protection in your account", "09:41", True),
+    rows = [("shield", "Protection was changed to Standard on another device", "Opens Data protection in your account", "09:41", True),
             ("bell", "Reminder: Send the launch brief to Priya", "Due 12:00", "09:00", False),
             ("users", "Maya shared “Weekend trip” with you", "List", "Yesterday", False)]
     body = "".join(f'<div class="row" style="grid-template-columns:28px minmax(0,1fr) auto 10px"><span>{ic(i)}</span><span class="what" style="white-space:normal"><span style="color:var(--t1)">{t}</span><br><small class="t3">{d}</small></span><span class="meta">{w}</span><span>{"<span class=dot style=background:var(--blue-solid)></span>" if u else ""}</span></div>' for i,t,d,w,u in rows)
     return win("Notifications", ph("Notifications", "1 unread", ghost("Mark all as read", "check2")) + f'<div class="pad">{body}</div>', app="Orbyn Planner", sidebar=_p_side("Notifications"))
 
-notice = acct("Protection", f'<div class="pad" style="max-width:760px;padding-top:24px"><div class="banner" role="status">{ic("shield")}<span>Protection was changed to Standard on <b style="font-weight:500">iPhone 16</b> · today 09:41</span><div class="end">{ghost("Review", kind="ghost sm")}{ghost("Dismiss", kind="ghost sm")}</div></div>{pcard("verified")}</div>')
+notice = acct("Protection", f'<div class="pad" style="max-width:760px;padding-top:24px"><div class="banner" role="status">{ic("shield")}<span>Protection was changed to Standard on another device · today 09:41</span><div class="end">{ghost("Review", kind="ghost sm")}{ghost("Dismiss", kind="ghost sm")}</div></div>{pcard("verified")}</div>')
 
 def code_boxes(v="", err=False):
     cells = "".join(f'<span class="cbox{" err" if err else ""}{" on" if i==len(v) and not err else ""}">{v[i] if i < len(v) else ""}</span>' for i in range(6))
