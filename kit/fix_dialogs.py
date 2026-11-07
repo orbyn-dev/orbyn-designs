@@ -134,7 +134,7 @@ def _dialogs():
 RULE = ("A dialog with no footer actions shows a close X at the top right; a dialog with footer buttons has no X and closes with its Cancel or Escape. "
         "A footerless dialog also closes on Escape and on a tap on the backdrop; a destructive confirm never closes on a backdrop tap. "
         "The X is the page’s icon button with the tooltip “Close”, and focus returns to the control that opened the dialog. "
-        "The rule covers item details, workflow controls, sent files, linked pull requests, Switch branch and the Base directory picker.")
+        "The rule covers item details, workflow controls, sent files, linked pull requests and Switch branch. The Base directory picker has footer buttons, so it has no X.")
 UPD = ("Update everything is the only update action in this dialog; updating one item at a time stays in Providers (agent CLIs) and Projects (the Skills library). "
        "The app row has a “What’s new” disclosure that opens its release notes, and the Skills library row lists the incoming changes; agent CLI rows and rows that are up to date have none.")
 
@@ -195,7 +195,7 @@ def fix(e):
     e = _p_append(e, "new-thread", "The side panel is closed on a draft; there is no launcher.")
     cnt = e.count("<section id=")
     e = re.sub(r"\b\d+ screens, each drawn", "%d screens, each drawn" % cnt, e)
-    e = _p_append(e, "toasts", "Dialogs without footer actions show a close X (see dialog-switch-branch, dialog-base-directory and dialog-sent-files); dialogs with footer buttons stay as drawn.")
+    e = _p_append(e, "toasts", "Dialogs without footer actions show a close X (see dialog-switch-branch and dialog-sent-files); dialogs with footer buttons stay as drawn.")
     return e, info
 
 
