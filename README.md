@@ -6,6 +6,10 @@ Private home of the Orbyn design artifacts: the source files behind the pages pu
 - `previews/` iframe previews used by the orbyn.dev Designs page.
 - `kit/` the Python generators that build these pages (`kit.py`, `fix_chrome.py`, `site.py`, `account.py`, `build_eng.py`, and the rest). Run a generator, then copy its output into `artifacts/`.
 
+## Always work from here
+
+This repo is the one place for the design files and the briefs that go with them (`briefs/`). Never read designs or briefs from a temp or scratchpad folder: those copies go stale. Local clone: `/Users/anhdang/Documents/Github/orbyn-designs`. Pull before you read.
+
 ## Edit and publish
 
 1. Edit the file in `artifacts/` (or regenerate it from `kit/`).
@@ -17,3 +21,7 @@ Keep both in step: this repo and the Artifact server should show the same versio
 ## Not here
 
 Three plan pages are Claude Docs documents, so their content lives in the Docs service, not in a file: Product Line Plan, Monetization Plan, Domains and Hosting Plan. They are listed under `not_here` in `artifacts.json`.
+
+## Briefs
+
+- `briefs/engineering-design-match/BRIEF.md`: shared rules for every Orbyn Engineering design-match worker.
