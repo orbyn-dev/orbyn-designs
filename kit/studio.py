@@ -20,7 +20,7 @@ EXTRA_CSS = """
 .clip.warn{background:var(--amber-bg);box-shadow:inset 0 0 0 1px var(--amber-line)}
 .stu .canvas{grid-column:1;grid-row:1}.stu .insp{grid-column:2;grid-row:1 / span 2}.stu>.tlx{grid-column:1;grid-row:2}
 .ipsec{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:9px}
-.ipsec h6{margin:0;font-size:11.5px;font-weight:500;color:var(--t4)}
+.ipsec h6{margin:0;font-size:11.5px;font-weight:500;color:var(--t3)}
 .iph{display:flex;align-items:center;gap:8px;color:var(--t1)}.iph b{font-weight:500}
 .mf{display:flex;justify-content:space-between;align-items:center;height:30px;padding:0 10px;border-radius:8px;background:var(--raise);color:var(--t3);font-size:12px;gap:8px;min-width:0}
 .mf b{font-weight:400;color:var(--t1);font-family:var(--mono);font-size:11.5px;white-space:nowrap}
@@ -49,7 +49,7 @@ EXTRA_CSS = """
 .scn{display:grid;grid-template-columns:22px 72px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 8px;border-radius:10px;color:var(--t2)}
 .scn.on{background:var(--sel);color:var(--t1)}
 .scn b{font-weight:500;color:var(--t1);display:block}.scn small{color:var(--t3);font-size:11.5px}
-.scn .num2{font-family:var(--mono);font-size:11px;color:var(--t4);text-align:center}
+.scn .num2{font-family:var(--mono);font-size:11px;color:var(--t3);text-align:center}
 .mini-ap{width:44px;height:44px;border-radius:12px;display:inline-grid;place-items:center;background:var(--btn);color:var(--btnt)}
 .mini-ap .ic{width:22px;height:22px}
 .opt{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:9px;color:var(--t2)}
@@ -81,7 +81,7 @@ EXTRA_CSS = """
 .tile{display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--raise);height:96px}
 .qline{display:flex;gap:6px;align-items:center;color:var(--t3);font-size:12px}
 .lyl{display:grid;grid-template-columns:26px minmax(0,1fr) 84px 84px 70px 92px;gap:12px;align-items:center;min-height:40px;border-top:1px solid var(--line);padding:0 4px}
-.lyl.h{color:var(--t4);font-size:11.5px;border-top:0;min-height:26px}
+.lyl.h{color:var(--t3);font-size:11.5px;border-top:0;min-height:26px}
 .lyl.warn{background:var(--amber-bg)}
 .lyl .mono{color:var(--t2)}
 .phsub{color:var(--t3);font-size:12.5px}
@@ -352,7 +352,7 @@ def main_frame(w=520, line="The last train leaves at midnight", sel=True, kind="
 def steps_row(on):
     names = ["Connect your agent", "Choose a starting kind", "Describe the film"]
     return '<div class="lbl" style="display:flex;gap:18px">' + "".join(
-        f'<span style="color:{"var(--t1)" if i == on else "var(--t4)"}">{i+1}  {n}</span>' for i, n in enumerate(names)) + '</div>'
+        f'<span style="color:{"var(--t1)" if i == on else "var(--t3)"}">{i+1}  {n}</span>' for i, n in enumerate(names)) + '</div>'
 
 
 welcome = studio("Welcome", f"""<div class="empty" style="align-items:center;text-align:center;gap:14px">
