@@ -1035,7 +1035,14 @@ Head publisher settings:
   ORBYN_KS_WITNESS_KEYS                  Public keys of the witnesses, 64 hex digits each
   ORBYN_KS_WITNESS_THRESHOLD             How many witnesses must cosign (more than half)
   ORBYN_KS_LOG_KEY_VERSION               Version of the log key in the HSM to sign heads with
-  ORBYN_KS_HEAD_INTERVAL_SECS            How often to publish a head, 60 to 900 seconds</pre></div>''')
+  ORBYN_KS_HEAD_INTERVAL_SECS            How often to publish a head, 60 to 900 seconds
+
+Public API settings:
+
+  ORBYN_KS_PUBLIC_BIND                   Address for the public API (host:port). Without it there is no public API.
+  ORBYN_KS_ALLOWED_ORIGINS               Origins the planner may call from, exact match, separated by commas. No wildcard.
+  ORBYN_KS_CLIENT_IP_HEADER              Header your ingress sets with the client address, for example cf-connecting-ip.
+                                         Trusted only when set.</pre></div>''')
 K_INIT = bare('''<div class="cmp"><h5>Key service: init</h5><span class="spec">Success goes to stdout with exit status 0; errors go to stderr with exit status 1. Trigger: the HSM settings are wrong, or init runs twice. The PIN and database addresses are never printed. The key shown is made up.</span>
 <pre class="mtext">Created the service identity key (version 1). Public key:
 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
@@ -1086,7 +1093,7 @@ error: migration 0004 is recorded as applied, but its file is missing
 
 error: migration 0004 did not finish
   The database may be half-migrated. Restore it from a backup, then run migrate again.</pre></div>''')
-K_SERVE = bare('''<div class="cmp"><h5>Key service: serve start-up</h5><span class="spec">stderr, exit status 1. Trigger: serve starts with a missing HSM key, an unreachable or failing HSM, an unreachable database, an unsafe database user, a bad certificate, key or client authority file, or an address it can't bind. The messages name the setting, never its value.</span>
+K_SERVE = bare('''<div class="cmp"><h5>Key service: serve start-up</h5><span class="spec">stderr, exit status 1. Trigger: serve starts with a missing HSM key, an unreachable or failing HSM, an unreachable database, an unsafe database user, a bad certificate, key or client authority file, an address it can't bind (internal or public), or a client address header that is not a header name. The messages name the setting, never its value.</span>
 <pre class="mtext">error: the service identity key isn't in the HSM (version 1)
   Run init first, or set ORBYN_KS_IDENTITY_VERSION to a version the HSM has.
 
@@ -1123,6 +1130,17 @@ error: the server certificate and key don't match
 error: the key service can't listen on 10.0.0.5:8443
   Another program may be using that port, or the address isn't one this machine has.
   Choose another with ORBYN_KS_INTERNAL_BIND.
+
+error: ORBYN_KS_PUBLIC_BIND is not a valid address
+  Use host:port, for example 127.0.0.1:8480.
+
+error: the key service can't listen on 127.0.0.1:8480
+  Another program may be using that port, or the address isn't one this machine has.
+  Choose another with ORBYN_KS_PUBLIC_BIND.
+
+error: ORBYN_KS_CLIENT_IP_HEADER is not a header name
+  Use a header name such as cf-connecting-ip.
+  Set it only if your ingress sets this header and removes it from outside requests.
 
 error: the key service can't watch for the reload signal
   The operating system refused to install the signal handler. Start the service from a service manager or a normal shell, then try again.</pre></div>''')
@@ -1188,12 +1206,12 @@ error: unknown command 'frobnicate'
   Run orbyn-keyservice --help to see the commands.</pre></div>''')
 KS_GROUP = ("Key service", [
  ("ks-help", "Help text: commands", "The top-level help: what the key service is, and its four commands, serve, migrate, init and init-log-key.", K_HELP),
- ("ks-help-settings", "Help text: settings", "One line per environment variable, with the head publisher settings in a second block. Only the identity version has a default. The PIN and database addresses are marked as never printed.", K_HELP_SET),
+ ("ks-help-settings", "Help text: settings", "One line per environment variable, with the head publisher settings and the public API settings in their own blocks. Only the identity version has a default. The PIN and database addresses are marked as never printed.", K_HELP_SET),
  ("ks-init", "init", "What init prints on success, and its errors, including HSM login and device errors. The public key is made up.", K_INIT),
  ("ks-init-log-key", "init-log-key", "Makes log key 1 in the HSM and prints its public key once. Its help line is in ks-help.", K_INITLOG),
  ("ks-config-errors", "Missing settings and bad commands", "A required setting that is not set or not valid, no command, and an unknown command.", K_CONFIG),
  ("ks-migrate", "migrate errors", "Database and runtime-role errors, and the migration states: failed, changed after it was applied, file missing, did not finish. Each hint gives the next step.", K_MIGRATE),
- ("ks-serve", "serve start-up errors", "Everything that can stop serve before it listens. One message per file, named by its setting.", K_SERVE),
+ ("ks-serve", "serve start-up errors", "Everything that can stop serve before it listens, including the public API address (checked before anything is bound) and the client address header. One message per file, named by its setting.", K_SERVE),
  ("ks-reload", "Reload on SIGHUP", "A success line and a failure line, in the log, not stderr.", K_RELOAD),
  ("ks-publisher", "Head publisher start-up errors", "Errors for the head publisher settings. Plain http is allowed only on a loopback address in development; the log key is chosen by version, never given as a public key.", K_PUBLISHER),
 ])
