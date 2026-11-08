@@ -1,0 +1,150 @@
+# Posts a screenshot preview of every design frame a pull request changes: before and after, in
+# Light, Dark and Dim, so the owner can review the look without opening the HTML.
+#
+# Screenshots go to the `pr-previews` branch (one folder per pull request, removed when it closes);
+# the comment links them with `?raw=true`, which signed-in members of this private repository can see.
+# The workflow run also keeps the changed pages and every screenshot as a download.
+name: Design preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - artifacts/**
+      - previews/**
+      - tools/pr-preview/**
+      - .github/workflows/design-preview.yml
+
+concurrency:
+  group: design-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write # pushes the screenshots to the pr-previews branch
+  pull-requests: write # posts and updates the preview comment
+
+jobs:
+  preview:
+    name: Design preview
+    # Same-repository pull requests only: the renderer is taken from the pull request itself.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Base copy and changed files
+        run: |
+          set -euo pipefail
+          git worktree add "$RUNNER_TEMP/base" "$BASE_SHA"
+          git diff --name-only "$BASE_SHA" "$HEAD_SHA" > "$RUNNER_TEMP/changed.txt"
+          cat "$RUNNER_TEMP/changed.txt"
+
+      - name: Install the renderer
+        working-directory: tools/pr-preview
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Test the renderer
+        working-directory: tools/pr-preview
+        run: npm test
+
+      - name: Render the changed frames
+        working-directory: tools/pr-preview
+        run: |
+          set -euo pipefail
+          short="${HEAD_SHA:0:7}"
+          node render.mjs \
+            --base "$RUNNER_TEMP/base" --head "$GITHUB_WORKSPACE" \
+            --changed "$RUNNER_TEMP/changed.txt" --out "$RUNNER_TEMP/out" \
+            --max 12 --selftest \
+            --url "https://github.com/${REPO}/blob/pr-previews/pr-${PR}/${short}" \
+            --run-url "$RUN_URL" --sha "$HEAD_SHA"
+
+      - name: Publish the screenshots
+        run: |
+          set -euo pipefail
+          short="${HEAD_SHA:0:7}"
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          url="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          work="$RUNNER_TEMP/previews-branch"
+          rm -rf "$work"
+          if git ls-remote --exit-code --heads "$url" pr-previews >/dev/null 2>&1; then
+            git clone --quiet --depth 1 --branch pr-previews "$url" "$work"
+          else
+            mkdir "$work"
+            git -C "$work" init --quiet -b pr-previews
+            git -C "$work" remote add origin "$url"
+          fi
+          cd "$work"
+          rm -rf "pr-${PR}"
+          mkdir -p "pr-${PR}/${short}"
+          cp -R "$RUNNER_TEMP/out/images" "pr-${PR}/${short}/images"
+          git add -A
+          git commit --quiet -m "previews for pull request ${PR} at ${short}"
+          for attempt in 1 2 3 4; do
+            git push --quiet origin pr-previews && exit 0
+            git pull --quiet --rebase origin pr-previews
+          done
+          echo "could not push the screenshots" >&2
+          exit 1
+
+      - name: Post the preview comment
+        run: |
+          set -euo pipefail
+          existing=$(gh api "repos/${REPO}/issues/${PR}/comments" --paginate \
+            -q '.[] | select(.user.login == "github-actions[bot]") | select(.body | startswith("<!-- design-preview -->")) | .id' | head -1)
+          if [ -n "$existing" ]; then
+            gh api -X PATCH "repos/${REPO}/issues/comments/${existing}" -F body=@"$RUNNER_TEMP/out/comment.md" >/dev/null
+          else
+            gh api "repos/${REPO}/issues/${PR}/comments" -F body=@"$RUNNER_TEMP/out/comment.md" >/dev/null
+          fi
+
+      - name: Collect the changed pages
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/out/pages"
+          while read -r f; do
+            case "$f" in artifacts/*.html|previews/*.html) mkdir -p "$RUNNER_TEMP/out/pages/$(dirname "$f")"; cp "$f" "$RUNNER_TEMP/out/pages/$f" ;; esac
+          done < "$RUNNER_TEMP/changed.txt"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: design-preview-pr-${{ github.event.pull_request.number }}
+          path: ${{ runner.temp }}/out
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Say so when the preview failed
+        if: failure()
+        run: |
+          body="<!-- design-preview -->
+          ## Design preview
+
+          The preview could not be built for \`${HEAD_SHA:0:7}\`. See the [workflow run](${RUN_URL}). The design files are unaffected; ask the designer to attach screenshots by hand."
+          existing=$(gh api "repos/${REPO}/issues/${PR}/comments" --paginate \
+            -q '.[] | select(.user.login == "github-actions[bot]") | select(.body | startswith("<!-- design-preview -->")) | .id' | head -1)
+          if [ -n "$existing" ]; then
+            gh api -X PATCH "repos/${REPO}/issues/comments/${existing}" -f body="$body" >/dev/null
+          else
+            gh api "repos/${REPO}/issues/${PR}/comments" -f body="$body" >/dev/null
+          fi
