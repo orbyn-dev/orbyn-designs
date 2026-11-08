@@ -175,10 +175,34 @@ def _stale(e):
     return _p_append(e, "pr-detail-merge-dialog", STALE_NOTE)
 
 
+RATE_NOTE = "The time is an estimate from the pause. If the forge is still limiting when it passes, the banner stays and shows the next check time (see pr-tb-filter-still-limited)."
+MENU_NOTE = "Request changes is not in this menu: the review button is its only entry."
+
+
+def _still_limited(e):
+    """2026-11-08 (Engineering 2): the estimate has passed and the forge still limits; and no Request changes in the ··· menu."""
+    if 'id="pr-tb-filter-still-limited"' not in e:
+        s = _clone(e, "pr-tb-filter-rate-limited", "pr-tb-filter-still-limited", "Toolbar: filters still paused after the estimated time",
+                   "The reset time in the banner is an estimate from the service’s pause. If the time passes and the forge is still limiting, the banner stays and its line becomes "
+                   "“Still limited. Checking again at 14:07.” There is no Retry button: the next check is automatic. The chips stay paused. "
+                   "When a check succeeds the banner goes away by itself and the filters apply again.")
+        old = "GitHub is limiting requests, so the reviewer and check filters are paused. They resume at 14:05."
+        assert old in s, "banner text not found"
+        s = s.replace(old, "GitHub is still limiting requests, so the reviewer and check filters stay paused. Still limited. Checking again at 14:07.", 1)
+        e = _after_sec(e, "pr-tb-filter-rate-limited", s)
+        e = _toc(e, "pr-tb-filter-rate-limited", "pr-tb-filter-still-limited", "Toolbar: filters still paused after the estimated time")
+    if RATE_NOTE not in e:
+        e = _p_append(e, "pr-tb-filter-rate-limited", RATE_NOTE)
+    if MENU_NOTE not in e:
+        e = _p_append(e, "pr-detail-menu", MENU_NOTE)
+    return e
+
+
 def fix(e):
     e = _review(e)
     e = _rate_limited(e)
     e = _stale(e)
+    e = _still_limited(e)
     return _count_screens(e)
 
 
