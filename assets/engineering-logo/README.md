@@ -29,8 +29,9 @@ In the app the dot takes `--logo-accent` (the blue `c1`), and ring and prompt ta
 | `symbol-dark.svg` | 512 viewBox | The mark alone, for dark backgrounds |
 | `symbol-mono.svg` | 512 viewBox | One colour (`currentColor`), dot knocked out of the ring |
 | `symbol-512.png` | 512 px | The mark on a transparent background |
-| `symbol-16.svg`, `symbol-20.svg`, `symbol-24.svg` | 16, 20, 24 | Title bar, sidebar, settings headers. Drawn on the pixel grid; ring and prompt take `currentColor`, the dot takes `--logo-accent` (blue by default). Do not scale the large file down |
-| `tray-template.svg`, `tray-template.png`, `tray-template@2x.png` | 18 px, 36 px | macOS menu bar template image: black on transparent, one colour. Windows tray: tint white or black |
+| `symbol-16.svg`, `symbol-20.svg`, `symbol-24.svg` | 16, 20, 24 | Sidebar, list and dialog rows, settings headers, the OS window icon. Not the title bar. Drawn on the pixel grid; ring and prompt take `currentColor`, the dot takes `--logo-accent` (blue by default). Do not scale the large file down |
+| `tray-template.svg`, `tray-template.png`, `tray-template@2x.png` | 18 px, 36 px | Black on transparent, one colour. macOS menu bar template image (macOS tints it). Windows tray on a light taskbar |
+| `tray-template-white.svg`, `tray-template-white.png`, `tray-template-white@2x.png` | 18 px, 36 px | White on transparent, for dark taskbars. Windows picks the black or the white file by the taskbar theme. The colour app icon is not used in the tray |
 | `app-icon-1024-light.svg`, `.png` | 1024 | macOS app icon. 824 px tile (corner radius 184) centred, 100 px clear, no shadow baked in |
 | `app-icon-1024-dark.svg`, `.png` | 1024 | The same, dark variant |
 | `Orbyn-Engineering.icns` | 16 to 1024 | macOS icon set built from the above (16 and 32 use the tile drawings below) |
@@ -44,6 +45,7 @@ In the app the dot takes `--logo-accent` (the blue `c1`), and ring and prompt ta
 ## Rules
 
 - Clear space is the dot's diameter (12% of the mark) on every side. Smallest size is 16 px.
-- One mark per place: the title bar and About carry it; the thread list does not.
+- One mark per place: About, the update rows and the blank states carry it; the thread list and the unified 44 px title bar do not.
 - Next to Orbyn Planner's mark the two differ by the blue dot at 1:30 and the prompt inside the ring.
 - Never recolour the dot, stretch the mark, or add a shadow, outline or gradient.
+- The dark tile (`#101010`) on Dark and Dim backgrounds is 1.03 to 1.15:1 by design; its 1 px border carries the edge, as Apple's icons do.
