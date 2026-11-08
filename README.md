@@ -4,6 +4,7 @@ Private home of the Orbyn design artifacts: the source files behind the pages pu
 
 - `artifacts/` the published pages, one HTML file each (see `artifacts.json` for the URL of each).
 - `previews/` iframe previews used by the orbyn.dev Designs page.
+- `tools/pr-preview/` renders the frames a pull request changes (before and after, Light, Dark and Dim) for the owner's review; see [CONTRIBUTING.md](CONTRIBUTING.md).
 - `kit/` the Python generators that build these pages (`kit.py`, `fix_chrome.py`, `site.py`, `account.py`, `build_eng.py`, and the rest). Run a generator, then copy its output into `artifacts/`.
 
 ## Always work from here

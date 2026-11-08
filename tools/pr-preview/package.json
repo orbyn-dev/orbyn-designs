@@ -1,0 +1,12 @@
+{
+  "name": "orbyn-designs-pr-preview",
+  "private": true,
+  "type": "module",
+  "description": "Renders the frames a design pull request changes, before and after, in Light, Dark and Dim.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "playwright": "1.64.1"
+  }
+}
