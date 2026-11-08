@@ -154,3 +154,9 @@ f16, f32 = tmpng('tile-16-light.svg', 16, 'fav'), tmpng('tile-32-light.svg', 32,
 f48 = tmpng('tile-512-light.svg', 48, 'fav')
 subprocess.run(['magick', f16, f32, f48, os.path.join(OUT, 'favicon.ico')], check=True)
 shutil.rmtree(tmp)
+
+# white tray variant for dark taskbars and menu bars (decision 2026-11-09)
+_w = open(os.path.join(OUT, 'tray-template.svg')).read().replace('#000', '#fff')
+write('tray-template-white.svg', _w)
+for sc, px in ((1, 18), (2, 36)):
+    subprocess.run(['rsvg-convert', '-w', str(px), '-h', str(px), os.path.join(OUT, 'tray-template-white.svg'), '-o', os.path.join(OUT, 'tray-template-white%s.png' % ('' if sc == 1 else '@2x'))], check=True)
