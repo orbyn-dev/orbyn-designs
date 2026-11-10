@@ -14,13 +14,13 @@ Keep the existing hierarchy, but move every non-pill Planner surface one deliber
 
 | Role | Current | Proposed | Examples |
 | --- | ---: | ---: | --- |
-| Small inner marks | 2–3 px | unchanged | colour swatch, skeleton, thin bar |
+| Small inner marks | 2–3 px | unchanged | colour swatch, thin bar |
 | Checkbox | 5 px | 6 px | task check |
 | Segmented thumb | 7 px | 8 px | selected segment inside its track |
 | Compact row or icon control | 8 px | 10 px | menu row, icon button, small button, select |
 | Standard control | 9 px | 10 px | search, button, ghost button, segment track |
 | Field and raised item | 10 px | 12 px | field, choice row, task card |
-| Main surface | 12 px | 14 px | card, stat, board lane, toast, desktop sheet |
+| Main surface | 12 px | 14 px | card, stat, board lane, menu, toast, desktop sheet |
 | Banner and callout | 14 px | 16 px | offline banner, assistant ask box |
 | Shell and dialog | 16 px | 20 px | app stage, auth card, dialog |
 | Phone sheet | 22 px | 24 px | month sheet, phone sheet top edge |
