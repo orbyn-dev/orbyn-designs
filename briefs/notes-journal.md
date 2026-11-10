@@ -100,8 +100,8 @@ Reference for look and density: `#journal-phone`.
 ## Not in scope here
 
 `artifacts/orbyn-dev-designs.html`, `previews/` and `kit/previews.py` are untouched. Follow-up for the
-site owner: `previews/notes-journal.html` and `notes-journal-month.html` still show the old numbered
-heatmap until they are regenerated from the board.
+site owner: `previews/notes-journal.html` still shows the old numbered heatmap, and
+`notes-journal-web-lock.html` lacks Forgot passcode?, until they are regenerated from the board.
 
 ## Delivered (revision 2)
 
