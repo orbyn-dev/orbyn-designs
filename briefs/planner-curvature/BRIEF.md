@@ -1,12 +1,14 @@
 # Planner curvature: a softer radius scale
 
-Status: proposal, not approved. No frame has been changed yet.
+Status: applied in this PR for review; not approved. No app code has changed.
 
 ## Why
 
 The owner reports that the Planner app reads slightly softer than the current Planner frames, likes that softer read, and wants the design source to follow it rather than flattening the app back to the frames.
 
 This is a design-direction change, not a token-drift fix. In the current app tree (`fce580b`) and the current design source (`14d6986`), the shared values already agree on most surfaces: `.search` is 9 px, `.nav` 8 px, `.btn` 9 px, `.card`/`.stat`/`.lane` 12 px, `.tcard`/`.field` 10 px, `.banner` 14 px and `.authcard` 16 px on both sides. The proposal therefore changes the shape language deliberately and applies it consistently; it does not pretend the current values are wrong.
+
+This PR applies the scale to `artifacts/planner-designs.html` and regenerates the seven `previews/planner-*.html` files from it. Every Planner stage/window carries `data-curvature="soft"` so the PR preview renderer captures the shared CSS change; no frame content was hand-edited.
 
 ## Proposed scale
 
@@ -43,12 +45,11 @@ The change reaches every Planner frame that uses the shared classes `.nav`, `.se
 
 ## Implementation plan
 
-1. Update the shared radius values in the Planner generator sources under `kit/` first. Do not hand-edit individual frames.
-2. Regenerate `artifacts/planner-designs.html` and the `previews/planner-*.html` files from the kit.
-3. Run the design-preview renderer over every changed Planner frame in Light, Dark and Dim at 1160 × 700 and 390 × 730.
-4. Review the three highest-risk groups first: nested cards on the Today board, dialogs and popovers over the page, and the phone sheet's top corners.
-5. Keep copy, spacing, type, colour, motion and data unchanged. This is a radius-only pass.
-6. After the design merges, the Planner app gets a separate PR: map the new values to `web/src/styles/tokens.css` and replace the affected `--r-*` uses. The app PR cites this design PR and the changed frame ids.
+1. Applied in this PR: update the radius values in `artifacts/planner-designs.html` and regenerate the seven `previews/planner-*.html` files from that artifact. The old `kit/build_planner.py` still points at a scratchpad, so it cannot reproduce the current artifact; no frame markup was hand-edited.
+2. The PR preview renders the changed Planner frames in Light, Dark and Dim; the first twelve are in the comment and every frame is in the workflow download.
+3. Review the three highest-risk groups first: nested cards on the Today board, dialogs and popovers over the page, and the phone sheet's top corners.
+4. Keep copy, spacing, type, colour, motion and data unchanged. This is a radius-only pass.
+5. After the design merges, the Planner app gets a separate PR: map the new values to `web/src/styles/tokens.css` and replace the affected `--r-*` uses. The app PR cites this design PR and the changed frame ids.
 
 ## Acceptance
 
