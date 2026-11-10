@@ -1,12 +1,12 @@
 import re, json, html
 ROOT = "/private/tmp/claude-501/-Users-anhdang-Documents-Github-orbyn-engineering/7f8989a2-8032-45bc-a45a-f3338b757961/scratchpad"
-P = open(ROOT + "/out/planner_orig.html").read()
+P = open(ROOT + "/out/planner_orig.html", encoding="utf-8").read()
 nbefore = len(re.findall(r'<section id="', P))
-ext = json.load(open(ROOT + "/out/planner_ext.json"))
-more = json.load(open(ROOT + "/out/planner_more.json"))
-extra_css = open(ROOT + "/kit/extra.css").read()
-extra_icons = open(ROOT + "/kit/icons-extra.svg").read()
-base_icons = open(ROOT + "/kit/icons.svg").read()
+ext = json.load(open(ROOT + "/out/planner_ext.json", encoding="utf-8"))
+more = json.load(open(ROOT + "/out/planner_more.json", encoding="utf-8"))
+extra_css = open(ROOT + "/kit/extra.css", encoding="utf-8").read()
+extra_icons = open(ROOT + "/kit/icons-extra.svg", encoding="utf-8").read()
+base_icons = open(ROOT + "/kit/icons.svg", encoding="utf-8").read()
 
 # a. css onto the main style block
 i = P.index("/* Layout")
@@ -61,6 +61,7 @@ new_n = (f'<p class="note">Sample data, not your planner. {after} screens, each 
          'They cover Booking and linked notes, then the states of every panel, tab and list: loading, empty, error, offline, selected, dragging and archived. '
          'Amber means the person must act and red means something failed. Calendar, list and project colours are content the person chose and stay in colour. There is no 3D calendar view. On a narrow screen, scroll each window sideways.</p>')
 P = P.replace(old_n, new_n)
-open(ROOT + "/pub/orbyn-planner-designs.html", "w").write(P)
-open(ROOT + "/out/planner_full.html", "w").write('<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + P)
+P = '<meta charset="utf-8">\n' + P
+open(ROOT + "/pub/orbyn-planner-designs.html", "w", encoding="utf-8").write(P)
+open(ROOT + "/out/planner_full.html", "w", encoding="utf-8").write('<meta name="viewport" content="width=device-width,initial-scale=1">' + P)
 print("sections", nbefore, "->", after, "sidebars", n_side, "bytes", len(P))
