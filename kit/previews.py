@@ -23,6 +23,8 @@ STATIC = {
     "notes-linked-task":    ("notes", "planner-task", 0, "Orbyn Notes, note linked to a Planner task"),
     "notes-study":          ("notes", "session", 0, "Orbyn Notes, Study session"),
     "notes-journal":        ("notes", "journal-today", 0, "Orbyn Notes, Journal"),
+    "notes-journal-month":  ("notes", "journal-habits-any", 0, "Orbyn Notes, Journal month with six habits"),
+    "notes-journal-web-lock": ("notes", "journal-web-lock", 0, "Orbyn Notes, locked Journal on the web"),
     "notes-phone":          ("notes", "phones-notes", 0, "Orbyn Notes on a phone"),
     "studio-storyboard":    ("studio", "storyboard", 0, "Orbyn Studio, storyboard"),
     "studio-editor":        ("studio", "editor", 0, "Orbyn Studio, canvas and timeline"),
