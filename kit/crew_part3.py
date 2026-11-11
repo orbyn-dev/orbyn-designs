@@ -304,7 +304,7 @@ revoke_dlg = ('<div class="cwdlg" style="width:500px"><h4>Revoke “Aider in my 
               '<div class="ra"><span class="ghost">Keep it</span><span class="btn cwbtnred">Revoke member</span></div></div>')
 add_in("6. Members and joining", "join-revoke", "Revoke a member",
        "Revoking says exactly what happens: the token stops working, the member leaves the crew, its leases are released, and what it reported stays, marked. Red only on the confirming button.",
-       stage(window(page("Map", canvas(std_nodes() + [join_new], edges([elbow(232, 250, 290, 65), elbow(232, 250, 290, 225), elbow(232, 250, 290, 385), elbow(232, 250, 290, 545)], h=620), 640) + legend(), inbox=4, head=add_member_head(n_workers="4 workers")) + modal(revoke_dlg), crew_n="4", style="height:860px")))
+       stage(window(page("Map", canvas(std_nodes() + [join_new, join_sub], edges([elbow(232, 250, 290, 65), elbow(232, 250, 290, 225), elbow(232, 250, 290, 385), elbow(232, 250, 290, 545)], h=620), 640) + legend(), inbox=4, head=add_member_head(n_workers="4 workers")) + modal(revoke_dlg), crew_n="4", style="height:860px")))
 
 tok_rows = [("Aider in my terminal", "Used · member joined 14:02", "1 hour · used at 14:02, so it can’t be used again", "active", "Revoke"),
             ("Cloud accessibility agent", "Not used yet", "1 hour · expires in 41 min", "waiting", "Revoke"),
@@ -359,7 +359,7 @@ add_in("7. Leases", "lease-granted", "A lease granted",
        stage(window(page("Map", canvas([n.replace("auth/*.test.ts</span></div>", "auth/redirect.ts</span></div>") if i == 2 else (n.replace("auth/redirect.ts</span></div>", "released</span></div>") if i == 1 else n) for i, n in enumerate(std_nodes())], std_edges(), 560) + legend(), inbox=4, banner=granted_banner), crew_n="4", style="height:820px")))
 
 xfer = ('<div class="cwdlg" style="width:560px"><h4>Claude Code hands over auth/redirect.ts</h4><p>Claude Code finished its edit and transfers the lease straight to Codex, so nobody else can take it in between. A transfer is recorded as one event.</p>'
-        '<div style="display:grid;grid-template-columns:1fr 40px 1fr;gap:6px;align-items:center"><div class="fbx"><h6>From</h6><p style="color:var(--t1)">Claude Code · Sonnet 5.5</p><p>crew/redirect-impl · commit a41c9e2</p></div><div style="text-align:center;color:var(--t3)">' + ic("right") + '</div>'
+        '<div style="display:grid;grid-template-columns:1fr 40px 1fr;gap:6px;align-items:stretch"><div class="fbx"><h6>From</h6><p style="color:var(--t1)">Claude Code · Sonnet 5.5</p><p>crew/redirect-impl · commit a41c9e2</p></div><div style="display:flex;align-items:center;justify-content:center;color:var(--t3)">' + ic("right") + '</div>'
         '<div class="fbx"><h6>To</h6><p style="color:var(--t1)">Codex · GPT-5.5</p><p>crew/redirect-tests · reads a41c9e2 before it writes</p></div></div>'
         '<div class="ra"><span class="ghost">Open leases</span></div></div>')
 add_in("7. Leases", "lease-transfer", "A lease transferred",
@@ -369,7 +369,7 @@ add_in("7. Leases", "lease-transfer", "A lease transferred",
 conf = ('<div class="cwdlg" style="width:600px"><h4>Two workers want auth/session.ts' + preview() + '</h4><p>Both asked within the same minute, and neither holds it. Lease conflicts go to the lead, who decides which one waits.</p>'
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="fbx"><h6>Claude Code · Sonnet 5.5</h6><p>Move session helpers to auth/session.ts (a task already running)</p></div>'
         '<div class="fbx"><h6>Codex · GPT-5.5</h6><p>Add session tests (starts when the file is free)</p></div></div>'
-        f'<div class="fbx amber"><h6>{ic("clock")} The lead is deciding</h6><p>Claude Code · Opus 5.5 is reading both briefs. If it can’t decide in 2 minutes, this moves to your Needs you inbox with both briefs side by side.</p></div>'
+        f'<div class="fbx"><h6>{ic("clock")} The lead is deciding</h6><p>Claude Code · Opus 5.5 is reading both briefs. If it can’t decide in 2 minutes, this moves to your Needs you inbox with both briefs side by side.</p></div>'
         '<div class="ra"><span class="ghost">Decide it myself</span><span class="btn">Open both briefs</span></div></div>')
 add_in("7. Leases", "lease-conflict", "A lease conflict goes to the lead",
        "Two requests for the same paths are a conflict, and it goes to the lead. The card shows both briefs and who is deciding. If the lead can’t decide within the time it is given, the conflict moves to the Needs you inbox, as the only amber thing, with both briefs side by side. The person can also decide at once.",
@@ -378,11 +378,11 @@ add_in("7. Leases", "lease-conflict", "A lease conflict goes to the lead",
 exp_banner = (f'<div class="cwbn amber">{ic("clock")}<span><b>Claude Code’s lease on auth/redirect.ts expired at 14:50.</b> Its next write to that file will be refused until it renews the lease or another worker takes it.</span><span class="acts"><span class="btn">Renew for 15 min</span><span class="ghost">Release it</span></span></div>')
 add_in("7. Leases", "lease-expired", "A lease expired",
        "A lease has an end time. When it passes, the holder’s next write to those paths is refused until it renews or another worker gets the lease. The banner says what will happen and offers one action to renew; it is amber because it needs a decision.",
-       stage(window(page("Map", canvas(std_nodes(), std_edges(), 560) + legend(), inbox=4, banner=exp_banner), crew_n="4", style="height:820px")))
+       stage(window(page("Map", canvas([n.replace("auth/redirect.ts</span></div>", "expired</span></div>") if i == 1 else n for i, n in enumerate(std_nodes())], std_edges(), 560) + legend(), inbox=4, banner=exp_banner), crew_n="4", style="height:820px")))
 
-guard = ('<div class="cwguard">$ git commit -m "Use next in the auth redirect"\n<span class="e">orbyn pre-commit: commit refused</span>\n  auth/session.ts is leased to Claude Code · Sonnet 5.5 (crew/redirect-impl) until 14:50\n  staged by: Codex · GPT-5.5 (crew/redirect-tests)\n  Request the lease with crew.lease.request, then commit again.</div>')
+guard = ('<div class="cwguard">$ git commit -m "Use next in the auth redirect"\n<span class="e">orbyn pre-commit: commit refused</span>\n  auth/redirect.ts is leased to Claude Code · Sonnet 5.5 (crew/redirect-impl) until 14:50\n  staged by: Codex · GPT-5.5 (crew/redirect-tests)\n  Request the lease with crew.lease.request, then commit again.</div>')
 guard_dr = ('<div class="cwdet" style="width:360px"><div class="dh"><b>Codex · GPT-5.5</b><div style="display:flex;gap:6px">' + lv("L2") + sp("blocked", "Blocked by a lease") + '</div></div>'
-            '<div class="kv2"><span>Blocked on</span><b>auth/session.ts</b><span>Held by</span><b>Claude Code · Sonnet 5.5, until 14:50</b><span>Since</span><b>14:41</b></div>'
+            '<div class="kv2"><span>Blocked on</span><b>auth/redirect.ts</b><span>Held by</span><b>Claude Code · Sonnet 5.5, until 14:50</b><span>Since</span><b>14:41</b></div>'
             '<div class="dh2">What the guard said</div><div style="padding:0 14px">' + guard + '</div>'
             '<div class="dh2">What Crew did</div><div class="msg"><small>Message · live</small>The commit was refused because of a lease. Ask for the lease, then commit again.</div>'
             '<div class="da"><span class="btn">Open the lease request</span><span class="ghost">Open the worker</span></div></div>')
@@ -497,7 +497,7 @@ empty_state = ('<div class="cwstate"><b>No messages yet</b><p>Workers talk to ea
 LE = lanes_svg(LANES[:2], [], [(0, 5, 95, "k", "Lead · starting"), (1, 14, 30, "b", "Running")], pitch=40, compact=True, w=760).replace('<div class="ltl" style="', '<div class="ltl" style="flex:none;')
 add_in("8. Conversation lanes and route", "lanes-empty", "Lanes, nothing said yet",
        "Before any message the page says what will appear here and offers the Flow view. The worker lanes are still listed, so the page isn’t blank.",
-       stage(window(f'<div class="cwpg">{page_head(n_workers="2 workers")}{tabs("Lanes", 0)}<div style="padding:8px 20px 0">{LE}</div>{empty_state}</div>', crew_n="1")))
+       stage(window(f'<div class="cwpg">{page_head(n_workers="2 workers")}{tabs("Lanes", 0)}<div style="padding:8px 20px 0">{LE}</div>{empty_state}</div>', crew_n=None)))
 
 
 def msg_item(t, a, b, kind, text, extra=""):
@@ -621,7 +621,7 @@ many_items = "".join(nyi(i + 1, t, f'<span>{w}</span>', c, abtn("Open", "ghost")
 add_in("9. Needs you", "needsyou-many", "Needs you with many items",
        "With many items the list groups by project and crew, and shows a count in each group header; the first group is open and the rest collapse. A single-line item keeps its risk and the cost of waiting. The inbox scrolls inside, and the header’s count is the real total.",
        stage(window(page("Inbox", f'<div class="cwtool"><span class="fil on">All projects · 27</span><span class="fil">orbyn-engineering 21</span><span class="fil">orbyn-designs 6</span><span style="margin-left:auto">Showing the top 4 of 27 · the rest are grouped below</span></div>'
-                          f'<div style="padding:12px 20px;display:flex;flex-direction:column;gap:8px;overflow:hidden;min-height:0">{many_items}<div class="cwacc">{ic("right")}<b style="font-weight:500">Usage page crew</b><span class="n">9</span></div><div class="cwacc">{ic("right")}<b style="font-weight:500">Docs refresh crew</b><span class="n">14</span></div></div>', inbox=47, n_workers="9 workers"), crew_n="27")))
+                          f'<div style="padding:12px 20px;display:flex;flex-direction:column;gap:8px;overflow:hidden;min-height:0">{many_items}<div class="cwacc">{ic("right")}<b style="font-weight:500">Usage page crew</b><span class="n">9</span></div><div class="cwacc">{ic("right")}<b style="font-weight:500">Docs refresh crew</b><span class="n">14</span></div></div>', inbox=27, n_workers="9 workers"), crew_n="27")))
 
 nar_inbox = ('<div style="padding:6px 10px;display:flex;flex-direction:column;gap:8px;overflow:hidden;min-height:0;flex:1">'
              '<div class="cwcard cneeds csm"><div class="k"><b>Approval</b>· High · hard to undo</div><div class="t">Run “npm publish --dry-run” in auth/</div><div class="e">Claude Code · Sonnet 5.5</div><div class="ln amb">Waiting holds 1 task and 1 lease</div><div class="ca"><span class="btn">Approve</span><span class="ghost">Deny</span></div></div>'

@@ -452,7 +452,7 @@ od_items = (rrow("Medium", "Move session helpers to auth/session.ts", "Merged by
 add_in(GRV, "review-overdue", "A review that is overdue",
        "When the review window passes, the item turns amber (it needs you), says how late it is, and stays at the top of its tier. Nothing about the merge changes: it is on main. An overdue review is a reminder to the person, never a block, and the daily digest lists it.",
        stage(cwin(sub_nav("Review queue") + '<div class="cwbn amber">' + ic("clock") + '<span><b>1 review is overdue.</b> The review windows are 4 hours for High risk and 24 hours for Medium. You can change them in Settings › Crew.</span><span class="acts"><span class="ghost">Settings</span></span></div>'
-                  + rq_tool.replace("Overdue 0", "Overdue 1") + f'<div style="padding:4px 20px 12px;display:flex;flex-direction:column;gap:8px;overflow:hidden;min-height:0">{od_items}</div>', tab="Review", inbox=3)))
+                  + rq_tool.replace("Overdue 0", "Overdue 1") + f'<div style="padding:4px 20px 12px;display:flex;flex-direction:column;gap:8px;overflow:hidden;min-height:0">{od_items}</div>', tab="Review", inbox=4)))
 
 rv_items = (rrow("Medium", "Rename the legacy returnTo helper", "Merged 12:10 · reverted by Crew at 15:34 · Claude Code · Sonnet 5.5", [(ic("alert"), "Main broke at 15:11"), (ic("ok"), "Revert checked on the combined state"), (ic("info"), "Cause was certain")], "Reverted automatically · the fix brief is queued", btn("Open the revert") + btn("Comment", "ghost"), "rv")
             + rrow("Medium", "Use next in the auth redirect", "Merged by Crew at 14:32 · Claude Code · Sonnet 5.5 · crew/redirect-impl", PF2, "Review by Sun 8 Nov, 14:32 · 22 h left", A3))

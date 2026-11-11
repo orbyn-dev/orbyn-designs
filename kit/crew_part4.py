@@ -16,6 +16,7 @@ PART4_CSS = """
 .clm .cmi svg{width:12px;height:12px}
 .clm .cmi.cok{background:var(--green-bg);color:var(--green)}
 .clm .cmi.cbad{background:var(--red-bg);color:var(--red)}
+.app:not([data-th="dark"]):not([data-th="dim"]) .clm.csel .st.ok{color:#065f46}
 .clm .cmi.cold{background:var(--raise);color:var(--t2)}
 .clm .cmi.cunv{box-shadow:inset 0 0 0 1.5px var(--t4);border:0;color:var(--t3);background:transparent}
 .clm .cmi.crun{background:var(--blue-bg);color:var(--blue)}
