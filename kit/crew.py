@@ -4,7 +4,7 @@ The page reuses the head (tokens, CSS, icons, theme switch script) and the shell
 markup (unified title row, sidebar, thread, side panel) of the published Engineer
 Designs, so Crew is drawn in the same pieces and never forks a second chat.
 Idempotent: re-running rewrites the same file.
-Part 1: decisions, placement, Crew map, Taskboard.
+Part 1: decisions, placement, Crew map, Taskboard. Part 2: Flow (crew_flow.py). Part 3: levels, join, leases, lanes, route, Needs you (crew_part3.py).
 """
 import os, re
 
@@ -45,7 +45,8 @@ STATE = {
     "needs": ("warn", "Needs you", False, None),
     "passed": ("ok", "Passed", False, None),
     "failed": ("err", "Failed", False, None),
-    "stale": ("neutral", "Stale", False, "clock"),
+    "stale": ("neutral", "Quiet", False, "clock"),
+    "stuck": ("warn", "May be stuck", False, "clock"),
     "blocked": ("neutral", "Blocked", False, "lock"),
     "cancelled": ("neutral", "Cancelled", False, None),
     "stopped": ("neutral", "Stopped", False, None),
@@ -245,7 +246,7 @@ def page_head(run="Login redirect crew", sub="Lead: Fix login redirect on Claude
 def tabs(active="Map", inbox=2):
     names = ["Flow", "Map", "Board", "Lanes", f"Inbox · {inbox}" if inbox else "Inbox", "Report"]
     seg = '<span class="segx">' + "".join(f'<span class="{"on" if n.split(" ")[0] == active else ""}">{n}</span>' for n in names) + '</span>'
-    return f'<div class="cwtabs">{seg}<span class="end">Usage 38% of the crew budget · 2h 14m</span></div>'
+    return f'<div class="cwtabs">{seg}<span class="end">Claude Code 412k of 1M tokens · Codex $3.20 of $10 · 2h 14m</span></div>'
 
 
 def page(active, body, inbox=2, head=None, banner="", **kw):
@@ -349,11 +350,22 @@ def add(group, id, title, desc, st):
 dec = f"""<div class="app uni has-side collapsed" style="width:1160px;height:auto;min-height:560px"><div class="ebody" style="grid-template-columns:minmax(0,1fr);height:auto"><main class="emain" style="grid-template-columns:minmax(0,1fr);height:auto"><div class="dec">
 <div class="bx"><h5>What Crew answers</h5><p>Without reading a transcript, a person can see who (an engine, a crew worker, or an engine’s own subagent) is working on what, why, and whether it is proven. Code, not a model, routes the work, carries the messages and decides pass or fail.</p></div>
 <div class="bx"><h5>Where it lives (no duplicate destinations)</h5><ul><li><b>Crew page</b>, one item in the sidebar after Scheduled tasks: every crew across projects, then one crew with Flow (its home), Map, Board, Lanes, Inbox and Report tabs.</li><li><b>Crew tab</b> in the thread’s side panel, only in a thread that leads a crew: the same views for this thread’s crew, compact. “Open in Crew” goes to the page; it is the same crew, not a copy.</li><li>The lead’s thread row in the sidebar shows a crew mark and the usual amber dot when something needs you.</li></ul></div>
-<div class="bx"><h5>A node shows</h5><ul><li>Engine, then model and effort</li><li>State, in words (Running, Verifying, Needs you, Passed, Failed, Stale, Blocked, Cancelled)</li><li>What it is doing now, in plain words, and why (its brief)</li><li>Elapsed time and usage</li><li>Worktree and branch, and its file lease</li><li>Unread messages</li></ul></div>
+<div class="bx"><h5>A node shows</h5><ul><li>Engine, then model and effort</li><li>State, in words (Running, Verifying, Needs you, Passed, Failed, Quiet, May be stuck, Blocked, Stopped, Cancelled)</li><li>What it is doing now, in plain words, and why (its brief)</li><li>Elapsed time and usage</li><li>Worktree and branch, and its file lease</li><li>Unread messages</li></ul></div>
 <div class="bx"><h5>A task card shows</h5><ul><li>Kind (plan, implement, review, test, research, ui, docs) and the outcome in a line</li><li>Engine and model, and who owns it</li><li>Checks passed of total, with a bar</li><li>Last activity, and its lease</li><li>Actions: Reassign engine, Cancel, Add check, Answer, Open</li></ul></div>
 <div class="bx"><h5>Honesty rules</h5><ul><li>An engine that reports no subagents says “Subagents not reported”, never an empty tree.</li><li>Nothing says “live” for an ACP engine. Its messages say “next turn”.</li><li>Everything in Crew is labelled <b>Preview</b>; Auto routing too. No claim of a pass rate until real numbers exist.</li><li>Colour: ink for the interface, amber only for “needs you”, red for failed, blue only while work runs.</li></ul></div>
-<div class="bx"><h5>States drawn without a cap</h5><p>Empty, one worker, many (12 and more), a deep subagent tree, failed, stale, blocked, cancelled, offline engine, engine not signed in, a worker that reports no subagents, a narrow panel (320) and a narrow window (640). For Flow also: 14 reviewer lanes, a long fix loop, stages skipped by a repo rule, a reviewer whose engine is offline, a review still running, a replay, and the last stage in three states. Part 1 covers the Crew map and the Taskboard. Part 2 (this page) adds Flow and the reviewer lanes. Conversation lanes, the Route card, the Needs you inbox, the task report and the Auto engine picker follow, and a Motion page for live updates after that.</p></div>
+<div class="bx"><h5>States drawn without a cap</h5><p>Empty, one worker, many (12 and more), a deep subagent tree, failed, quiet, may be stuck, blocked, stopped for budget, cancelled, offline engine, engine not signed in, a worker that reports no subagents, a narrow panel (320) and a narrow window (640). For Flow also: 14 reviewer lanes, a long fix loop, stages skipped by a repo rule, a reviewer whose engine is offline, a review still running, a replay, and the last stage in three states. Part 1 covers the Crew map and the Taskboard. Part 2 (this page) adds Flow and the reviewer lanes. Part 3 adds member levels, joining a crew, leases, conversation lanes, the Route card and the Needs you inbox with its attention budget. The task report, the verification claims, the Auto engine picker and a Motion page follow.</p></div>
 <div class="bx wide"><h5>Reviews are separate runs, and Flow is the home of Crew</h5><ul><li>Stages per task: Brief, Route, Build, Checks, Code review, Security review, Finding check, PR review, You (approve and merge). Flow draws all of them, for one task or the whole crew.</li><li>Each review lane is its own run on a read-only checkout, given the diff, the brief’s purpose and the check results, never the author’s transcript. The router prefers a different engine from the author. A Security review is always its own run and lane with its own engine badge, so it can never be mistaken for something inside Claude or Codex.</li><li>No limit on lanes. You can add one at any time, also after a pass; repo rules add lanes (for example, auth changed adds Security) and say which rule did.</li><li>Gates are decided by code, a confirmed finding or you. Model review is advisory: only confirmed findings block, and unconfirmed ones stay visible.</li><li>You are always the last stage: approve and merge, or “Merged under standing rule X”.</li></ul></div>
+<div class="bx wide"><h5>Decisions of record (Products Research)</h5><ul>
+<li><b>Scope:</b> the Crew page shows the current project’s crews by default. An “All projects” filter groups crews by project, and the choice is remembered per person.</li>
+<li><b>Map or list:</b> the map switches to the grouped list by itself past 8 workers. Each crew has a Map/List toggle that is remembered; below 8 the person can still choose List.</li>
+<li><b>Quiet and stuck:</b> a running task with no engine event for 5 minutes shows a neutral “Quiet for 5 min”, not amber; a running check or shell job counts as an event. At 15 minutes the task moves to Needs you as “May be stuck”, with Nudge, Cancel and Reassign.</li>
+<li><b>Budget:</b> the person sets it when starting a crew, with a default in Settings. With none set, the header shows raw usage per engine, in each engine’s own unit (tokens or cost), and never one mixed percentage. When the budget runs out the task becomes Stopped with the reason “budget”, not Failed.</li>
+<li><b>Cards:</b> a person can cancel or reassign a card and never move it between states by hand. Passed and Stopped collapse to rails. An engine that is offline or not signed in turns its tasks to Needs you, and Crew never falls back to another engine silently.</li>
+<li><b>Before You can merge (default):</b> Checks, Code review, Security review, Finding check, and CI when the repo has CI. Security is skipped automatically only for docs-only diffs, shown as “skipped: docs only”. PR review is optional by default and required only when a rule says so.</li>
+<li><b>Rules:</b> they live in <span class="num">.orbyn/crew.json</span> in the repo and can only add stages or tighten, never loosen. Personal defaults live in Settings. “Run it anyway” stays on every skipped stage, because a rule can require stages or forbid skipping them, but can never forbid more verification. Only a person, with a recorded reason, can remove a required lane, and never one a rule marks locked; security lanes added by security rules are locked by default. Agents and the lead can never remove a lane.</li>
+<li><b>Replay and artifacts:</b> replay keeps the full event log for every task: the ledger is hash-chained and never truncated. Large artifacts (logs, screenshots) can be pruned after 30 days with their hash kept.</li>
+<li><b>Same engine:</b> if only the author’s engine is signed in, Crew asks you first (“Run on the same engine once”, “Sign in to another engine”, “Wait”). A same-engine review carries a “Same engine as author” badge on the lane and in the PR proof. Settings can allow it by default, never silently.</li>
+</ul></div>
 <div class="bx wide"><h5>Example data</h5><p>The run is “Login redirect crew”: a lead on Claude Code (Opus 5.5) hands three tasks to Claude Code (Sonnet 5.5), Codex and OpenCode. Model names, token counts and times are examples, not measurements.</p></div>
 </div></main></div></div>"""
 add("0. Decisions", "crew-decisions", "Crew decisions", "What each node and card shows, where Crew lives in the navigation, the honesty rules and what parts 1 and 2 cover.", f'<div class="stage">{dec}</div>')
@@ -471,7 +483,7 @@ workers = [("Claude Code", "Sonnet 5.5 · Medium", "running", "Editing auth/redi
            ("OpenCode", "DeepSeek V4 · High", "needs", "Asked: which target wins?"), ("OpenCode", "DeepSeek V4 · Medium", "running", "Reading callers"),
            ("Claude Code", "Haiku 5.5 · Low", "passed", "Renamed 14 test files"), ("Codex", "GPT-5.5 · Medium", "passed", "Updated 3 snapshots"),
            ("Claude Code", "Sonnet 5.5 · Medium", "failed", "Typecheck failed twice"), ("OpenCode", "DeepSeek V4 · Medium", "queued", "Waiting for a free engine"),
-           ("Codex", "GPT-5.5 · Medium", "stale", "No update for 6 min"), ("Claude Code", "Sonnet 5.5 · Low", "cancelled", "Cancelled by you")]
+           ("Codex", "GPT-5.5 · Medium", "stale", "Quiet for 5 min"), ("Claude Code", "Sonnet 5.5 · Low", "cancelled", "Cancelled by you")]
 many_rows = "".join(tree_row(n, m, s, st, chev=False) for n, m, s, st in workers[:9])
 many_page = (f'<div class="cwtool"><span class="srch">{ic("search")}Find a worker</span><span class="fil on">All 12</span><span class="fil">{ic("alert")}Needs you 1</span>'
              f'<span class="fil">Running 4</span><span class="fil">Failed 1</span><span class="fil">Passed 2</span><span class="fil">{ic("down")}Group: Engine</span>'
@@ -485,7 +497,7 @@ many_page = (f'<div class="cwtool"><span class="srch">{ic("search")}Find a worke
              + tree_row("Sonnet 5.5 · Medium", "", "failed", "Typecheck failed twice", chev=False)
              + '</div><div class="cwgrp">Codex · 4 workers<span class="num" style="margin-left:auto">1 verifying</span></div><div class="cwtree d">'
              + tree_row("GPT-5.5 · Medium", "", "verifying", "Running check 3 of 3") + tree_row("GPT-5.5 · High", "", "running", "Writing tests for the redirect")
-             + tree_row("GPT-5.5 · Medium", "", "passed", "Updated 3 snapshots", chev=False) + tree_row("GPT-5.5 · Medium", "", "stale", "No update for 6 min", chev=False)
+             + tree_row("GPT-5.5 · Medium", "", "passed", "Updated 3 snapshots", chev=False) + tree_row("GPT-5.5 · Medium", "", "stale", "Quiet for 5 min", chev=False)
              + '</div></div>'
              f'<div><div class="cwgrp">OpenCode · 3 workers<span class="num" style="margin-left:auto">1 needs you</span></div><div class="cwtree">'
              + tree_row("DeepSeek V4 · High", "", "needs", "Asked: which target wins?", chev=False, unread=1) + tree_row("DeepSeek V4 · Medium", "", "running", "Reading callers", chev=False)
@@ -495,7 +507,7 @@ many_page = (f'<div class="cwtool"><span class="srch">{ic("search")}Find a worke
              + tree_row("Sonnet 5.5 · Low", "", "cancelled", "Cancelled by you", chev=False) + '</div>'
              f'<div class="cwcap" style="padding:8px 12px">Over about 8 workers the map becomes this grouped list. Group by engine, state or task kind; search finds a worker by engine, branch, file or step. “Map” returns to the tree for the selected group.</div></div></div>')
 add("4. Crew map", "crew-map-many", "Crew map, many workers (12)",
-    "Past about eight workers a drawn tree stops being readable, so the map becomes a grouped, searchable tree: group by engine, state or kind; filter to Needs you, Running or Failed; search by engine, branch, file or step. Subagents stay nested and collapse under their worker.",
+    "Past eight workers a drawn tree stops being readable, so the map switches to a grouped, searchable list by itself, and a Map/List toggle on each crew remembers the person’s choice (below eight they can still choose List). The list groups by engine, state or kind: group by engine, state or kind; filter to Needs you, Running or Failed; search by engine, branch, file or step. Subagents stay nested and collapse under their worker.",
     stage(window(page("Map", many_page, inbox=1, n_workers="12 workers"), crew_n="1")))
 
 # deep tree
@@ -536,7 +548,7 @@ states = [
     ("Passed", ns("passed", "", "All 3 checks passed on 4c1e9a2", "1 of 1 reported; 2 things no check covers", elapsed="9m 14s")),
     ("Failed", ns("failed", "", "Typecheck failed twice with the same error", "Stopped after one change of approach. The log is one click away", cls="fail",
                   acts=f'<div class="acts2"><span class="btn">Open log</span><span class="ghost">Reassign engine</span></div>')),
-    ("Stale", ns("stale", "", "Last update 6 minutes ago: running npm test", "No heartbeat from the engine. The work may still be running", cls="dim", label="Stale · 6m")),
+    ("Quiet", ns("stale", "", "Quiet for 5 min since the engine’s last event", "Nothing is asked of you yet. At 15 minutes it moves to Needs you as “May be stuck”. A running check or shell job counts as an event", cls="dim", label="Quiet · 5 min")),
     ("Blocked", ns("blocked", "", "Waiting for the lease on auth/redirect.ts", "Held by Claude Code (crew/redirect-impl). Starts when it is released", cls="dim", label="Blocked")),
     ("Cancelled", ns("cancelled", "", "Cancelled by you at 14:02", "Its branch and notes are kept; nothing is deleted", cls="dim", elapsed="3m 01s")),
     ("Engine offline", ns("needs", "", "Codex isn’t running", "Start it or choose another engine for this task", cls="needs", label="Needs you · Offline",
@@ -549,17 +561,17 @@ states = [
 ]
 grid = "".join(f'<div><div class="cwcap" style="padding:0 0 6px;color:var(--t2)">{t}</div>{h}</div>' for t, h in states)
 add("4. Crew map", "crew-node-states", "Every node state",
-    "One node in each state. Needs you is the only amber, and it always has the one action it needs. Failed is red and says what happened. Stale and Blocked are quiet ink, not amber, because nothing is asked of the person yet. An engine that is offline or not signed in becomes Needs you on its tasks, with Reassign engine; Crew never falls back to another engine silently.",
+    "One node in each state. Needs you is the only amber, and it always has the one action it needs. Failed is red and says what happened. Quiet (no engine event for 5 minutes) and Blocked are quiet ink, not amber, because nothing is asked of the person yet; at 15 minutes a quiet task moves to Needs you as “May be stuck”, with Nudge, Cancel and Reassign. An engine that is offline or not signed in becomes Needs you on its tasks, with Reassign engine; Crew never falls back to another engine silently.",
     f'<div class="stage"><div class="app uni has-side collapsed" style="width:1160px;height:auto"><div class="ebody" style="grid-template-columns:minmax(0,1fr);height:auto"><main class="emain" style="grid-template-columns:minmax(0,1fr);height:auto"><div class="cwns" style="padding:22px 26px">{grid}</div></main></div></div></div>')
 
 # failed / blocked mix on map
 fi = std_nodes(states=("failed", "stale", "blocked"))
 fi[1] = node(290, 0, "worker", "Claude Code", "Sonnet 5.5 · Medium", "failed", "Typecheck failed twice with the same error", "Stopped after one change of approach", "11m 20s", "104k tokens", "crew/redirect-impl", "auth/redirect.ts", cls="fail")
-fi[2] = node(290, 160, "worker", "Codex", "GPT-5.5 · Medium", "stale", "Last update 6 minutes ago: running npm test", "No heartbeat from the engine", "13m 02s", "52k tokens", "crew/redirect-tests", "auth/*.test.ts", cls="dim", label="Stale · 6m")
+fi[2] = node(290, 160, "worker", "Codex", "GPT-5.5 · Medium", "stale", "Quiet for 5 min since the engine’s last event", "Neutral, not amber, until 15 minutes", "13m 02s", "52k tokens", "crew/redirect-tests", "auth/*.test.ts", cls="dim", label="Quiet · 5 min")
 fi[3] = node(290, 320, "worker", "OpenCode", "DeepSeek V4 · High", "blocked", "Waiting for the lease on auth/redirect.ts", "Held by crew/redirect-impl, which failed. Release it or reassign", "—", "0 tokens", "lead’s checkout", "wants auth/redirect.ts", cls="dim", label="Blocked")
 ban = f'<div class="cwbn red">{ic("alert")}<span><b>One worker failed.</b> Typecheck failed twice with the same error, so Crew stopped it after one change of approach.</span><span class="acts"><span class="btn">Open log</span><span class="ghost">Reassign engine</span></span></div>'
-add("4. Crew map", "crew-map-problems", "Crew map, failed, stale and blocked",
-    "A failed worker, a stale one and one blocked behind the failed worker’s lease. The banner says what to do about the failure; the blocked worker explains who holds what it needs. Stale and Blocked are quiet ink, not amber. Nothing here is amber because nothing is asked of the person except the failure, which is red.",
+add("4. Crew map", "crew-map-problems", "Crew map, failed, quiet and blocked",
+    "A failed worker, a quiet one (no engine event for 5 minutes) and one blocked behind the failed worker’s lease. The banner says what to do about the failure; the blocked worker explains who holds what it needs. Quiet and Blocked are quiet ink, not amber. Nothing here is amber because nothing is asked of the person except the failure, which is red.",
     stage(window(page("Map", canvas(fi + [lbl(322, 136, "waiting on its lease", bold="OpenCode → Claude Code ")], std_edges([pth("M300,294 V320", "m")])) + legend(), inbox=0, banner=ban), crew_n=None)))
 
 # offline engine
@@ -792,6 +804,8 @@ add("5. Taskboard", "crew-board-narrow-window", "Taskboard in a narrow window (6
                  f'<div class="cwtabs" style="padding:8px 14px;overflow:hidden"><span class="segx"><span>Flow</span><span>Map</span><span class="on">Board</span><span>Lanes</span><span>Inbox · 2</span><span>Report</span></span></div>{board_list()}</div>', collapsed=True, style="width:640px")))
 
 
+exec(compile(open(os.path.join(HERE, "crew_part3.py"), encoding="utf-8").read(), "crew_part3.py", "exec"), globals())
+
 # ---------------------------------------------------------------- assemble
 def build():
     html = HEAD
@@ -799,7 +813,7 @@ def build():
     html = html.replace("</style>", CSS + "</style>", 1)
     toc = "".join(f'<a href="#{i}">{t}</a>' for g, i, t, d, s in SECTIONS)
     lede = ("Orbyn Crew, in Preview: a lead thread on any engine hands tasks to other engines, the engines talk to each other, and code decides pass or fail. These are the screens that let a person see "
-            "who is working on what, why, and whether it is proven, without reading a transcript. Parts 1 and 2 draw where Crew lives, the Flow view with its reviewer lanes and findings, the Crew map and the Taskboard in every state; conversation lanes, the Route card, the Needs you inbox, "
+            "who is working on what, why, and whether it is proven, without reading a transcript. Parts 1 to 3 draw where Crew lives, the Flow view with its reviewer lanes and findings, the Crew map and the Taskboard, member levels, joining a crew, leases, conversation lanes, the Route card and the Needs you inbox, in every state; "
             "the task report and the Auto picker follow. It reuses the Engineering chat, tool-call rows, side-panel tabs, unified title bar and the shared tokens, so nothing here is a second chat.")
     head_tail = (f'<div class="wrap">\n  <header>\n    <div>\n      <h1>Orbyn Crew Designs</h1>\n      <p class="lede">{lede}</p>\n'
                  f'      <nav class="toc" aria-label="Screens">{toc}</nav>\n    </div>\n'
