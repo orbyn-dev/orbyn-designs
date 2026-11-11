@@ -45,7 +45,7 @@ PART3_CSS = """
 .lmk b{font-weight:500;color:var(--t1)}
 .lmk.live{color:var(--blue);box-shadow:0 0 0 1px var(--blue-solid)}
 .lmk.q{color:var(--amber-text);box-shadow:0 0 0 1px var(--amber-line);background:var(--amber-bg)}
-.lbar{position:absolute;height:16px;border-radius:5px;background:var(--raise);font-size:10.5px;color:var(--t3);padding:0 7px;display:flex;align-items:center;white-space:nowrap;overflow:hidden}
+.lbar{position:absolute;height:16px;border-radius:5px;background:var(--raise);font-size:10.5px;color:var(--t3);padding:0 7px;display:flex;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;line-height:16px}
 .lbar.b{background:var(--blue-bg);color:var(--blue)}
 .lbar.k{background:var(--sel);color:var(--t2)}
 .lbar.r{background:var(--red-bg);color:var(--red)}
@@ -154,7 +154,7 @@ add_in("4. Crew map", "crew-budget-start", "Starting a crew: set a budget",
        "The person sets the budget when starting a crew, per engine and in that engine’s own unit (tokens or cost), with a default in Settings › Crew. A limit is optional. Units are never mixed into one percentage.",
        stage(window(page("Map", canvas(std_nodes(), std_edges(), 540) + legend(), inbox=2) + modal(budget_dlg), crew_n="2")))
 
-budget_none_head = ('<div class="cwtabs"><span class="segx"><span>Flow</span><span class="on">Map</span><span>Board</span><span>Lanes</span><span>Inbox · 2</span><span>Report</span></span>'
+budget_none_head = ('<div class="cwtabs"><span class="segx"><span>Flow</span><span>Review · 7</span><span class="on">Map</span><span>Board</span><span>Lanes</span><span>Inbox · 2</span><span>Report</span></span>'
                     '<span class="end">No budget set · Claude Code 412k tokens · Codex $3.20 · OpenCode 19k tokens · 2h 14m</span></div>')
 add_in("4. Crew map", "crew-budget-none", "Crew header with no budget set",
        "With no budget set the header shows raw usage per engine, each in its own unit, and no percentage. The numbers are examples.",
@@ -196,6 +196,15 @@ same_cols = [[BRIEF], [ROUTE], [BUILD], [CHECKS], [CR_CORR], [dict(SEC, sub="Cla
 add_in("3. Reviewer lanes and findings", "lane-same-engine", "A same-engine review, always labelled",
        "If only the author’s engine is signed in, Crew asks you first. If you choose “Run on Claude Code once”, the lane runs as its own separate run, and a “Same engine as author” badge shows on the lane and in the PR proof. Settings can allow this by default but never silently: the badge stays.",
        stage(fwin(flow_crumb() + graph(same_cols, G_MID, M=192, height=322) + key_row(), extra=same_dr)))
+
+same_full_dr = drawer("Security · Same engine as author", f'<div style="display:flex;gap:6px;flex-wrap:wrap">{sp("running", "Reviewing · 0m 40s")}<span class="fbadge sep">{ic("shield")}Separate run</span><span class="fbadge" style="box-shadow:inset 0 0 0 1px var(--amber-line);color:var(--amber-text);background:var(--amber-bg)">Same engine as author</span><span class="rtag hi">High risk</span></div>',
+                      '<div class="fbx"><div class="fkv"><span>Engine</span><b>Claude Code · Opus 5.5 · lead tier</b><span>Author</span><b>Claude Code · Sonnet 5.5</b><span>Checkout</span><b>Read-only at a41c9e2</b><span>Allowed by</span><b>Autopilot Full: no other vendor is signed in</b></div></div>'
+                      '<div class="fbx"><h6>What Crew did, and why it didn’t ask you</h6><p>Autopilot is Full and nobody else is signed in, so the Security review ran on the author’s engine at the lead tier, as its own run. A same-engine review is never the default choice: it runs when nothing else can.</p></div>'
+                      '<div class="fbx"><h6>The task is now High risk</h6><p>Because the review is weaker evidence, the task was raised from Medium to High. It still merges by itself under Full, and it sits at the top of your Review queue.</p></div>',
+                      btn("Sign in to another engine") + btn("Open the run", "ghost"))
+add_in("3. Reviewer lanes and findings", "lane-same-engine-full", "A same-engine Security review under Full Autopilot",
+       "A same-engine Security review is never chosen by default. With Autopilot On or Off Crew always asks first. With Full, the default, and no other vendor signed in, it runs on the same engine at the lead tier, badged “Same engine as author” on the lane and in the PR proof, and the task is raised to High risk so it sits at the top of the Review queue. The drawer says why it didn’t ask and offers to sign in to another engine.",
+       stage(fwin(flow_crumb() + graph(same_cols, G_MID, M=192, height=322) + key_row(), extra=same_full_dr)))
 
 pruned_pop = ('<div class="fpop" style="width:340px;position:absolute;left:640px;top:232px;z-index:40"><h6>' + ic("diff") + 'Check log · npm test auth · a41c9e2</h6>'
               '<div class="fkv"><span>Status</span><b>Artifact pruned · hash kept</b><span>Hash</span><b style="font-family:var(--mono);font-size:11px">sha256 7e1c…b94a</b><span>Pruned</span><b>Mon 9 Nov 2026, after 30 days</b><span>Result kept</span><b>exit 0 · 21 s · commit a41c9e2</b></div>'
@@ -512,14 +521,23 @@ def nyi(rank, title, meta, cost, acts, hi=False, risk="Medium", rev="Easy to und
 
 
 abtn = lambda t, k="btn": f'<span class="{k}">{t}</span>'
-inbox_items = (nyi(1, "Approve: run “npm publish --dry-run” in auth/", "<span>Claude Code · Sonnet 5.5 · approval</span>", "Waiting holds 1 task and its lease on auth/redirect.ts. Nothing else is blocked.", abtn("Approve") + abtn("Deny", "ghost"), True, "High", "Hard to undo")
+inbox_items_off = (nyi(1, "Approve: run “npm publish --dry-run” in auth/", "<span>Claude Code · Sonnet 5.5 · approval</span>", "Waiting holds 1 task and its lease on auth/redirect.ts. Nothing else is blocked.", abtn("Approve") + abtn("Deny", "ghost"), True, "High", "Hard to undo")
                + nyi(2, "Two workers disagree about the redirect rule", "<span>Codex · OpenCode · conflicting board writes</span>", "Waiting holds 2 tasks. The choice is yours; the evidence is side by side.", abtn("Decide") + abtn("Open both", "ghost"), True, "Medium", "Easy to undo")
                + nyi(3, "3 questions from OpenCode, batched", "<span>OpenCode · DeepSeek V4 · questions</span>", "Waiting holds 1 read-only task. Answer all three together.", abtn("Answer 3") + abtn("Open thread", "ghost"), False, "Low", "Easy to undo")
-               + nyi(4, "Review the final diff and merge", "<span>You are the last stage · Use next in the auth redirect</span>", "Waiting costs nothing now, and the PR stays open.", abtn("Open review") + abtn("Later", "ghost"), False, "Medium", "Easy to undo"))
-inbox_head = ('<div class="cwtool"><span class="fil on">Needs you 4</span><span class="fil">Approvals 1</span><span class="fil">Questions 1</span><span class="fil">Reviews 1</span><span class="fil">Conflicts 1</span><span style="margin-left:auto">Ranked by risk, then by how hard it is to undo, then by what waiting costs</span></div>')
+               + nyi(4, "Approve and merge “Use next in the auth redirect”", "<span>Autopilot is Off · every change waits for you</span>", "Waiting costs nothing now, and the PR stays open.", abtn("Open review") + abtn("Later", "ghost"), False, "Medium", "Easy to undo"))
+inbox_items = (nyi(1, "A request only you can approve was denied: publish the package", "<span>Claude Code · Sonnet 5.5 · person-only</span>", "The task went on without it. Nothing is blocked; do it yourself when you choose.", abtn("Open the request") + abtn("Dismiss", "ghost"), True, "High", "Hard to undo")
+               + nyi(2, "Two workers disagree about the redirect rule", "<span>Codex · OpenCode · conflicting board writes</span>", "Waiting holds 2 tasks. The choice is yours; the evidence is side by side.", abtn("Decide") + abtn("Open both", "ghost"), True, "Medium", "Easy to undo")
+               + nyi(3, "3 questions from OpenCode, batched", "<span>OpenCode · DeepSeek V4 · questions</span>", "Waiting holds 1 read-only task. Answer all three together.", abtn("Answer 3") + abtn("Open thread", "ghost"), False, "Low", "Easy to undo")
+               + nyi(4, "Main broke and the cause isn’t certain", "<span>Watch on main · 9be4410 and f1a0c63 together</span>", "Nothing has been reverted. Main stays as it is until you choose.", abtn("Open") + abtn("Re-run the check", "ghost"), False, "High", "Easy to undo"))
+inbox_head = ('<div class="cwtool"><span class="fil on">Needs you 4</span><span class="fil">Denied 1</span><span class="fil">Questions 1</span><span class="fil">Main 1</span><span class="fil">Conflicts 1</span><span style="margin-left:auto">Ranked by risk, then by how hard it is to undo, then by what waiting costs</span></div>')
 add_in("9. Needs you", "needsyou-inbox", "Needs you inbox, ranked",
-       "Everything that needs the person, in one list ranked by risk, then by how hard it is to undo, then by what waiting costs. Each item says what it is, who asked, the risk and reversibility in words, what waiting will cost, and has one primary action. Amber marks the items that are high on the ranking. Approvals, questions, reviews and conflicting board writes are filters of the same list.",
+       "Everything that needs the person, in one list ranked by risk, then by how hard it is to undo, then by what waiting costs. Each item says what it is, who asked, the risk and reversibility in words, what waiting will cost, and has one primary action. Amber marks the items that are high on the ranking. Under Autopilot (Full, the default) agents’ requests go to the lead, so this list holds what only a person can settle: person-only requests that were denied (they don’t block anything), disagreements, batched questions and a break on main whose cause isn’t certain. Reviews of what merged are in the Review tab, not here. Under Off the approvals come back here (next screen).",
        stage(window(page("Inbox", f'{inbox_head}<div style="padding:12px 20px;display:flex;flex-direction:column;gap:8px;overflow:hidden;min-height:0">{inbox_items}</div>', inbox=4, n_workers="3 workers"), crew_n="4")))
+
+inbox_head_off = inbox_head.replace('Denied 1','Approvals 1').replace('Main 1','Reviews 1')
+add_in("9. Needs you", "needsyou-inbox-off", "Needs you inbox with Autopilot Off",
+       "With Autopilot Off nothing changes from before Autopilot: agents’ requests come to you as approvals, and every change waits for you to approve and merge it. The list is ranked the same way, and the filters are Approvals, Questions, Reviews and Conflicts.",
+       stage(window(page("Inbox", f'{inbox_head_off}<div style="padding:12px 20px;display:flex;flex-direction:column;gap:8px;overflow:hidden;min-height:0">{inbox_items_off}</div>', inbox=4, n_workers="3 workers"), crew_n="4")))
 
 batch_dlg = ('<div class="cwdlg" style="width:600px"><h4>3 questions from OpenCode' + preview() + '</h4><p>OpenCode asked these over 9 minutes. Crew batched them so you answer once. Your answers reach OpenCode on its next turn, because OpenCode can’t be steered mid-turn.</p>'
              '<div class="fbx"><h6>1 · Which target wins when both next and returnTo are set?</h6><div class="cwseg"><span class="on">next wins</span><span>returnTo wins</span><span>Reject</span></div></div>'
@@ -534,9 +552,9 @@ appr = ('<div class="cwdlg" style="width:600px"><h4>Approve a command' + preview
         '<div class="cwguard">npm publish --dry-run --workspace auth</div>'
         '<div class="fbx"><div class="fkv"><span>Risk</span><b>High: it talks to a package registry, even in dry-run mode</b><span>Undo</span><b>Hard: nothing is sent in dry-run mode, but the next command might</b><span>Waiting holds</span><b>1 task and its lease on auth/redirect.ts</b></div></div>'
         '<div class="ra"><span class="ghost">Deny</span><span class="ghost">Approve once</span><span class="btn">Approve for this crew</span></div></div>')
-add_in("9. Needs you", "needsyou-approval", "An approval",
-       "An approval says what the command is, which worker asked and in which worktree, the risk and how hard it is to undo in words, and what waiting holds. The person chooses to approve once, approve for this crew, or deny; denying tells the worker why.",
-       stage(window(page("Inbox", f'{inbox_head}<div style="padding:12px 20px;display:flex;flex-direction:column;gap:8px">{inbox_items}</div>', inbox=4) + modal(appr), crew_n="4")))
+add_in("9. Needs you", "needsyou-approval", "An approval (Autopilot Off)",
+       "With Autopilot Off an agent’s request comes to you as an approval. With On or Full the lead answers it inside the hard limits, and the request shows in the approval log instead. An approval says what the command is, which worker asked and in which worktree, the risk and how hard it is to undo in words, and what waiting holds. The person chooses to approve once, approve for this crew, or deny; denying tells the worker why.",
+       stage(window(page("Inbox", f'{inbox_head_off}<div style="padding:12px 20px;display:flex;flex-direction:column;gap:8px">{inbox_items_off}</div>', inbox=4) + modal(appr), crew_n="4")))
 
 confl = ('<div class="cwdlg" style="width:700px"><h4>Two workers disagree about the redirect rule' + preview() + '</h4><p>Both wrote a board fact about what redirect(next) should do. They can’t both be right. Each has its evidence.</p>'
          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="fbx"><h6>Codex · GPT-5.5 · 14:22</h6><p style="color:var(--t1)">A next value that starts with // is rejected.</p><p>Evidence: check “redirect off-site” · exit 1 on a41c9e2 ' + selfr(True) + '</p></div>'

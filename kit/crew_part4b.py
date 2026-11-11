@@ -54,12 +54,18 @@ BRK = ('<div class="cllist"><div class="lh"><b>Consumers</b><span>2 passed · 1 
        + claim("ok", "The web client sends next as a path.", "Contract check · schema POST /api/login v2 · a41c9e2")
        + claim("bad", "Codex’s redirect tests send a valid next.", "Contract check · schema POST /api/login v2 · exit 1", "tests/redirect.test.ts sends next=//cdn.example and expects 200, but v2 answers 400.", "bad", "r") + '</div>')
 add_in(GC, "contract-breaks", "A consumer’s check fails after a change",
-       "When the new contract breaks a consumer, its check fails in red with the exact reason, and the task moves to Needs you only if the lead can’t resolve it by briefing the worker. Here the lead has already sent the Codex worker a fix brief; the card says so, and the person can still step in.",
-       stage(cwin(ccrumb(["Board", "Contract facts"], "POST /api/login · next") + f'<div style="padding:10px 20px 0"><div class="cwbn" style="margin:0">{ic("clock")}<span><b>Codex’s check failed against v2.</b> The lead sent it a fix brief at 14:53. You are not needed yet.</span><span class="acts"><span class="ghost">Open the brief</span><span class="btn">Step in</span></span></div></div><div class="rpg"><div class="pm">{CHG}{BRK}</div></div>')))
+       "When the new contract breaks a consumer, its check fails in red with the exact reason. The lead briefs the worker without asking you; the brief is in the ledger and in Flow, with a “Step in” action. The task moves to Needs you only if the lead can’t resolve it. With Autopilot Off the lead asks you first (next screen).",
+       stage(cwin(ccrumb(["Board", "Contract facts"], "POST /api/login · next") + f'<div style="padding:10px 20px 0"><div class="cwbn" style="margin:0">{ic("clock")}<span><b>Codex’s check failed against v2.</b> The lead sent it a fix brief at 14:53 without asking you. It is in the ledger and in Flow.</span><span class="acts"><span class="ghost">Open the brief</span><span class="btn">Step in</span></span></div></div><div class="rpg"><div class="pm">{CHG}{BRK}</div></div>')))
+
+
+BRK_ASK = BRK
+add_in(GC, "contract-breaks-ask", "A consumer’s check fails after a change (Autopilot Off)",
+       "With Autopilot Off the lead doesn’t brief the worker by itself. The failed check turns into a Needs you item, in amber, saying what the lead would send; you decide whether to send it, edit it or leave it. Nothing else is blocked while it waits.",
+       stage(cwin(ccrumb(["Board", "Contract facts"], "POST /api/login · next") + f'<div style="padding:10px 20px 0"><div class="cwbn" style="margin:0">{ic("alert")}<span><b>Codex’s check failed against v2.</b> Autopilot is Off, so the lead is asking you before it briefs the worker.</span><span class="acts"><span class="ghost">Edit the brief</span><span class="btn">Send the brief</span></span></div></div><div class="rpg"><div class="pm">{CHG}{BRK_ASK}</div></div>', inbox=3)))
 
 n_aff = node(290, 160, "worker", "Codex", "GPT-5.5 · Medium", "stale", "Contract changed: re-reading login v2", "Its tests depend on this contract", "13m 02s", "52k tokens", "crew/redirect-tests", "auth/*.test.ts")
 add_in(GC, "contract-node-alert", "On the Crew map: a worker told about a change",
-       "On the map a worker affected by a contract change shows a small line in plain words (“Contract changed: re-reading POST /api/login v2”), and its node stays neutral. Selecting it opens the contract’s page. Messages to it are data, never instructions.",
+       "On the map a worker affected by a contract change shows a small line in plain words (“Contract changed: re-reading POST /api/login v2”), and its node stays neutral. Selecting it opens the contract’s page. The lead briefs the affected worker without asking you, and the brief shows in the ledger and in Flow with “Step in”; with Autopilot Off it asks you first. Messages to it are data, never instructions.",
        stage(window(page("Map", canvas([n if "Codex" not in n else n_aff for n in std_nodes()], std_edges(), 540) + legend(), inbox=2), crew_n="2")))
 
 add_in(GC, "contract-empty", "Contract facts: none yet",
@@ -152,14 +158,31 @@ add_in(GF, "fork-compare", "Compare two verified outcomes",
        "The two results sit side by side: checks, findings, diff size, cost and time, each in its own unit, with the commit each ran on. Both were checked the same way. Nothing is scored by a model. The person picks one, and either result can be kept as a branch.",
        stage(cwin(fk_head("Both finished", "passed") + f'<div style="padding:12px 20px;display:flex;flex-direction:column;gap:12px">{fk_tbl}{fk_note}<div style="display:flex;gap:8px"><span class="btn">Use the fork</span><span class="ghost">Keep the original</span><span class="ghost">Keep both as branches</span></div></div>', tab="Flow")))
 
+
+fk_hist = ('<div class="cllist" style="max-width:760px"><div class="lh"><b>Build · Claude Code and Codex · this repo</b><span>3 comparisons · not enough for a trend</span></div>'
+           + "".join(f'<div class="clm" style="grid-template-columns:70px minmax(0,1fr) auto"><span class="num">{d}</span><div class="cmt"><b>{a}</b><span class="cmn">{b}</span></div><span class="rtag lo">{c}</span></div>' for d, a, b, c in [
+               ("Sat 7 Nov", "Use next in the auth redirect", "Both verified. Codex had 1 unconfirmed finding; the diff was larger.", "Original used"),
+               ("Fri 6 Nov", "Rate limit on the login route", "Both verified. No clear difference.", "No pick"),
+               ("Wed 4 Nov", "Move session helpers", "Codex failed 1 of 4 checks; the original passed all.", "Original used")]) + '</div>')
+add_in(GF, "fork-few", "Few comparisons: results only, no rate",
+       "Below 5 comparisons for a task class and engine pair, Crew shows each comparison as its own row and never a rate or a trend, and says “3 comparisons · not enough for a trend”. Nothing here reaches the router. The data is per repo and stays on this device.",
+       stage(cwin(fk_head("History", "passed") + f'<div style="padding:12px 20px;display:flex;flex-direction:column;gap:12px">{fk_hist}<span style="color:var(--t3);font-size:12px">The router starts using this at 10 comparisons. Sample data.</span></div>', tab="Flow")))
+
+fk_rate = ('<div class="cllist" style="max-width:760px"><div class="lh"><b>Build · Claude Code and Codex · this repo</b><span>7 comparisons · last 60 days</span></div>'
+           '<div class="clm" style="grid-template-columns:minmax(0,1fr) auto"><div class="cmt"><b>Codex passed more checks than Claude Code in 3 of 7 comparisons</b><span class="cmn">Claude Code passed more in 2 of 7; 2 had no clear difference. A rate with its sample size, not a promise about the next task.</span></div><span class="rtag">3 of 7</span></div></div>')
+add_in(GF, "fork-rate", "Enough comparisons for a rate, not yet for routing",
+       "From 5 comparisons per task class and engine pair, Crew shows a rate with its sample size. The router still doesn’t use it until 10; the card says so. The rate stays per repo and on this device, and can be deleted in Settings › Crew.",
+       stage(cwin(fk_head("History", "passed") + f'<div style="padding:12px 20px;display:flex;flex-direction:column;gap:12px">{fk_rate}<span class="fbx" style="max-width:760px"><p>The router uses this from 10 comparisons. It has 7. Sample data.</p></span></div>', tab="Flow")))
+
+
 fk_run_cols = [[BRIEF], [ROUTE], [BUILD, fnode("Build · fork", "Codex · GPT-5.5", "running", "Running")], [CHECKS, fnode("Checks · fork", "Waits", "queued", "Queued")], [CR_CORR], [SEC], [FIND], [pend("PR review", "Optional")], [YOU_W]]
 add_in(GF, "fork-running", "The fork is running",
        "While the fork runs it appears as its own row under the stage, labelled Fork, with its engine and a quiet Running. The original is unchanged and its gates are not touched. Cancelling the fork never affects the original.",
        stage(fwin(flow_crumb() + graph(fk_run_cols, G_MID, M=192, height=322) + NOW_MID)))
 
-fk_pick_note = ('<div class="fbx" style="max-width:760px"><h6>' + ic("ok") + ' Used the fork’s result. Recorded for routing in this repo.</h6><p>This rests on 1 comparison in this repo so far, so Crew doesn’t treat it as a trend. It stays on this device and is never sent anywhere. You can see and delete it in Settings › Crew.</p></div>')
+fk_pick_note = ('<div class="fbx" style="max-width:760px"><h6>' + ic("ok") + ' Used the fork’s result. Recorded for routing in this repo.</h6><p>Build on Claude Code or Codex in this repo: <b style="font-weight:500;color:var(--t1)">3 comparisons · not enough for a trend.</b> Below 5 comparisons Crew shows each result and no rate; from 5 it shows a rate with its sample size, and the router uses the data from 10. It stays on this device and is never sent anywhere. You can see and delete it in Settings › Crew.</p></div>')
 add_in(GF, "fork-picked", "Picked: the result feeds the router",
-       "When the person picks one, the choice and both verified outcomes are recorded for the router, per repo and on this device. The card says how many comparisons that rests on: one comparison is not a trend, and the Route card shows it only with its sample size. It is private, visible, and deletable.",
+       "When the person picks one, the choice and both verified outcomes are recorded for the router, per repo and on this device. The card says how many comparisons that rests on. Below 5 comparisons per task class and engine pair it shows individual results only, labelled “3 comparisons · not enough for a trend”; from 5 up it shows a rate with its sample size; the router uses the data only from 10 up. It is per repo, private, visible and deletable.",
        stage(cwin(fk_head("Fork chosen", "passed") + f'<div style="padding:12px 20px;display:flex;flex-direction:column;gap:12px">{fk_tbl}{fk_pick_note}</div>', tab="Flow")))
 
 fk_inc = ('<div class="fbx" style="max-width:760px"><h6>No clear difference</h6><p>Both passed all 3 checks with no findings, and the diffs are almost the same size. The fork cost a little more and took longer. Crew won’t pick for you, and won’t record this as a win for either engine.</p></div>')
@@ -203,24 +226,26 @@ PR_ROWS = ('<div class="rw">' + ic("ok") + '<span>3 checks passed on a41c9e2</sp
            '<div class="rw">' + ic("eye") + '<span>Reviewed by 3 lanes on 2 vendors: Correctness (OpenAI), Security (OpenAI), Performance (DeepSeek)</span></div>'
            '<div class="rw">' + ic("bug") + '<span>1 finding confirmed and fixed · 0 open</span></div>'
            '<div class="rw">' + ic("info") + '<span>4 things were not verified</span><span class="am"><u>Show</u></span></div>'
-           '<div class="rw">' + ic("lock") + '<span>Signed on this device · statement orbyn.dev/crew-result/v0</span></div>')
+           '<div class="rw">' + ic("lock") + '<span>Signed on this device · predicateType https://orbyn.dev/crew-result/v0</span></div>')
 PR_FOOT = '<div style="display:flex;gap:6px"><span class="ghost" style="height:26px;font-size:12px">' + ic("check2") + 'How to verify this</span><span class="ghost" style="height:26px;font-size:12px">Open the full report</span></div><span style="color:var(--t3);font-size:12px">This is a summary of what Crew checked, not a review. It is a statement you can verify, and it says what it did not cover.</span>'
 add_in(GP, "proof-pr", "Proof on the pull request",
        "The PR page carries a summary of the signed attestation Crew attached: the checks run and the commit they ran on, which reviewers looked at it (by vendor), the findings confirmed and fixed, what was not verified, and who signed it. A link says how to verify it. It is a statement of what was checked, in plain words, and doesn’t claim the code is correct.",
        stage(window(pr_page(proof_card(PR_ROWS, foot=PR_FOOT)), collapsed=True, crew_on=False)))
 
-ver = ('<div class="cwdlg" style="width:600px"><h4>Verify this proof yourself</h4><p>Anyone with the PR can check the statement without trusting Orbyn’s screen. <span class="rtag">Example</span> The command is an example; Engineering builds the real one.</p>'
-       '<div class="cwcmd">orbyn verify https://github.com/orbyn-dev/orbyn-engineering/pull/142</div>'
+ver = ('<div class="cwdlg" style="width:660px"><h4>Verify this proof yourself</h4><p>Anyone with the PR can check the statement without trusting Orbyn’s screen. <span class="rtag">Example</span> The commands are examples; Engineering builds the real ones.</p>'
+       '<div class="cwseg"><span class="on">From the PR</span><span>Verify from file</span></div>'
+       '<div class="cwcmd">orbyn verify &lt;PR URL&gt;\n# for example\norbyn verify https://github.com/orbyn-dev/orbyn-engineering/pull/142</div>'
+       '<p style="margin:0;color:var(--t3);font-size:12px">Offline? Use Verify from file: <span class="num">orbyn verify --file crew-result.json</span> checks the same things with no network.</p>'
        '<div class="cllist">' + claim("ok", "The signature is valid.", "Signed by this device’s Orbyn key · ends …3k7q") + claim("ok", "It covers the commit the PR is at.", "a41c9e2 = the head of fix/login") + claim("ok", "The ledger’s hash chain is intact.", "41 events · no gaps") + '</div>'
-       '<div class="fbx"><h6>What it doesn’t tell you</h6><p>That the code is correct, or that the reviewers were right. It tells you which checks ran, which reviewers looked, and that the record wasn’t changed afterwards.</p></div>'
+       '<div class="fbx"><h6>What it doesn’t tell you</h6><p>That the code is correct, or that the reviewers were right. The statement’s predicateType is https://orbyn.dev/crew-result/v0.</p></div>'
        '<div class="ra"><span class="ghost">Copy the command</span><span class="btn">Close</span></div></div>')
 add_in(GP, "proof-verify", "How to verify the proof",
-       "The proof says how to check it: a command anyone can run against the PR, and what it confirms (the signature, that it covers the commit the PR is at, and that the record’s hash chain is intact). It also says what verifying doesn’t tell you. The command is an example, marked as such.",
+       "The proof says how to check it: a command anyone can run against the PR (orbyn verify with the PR URL) or, offline, against the attestation file (Verify from file), and what it confirms (the signature, that it covers the commit the PR is at, that the record’s hash chain is intact, and that the statement’s predicateType is https://orbyn.dev/crew-result/v0). It also says what verifying doesn’t tell you. The commands are examples, marked as such.",
        stage(window(pr_page(proof_card(PR_ROWS, foot=PR_FOOT)) + modal(ver), collapsed=True, crew_on=False)))
 
-SAME_ROWS = PR_ROWS.replace('<div class="rw">' + ic("eye") + '<span>Reviewed by 3 lanes on 2 vendors: Correctness (OpenAI), Security (OpenAI), Performance (DeepSeek)</span></div>', '<div class="rw">' + ic("eye") + '<span>Correctness lane · Codex (OpenAI)</span></div><div class="rw">' + ic("eye") + '<span>Security lane · Claude Code (Anthropic)</span><span class="vend">Same engine as author</span></div>')
+SAME_ROWS = PR_ROWS.replace('<div class="rw">' + ic("eye") + '<span>Reviewed by 3 lanes on 2 vendors: Correctness (OpenAI), Security (OpenAI), Performance (DeepSeek)</span></div>', '<div class="rw">' + ic("eye") + '<span>Correctness lane · Codex (OpenAI)</span></div><div class="rw">' + ic("eye") + '<span>Security lane · Claude Code (Anthropic)</span><span class="vend">Same engine as author</span></div><div class="rw">' + ic("alert") + '<span>Raised to High risk because the Security review ran on the author’s engine</span></div>')
 add_in(GP, "proof-same-engine", "A same-engine review, labelled",
-       "When a review ran on the same engine as the author, because no other engine was signed in and you allowed it, the lane and the PR proof carry a “Same engine as author” badge, so a reader can weigh it. It is never hidden and never shown as an independent review.",
+       "When a review ran on the same engine as the author, because no other engine was signed in (you allowed it once, or Autopilot is Full), the lane and the PR proof carry a “Same engine as author” badge, so a reader can weigh it. With Full the task was raised to High risk and says so. It is never hidden and never shown as an independent review.",
        stage(window(pr_page(proof_card(SAME_ROWS, foot=PR_FOOT)), collapsed=True, crew_on=False)))
 
 add_in(GP, "proof-stale", "The PR moved on after the proof",
