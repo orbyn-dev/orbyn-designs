@@ -146,7 +146,8 @@ add_in(G12, "guard-approve-myself", "Guard: approve it yourself, once",
        "From a denied command or a Needs you item, “Approve it myself” opens one dialog that names the exact command, the target and the reason, and covers that one command once. You can do this in any mode. It is logged, it doesn’t count as a second key, and it can’t be applied to several commands at once. Sample: commands and targets are examples.",
        stage(cwin(inbox_tool() + aphead("Approval log", " " + chip("Guard · production-linked targets", "dim")) + f'<div style="padding-top:8px">{aplog(G_ROWS, 5)}</div>' + modal(dlg_me), tab="Inbox", inbox=4, style="height:780px")))
 
-G_ROWS_ME = [("16:02", "Truncate audit_log on prod-db-1", "Claude Code · Sonnet 5.5 · remote database · guarded", chip("Guard", "dim"), "Yes: it is a cleanup in the brief", chip("You · once", "ok"), chip("Approved by you", "ok"))]
+G_ROWS_ME = [("16:02", "Truncate audit_log on prod-db-1", "Claude Code · Sonnet 5.5 · remote database · guarded", chip("Guard", "dim"), "Yes: it is a cleanup in the brief", chip("You · once", "ok"), chip("Approved by you", "ok")),
+             G_ROWS_ON[1], G_ROWS_ON[3]]
 dr_me = ap_drawer("Truncate audit_log on prod-db-1", chip("Approved by you", "ok") + chip("Guard", "dim"),
                   kvbox([("Asked by", "Claude Code · Sonnet 5.5 · crew/redirect-impl"), ("Target", "prod-db-1 · remote database · guarded"), ("Approved at", "16:02 · exit 0")])
                   + '<div class="t12cmd">psql "$PROD_DATABASE_URL" -c "TRUNCATE audit_log"</div>'
@@ -170,7 +171,7 @@ dr_den = ap_drawer("Drop users.legacy_id on prod-db-1", chip("Denied by the seco
                    + '<div class="fcol"><h5>Decision chain</h5>' + chain5(("ok", "Hard rule: the guard", "Two keys are needed for this target."), ("ok", "Key 1: the lead said yes", "The column isn’t used in the diff."),
                                                                            ("no", "Key 2: no", "Codex · GPT-5.5, a different vendor: a report still reads users.legacy_id."))
                    + '</div><div class="fbx"><h6>Denied, because one key said no</h6><p>Both keys are needed. The worker was told the second key’s reason and can ask again with a narrower command or after the report changes. The decision and both reasons are in the ledger.</p></div>',
-                   btn("Open in the ledger", "ghost") + btn("Close", "ghost"))
+                   btn("Approve it myself", "ghost") + btn("Open in the ledger", "ghost") + btn("Close", "ghost"))
 add_in(G12, "guard-denied", "Guard: denied by the second key",
        "If either key says no, the command is denied. Here the lead said yes and the second key, on a different vendor, said no, with its reason. The worker is told the reason and can ask again with a narrower command. Neither key can be overruled by a model: the guard itself is code. A person can still approve the command alone, once, as one deliberate action that names it. Sample data.",
        g_win(3, dr_den))
@@ -223,11 +224,12 @@ add_in(G12, "guard-in-flow", "Flow: a guard holds the Build stage",
 ny_guard = (nyi(1, "Sign in to a second engine to allow a command that deletes data in a production-linked target", "<span>Claude Code · Sonnet 5.5 · the guard · Denied for now</span>",
                 "The command was denied for now and the worker took another approach. Nothing is blocked; sign in to a second vendor, or approve the command yourself, once.", abtn("Sign in to a second engine") + abtn("Approve it myself", "ghost") + abtn("Dismiss", "ghost"), False, "High", "Hard to undo")
             + nyi(2, "Two workers disagree about the redirect rule", "<span>Codex · OpenCode · conflicting board writes</span>", "Waiting holds 2 tasks. The choice is yours; the evidence is side by side.", abtn("Decide") + abtn("Open both", "ghost"), False, "Medium", "Easy to undo")
-            + nyi(3, "3 questions from OpenCode, batched", "<span>OpenCode · DeepSeek V4 · questions</span>", "Waiting holds 1 read-only task. Answer all three together.", abtn("Answer 3") + abtn("Open thread", "ghost"), False, "Low", "Easy to undo"))
+            + nyi(3, "3 questions from OpenCode, batched", "<span>OpenCode · DeepSeek V4 · questions</span>", "Waiting holds 1 read-only task. Answer all three together.", abtn("Answer 3") + abtn("Open thread", "ghost"), False, "Low", "Easy to undo")
+            + nyi(4, "Main broke and the cause isn’t certain", "<span>Watch on main · 9be4410 and f1a0c63 together</span>", "Nothing has been reverted. Main stays as it is until you choose.", abtn("Open") + abtn("Re-run the check", "ghost"), False, "High", "Easy to undo"))
 add_in(G12, "guard-needsyou", "Needs you: no second key was available",
        "Under Full the second key comes from a different vendor. When none is signed in, the guarded command is denied for now and an item appears in Needs you, in the same list as everything else, saying what would allow it: sign in to a second engine, or approve the command yourself, once. It is marked high risk and hard to undo, because the command deletes data, but it doesn’t block anything: the task went on without the command. Sample data.",
-       stage(window(page("Inbox", f'<div class="cwtool"><span class="fil on">Needs you 3</span><span class="fil">Denied 1</span><span class="fil">Questions 1</span><span class="fil">Conflicts 1</span><span style="margin-left:auto">Ranked by risk, then by how hard it is to undo, then by what waiting costs</span></div>'
-                                  f'<div style="padding:12px 20px;display:flex;flex-direction:column;gap:8px;overflow:hidden;min-height:0">{ny_guard}</div>', inbox=3, n_workers="3 workers"), crew_n="3")))
+       stage(window(page("Inbox", f'<div class="cwtool"><span class="fil on">Needs you 4</span><span class="fil">Denied 1</span><span class="fil">Questions 1</span><span class="fil">Main 1</span><span class="fil">Conflicts 1</span><span style="margin-left:auto">Ranked by risk, then by how hard it is to undo, then by what waiting costs</span></div>'
+                                  f'<div style="padding:12px 20px;display:flex;flex-direction:column;gap:8px;overflow:hidden;min-height:0">{ny_guard}</div>', inbox=4, n_workers="3 workers"), crew_n="4")))
 
 # 7. Settings: how a target is marked, and the hard rule
 DEST_CATS = ('<div class="t12tb" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr)"><div class="h">Category (examples)</div><div class="h">Commands that count, for example</div>'
@@ -247,7 +249,7 @@ guard_body = (f'<h3 style="margin:0;font-size:16px;font-weight:500;color:var(--t
               '<div class="fbx"><h6>The second key</h6><p>It comes from an engine on a different vendor from the lead’s. Signed in now: OpenCode · DeepSeek V4 and Codex · GPT-5.5. With none signed in, a guarded command is denied for now, and you can approve it yourself.</p></div>' + RUNAS_UI)
 add_in(G12, "guard-settings", "Settings › Crew: production-linked targets",
        "What is production-linked: by default anything that isn’t local or declared safe, so a remote database, a cloud account or project, a Kubernetes context, a Terraform workspace or a bucket is guarded, and an unknown remote is guarded. .orbyn/crew.json can add prod_targets (always guarded) and safe_targets (exempt, for example a throwaway staging database); both lists are shown. Targets are matched against host names, profile names, project ids, context names and workspace names found in the command, its environment and the project’s config files. The hard rule is read-only at the top and applies in every mode. The destructive categories are examples; the list isn’t complete, and a repo can add patterns. Sample: targets, commands and engines are examples. Workers run as you, with your machine’s permissions.",
-       stage(settings_win(guard_body, 1500)))
+       stage(settings_win(guard_body, 1400)))
 
 
 # ================================================================ data-class routing (route card)
