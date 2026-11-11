@@ -384,12 +384,12 @@ test_body = (CLS_HEAD + CLS_INTRO + cls_table() + t12_lists(True)
                '<div class="fkv" style="margin-top:4px"><span>Matches</span><b>auth-paths and billing</b><span>Allowed by both</span><b>No engine</b></div><p style="margin-top:4px">A task like this shows “No engine is allowed for these paths” on its Route card, and waits in Needs you.</p></div>')
 add_in(G12, "classes-test", "Path classes: test a path",
        "Type a path, or two, and see which class it matches, by which pattern, and which engines are allowed. Two paths that match two classes show the engines both allow, here none, and say what the Route card will show. A target can be tested the same way: it shows whether it is guarded, by which list, or by the default. Nothing is saved by testing. Sample: paths, targets and engines are examples.",
-       stage(settings_win(test_body, 1240)))
+       stage(settings_win(test_body, 1400)))
 
 ro_ban = (f'<div class="t12ban">{ic("lock")}<span><b style="font-weight:500;display:block">Read-only · not this thread’s worktree</b>.orbyn/crew.json is in the worktree feat/crew-map. Classes here can be read, not changed.</span><span class="acts"><span class="btn">Start a thread here</span></span></div>')
 add_in(G12, "classes-readonly", "Path classes: read-only in another worktree",
        "When .orbyn/crew.json belongs to another worktree than this thread’s, the classes can be read but not changed. A banner says so, with “Start a thread here”, and the add, edit and lock controls are dimmed. The rules still apply to this repo’s tasks wherever they run. Agents are read-only here and everywhere: no worker, and not the lead, can edit .orbyn/crew.json; it is on the always-denied list. Sample: names and patterns are examples.",
-       stage(settings_win(CLS_HEAD + ro_ban + CLS_INTRO + cls_table(None, True) + '<div style="display:flex;gap:8px"><span class="btn" style="opacity:.4">' + ic("plus") + 'Add a class</span><span class="ghost">Test a path</span></div>' + t12_who() + t12_lists(True), 1180)))
+       stage(settings_win(CLS_HEAD + ro_ban + CLS_INTRO + cls_table(None, True) + '<div style="display:flex;gap:8px"><span class="btn" style="opacity:.4">' + ic("plus") + 'Add a class</span><span class="ghost">Test a path</span></div>' + t12_who() + t12_lists(True), 1290)))
 
 nar_cl = ('<div style="display:flex;flex-direction:column;gap:8px;padding:10px 14px;min-width:0">' + CLS_HEAD.replace("margin:0", "margin:0 0 2px")
           + '<div class="t12cd"><b>auth-paths</b><span class="t12gl"><span>**/auth/**</span><span>**/keys/**</span></span><span>Allowed: Claude Code</span><span class="lk" style="display:inline-flex;gap:5px;align-items:center">' + ic("lock") + 'Locked</span></div>'

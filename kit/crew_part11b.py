@@ -88,8 +88,8 @@ _CRED_OLD = f'<li style="display:flex;gap:8px;align-items:flex-start">{ic("lock"
 _CRED_NEW = (f'<li style="display:flex;gap:8px;align-items:flex-start">{ic("lock")}<span>Reading or sending secrets and credentials <span class="st planned">Planned</span>'
              '<span style="display:block;color:var(--t3);font-size:12px;margin-top:2px">Design-time: the product doesn’t show this row until it is enforced.</span></span></li>')
 for _i, (g, i_, t, d, s) in enumerate(SECTIONS):
-    if _CBC_OLD in s or _CRED_OLD in s or "9 actions" in s:
-        ns = s.replace(_CBC_OLD, _CBC_NEW).replace(_CRED_OLD, _CRED_NEW).replace("9 actions</span>", "8 actions · 1 Planned</span>")
+    if _CBC_OLD in s or _CRED_OLD in s or "10 actions" in s:
+        ns = s.replace(_CBC_OLD, _CBC_NEW).replace(_CRED_OLD, _CRED_NEW).replace("10 actions</span>", "9 actions · 1 Planned</span>")
         nd = d
         if i_ in ("autopilot-hard-denied",):
             nd = d + " Reading or sending secrets and credentials is not enforced yet, so its row is marked Planned and is design-time only: the product doesn’t show it until it is enforced."
