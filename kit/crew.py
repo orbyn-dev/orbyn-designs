@@ -263,9 +263,21 @@ def window(main, side=True, cls="", style="", collapsed=False, crew_on=True, cre
             f'<main class="emain" style="grid-template-columns:minmax(0,1fr){" auto" if panel else ""}">{main}{panel or ""}</main></div></div>')
 
 
-def page_head(run="Login redirect crew", sub="Lead: Fix login redirect on Claude Code", acts=None, n_workers="3 workers"):
+def redaction_badge(dot=False):
+    """The shared "Redaction off" badge: one component for every Crew header. dot=True is the compact form for narrow headers."""
+    if dot:
+        return f'<span class="t9rb t9dot" role="img" aria-label="Redaction off" title="Redaction off for this project">{ic("eye")}</span>'
+    return f'<span class="t9rb">{ic("eye")}Redaction off</span>'
+
+
+def ph_h3(redoff=False, dot=False):
+    """The Crew page title with Preview, plus the shared redaction badge while redaction is off for the project."""
+    return f'<h3>Crew{preview()}{redaction_badge(dot) if redoff else ""}</h3>'
+
+
+def page_head(run="Login redirect crew", sub="Lead: Fix login redirect on Claude Code", acts=None, n_workers="3 workers", redoff=False, dot=False):
     a = acts if acts is not None else (f'<span class="ghost">{ic("pause")}Pause crew</span><span class="ghost">{ic("stop")}Stop crew</span>')
-    return (f'<div class="ph"><h3>Crew{preview()}</h3><span class="sub">{run} · {sub} · {n_workers}</span>'
+    return (f'<div class="ph">{ph_h3(redoff, dot)}<span class="sub">{run} · {sub} · {n_workers}</span>'
             f'<div class="acts">{a}</div></div>')
 
 
@@ -426,7 +438,7 @@ def seg_split(names, active, width):
     return vis, [n for n in names if n not in vis]
 
 
-def panel_crew(body, width=380, active="Map", n_inbox=4, menu_open=False):
+def panel_crew(body, width=380, active="Map", n_inbox=4, menu_open=False, redoff=False):
     strip = ("".join(f'<span class="ptab{" on" if t == "Crew" else ""}" role="tab" tabindex="0" aria-selected="{str(t == "Crew").lower()}" aria-label="{t}" title="{t}">{ic(i)}</span>'
                      for t, i in [("Changes", "diff"), ("Activity", "activity"), ("Side chat", "side"), ("Crew", "flow")]))
     names = ["Flow", "Review", "Map", "Board", "Lanes", f"Inbox {n_inbox}", "Report"]
@@ -441,7 +453,7 @@ def panel_crew(body, width=380, active="Map", n_inbox=4, menu_open=False):
     return (f'<aside class="panel" style="width:{width}px"><div class="ptabs btabs ico" role="tablist" aria-label="Panel tabs">{strip}'
             f'<span class="padd" aria-label="Open a tab">{ic("plus")}</span><span class="end" style="margin-left:auto;display:flex"><span class="icb" role="button" aria-label="Maximise panel">{ic("max")}</span>'
             f'<span class="icb" role="button" aria-label="Close side panel">{ic("x")}</span></span></div>'
-            f'<div class="phd2"><b>Crew</b>{preview()}<span class="pha"><span class="ghost" style="height:24px;font-size:12px;padding:0 9px">Open in Crew</span>'
+            f'<div class="phd2"><b>Crew</b>{preview()}{redaction_badge(True) if redoff else ""}<span class="pha"><span class="ghost" style="height:24px;font-size:12px;padding:0 9px">Open in Crew</span>'
             f'<span class="icb" role="button" aria-label="Tab menu">{ic("more")}</span></span></div>'
             f'<div class="cwpseg" style="padding:8px 10px;flex:none">{seg}</div>{menu}{body}</aside>')
 
@@ -693,13 +705,13 @@ add("4. Crew map", "crew-map-narrow-panel", "Crew map in a 320 px panel",
     stage(thread_win(panel_crew(nrw_tree, width=320))))
 
 
-def narrow_page():
+def narrow_page(redoff=False):
     rows = (tree_row("Claude Code", "Opus 5.5 · lead", "running", "Waiting on 2 workers")
             + '<div class="ind">' + tree_row("Claude Code", "Sonnet 5.5", "running", "Editing auth/redirect.ts", unread=1)
             + '<div class="ind">' + tree_row("explorer", "Task agent", "running", "Reading 12 files", chev=False) + '</div>'
             + tree_row("Codex", "GPT-5.5", "verifying", "Running check 3 of 3") + tree_row("OpenCode", "DeepSeek V4", "running", "Reading callers", chev=False)
             + '<div class="cwrow" style="color:var(--t3)">Subagents not reported</div></div>')
-    return (f'<div class="cwpg"><div class="ph"><h3>Crew{preview()}</h3><span class="sub">Login redirect crew · 3 workers</span></div>'
+    return (f'<div class="cwpg"><div class="ph">{ph_h3(redoff, True)}<span class="sub">Login redirect crew · 3 workers</span></div>'
             f'<div class="cwtabs" style="padding:8px 14px;overflow:hidden"><span class="segx"><span>Flow</span><span>Review · 7</span><span class="on">Map</span><span>Board</span><span>Lanes</span><span>Inbox · 4</span><span>Report</span></span></div>'
             f'<div class="cwtool" style="padding:8px 14px"><span class="srch" style="width:150px">{ic("search")}Find a worker</span><span class="fil on">All 3</span><span class="fil">Needs you 1</span></div>'
             f'<div class="cwtree" style="padding:8px 10px">{rows}</div></div>')
@@ -783,7 +795,7 @@ def ov(inner, pos="left:560px;top:150px"):
 reassign = ('<div class="cwmenu"><div class="hd">Reassign “Update the login docs” to…</div>'
             '<div class="it on"><span style="width:16px">' + ic("ok") + '</span><div><b>Codex · GPT-5.5</b><small>Current choice · docs pass rate 88% (example data)</small></div></div>'
             '<div class="it"><span style="width:16px"></span><div><b>Claude Code · Sonnet 5.5</b><small>Available · docs pass rate 91% (example data) · 62% of its quota left</small></div></div>'
-            '<div class="it"><span style="width:16px"></span><div><b>OpenCode · DeepSeek V4</b><small>Available · no pass rate yet</small></div></div>'
+            '<div class="it"><span style="width:16px"></span><div><b>OpenCode · DeepSeek V4</b><small>Available · no pass rate yet · quota not reported</small></div></div>'
             '<div class="it off"><span style="width:16px">' + ic("lock") + '</span><div><b>Cursor</b><small>Can’t take it: not signed in. <u>Sign in</u></small></div></div>'
             '<div class="it off"><span style="width:16px">' + ic("lock") + '</span><div><b>Kimi CLI</b><small>Can’t take it: no write approvals in this mode</small></div></div>'
             '<div class="sep"></div><div class="it"><span style="width:16px">' + ic("brief") + '</span><div><b>Why these?</b><small>Open the route card</small></div></div></div>')
@@ -864,7 +876,7 @@ add("5. Taskboard", "crew-board-narrow-panel", "Taskboard in a 320 px panel",
     stage(thread_win(panel_crew(board_list(), width=320, active="Board"))))
 add("5. Taskboard", "crew-board-narrow-window", "Taskboard in a narrow window (640 px)",
     "Below 640 px the Crew page shows the same state-group list, full width, with the sidebar behind the toggle.",
-    stage(window(f'<div class="cwpg"><div class="ph"><h3>Crew{preview()}</h3><span class="sub">Login redirect crew · 3 workers</span></div>'
+    stage(window(f'<div class="cwpg"><div class="ph">{ph_h3(dot=True)}<span class="sub">Login redirect crew · 3 workers</span></div>'
                  f'<div class="cwtabs" style="padding:8px 14px;overflow:hidden"><span class="segx"><span>Flow</span><span>Review · 7</span><span>Map</span><span class="on">Board</span><span>Lanes</span><span>Inbox · 4</span><span>Report</span></span></div>{board_list(True)}</div>', collapsed=True, style="width:640px")))
 
 

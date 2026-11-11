@@ -476,7 +476,7 @@ add_in(GRV, "review-narrow-panel", "Review queue in a 320 px panel",
        stage(thread_win(panel_crew(nar_rv, width=320, active="Review"))))
 add_in(GRV, "review-narrow-window", "Review queue in a narrow window (640 px)",
        "Below 640 px the Review queue is one column of the same cards, with the sidebar behind the toggle and the actions kept on the card.",
-       stage(window(f'<div class="cwpg"><div class="ph"><h3>Crew{preview()}</h3><span class="sub">Login redirect crew</span></div><div class="cwtabs" style="padding:8px 14px;overflow:hidden"><span class="segx"><span>Flow</span><span class="on">Review · 7</span><span>Map</span><span>Board</span><span>Lanes</span><span>Inbox · 4</span><span>Report</span></span></div>'
+       stage(window(f'<div class="cwpg"><div class="ph">{ph_h3(dot=True)}<span class="sub">Login redirect crew</span></div><div class="cwtabs" style="padding:8px 14px;overflow:hidden"><span class="segx"><span>Flow</span><span class="on">Review · 7</span><span>Map</span><span>Board</span><span>Lanes</span><span>Inbox · 4</span><span>Report</span></span></div>'
                     + '<div style="padding:10px 14px;display:flex;flex-direction:column;gap:8px;overflow:hidden;min-height:0">' + rq_items.split('<div class="apq">')[0].replace('class="apq ', 'class="apq nw ') + '</div></div>', collapsed=True, crew_n="4", style="width:640px")))
 
 
@@ -504,7 +504,7 @@ add_in(GW, "watch-broke", "Main broke: Crew starts looking for the cause",
 
 add_in(GW, "watch-bisecting", "Bisecting the merges",
        "Crew tests the queue’s merges in a bisect, halving the list each time. The strip says how far along it is and what it knows so far. Each step is a real run of the failing check on that commit, so the answer is a result, not a guess. You can watch it, and nothing needs you.",
-       stage(cwin(sub_nav("Review queue") + main_strip("bad", "<b style=font-weight:500>Main broke at 15:11.</b> Bisecting: tested 2 of about 3 steps. The cause is between 5c2f7e0 and 9be4410.", '<span class="ghost">Open the failing run</span>')
+       stage(cwin(sub_nav("Review queue") + main_strip("bad", "<b style=font-weight:500>Main broke at 15:11.</b> Bisecting: tested 2 of at most 3 steps. The cause is between 5c2f7e0 and 9be4410.", '<span class="ghost">Open the failing run</span>')
                   + '<div style="padding:12px 20px">' + bis_rows([(sp("passed", "Passes here"), ""), (sp("passed", "Passes here"), ""), (sp("running", "Testing now"), "run"), (sp("failed", "Fails here"), "out"), (sp("queued", "Not needed"), ""), (sp("queued", "Not needed"), "")]) + '</div>', tab="Review", inbox=4)))
 
 add_in(GW, "watch-reverted", "Main broke: reverted automatically (the cause is certain)",

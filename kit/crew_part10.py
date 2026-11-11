@@ -98,10 +98,10 @@ def dash_win(body, style="", pop=""):
 
 
 FULL_NOTE = ('<div class="fbx"><h6>How to read this</h6><p>A rate shows from 10 merges, over the period you pick, per repo, on this device: runs made on other devices are not included. '
-             'Autonomy counts merges that needed nothing from you after the brief. Cost is shown per engine in its own unit and is never added into one figure. The numbers are sample data.</p></div>')
+             'Autonomy counts merges that needed nothing from you after the brief; tasks that were stopped or cancelled are not part of it. Cycle time runs from the brief to the merge, and a median needs 5 merges. Cost is shown per engine in its own unit and is never added into one figure. The numbers are sample data.</p></div>')
 
 add_in(GDB, "dash-default", "Dashboard: autonomy, cycle time, cost and revert rate",
-       "One page per repo that answers whether Crew is paying off: autonomy (merges that needed nothing from you), cycle time (brief to merged), cost per engine, and revert rate, over 30, 60 or 90 days. Every tile carries the number of merges it rests on, and the bars show merges per week so a rate is never read without its sample. "
+       "One page per repo that answers whether Crew is paying off: autonomy (merges that needed nothing from you after the brief; stopped tasks are not counted), cycle time (brief to merged), cost per engine, and revert rate, over 30, 60 or 90 days. Every tile carries the number of merges it rests on, and the bars show merges per week so a rate is never read without its sample. "
        "Cost is per engine in the engine’s own unit and is never added up. It uses the same data as Trust, per repo, on this device. All numbers are sample data.",
        stage(dash_win(t10body(t10head() + f'<div class="t10g">{TILES_FULL}</div>'
                               + f'<h5 class="t10h5">Over time<span class="t10r">Autonomy, by week</span></h5><div class="t10c t10big" style="padding:14px 16px">{t10bars(WEEKS)}<span class="t10f">Each bar is a week. Its height and the figure under it are the merges that week; the filled part is the merges that needed nothing from you.</span></div>'
@@ -119,16 +119,16 @@ add_in(GDB, "dash-metric", "Dashboard: one metric over time, with the sample und
                                 '<div><span>Rename the legacy returnTo helper<small>Reverted automatically · cause certain · week 7</small></span><span class="t10t">6 Nov</span></div></div><span class="t10f">Both opened as a fix brief and passed again.</span></div></div>'
                               + FULL_NOTE), style="height:690px")))
 
-BR_ENG = tmeta([("<b>Claude Code · Sonnet 5.5</b>", "<b>21 merges</b><small>76% merged without you · 16 of 21</small>", "<b>1 of 21</b><small>reverted · 5%</small>"),
-                ("<b>Codex · GPT-5.5</b>", "<b>12 merges</b><small>67% merged without you · 8 of 12</small>", "<b>1 of 12</b><small>reverted · 8%</small>"),
-                ("<b>OpenCode · DeepSeek V4</b>", "<b>5 merges</b><small>3 of 5 merged without you · too few for a rate</small>", "<b>0 of 5</b><small>too few for a rate</small>")],
-               ["Engine", "Autonomy", "Reverts"], "minmax(0,1.3fr) minmax(0,1.4fr) minmax(0,1fr)")
+BR_ENG = tmeta([("<b>Claude Code · Sonnet 5.5</b>", "<b>21 merges</b><small>76% merged without you · 16 of 21</small>", "<b>1 of 21</b><small>reverted · 5%</small>", "<b>6.1M tokens</b><small>Claude Code’s own unit</small>"),
+                ("<b>Codex · GPT-5.5</b>", "<b>12 merges</b><small>67% merged without you · 8 of 12</small>", "<b>1 of 12</b><small>reverted · 8%</small>", "<b>$38.20</b><small>Codex’s own unit</small>"),
+                ("<b>OpenCode · DeepSeek V4</b>", "<b>5 merges</b><small>3 of 5 merged without you · too few for a rate</small>", "<b>0 of 5</b><small>too few for a rate</small>", "<b>2.3M tokens</b><small>OpenCode’s own unit</small>")],
+               ["Engine", "Autonomy", "Reverts", "Cost"], "minmax(0,1.3fr) minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)")
 BR_AREA = tmeta([("<b>docs/</b>", "<b>14 merges</b><small>93% merged without you · 13 of 14</small>", "<b>0 of 14</b><small>reverted · 0%</small>"),
                  ("<b>auth/</b>", "<b>15 merges</b><small>53% merged without you · 8 of 15</small>", "<b>2 of 15</b><small>reverted · 13%</small>"),
                  ("<b>web/</b>", "<b>9 merges</b><small>6 of 9 merged without you · too few for a rate</small>", "<b>0 of 9</b><small>too few for a rate</small>")],
                 ["Area", "Autonomy", "Reverts"], "minmax(0,1.3fr) minmax(0,1.4fr) minmax(0,1fr)")
 add_in(GDB, "dash-breakdown", "Dashboard: by engine and by area",
-       "Below the tiles the same four measures by engine and by area, each with its sample. A row with fewer than 10 merges says how many merges it rests on and “too few for a rate”, never a percentage. The engine and area rows add up to the 38 merges above. "
+       "Below the tiles the same measures by engine and by area, each with its sample. By engine the table also shows cost, each in that engine’s own unit. Cost is not split by area: the work in one area can use engines counted in different units, so one figure per area would mislead. A row with fewer than 10 merges says how many merges it rests on and “too few for a rate”, never a percentage. Stopped tasks are not counted in autonomy. The engine and area rows add up to the 38 merges above. "
        "Open Trust shows revert and rework rate by engine, area and reviewer.",
        stage(dash_win(t10body(t10head() + '<h5 class="t10h5">By engine<span class="t10r">Open Trust</span></h5>' + BR_ENG + '<h5 class="t10h5">By area<span class="t10r">Open Trust</span></h5>' + BR_AREA
                               + '<div class="fbx"><h6>Why some rows have no percentage</h6><p>A rate on a handful of merges mostly says luck. Crew shows the merges themselves until there are 10, over the period, for that repo on this device.</p></div>'), style="height:790px")))
@@ -151,15 +151,15 @@ add_in(GDB, "dash-empty", "Dashboard: no merges yet",
        "Before Crew has merged anything for this repo there is nothing to measure, and the page says so in one line and what will appear. It doesn’t show zeros that look like results.",
        stage(dash_win(t10body(t10head("orbyn-engine", note=True) + '<div class="cwstate" style="margin:48px auto 0;align-items:center;text-align:center"><b>No merges yet</b><p>When Crew merges a change in orbyn-engine, this page shows how often it needed you, how long it took, what it cost per engine and whether it was reverted. Each figure appears with the number of merges it rests on.</p><span class="ghost" style="height:28px">Open the Review queue</span></div>'), style="height:560px")))
 
-MANY = tmeta([("<b>orbyn-engineering</b><small>Claude Code, Codex, OpenCode</small>", "<b>71%</b><small>27 of 38</small>", "<b>41 min</b><small>38 merges</small>", "<b>5%</b><small>2 of 38</small>", "Open"),
-              ("<b>orbyn-planner</b><small>Claude Code, Codex</small>", "<b>3 of 5</b><small>too few for a rate</small>", "<b>55 min</b><small>5 merges</small>", "<b>0 of 5</b><small>too few for a rate</small>", "Open"),
-              ("<b>orbyn-engine</b><small>Claude Code</small>", "<b>0 merges</b><small>nothing to measure yet</small>", "<b>—</b><small>no merges</small>", "<b>—</b><small>no merges</small>", "Open"),
-              ("<b>orbyn-designs</b><small>Claude Code, Codex</small>", "<b>86%</b><small>12 of 14</small>", "<b>18 min</b><small>14 merges</small>", "<b>0%</b><small>0 of 14</small>", "Open")],
-             ["Repo", "Autonomy", "Cycle time", "Revert rate", ""], "minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 60px")
+MANY = tmeta([("<b>orbyn-engineering</b><small>Claude Code, Codex, OpenCode</small>", "<b>71%</b><small>27 of 38</small>", "<b>41 min</b><small>38 merges</small>", "<b>5%</b><small>2 of 38</small>", "<small>Claude Code 6.1M tokens</small><small>Codex $38.20</small><small>OpenCode 2.3M tokens</small>", "Open"),
+              ("<b>orbyn-planner</b><small>Claude Code, Codex</small>", "<b>3 of 5</b><small>too few for a rate</small>", "<b>55 min</b><small>5 merges</small>", "<b>0 of 5</b><small>too few for a rate</small>", "<small>Claude Code 1.4M tokens</small><small>Codex $6.10</small>", "Open"),
+              ("<b>orbyn-engine</b><small>Claude Code</small>", "<b>0 merges</b><small>nothing to measure yet</small>", "<b>—</b><small>no merges</small>", "<b>—</b><small>no merges</small>", "<b>—</b><small>no merges</small>", "Open"),
+              ("<b>orbyn-designs</b><small>Claude Code, Codex</small>", "<b>86%</b><small>12 of 14</small>", "<b>18 min</b><small>14 merges</small>", "<b>0%</b><small>0 of 14</small>", "<small>Claude Code 0.9M tokens</small><small>Codex $4.30</small>", "Open")],
+             ["Repo", "Autonomy", "Cycle time", "Revert rate", "Cost, per engine in its own unit", ""], "minmax(0,1.5fr) minmax(0,.9fr) minmax(0,.9fr) minmax(0,.9fr) minmax(0,1.5fr) 60px")
 add_in(GDB, "dash-many-repos", "Dashboard: all projects",
-       "With All projects selected, the page groups the repos in one table: autonomy, median cycle time and revert rate, each with its sample, and Open for the repo’s own dashboard. Cost isn’t in this table: it is per engine in each engine’s own unit and different repos use different engines, so adding it up would mislead. "
+       "With All projects selected, the page groups the repos in one table: autonomy, median cycle time and revert rate, each with its sample, and Open for the repo’s own dashboard. Cost is in the table too, per engine and each in that engine’s own unit. The totals below add up one engine at a time; tokens and dollars are never combined into one figure, because a total across units would mean nothing. "
        "The choice of project is remembered per person.",
-       stage(dash_win(t10body(t10head("All projects") + MANY + '<div class="fbx"><h6>All projects</h6><p>Repos with fewer than 10 merges show the merges, not a rate. Repos you have not used Crew in don’t appear.</p></div>'), style="height:620px")))
+       stage(dash_win(t10body(t10head("All projects") + MANY + '<div class="fbx"><h6>All projects, cost per engine</h6><p>Claude Code 8.4M tokens · Codex $48.60 · OpenCode 2.3M tokens. Each total adds up that one engine across the repos above, in its own unit. Tokens and dollars are never added together. Repos with fewer than 10 merges show the merges, not a rate. Repos you have not used Crew in don’t appear.</p></div>'), style="height:760px")))
 
 REPO_POP = ('<div class="t10pop" role="menu" aria-label="Project"><div class="t10g2">Project</div><div class="t10o on">' + ic("ok") + 'orbyn-engineering<span class="t10n">38 merges</span></div><div class="t10o">orbyn-planner<span class="t10n">5 merges</span></div>'
             '<div class="t10o">orbyn-engine<span class="t10n">0 merges</span></div><div class="t10o">orbyn-designs<span class="t10n">14 merges</span></div><div class="t10g2" style="border-top:1px solid var(--line);margin-top:4px">Or</div><div class="t10o">' + ic("grid") + 'All projects</div></div>')
@@ -193,3 +193,12 @@ add_in(GDB, "dash-narrow-window", "Dashboard in a narrow window (640 px)",
                     f'<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="t10sel">{ic("folder")}orbyn-engineering{ic("down")}</span><span class="cwseg"><span>30 days</span><span class="on">60 days</span><span>90 days</span></span></div>'
                     '<div class="t10g t10two">' + t10tile("Autonomy", "71%", "merged without your action", "27 of 38 merges") + t10tile("Cycle time", "41 min<small>median</small>", "brief to merged", "38 merges")
                     + t10tile("Revert rate", "5%", "2 of 38 reverted", "38 merges") + t10tile("Cost", "Per engine", "own unit, never added", "38 merges", COST_LINES) + '</div></div></div>', collapsed=True, crew_n="4", style="width:640px;height:600px")))
+
+
+# ---- progress audit (invented-progress rule): qualifiers for figures the engine only sometimes reports
+_QUOTA = " Quota comes from the engine’s own reported window. Claude Code reports one through its CLI (Not verified until a live window is observed). For an engine that reports none, the row says “Quota not reported” and Crew counts no headroom for it, instead of showing a percentage."
+for _id in ("route-card", "route-change", "route-nodata", "crew-card-reassign"):
+    patch(_id, None, lambda d: d + _QUOTA)
+_COV = " Coverage shows only when the repo produces a coverage report. With none, the row says “Not measured” and has no effect on the tier."
+for _id in ("risk-reasons", "risk-popover", "risk-high-full", "risk-high-on", "risk-raised", "flow-you-waiting-on", "tag-same-engine-security"):
+    patch(_id, None, lambda d: d + _COV)
