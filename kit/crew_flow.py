@@ -24,8 +24,8 @@ FLOW_CSS = """
 .fh svg{color:var(--t3)}
 .fg{position:absolute;height:16px;border-top:1.5px solid var(--line2);font-size:11px;color:var(--t3);padding-top:2px;white-space:nowrap}
 .fln{position:absolute;width:93px;background:var(--main);border-radius:10px;box-shadow:0 0 0 1px var(--line2);padding:6px 7px;display:flex;flex-direction:column;gap:2px;min-width:0;font-size:11.5px;color:var(--t2)}
-.fln b{font-weight:500;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}
-.fln .s{color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+.fln b{font-weight:500;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+.fln .s{color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px}
 .fln .st{height:18px;font-size:11px;padding:0 7px;margin-top:2px}
 .fln.cneeds{box-shadow:0 0 0 1px var(--amber-line);background:var(--amber-bg)}
 .fln.cfail{box-shadow:0 0 0 1px var(--red);background:var(--red-bg)}
@@ -329,10 +329,10 @@ def scrub(pos, events, now=True, played=None, times=("0:00", "12:10", "24:20", "
     return (f'<div class="flsc"><span class="ghost" style="height:26px;padding:0 9px" aria-label="Play">{ic("play")}</span><div class="tr">{pl}{ticks}<span class="ph2" style="left:{pos}%"></span>{tl}</div>{chip}</div>')
 
 
-def flow_crumb(task="Use next in the auth redirect", extra=""):
+def flow_crumb(task="Use next in the auth redirect", extra="", rnd="Round 1"):
     return (f'<div class="flcr"><span style="color:var(--t3)">All tasks</span>{ic("right")}<b>{task}</b>{extra}'
             f'<span class="end"><span class="fil" style="display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:8px;background:var(--raise)">{ic("plus")}Add reviewer</span>'
-            f'<span class="fil" style="display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:8px;background:var(--raise)">{ic("down")}Round 1</span></span></div>')
+            f'<span class="fil" style="display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:8px;background:var(--raise)">{ic("down")}{rnd}</span></span></div>')
 
 
 def fwin(body, collapsed=True, inbox=4, n="5 runs", task_sub="Task: Use next in the auth redirect", crew_n="4", extra="", style=""):
@@ -435,26 +435,26 @@ def dim(n, label=None):
 
 LP_FIND = dict(**{"from": 6}, depth=40, label="<b>1 confirmed finding</b> → fix brief, then Checks and the same reviewers again", kind="find")
 loop_cols = [[BRIEF], [ROUTE], [fnode("Build", "Claude Code · Sonnet 5.5", "running", "Fixing", "", rd="Round 2")],
-             [fnode("Checks", "Waiting · round 2", "waiting", "Round 1: passed", "pend")],
+             [fnode("Checks", "After the fix", "waiting", "Waiting", "pend")],
              [dim(fnode("Correctness", "Codex · GPT-5.5", "passed", "1 confirmed", "fail")), dim(fnode("Performance", "OpenCode · DeepSeek V4", "passed", "No findings")), dim(fnode("Docs", "OpenCode · DeepSeek V4", "passed", "No findings"))],
              [dim(fnode("Security", "Codex · GPT-5.5 · Lead", "passed", "No findings"))],
              [dim(fnode("Finding check", "Code repro", "failed", "1 confirmed", "fail"))], [pend("PR review", "After round 2")], [YOU_W]]
 G_LOOP = [gate("brief", "code"), gate("route", "code"), gate("diff", "code", "live"), gate("checks", "code", "pend"), gate("findings", "code", "pend"), gate("findings", "finding", "pend"), gate("findings", "finding", "block"), gate("pr", "you", "pend")]
 add("2. Flow", "flow-task-loop", "Flow: a confirmed finding loops back to Build",
     "Round 1 ended with a confirmed finding (the Correctness lane found that a next value starting with // still redirects off the site; the Finding check reproduced it with code). The confirmed finding is sent to Build as a fix brief, and Build is the only blue node because it is the only one running. After the fix, Checks and the same reviewers run again; round 1 results stay on screen, dimmed, so the history is visible. An unconfirmed finding never starts a loop.",
-    stage(fwin(flow_crumb(extra='<span class="fbadge">Round 2</span>') + graph(loop_cols, G_LOOP, loops=[LP_FIND], M=192, height=378)
+    stage(fwin(flow_crumb(extra='<span class="fbadge">Round 2</span>', rnd="Round 2") + graph(loop_cols, G_LOOP, loops=[LP_FIND], M=192, height=378)
                + scrub(62, [(5, "g"), (12, "g"), (20, "g"), (30, "g"), (38, "g"), (50, "r"), (58, "b")]))))
 
 # ---- loop back to Build: a failed check
 LP_FAIL = dict(**{"from": 3}, depth=34, label="<b>Check failed</b> → retry with the reason · round 2", kind="fail")
 fail_cols = [[BRIEF], [ROUTE], [fnode("Build", "Claude Code · Sonnet 5.5", "running", "Fixing", "", rd="Round 2")],
-             [fnode("Checks", "2 of 3 · code", "failed", "Failed", "fail")], [pend("Code review", "After checks pass")], [pend("Security review", "After checks pass")], [pend("Finding check")], [pend("PR review")], [YOU_W]]
+             [fnode("Checks", "2 of 3 · code", "failed", "Failed", "fail")], [pend("Code review", "After checks")], [pend("Security", "After checks")], [pend("Finding check")], [pend("PR review")], [YOU_W]]
 G_FAIL = [gate("brief", "code"), gate("route", "code"), gate("diff", "code", "live"), gate("checks", "code", "block"), gate("findings", "code", "pend"), gate("findings", "finding", "pend"), gate("findings", "finding", "pend"), gate("pr", "you", "pend")]
 fail_note = (f'<div style="padding:4px 20px 8px;flex:none"><div class="fbx red" style="max-width:640px"><h6>Check 3 of 3 failed: npm test auth</h6><div class="fkv"><span>Exit code</span><b>1</b><span>Why</span><b>auth/redirect.test.ts: expected “/” but got “//evil.com”</b>'
              f'<span>Sent to Build</span><b>The command, the output excerpt and the failing commit, as the retry reason. Nothing is reviewed until the checks pass.</b></div></div></div>')
 add("2. Flow", "flow-check-failed", "Flow: a failed check loops back to Build",
     "Checks are code, so a failed check is decided by code (the circle under the line shows it) and goes back to Build with the exact reason, without any review being started. The later stages wait, drawn dashed. Red marks the failed check only.",
-    stage(fwin(flow_crumb(extra='<span class="fbadge">Round 2</span>') + graph(fail_cols, G_FAIL, loops=[LP_FAIL], M=120, height=250) + fail_note
+    stage(fwin(flow_crumb(extra='<span class="fbadge">Round 2</span>', rnd="Round 2") + graph(fail_cols, G_FAIL, loops=[LP_FAIL], M=120, height=250) + fail_note
                + scrub(38, [(5, "g"), (12, "g"), (20, "g"), (30, "r"), (36, "b")]))))
 
 
@@ -546,7 +546,7 @@ def cl(names, state="passed"):
 
 
 many_cols = [[BRIEF], [ROUTE], [BUILD], [CHECKS],
-             cl([("Correctness", "passed"), ("Performance", "passed"), ("Accessibility", "running"), ("Design match", "passed"), ("Licence", "passed"), ("Docs", "passed"), ("Types", "running"), ("Telemetry", "waiting")]),
+             cl([("Correctness", "passed"), ("Performance", "passed"), ("Accessibility", "running"), ("Design", "passed"), ("Licence", "passed"), ("Docs", "passed"), ("Types", "running"), ("Telemetry", "waiting")]),
              cl([("Security", "running"), ("Secrets", "passed"), ("Keys", "passed")]), [FIND], [pend("PR review", "Optional")], [YOU_W]]
 G_MANY = [gate("brief", "code"), gate("route", "code"), gate("diff", "code"), gate("checks", "code"), gate("findings", "code", "live"), gate("findings", "finding", "pend"), gate("findings", "finding", "pend"), gate("pr", "you", "pend")]
 add("2. Flow", "flow-lanes-many", "Flow: 11 reviewer lanes",
@@ -573,7 +573,7 @@ add("2. Flow", "flow-long-loop", "Flow: a long fix loop (round 7)",
 
 # ---- skipped by repo rules
 skip_cols = [[BRIEF], [ROUTE], [BUILD], [fnode("Checks", "2 of 2 · code", "passed", "Passed")], [fnode("Docs", "OpenCode · DeepSeek V4", "passed", "No findings"), fnode("Licence", "OpenCode · DeepSeek V4", "passed", "No findings")],
-             [fnode("Security", "skipped: docs only", "skipped", "Skipped", "skip")], [fnode("Finding check", "No findings", "skipped", "Skipped", "skip")], [fnode("PR review", "Optional · not required", "skipped", "Optional", "skip")], [fnode("You", "approve + merge", "needs", "Needs you")]]
+             [fnode("Security", "Docs only", "skipped", "Skipped", "skip")], [fnode("Finding check", "No findings", "skipped", "Skipped", "skip")], [fnode("PR review", "Optional · not required", "skipped", "Optional", "skip")], [fnode("You", "approve + merge", "needs", "Needs you")]]
 G_SKIP = [gate("brief", "code"), gate("route", "code"), gate("diff", "code"), gate("checks", "code"), gate("findings", "code", "done"), gate("findings", "code", "skip"), gate("findings", "code", "skip"), gate("pr", "you", "need")]
 skip_tbl = ('<div class="fta" style="padding:0 20px;margin-top:8px"><div class="r h" style="grid-template-columns:130px minmax(0,1fr) 230px 120px;min-height:24px"><span>Skipped stage</span><span>Why</span><span>Rule</span><span></span></div>'
             + "".join(f'<div class="r" style="grid-template-columns:130px minmax(0,1fr) 230px 120px;min-height:34px"><b>{a}</b><span>{b}</span><span class="num">{c}</span>{btn("Run it anyway", "ghost")}</div>' for a, b, c in [

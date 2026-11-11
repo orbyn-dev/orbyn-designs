@@ -231,7 +231,7 @@ add_in(TG, "tag-board", "The tag on Taskboard cards",
 
 # ------------------------------------------------------------------ same engine
 tag_same_dr = drawer("Code review · Same engine as author",
-                     f'<div style="display:flex;gap:6px;flex-wrap:wrap">{sp("running", "Reviewing · 1m 10s")}<span class="fbadge sep">{ic("shield")}Separate run</span><span class="fbadge" style="box-shadow:inset 0 0 0 1px var(--amber-line);color:var(--amber-text);background:var(--amber-bg)">Same engine as author</span></div>',
+                     f'<div style="display:flex;gap:6px;flex-wrap:wrap">{sp("running", "Reviewing · 1m 10s")}<span class="fbadge sep">{ic("shield")}Separate run</span><span class="fbadge">Same engine as author</span></div>',
                      '<div class="fbx"><div class="fkv"><span>Tag</span><b>@claude review, from you at 14:20</b><span>Engine</span><b>Claude Code · Opus 5.5 · lead tier</b><span>Author</span><b>Claude Code · Sonnet 5.5</b><span>Checkout</span><b>Read-only at a41c9e2</b></div></div>'
                      '<div class="fbx"><h6>You tagged the author’s own engine</h6><p>That is allowed. The review runs as its own separate run with no shared transcript, and the badge stays on the lane and in the PR proof. It is weaker evidence than a different engine, and the proof says so. The task’s risk stays where it is.</p></div>'
                      '<div class="fbx"><h6>In the PR proof</h6><p style="color:var(--t2)">Code review · Claude Code (same engine as author) · tagged by you · 0 confirmed findings</p></div>',
@@ -243,7 +243,7 @@ add_in(TG, "tag-same-engine", "A tagged reviewer on the author’s engine",
 
 FN_SAME_SEC = fnode("Security", "Claude Code · Opus 5.5 · Lead", "running", "Reviewing", "sel", rd="Same engine")
 tag_sec_dr = drawer("Security · Same engine as author",
-                    f'<div style="display:flex;gap:6px;flex-wrap:wrap">{sp("running", "Reviewing · 0m 52s")}<span class="fbadge sep">{ic("shield")}Separate run</span><span class="fbadge" style="box-shadow:inset 0 0 0 1px var(--amber-line);color:var(--amber-text);background:var(--amber-bg)">Same engine as author</span><span class="rtag hi">High risk</span></div>',
+                    f'<div style="display:flex;gap:6px;flex-wrap:wrap">{sp("running", "Reviewing · 0m 52s")}<span class="fbadge sep">{ic("shield")}Separate run</span><span class="fbadge">Same engine as author</span><span class="rtag hi">High risk</span></div>',
                     '<div class="fbx"><div class="fkv"><span>Tag</span><b>@claude security, from you at 14:20</b><span>Engine</span><b>Claude Code · Opus 5.5 · lead tier</b><span>Author</span><b>Claude Code · Sonnet 5.5</b><span>Checkout</span><b>Read-only at a41c9e2</b></div></div>'
                     '<div class="fbx"><h6>Why the task is now High risk</h6><div class="fkv"><span>Medium</span><b>auth/redirect.ts, 2 files · +18 −4, 84% covered</b><span>Raised</span><b>The Security review ran on the author’s engine</b></div>'
                     '<p style="margin:6px 0 0">You may tag the author’s own engine for a Security review, and Crew allows it at the lead tier, as its own run. It is weaker evidence than a different vendor, so the task was raised from Medium to High.</p></div>'

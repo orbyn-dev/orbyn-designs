@@ -167,12 +167,12 @@ stopped_cols = (rail("Queued", 0, "") + rail("Routed", 0, "") + col("Running", "
                 + card("docs", "Update the CHANGELOG", "OpenCode", "DeepSeek V4", (2, 2, 0), "12m ago", cls="dim", note="Stopped · budget: OpenCode reached 500k tokens. Nothing failed; the work so far is kept.") + '</div>')
 add_in("4. Crew map", "crew-budget-exhausted", "Budget used up: Stopped, reason “budget”",
        "When a budget runs out the task becomes Stopped with the reason “budget”, in quiet ink, never Failed and never red. Its branch and results stay. If the person is needed to raise the budget, the card shows in Needs you with one action.",
-       stage(window(page("Board", f'<div class="cwboard">{stopped_cols}</div>', inbox=4), crew_n="4")))
+       stage(window(page("Board", f'<div class="cwboard">{stopped_cols}</div>', inbox=4, usage="Codex $10 of $10 · OpenCode 500k of 500k · Claude Code 412k of 1M"), crew_n="4")))
 
 # stuck: moves to Needs you after 15 minutes
 stuck_node = ns("stuck", "", "No engine event for 15 minutes since: running npm test", "Nothing has arrived since 14:12. The check that was running may be hung.", cls="needs", label="May be stuck",
                 acts='<div class="acts2"><span class="btn">Nudge</span><span class="ghost">Cancel</span><span class="ghost">Reassign</span></div>', elapsed="21m 02s")
-quiet_node = ns("stale", "", "Quiet for 5 min since the engine’s last event", "Neutral, not amber. A running check or shell job counts as an event.", cls="dim", label="Quiet · 5 min", elapsed="11m 02s")
+quiet_node = ns("stale", "", "Quiet for 5 min, no engine event", "A running check or shell job counts as an event.", cls="dim", label="Quiet · 5 min", elapsed="11m 02s")
 add_in("4. Crew map", "crew-node-stuck", "Quiet at 5 minutes, May be stuck at 15",
        "A running task with no engine event for 5 minutes shows a neutral “Quiet for 5 min”; a running check or shell job counts as an event, so a long test run is never quiet. At 15 minutes the task moves to Needs you as “May be stuck”, with Nudge (sends a short message the engine reads on its next turn, or live if it is steerable), Cancel and Reassign.",
        f'<div class="stage"><div class="app uni has-side collapsed cwbare" style="width:1160px;height:auto">{TBC}<div class="ebody" style="grid-template-columns:minmax(0,1fr);height:auto"><main class="emain" style="grid-template-columns:minmax(0,1fr);height:auto"><div class="cwns" style="padding:22px 26px;grid-template-columns:repeat(2,minmax(0,1fr))">{quiet_node}{stuck_node}</div></main></div></div></div>')
@@ -186,7 +186,7 @@ add_in("3. Reviewer lanes and findings", "lane-locked", "A locked lane: no Remov
        "A lane a rule requires and marks locked has no Remove action at all. Hovering it shows the rule’s name and the file path. Security lanes added by security rules are locked by default. Other required lanes show “Remove…” and ask for a reason that is recorded with the person’s name; the lead and agents never get that action.",
        stage(fwin(flow_crumb() + graph(run_cols, G_MID, M=192, height=322) + key_row() + locked_pop)))
 
-same_dr = drawer("Security · Same engine as author", f'<div style="display:flex;gap:6px;flex-wrap:wrap">{sp("running", "Reviewing · 0m 40s")}<span class="fbadge sep">{ic("shield")}Separate run</span><span class="fbadge" style="box-shadow:inset 0 0 0 1px var(--amber-line);color:var(--amber-text);background:var(--amber-bg)">Same engine as author</span></div>',
+same_dr = drawer("Security · Same engine as author", f'<div style="display:flex;gap:6px;flex-wrap:wrap">{sp("running", "Reviewing · 0m 40s")}<span class="fbadge sep">{ic("shield")}Separate run</span><span class="fbadge">Same engine as author</span></div>',
                  '<div class="fbx"><div class="fkv"><span>Engine</span><b>Claude Code · Opus 5.5 · lead tier</b><span>Author</span><b>Claude Code · Sonnet 5.5</b><span>Checkout</span><b>Read-only at a41c9e2</b><span>Allowed by</span><b>You, once, at 14:20</b></div></div>'
                  '<div class="fbx"><h6>What this badge means</h6><p>The review ran on the same engine as the code’s author, as its own separate run with no shared transcript. It is weaker evidence than a different engine, and the PR proof says so.</p></div>'
                  '<div class="fbx"><h6>In the PR proof</h6><p style="color:var(--t2)">Security review · Claude Code (same engine as author) · 0 confirmed findings</p></div>'
@@ -197,7 +197,7 @@ add_in("3. Reviewer lanes and findings", "lane-same-engine", "A same-engine revi
        "If only the author’s engine is signed in, Crew asks you first. If you choose “Run on Claude Code once”, the lane runs as its own separate run, and a “Same engine as author” badge shows on the lane and in the PR proof. Settings can allow this by default but never silently: the badge stays.",
        stage(fwin(flow_crumb() + graph(same_cols, G_MID, M=192, height=322) + key_row(), extra=same_dr)))
 
-same_full_dr = drawer("Security · Same engine as author", f'<div style="display:flex;gap:6px;flex-wrap:wrap">{sp("running", "Reviewing · 0m 40s")}<span class="fbadge sep">{ic("shield")}Separate run</span><span class="fbadge" style="box-shadow:inset 0 0 0 1px var(--amber-line);color:var(--amber-text);background:var(--amber-bg)">Same engine as author</span><span class="rtag hi">High risk</span></div>',
+same_full_dr = drawer("Security · Same engine as author", f'<div style="display:flex;gap:6px;flex-wrap:wrap">{sp("running", "Reviewing · 0m 40s")}<span class="fbadge sep">{ic("shield")}Separate run</span><span class="fbadge">Same engine as author</span><span class="fbadge">High risk</span></div>',
                       '<div class="fbx"><div class="fkv"><span>Engine</span><b>Claude Code · Opus 5.5 · lead tier</b><span>Author</span><b>Claude Code · Sonnet 5.5</b><span>Checkout</span><b>Read-only at a41c9e2</b><span>Allowed by</span><b>Autopilot Full: no other vendor is signed in</b></div></div>'
                       '<div class="fbx"><h6>What Crew did, and why it didn’t ask you</h6><p>Autopilot is Full and nobody else is signed in, so the Security review ran on the author’s engine at the lead tier, as its own run. A same-engine review is never the default choice: it runs when nothing else can.</p></div>'
                       '<div class="fbx"><h6>The task is now High risk</h6><p>Because the review is weaker evidence, the task was raised from Medium to High. It still merges by itself under Full, and it sits at the top of your Review queue.</p></div>',
@@ -237,8 +237,8 @@ add_in("6. Members and joining", "levels-explain", "Member levels",
 
 def lvl_nodes(subs=True):
     lead = mnode(0, 222, "L2", kind="lead", engine="Claude Code", model="Opus 5.5 · High", state="running", step="Waiting on 4 workers", elapsed="2h 14m", usage="412k tokens", branch="fix/login", lease="", w=232)
-    w1 = mnode(290, 0, "L2", engine="Claude Code", model="Sonnet 5.5 · Medium", state="running", step="Editing auth/redirect.ts", why="Brief: use next when it points inside the app", elapsed="4m 12s", usage="38k tokens", branch="crew/redirect-impl", lease="auth/redirect.ts")
-    w2 = mnode(290, 148, "L1", engine="OpenCode", model="DeepSeek V4 · High", state="running", step="Reading auth/redirect.ts and its callers", why="Brief: review the diff (read only)", elapsed="1m 58s", usage="19k tokens", branch="lead’s checkout", lease="none (read only)")
+    w1 = mnode(290, 0, "L2", engine="Claude Code", model="Sonnet 5.5 · Medium", state="running", step="Editing auth/redirect.ts", why="Brief: use next inside the app", elapsed="4m 12s", usage="38k tokens", branch="crew/redirect-impl", lease="auth/redirect.ts")
+    w2 = mnode(290, 148, "L1", engine="OpenCode", model="DeepSeek V4 · High", state="running", step="Reading auth/redirect.ts and callers", why="Brief: review the diff (read only)", elapsed="1m 58s", usage="19k tokens", branch="lead’s checkout", lease="none (read only)")
     w3 = mnode(290, 296, "L0", engine="Your harness", model="Aider · terminal", state="running", step="Reported: “updated the docs”", why="Brief: update docs/login.md · self-reported", elapsed="3m 40s", usage="not reported", branch="its own, not managed", lease="docs/login.md")
     w4 = mnode(290, 444, "L0", engine="Remote agent", model="A2A · cloud", state="idle", step="Waiting for its next call to Crew", why="Brief: run the accessibility audit", elapsed="8m 05s", usage="not reported", branch="not shared", lease="none")
     s2 = (f'<div class="cwn ksub cnr" style="left:596px;top:148px;width:236px"><div class="h"><b>OpenCode subagents</b></div><div class="stp" style="color:var(--t2)">Subagents not reported</div></div>')
