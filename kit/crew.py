@@ -66,6 +66,8 @@ def preview():
 
 # ---------------------------------------------------------------- crew CSS
 CSS = """
+.app:not([data-th="dark"]):not([data-th="dim"]){--red:#c22020}
+.cwbtnred{background:#b91c1c;color:#fff}
 /* Orbyn Crew (Preview). Text uses t1 to t3; amber means needs you; red means failed; blue only while work runs. */
 .cwpv{display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:500;color:var(--t2);box-shadow:inset 0 0 0 1px var(--line2);margin-left:6px}
 .cwpg{display:flex;flex-direction:column;min-width:0;min-height:0;flex:1}
@@ -800,7 +802,7 @@ reassign = ('<div class="cwmenu"><div class="hd">Reassign “Update the login do
             '<div class="it off"><span style="width:16px">' + ic("lock") + '</span><div><b>Kimi CLI</b><small>Can’t take it: no write approvals in this mode</small></div></div>'
             '<div class="sep"></div><div class="it"><span style="width:16px">' + ic("brief") + '</span><div><b>Why these?</b><small>Open the route card</small></div></div></div>')
 cancel = ('<div class="cwdlg"><h4>Cancel “Use next in the auth redirect”?</h4><p>Claude Code stops now. Its branch crew/redirect-impl and everything it wrote stay, so nothing is lost. Checks that already ran keep their results. The tests task waiting on it will be blocked.</p>'
-          '<div class="ra"><span class="ghost">Keep running</span><span class="btn" style="background:var(--red-solid);color:#fff">Cancel task</span></div></div>')
+          '<div class="ra"><span class="ghost">Keep running</span><span class="btn cwbtnred">Cancel task</span></div></div>')
 addchk = ('<div class="cwdlg"><h4>Add a check</h4><p>Checks run in the worker’s worktree after it reports. Add as many as you like, now or after it passes.</p>'
           '<div class="fld2"><span style="color:var(--t3)">Kind</span><span class="opt">Command<span style="margin-left:auto;color:var(--t3)">' + ic("down") + '</span></span></div>'
           '<div class="fld2"><span style="color:var(--t3)">Command</span><span class="inp">cargo test -p orbyn-auth</span></div>'
@@ -821,7 +823,7 @@ for id_, title, desc, pos, inner in [
 add("5. Taskboard", "crew-board-empty", "Taskboard, empty",
     "No tasks yet. Cards are briefs the lead writes; a person can ask the lead for one.",
     stage(window(page("Board", f'<div class="cwboard">{col("Queued", "queued", [])}{col("Routed", "routed", [])}{col("Running", "running", [])}{col("Verifying", "verifying", [])}{col("Needs you", "needs", [], amber=True)}{rail("Passed", 0, "ok")}{rail("Stopped · Cancelled", 0, "")}</div>'
-                          f'<div class="cwcap" style="padding:0 24px 24px;max-width:520px">No tasks yet. When the lead hands work to another engine, a card appears under Queued, then moves to Routed once an engine is chosen.</div>', inbox=0, n_workers="no workers"), crew_n=None)))
+                          f'<div class="cwcap" style="padding:0 24px 24px;max-width:520px;margin:auto auto 0;text-align:center">No tasks yet. When the lead hands work to another engine, a card appears under Queued, then moves to Routed once an engine is chosen.</div>', inbox=0, n_workers="no workers"), crew_n=None)))
 add("5. Taskboard", "crew-board-one", "Taskboard, one task",
     "One card in Running; the other columns stay as quiet headers with a zero, so the order of the work is still visible.",
     stage(window(page("Board", f'<div class="cwboard">{col("Queued", "queued", [])}{col("Routed", "routed", [])}{col("Running", "running", [c_run1])}{col("Verifying", "verifying", [])}{col("Needs you", "needs", [], amber=True)}{rail("Passed", 0, "ok")}{rail("Stopped · Cancelled", 0, "")}</div>', inbox=0, n_workers="1 worker"), crew_n=None)))

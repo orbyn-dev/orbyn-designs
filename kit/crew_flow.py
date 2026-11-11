@@ -329,10 +329,10 @@ def scrub(pos, events, now=True, played=None, times=("0:00", "12:10", "24:20", "
     return (f'<div class="flsc"><span class="ghost" style="height:26px;padding:0 9px" aria-label="Play">{ic("play")}</span><div class="tr">{pl}{ticks}<span class="ph2" style="left:{pos}%"></span>{tl}</div>{chip}</div>')
 
 
-def flow_crumb(task="Use next in the auth redirect", extra=""):
+def flow_crumb(task="Use next in the auth redirect", extra="", rnd="Round 1"):
     return (f'<div class="flcr"><span style="color:var(--t3)">All tasks</span>{ic("right")}<b>{task}</b>{extra}'
             f'<span class="end"><span class="fil" style="display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:8px;background:var(--raise)">{ic("plus")}Add reviewer</span>'
-            f'<span class="fil" style="display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:8px;background:var(--raise)">{ic("down")}Round 1</span></span></div>')
+            f'<span class="fil" style="display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:8px;background:var(--raise)">{ic("down")}{rnd}</span></span></div>')
 
 
 def fwin(body, collapsed=True, inbox=4, n="5 runs", task_sub="Task: Use next in the auth redirect", crew_n="4", extra="", style=""):
@@ -442,7 +442,7 @@ loop_cols = [[BRIEF], [ROUTE], [fnode("Build", "Claude Code · Sonnet 5.5", "run
 G_LOOP = [gate("brief", "code"), gate("route", "code"), gate("diff", "code", "live"), gate("checks", "code", "pend"), gate("findings", "code", "pend"), gate("findings", "finding", "pend"), gate("findings", "finding", "block"), gate("pr", "you", "pend")]
 add("2. Flow", "flow-task-loop", "Flow: a confirmed finding loops back to Build",
     "Round 1 ended with a confirmed finding (the Correctness lane found that a next value starting with // still redirects off the site; the Finding check reproduced it with code). The confirmed finding is sent to Build as a fix brief, and Build is the only blue node because it is the only one running. After the fix, Checks and the same reviewers run again; round 1 results stay on screen, dimmed, so the history is visible. An unconfirmed finding never starts a loop.",
-    stage(fwin(flow_crumb(extra='<span class="fbadge">Round 2</span>') + graph(loop_cols, G_LOOP, loops=[LP_FIND], M=192, height=378)
+    stage(fwin(flow_crumb(extra='<span class="fbadge">Round 2</span>', rnd="Round 2") + graph(loop_cols, G_LOOP, loops=[LP_FIND], M=192, height=378)
                + scrub(62, [(5, "g"), (12, "g"), (20, "g"), (30, "g"), (38, "g"), (50, "r"), (58, "b")]))))
 
 # ---- loop back to Build: a failed check
@@ -454,7 +454,7 @@ fail_note = (f'<div style="padding:4px 20px 8px;flex:none"><div class="fbx red" 
              f'<span>Sent to Build</span><b>The command, the output excerpt and the failing commit, as the retry reason. Nothing is reviewed until the checks pass.</b></div></div></div>')
 add("2. Flow", "flow-check-failed", "Flow: a failed check loops back to Build",
     "Checks are code, so a failed check is decided by code (the circle under the line shows it) and goes back to Build with the exact reason, without any review being started. The later stages wait, drawn dashed. Red marks the failed check only.",
-    stage(fwin(flow_crumb(extra='<span class="fbadge">Round 2</span>') + graph(fail_cols, G_FAIL, loops=[LP_FAIL], M=120, height=250) + fail_note
+    stage(fwin(flow_crumb(extra='<span class="fbadge">Round 2</span>', rnd="Round 2") + graph(fail_cols, G_FAIL, loops=[LP_FAIL], M=120, height=250) + fail_note
                + scrub(38, [(5, "g"), (12, "g"), (20, "g"), (30, "r"), (36, "b")]))))
 
 
