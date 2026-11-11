@@ -530,30 +530,31 @@ add("2. Flow", "flow-long-loop", "Flow: a long fix loop (round 7)",
 
 # ---- skipped by repo rules
 skip_cols = [[BRIEF], [ROUTE], [BUILD], [fnode("Checks", "2 of 2 · code", "passed", "Passed")], [fnode("Docs", "OpenCode · DeepSeek V4", "passed", "No findings"), fnode("Licence", "OpenCode · DeepSeek V4", "passed", "No findings")],
-             [fnode("Security", "Not needed", "skipped", "Skipped", "skip")], [fnode("Finding check", "No findings", "skipped", "Skipped", "skip")], [fnode("PR review", "Not required", "skipped", "Skipped", "skip")], [fnode("You", "approve + merge", "needs", "Needs you")]]
+             [fnode("Security", "skipped: docs only", "skipped", "Skipped", "skip")], [fnode("Finding check", "No findings", "skipped", "Skipped", "skip")], [fnode("PR review", "Optional · not required", "skipped", "Optional", "skip")], [fnode("You", "approve + merge", "needs", "Needs you")]]
 G_SKIP = [gate("brief", "code"), gate("route", "code"), gate("diff", "code"), gate("checks", "code"), gate("findings", "code", "done"), gate("findings", "code", "skip"), gate("findings", "code", "skip"), gate("pr", "you", "need")]
 skip_tbl = ('<div class="fta" style="padding:0 20px;margin-top:8px"><div class="r h" style="grid-template-columns:130px minmax(0,1fr) 230px 120px;min-height:24px"><span>Skipped stage</span><span>Why</span><span>Rule</span><span></span></div>'
             + "".join(f'<div class="r" style="grid-template-columns:130px minmax(0,1fr) 230px 120px;min-height:34px"><b>{a}</b><span>{b}</span><span class="num">{c}</span>{btn("Run it anyway", "ghost")}</div>' for a, b, c in [
-                ("Security review", "No auth, key, network or dependency files changed; only docs/", "crew.rules: security.paths"),
+                ("Security review", "skipped: docs only (no auth, key, network or dependency files changed)", "built in · only for docs-only diffs"),
                 ("Finding check", "Nothing to check: no review reported a finding", "built in"),
-                ("PR review", "This repo merges docs-only changes without a PR review", "crew.rules: docs-direct")]) + '</div>')
+                ("PR review", "Optional by default; no rule in .orbyn/crew.json requires it here", "built in · optional")]) + '</div>')
 add("2. Flow", "flow-skipped", "Flow: stages skipped by repo rules",
-    "A stage a repo rule skips is drawn dotted, says “Skipped”, and the table under the graph says why and which rule did it. “Run it anyway” adds the stage on this task. Nothing is hidden: the nine stages are always there, so a skipped review never looks like a missing one. This is a docs-only change, so the Security review, the Finding check and the PR review are skipped, and you are the last stage.",
+    "A stage a repo rule skips is drawn dotted, says “Skipped”, and the table under the graph says why and which rule did it. “Run it anyway” adds the stage on this task. Nothing is hidden: the nine stages are always there, so a skipped review never looks like a missing one. This is a docs-only change, so the Security review is skipped automatically (“skipped: docs only”, the only automatic skip for Security), the Finding check has nothing to check and PR review is optional, and you are the last stage. “Run it anyway” stays on every skipped stage: a rule in .orbyn/crew.json can require stages or forbid skipping them, but can never forbid more verification.",
     stage(fwin(flow_crumb("Update the login docs") + graph(skip_cols, G_SKIP, M=150, height=270) + skip_tbl, task_sub="Task: Update the login docs")))
 
 # ---- reviewer engine offline / not signed in
 off_cols = [[BRIEF], [ROUTE], [BUILD], [CHECKS], [CR_CORR, fnode("Performance", "OpenCode · DeepSeek V4", "passed", "No findings"), dict(CR_DOCS, state="passed", label="No findings")],
             [fnode("Security", "Codex · Not signed in", "needs", "Needs you", "needs")], [fnode("Finding check", "Code repro", "waiting", "Waiting", "pend")], [pend("PR review")], [YOU_W]]
 G_OFF = [gate("brief", "code"), gate("route", "code"), gate("diff", "code"), gate("checks", "code"), gate("findings", "code", "need"), gate("findings", "finding", "pend"), gate("findings", "finding", "pend"), gate("pr", "you", "pend")]
-DR_OFF = drawer("Security can’t start", f'<div style="display:flex;gap:6px;flex-wrap:wrap">{sp("needs", "Needs you")}<span class="fbadge sep">{ic("shield")}Lead tier required</span></div>',
-                '<div class="fbx amber"><h6>Codex isn’t signed in</h6><p>The Security review is routed to Codex because it is a different engine from the author (Claude Code) and the lead tier. Nothing was started, and nothing is waiting on a model.</p></div>'
+DR_OFF = drawer("Security can’t start on a different engine", f'<div style="display:flex;gap:6px;flex-wrap:wrap">{sp("needs", "Needs you")}<span class="fbadge sep">{ic("shield")}Lead tier required</span></div>',
+                '<div class="fbx amber"><h6>Codex isn’t signed in, and Claude Code is the only engine you are signed in to at the lead tier</h6><p>Security needs a different engine at the lead tier, and none is available. Nothing started, and Crew never falls back to the author’s engine without asking you.</p></div>'
                 '<div class="fcol"><h5>Your options</h5>'
-                f'<div class="fbx"><h6>Sign in to Codex</h6><p>The lane starts as soon as you are signed in.</p></div>'
-                f'<div class="fbx"><h6>Use OpenCode · lead tier</h6><p>Also a different engine from the author. Route card: “second choice, no pass rate yet”.</p></div>'
-                f'<div class="fbx"><h6>Use Claude Code · Opus 5.5</h6><p>Same engine as the author, so this lane would lose its “Different engine” badge. Needs your OK.</p></div></div>',
-                btn("Sign in to Codex") + btn("Choose another engine", "ghost"))
+                f'<div class="fbx"><h6>Run on Claude Code once</h6><p>Its own separate run, labelled “Same engine as author” on the lane and in the PR proof.</p></div>'
+                f'<div class="fbx"><h6>Sign in to another engine</h6><p>Codex or OpenCode. The lane starts once you are signed in.</p></div>'
+                f'<div class="fbx"><h6>Wait</h6><p>The task stays here. Stages before this one keep their results.</p></div></div>'
+                '',
+                btn("Run on Claude Code once", "ghost") + btn("Sign in to another engine") + btn("Wait", "ghost"))
 add("2. Flow", "flow-offline", "Flow: the reviewer’s engine is offline or not signed in",
-    "A reviewer engine that can’t run is a Needs you, in amber, on that lane only; the rest of the graph keeps going. The lane doesn’t quietly fall back to the author’s engine. Its run says why and offers three choices: sign in, another engine that is still a different one, or the author’s own engine, which says it loses the “Different engine” badge and needs your OK. The same drawer works for an offline engine, with “Retry” beside “Sign in”.",
+    "A reviewer engine that can’t run is a Needs you, in amber, on that lane only; the rest of the graph keeps going. The lane never falls back to the author’s engine by itself. Its run says why and asks you first, with three choices: run on the same engine once (the lane then carries a “Same engine as author” badge, also in the PR proof), sign in to another engine, or wait. Settings can allow a same-engine review by default, never silently. The same drawer works for an offline engine, with “Retry” beside “Sign in”.",
     stage(fwin(flow_crumb() + graph(off_cols, G_OFF, M=192, height=322) + key_row(), extra=DR_OFF)))
 
 # ---- PR review (after the PR opens)
@@ -563,17 +564,17 @@ pr_cols = [[BRIEF], [ROUTE], [BUILD], [CHECKS], [fnode("Correctness", "Codex · 
 G_PR = [gate("brief", "code"), gate("route", "code"), gate("diff", "code"), gate("checks", "code"), gate("findings", "code"), gate("findings", "finding"), gate("pr", "code", "live"), gate("pr", "you", "pend")]
 LPPR = dict(**{"from": 7}, depth=34, label="<b>PR findings</b> → back to Build only when confirmed", kind="pr")
 add("2. Flow", "flow-pr-review", "Flow: PR review after the PR opens",
-    "After the PR opens, the same lanes can review it on GitHub or the forge. These lanes are dashed because they run on the PR, not on the local checkout; their comments link back to this task, and a PR finding goes back to Build by the dashed line only after it is confirmed. Bots and agents never merge in the skills library: the last stage stays yours.",
+    "After the PR opens, the same lanes can review it on GitHub or the forge. PR review is optional by default and required only when a rule says so; in this repo a rule in .orbyn/crew.json requires it. These lanes are dashed because they run on the PR, not on the local checkout; their comments link back to this task, and a PR finding goes back to Build by the dashed line only after it is confirmed. Bots and agents never merge in the skills library: the last stage stays yours.",
     stage(fwin(flow_crumb(extra='<span class="fbadge">PR #482</span>') + graph(pr_cols, G_PR, loops=[LPPR], M=170, height=300) + key_row() + scrub(94, [(5, "g"), (14, "g"), (22, "g"), (34, "g"), (46, "g"), (60, "g"), (72, "g"), (84, "g"), (92, "b")]))))
 
 
 # ---- You: the last stage
 done_cols = lambda you: [[BRIEF], [ROUTE], [BUILD], [CHECKS], [fnode("Correctness", "Codex · GPT-5.5", "passed", "No findings"), fnode("Performance", "OpenCode · DeepSeek V4", "passed", "No findings")],
                          [fnode("Security", "Codex · GPT-5.5 · Lead", "passed", "No findings")], [fnode("Finding check", "Code repro", "passed", "Nothing")],
-                         [fnode("Correctness", "Codex · GPT-5.5", "passed", "No findings", "pr"), fnode("Security", "Codex · GPT-5.5 · Lead", "passed", "No findings", "pr")], [you]]
-G_DONE = lambda last: [gate("brief", "code"), gate("route", "code"), gate("diff", "code"), gate("checks", "code"), gate("findings", "code"), gate("findings", "finding"), gate("pr", "code"), last]
+                         [fnode("PR review", "Optional · not required", "skipped", "Optional", "skip")], [you]]
+G_DONE = lambda last: [gate("brief", "code"), gate("route", "code"), gate("diff", "code"), gate("checks", "code"), gate("findings", "code"), gate("findings", "finding"), gate("pr", "code", "skip"), last]
 req = lambda items: '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 18px">' + "".join(f'<div style="display:flex;gap:8px;align-items:center;padding:3px 0;border-top:1px solid var(--line)"><span style="color:{"var(--t1)" if ok == "ok" else "var(--t3)"}">{ic("ok") if ok == "ok" else ic("clock")}</span><b style="font-weight:500;color:var(--t1)">{a}</b><span style="color:var(--t3);margin-left:auto">{b}</span></div>' for a, b, ok in items) + '</div>'
-REQ_OK = req([("Checks", "3 of 3 · commit a41c9e2", "ok"), ("Code review", "2 lanes · 0 confirmed", "ok"), ("Security review", "1 lane · 0 confirmed", "ok"), ("Finding check", "nothing to check", "ok"), ("PR review", "2 lanes · 0 confirmed", "ok"), ("CI on the PR", "2 of 2 required", "ok")])
+REQ_OK = req([("Checks", "3 of 3 · commit a41c9e2", "ok"), ("Code review", "2 lanes · 0 confirmed", "ok"), ("Security review", "1 lane · 0 confirmed", "ok"), ("Finding check", "nothing to check", "ok"), ("CI on the PR", "2 of 2 required", "ok"), ("PR review", "optional here: not required", "ok")])
 DR_READY_OLD = drawer("You: approve and merge", f'<div style="display:flex;gap:6px">{sp("needs", "Needs you")}</div>',
                   f'<div class="fbx"><h6>Every stage this repo requires is green</h6><div style="font-size:12px">{REQ_OK}</div></div>'
                   '<div class="fbx"><h6>Not verified</h6><p>Other callers of redirect() outside auth/. No check covers them. Model review is advisory and was not counted.</p></div>',
@@ -588,7 +589,7 @@ YS_READY = yousheet("You: approve and merge", sp("needs", "Needs you"), f'<div c
                     btn("Approve and merge") + btn("Approve only", "ghost") + btn("Send back to Build", "ghost"))
 YS_RULE = yousheet("Merged under a standing rule", sp("passed", "Merged") + '<span class="fbadge">Rule: docs-direct</span>',
                    '<div class="fbx"><h6>Merged by Crew at 14:32 on Sat 7 Nov 2026</h6><p>This repo gives standing merge authority to documentation-only changes when every required stage is green. You did not approve this one by hand.</p></div>',
-                   '<div class="fbx"><div class="fkv"><span>Rule</span><b>crew.rules: docs-direct</b><span>Set by</span><b>Anh, in the repo’s Crew rules</b><span>Required stages</span><b>Checks, Code review</b></div></div>'
+                   '<div class="fbx"><div class="fkv"><span>Rule</span><b>docs-direct</b><span>Set by</span><b>Anh, in .orbyn/crew.json</b><span>Required stages</span><b>Checks, Code review</b></div></div>'
                    '<div class="fbx"><h6>Where this does not apply</h6><p>Bots and agents never merge in the skills library; no rule can change that, so there it always waits for you.</p></div>',
                    btn("Open the PR") + btn("Edit the rule", "ghost") + btn("Turn the rule off", "ghost"))
 YS_BLK = yousheet("You: not ready yet", sp("blocked", "Not ready"), f'<div class="fbx"><h6>4 of 5 required stages are not green yet</h6><div style="font-size:12px">{REQ_BLK}</div></div>',
@@ -596,12 +597,12 @@ YS_BLK = yousheet("You: not ready yet", sp("blocked", "Not ready"), f'<div class
                   btn("Approve and merge", "btn", True) + btn("Add reviewer", "ghost") + btn("Send back to Build", "ghost"))
 
 add("2. Flow", "flow-you-ready", "Flow: you are the last stage, ready to merge",
-    "You are the last stage and are always visible, even when nothing is waiting on you. When every stage the repo requires is green, the drawer lists them with what each covered, a “Not verified” note (what no check covered) and the actions: Approve and merge, Approve only (merge later), or Send back to Build. Amber, because it needs you.",
+    "You are the last stage and are always visible, even when nothing is waiting on you. By default the stages required before you can merge are Checks, Code review, Security review, the Finding check and, when the repo has CI, CI; PR review is optional unless a rule requires it, so here it is drawn dotted as “Optional”. When every required stage is green, the panel lists them with what each covered, a “Not verified” note (what no check covered) and the actions: Approve and merge, Approve only (merge later), or Send back to Build. Amber, because it needs you.",
     stage(fwin(flow_crumb() + graph(done_cols(fnode("You", "approve + merge", "needs", "Needs you", "needs")), G_DONE(gate("pr", "you", "need")), M=146, height=236) + YS_READY)))
 
 DR_RULE_OLD = drawer("Merged under a standing rule", f'<div style="display:flex;gap:6px">{sp("passed", "Merged")}<span class="fbadge">Rule: docs-direct</span></div>',
                  '<div class="fbx"><h6>Merged by Crew at 14:32 on Sat 7 Nov 2026</h6><p>This repo gives standing merge authority to documentation-only changes when every required stage is green. You did not approve this one by hand.</p></div>'
-                 f'<div class="fbx"><div class="fkv"><span>Rule</span><b>crew.rules: docs-direct</b><span>Set by</span><b>Anh, in the repo’s Crew rules</b><span>Required stages</span><b>Checks, Code review</b></div></div>'
+                 f'<div class="fbx"><div class="fkv"><span>Rule</span><b>docs-direct</b><span>Set by</span><b>Anh, in .orbyn/crew.json</b><span>Required stages</span><b>Checks, Code review</b></div></div>'
                  '<div class="fbx"><h6>Where this does not apply</h6><p>Bots and agents never merge in the skills library; no rule can change that, so there it always waits for you.</p></div>',
                  btn("Open the PR") + btn("Edit the rule", "ghost") + btn("Turn the rule off", "ghost"))
 rule_cols = done_cols(fnode("You", "docs-direct rule", "passed", "Merged", ""))
@@ -746,16 +747,26 @@ add("3. Reviewer lanes and findings", "lane-after-pass", "Adding a reviewer afte
     stage(fwin(flow_crumb() + f'<div class="cwbn" style="margin:8px 20px 0"><span>{ic("plus")}</span><span><b>You added Accessibility after Code review passed.</b> Code review is open again, and “You” is waiting for it.</span><span class="acts"><span class="ghost">Cancel this lane</span></span></div>'
                + graph(pass_cols, G_PASS, M=192, height=322) + key_row())))
 
-# rules
-rl = lambda trig, lane, rule, st: f'<div class="r" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 220px 100px;min-height:40px"><span>{trig}</span><b>{lane}</b><span class="num">{rule}</span><span class="ffs {st}">{"Added here" if st == "f" else "Not triggered"}</span></div>'
-rules_tbl = ('<div class="fta" style="padding:0 20px"><div class="r h" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 220px 100px;min-height:24px"><span>When this changes</span><span>This lane is added</span><span>Rule</span><span>On this task</span></div>'
-             + rl("Files under auth/, keys/ or network/", "Security · lead tier", "crew.rules: security.paths", "f") + rl("A .tsx or .css file", "Accessibility", "crew.rules: a11y.ui", "u")
-             + rl("package.json or a lockfile", "Licence and attribution", "crew.rules: licence.deps", "u") + rl("A frame in orbyn-designs is referenced", "Design match", "crew.rules: design.frames", "u") + rl("Only docs/", "No Security, no PR review", "crew.rules: docs-direct", "u") + '</div>')
-rule_lane = ('<div style="display:flex;gap:10px;padding:14px 20px 0;flex-wrap:wrap">'
-             '<div class="fbx" style="width:250px"><h6>Correctness · Codex</h6><p>Added by the brief.</p></div>'
-             f'<div class="fbx" style="width:250px;box-shadow:inset 0 0 0 1px var(--t3)"><h6>Security · Codex · lead tier {sp("passed", "Done")}</h6><p>Added by rule <span class="num">security.paths</span> because this task changed auth/redirect.ts.</p><div style="display:flex;gap:6px;padding-top:4px"><span class="fbadge sep">{ic("lock")}Required by a rule</span></div></div>'
-             '<div class="fbx" style="width:250px"><h6>Accessibility · Codex</h6><p>Added by you, after Code review passed.</p></div></div>'
-             '<div class="cwcap" style="padding:8px 20px 0;max-width:760px">A rule can add a lane; only you can remove one, and a lane a rule requires can’t be removed without saying so. The rule is named on the lane, so nobody has to guess why it is there.</div>')
-add("3. Reviewer lanes and findings", "lane-rules", "Lanes added by the repo’s rules",
-    "Repo rules add lanes automatically: any change under auth/, keys/ or network/ always gets a Security lane. The lane says which rule added it (here “Required by a rule”) and which change triggered it, so nobody has to guess. The table lists the repo’s rules and which of them fired on this task. Rules can add lanes and skip stages; only you can remove a lane, and a required one says so when you do.",
+# rules (the repo's .orbyn/crew.json)
+RULES_PATH = ".orbyn/crew.json"
+RULES_JSON = ('{\n  "version": 0,\n  "required": ["checks", "code_review", "security", "finding_check", "ci"],\n  "lanes": [\n'
+              '    { "name": "security", "when": { "paths": ["**/auth/**", "**/keys/**"], "deps_changed": true }, "locked": true },\n'
+              '    { "name": "accessibility", "when": { "paths": ["web/**"] } }\n  ],\n'
+              '  "checks": [\n    { "name": "core tests", "run": "cargo test -p orbyn-core", "when": { "paths": ["crates/**"] } }\n  ]\n}')
+rl = lambda name, when, what, kind, st, lock="": (f'<div class="r" style="grid-template-columns:140px minmax(0,1fr) 150px 120px 110px;min-height:40px" title="Rule “{name}” in {RULES_PATH}">'
+                                                  f'<b style="font-family:var(--mono);font-size:12px">{name}</b><span>{when}</span><span>{what}</span><span>{kind}{lock}</span><span class="ffs {st}">{"Fired here" if st == "f" else "Not triggered"}</span></div>')
+LOCKB = f' <span class="fbadge sep" style="height:18px">{ic("lock")}Locked</span>'
+rules_tbl = ('<div class="fta" style="padding:0 20px"><div class="r h" style="grid-template-columns:140px minmax(0,1fr) 150px 120px 110px;min-height:24px"><span>Rule name</span><span>When this changes</span><span>It adds</span><span>Kind</span><span>On this task</span></div>'
+             + rl("security", "Files under **/auth/** or **/keys/**, or dependencies changed", "A Security lane", "lane", "f", LOCKB)
+             + rl("accessibility", "Files under web/**", "An Accessibility lane", "lane", "u")
+             + rl("core tests", "Files under crates/**", "check: cargo test -p orbyn-core", "check", "u") + '</div>')
+rules_file = (f'<div class="fbx" style="width:480px"><h6>{RULES_PATH} <span style="color:var(--t3);font-weight:400">in the repo · rules can only add or tighten, never loosen</span></h6>'
+              f'<div style="font-family:var(--mono);font-size:11px;color:var(--t1);line-height:1.5;white-space:pre">{RULES_JSON}</div></div>')
+rule_lane = ('<div style="display:flex;gap:10px;padding:14px 20px 0;flex-wrap:wrap;align-items:flex-start"><div style="display:flex;flex-direction:column;gap:10px">'
+             '<div class="fbx" style="width:300px"><h6>Correctness · Codex</h6><p>Added by the brief.</p></div>'
+             f'<div class="fbx" style="width:300px;box-shadow:inset 0 0 0 1px var(--t3)" title="Rule “security” in {RULES_PATH}"><h6>Security · Codex · lead tier {sp("passed", "Done")}</h6><p>Added by rule <span class="num">security</span> because this task changed auth/redirect.ts.</p><div style="display:flex;gap:6px;padding-top:4px"><span class="fbadge sep">{ic("lock")}Locked by a rule</span></div></div>'
+             '<div class="fbx" style="width:300px"><h6>Accessibility · Codex</h6><p>Added by you, after Code review passed.</p></div></div>' + rules_file + '</div>'
+             '<div class="cwcap" style="padding:8px 20px 0;max-width:820px">A rule can add a lane or require a stage. Agents and the lead can never remove a lane. A person can remove one only with a recorded reason, and never a locked lane; security lanes added by security rules are locked by default. Hover a lane to see which rule added it and the file path.</div>')
+add("3. Reviewer lanes and findings", "lane-rules", "Lanes added by the repo’s rules (.orbyn/crew.json)",
+    "Repo rules add lanes automatically: a change under **/auth/** or **/keys/**, or to dependencies, always gets a Security lane. The lane names the rule that added it (by its name field) and its tooltip shows the file path, .orbyn/crew.json. The rules file can only add or tighten, never loosen; personal defaults live in Settings. The table lists the repo’s rules and which of them fired on this task.",
     stage(fwin(flow_crumb() + rule_lane + '<div style="padding:12px 0 0;flex:none"></div>' + rules_tbl)))
