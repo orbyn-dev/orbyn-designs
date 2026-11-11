@@ -335,7 +335,7 @@ def flow_crumb(task="Use next in the auth redirect", extra=""):
             f'<span class="fil" style="display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:8px;background:var(--raise)">{ic("down")}Round 1</span></span></div>')
 
 
-def fwin(body, collapsed=True, inbox=2, n="5 runs", task_sub="Task: Use next in the auth redirect", crew_n="2", extra="", style=""):
+def fwin(body, collapsed=True, inbox=4, n="5 runs", task_sub="Task: Use next in the auth redirect", crew_n="4", extra="", style=""):
     return window(page("Flow", body, inbox=inbox, n_workers=n, sub=task_sub) + extra, collapsed=collapsed, crew_n=crew_n, style=style)
 
 
@@ -408,7 +408,7 @@ add("2. Flow", "flow-all", "Flow: the whole crew",
         + flow_all_table(rows_all) + '<div class="cwcap" style="padding:8px 28px">+23 more. Scroll inside the list; a row that needs you rises to the top.</div>'
         '<div class="flk" style="margin-top:auto"><span>Cell:</span>' + "".join(f'<span class="fc {k}" style="min-width:34px">{v}</span>' for k, v in [("ok", ic("ok")), ("run", '<i class="spin" aria-label="Working"></i>'), ("need", ic("alert")), ("fail", ic("alert")), ("pend", ""), ("skip", "–"), ("rev", ic("eye"))])
         + '<span>done · running · needs you · failed · not reached · skipped by a repo rule · waiting for your review after the merge</span><span style="margin-left:auto">×N: reviewer lanes that ran</span></div>',
-        inbox=2, head=page_head(run="Login redirect crew", sub="Lead: Fix login redirect on Claude Code", n_workers="8 of 31 tasks")), crew_n="2")))
+        inbox=4, head=page_head(run="Login redirect crew", sub="Lead: Fix login redirect on Claude Code", n_workers="8 of 31 tasks")), crew_n="4")))
 
 # ---- Flow: one task zoomed
 def nowstrip(items):
@@ -512,7 +512,7 @@ replay_banner = (f'<div class="cwbn" style="margin:8px 20px"><span>{ic("clock")}
 add("2. Flow", "flow-replay", "Flow: replaying how the task got here",
     "The scrubber under the graph replays the task. Drag it, or press play, and the graph shows the task as it was at that moment: stages that hadn’t run are dashed, and the log lists what happened around that time. A banner says it is a replay and offers Back to now. Dots on the track are events: green passed, red failed, blue running, amber needs you.",
     stage(fwin(flow_crumb(extra='<span class="fbadge">Replay · 18:40 of 41:06</span>') + graph(cols_r, G_R, M=192, height=322) + replay_log
-               + scrub(45, [(5, "g"), (14, "g"), (22, "g"), (34, "g"), (44, "b"), (56, "g"), (70, "b"), (82, "b")], now=False), inbox=2)))
+               + scrub(45, [(5, "g"), (14, "g"), (22, "g"), (34, "g"), (44, "b"), (56, "g"), (70, "b"), (82, "b")], now=False), inbox=4)))
 
 
 # ---- drawers and a running lane
@@ -607,7 +607,7 @@ pr_cols = [[BRIEF], [ROUTE], [BUILD], [CHECKS], [fnode("Correctness", "Codex · 
 G_PR = [gate("brief", "code"), gate("route", "code"), gate("diff", "code"), gate("checks", "code"), gate("findings", "code"), gate("findings", "finding"), gate("pr", "code", "live"), gate("pr", "you", "pend")]
 LPPR = dict(**{"from": 7}, depth=34, label="<b>PR findings</b> → back to Build when confirmed", kind="pr")
 add("2. Flow", "flow-pr-review", "Flow: PR review after the PR opens",
-    "After the PR opens, the same lanes can review it on GitHub or the forge. PR review is optional by default and required only when a rule says so; in this repo a rule in .orbyn/crew.json requires it, so its lanes sit in the Code review column. They are dashed because they run on the PR, not on the local checkout; their comments link back to this task, and a PR finding goes back to Build by the dashed line only after it is confirmed. Bots and agents never merge in the skills library: there, merging stays a person’s.",
+    "After the PR opens, the same lanes can review it on GitHub or the forge. PR review is optional by default and required when a rule says so; in this repo a rule in .orbyn/crew.json requires it, so its lanes sit in the Code review column. They are dashed because they run on the PR, not on the local checkout; their comments link back to this task, and a PR finding goes back to Build by the dashed line only after it is confirmed. Bots and agents never merge in the skills library: there, merging stays a person’s.",
     stage(fwin(flow_crumb(extra='<span class="fbadge">PR #482</span>') + graph(pr_cols, G_PR, loops=[LPPR], M=170, height=300, labels=[f'<span class="flab" style="left:{PITCH * 4 + W // 2}px;top:62px">Dashed lanes: on PR #482</span>']) + key_row() + scrub(94, [(5, "g"), (14, "g"), (22, "g"), (34, "g"), (46, "g"), (60, "g"), (72, "g"), (84, "g"), (92, "b")]))))
 
 
@@ -638,7 +638,7 @@ YS_READY = yousheet("You: review what reached main", sp("needs", "Review by Sun 
                     '<div class="fbx"><p>Nothing here waits on you. The merge already happened; your review can still turn it into a fix brief or a revert.</p></div>',
                     btn("Looks good") + btn("Comment", "ghost") + btn("Revert", "ghost"))
 YS_RULE = yousheet("Merged under a standing rule", sp("passed", "Merged") + '<span class="fbadge">Rule: docs-direct</span>',
-                   '<div class="fbx"><h6>Merged by Crew at 14:32 on Sat 7 Nov 2026</h6><p>This repo gives standing merge authority to documentation-only changes when every required stage is green. With Autopilot On or Off this is how a change merges without waiting for you; with Full, every change that passes merges.</p></div>',
+                   '<div class="fbx"><h6>Merged by Crew at 14:32 on Sat 7 Nov 2026</h6><p>This repo gives standing merge authority to changes to documentation alone when every required stage is green. With Autopilot On or Off this is how a change merges without waiting for you; with Full, every change that passes merges.</p></div>',
                    '<div class="fbx"><div class="fkv"><span>Rule</span><b>docs-direct</b><span>Set by</span><b>Anh, in .orbyn/crew.json</b><span>Required stages</span><b>Checks, Code review</b></div></div>'
                    '<div class="fbx"><h6>Where this does not apply</h6><p>Bots and agents never merge in the skills library; no rule can change that, so there it always waits for a person.</p></div>',
                    btn("Open the PR") + btn("Edit the rule", "ghost") + btn("Turn the rule off", "ghost"))
@@ -654,7 +654,7 @@ YS_OFF = yousheet("Every change waits for you before the merge", sp("needs", "Ne
                   '<div class="fbx amber"><h6>Autopilot is Off for this repo</h6><p>Crew proves the work, but nothing merges until you approve it, and agents’ requests come to you, as they did before Autopilot.</p></div>'
                   '<div class="fbx"><h6>Risk · Low</h6><p>A documentation change. Shown so you can review quickly; it does not change what waits.</p></div>',
                   f'<div class="fbx"><h6>Every stage before the merge is green</h6><div style="font-size:12px">{REQ_OK.replace("re-checked combined", "waits for you")}</div></div>',
-                  btn("Approve and merge") + btn("Approve only", "ghost") + btn("Send back to Build", "ghost"))
+                  btn("Approve and merge") + btn("Approve, don’t merge", "ghost") + btn("Send back to Build", "ghost"))
 
 add("2. Flow", "flow-you-ready", "Flow: you, after the merge (Full, the default)",
     "Full Autopilot is the default. The stages before the merge are Checks, Code review, Security review and the Finding check (and CI when the repo has it); then the merge queue re-checks the combined state, the change reaches main, which is watched, and you review what reached main. Nothing waits on you before the merge, so the You node is neutral, not amber, and says “In your queue”. The panel lists what the change was checked by, a “Not verified” note, and the three actions of the Review queue: Looks good, Comment (it becomes a fix brief) and Revert (the crew opens and verifies the revert). High risk changes also merge here and go to the top of the Review queue.",
@@ -704,7 +704,7 @@ add("2. Flow", "flow-narrow-panel", "Flow in a 320 px panel",
 add("2. Flow", "flow-narrow-window", "Flow in a narrow window (640 px)",
     "Below 640 px the Crew page shows the same stage list full width, with the sidebar behind the toggle. The task picker, Add reviewer and Replay stay one tap away in the header.",
     stage(window(f'<div class="cwpg"><div class="ph"><h3>Crew{preview()}</h3><span class="sub">Login redirect crew · 5 runs</span></div>'
-                 f'<div class="cwtabs" style="padding:8px 14px;overflow:hidden"><span class="segx"><span class="on">Flow</span><span>Review · 7</span><span>Map</span><span>Board</span><span>Lanes</span><span>Inbox · 2</span><span>Report</span></span></div>{narrow_head}{stage_list(True)}</div>', collapsed=True, style="width:640px")))
+                 f'<div class="cwtabs" style="padding:8px 14px;overflow:hidden"><span class="segx"><span class="on">Flow</span><span>Review · 7</span><span>Map</span><span>Board</span><span>Lanes</span><span>Inbox · 4</span><span>Report</span></span></div>{narrow_head}{stage_list(True)}</div>', collapsed=True, style="width:640px")))
 
 
 # ================================================================ Reviewer lanes and findings
@@ -728,7 +728,7 @@ lane_find = ('<div class="fcol"><h5>Findings · typed: severity, path:line, clai
              + finding("high", "auth/redirect.ts:42", "A next value starting with // redirects off the site", "c", "blk", hi=True, extra='<span style="color:var(--t3);font-size:11.5px">Confirmed by a code repro: exit 1 on a41c9e2</span>')
              + finding("low", "auth/redirect.test.ts:12", "The test example uses a real-looking domain", "u")
              + finding("info", "docs/login.md:9", "Mentions returnTo, which was removed", "d", "dim")
-             + '<p style="margin:0;color:var(--t3);font-size:12px">Only the confirmed finding blocks the gate. The unconfirmed one is shown, not counted. The dropped one was ruled out by the Finding check.</p></div>')
+             + '<p style="margin:0;color:var(--t3);font-size:12px">The confirmed finding blocks the gate. The unconfirmed one is shown, not counted. The dropped one was ruled out by the Finding check.</p></div>')
 add("3. Reviewer lanes and findings", "lane-anatomy", "A reviewer lane",
     "A reviewer lane is its own run, opened from the graph. The header says which engine, model and tier ran it and shows the “Different engine from the author” badge when that holds. The checkout is read-only at one commit. Left: what it was given (the diff, the brief’s purpose, the check results) and what it never was given (the author’s transcript or verdict, any write access). Right: its typed findings with their states. Nothing here claims “live” for an ACP engine.",
     stage(lane_page(f'<div class="fsplit" style="grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)">{lane_given}{lane_find}</div>', "Correctness",
@@ -762,7 +762,7 @@ fs_flow = ('<div class="fhist" style="padding:6px 0 12px"><span class="ffs u">Un
 add("3. Reviewer lanes and findings", "lane-finding-states", "Finding states",
     "A finding has one of six states. Only confirmed findings block, and so do the still-open and regressed ones, which were confirmed earlier. Unconfirmed findings are visible but never count; dropped ones stay in the list, struck through, so nothing a reviewer said disappears. Model review is advisory: it produces findings and never a pass or fail.",
     stage(fwin(f'<div style="padding:16px 20px 0;flex:none">{fs_flow}</div><div class="fta" style="padding:0 20px"><div class="r h" style="grid-template-columns:170px minmax(0,1fr) 70px 250px;min-height:24px"><span>State</span><span>Meaning</span><span>Blocks</span><span>How it gets there</span></div>{fs_rows}</div>'
-               '<div style="padding:14px 20px"><div class="fbx" style="max-width:760px"><h6>Model review stays advisory</h6><p>An engine’s review is shown as findings. It never decides a gate. If every check passes and a reviewer only has unconfirmed findings, the stage passes and the findings stay visible, so you can still read them before you approve.</p></div></div>')))
+               '<div style="padding:14px 20px"><div class="fbx" style="max-width:760px"><h6>Model review stays advisory</h6><p>An engine’s review is shown as findings. It never decides a gate. If every check passes and a reviewer has just unconfirmed findings, the stage passes and the findings stay visible, so you can still read them before you approve.</p></div></div>')))
 
 # one finding in full
 f_full = ('<div class="fsplit" style="grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)"><div class="fcol">'
@@ -792,7 +792,7 @@ add_dlg = ('<div class="cwdlg" style="width:660px"><h4>Add a reviewer</h4><p>A l
            '<div style="display:flex;flex-direction:column;gap:2px"><span style="color:var(--t3);font-size:11.5px;padding:0 9px">Engine' + preview() + '</span>'
            + opt("Auto · a different engine from the author", "Picks Codex here, and says why on the route card", True) + opt("Codex · GPT-5.5") + opt("OpenCode · DeepSeek V4") + opt("Claude Code · Sonnet 5.5", "Same engine as the author: no “Different engine” badge")
            + '<span style="color:var(--t3);font-size:11.5px;padding:8px 9px 0">Tier</span>' + opt("Standard", "", True) + opt("Lead", "Required for Security and the Finding check") +
-           '<span style="color:var(--t3);font-size:11.5px;padding:8px 9px 0">When</span>' + opt("Now", "Also after the stage passed: it re-opens", True) + opt("Only on the next round") + '</div></div>'
+           '<span style="color:var(--t3);font-size:11.5px;padding:8px 9px 0">When</span>' + opt("Now", "Also after the stage passed: it re-opens", True) + opt("On the next round") + '</div></div>'
            '<div class="ra"><span class="ghost">Cancel</span><span class="btn">Add reviewer</span></div></div>')
 add("3. Reviewer lanes and findings", "lane-add", "Add a reviewer",
     "A reviewer lane can be added at any point, including after a pass. The dialog asks what to review (the kinds from the plan, or a custom one you name), which engine (Auto picks a different one from the author, in Preview, and says why on the route card; a manual choice that is the author’s own engine says it loses the badge), the tier, and when. There is no limit on lanes.",
@@ -827,7 +827,7 @@ rule_lane = ('<div style="display:flex;gap:10px;padding:14px 20px 0;flex-wrap:wr
              '<div class="fbx" style="width:300px"><h6>Correctness · Codex</h6><p>Added by the brief.</p></div>'
              f'<div class="fbx" style="width:300px;box-shadow:inset 0 0 0 1px var(--t3)" title="Rule “security” in {RULES_PATH}"><h6>Security · Codex · lead tier {sp("passed", "Done")}</h6><p>Added by rule <span class="num">security</span> because this task changed auth/redirect.ts.</p><div style="display:flex;gap:6px;padding-top:4px"><span class="fbadge sep">{ic("lock")}Locked by a rule</span></div></div>'
              '<div class="fbx" style="width:300px"><h6>Accessibility · Codex</h6><p>Added by you, after Code review passed.</p></div></div>' + rules_file + '</div>'
-             '<div class="cwcap" style="padding:8px 20px 0;max-width:820px">A rule can add a lane or require a stage. Agents and the lead can never remove a lane. A person can remove one only with a recorded reason, and never a locked lane; security lanes added by security rules are locked by default. Hover a lane to see which rule added it and the file path.</div>')
+             '<div class="cwcap" style="padding:8px 20px 0;max-width:820px">A rule can add a lane or require a stage. Agents and the lead can never remove a lane. A person can remove one with a recorded reason, and never a locked lane; security lanes added by security rules are locked by default. Hover a lane to see which rule added it and the file path.</div>')
 add("3. Reviewer lanes and findings", "lane-rules", "Lanes added by the repo’s rules (.orbyn/crew.json)",
     "Repo rules add lanes automatically: a change under **/auth/** or **/keys/**, or to dependencies, always gets a Security lane. The lane names the rule that added it (by its name field) and its tooltip shows the file path, .orbyn/crew.json. The rules file can only add or tighten, never loosen; personal defaults live in Settings. The table lists the repo’s rules and which of them fired on this task.",
     stage(fwin(flow_crumb() + rule_lane + '<div style="padding:12px 0 0;flex:none"></div>' + rules_tbl)))

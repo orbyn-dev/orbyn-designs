@@ -38,9 +38,9 @@ PART3_CSS = """
 .ltl .msgl.nt{stroke-dasharray:4 4}
 .ltl .ah2{fill:var(--t3)}
 .ltl .ah2.live{fill:var(--blue-solid)}
-.lrow{position:absolute;left:0;width:128px;display:flex;flex-direction:column;gap:1px;font-size:12px;color:var(--t2);min-width:0}
-.lrow b{font-weight:500;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lrow small{color:var(--t3);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cwlrow{position:absolute;left:0;width:128px;display:flex;flex-direction:column;gap:1px;font-size:12px;color:var(--t2);min-width:0}
+.cwlrow b{font-weight:500;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cwlrow small{color:var(--t3);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lmk{position:absolute;display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px;border-radius:10px;background:var(--main);box-shadow:0 0 0 1px var(--line2);font-size:11px;color:var(--t2);white-space:nowrap;transform:translateY(-50%)}
 .lmk b{font-weight:500;color:var(--t1)}
 .lmk.live{color:var(--blue);box-shadow:0 0 0 1px var(--blue-solid)}
@@ -111,7 +111,7 @@ def modal(inner, w=None):
 
 
 def base_map(extra_items=(), extra_edges=(), banner="", h=540, head=None, **kw):
-    return window(page("Map", canvas(std_nodes() + list(extra_items), std_edges(extra_edges), h) + legend(), inbox=2, banner=banner, head=head, **kw), crew_n="2")
+    return window(page("Map", canvas(std_nodes() + list(extra_items), std_edges(extra_edges), h) + legend(), inbox=4, banner=banner, head=head, **kw), crew_n="4")
 
 
 def add_member_head(**kw):
@@ -122,7 +122,7 @@ def add_member_head(**kw):
 # ================================================================ decisions of record on part 1 frames
 # scope: current project, "All projects" filter grouping crews by project
 def proj_row(name, sub, state, n=None, indent=False):
-    return (f'<div class="cwrow" style="{"margin-left:24px;" if indent else ""}"><div class="l">{ic("flow")}<div><b>{name}</b><small>{sub}</small></div></div>{sp(state)}</div>')
+    return (f'<div class="cwrow" style="{"margin-left:24px;" if indent else ""}"><div class="cwl">{ic("flow")}<div><b>{name}</b><small>{sub}</small></div></div>{sp(state)}</div>')
 
 
 scope_body = ('<div class="cwtool"><span class="fil on">' + ic("folder") + 'All projects' + ic("down") + '</span><span class="srch">' + ic("search") + 'Find a crew</span>'
@@ -137,7 +137,7 @@ scope_body = ('<div class="cwtool"><span class="fil on">' + ic("folder") + 'All 
               + f'<div class="cwgrp">{ic("folder")}<b style="font-weight:500;color:var(--t1)">orbyn.dev</b><span class="num" style="margin-left:auto">No crews running</span></div></div>')
 add_in("4. Crew map", "crew-scope-all-projects", "Crew page, All projects",
        "The Crew page lists the current project’s crews by default. The “All projects” filter groups crews by project, and the person’s choice is remembered. A project with no crew running still has a quiet line, so the list explains itself.",
-       stage(window(f'<div class="cwpg"><div class="ph"><h3>Crew{preview()}</h3><span class="sub">4 crews in 3 projects</span></div>{scope_body}</div>', crew_n="2")))
+       stage(window(f'<div class="cwpg"><div class="ph"><h3>Crew{preview()}</h3><span class="sub">4 crews in 3 projects</span></div>{scope_body}</div>', crew_n="4")))
 
 # budget: set when starting a crew, raw usage per engine
 budget_dlg = ('<div class="cwdlg" style="width:560px"><h4>Start a crew' + preview() + '</h4><p>The lead hands tasks to other engines. Set a budget if you want one; Crew stops a task when it runs out, and says why.</p>'
@@ -152,13 +152,13 @@ budget_dlg = ('<div class="cwdlg" style="width:560px"><h4>Start a crew' + previe
               '<div class="ra"><span class="ghost">Cancel</span><span class="btn">Start crew</span></div></div>')
 add_in("4. Crew map", "crew-budget-start", "Starting a crew: set a budget",
        "The person sets the budget when starting a crew, per engine and in that engine’s own unit (tokens or cost), with a default in Settings › Crew. A limit is optional. Units are never mixed into one percentage.",
-       stage(window(page("Map", canvas(std_nodes(), std_edges(), 540) + legend(), inbox=2) + modal(budget_dlg), crew_n="2")))
+       stage(window(page("Map", canvas(std_nodes(), std_edges(), 540) + legend(), inbox=4) + modal(budget_dlg), crew_n="4")))
 
-budget_none_head = ('<div class="cwtabs"><span class="segx"><span>Flow</span><span>Review · 7</span><span class="on">Map</span><span>Board</span><span>Lanes</span><span>Inbox · 2</span><span>Report</span></span>'
-                    '<span class="end">No budget set · Claude Code 412k tokens · Codex $3.20 · OpenCode 19k tokens · 2h 14m</span></div>')
+budget_none_head = ('<div class="cwtabs"><span class="segx"><span>Flow</span><span>Review · 7</span><span class="on">Map</span><span>Board</span><span>Lanes</span><span>Inbox · 4</span><span>Report</span></span>'
+                    '<span class="end">No budget · Claude Code 412k tokens · Codex $3.20 · OpenCode 19k tokens</span></div>')
 add_in("4. Crew map", "crew-budget-none", "Crew header with no budget set",
        "With no budget set the header shows raw usage per engine, each in its own unit, and no percentage. The numbers are examples.",
-       stage(window(f'<div class="cwpg">{page_head()}{budget_none_head}{canvas(std_nodes(), std_edges(), 540)}{legend()}</div>', crew_n="2")))
+       stage(window(f'<div class="cwpg">{page_head()}{budget_none_head}{canvas(std_nodes(), std_edges(), 540)}{legend()}</div>', crew_n="4")))
 
 stopped_cols = (rail("Queued", 0, "") + rail("Routed", 0, "") + col("Running", "running", [card("implement", "Use next in the auth redirect", "Claude Code", "Sonnet 5.5", (1, 3, 0), "now", lease="auth/redirect.ts")], 1)
                 + rail("Verifying", 0, "") + col("Needs you", "needs", [card("implement", "Add tests for the redirect", "Codex", "GPT-5.5", (1, 2, 0), "2m ago", cls="needs", lease="auth/*.test.ts",
@@ -167,7 +167,7 @@ stopped_cols = (rail("Queued", 0, "") + rail("Routed", 0, "") + col("Running", "
                 + card("docs", "Update the CHANGELOG", "OpenCode", "DeepSeek V4", (2, 2, 0), "12m ago", cls="dim", note="Stopped · budget: OpenCode reached 500k tokens. Nothing failed; the work so far is kept.") + '</div>')
 add_in("4. Crew map", "crew-budget-exhausted", "Budget used up: Stopped, reason “budget”",
        "When a budget runs out the task becomes Stopped with the reason “budget”, in quiet ink, never Failed and never red. Its branch and results stay. If the person is needed to raise the budget, the card shows in Needs you with one action.",
-       stage(window(page("Board", f'<div class="cwboard">{stopped_cols}</div>', inbox=1), crew_n="1")))
+       stage(window(page("Board", f'<div class="cwboard">{stopped_cols}</div>', inbox=4), crew_n="4")))
 
 # stuck: moves to Needs you after 15 minutes
 stuck_node = ns("stuck", "", "No engine event for 15 minutes since: running npm test", "Nothing has arrived since 14:12. The check that was running may be hung.", cls="needs", label="May be stuck",
@@ -180,7 +180,7 @@ add_in("4. Crew map", "crew-node-stuck", "Quiet at 5 minutes, May be stuck at 15
 # ================================================================ part 2 decisions: locked lane, same engine, pruned artifact
 locked_pop = ('<div class="fpop" style="width:330px;position:absolute;left:560px;top:250px;z-index:40"><h6>' + ic("lock") + 'Security · locked by a rule</h6>'
               '<div class="fkv"><span>Rule</span><b>security</b><span>File</span><b>.orbyn/crew.json</b><span>Why</span><b>Files under **/auth/** or **/keys/** changed, or dependencies did</b></div>'
-              '<p style="margin:0;color:var(--t3);font-size:11.5px">No Remove: a person can remove a required lane only with a recorded reason, and never one its rule marks locked. Agents and the lead can never remove a lane. To change this, edit the rule in the repo.</p>'
+              '<p style="margin:0;color:var(--t3);font-size:11.5px">No Remove: a person can remove a required lane with a recorded reason, and never one its rule marks locked. Agents and the lead can never remove a lane. To change this, edit the rule in the repo.</p>'
               '<div class="ra"><span class="ghost">Open .orbyn/crew.json</span><span class="ghost">Add another Security lane</span></div></div>')
 add_in("3. Reviewer lanes and findings", "lane-locked", "A locked lane: no Remove",
        "A lane a rule requires and marks locked has no Remove action at all. Hovering it shows the rule’s name and the file path. Security lanes added by security rules are locked by default. Other required lanes show “Remove…” and ask for a reason that is recorded with the person’s name; the lead and agents never get that action.",
@@ -219,7 +219,7 @@ add_in("2. Flow", "flow-artifact-pruned", "Flow: an old artifact, pruned with it
 lvl_rows = [("Claude Code", "L2", "Native · Orbyn runs it", "Start, cancel, approvals, worktree, and live messages", "Live: a message reaches the turn in progress"),
             ("Codex", "L2", "Native · Orbyn runs it", "Start, cancel, approvals, worktree, and live messages", "Live: a message reaches the turn in progress"),
             ("OpenCode", "L1", "ACP · Orbyn runs it", "Start, cancel, approvals and worktree", "Next turn: a message waits until the current turn ends"),
-            ("Your harness", "L0", "MCP only · joined with a token", "Receive a brief and report. Orbyn can’t start or stop it", "Next turn: a message waits for its next call to Crew"),
+            ("Your harness", "L0", "MCP · joined with a token", "Receive a brief and report. Orbyn can’t start or stop it", "Next turn: a message waits for its next call to Crew"),
             ("Remote agent", "L0", "A2A · joined with a token", "Receive a brief and report over A2A", "Next turn: a message waits for its next call")]
 lvl_tbl = ('<div class="cwtab2" style="grid-template-columns:150px 150px 210px minmax(0,1fr) 270px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line2)">'
            '<div class="h">Member</div><div class="h">Level</div><div class="h">How it joins</div><div class="h">What Orbyn can do</div><div class="h">Messages</div>'
@@ -235,7 +235,7 @@ add_in("6. Members and joining", "levels-explain", "Member levels",
        f'<div class="stage"><div class="app uni has-side collapsed" style="width:1160px;height:auto"><div class="ebody" style="grid-template-columns:minmax(0,1fr);height:auto"><main class="emain" style="grid-template-columns:minmax(0,1fr);height:auto">{lvl_sheet}</main></div></div></div>')
 
 
-def lvl_nodes():
+def lvl_nodes(subs=True):
     lead = mnode(0, 222, "L2", kind="lead", engine="Claude Code", model="Opus 5.5 · High", state="running", step="Waiting on 4 workers", elapsed="2h 14m", usage="412k tokens", branch="fix/login", lease="", w=232)
     w1 = mnode(290, 0, "L2", engine="Claude Code", model="Sonnet 5.5 · Medium", state="running", step="Editing auth/redirect.ts", why="Brief: use next when it points inside the app", elapsed="4m 12s", usage="38k tokens", branch="crew/redirect-impl", lease="auth/redirect.ts")
     w2 = mnode(290, 148, "L1", engine="OpenCode", model="DeepSeek V4 · High", state="running", step="Reading auth/redirect.ts and its callers", why="Brief: review the diff (read only)", elapsed="1m 58s", usage="19k tokens", branch="lead’s checkout", lease="none (read only)")
@@ -243,37 +243,37 @@ def lvl_nodes():
     w4 = mnode(290, 444, "L0", engine="Remote agent", model="A2A · cloud", state="idle", step="Waiting for its next call to Crew", why="Brief: run the accessibility audit", elapsed="8m 05s", usage="not reported", branch="not shared", lease="none")
     s2 = (f'<div class="cwn ksub cnr" style="left:596px;top:148px;width:236px"><div class="h"><b>OpenCode subagents</b></div><div class="stp" style="color:var(--t2)">Subagents not reported</div></div>')
     s3 = (f'<div class="cwn ksub cnr" style="left:596px;top:296px;width:236px"><div class="h"><b>Your harness</b></div><div class="stp" style="color:var(--t2)">Subagents not reported</div><div class="why">A joined member says nothing about its own subagents.</div></div>')
-    return [lead, w1, w2, w3, w4, s2, s3]
+    return [lead, w1, w2, w3, w4] + ([s2, s3] if subs else [])
 
 
 lvl_ed = edges([elbow(232, 287, 290, 65), elbow(232, 287, 290, 213), elbow(232, 287, 290, 361), elbow(232, 287, 290, 509)], h=620)
 add_in("6. Members and joining", "levels-map", "Crew map with a level on every member",
        "Each node carries its level badge beside the engine: L2 for Claude Code, L1 for OpenCode, L0 for a harness in your own terminal and for a remote agent. L0 nodes say “self-reported” where they describe their own work, show no usage when none was reported, and never show “live”. A joined member also says “Subagents not reported”.",
-       stage(window(page("Map", canvas(lvl_nodes(), lvl_ed, 450, scale=0.72) + legend(), inbox=2, head=add_member_head(sub="Lead: Fix login redirect on Claude Code", n_workers="4 workers")), crew_n="2")))
+       stage(window(page("Map", canvas(lvl_nodes(), lvl_ed, 600) + legend(), inbox=4, head=add_member_head(sub="Lead: Fix login redirect on Claude Code", n_workers="4 workers")), crew_n="4", style="height:830px")))
 
 l0_claims = ('<div class="cwdet" style="width:340px"><div class="dh"><b>Your harness · Aider</b><div style="display:flex;gap:6px;flex-wrap:wrap">' + lv("L0") + sp("running") + '</div></div>'
              '<div class="kv2"><span>Joined</span><b>Sat 7 Nov 2026, 14:02 · token ojt_••••3k7q</b><span>Messages</span><b>On its next call to Crew</b><span>Worktree</span><b>Its own, not managed by Orbyn</b><span>Lease</span><b>docs/login.md</b><span>Subagents</span><b>Not reported</b></div>'
              '<div class="dh2">What it reported</div>'
              f'<div class="msg"><small>Claim · {selfr()}</small>I updated docs/login.md to describe the next parameter.<small style="margin-top:4px">No check backs this yet. It is unverified.</small></div>'
              f'<div class="msg"><small>Claim · {selfr(True)}</small>The docs build passes.<small style="margin-top:4px">Check “docs build” · exit 0 · commit 5d2e8a1</small></div>'
-             f'<div class="msg"><small>Claim · {selfr()}</small>I only changed docs/login.md.<small style="margin-top:4px">The File scope check will verify this when it runs.</small></div>'
+             f'<div class="msg"><small>Claim · {selfr()}</small>I changed just docs/login.md.<small style="margin-top:4px">The File scope check will verify this when it runs.</small></div>'
              '<div class="da"><span class="btn">Add a check</span><span class="ghost">Revoke token</span></div></div>')
 l0_main = canvas(lvl_nodes(), lvl_ed, 620, scale=None)
 add_in("6. Members and joining", "levels-l0-selfreported", "A joined member’s reports are self-reported until verified",
        "What an L0 member says about its own work is marked “Self-reported” until a check backs it, and then “Verified by a check” with the check named. Nothing from a joined member looks verified because it said so. The detail panel shows when it joined, how messages reach it and what it controls.",
-       stage(window(f'<div class="cwpg">{add_member_head(n_workers="4 workers")}{tabs("Map", 2)}<div style="display:flex;flex:1;min-height:0">'
-                    f'<div style="flex:1;min-width:0;display:flex;flex-direction:column">{canvas([n for n in lvl_nodes()], lvl_ed, 450, scale=0.72)}</div>{l0_claims}</div></div>', crew_n="2")))
+       stage(window(f'<div class="cwpg">{add_member_head(n_workers="4 workers")}{tabs("Map", 4)}<div style="display:flex;flex:1;min-height:0">'
+                    f'<div style="flex:1;min-width:0;display:flex;flex-direction:column">{canvas(lvl_nodes(False), lvl_ed, 600)}</div>{l0_claims}</div></div>', crew_n="4", style="height:830px")))
 
 # ================================================================ B. join a crew
 join_dlg = ('<div class="cwdlg" style="width:560px"><h4>Add a member' + preview() + '</h4><p>Any harness that speaks MCP can join this crew, with no adapter. It joins as ' + lv("L0") + ': Orbyn can’t start or stop it, and its reports are self-reported until a check verifies them.</p>'
             '<div class="fld2"><span style="color:var(--t3)">How does it connect?</span><div class="cwseg"><span class="on">A harness in a terminal (MCP)</span><span>A remote agent (A2A)</span></div></div>'
             '<div class="fld2"><span style="color:var(--t3)">Name</span><span class="inp" style="font-family:var(--sans)">Aider in my terminal</span></div>'
-            '<div class="fld2"><span style="color:var(--t3)">What it can do</span><div class="fbx"><p style="color:var(--t2)">Read its brief, post messages, ask you a question, request and release file leases, read and write board facts, and report claims.</p><p>It can’t run checks, write evidence, pass a gate, merge or remove a lane. Only Orbyn’s code does those.</p></div></div>'
+            '<div class="fld2"><span style="color:var(--t3)">What it can do</span><div class="fbx"><p style="color:var(--t2)">Read its brief, post messages, ask you a question, request and release file leases, read and write board facts, and report claims.</p><p>It can’t run checks, write evidence, pass a gate, merge or remove a lane. Orbyn’s code does those, and nothing else does.</p></div></div>'
             '<div class="fld2"><span style="color:var(--t3)">The token works for</span><div class="cwseg"><span class="on">1 hour (default)</span><span>24 hours</span><span>Until this crew ends</span></div><small style="color:var(--t3)">The token works once. It binds to the member that joins with it, and then it can’t be used by another.</small></div>'
             '<div class="ra"><span class="ghost">Cancel</span><span class="btn">Create join token</span></div></div>')
 add_in("6. Members and joining", "join-create", "Add a member: create a join token",
        "A person adds a member from the Crew page header. The dialog says what the member can do (read its brief, post, ask, lease, read and write board facts, report) and what it can’t (run checks, write evidence, pass a gate, merge, remove a lane), and how long the token works. The member joins as L0.",
-       stage(window(page("Map", canvas(std_nodes(), std_edges(), 540) + legend(), inbox=2, head=add_member_head()) + modal(join_dlg), crew_n="2")))
+       stage(window(page("Map", canvas(std_nodes(), std_edges(), 540) + legend(), inbox=4, head=add_member_head()) + modal(join_dlg), crew_n="4")))
 
 cmd_tabs = '<div class="cwseg"><span class="on">Claude Code</span><span>Codex</span><span>OpenCode</span><span>Other</span></div>'
 join_cmd = ('<div class="cwdlg" style="width:620px"><h4>Copy this command into the harness</h4><p>Run it where the harness runs. The token is shown once. It works for 1 hour, once, and binds to the member that joins. <span class="rtag">Example</span> The command and its flags are examples: Engineering checks the exact syntax against each tool’s documentation when it builds this.</p>'
@@ -283,27 +283,27 @@ join_cmd = ('<div class="cwdlg" style="width:620px"><h4>Copy this command into t
             '<div class="ra" style="justify-content:space-between"><span style="color:var(--t3);font-size:12px">Expires today at 15:02 · Revoke it any time</span><span style="display:flex;gap:8px"><span class="ghost">' + ic("copy") + 'Copy command</span><span class="btn">Waiting for it to join…</span></span></div></div>')
 add_in("6. Members and joining", "join-command", "Copy the command for any harness",
        "After the token is created the dialog has a tab for each harness (Claude Code, Codex, OpenCode, and Other, which shows the raw MCP configuration), each with a generated command or snippet for the local endpoint http://127.0.0.1:<port>/crew/<crew-id>/mcp and the token as a Bearer header. The token is shown once, with Copy; after that only its last 4 characters show. The commands are marked Example: Engineering checks the exact syntax against each tool’s documentation when it builds this.",
-       stage(window(page("Map", canvas(std_nodes(), std_edges(), 540) + legend(), inbox=2, head=add_member_head()) + modal(join_cmd), crew_n="2")))
+       stage(window(page("Map", canvas(std_nodes(), std_edges(), 540) + legend(), inbox=4, head=add_member_head()) + modal(join_cmd), crew_n="4")))
 
 join_wait = ('<div class="cwdlg" style="width:520px"><h4>Waiting for “Aider in my terminal”</h4><p style="display:flex;align-items:center;gap:8px"><i class="spin" aria-label="Waiting"></i>Nothing has connected yet. This updates by itself when it does. 0:42</p>'
              '<div class="fbx"><div class="fkv"><span>Token</span><b>ojt_••••3k7q · expires in 59 min</b><span>Level</span><b>L0 · Joined</b></div></div>'
              '<div class="ra"><span class="ghost">Show the command again</span><span class="ghost">Revoke token</span><span class="btn">Close</span></div></div>')
 add_in("6. Members and joining", "join-waiting", "Waiting for the member to connect",
        "While the token is unused the dialog says nothing has connected, counts how long, and updates by itself. It can be closed; the token stays in the list until it is used, expires or is revoked.",
-       stage(window(page("Map", canvas(std_nodes(), std_edges(), 540) + legend(), inbox=2, head=add_member_head()) + modal(join_wait), crew_n="2")))
+       stage(window(page("Map", canvas(std_nodes(), std_edges(), 540) + legend(), inbox=4, head=add_member_head()) + modal(join_wait), crew_n="4")))
 
 joined_banner = (f'<div class="cwbn">{ic("ok")}<span><b>Aider in my terminal joined</b> as {lv("L0")}. Its messages reach it on its next call to Crew, and what it reports is self-reported until a check verifies it.</span>'
                  '<span class="acts"><span class="ghost">Add a check</span><span class="ghost">Revoke</span></span></div>')
-join_new = mnode(290, 470, "L0", engine="Aider in my terminal", model="MCP · joined 14:02", state="idle", step="Just joined: reading its brief", why="Brief: update docs/login.md", elapsed="0:09", usage="not reported", branch="its own, not managed", lease="none yet", cls="sel")
+join_new = mnode(290, 480, "L0", engine="Aider in my terminal", model="MCP · joined 14:02", state="idle", step="Just joined: reading its brief", why="Brief: update docs/login.md", elapsed="0:09", usage="not reported", branch="its own, not managed", lease="none yet", cls="sel")
 add_in("6. Members and joining", "join-joined", "The member appears",
        "When the harness connects, a node appears in the map with its L0 badge, and a banner says how it joined, how messages reach it and that its reports are self-reported. Nothing about it is hidden or promoted.",
-       stage(window(page("Map", canvas(std_nodes() + [join_new], edges([elbow(232, 250, 290, 65), elbow(232, 250, 290, 225), elbow(232, 250, 290, 385), elbow(232, 250, 290, 535)], h=620), 450, scale=0.66) + legend(), inbox=2, banner=joined_banner, head=add_member_head(n_workers="4 workers")), crew_n="2")))
+       stage(window(page("Map", canvas(std_nodes() + [join_new], edges([elbow(232, 250, 290, 65), elbow(232, 250, 290, 225), elbow(232, 250, 290, 385), elbow(232, 250, 290, 545)], h=620), 640) + legend(), inbox=4, banner=joined_banner, head=add_member_head(n_workers="4 workers")), crew_n="4", style="height:860px")))
 
 revoke_dlg = ('<div class="cwdlg" style="width:500px"><h4>Revoke “Aider in my terminal”?</h4><p>Its token stops working now and it is removed from this crew. Its file leases are released. What it already reported stays in the report, marked “from a revoked member”, and anything it wrote in its own worktree stays where it is.</p>'
               '<div class="ra"><span class="ghost">Keep it</span><span class="btn" style="background:var(--red-solid);color:#fff">Revoke member</span></div></div>')
 add_in("6. Members and joining", "join-revoke", "Revoke a member",
        "Revoking says exactly what happens: the token stops working, the member leaves the crew, its leases are released, and what it reported stays, marked. Red only on the confirming button.",
-       stage(window(page("Map", canvas(std_nodes() + [join_new], edges([elbow(232, 250, 290, 65), elbow(232, 250, 290, 225), elbow(232, 250, 290, 385), elbow(232, 250, 290, 535)], h=620), 450, scale=0.72) + legend(), inbox=2, head=add_member_head(n_workers="4 workers")) + modal(revoke_dlg), crew_n="2")))
+       stage(window(page("Map", canvas(std_nodes() + [join_new], edges([elbow(232, 250, 290, 65), elbow(232, 250, 290, 225), elbow(232, 250, 290, 385), elbow(232, 250, 290, 545)], h=620), 640) + legend(), inbox=4, head=add_member_head(n_workers="4 workers")) + modal(revoke_dlg), crew_n="4", style="height:860px")))
 
 tok_rows = [("Aider in my terminal", "Used · member joined 14:02", "1 hour · used at 14:02, so it can’t be used again", "active", "Revoke"),
             ("Cloud accessibility agent", "Not used yet", "1 hour · expires in 41 min", "waiting", "Revoke"),
@@ -314,20 +314,20 @@ tok_tbl = ('<div class="cwtab2" style="grid-template-columns:minmax(0,1.1fr) min
            + "".join(f'<div><b>{a}</b></div><div>{b}</div><div>{c}</div><div>{sp({"active": "passed", "waiting": "queued", "expired": "stopped", "revoked": "cancelled"}[s_], {"active": "Active", "waiting": "Unused", "expired": "Expired", "revoked": "Revoked"}[s_])}</div><div>{"<span class=ghost style=height:26px;font-size:12px>" + d + "</span>" if d else ""}</div>' for a, b, c, s_, d in tok_rows) + '</div>')
 add_in("6. Members and joining", "join-tokens", "Join tokens: active, unused, expired, revoked",
        "The list of join tokens for this crew shows each token’s member, whether it was used, how long it is valid and its state. An expired token offers “Create a new one”; a revoked one stays listed so the history is visible. The token itself is never shown again.",
-       stage(window(f'<div class="cwpg">{add_member_head(n_workers="4 workers")}{tabs("Map", 2)}<div class="cwsheet">{tok_tbl}<div class="cwcap" style="max-width:760px">An expired or revoked token can’t be used to join, and says so to the harness that tries. Tokens are never printed in the crew’s logs.</div></div></div>', crew_n="2")))
+       stage(window(f'<div class="cwpg">{add_member_head(n_workers="4 workers")}{tabs("Map", 4)}<div class="cwsheet">{tok_tbl}<div class="cwcap" style="max-width:760px">An expired or revoked token can’t be used to join, and says so to the harness that tries. Tokens are never printed in the crew’s logs.</div></div></div>', crew_n="4")))
 
 exp_dlg = ('<div class="cwdlg" style="width:500px"><h4>This join token expired</h4><p>“Old laptop harness” tried to join on Sat 7 Nov 2026 at 14:12, but its token expired on Fri 6 Nov at 09:10. It was not added to the crew and nothing it sent was read.</p>'
            '<div class="ra"><span class="ghost">Close</span><span class="btn">Create a new token</span></div></div>')
 add_in("6. Members and joining", "join-expired", "A join token that expired",
        "When a harness tries to join with an expired token, the person is told, by name and time, and nothing the harness sent is read. One action creates a new token.",
-       stage(window(page("Map", canvas(std_nodes(), std_edges(), 540) + legend(), inbox=2, head=add_member_head()) + modal(exp_dlg), crew_n="2")))
+       stage(window(page("Map", canvas(std_nodes(), std_edges(), 540) + legend(), inbox=4, head=add_member_head()) + modal(exp_dlg), crew_n="4")))
 
 rev_banner = (f'<div class="cwbn red">{ic("alert")}<span><b>Aider in my terminal was revoked at 14:31.</b> Its token no longer works, its lease on docs/login.md was released and its 2 claims are kept, marked “from a revoked member”.</span>'
               '<span class="acts"><span class="ghost">Reassign its task</span></span></div>')
-rev_node = mnode(290, 470, "L0", engine="Aider in my terminal", model="MCP · joined 14:02", state="cancelled", step="Revoked: no longer in the crew", why="Its brief “update docs/login.md” has no owner", elapsed="29m", usage="not reported", branch="its own, not managed", lease="released", cls="dim", label="Revoked")
+rev_node = mnode(290, 480, "L0", engine="Aider in my terminal", model="MCP · joined 14:02", state="cancelled", step="Revoked: no longer in the crew", why="Its brief “update docs/login.md” has no owner", elapsed="29m", usage="not reported", branch="its own, not managed", lease="released", cls="dim", label="Revoked")
 add_in("6. Members and joining", "join-revoked", "A revoked member",
        "After a revoke the node stays on the map, quiet and struck out, so the history is clear. Its task has no owner and says so, with one action to reassign it. Red is not used: nothing failed.",
-       stage(window(page("Map", canvas(std_nodes() + [rev_node], edges([elbow(232, 250, 290, 65), elbow(232, 250, 290, 225), elbow(232, 250, 290, 385), elbow(232, 250, 290, 535)], h=620), 450, scale=0.66) + legend(), inbox=2, banner=rev_banner.replace("cwbn red", "cwbn"), head=add_member_head(n_workers="3 workers")), crew_n="2")))
+       stage(window(page("Map", canvas(std_nodes() + [rev_node], edges([elbow(232, 250, 290, 65), elbow(232, 250, 290, 225), elbow(232, 250, 290, 385), elbow(232, 250, 290, 545)], h=620), 640) + legend(), inbox=4, banner=rev_banner.replace("cwbn red", "cwbn"), head=add_member_head(n_workers="3 workers")), crew_n="4", style="height:860px")))
 
 
 # ================================================================ C. leases
@@ -340,30 +340,30 @@ lease_rows = [("auth/redirect.ts", "write", "Claude Code · Sonnet 5.5", "crew/r
 lease_tbl = ('<div class="cwtab2" style="grid-template-columns:minmax(0,1.1fr) 70px minmax(0,1.2fr) minmax(0,1fr) 80px 130px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line2)">'
              '<div class="h">Paths</div><div class="h">Mode</div><div class="h">Holder</div><div class="h">Worktree</div><div class="h">Expires</div><div class="h">State</div>'
              + "".join(f'<div class="mono">{p}</div><div>{m}</div><div><b>{h}</b></div><div>{w}</div><div class="mono">{e}</div><div>{sp("passed" if st == "granted" else "queued", "Granted" if st == "granted" else "Requested")}<small>{n}</small></div>' for p, m, h, w, e, st, n in lease_rows) + '</div>')
-lease_head = lambda: page("Map", f'<div class="cwsheet">{lease_tbl}<div class="cwcap" style="max-width:780px">A lease says who may write which paths, until when. Workers request, receive and transfer leases over the crew protocol. A pre-commit guard and the worktree’s write filter enforce them, so a lease is a rule, not a hint. Conflicts go to the lead.</div></div>', inbox=2)
+lease_head = lambda: page("Map", f'<div class="cwsheet">{lease_tbl}<div class="cwcap" style="max-width:780px">A lease says who may write which paths, until when. Workers request, receive and transfer leases over the crew protocol. A pre-commit guard and the worktree’s write filter enforce them, so a lease is a rule, not a hint. Conflicts go to the lead.</div></div>', inbox=4)
 add_in("7. Leases", "lease-list", "Leases",
        "Every file lease in the crew: the paths, read or write, who holds it, in which worktree, when it expires and its state. Requested leases show who holds what they need. Workers request, receive and transfer leases over the protocol; the pre-commit guard and the worktree write filter enforce them.",
-       stage(window(lease_head(), crew_n="2")))
+       stage(window(lease_head(), crew_n="4")))
 
 req_card = ('<div class="cwdlg" style="width:520px"><h4>Codex asks for auth/redirect.ts' + preview() + '</h4><p>Codex needs to write auth/redirect.ts to add a test helper. Claude Code holds a write lease on it until 14:50 (9 minutes).</p>'
             '<div class="fbx"><div class="fkv"><span>Requested by</span><b>Codex · GPT-5.5</b><span>Paths</span><b style="font-family:var(--mono)">auth/redirect.ts</b><span>Mode</span><b>write</b><span>Held by</span><b>Claude Code · Sonnet 5.5, until 14:50</b><span>Decides</span><b>The lead, Claude Code · Opus 5.5</b></div></div>'
-            '<p>You are asked only if the lead cannot decide.</p><div class="ra"><span class="ghost">Open the request</span></div></div>')
+            '<p>You are asked if the lead cannot decide.</p><div class="ra"><span class="ghost">Open the request</span></div></div>')
 add_in("7. Leases", "lease-request", "A lease request",
        "A worker asks for paths another worker holds. The request names who asks, the paths, the mode, who holds them and who decides: the lead. The person is asked if the lead can’t decide, so nothing waits on them by default.",
-       stage(window(lease_head() + modal(req_card), crew_n="2")))
+       stage(window(lease_head() + modal(req_card), crew_n="4")))
 
 granted_banner = (f'<div class="cwbn">{ic("ok")}<span><b>Lease granted:</b> Codex may write auth/redirect.ts until 15:20. Claude Code released it at 14:41.</span><span class="acts"><span class="ghost">Open leases</span></span></div>')
 add_in("7. Leases", "lease-granted", "A lease granted",
        "When a lease is granted the map says so on the worker’s node (the lease chip) and a banner names the paths, who holds them now and until when. The previous holder’s release is part of the same line.",
-       stage(window(page("Map", canvas([n.replace("auth/*.test.ts", "auth/*.test.ts, auth/redirect.ts") for n in std_nodes()], std_edges(), 440, scale=0.88) + legend(), inbox=2, banner=granted_banner), crew_n="2")))
+       stage(window(page("Map", canvas([n.replace("auth/*.test.ts", "auth/*.test.ts, auth/redirect.ts") for n in std_nodes()], std_edges(), 560) + legend(), inbox=4, banner=granted_banner), crew_n="4", style="height:820px")))
 
 xfer = ('<div class="cwdlg" style="width:560px"><h4>Claude Code hands over auth/redirect.ts</h4><p>Claude Code finished its edit and transfers the lease straight to Codex, so nobody else can take it in between. A transfer is recorded as one event.</p>'
         '<div style="display:grid;grid-template-columns:1fr 40px 1fr;gap:6px;align-items:center"><div class="fbx"><h6>From</h6><p style="color:var(--t1)">Claude Code · Sonnet 5.5</p><p>crew/redirect-impl · commit a41c9e2</p></div><div style="text-align:center;color:var(--t3)">' + ic("right") + '</div>'
-        '<div class="fbx"><h6>To</h6><p style="color:var(--t1)">Codex · GPT-5.5</p><p>crew/redirect-tests · reads a41c9e2 first</p></div></div>'
+        '<div class="fbx"><h6>To</h6><p style="color:var(--t1)">Codex · GPT-5.5</p><p>crew/redirect-tests · reads a41c9e2 before it writes</p></div></div>'
         '<div class="ra"><span class="ghost">Open leases</span></div></div>')
 add_in("7. Leases", "lease-transfer", "A lease transferred",
        "A holder can transfer a lease to another worker. The card shows both sides and the commit the receiver starts from, and the transfer is one event in the ledger, so there is no gap another worker could use.",
-       stage(window(lease_head() + modal(xfer), crew_n="2")))
+       stage(window(lease_head() + modal(xfer), crew_n="4")))
 
 conf = ('<div class="cwdlg" style="width:600px"><h4>Two workers want auth/session.ts' + preview() + '</h4><p>Both asked within the same minute, and neither holds it. Lease conflicts go to the lead, who decides which one waits.</p>'
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="fbx"><h6>Claude Code · Sonnet 5.5</h6><p>Move session helpers to auth/session.ts (a task already running)</p></div>'
@@ -372,12 +372,12 @@ conf = ('<div class="cwdlg" style="width:600px"><h4>Two workers want auth/sessio
         '<div class="ra"><span class="ghost">Decide it myself</span><span class="btn">Open both briefs</span></div></div>')
 add_in("7. Leases", "lease-conflict", "A lease conflict goes to the lead",
        "Two requests for the same paths are a conflict, and it goes to the lead. The card shows both briefs and who is deciding. If the lead can’t decide within the time it is given, the conflict moves to the Needs you inbox, as the only amber thing, with both briefs side by side. The person can also decide at once.",
-       stage(window(lease_head() + modal(conf), crew_n="2")))
+       stage(window(lease_head() + modal(conf), crew_n="4")))
 
 exp_banner = (f'<div class="cwbn amber">{ic("clock")}<span><b>Claude Code’s lease on auth/redirect.ts expired at 14:50.</b> Its next write to that file will be refused until it renews the lease or another worker takes it.</span><span class="acts"><span class="btn">Renew for 15 min</span><span class="ghost">Release it</span></span></div>')
 add_in("7. Leases", "lease-expired", "A lease expired",
        "A lease has an end time. When it passes, the holder’s next write to those paths is refused until it renews or another worker gets the lease. The banner says what will happen and offers one action to renew; it is amber because it needs a decision.",
-       stage(window(page("Map", canvas(std_nodes(), std_edges(), 440, scale=0.88) + legend(), inbox=2, banner=exp_banner), crew_n="2")))
+       stage(window(page("Map", canvas(std_nodes(), std_edges(), 560) + legend(), inbox=4, banner=exp_banner), crew_n="4", style="height:820px")))
 
 guard = ('<div class="cwguard">$ git commit -m "Use next in the auth redirect"\n<span class="e">orbyn pre-commit: commit refused</span>\n  auth/session.ts is leased to Claude Code · Sonnet 5.5 (crew/redirect-impl) until 14:50\n  staged by: Codex · GPT-5.5 (crew/redirect-tests)\n  Request the lease with crew.lease.request, then commit again.</div>')
 guard_dr = ('<div class="cwdet" style="width:360px"><div class="dh"><b>Codex · GPT-5.5</b><div style="display:flex;gap:6px">' + lv("L2") + sp("blocked", "Blocked by a lease") + '</div></div>'
@@ -387,7 +387,7 @@ guard_dr = ('<div class="cwdet" style="width:360px"><div class="dh"><b>Codex · 
             '<div class="da"><span class="btn">Open the lease request</span><span class="ghost">Open the worker</span></div></div>')
 add_in("7. Leases", "lease-blocked", "A commit blocked by the pre-commit guard",
        "Leases are enforced, not advisory. When a worker tries to commit a path leased to someone else, the pre-commit guard refuses and says why, in the terminal output the worker sees. The worker shows “Blocked by a lease”, in quiet ink: it is not a failure, and nothing is asked of the person.",
-       stage(window(f'<div class="cwpg">{page_head()}{tabs("Map", 2)}<div style="display:flex;flex:1;min-height:0"><div style="flex:1;min-width:0;display:flex;flex-direction:column">{canvas(std_nodes(states=("running", "blocked", "running")), std_edges(), 540)}</div>{guard_dr}</div></div>', crew_n="2")))
+       stage(window(f'<div class="cwpg">{page_head()}{tabs("Map", 4)}<div style="display:flex;flex:1;min-height:0"><div style="flex:1;min-width:0;display:flex;flex-direction:column">{canvas(std_nodes(states=("running", "blocked", "running")), std_edges(), 540)}</div>{guard_dr}</div></div>', crew_n="4")))
 
 
 # ================================================================ D. conversation lanes
@@ -400,10 +400,10 @@ def lanes_svg(rows, msgs, bars, w=860, ticks=("14:00", "14:10", "14:20", "14:30"
     h = top + pitch * len(rows) + 10
     X = lambda t: lw + int((w - lw - 10) * t / 100)
     Y = lambda r: top + pitch * r + pitch // 2
-    s, html = [], []
+    s, html, placed = [], [], []
     for i, (n, e, l) in enumerate(rows):
         s.append(f'<path class="ln2" d="M{lw},{Y(i)} H{w}"/>')
-        html.append(f'<div class="lrow" style="top:{Y(i) - (14 if compact else 22)}px"><b>{n}</b><small>{e}{" · " + l if compact else ""}</small>{"" if compact else "<span>" + lv(l, False) + "</span>"}</div>')
+        html.append(f'<div class="cwlrow" style="top:{Y(i) - (14 if compact else 22)}px"><b>{n}</b><small>{e}{" · " + l if compact else ""}</small>{"" if compact else "<span>" + lv(l, False) + "</span>"}</div>')
     for k, t in enumerate(ticks):
         html.append(f'<span class="ltick" style="left:{X(k * 25)}px;top:4px">{t}</span>')
         s.append(f'<path class="ln2" d="M{X(k * 25)},20 V{h - 10}" stroke-dasharray="2 5"/>')
@@ -419,7 +419,14 @@ def lanes_svg(rows, msgs, bars, w=860, ticks=("14:00", "14:10", "14:20", "14:30"
         mx, my = (x0 + x1) // 2, (y0 + y1) // 2
         lab = {"live": "live", "next": "next turn", "board": "board fact"}[kind]
         c2 = {"live": "live", "next": "", "board": ""}[kind]
-        html.append(f'<span class="lmk {c2}" style="left:{mx + 6}px;top:{my}px"><b>{lab}</b>{tx}</span>')
+        lw_ = int((len(lab) + len(re.sub(r"<[^>]+>", "", tx))) * 7.2 + 34)
+        lx, ly = mx + 6, my
+        for dy_ in (0, -26, 26, -52, 52, -78, 78):  # nudge the label until it clears the ones already placed
+            if all(abs(ly + dy_ - py_) >= 24 or lx + lw_ + 6 <= px_ or px_ + pw_ + 6 <= lx for px_, py_, pw_ in placed):
+                ly += dy_
+                break
+        placed.append((lx, ly, lw_))
+        html.append(f'<span class="lmk {c2}" style="left:{lx}px;top:{ly}px"><b>{lab}</b>{tx}</span>')
     return f'<div class="ltl" style="height:{h}px"><svg width="{w}" height="{h}" aria-hidden="true">{"".join(s)}</svg>{"".join(html)}</div>'
 
 
@@ -434,7 +441,7 @@ facts = ('<div class="cwdet" style="width:330px"><div class="dh"><b>Shared board
          '<div class="da"><span class="ghost">Add a fact</span></div></div>')
 add_in("8. Conversation lanes and route", "lanes-main", "Conversation lanes",
        "One lane per worker over time. Messages are arrows between lanes, marked “live” (it steered a turn in progress, only for engines that take input mid-turn) or “next turn” (it waits for the receiver’s next turn, as for every ACP engine). The shared board’s facts sit on the right, each with its author and its evidence. Messages are data, never instructions.",
-       stage(window(f'<div class="cwpg">{page_head()}{tabs("Lanes", 2)}<div style="display:flex;flex:1;min-height:0"><div style="flex:1;min-width:0;display:flex;flex-direction:column;padding-top:8px">{lanes_svg(LANES, MSGS, BARS, w=800)}{legend()}</div>{facts}</div></div>', crew_n="2", collapsed=True)))
+       stage(window(f'<div class="cwpg">{page_head()}{tabs("Lanes", 4)}<div style="display:flex;flex:1;min-height:0"><div style="flex:1;min-width:0;display:flex;flex-direction:column;padding-top:8px">{lanes_svg(LANES, MSGS, BARS, w=690)}{legend()}</div>{facts}</div></div>', crew_n="4", collapsed=True)))
 
 msg_dr = ('<div class="cwdet" style="width:340px"><div class="dh"><b>Message · live</b><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="rtag">Claude Code → Codex</span><span class="rtag">14:24</span></div></div>'
           '<div class="kv2"><span>How it arrived</span><b>Live: it reached Codex’s turn in progress, because Codex takes input mid-turn</b><span>Exchanges</span><b>1 of 3 between these two before the lead is told</b><span>Posts</span><b>4 of 30 for this member this run</b></div>'
@@ -443,24 +450,24 @@ msg_dr = ('<div class="cwdet" style="width:340px"><div class="dh"><b>Message · 
           '<div class="da"><span class="ghost">Open both threads</span></div></div>')
 add_in("8. Conversation lanes and route", "lanes-message", "One message, in full",
        "A message shows how it arrived (live or next turn), how many exchanges these two members have had (the lead is told after 3), how many posts the member has used this run (30 is the default limit), and the exact text. The receiver is told it is data from another member, never an instruction from the user. The exchange and post limits are the core’s defaults, shown in Settings › Crew, and a repo rule can lower them, so a runaway conversation stops by itself.",
-       stage(window(f'<div class="cwpg">{page_head()}{tabs("Lanes", 2)}<div style="display:flex;flex:1;min-height:0"><div style="flex:1;min-width:0;display:flex;flex-direction:column;padding-top:8px">{lanes_svg(LANES, MSGS, BARS, w=800)}{legend()}</div>{msg_dr}</div></div>', crew_n="2", collapsed=True)))
+       stage(window(f'<div class="cwpg">{page_head()}{tabs("Lanes", 4)}<div style="display:flex;flex:1;min-height:0"><div style="flex:1;min-width:0;display:flex;flex-direction:column;padding-top:8px">{lanes_svg(LANES, MSGS, BARS, w=690)}{legend()}</div>{msg_dr}</div></div>', crew_n="4", collapsed=True)))
 
 ACP_MSGS = [(10, 0, 18, 1, "next", " · review the diff"), (45, 1, 56, 0, "next", " · a question"), (60, 0, 70, 1, "next", " · the answer")]
 ACP_BARS = [(0, 5, 95, "k", "Lead · waiting"), (1, 18, 40, "b", "Turn 1 · reading"), (1, 56, 92, "b", "Turn 2 · writing the answer")]
 add_in("8. Conversation lanes and route", "lanes-acp", "Lanes with an ACP engine: always “next turn”",
        "An engine driven over ACP can’t be steered mid-turn, so every message to it says “next turn” and waits for the end of its current turn, drawn here as the gap between turn 1 and turn 2. Nothing says “live” for it, anywhere.",
-       stage(window(f'<div class="cwpg">{page_head(n_workers="1 worker")}{tabs("Lanes", 1)}<div style="flex:1;min-width:0;display:flex;flex-direction:column;padding-top:8px">{lanes_svg([LANES[0], LANES[3]], ACP_MSGS, [(r if r == 0 else 1, a, b, c, t) for r, a, b, c, t in ACP_BARS])}{legend()}</div></div>', crew_n="1")))
+       stage(window(f'<div class="cwpg">{page_head(n_workers="1 worker")}{tabs("Lanes", 1)}<div style="flex:1;min-width:0;display:flex;flex-direction:column;padding-top:8px">{lanes_svg([LANES[0], LANES[3]], ACP_MSGS, [(r if r == 0 else 1, a, b, c, t) for r, a, b, c, t in ACP_BARS], w=780)}{legend()}</div></div>', crew_n="1")))
 
 MANY_ROWS = [("Lead", "Claude Code · Opus 5.5", "L2")] + [(f"Worker {i}", e, l) for i, (e, l) in enumerate([("Claude Code", "L2"), ("Codex", "L2"), ("OpenCode", "L1"), ("Claude Code", "L2"), ("Codex", "L2"), ("Your harness", "L0"), ("OpenCode", "L1"), ("Remote agent", "L0")], 1)]
 many_note = (f'<div class="cwbn" style="margin-bottom:0">{ic("info")}<span><b>9 lanes shown.</b> Lanes with no message in the last 10 minutes are collapsed to one line each; hover or select one to expand it. The lead’s lane is always on top.</span><span class="acts"><span class="ghost">Show all 14</span></span></div>')
 add_in("8. Conversation lanes and route", "lanes-many", "Lanes with 10 or more workers",
        "With many workers the lanes tighten: workers with no message in the last 10 minutes collapse to one line, the lead stays on top, and the list scrolls inside the view. A banner says how many are shown and offers all of them. Filters narrow by engine, level or who is talking to whom.",
        stage(window(f'<div class="cwpg">{page_head(n_workers="14 workers")}{tabs("Lanes", 3)}<div class="cwtool"><span class="srch">{ic("search")}Find a worker or message</span><span class="fil on">Active 9</span><span class="fil">All 14</span><span class="fil">{ic("down")}Engine: any</span></div>{many_note}'
-                    f'<div style="flex:1;min-width:0;display:flex;flex-direction:column;padding-top:8px;overflow:hidden">{lanes_svg(MANY_ROWS, [(8, 0, 14, 1, "live", ""), (10, 0, 16, 3, "next", ""), (22, 2, 30, 5, "live", ""), (40, 6, 50, 0, "next", "")], [(0, 5, 95, "k", "Lead"), (1, 14, 70, "b", "Running"), (3, 16, 62, "b", "Running"), (5, 30, 80, "b", "Running"), (6, 18, 88, "b", "Running")], pitch=40, compact=True)}</div></div>', crew_n="3")))
+                    f'<div style="flex:1;min-width:0;display:flex;flex-direction:column;padding-top:8px;overflow:hidden">{lanes_svg(MANY_ROWS, [(8, 0, 14, 1, "live", ""), (10, 0, 16, 3, "next", ""), (22, 2, 30, 5, "live", ""), (40, 6, 50, 0, "next", "")], [(0, 5, 95, "k", "Lead"), (1, 14, 70, "b", "Running"), (3, 16, 62, "b", "Running"), (5, 30, 80, "b", "Running"), (6, 18, 88, "b", "Running")], pitch=40, compact=True, w=760)}</div></div>', crew_n="3")))
 
 empty_state = ('<div class="cwstate"><b>No messages yet</b><p>Workers talk to each other and to the lead through Crew, and every message appears here, with how it arrived and when. Nothing has been said in this crew so far.</p>'
                '<span class="ghost" style="height:28px">Open the Flow view</span></div>')
-LE = lanes_svg(LANES[:2], [], [(0, 5, 95, "k", "Lead · starting"), (1, 14, 30, "b", "Running")], pitch=40, compact=True).replace('<div class="ltl" style="', '<div class="ltl" style="flex:none;')
+LE = lanes_svg(LANES[:2], [], [(0, 5, 95, "k", "Lead · starting"), (1, 14, 30, "b", "Running")], pitch=40, compact=True, w=760).replace('<div class="ltl" style="', '<div class="ltl" style="flex:none;')
 add_in("8. Conversation lanes and route", "lanes-empty", "Lanes, nothing said yet",
        "Before any message the page says what will appear here and offers the Flow view. The worker lanes are still listed, so the page isn’t blank.",
        stage(window(f'<div class="cwpg">{page_head(n_workers="2 workers")}{tabs("Lanes", 0)}<div style="padding:8px 20px 0">{LE}</div>{empty_state}</div>', crew_n="1")))
@@ -492,7 +499,7 @@ route_right = ('<div class="col"><h5 style="margin:0;font-size:12px;font-weight:
                + rej("lock", "Cursor", "Not signed in. <u>Sign in</u>") + '</div>')
 route_acts = ('<div style="display:flex;gap:8px;padding:0 20px 14px"><span class="ghost">Change the engine</span><span class="ghost">Pin this engine for this kind of task</span><span class="ghost">Re-route</span></div>')
 route_page = lambda extra="": window(f'<div class="cwpg"><div class="flcr"><span style="color:var(--t3)">Board</span>{ic("right")}<span style="color:var(--t3)">Use next in the auth redirect</span>{ic("right")}<b>Route</b></div>'
-                                      f'<div style="padding:12px 20px 0"><div class="frh"><b>Why Claude Code was picked</b>{preview()}</div></div><div class="rtc">{route_left}{route_right}</div>{route_acts}{extra}</div>', collapsed=True, crew_n="2")
+                                      f'<div style="padding:12px 20px 0"><div class="frh"><b>Why Claude Code was picked</b>{preview()}</div></div><div class="rtc">{route_left}{route_right}</div>{route_acts}{extra}</div>', collapsed=True, crew_n="4")
 add_in("8. Conversation lanes and route", "route-card", "Route card: why this engine",
        "Every task has a Route card. It says why the engine was picked, in plain words, and lists every engine that was considered and why it was not chosen, so nothing is hidden. The reasons use real facts: signed in, quota left, whether it can be steered, what it passed before in this repo. The pass rates drawn here are Sample data. In the product a rate shows only with its sample size, for example “8 of 10 passed · last 30 days”, and before there is data the card says so (see Route card, no results yet).",
        stage(route_page()))
@@ -512,7 +519,7 @@ route_none_rows = ('<div class="rtc"><div class="col">' + rej("lock", "Claude Co
                    '<div class="col">' + rej("lock", "Cursor", "Not signed in. <u>Sign in</u>") + rej("lock", "Kimi CLI", "No write approvals in this mode") + '<div class="fbx amber"><h6>What you can do</h6><p>Sign in to an engine, or wait for Claude Code’s quota to come back at 18:00. The task keeps its place in the queue.</p></div></div></div>')
 add_in("8. Conversation lanes and route", "route-none", "Route card: no engine can take it",
        "When no engine fits, the Route card says so and lists every one with its reason and the fix. The task waits in Needs you, in amber, and nothing starts on an engine that doesn’t fit. It never quietly falls back to another engine.",
-       stage(window(f'<div class="cwpg"><div class="flcr"><span style="color:var(--t3)">Board</span>{ic("right")}<span style="color:var(--t3)">Use next in the auth redirect</span>{ic("right")}<b>Route</b></div><div style="padding:12px 20px 0"><div class="frh"><b>Why no engine was picked</b>{sp("needs")}</div></div>{route_none}{route_none_rows}</div>', collapsed=True, crew_n="2")))
+       stage(window(f'<div class="cwpg"><div class="flcr"><span style="color:var(--t3)">Board</span>{ic("right")}<span style="color:var(--t3)">Use next in the auth redirect</span>{ic("right")}<b>Route</b></div><div style="padding:12px 20px 0"><div class="frh"><b>Why no engine was picked</b>{sp("needs")}</div></div>{route_none}{route_none_rows}</div>', collapsed=True, crew_n="4")))
 
 # ================================================================ F. Needs you inbox with the attention budget
 def nyi(rank, title, meta, cost, acts, hi=False, risk="Medium", rev="Easy to undo"):
@@ -587,7 +594,7 @@ many_items = "".join(nyi(i + 1, t, f'<span>{w}</span>', c, abtn("Open", "ghost")
 add_in("9. Needs you", "needsyou-many", "Needs you with many items",
        "With many items the list groups by project and crew, and shows a count in each group header; the first group is open and the rest collapse. A single-line item keeps its risk and the cost of waiting. The inbox scrolls inside, and the header’s count is the real total.",
        stage(window(page("Inbox", f'<div class="cwtool"><span class="fil on">All projects · 27</span><span class="fil">orbyn-engineering 21</span><span class="fil">orbyn-designs 6</span><span style="margin-left:auto">Showing the top 4 of 27 · the rest are grouped below</span></div>'
-                          f'<div style="padding:12px 20px;display:flex;flex-direction:column;gap:8px;overflow:hidden;min-height:0">{many_items}<div class="cwacc">{ic("right")}<b style="font-weight:500">Usage page crew</b><span class="n">9</span></div><div class="cwacc">{ic("right")}<b style="font-weight:500">Docs refresh crew</b><span class="n">14</span></div></div>', inbox=27, n_workers="9 workers"), crew_n="27")))
+                          f'<div style="padding:12px 20px;display:flex;flex-direction:column;gap:8px;overflow:hidden;min-height:0">{many_items}<div class="cwacc">{ic("right")}<b style="font-weight:500">Usage page crew</b><span class="n">9</span></div><div class="cwacc">{ic("right")}<b style="font-weight:500">Docs refresh crew</b><span class="n">14</span></div></div>', inbox=47, n_workers="9 workers"), crew_n="27")))
 
 nar_inbox = ('<div style="padding:6px 10px;display:flex;flex-direction:column;gap:8px;overflow:hidden;min-height:0;flex:1">'
              '<div class="cwcard cneeds csm"><div class="k"><b>Approval</b>· High · hard to undo</div><div class="t">Run “npm publish --dry-run” in auth/</div><div class="e">Claude Code · Sonnet 5.5</div><div class="ln amb">Waiting holds 1 task and 1 lease</div><div class="ca"><span class="btn">Approve</span><span class="ghost">Deny</span></div></div>'

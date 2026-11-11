@@ -126,9 +126,9 @@ CL_BAD = claim("bad", "A next value like //evil.com is rejected.", "npm test aut
 CL_RUN = claim("run", "The documentation build passes.", "npm run docs · running · started 14:52 on a41c9e2")
 
 NV_MAIN = ('<div class="nvc"><h6>' + ic("info") + 'Not verified</h6><ul><li>The speed of the redirect (a claim with no check)</li><li>Safari and Firefox behaviour</li><li>The login page on a phone</li><li>A very long next value</li></ul>'
-           '<span class="cmn">Nothing here ran or was checked. “Passed” means only the checks listed on the left passed.</span></div>')
+           '<span class="cmn">Nothing here ran or was checked. “Passed” means the checks listed on the left passed, and nothing else.</span></div>')
 ADV_REV = ('<div class="nvc"><h6>' + ic("eye") + 'Model reviews <span class="rtag">Advisory</span></h6><div class="prf"><span>Codex</span><b>Correctness · 0 findings</b><span>OpenCode</span><b>Performance · 1 unconfirmed finding</b></div>'
-           '<span class="cmn">A review by a model is a finding to look at. It never passes or fails a task: only checks and your decision do.</span></div>')
+           '<span class="cmn">A review by a model is a finding to look at. It never passes or fails a task: checks and your decision do.</span></div>')
 def run_row(c="5 claims · 3 verified · 1 stale · 1 unverified"):
     return f'<div class="lh"><b>Claims</b><span>{c}</span><span class="le"><span class="ghost" style="height:26px;font-size:12px">{ic("refresh")}Run all again</span><span class="btn" style="height:26px;font-size:12px">{ic("plus")}Add a check</span></span></div>'
 
@@ -142,11 +142,11 @@ def rhead(state="passed", label=None, extra=""):
     return f'<div style="padding:12px 20px 0;flex:none"><div class="frh"><b>Use next in the auth redirect</b>{sp(state, label)}{extra}</div></div>'
 
 
-def rwin(body, extra="", inbox=2, tab="Report", style="", inset=0):
+def rwin(body, extra="", inbox=4, tab="Report", style="", inset=0):
     pg = page(tab, body, inbox=inbox, n_workers="3 workers")
     if inset:
         pg = f'<div style="display:flex;flex:1;min-width:0;min-height:0;margin-right:{inset}px">{pg}</div>'
-    return window(pg + extra, collapsed=True, crew_n="2", style=style)
+    return window(pg + extra, collapsed=True, crew_n="4", style=style)
 
 
 def rpage(rows, nv=NV_MAIN, adv=ADV_REV, head=None, banner="", side_extra="", counts="5 claims · 3 verified · 1 stale · 1 unverified", below=""):
@@ -155,21 +155,25 @@ def rpage(rows, nv=NV_MAIN, adv=ADV_REV, head=None, banner="", side_extra="", co
 
 
 # ================================================================ Settings › Crew
-def settings_win(body):
+def settings_win(body, height=700):
     nav = "".join(f'<div style="padding:6px 10px;border-radius:8px;{"background:var(--sel);color:var(--t1)" if n == "Crew" else "color:var(--t2)"}">{n}</div>' for n in ["General", "Threads", "Agents", "Tools and connectors", "Crew", "Usage", "Keybindings", "Maintenance", "About"])
-    return window(f'<div style="display:grid;grid-template-columns:200px minmax(0,1fr);flex:1;min-height:0"><div style="padding:14px 10px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px;font-size:12.5px"><div class="srch" style="display:flex;gap:6px;align-items:center;height:28px;padding:0 10px;border-radius:8px;background:var(--raise);color:var(--t3);margin-bottom:8px">{ic("search")}Find a setting</div>{nav}</div><div class="cwsheet" style="max-width:760px">{body}</div></div>', collapsed=True, crew_n="2")
+    return window(f'<div style="display:grid;grid-template-columns:200px minmax(0,1fr);flex:1;min-height:0"><div style="padding:14px 10px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px;font-size:12.5px"><div class="srch" style="display:flex;gap:6px;align-items:center;height:28px;padding:0 10px;border-radius:8px;background:var(--raise);color:var(--t3);margin-bottom:8px">{ic("search")}Find a setting</div>{nav}</div><div class="cwsheet" style="max-width:760px">{body}</div></div>', collapsed=True, crew_n="4", style=f"height:{height}px")
 
 
 set_body = (f'<h3 style="margin:0;font-size:16px;font-weight:500;color:var(--t1)">Crew{preview()}</h3>'
             '<div class="cwdlgx"><div class="setrow"><div><b>Default budget for a new crew</b><small>Used when you start a crew without setting one. Each engine counts in its own unit, so there is no single percentage.</small></div><span class="sv">Claude Code 1M tokens · Codex $10</span></div>'
             '<div class="setrow"><div><b>Questions that can wait</b><small>Low-risk questions are batched and wait up to this long before they interrupt you. Irreversible, security, money and data-loss questions interrupt at once, whatever this says.</small></div><span class="sv">10 minutes</span></div>'
-            '<div class="setrow"><div><b>Review on the same engine</b><small>When only the author’s engine is signed in, Crew asks you first. This lets it go ahead without asking; the review is always labelled “Same engine as author”.</small></div><span class="sv">Ask me before it runs</span></div>'
+            '<div class="setrow"><div><b>Review on the same engine</b><small>When no engine but the author’s is signed in, Crew asks you first. This lets it go ahead without asking; the review is always labelled “Same engine as author”.</small></div><span class="sv">Ask me before it runs</span></div>'
+            '<div class="setrow"><div><b>Review windows after a merge</b><small>How long you have to review what Crew merged under Autopilot. A High change sits at the top of the Review queue and raises an overdue alert when its window passes. Low changes are batched with no deadline and listed in the digest.</small></div><span class="sv">High 4 hours · Medium 24 hours · Low no deadline</span></div>'
+            '<div class="setrow"><div><b>Daily digest</b><small>What merged, what is waiting for your review and what was reverted, sent once a day in your local time.</small></div><span class="sv">17:00</span></div>'
+            '<div class="setrow"><div><b>Digest notification</b><small>A notification when the digest is ready. There is none on a day when nothing happened; the digest is still there to open.</small></div><span class="sv">On</span></div>'
+            '<div class="setrow"><div><b>Default budget for background crews</b><small>Set when a background crew is created, in each engine’s own unit. A run that reaches it stops with the reason “budget” and lands in the Review queue with what it finished.</small></div><span class="sv">Claude Code 300k tokens · Codex $3</span></div>'
             '<div class="setrow"><div><b>Exchanges before the lead is told</b><small>How many messages two members may trade before the lead steps in. A repo rule can lower it.</small></div><span class="sv ro">3 · Default</span></div>'
             '<div class="setrow"><div><b>Posts per member in one run</b><small>A limit that stops a runaway conversation. A repo rule can lower it, never raise it.</small></div><span class="sv ro">30 · Default</span></div>'
-            '<div class="setrow"><div><b>Repo rules</b><small>Rules live in .orbyn/crew.json in each repo and can only add stages or tighten these limits. Personal defaults are on this page.</small></div><span class="ghost" style="height:26px;font-size:12px">Open in orbyn-engineering</span></div></div>')
+            '<div class="setrow"><div><b>Repo rules</b><small>Rules live in .orbyn/crew.json in each repo and can add stages or tighten these limits. Personal defaults are on this page.</small></div><span class="ghost" style="height:26px;font-size:12px">Open in orbyn-engineering</span></div></div>')
 add_in("10. Settings and joining", "settings-crew", "Settings › Crew",
        "One place for the person’s Crew defaults: the default budget (each engine in its own unit), how long low-risk questions may wait (up to 10 minutes; high-risk ones interrupt at once), and whether a same-engine review may go ahead without asking. The exchange limit (3 before the lead is told) and the post limit (30 per member per run) are read-only defaults; a repo rule can lower them, never raise them, and the rules themselves live in .orbyn/crew.json in the repo.",
-       stage(settings_win(set_body)))
+       stage(settings_win(set_body, 1000)))
 
 rem_dlg = ('<div class="cwdlg" style="width:580px"><h4>Invite a remote agent' + preview() + '</h4><p>A cloud or hosted agent joins over A2A with an agent card that includes the crew extension. It is an L0 member: Orbyn can’t start or stop it, its messages wait for its next call, and its reports are self-reported until a check verifies them.</p>'
            '<div class="fld2"><span style="color:var(--t3)">How does it connect?</span><div class="cwseg"><span>A harness in a terminal (MCP)</span><span class="on">A remote agent (A2A)</span></div></div>'
@@ -177,19 +181,19 @@ rem_dlg = ('<div class="cwdlg" style="width:580px"><h4>Invite a remote agent' + 
            '<div class="fld2"><span style="color:var(--t3)">Your HTTPS address for this crew</span><span class="inp" style="font-family:var(--mono);font-size:12px">https://crew.example.com/a2a</span><small style="color:var(--t3)">Orbyn opens no tunnel. You provide an HTTPS address, for example from your own tunnel or reverse proxy, that forwards to this crew’s local endpoint.</small></div>'
            '<div class="fld2"><span style="color:var(--t3)">Give the agent this invitation <span class="rtag">Example</span></span><div class="cwtok"><span class="t">https://crew.example.com/a2a</span><span class="ghost" style="height:24px;padding:0 9px;font-size:12px">' + ic("copy") + 'Copy</span></div>'
            '<div class="cwtok"><span class="t">ojt_••••••••••••••••••••3k7q</span></div>'
-           '<small style="color:var(--t3)">The token is shown once; afterwards only its last 4 characters. It works for 1 hour, once, and binds to the agent that joins with it.</small></div>'
+           '<small style="color:var(--t3)">The token is shown once; afterwards its last 4 characters. It works for 1 hour, once, and binds to the agent that joins with it.</small></div>'
            '<div class="fnogo n" style="color:var(--t2)">' + ic("alert") + '<span><b style="font-weight:500;color:var(--t1)">This address is reachable from outside your computer.</b> Anyone who has both the address and the token can post to this crew until the token is used or expires. Keep the token private, and revoke it if it leaks.</span></div>'
            '<div class="ra"><span class="ghost">Cancel</span><span class="btn">Create invitation</span></div></div>')
 add_in("10. Settings and joining", "join-remote", "Invite a remote agent",
-       "Remote agents get their own path: “Invite remote agent”, separate from the harness-in-a-terminal path. The person gives an HTTPS address that forwards to the crew; Orbyn opens no tunnel, and says so. The invitation is that address plus a token shown once (afterwards only its last 4 characters), valid for 1 hour and one use, and a warning in plain words that the address is reachable from outside the computer. The address and format are examples.",
-       stage(window(page("Map", canvas(std_nodes(), std_edges(), 540) + legend(), inbox=2, head=add_member_head()) + modal(rem_dlg), crew_n="2")))
+       "Remote agents get their own path: “Invite remote agent”, separate from the harness-in-a-terminal path. The person gives an HTTPS address that forwards to the crew; Orbyn opens no tunnel, and says so. The invitation is that address plus a token shown once (afterwards its last 4 characters), valid for 1 hour and one use, and a warning in plain words that the address is reachable from outside the computer. The address and format are examples.",
+       stage(window(page("Map", canvas(std_nodes(), std_edges(), 540) + legend(), inbox=4, head=add_member_head()) + modal(rem_dlg), crew_n="4")))
 
 used_dlg = ('<div class="cwdlg" style="width:500px"><h4>This join token was already used</h4><p>A harness tried to join at 14:19 with the token for “Aider in my terminal”, but that token was used at 14:02 and binds to the member that joined then. The harness was not added and nothing it sent was read.</p>'
             '<div class="fbx"><div class="fkv"><span>Token</span><b>ojt_••••3k7q · single use</b><span>Bound to</span><b>Aider in my terminal · joined 14:02</b><span>Tried by</span><b>An unknown client at 127.0.0.1 · 14:19</b></div></div>'
             '<div class="ra"><span class="ghost">Revoke the member</span><span class="btn">Create a new token</span></div></div>')
 add_in("10. Settings and joining", "join-used", "A join token that was already used",
        "Each token works once and binds to the member that joins with it. A second harness that tries it is refused, and the person is told which member the token is bound to and when. Nothing the second harness sent was read. The actions are to create a new token or revoke the member, never to share the old one.",
-       stage(window(page("Map", canvas(std_nodes(), std_edges(), 540) + legend(), inbox=2, head=add_member_head()) + modal(used_dlg), crew_n="2")))
+       stage(window(page("Map", canvas(std_nodes(), std_edges(), 540) + legend(), inbox=4, head=add_member_head()) + modal(used_dlg), crew_n="4")))
 
 oth_dlg = ('<div class="cwdlg" style="width:620px"><h4>Copy this into the harness’s MCP settings</h4><p>For a harness that isn’t listed, paste the raw MCP configuration. The token is shown once and works for 1 hour, once. <span class="rtag">Example</span> The exact shape depends on the harness.</p>'
            '<div class="cwseg"><span>Claude Code</span><span>Codex</span><span>OpenCode</span><span class="on">Other</span></div>'
@@ -198,7 +202,7 @@ oth_dlg = ('<div class="cwdlg" style="width:620px"><h4>Copy this into the harnes
            '<div class="ra" style="justify-content:space-between"><span style="color:var(--t3);font-size:12px">Expires today at 15:02 · Revoke it any time</span><span style="display:flex;gap:8px"><span class="ghost">' + ic("copy") + 'Copy configuration</span><span class="btn">Waiting for it to join…</span></span></div></div>')
 add_in("10. Settings and joining", "join-command-other", "Join: raw MCP configuration (Other)",
        "The Other tab shows the raw MCP JSON for any harness that speaks MCP, with the local endpoint and the token as a Bearer header. It is marked Example.",
-       stage(window(page("Map", canvas(std_nodes(), std_edges(), 540) + legend(), inbox=2, head=add_member_head()) + modal(oth_dlg), crew_n="2")))
+       stage(window(page("Map", canvas(std_nodes(), std_edges(), 540) + legend(), inbox=4, head=add_member_head()) + modal(oth_dlg), crew_n="4")))
 
 # ---- route card: no data yet
 nd_left = ('<div class="col"><div class="fbx" style="box-shadow:inset 0 0 0 1.5px var(--t3)"><h6>Chosen: Claude Code · Sonnet 5.5 · Medium ' + preview() + '</h6><p style="color:var(--t2)">No verified results yet · using defaults. Crew picked an engine that can do this kind of task here, from what it can see right now.</p></div>'
@@ -210,7 +214,7 @@ nd_right = ('<div class="col"><h5 style="margin:0;font-size:12px;font-weight:500
             + rej("lock", "Cursor", "Not signed in. <u>Sign in</u>") + '</div>')
 add_in("8. Conversation lanes and route", "route-nodata", "Route card: no verified results yet",
        "Until Orbyn has measured results for a repo, the Route card says “No verified results yet · using defaults” and gives the reasons it used: installed, signed in, capability and quota. No pass rate is shown. Once results exist a rate appears only with its sample size (“8 of 10 passed · last 30 days”). Numbers drawn on the other Route frames are Sample data.",
-       stage(window(f'<div class="cwpg"><div class="flcr"><span style="color:var(--t3)">Board</span>{ic("right")}<span style="color:var(--t3)">Use next in the auth redirect</span>{ic("right")}<b>Route</b></div><div style="padding:12px 20px 0"><div class="frh"><b>Why Claude Code was picked</b>{preview()}</div></div><div class="rtc">{nd_left}{nd_right}</div>{route_acts}</div>', collapsed=True, crew_n="2")))
+       stage(window(f'<div class="cwpg"><div class="flcr"><span style="color:var(--t3)">Board</span>{ic("right")}<span style="color:var(--t3)">Use next in the auth redirect</span>{ic("right")}<b>Route</b></div><div style="padding:12px 20px 0"><div class="frh"><b>Why Claude Code was picked</b>{preview()}</div></div><div class="rtc">{nd_left}{nd_right}</div>{route_acts}</div>', collapsed=True, crew_n="4")))
 
 
 # ================================================================ A. Task report
@@ -236,14 +240,14 @@ add_in(GR, "report-failed", "A failed check",
        "A failed claim is red and says what happened in one line, with the check, exit code and commit. The task isn’t Passed while a required claim fails; Flow sends it back to Build with the failure as the brief. Red appears only here and on the status, never on unverified or stale items.",
        stage(rwin(rpage(CL_REDIR + CL_BAD + CL_SCOPE + CL_PREV + CL_SPEED, head=rhead("failed", "Failed · 1 check failed"), counts="5 claims · 2 verified · 1 failed · 1 stale · 1 unverified"))))
 
-UNV_NV = ('<div class="nvc"><h6>' + ic("info") + 'Not verified</h6><ul><li>The change doesn’t slow down login</li><li>The login page looks the same as before</li><li>Nothing else in auth/ depends on the old behaviour</li><li>Safari and Firefox behaviour</li></ul><span class="cmn">Nothing here ran or was checked. “Passed” means only the checks listed on the left passed.</span></div>')
+UNV_NV = ('<div class="nvc"><h6>' + ic("info") + 'Not verified</h6><ul><li>The change doesn’t slow down login</li><li>The login page looks the same as before</li><li>Nothing else in auth/ depends on the old behaviour</li><li>Safari and Firefox behaviour</li></ul><span class="cmn">Nothing here ran or was checked. “Passed” means the checks listed on the left passed, and nothing else.</span></div>')
 UACT = '<span class="ghost" style="height:22px;font-size:12px;padding:0 9px;margin-left:8px;display:inline-flex;align-items:center;vertical-align:middle">Add a check</span>'
 add_in(GR, "report-unverified", "Unverified claims, and how to back them",
        "A statement with no check behind it is marked Unverified, and the report says so in the claim’s own row. The worker’s prose is never promoted to a result. Each unverified claim offers one action: add a check that would prove it. The Not verified list repeats them so nothing hides.",
        stage(rwin(rpage(CL_REDIR + claim("unv", "The change doesn’t slow down login.", "", "No check backs this. It is a statement by the worker, not a result." + UACT) + claim("unv", "The login page looks the same as before.", "", "No check backs this. A visual compare against the design frame would." + UACT) + claim("unv", "Nothing else in auth/ depends on the old behaviour.", "", "Nobody checked the callers." + UACT), nv=UNV_NV, counts="4 claims · 1 verified · 3 unverified", head=rhead("passed", "Passed · 3 claims unverified")))))
 
 kinds = [("Command, test, lint or typecheck", "Run it in the worker’s worktree"), ("File scope", "Just the leased paths changed"), ("Diff size", "Stay under a limit"), ("Schema", "Match a contract fact"), ("HTTP probe", "A request returns what you expect"), ("Preview check", "A page loads with no console errors, with a screenshot"),
-         ("Screenshot only", "Take a preview screenshot, no compare"), ("Visual compare", "Against a design frame in orbyn-designs"), ("Accessibility audit", "Automated audit of the page"), ("Performance budget", "A timing stays under a threshold"),
+         ("Screenshot (no compare)", "Take a preview screenshot, no compare"), ("Visual compare", "Against a design frame in orbyn-designs"), ("Accessibility audit", "Automated audit of the page"), ("Performance budget", "A timing stays under a threshold"),
          ("Secret scan", "No keys or tokens in the diff"), ("Licence scan", "Added dependencies’ licences are allowed"), ("Repo-required checks", "Inherited from .orbyn/crew.json"), ("Custom script", "Covers any other kind"), ("Your own manual check", "A checkbox with a note")]
 add_chk = ('<div class="cwdlg" style="width:800px"><h4>Add a check</h4><p>Checks run in the worker’s worktree. There is no limit on how many a task has, and you can add one after it passed. A claim with no check stays Unverified.</p>'
            '<div class="fld2"><span style="color:var(--t3)">What should it prove?</span><span class="inp" style="font-family:var(--sans)">The login page still loads with no console errors</span></div>'
@@ -251,7 +255,7 @@ add_chk = ('<div class="cwdlg" style="width:800px"><h4>Add a check</h4><p>Checks
            '<div class="ra"><span class="ghost">Cancel</span><span class="btn">Add and run it</span></div></div>')
 add_in(GR, "report-add-check", "Add a check, any kind, any time",
        "Checks come in any number and kind: a command, test, lint or typecheck, a file-scope or diff-size rule, a schema, an HTTP probe, a preview check (a page loads with no console errors, with a screenshot), a screenshot only (no compare), a visual compare against a design frame, an accessibility audit, a performance budget (a timing under a threshold), a secret scan, a licence scan, the repo’s required checks, your own manual check, or a custom script, which covers any other kind. The person or the lead can add one before or after a pass.",
-       stage(window(page("Report", rpage(CL_REDIR + CL_EXT + CL_SCOPE + CL_PREV + CL_SPEED), inbox=2, n_workers="3 workers") + modal(add_chk), collapsed=True, crew_n="2")))
+       stage(window(page("Report", rpage(CL_REDIR + CL_EXT + CL_SCOPE + CL_PREV + CL_SPEED), inbox=4, n_workers="3 workers") + modal(add_chk), collapsed=True, crew_n="4")))
 
 add_in(GR, "report-rerun", "Run a check again",
        "Any check can run again at any time. While it runs the claim shows Running in blue with the commit it is running on; the old result stays visible under it until the new one lands, so nothing disappears. The loop guard limits workers’ retries, never verification.",
@@ -276,7 +280,7 @@ add_in(GR, "report-preview-evidence", "Evidence from a preview or visual check",
 
 adv_find = ('<div class="nvc"><h6>' + ic("eye") + 'Model reviews <span class="rtag">Advisory</span></h6>'
             + finding("medium", "auth/redirect.ts:42", "next is accepted when it starts with //", "u", state_label="Unconfirmed · advisory") + finding("low", "docs/login.md:12", "The example still shows returnTo", "d", state_label="Dropped")
-            + '<span class="cmn">Findings are shown, and only a confirmed finding, one the Finding check reproduced, blocks a gate. A model’s opinion never passes or fails a task.</span></div>')
+            + '<span class="cmn">Findings are shown, and a confirmed finding, one the Finding check reproduced, is what blocks a gate. A model’s opinion never passes or fails a task.</span></div>')
 add_in(GR, "report-advisory", "Model reviews are advisory",
        "Reviews by another engine appear beside the claims as findings, marked Advisory. An unconfirmed finding doesn’t change the status. Only a finding the Finding check reproduced blocks, and then it appears as a failed claim with its own check. The status line never mentions a model’s opinion.",
        stage(rwin(rpage(CL_REDIR + CL_EXT + CL_SCOPE + CL_PREV + CL_SPEED, adv=ADV_REV, below=adv_find))))
@@ -302,4 +306,4 @@ add_in(GR, "report-narrow-panel", "Task report in a 320 px panel",
 win_rep = (rcrumb() + rhead("passed", "Passed · 1 check stale") + f'<div style="padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0"><div class="cllist">{CL_REDIR}{CL_PREV}{CL_SPEED}</div>{NV_MAIN}</div>')
 add_in(GR, "report-narrow-window", "Task report in a narrow window (640 px)",
        "Below 640 px the report is one column: claims first, then the Not verified list and the Advisory reviews. The sidebar is behind the toggle.",
-       stage(window(page("Report", win_rep, inbox=2, n_workers="3 workers"), collapsed=True, crew_n="2", style="width:640px")))
+       stage(window(page("Report", win_rep, inbox=4, n_workers="3 workers"), collapsed=True, crew_n="4", style="width:640px")))
