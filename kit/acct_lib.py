@@ -140,7 +140,7 @@ def acts(*parts):
 
 
 def lnks(*parts):
-    return '<div class="ac-lnks">%s</div>' % ' · '.join(parts)
+    return '<div class="ac-lnks">%s</div>' % ''.join(parts)
 
 
 def lnk(t):
