@@ -59,7 +59,7 @@ AC_CSS = """
 .ac-zone{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .ac-zone b{font-weight:500;color:var(--t1)}
 .ac-zone small{grid-column:1/-1;color:var(--t3);font-size:12px;line-height:1.4}
-.ac-zone.later{opacity:.9}
+.ac-zone.later{opacity:1}
 .ac-dev{display:grid;grid-template-columns:28px minmax(0,1fr) auto 28px;gap:12px;align-items:center;min-height:56px;border-top:1px solid var(--line);padding:8px 0}
 .ac-dev b{font-weight:500;color:var(--t1);display:block}
 .ac-dev small{display:block;color:var(--t3);font-size:12px;line-height:1.4}
