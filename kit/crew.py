@@ -69,18 +69,19 @@ CSS = """
 .cwpv{display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:500;color:var(--t2);box-shadow:inset 0 0 0 1px var(--line2);margin-left:6px}
 .cwpg{display:flex;flex-direction:column;min-width:0;min-height:0;flex:1}
 .cwtabs{display:flex;align-items:center;gap:8px;padding:8px 20px;border-bottom:1px solid var(--line);flex:none}
-.cwtabs .segx{flex:none}.cwtabs .end{margin-left:auto;display:flex;gap:8px;align-items:center;color:var(--t3);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;justify-content:flex-end}
+.cwtabs .segx{flex:none}.cwtabs .end{margin-left:auto;display:block;flex:1;color:var(--t3);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;text-align:right}
 .cwtool{display:flex;align-items:center;gap:8px;padding:8px 20px;flex:none;color:var(--t3);font-size:12px;border-bottom:1px solid var(--line)}
 .cwtool .fil{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:8px;background:var(--raise);color:var(--t2);font-size:12px}
 .cwtool .fil.on{background:var(--sel);color:var(--t1)}
 .cwtool .srch{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:8px;background:var(--raise);color:var(--t3);width:200px}
 .cwmap{position:relative;flex:1;min-height:0;overflow:hidden;padding:0}
-.cwmap svg.ed{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
-.ed path{fill:none;stroke:var(--t4);stroke-width:1.5}
-.ed path.m{stroke:var(--t3);stroke-dasharray:4 4}
-.ed path.mn{stroke:var(--t3);stroke-dasharray:1.5 4;stroke-linecap:round}
+.cwmap svg.cwed{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.cwed path{fill:none;stroke:var(--t4);stroke-width:1.5}
+.cwed path.m{stroke:var(--t3);stroke-dasharray:4 4}
+.cwed path.mn{stroke:var(--t3);stroke-dasharray:1.5 4;stroke-linecap:round}
 .cwn{position:absolute;width:264px;background:var(--main);border-radius:12px;box-shadow:0 0 0 1px var(--line2);padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--t2);min-width:0}
 .cwn.klead{box-shadow:0 0 0 1px var(--t4)}
+
 .cwn.csel{box-shadow:0 0 0 2px var(--t1)}
 .cwn.cneeds{box-shadow:0 0 0 1px var(--amber-line);background:var(--amber-bg)}
 .cwn.cfail{box-shadow:0 0 0 1px var(--red);background:var(--red-bg)}
@@ -130,11 +131,11 @@ CSS = """
 .cwrow small{display:block;color:var(--t3);font-size:11.5px;margin-top:1px}
 .cwtree{display:flex;flex-direction:column;gap:2px;padding:6px 8px;overflow:hidden;min-height:0}
 .cwtree .ind{padding-left:18px;border-left:1px solid var(--line2);margin-left:14px}
-.cwtree .cwrow .l{display:flex;gap:8px;align-items:flex-start;min-width:0}
+.cwtree .cwrow .cwl{display:flex;gap:8px;align-items:flex-start;min-width:0}
 .cwtree.d .cwrow{padding:4px 12px}
 .cwtree .chv{color:var(--t4);margin-top:2px;flex:none}
-.cwtree .cwrow .l>div{min-width:0}
-.cwtree .cwrow .l small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cwtree .cwrow .cwl>div{min-width:0}
+.cwtree .cwrow .cwl small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cwgrp{display:flex;align-items:center;gap:8px;padding:6px 12px;color:var(--t3);font-size:11.5px}
 .cwgrp .st{height:18px;font-size:11px;padding:0 7px}
 .cwboard{display:flex;gap:10px;padding:14px 20px;flex:1;min-height:0;overflow:hidden}
@@ -145,7 +146,7 @@ CSS = """
 .cwch b{font-weight:500;color:var(--t1)}
 .cwch .n{margin-left:auto;color:var(--t3);font-family:var(--mono);font-size:11px}
 .cwch.amber b,.cwch.amber{color:var(--amber-text)}
-.cwcards{display:flex;flex-direction:column;gap:8px;min-height:0;overflow:hidden;flex:1}
+.cwcards{display:flex;flex-direction:column;gap:8px;min-height:0;overflow:hidden;flex:1;padding:2px;margin:-2px}
 .cwcard{background:var(--main);border-radius:11px;box-shadow:0 0 0 1px var(--line2);padding:9px 10px;display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--t2);min-width:0}
 .cwcard.cneeds{background:var(--amber-bg);box-shadow:0 0 0 1px var(--amber-line)}
 .cwcard.cfail{background:var(--red-bg);box-shadow:0 0 0 1px var(--red)}
@@ -186,7 +187,7 @@ CSS = """
 .cwdlg .ra{display:flex;gap:8px;justify-content:flex-end}
 .cwdlg .opt{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:9px;background:var(--raise);color:var(--t1)}
 .cwdlg .fld2{display:flex;flex-direction:column;gap:5px}
-.cwdlg .fld2 .inp{border-radius:9px;background:var(--raise);padding:8px 10px;color:var(--t1);font-family:var(--mono);font-size:12px}
+.cwdlg .fld2 .inp{white-space:nowrap;border-radius:9px;background:var(--raise);padding:8px 10px;color:var(--t1);font-family:var(--mono);font-size:12px}
 .cwov{position:absolute;inset:0;background:rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;z-index:30}
 .cwstate{display:flex;flex-direction:column;gap:8px;align-items:flex-start;justify-content:center;padding:0 0 0 8px;flex:1;max-width:460px;margin:auto 0}
 .cwstate b{font-weight:500;font-size:15px;color:var(--t1)}
@@ -211,6 +212,16 @@ CSS = """
 .dec ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
 .dec .bx{background:var(--raise);border-radius:12px;padding:14px 16px;min-width:0}
 .dec .bx.wide{grid-column:1/-1}
+.cwpseg{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+/* fixed node heights so connector coordinates always meet the nodes (overrides above) */
+.cwn.kworker,.cwn.klead{height:130px;overflow:hidden}
+.cwn.kworker.hasacts{height:auto;min-height:130px;overflow:visible}
+.cwn.klead .stp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cwn.kworker .stp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cwn .mt{flex-wrap:nowrap;overflow:hidden;min-width:0}
+.cwn .mt span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.cwn.ksub{height:76px;overflow:hidden}
+.cwn.ksub .stp,.cwn.ksub .why{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 """
 
 # ---------------------------------------------------------------- shell builders
@@ -229,7 +240,7 @@ def sidebar(crew_on=True, crew_n=None, thread_crew=True):
     return s
 
 
-def window(main, side=True, cls="", style="", collapsed=False, crew_on=True, crew_n="1", panel=None):
+def window(main, side=True, cls="", style="", collapsed=False, crew_on=True, crew_n="4", panel=None):
     tb = TB
     if collapsed:
         tb = tb.replace('aria-label="Hide sidebar"', 'aria-label="Show sidebar"')
@@ -247,13 +258,13 @@ def page_head(run="Login redirect crew", sub="Lead: Fix login redirect on Claude
             f'<div class="acts">{a}</div></div>')
 
 
-def tabs(active="Map", inbox=2):
+def tabs(active="Map", inbox=4):
     names = ["Flow", "Review · 7", "Map", "Board", "Lanes", f"Inbox · {inbox}" if inbox else "Inbox", "Report"]
     seg = '<span class="segx">' + "".join(f'<span class="{"on" if n.split(" ")[0] == active else ""}">{n}</span>' for n in names) + '</span>'
     return f'<div class="cwtabs">{seg}<span class="end">Claude Code 412k of 1M tokens · Codex $3.20 of $10 · 2h 14m</span></div>'
 
 
-def page(active, body, inbox=2, head=None, banner="", **kw):
+def page(active, body, inbox=4, head=None, banner="", **kw):
     return (f'<div class="cwpg">{head or page_head(**kw)}{tabs(active, inbox)}{banner}{body}</div>')
 
 
@@ -266,7 +277,7 @@ def stage(win_html, cap=""):
 def node(x, y, kind="worker", engine="Claude Code", model="Sonnet 5.5 · Medium", state="running", step="", why="", elapsed="4m 12s",
          usage="38k tokens", branch="crew/redirect-impl", lease="auth/redirect.ts", unread=0, cls="", w=None, label=None, acts=""):
     st = f"left:{x}px;top:{y}px" + (f";width:{w}px" if w else "")
-    cl = ("cwn k" + kind + " " + " ".join("c" + c for c in cls.split())).strip()
+    cl = ("cwn k" + kind + (" hasacts" if acts else "") + " " + " ".join("c" + c for c in cls.split())).strip()
     if kind == "sub":
         return (f'<div class="{cl}" style="{st}"><div class="h"><b>{engine}</b>{sp(state, label) if state else ""}</div>'
                 f'<div class="mdl2">{model} · {elapsed} · {usage}</div><div class="stp">{step}</div></div>')
@@ -285,7 +296,7 @@ def lbl(x, y, text, kind="", bold=""):
 
 
 def edges(paths, w=900, h=540):
-    return f'<svg class="ed" width="{w}" height="{h}" aria-hidden="true">{"".join(paths)}</svg>'
+    return f'<svg class="cwed" width="{w}" height="{h}" aria-hidden="true">{"".join(paths)}</svg>'
 
 
 def pth(d, cls=""):
@@ -353,10 +364,10 @@ def add(group, id, title, desc, st):
 # --- decisions
 dec = f"""<div class="app uni has-side collapsed" style="width:1160px;height:auto;min-height:560px"><div class="ebody" style="grid-template-columns:minmax(0,1fr);height:auto"><main class="emain" style="grid-template-columns:minmax(0,1fr);height:auto"><div class="dec">
 <div class="bx"><h5>What Crew answers</h5><p>Without reading a transcript, a person can see who (an engine, a crew worker, or an engine’s own subagent) is working on what, why, and whether it is proven. Code, not a model, routes the work, carries the messages and decides pass or fail.</p></div>
-<div class="bx"><h5>Where it lives (no duplicate destinations)</h5><ul><li><b>Crew page</b>, one item in the sidebar after Scheduled tasks: every crew across projects, then one crew with Flow (its home), Map, Board, Lanes, Inbox and Report tabs.</li><li><b>Crew tab</b> in the thread’s side panel, only in a thread that leads a crew: the same views for this thread’s crew, compact. “Open in Crew” goes to the page; it is the same crew, not a copy.</li><li>The lead’s thread row in the sidebar shows a crew mark and the usual amber dot when something needs you.</li></ul></div>
+<div class="bx"><h5>Where it lives (no duplicate destinations)</h5><ul><li><b>Crew page</b>, one item in the sidebar after Scheduled tasks: every crew across projects, then one crew with Flow (its home), Map, Board, Lanes, Inbox and Report tabs.</li><li><b>Crew tab</b> in the thread’s side panel of a thread that leads a crew: the same views for this thread’s crew, compact. “Open in Crew” goes to the page; it is the same crew, not a copy.</li><li>The lead’s thread row in the sidebar shows a crew mark and the usual amber dot when something needs you.</li></ul></div>
 <div class="bx"><h5>A node shows</h5><ul><li>Engine, then model and effort</li><li>State, in words (Running, Verifying, Needs you, Passed, Failed, Quiet, May be stuck, Blocked, Stopped, Cancelled)</li><li>What it is doing now, in plain words, and why (its brief)</li><li>Elapsed time and usage</li><li>Worktree and branch, and its file lease</li><li>Unread messages</li></ul></div>
 <div class="bx"><h5>A task card shows</h5><ul><li>Kind (plan, implement, review, test, research, ui, docs) and the outcome in a line</li><li>Engine and model, and who owns it</li><li>Checks passed of total, with a bar</li><li>Last activity, and its lease</li><li>Actions: Reassign engine, Cancel, Add check, Answer, Open</li></ul></div>
-<div class="bx"><h5>Honesty rules</h5><ul><li>An engine that reports no subagents says “Subagents not reported”, never an empty tree.</li><li>Nothing says “live” for an ACP engine. Its messages say “next turn”.</li><li>Everything in Crew is labelled <b>Preview</b>; Auto routing too. No claim of a pass rate until real numbers exist.</li><li>Colour: ink for the interface, amber only for “needs you”, red for failed, blue only while work runs.</li></ul></div>
+<div class="bx"><h5>Honesty rules</h5><ul><li>An engine that reports no subagents says “Subagents not reported”, never an empty tree.</li><li>Nothing says “live” for an ACP engine. Its messages say “next turn”.</li><li>Everything in Crew is labelled <b>Preview</b>; Auto routing too. No claim of a pass rate until real numbers exist.</li><li>Colour: ink for the interface, amber means needs you, red means failed, and blue appears while work runs.</li></ul></div>
 <div class="bx"><h5>States drawn without a cap</h5><p>Empty, one worker, many (12 and more), a deep subagent tree, failed, quiet, may be stuck, blocked, stopped for budget, cancelled, offline engine, engine not signed in, a worker that reports no subagents, a narrow panel (320) and a narrow window (640). For Flow also: 14 reviewer lanes, a long fix loop, stages skipped by a repo rule, a reviewer whose engine is offline, a review still running, a replay, and the last stage in three states. Part 1 covers the Crew map and the Taskboard. Part 2 (this page) adds Flow and the reviewer lanes. Part 3 adds member levels, joining a crew, leases, conversation lanes, the Route card and the Needs you inbox with its attention budget. Part 4 adds Settings › Crew, the task report as claims with their checks and evidence, contract facts, disagreement between reviewers, trying a stage on another engine, proof on the pull request, and the Auto engine picker. Part 5 adds Autopilot: its setting, the approval log, risk tiers, the merge queue, the Review queue, watch on main, the daily digest, trust scores and background crews. A Motion page follows.</p></div>
 <div class="bx wide"><h5>Reviews are separate runs, and Flow is the home of Crew</h5><ul><li>Stages per task: Brief, Route, Build, Checks, Code review, Security review, Finding check, Merge queue, Main (watched) and You (review after the merge). Flow draws all of them, for one task or the whole crew. PR review is optional by default and becomes a lane in Code review when a rule requires it.</li><li>Each review lane is its own run on a read-only checkout, given the diff, the brief’s purpose and the check results, never the author’s transcript. The router prefers a different engine from the author. A Security review is always its own run and lane with its own engine badge, so it can never be mistaken for something inside Claude or Codex.</li><li>No limit on lanes. You can add one at any time, also after a pass; repo rules add lanes (for example, auth changed adds Security) and say which rule did.</li><li>Gates are decided by code, a confirmed finding or you. Model review is advisory: only confirmed findings block, and unconfirmed ones stay visible.</li><li>You are always the last stage. With Full Autopilot, the default, you review what reached main after the merge: Looks good, Comment or Revert. With Autopilot On a High risk change waits for you before the merge; with Off every change does.</li></ul></div>
 <div class="bx wide"><h5>Decisions of record (Products Research)</h5><ul>
@@ -365,14 +376,14 @@ dec = f"""<div class="app uni has-side collapsed" style="width:1160px;height:aut
 <li><b>Quiet and stuck:</b> a running task with no engine event for 5 minutes shows a neutral “Quiet for 5 min”, not amber; a running check or shell job counts as an event. At 15 minutes the task moves to Needs you as “May be stuck”, with Nudge, Cancel and Reassign.</li>
 <li><b>Budget:</b> the person sets it when starting a crew, with a default in Settings. With none set, the header shows raw usage per engine, in each engine’s own unit (tokens or cost), and never one mixed percentage. When the budget runs out the task becomes Stopped with the reason “budget”, not Failed.</li>
 <li><b>Cards:</b> a person can cancel or reassign a card and never move it between states by hand. Passed and Stopped collapse to rails. An engine that is offline or not signed in turns its tasks to Needs you, and Crew never falls back to another engine silently.</li>
-<li><b>Before You can merge (default):</b> Checks, Code review, Security review, Finding check, and CI when the repo has CI. Security is skipped automatically only for docs-only diffs, shown as “skipped: docs only”. PR review is optional by default and required only when a rule says so.</li>
-<li><b>Rules:</b> they live in <span class="num">.orbyn/crew.json</span> in the repo and can only add stages or tighten, never loosen. Personal defaults live in Settings. “Run it anyway” stays on every skipped stage, because a rule can require stages or forbid skipping them, but can never forbid more verification. Only a person, with a recorded reason, can remove a required lane, and never one a rule marks locked; security lanes added by security rules are locked by default. Agents and the lead can never remove a lane.</li>
+<li><b>Before You can merge (default):</b> Checks, Code review, Security review, Finding check, and CI when the repo has CI. Security is skipped automatically for a docs-only diff, shown as “skipped: docs only”. PR review is optional by default and required when a rule says so.</li>
+<li><b>Rules:</b> they live in <span class="num">.orbyn/crew.json</span> in the repo and can add stages or tighten, and never loosen. Personal defaults live in Settings. “Run it anyway” stays on every skipped stage, because a rule can require stages or forbid skipping them, but can never forbid more verification. A person, with a recorded reason, can remove a required lane, and never one a rule marks locked; security lanes added by security rules are locked by default. Agents and the lead can never remove a lane.</li>
 <li><b>Replay and artifacts:</b> replay keeps the full event log for every task: the ledger is hash-chained and never truncated. Large artifacts (logs, screenshots) can be pruned after 30 days with their hash kept.</li>
-<li><b>Joining:</b> an L0 member joins over MCP at a local endpoint, http://127.0.0.1:&lt;port&gt;/crew/&lt;crew-id&gt;/mcp, with the token as a Bearer header. The join sheet has a tab per harness (Claude Code, Codex, OpenCode, Other with raw MCP JSON); the commands are marked Example because Engineering checks each tool’s syntax when it builds. The token is shown once with Copy, then only its last 4 characters. A token works for 1 hour (default), 24 hours or until the crew ends, once, and binds to the member that joins. Remote agents use a separate “Invite remote agent” path over A2A.</li>
+<li><b>Joining:</b> an L0 member joins over MCP at a local endpoint, http://127.0.0.1:&lt;port&gt;/crew/&lt;crew-id&gt;/mcp, with the token as a Bearer header. The join sheet has a tab per harness (Claude Code, Codex, OpenCode, Other with raw MCP JSON); the commands are marked Example because Engineering checks each tool’s syntax when it builds. The token is shown once with Copy, then its last 4 characters. A token works for 1 hour (default), 24 hours or until the crew ends, once, and binds to the member that joins. Remote agents use a separate “Invite remote agent” path over A2A.</li>
 <li><b>Leases, limits and interruptions:</b> the lead has 2 minutes on a lease conflict before it goes to Needs you. Three exchanges between two members before the lead is told, and 30 posts per member per run, are read-only defaults in Settings › Crew that a repo rule can lower. Low-risk questions are batched and wait up to 10 minutes; high-risk ones (irreversible, security, money, data loss) interrupt at once.</li>
-<li><b>Route card and L0:</b> no pass rates until they are measured: “No verified results yet · using defaults”, with the reasons. A rate shows only with its sample size, such as “8 of 10 passed · last 30 days”; numbers in these frames are Sample data. L0 members always show “Subagents not reported” and a “Self-reported” tag.</li>
-<li><b>Autopilot:</b> Full is the default. The lead answers agents’ requests inside limits set in code (a hard-denied list that applies in every mode); medium-risk requests need a second key from a different vendor, and if the keys disagree the action is denied. Verified work merges through a merge queue that re-checks the combined state, main is watched, and the person reviews what reached main (Looks good, Comment, Revert). High risk merges and goes to the top of the Review queue under Full, waits for the person before the merge under On, and every change waits under Off. Person-only requests are denied and work continues. Three denials in a row or 20 in a run stop a task (“too many denials”). Review window 24 hours for Medium by default. Trust scores always show their sample, and a rate only from 10 merges.</li>
-<li><b>Same engine:</b> if only the author’s engine is signed in, Crew asks you first (“Run on the same engine once”, “Sign in to another engine”, “Wait”). A same-engine review carries a “Same engine as author” badge on the lane and in the PR proof. Settings can allow it by default, never silently.</li>
+<li><b>Route card and L0:</b> no pass rates until they are measured: “No verified results yet · using defaults”, with the reasons. A rate always comes with its sample size, such as “8 of 10 passed · last 30 days”; numbers in these frames are Sample data. L0 members always show “Subagents not reported” and a “Self-reported” tag.</li>
+<li><b>Autopilot:</b> Full is the default. The lead answers agents’ requests inside limits set in code (a hard-denied list that applies in every mode); medium-risk requests need a second key from a different vendor, and if the keys disagree the action is denied. Verified work merges through a merge queue that re-checks the combined state, main is watched, and the person reviews what reached main (Looks good, Comment, Revert). High risk merges and goes to the top of the Review queue under Full, waits for the person before the merge under On, and every change waits under Off. Person-only requests are denied and work continues. Three denials in a row or 20 in a run stop a task (“too many denials”). Review windows: High within 4 hours (top of the queue, with an overdue alert), Medium 24 hours, Low batched with no deadline and listed in the digest. The daily digest goes out at 17:00 local time, with a notification that can be switched off and none when nothing happened. Crew opens on Review when items are waiting, otherwise on Flow. An automatic revert needs a check that fails with the merge, passes without it and reproduces twice; a flaky or one-off failure goes to Asks you. A revert that other merges depend on lists them and asks you before reverting them together, even under Full. Under Full a medium-risk request with one vendor signed in is denied rather than asked, and a non-blocking Needs you item says “Sign in to a second engine to allow X”; under On or Off it asks you. A background crew’s budget is set when it is created, with a default in Settings; reaching it means Stopped (budget), and the run lands in the Review queue with what it finished. Trust scores always show their sample, and a rate from 10 merges up.</li>
+<li><b>Same engine:</b> if no engine but the author’s is signed in, Crew asks you first (“Run on the same engine once”, “Sign in to another engine”, “Wait”). A same-engine review carries a “Same engine as author” badge on the lane and in the PR proof. Settings can allow it by default, never silently.</li>
 </ul></div>
 <div class="bx wide"><h5>Example data</h5><p>The run is “Login redirect crew”: a lead on Claude Code (Opus 5.5) hands three tasks to Claude Code (Sonnet 5.5), Codex and OpenCode. Model names, token counts and times are examples, not measurements.</p></div>
 </div></main></div></div>"""
@@ -380,7 +391,7 @@ add("0. Decisions", "crew-decisions", "Crew decisions", "What each node and card
 
 
 # --- placement: panel tab and sidebar
-def panel_crew(body, width=380, active="Map", n_inbox=2):
+def panel_crew(body, width=380, active="Map", n_inbox=4):
     strip = ("".join(f'<span class="ptab{" on" if t == "Crew" else ""}" role="tab" tabindex="0" aria-selected="{str(t == "Crew").lower()}" aria-label="{t}" title="{t}">{ic(i)}</span>'
                      for t, i in [("Changes", "diff"), ("Activity", "activity"), ("Side chat", "side"), ("Crew", "flow")]))
     seg = '<span class="segx">' + "".join(f'<span class="{"on" if n == active else ""}">{n}</span>' for n in ["Flow", "Review", "Map", "Board", "Lanes", f"Inbox {n_inbox}", "Report"]) + '</span>'
@@ -389,13 +400,13 @@ def panel_crew(body, width=380, active="Map", n_inbox=2):
             f'<span class="icb" role="button" aria-label="Close side panel">{ic("x")}</span></span></div>'
             f'<div class="phd2"><b>Crew</b>{preview()}<span class="pha"><span class="ghost" style="height:24px;font-size:12px;padding:0 9px">Open in Crew</span>'
             f'<span class="icb" role="button" aria-label="Tab menu">{ic("more")}</span></span></div>'
-            f'<div style="padding:8px 10px;flex:none">{seg}</div>{body}</aside>')
+            f'<div class="cwpseg" style="padding:8px 10px;flex:none">{seg}</div>{body}</aside>')
 
 
 def tree_row(name, model, state, step, ind=0, chev=True, extra="", on=False, unread=0, sub=False):
     ur = f' · <span class="ur">{unread} unread</span>' if unread else ""
     ch = ic("down", "ic sm chv") if chev else '<span style="width:16px"></span>'
-    return (f'<div class="cwrow{" on" if on else ""}"><div class="l">{ch}<div><b>{name}</b> <span style="color:var(--t3)">{model}</span>'
+    return (f'<div class="cwrow{" on" if on else ""}"><div class="cwl">{ch}<div><b>{name}</b> <span style="color:var(--t3)">{model}</span>'
             f'<small>{step}{ur}</small></div></div>{sp(state)}</div>')
 
 
@@ -413,7 +424,7 @@ def compact_tree(w3_state="running"):
 def thread_win(panel_html, w=None, collapsed=False):
     st = f"width:{w}px" if w else ""
     return (f'<div class="app uni has-side{" collapsed" if collapsed else ""}" style="{st}">{TB}'
-            f'<div class="ebody" style="grid-template-columns:{"minmax(0,1fr)" if collapsed else "224px minmax(0,1fr)"}">{"" if collapsed else sidebar(False, "1")}'
+            f'<div class="ebody" style="grid-template-columns:{"minmax(0,1fr)" if collapsed else "224px minmax(0,1fr)"}">{"" if collapsed else sidebar(False, "4")}'
             f'<main class="emain" style="grid-template-columns:minmax(0,1fr) auto">{THREAD_COL}{panel_html}</main></div></div>')
 
 
@@ -452,7 +463,7 @@ add("1. Where Crew lives", "crew-panel-narrow", "Side panel at its minimum width
 
 add("1. Where Crew lives", "crew-sidebar-row", "Sidebar: Crew page and the lead’s thread row",
     "Crew is one item after Scheduled tasks, labelled Preview, with a count only when something needs you (amber). A thread that leads a crew shows a crew mark before its status; the amber dot appears when a worker asks the person something.",
-    stage(window(page("Map", canvas(std_nodes(), std_edges(), 540) + legend()), crew_n="2")))
+    stage(window(page("Map", canvas(std_nodes(), std_edges(), 540) + legend()), crew_n="4")))
 
 
 exec(compile(open(os.path.join(HERE, "crew_flow.py"), encoding="utf-8").read(), "crew_flow.py", "exec"), globals())
@@ -464,7 +475,7 @@ def map_page(items, ed, active="Map", banner="", extra_labels=(), h=None, **kw):
 
 add("4. Crew map", "crew-map", "Crew map",
     "The live tree. The lead starts crew workers; each engine’s own subagents hang under the worker that started them. Dashed lines show who is talking to whom, and each message says whether it was delivered “live” (steered into a turn in progress) or “next turn”. Each node shows engine, model and effort, state, the step in plain words, elapsed time, usage, branch, lease and unread messages. Claude and Codex report their subagents; OpenCode doesn’t, so it says so.",
-    stage(window(page("Map", canvas(std_nodes() + std_labels(), std_edges()) + legend()), crew_n="2")))
+    stage(window(page("Map", canvas(std_nodes() + std_labels(), std_edges()) + legend()), crew_n="4")))
 
 # empty
 empty = (f'<div class="cwstate"><b>No workers yet</b><p>The lead hands tasks to other engines, and each worker appears here as it starts, with its subagents. Ask the lead in its thread, or start from a template.</p>'
@@ -516,7 +527,7 @@ many_page = (f'<div class="cwtool"><span class="srch">{ic("search")}Find a worke
              f'<div class="cwcap" style="padding:8px 12px">Over about 8 workers the map becomes this grouped list. Group by engine, state or task kind; search finds a worker by engine, branch, file or step. “Map” returns to the tree for the selected group.</div></div></div>')
 add("4. Crew map", "crew-map-many", "Crew map, many workers (12)",
     "Past eight workers a drawn tree stops being readable, so the map switches to a grouped, searchable list by itself, and a Map/List toggle on each crew remembers the person’s choice (below eight they can still choose List). The list groups by engine, state or kind: group by engine, state or kind; filter to Needs you, Running or Failed; search by engine, branch, file or step. Subagents stay nested and collapse under their worker.",
-    stage(window(page("Map", many_page, inbox=1, n_workers="12 workers"), crew_n="1")))
+    stage(window(page("Map", many_page, inbox=4, n_workers="12 workers"), crew_n="4")))
 
 # deep tree
 def chain(x0, y0, depth, names):
@@ -576,7 +587,7 @@ add("4. Crew map", "crew-node-states", "Every node state",
 fi = std_nodes(states=("failed", "stale", "blocked"))
 fi[1] = node(290, 0, "worker", "Claude Code", "Sonnet 5.5 · Medium", "failed", "Typecheck failed twice with the same error", "Stopped after one change of approach", "11m 20s", "104k tokens", "crew/redirect-impl", "auth/redirect.ts", cls="fail")
 fi[2] = node(290, 160, "worker", "Codex", "GPT-5.5 · Medium", "stale", "Quiet for 5 min since the engine’s last event", "Neutral, not amber, until 15 minutes", "13m 02s", "52k tokens", "crew/redirect-tests", "auth/*.test.ts", cls="dim", label="Quiet · 5 min")
-fi[3] = node(290, 320, "worker", "OpenCode", "DeepSeek V4 · High", "blocked", "Waiting for the lease on auth/redirect.ts", "Held by crew/redirect-impl, which failed. Release it or reassign", "—", "0 tokens", "lead’s checkout", "wants auth/redirect.ts", cls="dim", label="Blocked")
+fi[3] = node(290, 320, "worker", "OpenCode", "DeepSeek V4 · High", "blocked", "Waiting for the lease on auth/redirect.ts", "Held by crew/redirect-impl, which failed. Release it or reassign", "—", "0 tokens", "lead’s checkout", "auth/redirect.ts", cls="dim", label="Blocked")
 ban = f'<div class="cwbn red">{ic("alert")}<span><b>One worker failed.</b> Typecheck failed twice with the same error, so Crew stopped it after one change of approach.</span><span class="acts"><span class="btn">Open log</span><span class="ghost">Reassign engine</span></span></div>'
 add("4. Crew map", "crew-map-problems", "Crew map, failed, quiet and blocked",
     "A failed worker, a quiet one (no engine event for 5 minutes) and one blocked behind the failed worker’s lease. The banner says what to do about the failure; the blocked worker explains who holds what it needs. Quiet and Blocked are quiet ink, not amber. Nothing here is amber because nothing is asked of the person except the failure, which is red.",
@@ -590,7 +601,7 @@ oi[6] = f'<div class="cwn ksub cnr" style="left:596px;top:178px;width:236px"><di
 ban2 = f'<div class="cwbn amber">{ic("plug")}<span><b>Codex isn’t running.</b> Its task is paused, not failed. The other two workers carry on.</span><span class="acts"><span class="btn">Reassign engine</span><span class="ghost">Open Codex settings</span></span></div>'
 add("4. Crew map", "crew-map-offline", "Crew map, an engine is offline",
     "The engine process isn’t running. Its worker is paused and says so; its subagents show as unknown, not gone. Reassign engine opens the route card with every other engine and why it can or can’t take the task.",
-    stage(window(page("Map", canvas(oi, std_edges(msgs=False)) + legend(), inbox=1, banner=ban2), crew_n="1")))
+    stage(window(page("Map", canvas(oi, std_edges(msgs=False)) + legend(), inbox=4, banner=ban2), crew_n="4")))
 
 # not signed in
 si = std_nodes()
@@ -600,16 +611,16 @@ si[6] = oi[6].replace("Unknown while Codex is offline", "Unknown until Codex is 
 ban3 = f'<div class="cwbn amber">{ic("key")}<span><b>Codex isn’t signed in.</b> The router chose it for the tests task; it won’t switch engines without you.</span><span class="acts"><span class="btn">Sign in to Codex</span><span class="ghost">Reassign engine</span></span></div>'
 add("4. Crew map", "crew-map-signedout", "Crew map, an engine isn’t signed in",
     "The task stays with the engine the route picked and waits for sign-in; the fix is one button. The other workers are unaffected.",
-    stage(window(page("Map", canvas(si, std_edges(msgs=False)) + legend(), inbox=1, banner=ban3), crew_n="1")))
+    stage(window(page("Map", canvas(si, std_edges(msgs=False)) + legend(), inbox=4, banner=ban3), crew_n="4")))
 
 # ACP not reported (focused)
 ai = [node(0, 120, "lead", "Claude Code", "Opus 5.5 · High", "running", "Waiting on 1 worker", elapsed="2h 14m", usage="412k tokens", branch="fix/login", lease="", w=232),
       node(290, 120, "worker", "OpenCode", "DeepSeek V4 · High", "running", "Reading auth/redirect.ts and its callers", "Brief: review the diff for open redirects (read only)", "1m 58s", "19k tokens", "lead’s checkout", "none (read only)"),
       f'<div class="cwn ksub cnr" style="left:596px;top:140px;width:236px"><div class="h"><b>OpenCode subagents</b></div><div class="stp" style="color:var(--t2)">Subagents not reported</div><div class="why">OpenCode reports its own steps, not whether it started helpers. This is not an empty tree: the worker may be using some. Open its thread to see what it says.</div></div>',
-      lbl(190, 240, "question · next turn", bold="Claude Code → OpenCode ")]
+      lbl(190, 264, "question · next turn", bold="Claude Code → OpenCode ")]
 add("4. Crew map", "crew-map-acp", "Crew map, an engine that reports no subagents",
     "ACP engines such as OpenCode don’t report subagents and can’t be steered mid-turn. The map says “Subagents not reported” instead of drawing nothing, and every message to this worker says “next turn”. The word “live” never appears for it.",
-    stage(window(page("Map", canvas(ai, edges([elbow(232, 186, 290, 186), pth("M554,186 H596", "m"), pth("M116,214 V250 H422 V214", "m")])) + legend(), inbox=0, n_workers="1 worker"), crew_n=None)))
+    stage(window(page("Map", canvas(ai, edges([elbow(232, 186, 290, 186), pth("M554,186 H596", "m"), pth("M116,250 V274 H422 V250", "m")])) + legend(), inbox=0, n_workers="1 worker"), crew_n=None)))
 
 # selected node details
 def det_panel():
@@ -619,16 +630,18 @@ def det_panel():
             f'<span>Why Codex</span><b>Best pass rate for tests (example data) · <u>Route card</u></b>'
             f'<span>Branch</span><b>crew/redirect-tests</b><span>Lease</span><b>auth/*.test.ts</b>'
             f'<span>Started by</span><b>Lead (Claude Code)</b><span>Checks</span><b>2 of 3 passed</b></div>'
-            f'<div class="dh2">Unread (1)</div><div class="msg"><small>Claude Code → Codex · board fact · live</small>The redirect rule is “inside the app only”: use it for the cases.</div>'
+            f'<div class="dh2">Unread (1)</div><div class="msg"><small>Claude Code → Codex · board fact · live</small>The redirect rule is “inside the app”: use it for the cases.</div>'
             f'<div class="dh2">Subagents (1)</div><div class="msg"><small>Collab agent · writer · running</small>Writing tests for next=//evil.com</div>'
-            f'<div class="da"><span class="btn">Open thread</span><span class="ghost">Add check</span><span class="ghost">Reassign engine</span><span class="ghost">Cancel</span></div></aside>')
+            f'<div class="da"><span class="btn">Open thread</span><span class="ghost">Add check</span><span class="ghost" role="button" aria-label="More actions: Reassign engine, Cancel" title="Reassign engine · Cancel">{ic("more")}</span></div></aside>')
 
 
-sel_main = canvas(std_nodes("w2") + std_labels(), std_edges(), scale=0.7)
+# the details panel leaves about 600 px, so the selected frame draws the lead and its three workers at full size; subagents are summarised on each worker and listed in the panel
+_sel_nodes = [h.replace("Brief: use next when it points inside the app", "2 subagents: explorer, test-runner").replace("Brief: add tests for the redirect", "1 subagent: writer").replace("Brief: review the diff for open redirects (read only)", "Subagents not reported") for h in std_nodes("w2")[:4]]
+sel_main = canvas(_sel_nodes + std_labels(), edges([elbow(232, 250, 290, 65), elbow(232, 250, 290, 225), elbow(232, 250, 290, 385), pth("M300,134 V160", "m"), pth("M300,294 V320", "m")]))
 sel_page = f'<div class="cwpg">{page_head()}{tabs("Map")}<div style="display:flex;flex:1;min-height:0"><div style="flex:1;min-width:0;display:flex">{sel_main}</div>{det_panel()}</div></div>'
 add("4. Crew map", "crew-map-selected", "Crew map, a node selected",
     "Selecting a node opens its details beside the map: what it is doing and why, why this engine, branch, worktree, lease, who started it, checks, unread messages and its subagents. The actions are the same as on a task card: Open thread, Add check, Reassign engine, Cancel.",
-    stage(window(sel_page, crew_n="2")))
+    stage(window(sel_page, crew_n="4")))
 
 # narrow panel / narrow window
 nrw_tree = compact_tree()
@@ -644,7 +657,7 @@ def narrow_page():
             + tree_row("Codex", "GPT-5.5", "verifying", "Running check 3 of 3") + tree_row("OpenCode", "DeepSeek V4", "running", "Reading callers", chev=False)
             + '<div class="cwrow" style="color:var(--t3)">Subagents not reported</div></div>')
     return (f'<div class="cwpg"><div class="ph"><h3>Crew{preview()}</h3><span class="sub">Login redirect crew · 3 workers</span></div>'
-            f'<div class="cwtabs" style="padding:8px 14px;overflow:hidden"><span class="segx"><span>Flow</span><span>Review · 7</span><span class="on">Map</span><span>Board</span><span>Lanes</span><span>Inbox · 2</span><span>Report</span></span></div>'
+            f'<div class="cwtabs" style="padding:8px 14px;overflow:hidden"><span class="segx"><span>Flow</span><span>Review · 7</span><span class="on">Map</span><span>Board</span><span>Lanes</span><span>Inbox · 4</span><span>Report</span></span></div>'
             f'<div class="cwtool" style="padding:8px 14px"><span class="srch" style="width:150px">{ic("search")}Find a worker</span><span class="fil on">All 3</span><span class="fil">Needs you 1</span></div>'
             f'<div class="cwtree" style="padding:8px 10px">{rows}</div></div>')
 
@@ -693,7 +706,7 @@ board_cols = (col("Queued", "queued", [c_q]) + col("Routed", "routed", [c_r]) + 
               + col("Needs you", "needs", [c_need], amber=True) + rail("Passed", 3, "ok") + rail("Stopped · Cancelled", 2, ""))
 add("5. Taskboard", "crew-board", "Taskboard",
     "A card is a brief. Columns are the run states in the order work moves through them: Queued, Routed, Running, Verifying, Needs you, then Passed and Stopped or Cancelled, which are collapsed into narrow rails (open one to see its cards, or use the expanded view). Crew, not the person, moves cards; the person can cancel, reassign, add a check, answer or open. Needs you is the only amber.",
-    stage(window(page("Board", f'<div class="cwboard">{board_cols}</div>', inbox=1), crew_n="1")))
+    stage(window(page("Board", f'<div class="cwboard">{board_cols}</div>', inbox=4), crew_n="4")))
 
 exp_cols = (col("Queued", "queued", [c_q]) + col("Routed", "routed", [c_r]) + col("Running", "running", [c_run1, c_run2]) + col("Verifying", "verifying", [c_ver])
             + col("Needs you", "needs", [c_need], amber=True) + col("Passed", "passed", [c_pass, card("test", "Run the redirect tests on main", "Codex", "GPT-5.5 · Low", (4, 4, 0), "31m ago", lease="read only")], 3)
@@ -746,7 +759,7 @@ for id_, title, desc, pos, inner in [
     ("crew-card-cancel", "Cancel a task", "Cancel says exactly what happens: the worker stops, nothing is deleted, and what depends on it. Red only on the confirming button.", "left:440px;top:210px", cancel),
     ("crew-card-addcheck", "Add a check", "Checks are unlimited and can be added at any time, also after a pass. The form takes a kind, a command and what to expect.", "left:440px;top:170px", addchk),
     ("crew-card-answer", "Answer from the card", "A card that needs you carries its question. The answer says how it will be delivered: live for Claude and Codex, next turn for ACP engines.", "left:440px;top:150px", answer)]:
-    w_ = window(page("Board", f'<div class="cwboard">{board_cols}</div>', inbox=1) + ov(inner, pos), crew_n="1")
+    w_ = window(page("Board", f'<div class="cwboard">{board_cols}</div>', inbox=4) + ov(inner, pos), crew_n="4")
     add("5. Taskboard", id_, title, desc, stage(w_))
 
 # empty / one / many board
@@ -770,7 +783,7 @@ add("5. Taskboard", "crew-board-many", "Taskboard, many tasks and a long column"
                           f'<div class="cwboard">{col("Queued", "queued", [c_q, card("docs", "Update the CHANGELOG", "Not routed yet", "", None, "2m ago", lease="CHANGELOG.md"), card("docs", "Add the redirect rule to the docs", "Not routed yet", "", None, "3m ago", lease="docs/login.md"), MORE.format(6)], 9)}'
                           f'{col("Routed", "routed", [c_r, card("implement", "Remove the old returnTo helper", "Claude Code", "Sonnet 5.5 · Low", (0, 2, 0), "now", lease="auth/legacy.ts"), MORE.format(2)], 4)}'
                           f'{col("Running", "running", [many_run, MORE.format(4)], 8)}{col("Verifying", "verifying", [c_ver], 3)}{col("Needs you", "needs", [c_need], amber=True, n=2)}'
-                          f'{rail("Passed", 5, "ok")}{rail("Stopped · Cancelled", 2, "")}</div>', inbox=2, n_workers="12 workers"), crew_n="2")))
+                          f'{rail("Passed", 5, "ok")}{rail("Stopped · Cancelled", 2, "")}</div>', inbox=4, n_workers="12 workers"), crew_n="4")))
 
 # drag
 drag_cols = (col("Queued", "queued", [c_q.replace("cwcard", "cwcard cdrag", 1)], cls="") + col("Routed", "routed", [c_r], cls="no")
@@ -782,7 +795,7 @@ drag_cols = drag_cols.replace('<div class="cwcol crail cok" style="flex:0 0 120p
                               '<div class="cwcol crail cno" style="flex:0 0 40px"><span class="num">3</span><span class="nmv">Passed</span></div>')
 add("5. Taskboard", "crew-board-drag", "Taskboard, dragging a card",
     "A person can drag a card in only two ways: onto Stopped · Cancelled to cancel it (a confirmation follows), or onto an engine chip to reassign. Every other column dims and says nothing can be dropped there, because Crew moves cards by what the work does, never by hand. The card follows the pointer with a shadow, and Escape drops it back.",
-    stage(window(page("Board", f'<div class="cwboard">{drag_cols}</div>', inbox=1), crew_n="1")))
+    stage(window(page("Board", f'<div class="cwboard">{drag_cols}</div>', inbox=4), crew_n="4")))
 
 # card moving column (state change)
 move_cols = (col("Queued", "queued", []) + col("Routed", "routed", [c_r]) + col("Running", "running", [c_run1, c_run2])
@@ -790,7 +803,7 @@ move_cols = (col("Queued", "queued", []) + col("Routed", "routed", [c_r]) + col(
              + col("Needs you", "needs", [c_need], amber=True) + rail("Passed", 3, "ok") + rail("Stopped · Cancelled", 2, ""))
 add("5. Taskboard", "crew-board-moved", "Taskboard, a card has just moved",
     "When Crew moves a card, the card is outlined for two seconds in the new column and the old column’s count changes. Here the tests task has just moved from Running to Verifying. With reduced motion the outline appears without the move. The motion is on the Motion page.",
-    stage(window(page("Board", f'<div class="cwboard">{move_cols}</div>', inbox=1), crew_n="1")))
+    stage(window(page("Board", f'<div class="cwboard">{move_cols}</div>', inbox=4), crew_n="4")))
 
 # narrow board (list mode) panel & window
 def board_list(w640=False):
@@ -809,13 +822,14 @@ add("5. Taskboard", "crew-board-narrow-panel", "Taskboard in a 320 px panel",
 add("5. Taskboard", "crew-board-narrow-window", "Taskboard in a narrow window (640 px)",
     "Below 640 px the Crew page shows the same state-group list, full width, with the sidebar behind the toggle.",
     stage(window(f'<div class="cwpg"><div class="ph"><h3>Crew{preview()}</h3><span class="sub">Login redirect crew · 3 workers</span></div>'
-                 f'<div class="cwtabs" style="padding:8px 14px;overflow:hidden"><span class="segx"><span>Flow</span><span>Review · 7</span><span>Map</span><span class="on">Board</span><span>Lanes</span><span>Inbox · 2</span><span>Report</span></span></div>{board_list(True)}</div>', collapsed=True, style="width:640px")))
+                 f'<div class="cwtabs" style="padding:8px 14px;overflow:hidden"><span class="segx"><span>Flow</span><span>Review · 7</span><span>Map</span><span class="on">Board</span><span>Lanes</span><span>Inbox · 4</span><span>Report</span></span></div>{board_list(True)}</div>', collapsed=True, style="width:640px")))
 
 
 exec(compile(open(os.path.join(HERE, "crew_part3.py"), encoding="utf-8").read(), "crew_part3.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "crew_part4.py"), encoding="utf-8").read(), "crew_part4.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "crew_part4b.py"), encoding="utf-8").read(), "crew_part4b.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "crew_part5.py"), encoding="utf-8").read(), "crew_part5.py", "exec"), globals())
+exec(compile(open(os.path.join(HERE, "crew_part6.py"), encoding="utf-8").read(), "crew_part6.py", "exec"), globals())
 
 # ---------------------------------------------------------------- assemble
 def build():

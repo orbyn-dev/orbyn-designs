@@ -10,8 +10,8 @@ def mono(t):
     return f'<span style="font-family:var(--mono);font-size:11.5px">{t}</span>'
 
 
-def cwin(body, tab="Lanes", extra="", style="", inbox=2, n="3 workers"):
-    return window(page(tab, body, inbox=inbox, n_workers=n) + extra, collapsed=True, crew_n="2", style=style)
+def cwin(body, tab="Lanes", extra="", style="", inbox=4, n="3 workers"):
+    return window(page(tab, body, inbox=inbox, n_workers=n) + extra, collapsed=True, crew_n="4", style=style)
 
 
 def ccrumb(parts, last):
@@ -66,7 +66,7 @@ add_in(GC, "contract-breaks-ask", "A consumer’s check fails after a change (Au
 n_aff = node(290, 160, "worker", "Codex", "GPT-5.5 · Medium", "stale", "Contract changed: re-reading login v2", "Its tests depend on this contract", "13m 02s", "52k tokens", "crew/redirect-tests", "auth/*.test.ts")
 add_in(GC, "contract-node-alert", "On the Crew map: a worker told about a change",
        "On the map a worker affected by a contract change shows a small line in plain words (“Contract changed: re-reading POST /api/login v2”), and its node stays neutral. Selecting it opens the contract’s page. The lead briefs the affected worker without asking you, and the brief shows in the ledger and in Flow with “Step in”; with Autopilot Off it asks you first. Messages to it are data, never instructions.",
-       stage(window(page("Map", canvas([n if "Codex" not in n else n_aff for n in std_nodes()], std_edges(), 540) + legend(), inbox=2), crew_n="2")))
+       stage(window(page("Map", canvas([n if "Codex" not in n else n_aff for n in std_nodes()], std_edges(), 540) + legend(), inbox=4), crew_n="4")))
 
 add_in(GC, "contract-empty", "Contract facts: none yet",
        "Before a worker publishes a contract the page says what a contract fact is and how consumers get checks for it. There is no empty table.",
@@ -86,7 +86,7 @@ POS_A = ('<div class="pos"><div class="phd"><b>Codex · GPT-5.5</b><span class="
          '<ul><li>' + ic("ok") + 'Test “sends // to /” passes on a41c9e2</li><li>' + ic("doc") + 'auth/redirect.ts:21 · isInApp() checks the second character</li></ul></div>')
 POS_B = ('<div class="pos"><div class="phd"><b>OpenCode · DeepSeek V4</b><span class="vend">DeepSeek</span><span class="rtag">Performance lane</span></div>'
          '<div class="cl">The redirect is not safe. A next value of /\\evil.com passes isInApp() and sends the person off the site.</div>'
-         '<ul><li>' + ic("term") + 'Repro: POST /api/login next=/\\evil.com → 302 to //evil.com</li><li>' + ic("doc") + 'auth/redirect.ts:21 · only // is rejected</li></ul></div>')
+         '<ul><li>' + ic("term") + 'Repro: POST /api/login next=/\\evil.com → 302 to //evil.com</li><li>' + ic("doc") + 'auth/redirect.ts:21 · // is rejected, / is not</li></ul></div>')
 
 
 def dpage(body, state="needs", label="Reviewers disagree", plab=None):
@@ -195,7 +195,7 @@ add_in(GF, "fork-inconclusive", "Two results, no clear difference",
 fk_off = ('<div class="cwdlg" style="width:500px"><h4>Codex isn’t signed in</h4><p>The fork can’t start on Codex, and nothing was started. Sign in to Codex, or pick another engine. The original is untouched.</p><div class="ra"><span class="ghost">Pick another engine</span><span class="btn">Sign in to Codex</span></div></div>')
 add_in(GF, "fork-offline", "The engine for the fork isn’t available",
        "If the chosen engine is offline or not signed in, the fork doesn’t start and the card says so, with one action to sign in or pick another engine. Crew never quietly runs the fork on a different engine.",
-       stage(window(page("Flow", flow_crumb() + graph(fk_base, G_MID, M=192, height=322) + NOW_MID, inbox=2, n_workers="5 runs", sub="Task: Use next in the auth redirect") + modal(fk_off), collapsed=True, crew_n="2")))
+       stage(window(page("Flow", flow_crumb() + graph(fk_base, G_MID, M=192, height=322) + NOW_MID, inbox=4, n_workers="5 runs", sub="Task: Use next in the auth redirect") + modal(fk_off), collapsed=True, crew_n="4")))
 
 nar_fk = ('<div style="padding:6px 10px;display:flex;flex-direction:column;gap:8px;overflow:hidden;min-height:0;flex:1"><div class="frh"><b>Original or fork?</b>' + sp("passed", "Both finished") + '</div>'
           '<div class="cwtab2" style="grid-template-columns:70px 1fr 1fr;border-radius:10px;box-shadow:inset 0 0 0 1px var(--line2);font-size:12px"><div class="h"></div><div class="h">Claude</div><div class="h">Codex</div>'

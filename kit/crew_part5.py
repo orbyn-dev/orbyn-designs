@@ -265,7 +265,7 @@ add_in(GAPR, "approval-keys-disagree", "Two keys disagree: denied",
 
 dr_person = ap_drawer("Publish the package to the registry", chip("Denied · for your review", "am") + chip("Person-only", "dim"),
                       kvbox([("Asked by", "Claude Code · Sonnet 5.5 · crew/redirect-impl"), ("Action", "npm publish"), ("The task", "Went on without it")])
-                      + '<div class="fcol"><h5>Decision chain</h5>' + chain5(("no", "Person-only action", "Publishing outside the repo is only ever done by you."), ("skip", "Not asked", "The lead can’t approve it."), ("skip", "Not asked", ""))
+                      + '<div class="fcol"><h5>Decision chain</h5>' + chain5(("no", "Person-only action", "Publishing outside the repo is something you do yourself."), ("skip", "Not asked", "The lead can’t approve it."), ("skip", "Not asked", ""))
                       + '</div><div class="fbx amber"><h6>Waiting for your review, not blocking anything</h6><p>In Autopilot a person-only request is denied and the work continues. It sits in Needs you so you can do it yourself when you choose.</p></div>',
                       btn("Open the request") + btn("Dismiss", "ghost"))
 add_in(GAPR, "approval-person-only", "A person-only request, denied while work continues",
@@ -319,7 +319,7 @@ add_in(GRQ, "risk-reasons", "Risk tier on every task, with its reasons",
        stage(cwin(ccrumb(["All tasks"], "Risk tiers") + '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:16px 20px;align-items:start">'
                   + risk_card("Low", "Update the login docs", RS_LOW, ("Merges by itself", "Review it in a batch whenever you like."))
                   + risk_card("Medium", "Use next in the auth redirect", RS_MED, ("Merges by itself · review within 24 hours", "It reaches your Review queue after the merge, with its proof."))
-                  + risk_card("High", "Rotate the signing key", RS_HIGH, ("Merges by itself under Full · top of your queue", "Under On, a High change waits for you before it merges."))
+                  + risk_card("High", "Rotate the signing key", RS_HIGH, ("Merges by itself under Full · review within 4 hours", "Under On, a High change waits for you before it merges."))
                   + '</div><div style="padding:0 20px 14px"><div class="fbx"><h6>How the tier is decided</h6><p>A score from the four reasons above, shown with its parts. Auth, keys, crypto, migrations, CI, dependency changes and large diffs always count as High. A tier is never hidden, and you can see why it is what it is.</p></div></div>', tab="Flow")))
 
 pop5 = ('<div class="fpop" style="width:380px;position:absolute;left:230px;top:128px;z-index:40"><h6>' + ic("info") + 'Why Medium</h6><div class="fkv"><span>Paths</span><b>auth/redirect.ts: auth paths count as higher</b><span>Size</span><b>2 files · +18 −4: small</b><span>Coverage</span><b>84% of touched lines: good</b><span>Revert rate</span><b>auth/ 2 of 14 · Sonnet 5.5 in auth/ 1 of 9</b></div>'
@@ -330,7 +330,7 @@ add_in(GRQ, "risk-popover", "Risk tier popover on a task",
 
 add_in(GRQ, "risk-high-full", "High risk under Full: merged, top of your queue",
        "Under Full Autopilot a High risk change also merges by itself. The task says so in one line, and the same change sits at the top of the Review queue with its reasons. Nothing waits on you before the merge; the review is what you do next.",
-       stage(cwin(flow_crumb("Rotate the signing key", extra=f' {rk("High")}') + f'<div class="apmain">{ic("info")}<span><b style="font-weight:500">Merged by Crew at 15:02.</b> High risk under Autopilot Full: it is at the top of your Review queue.</span><span class="acts"><span class="btn">Open in Review</span></span></div>'
+       stage(cwin(flow_crumb("Rotate the signing key", extra=f' {rk("High")}') + f'<div class="apmain">{ic("info")}<span><b style="font-weight:500">Merged by Crew at 15:02.</b> High risk under Autopilot Full: it is at the top of your Review queue, with a 4-hour review window.</span><span class="acts"><span class="btn">Open in Review</span></span></div>'
                   + graph(done10(fnode("You", "Review · after merge", "waiting", "At the top"), lanes=[fnode("Correctness", "Codex · GPT-5.5", "passed", "No findings"), fnode("Keys", "Codex · GPT-5.5", "passed", "No findings")]), G10(), M=140, height=226)
                   + '<div style="padding:0 20px 14px">' + risk_card("High", "Why High", RS_HIGH[:3], ("Not verified", "Key rotation under load. No check covers it."), w=520) + '</div>', tab="Flow", n="5 runs")))
 
@@ -373,7 +373,7 @@ add_in(GRQ, "mergequeue-main", "Merge queue: ordered candidates, re-checking com
        stage(cwin(sub_nav() + '<div class="rpg"><div class="pm"><div class="cllist"><div class="lh"><b>Merge queue</b><span>3 candidates · 1 merged today</span></div>' + MQ_ROWS + '</div></div><div class="ps">' + mq_side + '</div></div>', tab="Review")))
 
 fc_card = ('<div class="pos"><div class="phd"><b>Conflict forecast</b><span class="rtag">Before work starts</span></div><div class="cl">“Move session helpers to auth/session.ts” and “Rename the legacy returnTo helper” both touch auth/session.ts.</div>'
-           + kvbox([("Forecast", "A merge conflict is likely if they run side by side"), ("From", "The dependency graph: both import session.ts"), ("Router’s plan", "Run them in order, the rename first, then the move")]) + '</div>')
+           + kvbox([("Forecast", "A merge conflict is likely if they run side by side"), ("From", "The dependency graph: both import session.ts"), ("Router’s plan", "Run them in order, the rename, then the move")]) + '</div>')
 add_in(GRQ, "mergequeue-forecast", "Conflict forecast before work starts",
        "Conflicts are forecast from the dependency graph before work starts, and the router orders tasks to avoid them. The card says which two tasks overlap, why, and what the router did about it, so the person isn’t surprised later. It can be overridden on the Route card.",
        stage(cwin(sub_nav() + f'<div style="padding:16px 20px;display:flex;flex-direction:column;gap:12px;max-width:760px">{fc_card}'
@@ -407,14 +407,14 @@ A3 = btn("Looks good") + btn("Comment", "ghost") + btn("Revert", "ghost")
 PF1 = [(ic("ok"), "Checks 5 of 5"), (ic("eye"), "Reviewed by 3 lanes · 2 vendors"), (ic("bug"), "1 finding fixed · 0 open"), (ic("info"), "Not verified: 2"), (ic("clock"), "$1.84 · 41 min")]
 PF2 = [(ic("ok"), "Checks 3 of 3"), (ic("eye"), "Reviewed by 2 lanes · 2 vendors"), (ic("bug"), "0 findings"), (ic("info"), "Not verified: 4"), (ic("clock"), "$0.61 · 22 min")]
 PF3 = [(ic("ok"), "Checks 4 of 4"), (ic("eye"), "Reviewed by 2 lanes · 1 vendor"), (ic("bug"), "0 findings"), (ic("info"), "Not verified: 1"), (ic("clock"), "$0.38 · 14 min")]
-rq_items = (rrow("High", "Rotate the signing key", "Merged by Crew at 15:02 · Claude Code · Opus 5.5 · crew/keys-rotate · keys/rotate.ts, auth/login.ts", PF1, "Review when you can. A High change stays at the top until you have looked at it.", A3, "top")
+rq_items = (rrow("High", "Rotate the signing key", "Merged by Crew at 15:02 · Claude Code · Opus 5.5 · crew/keys-rotate · keys/rotate.ts, auth/login.ts", PF1, "Review within 4 h · by 19:02 · 3 h left. High risk stays at the top, with an overdue alert.", A3, "top")
             + rrow("Medium", "Use next in the auth redirect", "Merged by Crew at 14:32 · Claude Code · Sonnet 5.5 · crew/redirect-impl · auth/redirect.ts", PF2, "Review by Sun 8 Nov, 14:32 · 22 h left", A3)
             + rrow("Medium", "Add a rate limit to the login route", "Merged by Crew at 13:10 · Codex · GPT-5.5 · crew/login-limit · auth/login.ts", PF3, "Review by Sun 8 Nov, 13:10 · 21 h left", A3)
             + '<div class="apq"><div class="rt">' + rk("Low") + '</div><div class="tt"><b>5 low-risk changes: docs and tests</b><div class="m">Merged by Crew between 09:12 and 14:12 · docs/login.md, tests/</div><div class="pf"><span>' + ic("ok") + 'All checks passed</span><span>' + ic("info") + 'Not verified: 0 to 1 each</span><span>' + ic("clock") + '$1.12 together</span></div></div><div class="ac">' + btn("Looks good for all 5") + btn("Open the 5", "ghost") + '</div><div class="rb">Review in a batch whenever you like</div></div>')
 rq_tool = '<div class="cwtool" style="border-top:0"><span class="fil on">To review 7</span><span class="fil">High 1</span><span class="fil">Overdue 0</span><span class="fil">Reverted 1</span><span class="fil">' + ic("down") + 'Engine: any</span><span style="margin-left:auto">Ranked by risk, then by the time you have left</span></div>'
 add_in(GRV, "review-queue", "Review queue: what reached main, ranked by risk",
-       "Your main screen in Autopilot. Every merge to main is one item, ranked by risk; High risk stays at the top. Each item shows what Crew merged and when, who built it, the proof in one line (checks, reviewers by vendor, findings fixed), how many things were not verified, what it cost, and the time you have left to review (24 hours for Medium by default). Three actions: Looks good, Comment (it becomes a fix brief) and Revert (the crew opens and verifies the revert). Low risk changes can be reviewed together in a batch.",
-       stage(cwin(sub_nav("Review queue") + rq_tool + f'<div style="padding:4px 20px 12px;display:flex;flex-direction:column;gap:8px;overflow:hidden;min-height:0">{rq_items}</div>', tab="Review", inbox=2)))
+       "Your main screen in Autopilot. Every merge to main is one item, ranked by risk. High risk is at the top with a 4-hour review window and an overdue alert, Medium has 24 hours, and Low is batched with no deadline. Crew opens on Review when items are waiting, and on Flow otherwise. Each item shows what Crew merged and when, who built it, the proof in one line (checks, reviewers by vendor, findings fixed), how many things were not verified, what it cost, and the time you have left to review (24 hours for Medium by default). Three actions: Looks good, Comment (it becomes a fix brief) and Revert (the crew opens and verifies the revert). Low risk changes can be reviewed together in a batch.",
+       stage(cwin(sub_nav("Review queue") + rq_tool + f'<div style="padding:4px 20px 12px;display:flex;flex-direction:column;gap:8px;overflow:hidden;min-height:0">{rq_items}</div>', tab="Review", inbox=4)))
 
 ri_left = ('<div class="pos"><div class="phd"><b>Use next in the auth redirect</b>' + rk("Medium") + sp("passed", "Merged 14:32") + '</div><div class="cl">Login now returns people to the page they came from when next points inside the app, and to / otherwise.</div>'
            + kvbox([("Built by", "Claude Code · Sonnet 5.5 · crew/redirect-impl"), ("Merged", "Sat 7 Nov 2026, 14:32 · commit c7f20b9 on main"), ("Cost", "$0.61 · 22 min · 52k tokens"), ("Review by", "Sun 8 Nov, 14:32 · 22 h left")]) + '</div>'
@@ -451,7 +451,7 @@ od_items = (rrow("Medium", "Move session helpers to auth/session.ts", "Merged by
             + rrow("Medium", "Use next in the auth redirect", "Merged by Crew at 14:32 · Claude Code · Sonnet 5.5 · crew/redirect-impl", PF2, "Review by Sun 8 Nov, 14:32 · 22 h left", A3))
 add_in(GRV, "review-overdue", "A review that is overdue",
        "When the review window passes, the item turns amber (it needs you), says how late it is, and stays at the top of its tier. Nothing about the merge changes: it is on main. An overdue review is a reminder to the person, never a block, and the daily digest lists it.",
-       stage(cwin(sub_nav("Review queue") + '<div class="cwbn amber">' + ic("clock") + '<span><b>1 review is overdue.</b> The review window is 24 hours for Medium risk. You can change it in Settings › Crew.</span><span class="acts"><span class="ghost">Settings</span></span></div>'
+       stage(cwin(sub_nav("Review queue") + '<div class="cwbn amber">' + ic("clock") + '<span><b>1 review is overdue.</b> The review windows are 4 hours for High risk and 24 hours for Medium. You can change them in Settings › Crew.</span><span class="acts"><span class="ghost">Settings</span></span></div>'
                   + rq_tool.replace("Overdue 0", "Overdue 1") + f'<div style="padding:4px 20px 12px;display:flex;flex-direction:column;gap:8px;overflow:hidden;min-height:0">{od_items}</div>', tab="Review", inbox=3)))
 
 rv_items = (rrow("Medium", "Rename the legacy returnTo helper", "Merged 12:10 · reverted by Crew at 15:34 · Claude Code · Sonnet 5.5", [(ic("alert"), "Main broke at 15:11"), (ic("ok"), "Revert checked on the combined state"), (ic("info"), "Cause was certain")], "Reverted automatically · the fix brief is queued", btn("Open the revert") + btn("Comment", "ghost"), "rv")
@@ -476,8 +476,8 @@ add_in(GRV, "review-narrow-panel", "Review queue in a 320 px panel",
        stage(thread_win(panel_crew(nar_rv, width=320, active="Review"))))
 add_in(GRV, "review-narrow-window", "Review queue in a narrow window (640 px)",
        "Below 640 px the Review queue is one column of the same cards, with the sidebar behind the toggle and the actions kept on the card.",
-       stage(window(f'<div class="cwpg"><div class="ph"><h3>Crew{preview()}</h3><span class="sub">Login redirect crew</span></div><div class="cwtabs" style="padding:8px 14px;overflow:hidden"><span class="segx"><span>Flow</span><span class="on">Review · 7</span><span>Map</span><span>Board</span><span>Lanes</span><span>Inbox · 2</span><span>Report</span></span></div>'
-                    + '<div style="padding:10px 14px;display:flex;flex-direction:column;gap:8px;overflow:hidden;min-height:0">' + rq_items.split('<div class="apq">')[0].replace('class="apq ', 'class="apq nw ') + '</div></div>', collapsed=True, crew_n="2", style="width:640px")))
+       stage(window(f'<div class="cwpg"><div class="ph"><h3>Crew{preview()}</h3><span class="sub">Login redirect crew</span></div><div class="cwtabs" style="padding:8px 14px;overflow:hidden"><span class="segx"><span>Flow</span><span class="on">Review · 7</span><span>Map</span><span>Board</span><span>Lanes</span><span>Inbox · 4</span><span>Report</span></span></div>'
+                    + '<div style="padding:10px 14px;display:flex;flex-direction:column;gap:8px;overflow:hidden;min-height:0">' + rq_items.split('<div class="apq">')[0].replace('class="apq ', 'class="apq nw ') + '</div></div>', collapsed=True, crew_n="4", style="width:640px")))
 
 
 # ================================================================ Watch on main
@@ -494,26 +494,26 @@ def bis_rows(states):
     out = ""
     for (sha, t, tm), st in zip(MERGES6, states):
         out += (f'<div class="apmq {st[1]}" style="grid-template-columns:70px minmax(0,1fr) 170px auto"><span class="num" style="font-family:var(--mono);font-size:11.5px;color:var(--t3)">{sha}</span><div style="min-width:0"><b>{t}</b><small>Merged {tm}</small></div><span>{st[0]}</span><span>{st[2] if len(st) > 2 else ""}</span></div>')
-    return f'<div class="cllist"><div class="lh"><b>Merges since the last green main</b><span>6 candidates · oldest first</span></div>{out}</div>'
+    return f'<div class="cllist"><div class="lh"><b>Merges since the last green main</b><span>6 candidates · oldest at the top</span></div>{out}</div>'
 
 
 add_in(GW, "watch-broke", "Main broke: Crew starts looking for the cause",
        "Main is watched after every merge. When CI or a post-merge check fails on main, a red strip says so in one sentence and Crew starts finding which merge caused it. The list is every merge since main was last green. Red is used because a check failed. Nothing is reverted yet, and nothing is asked of you.",
        stage(cwin(sub_nav("Review queue") + main_strip("bad", "<b style=font-weight:500>Main broke at 15:11.</b> CI failed on f1a0c63: auth/redirect.test.ts expects “/” but got “/home”. Crew is finding the merge that caused it.", '<span class="ghost">Open the failing run</span>')
-                  + '<div style="padding:12px 20px">' + bis_rows([(sp("queued", "Not tested"), ""), (sp("queued", "Not tested"), ""), (sp("queued", "Not tested"), ""), (sp("queued", "Not tested"), ""), (sp("queued", "Not tested"), ""), (sp("queued", "Not tested"), "")]) + '</div>', tab="Review", inbox=2)))
+                  + '<div style="padding:12px 20px">' + bis_rows([(sp("queued", "Not tested"), ""), (sp("queued", "Not tested"), ""), (sp("queued", "Not tested"), ""), (sp("queued", "Not tested"), ""), (sp("queued", "Not tested"), ""), (sp("queued", "Not tested"), "")]) + '</div>', tab="Review", inbox=4)))
 
 add_in(GW, "watch-bisecting", "Bisecting the merges",
        "Crew tests the queue’s merges in a bisect, halving the list each time. The strip says how far along it is and what it knows so far. Each step is a real run of the failing check on that commit, so the answer is a result, not a guess. You can watch it, and nothing needs you.",
        stage(cwin(sub_nav("Review queue") + main_strip("bad", "<b style=font-weight:500>Main broke at 15:11.</b> Bisecting: tested 2 of about 3 steps. The cause is between 5c2f7e0 and 9be4410.", '<span class="ghost">Open the failing run</span>')
-                  + '<div style="padding:12px 20px">' + bis_rows([(sp("passed", "Passes here"), ""), (sp("passed", "Passes here"), ""), (sp("running", "Testing now"), "run"), (sp("failed", "Fails here"), "out"), (sp("queued", "Not needed"), ""), (sp("queued", "Not needed"), "")]) + '</div>', tab="Review", inbox=2)))
+                  + '<div style="padding:12px 20px">' + bis_rows([(sp("passed", "Passes here"), ""), (sp("passed", "Passes here"), ""), (sp("running", "Testing now"), "run"), (sp("failed", "Fails here"), "out"), (sp("queued", "Not needed"), ""), (sp("queued", "Not needed"), "")]) + '</div>', tab="Review", inbox=4)))
 
 add_in(GW, "watch-reverted", "Main broke: reverted automatically (the cause is certain)",
        "When the cause is certain, Crew reverts it automatically. “Certain” means the failing check fails with that merge and passes without it, on the queue’s state. The card says which merge, shows both results, shows that the revert itself was checked and merged through the queue, and when main was healthy again. It then queues the original task’s fix brief so nothing is lost. The merge appears in the Review queue as reverted.",
        stage(cwin(sub_nav("Review queue") + main_strip("ok", "<b style=font-weight:500>Main is healthy again at 15:34.</b> Crew reverted “Rename the legacy returnTo helper” because the failing check fails with it and passes without it.", '<span class="ghost">Open the revert</span><span class="btn">Open in Review</span>')
                   + '<div style="padding:12px 20px;display:flex;flex-direction:column;gap:12px">' + '<div class="cllist"><div class="lh"><b>Why the cause was certain</b><span>decided by code</span></div>'
-                  + claim("bad", "With 9be4410, redirect.test.ts fails.", "npm test auth/redirect · exit 1 · on the queue’s state at 9be4410") + claim("ok", "Without 9be4410, it passes.", "npm test auth/redirect · exit 0 · on the revert candidate")
+                  + claim("bad", "With 9be4410, redirect.test.ts fails.", "npm test auth/redirect · exit 1 · on the queue’s state at 9be4410 · reproduced twice (15:20 and 15:24)") + claim("ok", "Without 9be4410, it passes.", "npm test auth/redirect · exit 0 · on the revert candidate")
                   + claim("ok", "The revert passes every required check.", "5 of 5 checks on the combined state · merged 15:33") + '</div>'
-                  + '<div class="fbx"><h6>What happens to the original work</h6><p>The task goes back to Build with a fix brief: “Rename returnTo without breaking the legacy login link.” You didn’t have to do anything, and the reverted merge shows in your Review queue.</p></div></div>', tab="Review", inbox=2)))
+                  + '<div class="fbx"><h6>What happens to the original work</h6><p>The task goes back to Build with a fix brief: “Rename returnTo without breaking the legacy login link.” You didn’t have to do anything, and the reverted merge shows in your Review queue.</p></div></div>', tab="Review", inbox=4)))
 
 add_in(GW, "watch-asks", "Main broke: the cause isn’t certain, so it asks you",
        "When Crew can’t be certain which merge caused the break (two merges together, or a flaky check), it doesn’t revert anything by itself. It says what it knows, shows the candidates, and asks you, in amber, with options: revert one candidate, re-run the failing check, or leave it. Nothing else is blocked and main stays as it is.",
@@ -541,11 +541,11 @@ dg_body = ('<div style="padding:16px 20px;display:flex;flex-direction:column;gap
            + dg_card("1", "Reverted", "Reverted automatically at 15:34 · cause certain", [("Medium", "Rename the legacy returnTo helper", "15:34")]) + '</div>'
            + '<div class="fbx"><h6>Also today</h6><p>1 request that needs a person was denied (publishing the package), 0 trip wires, main broke once and was healthy again after 23 minutes. Costs are per engine, each in its own unit: Claude Code 412k tokens, Codex $3.20.</p></div></div>')
 add_in(GDG, "digest-daily", "Daily digest: merged, waiting for review, reverted",
-       "One page, at the time you choose in Settings › Crew (17:00 by default), also sent as a notification: what merged, what is waiting for your review, what was reverted. It repeats nothing from the Review queue, it summarises it, and each line opens the item. Usage is per engine in each engine’s own unit.",
+       "One page at 17:00 local time by default (Settings › Crew), with a notification you can switch off: what merged, what is waiting for your review, what was reverted. Low-risk changes that are batched with no deadline are listed here. It repeats nothing from the Review queue, it summarises it, and each line opens the item. Usage is per engine in each engine’s own unit.",
        stage(cwin(sub_nav("Digest") + ccrumb(["Digest"], "Sat 7 Nov 2026") + dg_body, tab="Review")))
 
 add_in(GDG, "digest-empty", "Daily digest: a quiet day",
-       "On a day with no merges the digest still says so, in one line, and says what is waiting from earlier days. It isn’t skipped, so silence never looks like a missing digest.",
+       "On a day with no merges the digest still says so, in one line, and says what is waiting from earlier days. It isn’t skipped, so silence never looks like a missing digest. No notification is sent on a quiet day; the digest is there to open.",
        stage(cwin(sub_nav("Digest") + ccrumb(["Digest"], "Sun 8 Nov 2026") + '<div class="cwstate" style="margin:36px auto 0"><b>Nothing merged today</b><p>3 changes from Saturday are still waiting for your review, and none are overdue. Crew was idle for most of the day.</p><span class="ghost" style="height:28px">Open the Review queue</span></div>', tab="Review")))
 
 
@@ -575,7 +575,7 @@ add_in(GDG, "trust-scores", "Trust scores: revert and rework rate, always with t
 
 add_in(GDG, "trust-reviewers", "Trust scores by reviewer",
        "Each reviewer lane’s precision: how many of its confirmed findings were real and how many the Finding check dropped, with the sample. It feeds which reviewers are paired and which noisy finding types are muted, per repo and on this device. Below 10 findings the cell says it is too few for a rate. Sample data.",
-       stage(cwin(sub_nav("Trust") + '<div style="padding:12px 20px;display:flex;flex-direction:column;gap:14px"><div class="frh"><b>Trust · reviewers</b><span class="rtag lo">Sample data</span><span class="rtag lo">orbyn-engineering · last 60 days · this device</span></div>' + tr3 + '<div class="fbx"><h6>How this is used</h6><p>A reviewer whose findings are often dropped is asked for fewer low-severity findings. Nothing changes without showing it here first.</p></div></div>', tab="Review")))
+       stage(cwin(sub_nav("Trust") + '<div style="padding:12px 20px;display:flex;flex-direction:column;gap:14px"><div class="frh"><b>Trust · reviewers</b><span class="rtag lo">Sample data</span><span class="rtag lo">orbyn-engineering · last 60 days · this device</span></div>' + tr3 + '<div class="fbx"><h6>How this is used</h6><p>A reviewer whose findings are often dropped is asked for fewer low-severity findings. Nothing changes without showing it here before it happens.</p></div></div>', tab="Review")))
 
 cs = tmeta([("<b>Docs changes</b>", "<b>12 merges</b><small>0 reverted · 1 reworked · median 22 min · $0.84</small>", "<b>9 runs</b><small>1 reverted · 2 reworked · median 31 min · $0.71</small>", "Crew: fewer reverts, 9 min faster, $0.13 more"),
             ("<b>Auth changes</b>", "<b>14 merges</b><small>2 reverted · 3 reworked · median 41 min · $1.62</small>", "<b>3 runs</b><small>too few to compare</small>", "Not enough solo runs to say")],
@@ -583,11 +583,11 @@ cs = tmeta([("<b>Docs changes</b>", "<b>12 merges</b><small>0 reverted · 1 rewo
 add_in(GDG, "trust-crew-vs-solo", "Crew vs solo on the same task class",
        "Crew has to earn its cost. For each task class the page puts Crew’s merges beside solo runs (one engine, no crew) on the same kind of task: reverts, rework, time and cost, each with its sample. Where there aren’t enough solo runs it says “not enough solo runs to say”. It never claims Crew is better when the sample can’t show it. Sample data.",
        stage(cwin(sub_nav("Trust") + '<div style="padding:12px 20px;display:flex;flex-direction:column;gap:14px"><div class="frh"><b>Crew vs solo</b><span class="rtag lo">Sample data</span></div>' + cs
-                  + '<div class="fbx"><h6>How to read this</h6><p>A solo run is a task done by one engine with no other reviewer or worker. A comparison needs at least 5 runs on each side. The router uses what it learns here only from 10 comparisons.</p></div></div>', tab="Review")))
+                  + '<div class="fbx"><h6>How to read this</h6><p>A solo run is a task done by one engine with no other reviewer or worker. A comparison needs at least 5 runs on each side. The router uses what it learns here from 10 comparisons up.</p></div></div>', tab="Review")))
 
 add_in(GDG, "trust-low-sample", "Trust scores with few merges",
        "A new repo has almost no history. Every cell says how many merges it rests on and “too few for a rate” instead of a percentage, and the header says the router is using defaults. Nothing looks like a score it hasn’t earned.",
-       stage(cwin(sub_nav("Trust") + '<div style="padding:12px 20px;display:flex;flex-direction:column;gap:14px"><div class="frh"><b>Trust</b><span class="rtag lo">Sample data</span><span class="rtag lo">orbyn-planner · last 60 days</span></div><div class="cwbn" style="margin:0">' + ic("info") + '<span>This repo has 5 merges. The router uses defaults until there is enough history to measure.</span></div>'
+       stage(cwin(sub_nav("Trust") + '<div style="padding:12px 20px;display:flex;flex-direction:column;gap:14px"><div class="frh"><b>Trust</b><span class="rtag lo">Sample data</span><span class="rtag lo">orbyn-planner · last 60 days</span></div><div class="cwbn" style="margin:0">' + ic("info") + '<span>This repo has 5 merges. A rate shows from 10 merges, over the last 60 days, per repo on this device; until then Crew shows the individual results and the router uses defaults.</span></div>'
                   + tmeta([("<b>Claude Code · Sonnet 5.5</b>", rate(0, 3), rate(1, 3, "reworked"), "3 merges"), ("<b>Codex · GPT-5.5</b>", rate(0, 2), rate(0, 2, "reworked"), "2 merges")], ["Engine", "Reverted", "Reworked", "Sample"], "minmax(0,1.4fr) 1fr 1fr 110px") + '</div>', tab="Review")))
 
 
