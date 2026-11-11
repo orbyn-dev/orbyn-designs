@@ -33,13 +33,28 @@ CSS += """
 .cwcard .ln.t9q{color:var(--t2)}
 .t9rb{display:inline-flex;align-items:center;gap:5px;height:18px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:500;color:var(--t2);box-shadow:inset 0 0 0 1px var(--line2);margin-left:6px;white-space:nowrap}
 .t9rb .ic{width:12px;height:12px}
+.t9rb.t9dot{width:18px;padding:0;justify-content:center;margin-left:6px}
+.app.t9app{height:auto !important;display:block !important;grid-template-rows:none !important;width:1160px;padding:18px 18px 22px;max-width:100%}
+.t9strip{display:flex;flex-direction:column;gap:14px;width:100%}
+.t9strip .t9row{display:flex;gap:14px;align-items:flex-start}
+.t9crop{border-radius:12px;box-shadow:inset 0 0 0 1px var(--line2);background:var(--main);overflow:hidden;min-width:0}
+.t9crop .cwpg{flex:none}
+.t9crop .cwtabs{border-bottom:0}
+.t9crop .ph{padding:12px 20px 4px}
+.t9cl{font-size:11.5px;color:var(--t3);margin:0 0 4px 2px}
+.t9tbl{display:grid;grid-template-columns:minmax(0,1fr) 190px 170px;border-radius:10px;box-shadow:inset 0 0 0 1px var(--line2);overflow:hidden}
+.t9tbl>div{padding:6px 10px;border-top:1px solid var(--line);min-width:0;display:flex;flex-direction:column;justify-content:center;color:var(--t1)}
+.t9tbl>div:nth-child(-n+3){border-top:0;color:var(--t3);font-size:11.5px}
+.t9tbl small{display:block;color:var(--t3);font-size:11px}
+.t9in{display:flex;align-items:center;gap:6px;height:28px;padding:0 9px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line2);background:var(--bg);color:var(--t3);font-family:var(--mono);font-size:12px}
+.t9in.foc{box-shadow:inset 0 0 0 2px var(--t1);color:var(--t1)}
+.t9in .u{margin-left:auto;color:var(--t3);font-family:var(--sans);font-size:11.5px}
 """
 
 G9 = G8
 PROFILE_BUDGETS = {"Careful": {"Claude Code": "1,000,000 tokens", "Codex": "$10.00"}}
 SETTINGS_BUDGET = {"Claude Code": "1,000,000 tokens", "Codex": "$10.00"}
 BUD_ENGINES = (("Claude Code", "Counted in tokens"), ("Codex", "Counted in cost"), ("OpenCode", "Counted in tokens"))
-RB = f'<span class="t9rb">{ic("eye")}Redaction off</span>'
 
 
 def rows9(profile, ap=None, changed=()):
@@ -53,11 +68,27 @@ def rows9(profile, ap=None, changed=()):
             f'<div class="t8l">Permission mode</div><div class="t9v"><span class="t9m">{perm}<span class="ch">{ic("down")}</span></span>'
             f'<small>Decides what engines do without asking.</small></div>{tag("perm")}'
             f'<div class="t8l">Autopilot mode</div><div class="t9v"><span class="t9m">{seg3(ap)}</span>'
-            f'<small>Decides who answers requests that reach a gate, and what merges by itself.</small>'
+            f'<small>Decides who answers requests that reach a gate, and what merges by itself. Requests that still need approval come to you.</small>'
             f'<small class="t9hl">{ic("lock")}Hard limits apply in every mode.</small></div>{tag("ap")}')
 
 
+def bud9_set():
+    """The per-engine table opened by Set a budget: the same table as the profile and Settings cases, with the limit fields editable."""
+    rows = '<div>Engine</div><div>Limit</div><div>Where it comes from</div>'
+    spec = (("Claude Code", "Counted in tokens", '<span class="t9in foc">1,000,000<span class="u">tokens</span></span>', "Set here", True),
+            ("Codex", "Counted in cost", '<span class="t9in">$20.00<span class="u">cost</span></span>', "Set here", True),
+            ("OpenCode", "Counted in tokens", '<span class="t9in">No limit<span class="u">tokens</span></span>', "Not limited", False))
+    for name, unit, fld, tg, chg in spec:
+        rows += (f'<div><b style="font-weight:500">{name}</b><small>{unit}</small></div><div>{fld}</div>'
+                 f'<div class="t9s{" chg" if chg else ""}">{tg}</div>')
+    return (f'<div class="t8lab">Budget, in each engine’s own unit</div><div class="t9bud">{rows}</div>'
+            '<div class="t8lab" style="font-size:11.5px">Set a limit for each engine you want to cap, in that engine’s own unit. Leave a line empty for no limit. '
+            'Units are never added together, so there is no single percentage.</div>')
+
+
 def bud9(mode, profile="Default", changed=()):
+    if mode == "set":
+        return bud9_set()
     if mode == "none":
         return ('<div class="t8lab">Budget</div><div class="t9nobud"><b>No budget set</b>'
                 '<span>Neither this profile nor Settings › Crew has a default budget. The crew can run without a limit, and the crew header shows raw usage per engine, each in its own unit, with no percentage.</span>'
@@ -132,16 +163,12 @@ add_in(G9, "crew-start-redaction-off", "Starting a crew while redaction is off",
        win9(dlg9("Fast", BRIEF_DEF, bud="settings", redaction_off=True)))
 
 
-def page_head_rb(**kw):
-    return page_head(**kw).replace(preview() + "</h3>", preview() + RB + "</h3>", 1)
-
-
 add_in("4. Crew map", "crew-header-redaction-off", "Crew header while redaction is off",
        "While “What agents read” redaction is off for the project, a small “Redaction off” badge sits beside Preview in the crew header, on every Crew view. It goes away when the setting is turned back on. This is the Crew map.",
-       stage(window(page("Map", canvas(std_nodes() + std_labels(), std_edges()) + legend(), head=page_head_rb()), crew_n="4")))
+       stage(window(page("Map", canvas(std_nodes() + std_labels(), std_edges()) + legend(), head=page_head(redoff=True)), crew_n="4")))
 add_in("5. Taskboard", "crew-header-redaction-off-board", "Crew header while redaction is off, on the Taskboard",
        "The same badge on the Taskboard header. It never replaces the tab strip or the usage line.",
-       stage(window(page("Board", f'<div class="cwboard">{board_cols}</div>', inbox=4, head=page_head_rb()), crew_n="4")))
+       stage(window(page("Board", f'<div class="cwboard">{board_cols}</div>', inbox=4, head=page_head(redoff=True)), crew_n="4")))
 patch("crew-map", None, lambda d: d + " While redaction is off for the project the header also shows a “Redaction off” badge (crew-header-redaction-off).")
 patch("crew-board", None, lambda d: d + " While redaction is off for the project the header also shows a “Redaction off” badge (crew-header-redaction-off-board).")
 
@@ -150,3 +177,29 @@ patch("crew-start-prefilled",
       lambda s: win9(dlg9("Fast", BRIEF_BLK, title="Start a crew with this brief", ctx=CTX, changed=("perm",), bud="settings")))
 patch("crew-start-profile-invalid",
       lambda s: win9(dlg9("Hands-off", BRIEF_DEF, engine_err="This profile uses Cursor, which is not installed. Pick another engine, or another profile.", bud=None), h=800))
+
+
+# ---- decisions of record, round 2: Set a budget opens the same per-engine table; one shared header badge
+add_in(G9, "crew-budget-set-table", "Set a budget: the per-engine table",
+       "In the no-budget dialog (crew-budget-none-dialog) Set a budget opens the same per-engine table as when a profile or Settings supplies the budget: one row per engine, each limit in that engine’s own unit, "
+       "with the limit fields editable and the column that says where the value comes from reading “Set here” or “Not limited”. Units are never added together, so there is no single percentage. "
+       "The numbers are examples. The line under the Autopilot field reads “Requests that still need approval come to you.” with “Hard limits apply in every mode.”",
+       win9(dlg9("Default", BRIEF_DEF, bud="set"), h=960))
+patch("crew-budget-none-dialog", None, lambda d: d + " Set a budget opens the per-engine table drawn in crew-budget-set-table.")
+
+HEAD_TABS = ("Flow", "Review", "Map", "Board", "Lanes", "Inbox", "Report")
+
+
+def crop9(label, inner, w=None):
+    st = f' style="width:{w}px"' if w else ""
+    return f'<div><div class="t9cl">{label}</div><div class="t9crop"{st}>{inner}</div></div>'
+
+
+_wide = "".join(crop9(t, f'<div class="cwpg">{page_head(redoff=True)}{tabs(t, 4)}</div>') for t in HEAD_TABS)
+_pan = crop9("Side panel, 320 px (compact badge)", f'<div style="display:flex">{panel_crew("", width=320, redoff=True)}</div>', 320)
+_nw = crop9("Narrow window, 640 px (compact badge)", f'<div>{narrow_page(redoff=True).split(chr(60) + "div class=" + chr(34) + "cwtool")[0]}</div></div>', 640)
+add_in("4. Crew map", "crew-header-redaction-off-tabs", "Crew header while redaction is off, on every Crew view",
+       "The “Redaction off” badge is one component in the shared crew header, so it shows on every Crew view while “What agents read” redaction is off for the project: Flow, Review, Map, Board, Lanes, Inbox and Report, "
+       "with no per-view variants. It sits beside Preview and never replaces the tab strip or the usage line. In a narrow header (the 320 px side panel and the 640 px window) it becomes a small eye icon, with the full words in its tooltip. "
+       "It goes away when the setting is turned back on.",
+       f'<div class="app t9app"><div class="t9strip">{_wide}<div class="t9row">{_pan}{_nw}</div></div></div>')

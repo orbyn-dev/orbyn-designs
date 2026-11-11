@@ -703,7 +703,7 @@ add("2. Flow", "flow-narrow-panel", "Flow in a 320 px panel",
     stage(thread_win(panel_crew(narrow_head + stage_list(True), width=320, active="Flow"))))
 add("2. Flow", "flow-narrow-window", "Flow in a narrow window (640 px)",
     "Below 640 px the Crew page shows the same stage list full width, with the sidebar behind the toggle. The task picker, Add reviewer and Replay stay one tap away in the header.",
-    stage(window(f'<div class="cwpg"><div class="ph"><h3>Crew{preview()}</h3><span class="sub">Login redirect crew · 5 runs</span></div>'
+    stage(window(f'<div class="cwpg"><div class="ph">{ph_h3(dot=True)}<span class="sub">Login redirect crew · 5 runs</span></div>'
                  f'<div class="cwtabs" style="padding:8px 14px;overflow:hidden"><span class="segx"><span class="on">Flow</span><span>Review · 7</span><span>Map</span><span>Board</span><span>Lanes</span><span>Inbox · 4</span><span>Report</span></span></div>{narrow_head}{stage_list(True)}</div>', collapsed=True, style="width:640px")))
 
 
