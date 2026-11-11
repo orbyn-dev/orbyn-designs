@@ -235,8 +235,8 @@ CSS = """
 .cwn.kworker .stp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cwn .mt{flex-wrap:nowrap;overflow:hidden;min-width:0}
 .cwn .mt span{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.cwn.ksub{height:76px;overflow:hidden}
-.cwn.ksub .stp,.cwn.ksub .why{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cwn.ksub{height:auto;min-height:56px;overflow:hidden}
+.cwn.ksub .stp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cwn.ksub .why{white-space:normal;overflow:hidden}.cwmenu .it>span:first-child{flex:0 0 16px}
 """
 
 # ---------------------------------------------------------------- shell builders
@@ -843,7 +843,7 @@ add("5. Taskboard", "crew-board-many", "Taskboard, many tasks and a long column"
                           f'<div class="cwboard">{col("Queued", "queued", [c_q, card("docs", "Update the CHANGELOG", "Not routed yet", "", None, "2m ago", lease="CHANGELOG.md"), card("docs", "Add the redirect rule to the docs", "Not routed yet", "", None, "3m ago", lease="docs/login.md"), MORE.format(6)], 9)}'
                           f'{col("Routed", "routed", [c_r, card("implement", "Remove the old returnTo helper", "Claude Code", "Sonnet 5.5 · Low", (0, 2, 0), "now", lease="auth/legacy.ts"), MORE.format(2)], 4)}'
                           f'{col("Running", "running", [many_run, MORE.format(4)], 8)}{col("Verifying", "verifying", [c_ver], 3)}{col("Needs you", "needs", [c_need], amber=True, n=2)}'
-                          f'{rail("Passed", 5, "ok")}{rail("Stopped · Cancelled", 2, "")}</div>', inbox=4, n_workers="12 workers"), crew_n="4")))
+                          f'{rail("Passed", 5, "ok")}{rail("Stopped · Cancelled", 2, "")}</div>', inbox=4, n_workers="12 workers"), crew_n="4", style="height:960px")))
 
 # drag
 drag_cols = (col("Queued", "queued", [c_q.replace("cwcard", "cwcard cdrag", 1)], cls="") + col("Routed", "routed", [c_r], cls="no")
@@ -894,6 +894,7 @@ exec(compile(open(os.path.join(HERE, "crew_part7.py"), encoding="utf-8").read(),
 exec(compile(open(os.path.join(HERE, "crew_part8.py"), encoding="utf-8").read(), "crew_part8.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "crew_part9.py"), encoding="utf-8").read(), "crew_part9.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "crew_part10.py"), encoding="utf-8").read(), "crew_part10.py", "exec"), globals())
+exec(compile(open(os.path.join(HERE, "crew_part11.py"), encoding="utf-8").read(), "crew_part11.py", "exec"), globals())
 
 # ---------------------------------------------------------------- assemble
 def build():
