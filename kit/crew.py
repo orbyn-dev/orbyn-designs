@@ -243,7 +243,7 @@ def page_head(run="Login redirect crew", sub="Lead: Fix login redirect on Claude
 
 
 def tabs(active="Map", inbox=2):
-    names = ["Map", "Board", "Lanes", f"Inbox · {inbox}" if inbox else "Inbox", "Report"]
+    names = ["Flow", "Map", "Board", "Lanes", f"Inbox · {inbox}" if inbox else "Inbox", "Report"]
     seg = '<span class="segx">' + "".join(f'<span class="{"on" if n.split(" ")[0] == active else ""}">{n}</span>' for n in names) + '</span>'
     return f'<div class="cwtabs">{seg}<span class="end">Usage 38% of the crew budget · 2h 14m</span></div>'
 
@@ -348,21 +348,22 @@ def add(group, id, title, desc, st):
 # --- decisions
 dec = f"""<div class="app uni has-side collapsed" style="width:1160px;height:auto;min-height:560px"><div class="ebody" style="grid-template-columns:minmax(0,1fr);height:auto"><main class="emain" style="grid-template-columns:minmax(0,1fr);height:auto"><div class="dec">
 <div class="bx"><h5>What Crew answers</h5><p>Without reading a transcript, a person can see who (an engine, a crew worker, or an engine’s own subagent) is working on what, why, and whether it is proven. Code, not a model, routes the work, carries the messages and decides pass or fail.</p></div>
-<div class="bx"><h5>Where it lives (no duplicate destinations)</h5><ul><li><b>Crew page</b>, one item in the sidebar after Scheduled tasks: every crew across projects, then one crew with Map, Board, Lanes, Inbox and Report tabs.</li><li><b>Crew tab</b> in the thread’s side panel, only in a thread that leads a crew: the same views for this thread’s crew, compact. “Open in Crew” goes to the page; it is the same crew, not a copy.</li><li>The lead’s thread row in the sidebar shows a crew mark and the usual amber dot when something needs you.</li></ul></div>
+<div class="bx"><h5>Where it lives (no duplicate destinations)</h5><ul><li><b>Crew page</b>, one item in the sidebar after Scheduled tasks: every crew across projects, then one crew with Flow (its home), Map, Board, Lanes, Inbox and Report tabs.</li><li><b>Crew tab</b> in the thread’s side panel, only in a thread that leads a crew: the same views for this thread’s crew, compact. “Open in Crew” goes to the page; it is the same crew, not a copy.</li><li>The lead’s thread row in the sidebar shows a crew mark and the usual amber dot when something needs you.</li></ul></div>
 <div class="bx"><h5>A node shows</h5><ul><li>Engine, then model and effort</li><li>State, in words (Running, Verifying, Needs you, Passed, Failed, Stale, Blocked, Cancelled)</li><li>What it is doing now, in plain words, and why (its brief)</li><li>Elapsed time and usage</li><li>Worktree and branch, and its file lease</li><li>Unread messages</li></ul></div>
 <div class="bx"><h5>A task card shows</h5><ul><li>Kind (plan, implement, review, test, research, ui, docs) and the outcome in a line</li><li>Engine and model, and who owns it</li><li>Checks passed of total, with a bar</li><li>Last activity, and its lease</li><li>Actions: Reassign engine, Cancel, Add check, Answer, Open</li></ul></div>
 <div class="bx"><h5>Honesty rules</h5><ul><li>An engine that reports no subagents says “Subagents not reported”, never an empty tree.</li><li>Nothing says “live” for an ACP engine. Its messages say “next turn”.</li><li>Everything in Crew is labelled <b>Preview</b>; Auto routing too. No claim of a pass rate until real numbers exist.</li><li>Colour: ink for the interface, amber only for “needs you”, red for failed, blue only while work runs.</li></ul></div>
-<div class="bx"><h5>States drawn without a cap</h5><p>Empty, one worker, many (12 and more), a deep subagent tree, failed, stale, blocked, cancelled, offline engine, engine not signed in, a worker that reports no subagents, a narrow panel (320) and a narrow window (640). Part 1 covers the Crew map and the Taskboard; Lanes, Route card, Inbox, Report and the Auto engine picker follow in part 2, and a Motion page for live updates after that.</p></div>
+<div class="bx"><h5>States drawn without a cap</h5><p>Empty, one worker, many (12 and more), a deep subagent tree, failed, stale, blocked, cancelled, offline engine, engine not signed in, a worker that reports no subagents, a narrow panel (320) and a narrow window (640). For Flow also: 14 reviewer lanes, a long fix loop, stages skipped by a repo rule, a reviewer whose engine is offline, a review still running, a replay, and the last stage in three states. Part 1 covers the Crew map and the Taskboard. Part 2 (this page) adds Flow and the reviewer lanes. Conversation lanes, the Route card, the Needs you inbox, the task report and the Auto engine picker follow, and a Motion page for live updates after that.</p></div>
+<div class="bx wide"><h5>Reviews are separate runs, and Flow is the home of Crew</h5><ul><li>Stages per task: Brief, Route, Build, Checks, Code review, Security review, Finding check, PR review, You (approve and merge). Flow draws all of them, for one task or the whole crew.</li><li>Each review lane is its own run on a read-only checkout, given the diff, the brief’s purpose and the check results, never the author’s transcript. The router prefers a different engine from the author. A Security review is always its own run and lane with its own engine badge, so it can never be mistaken for something inside Claude or Codex.</li><li>No limit on lanes. You can add one at any time, also after a pass; repo rules add lanes (for example, auth changed adds Security) and say which rule did.</li><li>Gates are decided by code, a confirmed finding or you. Model review is advisory: only confirmed findings block, and unconfirmed ones stay visible.</li><li>You are always the last stage: approve and merge, or “Merged under standing rule X”.</li></ul></div>
 <div class="bx wide"><h5>Example data</h5><p>The run is “Login redirect crew”: a lead on Claude Code (Opus 5.5) hands three tasks to Claude Code (Sonnet 5.5), Codex and OpenCode. Model names, token counts and times are examples, not measurements.</p></div>
 </div></main></div></div>"""
-add("0. Decisions", "crew-decisions", "Crew decisions", "What each node and card shows, where Crew lives in the navigation, the honesty rules and what part 1 covers.", f'<div class="stage">{dec}</div>')
+add("0. Decisions", "crew-decisions", "Crew decisions", "What each node and card shows, where Crew lives in the navigation, the honesty rules and what parts 1 and 2 cover.", f'<div class="stage">{dec}</div>')
 
 
 # --- placement: panel tab and sidebar
 def panel_crew(body, width=380, active="Map", n_inbox=2):
     strip = ("".join(f'<span class="ptab{" on" if t == "Crew" else ""}" role="tab" tabindex="0" aria-selected="{str(t == "Crew").lower()}" aria-label="{t}" title="{t}">{ic(i)}</span>'
                      for t, i in [("Diff", "diff"), ("Files", "files"), ("Browser", "globe"), ("Activity", "activity"), ("Side chat", "side"), ("Crew", "flow")]))
-    seg = '<span class="segx">' + "".join(f'<span class="{"on" if n == active else ""}">{n}</span>' for n in ["Map", "Board", "Lanes", f"Inbox · {n_inbox}", "Report"]) + '</span>'
+    seg = '<span class="segx">' + "".join(f'<span class="{"on" if n == active else ""}">{n}</span>' for n in ["Flow", "Map", "Board", "Lanes", f"Inbox · {n_inbox}", "Report"]) + '</span>'
     return (f'<aside class="panel" style="width:{width}px"><div class="ptabs btabs ico" role="tablist" aria-label="Panel tabs">{strip}'
             f'<span class="padd" aria-label="Open a tab">{ic("plus")}</span><span class="end" style="margin-left:auto;display:flex"><span class="icb" role="button" aria-label="Maximise panel">{ic("max")}</span>'
             f'<span class="icb" role="button" aria-label="Close side panel">{ic("x")}</span></span></div>'
@@ -434,19 +435,21 @@ add("1. Where Crew lives", "crew-sidebar-row", "Sidebar: Crew page and the lead�
     stage(window(page("Map", canvas(std_nodes(), std_edges(), 540) + legend()), crew_n="2")))
 
 
+exec(compile(open(os.path.join(HERE, "crew_flow.py"), encoding="utf-8").read(), "crew_flow.py", "exec"), globals())
+
 # --- Crew page: Map
 def map_page(items, ed, active="Map", banner="", extra_labels=(), h=None, **kw):
     return canvas(items + list(extra_labels), ed, h)
 
 
-add("2. Crew map", "crew-map", "Crew map",
+add("4. Crew map", "crew-map", "Crew map",
     "The live tree. The lead starts crew workers; each engine’s own subagents hang under the worker that started them. Dashed lines show who is talking to whom, and each message says whether it was delivered “live” (steered into a turn in progress) or “next turn”. Each node shows engine, model and effort, state, the step in plain words, elapsed time, usage, branch, lease and unread messages. Claude and Codex report their subagents; OpenCode doesn’t, so it says so.",
     stage(window(page("Map", canvas(std_nodes() + std_labels(), std_edges()) + legend()), crew_n="2")))
 
 # empty
 empty = (f'<div class="cwstate"><b>No workers yet</b><p>The lead hands tasks to other engines, and each worker appears here as it starts, with its subagents. Ask the lead in its thread, or start from a template.</p>'
          f'<div style="display:flex;gap:8px"><span class="btn">Open the lead thread</span><span class="ghost">How Crew works</span></div></div>')
-add("2. Crew map", "crew-map-empty", "Crew map, empty",
+add("4. Crew map", "crew-map-empty", "Crew map, empty",
     "A crew with a lead and no workers yet. It says what will happen and where to act, and offers no “Start” button because the lead starts workers.",
     stage(window(page("Map", empty, inbox=0, n_workers="no workers"), crew_n=None)))
 
@@ -454,7 +457,7 @@ add("2. Crew map", "crew-map-empty", "Crew map, empty",
 one_items = [node(0, 120, "lead", "Claude Code", "Opus 5.5 · High", "running", "Waiting on 1 worker", elapsed="14m", usage="96k tokens", branch="fix/login", lease="", w=232),
              node(290, 120, "worker", "Codex", "GPT-5.5 · Medium", "running", "Editing auth/redirect.ts", "Brief: use next when it points inside the app", "4m 12s", "38k tokens", "crew/redirect-impl", "auth/redirect.ts"),
              node(596, 120, "sub", "Collab agent · explorer", "GPT-5.5", "running", "Reading 12 files in auth/", elapsed="0:48", usage="6k tokens")]
-add("2. Crew map", "crew-map-one", "Crew map, one worker",
+add("4. Crew map", "crew-map-one", "Crew map, one worker",
     "The smallest crew: the lead, one worker and the worker’s own subagent. The canvas centres on it; it does not stretch it to fill the window.",
     stage(window(page("Map", canvas(one_items, edges([elbow(232, 186, 290, 186), elbow(554, 186, 596, 157)])) + legend(), inbox=0, n_workers="1 worker"), crew_n=None)))
 
@@ -491,7 +494,7 @@ many_page = (f'<div class="cwtool"><span class="srch">{ic("search")}Find a worke
              f'<div class="cwgrp">Collapsed<span class="num" style="margin-left:auto">1</span></div><div class="cwtree">'
              + tree_row("Sonnet 5.5 · Low", "", "cancelled", "Cancelled by you", chev=False) + '</div>'
              f'<div class="cwcap" style="padding:8px 12px">Over about 8 workers the map becomes this grouped list. Group by engine, state or task kind; search finds a worker by engine, branch, file or step. “Map” returns to the tree for the selected group.</div></div></div>')
-add("2. Crew map", "crew-map-many", "Crew map, many workers (12)",
+add("4. Crew map", "crew-map-many", "Crew map, many workers (12)",
     "Past about eight workers a drawn tree stops being readable, so the map becomes a grouped, searchable tree: group by engine, state or kind; filter to Needs you, Running or Failed; search by engine, branch, file or step. Subagents stay nested and collapse under their worker.",
     stage(window(page("Map", many_page, inbox=1, n_workers="12 workers"), crew_n="1")))
 
@@ -516,7 +519,7 @@ deep_items = [node(0, 120, "lead", "Claude Code", "Opus 5.5 · High", "running",
               node(290, 120, "worker", "Claude Code", "Sonnet 5.5 · Medium", "running", "Waiting on its subagents", "Brief: map every use of next", "9m 03s", "88k tokens", "crew/redirect-map", "none (read only)"),
               ] + di
 deep_items.append(f'<div class="cwn ksub cghost" style="left:560px;top:{70+4*82}px;width:230px"><div class="h"><b>+3 more subagents</b></div><div class="stp" style="color:var(--t3)">Show all 7</div></div>')
-add("2. Crew map", "crew-map-deep", "Crew map, deep subagent tree",
+add("4. Crew map", "crew-map-deep", "Crew map, deep subagent tree",
     "An engine’s own subagents can nest several levels (Claude’s Task agents start more Task agents). Each level indents 40 px; past four levels or about eight rows the rest collapse into “+N more subagents · Show all”. A collapsed subtree keeps its worst state: a failed subagent is visible at the top of a collapsed branch.",
     stage(window(page("Map", canvas(deep_items, edges([elbow(232, 186, 290, 186), pth("M554,186 H557 V107 H560")] + de)) + legend(), inbox=0, n_workers="1 worker · 7 subagents"), crew_n=None)))
 
@@ -545,7 +548,7 @@ states = [
     ("Subagent", node(0, 0, "sub", "Task agent · explorer", "Haiku 5.5", "running", "Reading 12 files in auth/", elapsed="0:48", usage="6k tokens", w=None).replace("position:absolute;", "position:static;").replace('left:0px;top:0px', '')),
 ]
 grid = "".join(f'<div><div class="cwcap" style="padding:0 0 6px;color:var(--t2)">{t}</div>{h}</div>' for t, h in states)
-add("2. Crew map", "crew-node-states", "Every node state",
+add("4. Crew map", "crew-node-states", "Every node state",
     "One node in each state. Needs you is the only amber, and it always has the one action it needs. Failed is red and says what happened. Stale and Blocked are quiet ink, not amber, because nothing is asked of the person yet. An engine that is offline or not signed in becomes Needs you on its tasks, with Reassign engine; Crew never falls back to another engine silently.",
     f'<div class="stage"><div class="app uni has-side collapsed" style="width:1160px;height:auto"><div class="ebody" style="grid-template-columns:minmax(0,1fr);height:auto"><main class="emain" style="grid-template-columns:minmax(0,1fr);height:auto"><div class="cwns" style="padding:22px 26px">{grid}</div></main></div></div></div>')
 
@@ -555,7 +558,7 @@ fi[1] = node(290, 0, "worker", "Claude Code", "Sonnet 5.5 · Medium", "failed", 
 fi[2] = node(290, 160, "worker", "Codex", "GPT-5.5 · Medium", "stale", "Last update 6 minutes ago: running npm test", "No heartbeat from the engine", "13m 02s", "52k tokens", "crew/redirect-tests", "auth/*.test.ts", cls="dim", label="Stale · 6m")
 fi[3] = node(290, 320, "worker", "OpenCode", "DeepSeek V4 · High", "blocked", "Waiting for the lease on auth/redirect.ts", "Held by crew/redirect-impl, which failed. Release it or reassign", "—", "0 tokens", "lead’s checkout", "wants auth/redirect.ts", cls="dim", label="Blocked")
 ban = f'<div class="cwbn red">{ic("alert")}<span><b>One worker failed.</b> Typecheck failed twice with the same error, so Crew stopped it after one change of approach.</span><span class="acts"><span class="btn">Open log</span><span class="ghost">Reassign engine</span></span></div>'
-add("2. Crew map", "crew-map-problems", "Crew map, failed, stale and blocked",
+add("4. Crew map", "crew-map-problems", "Crew map, failed, stale and blocked",
     "A failed worker, a stale one and one blocked behind the failed worker’s lease. The banner says what to do about the failure; the blocked worker explains who holds what it needs. Stale and Blocked are quiet ink, not amber. Nothing here is amber because nothing is asked of the person except the failure, which is red.",
     stage(window(page("Map", canvas(fi + [lbl(322, 136, "waiting on its lease", bold="OpenCode → Claude Code ")], std_edges([pth("M300,294 V320", "m")])) + legend(), inbox=0, banner=ban), crew_n=None)))
 
@@ -565,7 +568,7 @@ oi[2] = node(290, 160, "worker", "Codex", "GPT-5.5 · Medium", "needs", "Codex i
              acts=f'<div class="acts2"><span class="btn">Reassign engine</span><span class="ghost">Retry</span></div>')
 oi[6] = f'<div class="cwn ksub cnr" style="left:596px;top:178px;width:236px"><div class="h"><b>Codex subagents</b></div><div class="stp" style="color:var(--t2)">Unknown while Codex is offline</div></div>'
 ban2 = f'<div class="cwbn amber">{ic("plug")}<span><b>Codex isn’t running.</b> Its task is paused, not failed. The other two workers carry on.</span><span class="acts"><span class="btn">Reassign engine</span><span class="ghost">Open Codex settings</span></span></div>'
-add("2. Crew map", "crew-map-offline", "Crew map, an engine is offline",
+add("4. Crew map", "crew-map-offline", "Crew map, an engine is offline",
     "The engine process isn’t running. Its worker is paused and says so; its subagents show as unknown, not gone. Reassign engine opens the route card with every other engine and why it can or can’t take the task.",
     stage(window(page("Map", canvas(oi, std_edges(msgs=False)) + legend(), inbox=1, banner=ban2), crew_n="1")))
 
@@ -575,7 +578,7 @@ si[2] = node(290, 160, "worker", "Codex", "GPT-5.5 · Medium", "needs", "Codex i
              acts=f'<div class="acts2"><span class="btn">Sign in to Codex</span><span class="ghost">Reassign engine</span></div>')
 si[6] = oi[6].replace("Unknown while Codex is offline", "Unknown until Codex is signed in")
 ban3 = f'<div class="cwbn amber">{ic("key")}<span><b>Codex isn’t signed in.</b> The router chose it for the tests task; it won’t switch engines without you.</span><span class="acts"><span class="btn">Sign in to Codex</span><span class="ghost">Reassign engine</span></span></div>'
-add("2. Crew map", "crew-map-signedout", "Crew map, an engine isn’t signed in",
+add("4. Crew map", "crew-map-signedout", "Crew map, an engine isn’t signed in",
     "The task stays with the engine the route picked and waits for sign-in; the fix is one button. The other workers are unaffected.",
     stage(window(page("Map", canvas(si, std_edges(msgs=False)) + legend(), inbox=1, banner=ban3), crew_n="1")))
 
@@ -584,7 +587,7 @@ ai = [node(0, 120, "lead", "Claude Code", "Opus 5.5 · High", "running", "Waitin
       node(290, 120, "worker", "OpenCode", "DeepSeek V4 · High", "running", "Reading auth/redirect.ts and its callers", "Brief: review the diff for open redirects (read only)", "1m 58s", "19k tokens", "lead’s checkout", "none (read only)"),
       f'<div class="cwn ksub cnr" style="left:596px;top:140px;width:236px"><div class="h"><b>OpenCode subagents</b></div><div class="stp" style="color:var(--t2)">Subagents not reported</div><div class="why">OpenCode reports its own steps, not whether it started helpers. This is not an empty tree: the worker may be using some. Open its thread to see what it says.</div></div>',
       lbl(190, 240, "question · next turn", bold="Claude Code → OpenCode ")]
-add("2. Crew map", "crew-map-acp", "Crew map, an engine that reports no subagents",
+add("4. Crew map", "crew-map-acp", "Crew map, an engine that reports no subagents",
     "ACP engines such as OpenCode don’t report subagents and can’t be steered mid-turn. The map says “Subagents not reported” instead of drawing nothing, and every message to this worker says “next turn”. The word “live” never appears for it.",
     stage(window(page("Map", canvas(ai, edges([elbow(232, 186, 290, 186), pth("M554,186 H596", "m"), pth("M116,214 V250 H422 V214", "m")])) + legend(), inbox=0, n_workers="1 worker"), crew_n=None)))
 
@@ -603,13 +606,13 @@ def det_panel():
 
 sel_main = canvas(std_nodes("w2") + std_labels(), std_edges(), scale=0.7)
 sel_page = f'<div class="cwpg">{page_head()}{tabs("Map")}<div style="display:flex;flex:1;min-height:0"><div style="flex:1;min-width:0;display:flex">{sel_main}</div>{det_panel()}</div></div>'
-add("2. Crew map", "crew-map-selected", "Crew map, a node selected",
+add("4. Crew map", "crew-map-selected", "Crew map, a node selected",
     "Selecting a node opens its details beside the map: what it is doing and why, why this engine, branch, worktree, lease, who started it, checks, unread messages and its subagents. The actions are the same as on a task card: Open thread, Add check, Reassign engine, Cancel.",
     stage(window(sel_page, crew_n="2")))
 
 # narrow panel / narrow window
 nrw_tree = compact_tree()
-add("2. Crew map", "crew-map-narrow-panel", "Crew map in a 320 px panel",
+add("4. Crew map", "crew-map-narrow-panel", "Crew map in a 320 px panel",
     "In the side panel the map is always the nested list, never the drawn tree. A row is engine, model, state and one line of the current step; talking arrows become an “n unread” count; Open in Crew shows the drawn map.",
     stage(thread_win(panel_crew(nrw_tree, width=320))))
 
@@ -626,7 +629,7 @@ def narrow_page():
             f'<div class="cwtree" style="padding:8px 10px">{rows}</div></div>')
 
 
-add("2. Crew map", "crew-map-narrow-window", "Crew map in a narrow window (640 px)",
+add("4. Crew map", "crew-map-narrow-window", "Crew map in a narrow window (640 px)",
     "Below 640 px the sidebar is hidden behind the toggle and the Crew page uses the same nested list as the panel, full width. Filters scroll sideways; the details open as a sheet over the list.",
     stage(window(narrow_page(), collapsed=True, style="width:640px")))
 
@@ -668,14 +671,14 @@ c_stop = card("ui", "Redirect screen copy", "Claude Code", "Sonnet 5.5", (0, 1, 
 
 board_cols = (col("Queued", "queued", [c_q]) + col("Routed", "routed", [c_r]) + col("Running", "running", [c_run1, c_run2]) + col("Verifying", "verifying", [c_ver])
               + col("Needs you", "needs", [c_need], amber=True) + rail("Passed", 3, "ok") + rail("Stopped · Cancelled", 2, ""))
-add("3. Taskboard", "crew-board", "Taskboard",
+add("5. Taskboard", "crew-board", "Taskboard",
     "A card is a brief. Columns are the run states in the order work moves through them: Queued, Routed, Running, Verifying, Needs you, then Passed and Stopped or Cancelled, which are collapsed into narrow rails (open one to see its cards, or use the expanded view). Crew, not the person, moves cards; the person can cancel, reassign, add a check, answer or open. Needs you is the only amber.",
     stage(window(page("Board", f'<div class="cwboard">{board_cols}</div>', inbox=1), crew_n="1")))
 
 exp_cols = (col("Queued", "queued", [c_q]) + col("Routed", "routed", [c_r]) + col("Running", "running", [c_run1, c_run2]) + col("Verifying", "verifying", [c_ver])
             + col("Needs you", "needs", [c_need], amber=True) + col("Passed", "passed", [c_pass, card("test", "Run the redirect tests on main", "Codex", "GPT-5.5 · Low", (4, 4, 0), "31m ago", lease="read only")], 3)
             + col("Stopped · Cancelled", "stopped", [c_stop], 2))
-add("3. Taskboard", "crew-board-expanded", "Taskboard, all seven columns",
+add("5. Taskboard", "crew-board-expanded", "Taskboard, all seven columns",
     "With the sidebar hidden, or in a larger window, every column is open. A column that doesn’t fit scrolls sideways; its header stays pinned.",
     stage(window(page("Board", f'<div class="cwboard" style="padding:14px 16px">{exp_cols}</div>', inbox=1), side=False, collapsed=True, crew_n=None)))
 
@@ -692,7 +695,7 @@ anat = (f'<div style="display:grid;grid-template-columns:320px minmax(0,1fr);gap
         f'<div><b>Lease</b></div><div>The files the worker may change. “read only” when it shares the lead’s checkout.</div>'
         f'<div><b>Actions</b></div><div>Open (the worker’s thread), Add check, Reassign engine, Cancel. Answer replaces them on a card that needs you. They show on hover and keyboard focus; on touch they are in the card menu.</div>'
         f'</div></div>')
-add("3. Taskboard", "crew-card", "Task card anatomy",
+add("5. Taskboard", "crew-card", "Task card anatomy",
     "Every part of a card, and what it says. Actions appear on hover or focus and stay out of the way at rest.",
     f'<div class="stage"><div class="app uni has-side collapsed" style="width:1160px;height:auto"><div class="ebody" style="grid-template-columns:minmax(0,1fr);height:auto"><main class="emain" style="grid-template-columns:minmax(0,1fr);height:auto">{anat}</main></div></div></div>')
 
@@ -724,14 +727,14 @@ for id_, title, desc, pos, inner in [
     ("crew-card-addcheck", "Add a check", "Checks are unlimited and can be added at any time, also after a pass. The form takes a kind, a command and what to expect.", "left:440px;top:170px", addchk),
     ("crew-card-answer", "Answer from the card", "A card that needs you carries its question. The answer says how it will be delivered: live for Claude and Codex, next turn for ACP engines.", "left:440px;top:150px", answer)]:
     w_ = window(page("Board", f'<div class="cwboard">{board_cols}</div>', inbox=1) + ov(inner, pos), crew_n="1")
-    add("3. Taskboard", id_, title, desc, stage(w_))
+    add("5. Taskboard", id_, title, desc, stage(w_))
 
 # empty / one / many board
-add("3. Taskboard", "crew-board-empty", "Taskboard, empty",
+add("5. Taskboard", "crew-board-empty", "Taskboard, empty",
     "No tasks yet. Cards are briefs the lead writes; a person can ask the lead for one.",
     stage(window(page("Board", f'<div class="cwboard">{col("Queued", "queued", [])}{col("Routed", "routed", [])}{col("Running", "running", [])}{col("Verifying", "verifying", [])}{col("Needs you", "needs", [], amber=True)}{rail("Passed", 0, "ok")}{rail("Stopped · Cancelled", 0, "")}</div>'
                           f'<div class="cwcap" style="padding:0 24px 24px;max-width:520px">No tasks yet. When the lead hands work to another engine, a card appears under Queued, then moves to Routed once an engine is chosen.</div>', inbox=0, n_workers="no workers"), crew_n=None)))
-add("3. Taskboard", "crew-board-one", "Taskboard, one task",
+add("5. Taskboard", "crew-board-one", "Taskboard, one task",
     "One card in Running; the other columns stay as quiet headers with a zero, so the order of the work is still visible.",
     stage(window(page("Board", f'<div class="cwboard">{col("Queued", "queued", [])}{col("Routed", "routed", [])}{col("Running", "running", [c_run1])}{col("Verifying", "verifying", [])}{col("Needs you", "needs", [], amber=True)}{rail("Passed", 0, "ok")}{rail("Stopped · Cancelled", 0, "")}</div>', inbox=0, n_workers="1 worker"), crew_n=None)))
 
@@ -741,7 +744,7 @@ many_run = "".join(card(k, t, e, m, ch, la, lease=ls) for k, t, e, m, ch, la, ls
     ("implement", "Move session helpers to auth/session.ts", "Claude Code", "Sonnet 5.5", (0, 2, 0), "now", "auth/session.ts"),
     ("test", "Add tests for the redirect", "Codex", "GPT-5.5", (1, 2, 0), "now", "auth/*.test.ts"),
     ("research", "List every caller of redirect()", "OpenCode", "DeepSeek V4", (0, 1, 0), "now", "read only")])
-add("3. Taskboard", "crew-board-many", "Taskboard, many tasks and a long column",
+add("5. Taskboard", "crew-board-many", "Taskboard, many tasks and a long column",
     "A column shows as many cards as fit and ends with “+N more”; it scrolls inside the column, and the header stays. 12 tasks here: 8 running. Filters above the board narrow it by engine, kind or state; the count in the header is always the real total.",
     stage(window(page("Board", f'<div class="cwtool"><span class="srch">{ic("search")}Find a task</span><span class="fil on">All 31</span><span class="fil">Claude Code 14</span><span class="fil">Codex 11</span><span class="fil">OpenCode 6</span><span class="fil">{ic("down")}Kind: any</span></div>'
                           f'<div class="cwboard">{col("Queued", "queued", [c_q, card("docs", "Update the CHANGELOG", "Not routed yet", "", None, "2m ago", lease="CHANGELOG.md"), card("docs", "Add the redirect rule to the docs", "Not routed yet", "", None, "3m ago", lease="docs/login.md"), MORE.format(6)], 9)}'
@@ -757,7 +760,7 @@ drag_cols = (col("Queued", "queued", [c_q.replace("cwcard", "cwcard cdrag", 1)],
              + '<div class="cwcol crail cdrop" style="flex:0 0 150px;align-items:stretch;padding:10px"><div class="cwdrop">' + ic("stop") + 'Drop to cancel this task</div><span class="nmv" style="margin:auto">Stopped · Cancelled</span></div>')
 drag_cols = drag_cols.replace('<div class="cwcol crail cok" style="flex:0 0 120px;background:var(--sel);box-shadow:inset 0 0 0 1.5px var(--t3)"><span class="nmv">Passed</span><span class="num">3</span></div>',
                               '<div class="cwcol crail cno" style="flex:0 0 40px"><span class="num">3</span><span class="nmv">Passed</span></div>')
-add("3. Taskboard", "crew-board-drag", "Taskboard, dragging a card",
+add("5. Taskboard", "crew-board-drag", "Taskboard, dragging a card",
     "A person can drag a card in only two ways: onto Stopped · Cancelled to cancel it (a confirmation follows), or onto an engine chip to reassign. Every other column dims and says nothing can be dropped there, because Crew moves cards by what the work does, never by hand. The card follows the pointer with a shadow, and Escape drops it back.",
     stage(window(page("Board", f'<div class="cwboard">{drag_cols}</div>', inbox=1), crew_n="1")))
 
@@ -765,7 +768,7 @@ add("3. Taskboard", "crew-board-drag", "Taskboard, dragging a card",
 move_cols = (col("Queued", "queued", []) + col("Routed", "routed", [c_r]) + col("Running", "running", [c_run1, c_run2])
              + col("Verifying", "verifying", [c_ver.replace('class="cwcard ', 'class="cwcard csel ', 1)])
              + col("Needs you", "needs", [c_need], amber=True) + rail("Passed", 3, "ok") + rail("Stopped · Cancelled", 2, ""))
-add("3. Taskboard", "crew-board-moved", "Taskboard, a card has just moved",
+add("5. Taskboard", "crew-board-moved", "Taskboard, a card has just moved",
     "When Crew moves a card, the card is outlined for two seconds in the new column and the old column’s count changes. Here the tests task has just moved from Running to Verifying. With reduced motion the outline appears without the move. The motion is on the Motion page.",
     stage(window(page("Board", f'<div class="cwboard">{move_cols}</div>', inbox=1), crew_n="1")))
 
@@ -780,13 +783,13 @@ def board_list(w640=False):
             + acc("Verifying", "verifying", 1) + acc("Routed", "routed", 1) + acc("Queued", "queued", 1) + acc("Passed", "passed", 3) + acc("Stopped · Cancelled", "stopped", 2) + '</div>')
 
 
-add("3. Taskboard", "crew-board-narrow-panel", "Taskboard in a 320 px panel",
+add("5. Taskboard", "crew-board-narrow-panel", "Taskboard in a 320 px panel",
     "In a narrow panel the board is a list of state groups: Needs you opens first, then Running; the rest are collapsed with their counts. A card keeps its kind, outcome, engine, checks and last activity. Actions are in the card’s ⋯ menu.",
     stage(thread_win(panel_crew(board_list(), width=320, active="Board"))))
-add("3. Taskboard", "crew-board-narrow-window", "Taskboard in a narrow window (640 px)",
+add("5. Taskboard", "crew-board-narrow-window", "Taskboard in a narrow window (640 px)",
     "Below 640 px the Crew page shows the same state-group list, full width, with the sidebar behind the toggle.",
     stage(window(f'<div class="cwpg"><div class="ph"><h3>Crew{preview()}</h3><span class="sub">Login redirect crew · 3 workers</span></div>'
-                 f'<div class="cwtabs" style="padding:8px 14px;overflow:hidden"><span class="segx"><span>Map</span><span class="on">Board</span><span>Lanes</span><span>Inbox · 2</span><span>Report</span></span></div>{board_list()}</div>', collapsed=True, style="width:640px")))
+                 f'<div class="cwtabs" style="padding:8px 14px;overflow:hidden"><span class="segx"><span>Flow</span><span>Map</span><span class="on">Board</span><span>Lanes</span><span>Inbox · 2</span><span>Report</span></span></div>{board_list()}</div>', collapsed=True, style="width:640px")))
 
 
 # ---------------------------------------------------------------- assemble
@@ -796,7 +799,7 @@ def build():
     html = html.replace("</style>", CSS + "</style>", 1)
     toc = "".join(f'<a href="#{i}">{t}</a>' for g, i, t, d, s in SECTIONS)
     lede = ("Orbyn Crew, in Preview: a lead thread on any engine hands tasks to other engines, the engines talk to each other, and code decides pass or fail. These are the screens that let a person see "
-            "who is working on what, why, and whether it is proven, without reading a transcript. Part 1 draws where Crew lives, the Crew map and the Taskboard in every state; Lanes, the Route card, the Needs you inbox, "
+            "who is working on what, why, and whether it is proven, without reading a transcript. Parts 1 and 2 draw where Crew lives, the Flow view with its reviewer lanes and findings, the Crew map and the Taskboard in every state; conversation lanes, the Route card, the Needs you inbox, "
             "the task report and the Auto picker follow. It reuses the Engineering chat, tool-call rows, side-panel tabs, unified title bar and the shared tokens, so nothing here is a second chat.")
     head_tail = (f'<div class="wrap">\n  <header>\n    <div>\n      <h1>Orbyn Crew Designs</h1>\n      <p class="lede">{lede}</p>\n'
                  f'      <nav class="toc" aria-label="Screens">{toc}</nav>\n    </div>\n'
