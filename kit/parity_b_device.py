@@ -47,21 +47,32 @@ def build(B, s):
     changes_stub = ('<div class="x2empty"><span>Changes</span></div>')
     add('device-launcher', 'Device: the + launcher entry', F(
         'device-launcher', 'Device: the + launcher entry',
-        'Device sits beside Browser in the + launcher. Choosing it opens a Device tab. Until the tools are set up the tab opens the setup hub (next frames); afterwards it opens the last device. The entry is on desktop only: the web app and a phone show it disabled with “Needs the desktop app”. Today this entry is the disabled one in the parity list (H20).',
+        'Device sits beside Browser in the + launcher. Choosing it opens a Device tab. Until the tools are set up the tab opens the setup hub (next frames); afterwards it opens the last device. Devices work in the desktop app and in the local web app, wherever the computer that runs Orbyn’s service has the toolchain (Xcode for iOS, the Android tools for Android). Where it does not, the entry is shown disabled with the reason (next frame). A phone is excluded: the entry is not shown there. Today this entry is the disabled one in the parity list (H20).',
         panel(strip([('Changes', 'i-diff')], 'Changes', plus_on=True), body_changes(), phd('Changes')),
         menu(LAUNCH, 'right:100px;top:78px;width:230px', 'Open a tab')))
+
+    m_dis = menu(LAUNCH, 'right:100px;top:78px;width:260px', 'Open a tab')
+    m_dis = re.sub(r'<div class="mi" role="menuitem" tabindex="0">(<svg[^>]*><use href="#i-phone"/></svg>)Device<span class="k">[^<]*</span></div>',
+                   lambda m: ('<div class="mi" role="menuitem" aria-disabled="true" style="opacity:.55;cursor:default">%sDevice</div>'
+                              '<div class="mi" style="margin-top:-8px;padding-top:0;height:auto;color:var(--t3);font-size:11.5px;line-height:1.4;cursor:default;white-space:normal;align-items:flex-start">'
+                              '<span style="width:14px;flex:none"></span><span>Needs Xcode or the Android tools on the computer that runs Orbyn’s service. This one has neither.</span></div>' % m.group(1)), m_dis, count=1)
+    assert 'aria-disabled="true"' in m_dis
+    add('device-launcher-disabled', 'Device: the entry where there is no toolchain', F(
+        'device-launcher-disabled', 'Device: the entry where the toolchain is missing',
+        'Where the computer that runs Orbyn’s service has neither Xcode nor the Android tools, Device stays in the + launcher but is disabled, with the reason under it in plain words. It is not hidden, so nobody looks for it. Choosing it does nothing; the reason names what to install, and the setup hub (reached from the Details popover’s Tools row) lists the steps. A phone does not show the entry at all.',
+        panel(strip([('Changes', 'i-diff')], 'Changes', plus_on=True), body_changes(), phd('Changes')), m_dis))
 
     # ---------------------------------------------------------------- setup hub (H21)
     foot_btn = lambda *b: foot(*b)
     s1 = pbody(steps_head(1, ['Platform', 'Tools', 'Agent access']),
-               h4('Choose a platform', 'Devices run on this computer. You can add the other platform later.'),
+               h4('Choose a platform', 'Devices run on the computer that runs Orbyn’s service, this Mac. You can add the other platform later.'),
                '<div class="pb-cards">'
                '<div class="pb-card on">%s<b>iOS Simulator</b><small>iPhone and iPad simulators from Xcode. Needs a Mac.</small>%s</div>'
                '<div class="pb-card">%s<b>Android Emulator</b><small>Pixel and other virtual devices from the Android SDK.</small></div></div>'
                % (svg('i-phone', 'ic lg'), chip('ok', 'Available on this Mac'), svg('i-phone', 'ic lg')))
     add('device-setup-hub', 'Device: setup, platform (step 1 of 3)', F(
         'device-setup-hub', 'Device: setup, platform (step 1 of 3)',
-        'The setup hub is three steps: Platform, Tools, Agent access. The Device tab shows it the first time and whenever a tool is missing. Step 1 picks the platform; a platform this computer cannot run is dimmed with the reason (the next frame). Nothing is installed or started until the person continues.',
+        'The setup hub is three steps: Platform, Tools, Agent access. The Device tab shows it the first time and whenever a tool is missing. Step 1 picks the platform; a platform this computer cannot run is dimmed with the reason (the next frame). Nothing is started until the person continues, and Orbyn installs no toolchain: step 2 checks what is there and shows the vendor’s steps for what is not.',
         P(dev_body('', s1, foot_btn('<span class="pb-sp"></span>', btn('Continue', 'btn'))), tabs=[('Changes', 'i-diff'), ('Device', 'i-phone')], active='Device', name='Device')))
 
     s1w = pbody(steps_head(1, ['Platform', 'Tools', 'Agent access']),
@@ -85,55 +96,54 @@ def build(B, s):
                tool_row('agent-device', 'Lets an agent tap, type and read the screen. Optional; installs into Orbyn’s own folder.', btn('Install', 'ghost')))
     add('device-setup-tools-ios', 'Device: setup, tools for iOS (step 2 of 3)', F(
         'device-setup-tools-ios', 'Device: setup, tools for iOS (step 2 of 3)',
-        'Each tool is a row with its found version and a state: Ready, Missing (with an Install button or the command to run), or Needs an update. Required tools block Continue; agent-device is optional and only needed if an agent will use devices (step 3). Orbyn never installs outside its own folder without showing the command first.',
+        'Each tool is a row with its found version and a state: Ready, Missing (with the vendor’s steps) or Needs an update. Orbyn installs no toolchain: Xcode and its runtimes come from Apple, so a missing row shows the steps and a link. Required tools block Continue. agent-device, Orbyn’s own helper, is optional until step 3 and is the one thing Orbyn installs, into its own folder.',
         P(dev_body('', s2, foot_btn('%s' % '<span class="t3">2 of 3 ready · agent-device is optional</span>', '<span class="pb-sp"></span>', btn('Back', 'ghost'), btn('Continue', 'btn'))),
           tabs=[('Changes', 'i-diff'), ('Device', 'i-phone')], active='Device', name='Device')))
 
     s2a = pbody(steps_head(2, ['Platform', 'Tools', 'Agent access']),
                 h4('Tools for the Android Emulator'),
-                tool_row('Platform tools (adb)', 'Not found on this computer · 12 MB', chip('', 'Missing') + btn('Install', 'ghost')),
-                tool_row('Android Emulator', 'Not found · 340 MB', chip('', 'Missing') + btn('Install', 'ghost')),
-                tool_row('System image: Pixel 8, Android 15', 'Not found · 1.4 GB', chip('', 'Missing') + btn('Install', 'ghost')),
-                '<div class="pb-snap pbwrap">%s<div class="pbtx"><b>Or run the commands yourself</b><small>sdkmanager "platform-tools" "emulator" "system-images;android-35;google_apis;arm64-v8a"</small></div>%s</div>'
+                tool_row('Platform tools (adb)', 'Not found on this computer', chip('', 'Missing') + btn('Show steps', 'ghost')),
+                tool_row('Android Emulator', 'Not found on this computer', chip('', 'Missing') + btn('Show steps', 'ghost')),
+                tool_row('System image: Pixel 8, Android 15', 'Not found on this computer', chip('', 'Missing') + btn('Show steps', 'ghost')),
+                '<div class="pb-snap pbwrap">%s<div class="pbtx"><b>Steps from the Android developers (example)</b><small>Install with Android Studio’s SDK Manager, or run: sdkmanager "platform-tools" "emulator" "system-images;android-35;google_apis;arm64-v8a"</small></div>%s</div>'
                 % (svg('i-term'), btn('Copy', 'ghost')))
     add('device-setup-tools-android', 'Device: setup, tools for Android', F(
         'device-setup-tools-android', 'Device: setup, tools for Android (nothing installed yet)',
-        'With nothing installed every required row says Missing. Install all three at once with Install (each row has its own), or copy the sdkmanager command and run it in a terminal: Orbyn checks again when the window is focused. Sizes are shown before anything downloads.',
-        P(dev_body('', s2a, foot_btn('<span class="t3">0 of 3 ready</span>', '<span class="pb-sp"></span>', btn('Back', 'ghost'), btn('Install all', 'btn'))),
+        'With nothing installed every required row says Missing and offers Show steps, which opens the vendor’s own instructions with their domain. Orbyn downloads and installs none of these tools. The command can be copied and run in a terminal; Orbyn checks again when the window is focused, or on Check again. The exact commands are examples that Engineering confirms against the Android tools.',
+        P(dev_body('', s2a, foot_btn('<span class="t3">0 of 3 ready</span>', '<span class="pb-sp"></span>', btn('Back', 'ghost'), btn('Check again', 'ghost'))),
           tabs=[('Changes', 'i-diff'), ('Device', 'i-phone')], active='Device', name='Device')))
 
     s2i = pbody(steps_head(2, ['Platform', 'Tools', 'Agent access']),
-                h4('Installing'),
-                row('Platform tools (adb)', 'Downloaded · verified', chip('ok', 'Ready'), 'i-wrench'),
-                row('Android Emulator', '212 of 340 MB', progress(62), 'i-wrench'),
-                row('System image: Pixel 8, Android 15', 'Waits for the emulator', chip('', 'Queued'), 'i-wrench'),
-                '<div class="pb-log"><span>$ sdkmanager "emulator"</span><span><b>[=====     ]</b> 62% Downloading emulator-darwin-aarch64.zip</span></div>')
-    add('device-setup-installing', 'Device: setup, installing', F(
-        'device-setup-installing', 'Device: setup, installing tools',
-        'Rows install one after another. The running row shows a progress bar and the number of megabytes; queued rows say what they wait for. The log is the real command output, selectable, and can be collapsed. Leaving the tab does not stop the install; there is no Cancel on a running install (it cannot be stopped safely).',
-        P(dev_body('', s2i, foot_btn('<span class="t3">1 of 3 ready</span>', '<span class="pb-sp"></span>', btn('Back', 'ghost'), '<span class="btn" style="opacity:.5">Continue</span>')),
+                h4('Installing agent-device', 'Orbyn’s own helper. It goes into Orbyn’s folder and nothing else on this computer changes.'),
+                row('Xcode command line tools', '16.2', chip('ok', 'Ready'), 'i-wrench'),
+                row('iOS Simulator runtime', 'iOS 18.2', chip('ok', 'Ready'), 'i-wrench'),
+                row('agent-device', '212 of 340 KB', progress(62), 'i-wrench'),
+                '<div class="pb-log"><span>$ orbyn install agent-device</span><span><b>[=====     ]</b> 62% Downloading agent-device-0.9.3.tgz</span></div>')
+    add('device-setup-installing', 'Device: setup, installing agent-device', F(
+        'device-setup-installing', 'Device: setup, installing agent-device',
+        'The one thing Orbyn installs is its own helper, agent-device, into Orbyn’s own folder; Xcode, runtimes and the Android tools are never installed by Orbyn. The running row shows a progress bar and the size; the log is the real command output, selectable, and can be collapsed. Leaving the tab does not stop the install; there is no Cancel on a running install (it cannot be stopped safely).',
+        P(dev_body('', s2i, foot_btn('<span class="t3">2 of 3 ready</span>', '<span class="pb-sp"></span>', btn('Back', 'ghost'), '<span class="btn" style="opacity:.5">Continue</span>')),
           tabs=[('Changes', 'i-diff'), ('Device', 'i-phone')], active='Device', name='Device')))
 
     s2f = pbody(steps_head(2, ['Platform', 'Tools', 'Agent access']),
-                h4('Installing'),
-                row('Platform tools (adb)', 'Downloaded · verified', chip('ok', 'Ready'), 'i-wrench'),
-                row('Android Emulator', 'Could not download. The connection dropped at 212 MB.', chip('err', 'Failed') + btn('Try again', 'ghost'), 'i-wrench'),
-                row('System image: Pixel 8, Android 15', 'Not started', chip('', 'Queued'), 'i-wrench'),
-                '<div class="pb-log"><span>$ sdkmanager "emulator"</span><span class="bad">Error: Connection reset (java.net.SocketException)</span></div>')
-    add('device-setup-failed', 'Device: setup, install failed', F(
-        'device-setup-failed', 'Device: setup, an install failed',
-        'A failed install keeps the rows before it Ready, says what failed in plain words, shows the real error line in the log, and offers Try again. The rows after it wait. Red is used only on the failed row’s chip and the log line.',
-        P(dev_body('', s2f, foot_btn('<span class="t3">1 of 3 ready</span>', '<span class="pb-sp"></span>', btn('Copy log', 'ghost'), btn('Back', 'ghost'))),
+                h4('Installing agent-device'),
+                row('Xcode command line tools', '16.2', chip('ok', 'Ready'), 'i-wrench'),
+                row('iOS Simulator runtime', 'iOS 18.2', chip('ok', 'Ready'), 'i-wrench'),
+                row('agent-device', 'Could not download. The connection dropped at 212 KB.', chip('err', 'Failed') + btn('Try again', 'ghost'), 'i-wrench'),
+                '<div class="pb-log"><span>$ orbyn install agent-device</span><span class="bad">Error: Connection reset (ECONNRESET)</span></div>')
+    add('device-setup-failed', 'Device: setup, an install failed', F(
+        'device-setup-failed', 'Device: setup, agent-device could not be installed',
+        'A failed install keeps the rows before it Ready, says what failed in plain words, shows the real error line in the log, and offers Try again. agent-device is optional, so Continue stays available and agents simply cannot use devices until it is installed. Red is used only on the failed row’s chip and the log line.',
+        P(dev_body('', s2f, foot_btn('<span class="t3">2 of 3 ready</span>', '<span class="pb-sp"></span>', btn('Copy log', 'ghost'), btn('Back', 'ghost'), btn('Continue', 'btn'))),
           tabs=[('Changes', 'i-diff'), ('Device', 'i-phone')], active='Device', name='Device')))
 
     s3 = pbody(steps_head(3, ['Platform', 'Tools', 'Agent access']),
-               h4('Agent access', 'Decide whether agents can use devices. This is off until you turn it on, and you can change it any time in this tab’s menu.'),
+               h4('Agent access', 'Decide whether agents can use devices. This is off until you turn it on. Off means agents cannot use devices at all. You can change it any time in this tab’s menu.'),
                row('Let agents use devices', 'Agents can open a device, tap, type and take screenshots. They cannot install apps or change device settings without asking.', toggle(False), 'i-agent'),
-               row('Ask each time', 'When on, an agent asks before it uses a device in a thread.', toggle(True), 'i-shield'),
                '<div class="pb-snap pbwrap">%s<div class="pbtx"><b>You can always take over</b><small>Touching the device pauses the agent until you hand it back.</small></div></div>' % svg('i-cursor'))
     add('device-setup-access', 'Device: setup, agent access (step 3 of 3)', F(
         'device-setup-access', 'Device: setup, agent access (step 3 of 3)',
-        'The permission toggle (H27): agents use devices only when this is on, and it starts off. With Ask each time on (the default once access is on), the first use in a thread asks (see Agent device permission). The agent-device command line tool from step 2 is what an agent drives; without it this step says “agent-device is not installed” and stays off.',
+        'The permission toggle (H27): it starts off, and Off means agents cannot use devices at all. When it is on, each request from an agent asks for Allow once, Allow for this thread or Deny (see Agent device permission). In Autopilot Full the lead may answer those requests, but only after the person has turned this on. The agent-device helper from step 2 is what an agent drives; without it this step says “agent-device is not installed” and stays off.',
         P(dev_body('', s3, foot_btn('<span class="pb-sp"></span>', btn('Back', 'ghost'), btn('Finish', 'btn'))),
           tabs=[('Changes', 'i-diff'), ('Device', 'i-phone')], active='Device', name='Device')))
 
@@ -154,11 +164,10 @@ def build(B, s):
     tv = pbody(h4('Tool versions', 'Checked when the Device tab opens and once a day. Orbyn compares each tool with the version it was tested with.'),
                ver_row('Xcode command line tools', '16.2', '', chip('ok', 'Up to date')),
                ver_row('iOS Simulator runtime', 'iOS 18.2', 'iOS 18.4', chip('info', 'Update available') + btn('Update', 'ghost')),
-               ver_row('agent-device', '0.9.3', '0.9.3', chip('ok', 'Up to date')),
-               row('Keep tools up to date', 'Install updates for tools Orbyn installed itself, when no device is running.', toggle(False), 'i-refresh'))
+               ver_row('agent-device', '0.9.3', '0.9.3', chip('ok', 'Up to date')))
     add('device-tool-versions', 'Device: tool versions', F(
         'device-tool-versions', 'Device: tool versions',
-        'The version check (H31) lists each tool with what is installed and the latest tested version. A row with an update shows Update; tools Orbyn did not install (Xcode) are never updated by Orbyn and say where to update them. Auto install is a switch and is off by default: when on, only tools Orbyn installed are updated, and never while a device is running. The agent-visible form of this list is the device tools in Tools (N11): device_list, device_open, device_screenshot and device_close.',
+        'The version check (H31) lists each tool with what is installed and the latest tested version. A row with an update shows Update, which opens the vendor’s steps with a link and its domain (next frames). Orbyn does not download or install toolchains and has no auto install in the beta. Versions are checked when the Device tab opens and once a day. The agent-visible form of this list is the device tools in Tools (N11): device_list, device_open, device_screenshot and device_close.',
         P(dev_body('', tv, foot_btn('<span class="t3">Checked 14:02</span>', '<span class="pb-sp"></span>', btn('Check now', 'ghost', 'i-refresh'))),
           tabs=[('Changes', 'i-diff'), ('Device', 'i-phone')], active='Device', name='Device')))
 
@@ -183,11 +192,14 @@ def build(B, s):
 
     tvu = pbody(banner('', 'i-alert', 'The iOS Simulator runtime is older than the version Orbyn was tested with. Devices still start; some screens may look different.', ''),
                 ver_row('iOS Simulator runtime', 'iOS 17.5', 'iOS 18.4', chip('info', 'Update available') + btn('Update', 'btn')),
-                '<div class="pb-log"><span>$ xcodebuild -downloadPlatform iOS</span><span><b>[=====    ]</b> 54% 4.3 of 7.9 GB</span></div>')
-    add('device-tool-versions-updating', 'Device: updating a tool', F(
-        'device-tool-versions-updating', 'Device: updating a tool',
-        'Update downloads in the background with a progress line like an install. A tool that is older than the tested version warns but does not block; one that is too old to run blocks the device and says so in the setup hub.',
-        P(dev_body('', tvu), tabs=[('Changes', 'i-diff'), ('Device', 'i-phone')], active='Device', name='Device')))
+                '<div class="pb-snap pbwrap">%s<div class="pbtx"><b>How to update the iOS Simulator runtime (example)</b><small>Open Xcode › Settings › Components, choose iOS 18.4 and select Get. Or run: xcodebuild -downloadPlatform iOS</small></div>%s</div>' % (svg('i-term'), btn('Copy', 'ghost')),
+                row('Apple’s instructions', 'developer.apple.com · opens in your browser', btn('Open', 'ghost', 'i-share') + chip('', 'Example'), 'i-globe'),
+                '<p class="t3" style="font-size:12px;margin:2px 0">Orbyn does not download or install this. Update it with Xcode, then check again.</p>')
+    add('device-tool-versions-steps', 'Device: updating a tool, the vendor’s steps', F(
+        'device-tool-versions-steps', 'Device: updating a tool, the vendor’s steps',
+        'Update opens the vendor’s steps in the panel: what to do in plain words, the command to copy, and a link to the vendor’s official page with its domain. The exact commands and URLs are examples that Engineering confirms for each tool. Orbyn downloads nothing and shows no progress, because it does not run the update. A tool that is older than the tested version warns but does not block; one that is too old to run blocks the device and says so in the setup hub. Check again re-reads the versions.',
+        P(dev_body('', tvu, foot_btn('<span class="t3">Checked 14:02</span>', '<span class="pb-sp"></span>', btn('Check again', 'ghost', 'i-refresh'))),
+          tabs=[('Changes', 'i-diff'), ('Device', 'i-phone')], active='Device', name='Device')))
 
     # ---------------------------------------------------------------- live device
     add('device-none', 'Device: no device', F(
@@ -239,7 +251,7 @@ def build(B, s):
     # ---------------------------------------------------------------- input (H23)
     add('device-input-touch', 'Device: touch and buttons', F(
         'device-input-touch', 'Device: touch and buttons',
-        'Click is a touch, drag is a swipe, scroll scrolls. A ring shows where the touch is. The rail has Home (iOS) or Back, Home and Recents (Android), Rotate, Power, Type text and Device tools. Each button has a tooltip and a keyboard shortcut (⌘⇧H for Home, ⌘← and ⌘→ for rotate). Power locks the screen; a long press shuts the device down after asking.',
+        'Click is a touch, drag is a swipe, scroll scrolls. A ring shows where the touch is. The rail has Home (iOS) or Back, Home and Recents (Android), Rotate, Power, Type text and Device tools. Each button has a tooltip and the Simulator’s own shortcut (⌘⇧H for Home, ⌘← and ⌘→ for rotate), which work only while the device view has focus; outside it ⌘← and ⌘→ keep their normal meaning in text. ⌘⇧D opens the Device tab. Power locks the screen; a long press shuts the device down after asking.',
         P(run(scr=dict(touch=(100, 160)), rl=dict(active='Home')))))
 
     add('device-input-text', 'Device: type text', F(
@@ -311,31 +323,22 @@ def build(B, s):
         menu([('i-share', 'Float over chat', '', ''), ('i-edit', 'Rename', '', ''), ('i-sliders', 'Device tools', '', ''), '-', ('i-gear', 'Setup and tools…', '', ''), ('i-agent', 'Agent access…', '', ''), '-', ('i-stop', 'Shut down', '', '')],
              'right:14px;top:158px;width:220px', 'Device menu')))
 
-    # ---------------------------------------------------------------- 3D and fold (H24, H25): Planned
-    td = ('<div class="pb-wrap">%s<div class="pb-3d">%s</div>%s</div>'
-          % (dev_bar('iPhone 16', 'iOS 18.2', 'Running'), screen(), foot(PLANNED, '<span>3D device view needs device models that are not in Orbyn yet.</span>')))
-    add('device-3d', 'Device: 3D view (Planned)', F(
-        'device-3d', 'Device: 3D view',
-        '<span class="st planned" style="vertical-align:middle"><i class="sd"></i>Planned</span> Orbyn has no 3D device models, so this view is not in the beta; the parity list records it as not doable until models exist. It is drawn so the tab’s header has a place for it: a View button (Flat, 3D) that is hidden while there is nothing to show. Dragging would turn the device; the screen stays live.',
-        P(td)))
-
-    fold_body = ('<div class="pb-wrap">%s<div class="pb-3d"><div class="pb-fold">%s%s</div></div>%s</div>'
-                 % (dev_bar('Pixel Fold', 'Android 15'), screen(), screen(), foot(PLANNED, '<span class="pb-sp"></span>', btn('Fold', 'ghost'), btn('Unfold', 'ghost'))))
-    add('device-fold', 'Device: Android fold controls (Planned)', F(
-        'device-fold', 'Device: fold and hinge controls',
-        '<span class="st planned" style="vertical-align:middle"><i class="sd"></i>Planned</span> Fold and Unfold for a foldable Android emulator need a foldable device tool chain that Orbyn does not have; the parity list marks it not doable for now. The controls are drawn so the header does not move when they arrive: they appear only for a foldable device.',
-        P(fold_body)))
-
     # ---------------------------------------------------------------- tools drawer (H26)
     def drawer(active, content):
         tabs = [('Appearance', 'i-sun'), ('Text', 'i-text'), ('Accessibility', 'i-eye'), ('Location', 'i-pin'), ('Permissions', 'i-shield'), ('Push', 'i-bell')]
         return ('<div class="pb-drawer" role="region" aria-label="Device tools"><div class="pb-dtabs" role="tablist">%s<span class="pb-sp"></span>'
-                '<b class="pb-dn">%s</b><span class="icb" role="button" aria-label="Close tools" style="width:26px;height:26px">%s</span></div><div class="pb-dc">%s</div></div>'
-                % (''.join('<span class="%s" role="tab" aria-label="%s" title="%s">%s</span>' % ('on' if n == active else '', n, n, svg(i, 'ic sm')) for n, i in tabs), active, svg('i-x'), content))
+                '<b class="pb-dn">%s</b><span class="icb" role="button" aria-label="Close tools" style="width:26px;height:26px">%s</span></div><div class="pb-dc">%s%s</div></div>'
+                % (''.join('<span class="%s" role="tab" aria-label="%s" title="%s">%s</span>' % ('on' if n == active else '', n, n, svg(i, 'ic sm')) for n, i in tabs), active, svg('i-x'),
+                   '<div style="display:flex;align-items:center;gap:8px;margin-bottom:2px">%s<span class="t3" style="font-size:11.5px">Drawn from the parity notes, not checked on a device</span></div>' % chip('', 'Not verified'), content))
 
-    def tools_frame(sid, title, desc, active, content, h=220):
+    NV = ' Every control in the drawer is labelled Not verified until Engineering checks it against simctl (iOS) and adb (Android); a control a platform cannot do says “Not available on iOS” or “Not available on Android”.'
+
+    def tools_frame(sid, title, desc, active, content, h=220, android=False):
+        if android:
+            body = dev_body(dev_bar('Pixel 8', 'Android 15'), stage(screen(android=True), rail(active='Tools', android=True)) + drawer(active, content).replace('class="pb-drawer"', 'class="pb-drawer" style="min-height:%dpx"' % h))
+            return F(sid, title, desc + NV, P(body, tabs=[('Changes', 'i-diff'), ('Pixel 8', 'i-phone')], active='Pixel 8'))
         body = dev_body(dev_bar(), stage(screen(), rail(active='Tools')) + drawer(active, content).replace('class="pb-drawer"', 'class="pb-drawer" style="min-height:%dpx"' % h))
-        return F(sid, title, desc, P(body))
+        return F(sid, title, desc + NV, P(body))
 
     add('device-tools-appearance', 'Device tools: appearance', tools_frame(
         'device-tools-appearance', 'Device tools: appearance',
@@ -374,6 +377,26 @@ def build(B, s):
         '<div class="pb-log"><span>{ "aps": { "alert": { "title": "Order shipped", "body": "Arrives Friday" } } }</span></div>'
         '<div style="display:flex;gap:8px;align-items:center;margin-top:4px"><span class="sel">Acme%s</span><span class="pb-sp"></span>%s</div>' % (svg('i-down'), btn('Send', 'btn')), h=250))
 
+    add('device-tools-push-android', 'Device tools: push on Android', tools_frame(
+        'device-tools-push-android', 'Device tools: push, not available on Android',
+        'On an Android device the Push tab says “Not available on Android” and offers nothing to send: the push test goes through the iOS Simulator’s own tool. The tab stays in the drawer so the person sees why it does nothing, and the rest of the controls keep working.',
+        'Push',
+        row('Push notification', 'Sending a test notification to the app', chip('', 'Not available on Android'), 'i-bell') + '<div style="display:flex;gap:8px;align-items:center;margin-top:4px"><span class="sel" style="opacity:.55">Acme%s</span><span class="pb-sp"></span><span class="btn" style="opacity:.5">Send</span></div>' % svg('i-down'), h=200, android=True))
+
+    pr = lambda a, b: '<span style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">%s%s</span>' % (chip('', a), chip('', b))
+    add('device-tools-platforms', 'Device tools: what each platform can do', F(
+        'device-tools-platforms', 'Device tools: what each platform can do',
+        'The drawer is the same on both platforms, but a control is drawn per platform and says plainly where a platform cannot do it. Push on Android is the clear case; the others are Not verified until Engineering checks each against simctl and adb. The table is what the drawer’s tabs promise, not a claim that each works.',
+        P(dev_body('', pbody(h4('Device tools by platform', 'Not verified means drawn from the parity notes, not yet checked on a device.'),
+                             row('Appearance', 'Light and Dark, content size', pr('iOS · Not verified', 'Android · Not verified'), 'i-sun'),
+                             row('Text size', 'Dynamic Type or font scale', pr('iOS · Not verified', 'Android · Not verified'), 'i-text'),
+                             row('Accessibility', 'Outline elements and read the tree', pr('iOS · Not verified', 'Android · Not verified'), 'i-eye'),
+                             row('Location', 'A simulated place', pr('iOS · Not verified', 'Android · Not verified'), 'i-pin'),
+                             row('Permissions', 'Grant, deny and reset per app', pr('iOS · Not verified', 'Android · Not verified'), 'i-shield'),
+                             row('Push', 'A test notification', pr('iOS · Not verified', 'Not available on Android'), 'i-bell'),
+                             row('Hardware keys', 'Back and Recents', pr('Not available on iOS', 'Android · Not verified'), 'i-phone'))),
+          tabs=[('Changes', 'i-diff'), ('Device', 'i-phone')], active='Device', name='Device')))
+
     # ---------------------------------------------------------------- agent permission (H27)
     perm = thread(
         you('Open the sign-in screen on the iPhone simulator and check that the keyboard does not cover the button.'),
@@ -382,8 +405,16 @@ def build(B, s):
             btn('Deny', 'ghost') + btn('Allow once', 'ghost') + btn('Allow for this thread', 'btn')))
     add('device-agent-permission', 'Device: agent asks to use a device', F(
         'device-agent-permission', 'Device: an agent asks to use a device',
-        'With Agent access on and Ask each time on, the first device call in a thread stops and asks. Allow once covers this turn; Allow for this thread covers the thread until it ends or is revoked; Deny tells the agent no and the turn continues without a device. The device does not start until the person allows it.',
+        'Agent access is off by default, and off means agents cannot use devices at all. When it is on, each request from an agent stops and asks. Allow once covers this turn; Allow for this thread covers the thread until it ends or is revoked; Deny tells the agent no and the turn continues without a device. The device does not start until the person allows it. In Autopilot Full the lead may answer these requests, but only after the person has turned Agent access on (next frame).',
         P(run(), tabs=[('Changes', 'i-diff'), ('Device', 'i-phone')], active='Device', name='Device'), tl=perm))
+
+    lead_tl = thread(
+        you('Open the sign-in screen on the iPhone simulator and check that the keyboard does not cover the button.'),
+        steps(step('i-shield', 'Lead allowed <span class="t2">iPhone 16</span> <span class="t3">for this thread · Autopilot Full · Agent access is on</span>'), step('i-phone', 'Opened <span class="t2">iPhone 16 · iOS 18.2</span>')))
+    add('device-agent-permission-lead', 'Device: the lead answered the request', F(
+        'device-agent-permission-lead', 'Device: the lead answered the request',
+        'In Autopilot Full the lead may answer a device request instead of the person, but only after the person has turned Agent access on. The thread shows who answered and under which mode, and the same chip and revoke as a person’s answer. With Agent access off the lead cannot answer: the call fails as in Agent access is off. The decision is in the approval log.',
+        P(run(), tabs=[('Changes', 'i-diff'), ('Device', 'i-phone')], active='Device', name='Device'), tl=lead_tl))
 
     granted = F(
         'device-agent-permission-granted', 'Device: access granted',
