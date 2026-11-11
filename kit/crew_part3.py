@@ -175,7 +175,7 @@ stuck_node = ns("stuck", "", "No engine event for 15 minutes since: running npm 
 quiet_node = ns("stale", "", "Quiet for 5 min since the engine’s last event", "Neutral, not amber. A running check or shell job counts as an event.", cls="dim", label="Quiet · 5 min", elapsed="11m 02s")
 add_in("4. Crew map", "crew-node-stuck", "Quiet at 5 minutes, May be stuck at 15",
        "A running task with no engine event for 5 minutes shows a neutral “Quiet for 5 min”; a running check or shell job counts as an event, so a long test run is never quiet. At 15 minutes the task moves to Needs you as “May be stuck”, with Nudge (sends a short message the engine reads on its next turn, or live if it is steerable), Cancel and Reassign.",
-       f'<div class="stage"><div class="app uni has-side collapsed" style="width:1160px;height:auto"><div class="ebody" style="grid-template-columns:minmax(0,1fr);height:auto"><main class="emain" style="grid-template-columns:minmax(0,1fr);height:auto"><div class="cwns" style="padding:22px 26px;grid-template-columns:repeat(2,minmax(0,1fr))">{quiet_node}{stuck_node}</div></main></div></div></div>')
+       f'<div class="stage"><div class="app uni has-side collapsed cwbare" style="width:1160px;height:auto">{TBC}<div class="ebody" style="grid-template-columns:minmax(0,1fr);height:auto"><main class="emain" style="grid-template-columns:minmax(0,1fr);height:auto"><div class="cwns" style="padding:22px 26px;grid-template-columns:repeat(2,minmax(0,1fr))">{quiet_node}{stuck_node}</div></main></div></div></div>')
 
 # ================================================================ part 2 decisions: locked lane, same engine, pruned artifact
 locked_pop = ('<div class="fpop" style="width:330px;position:absolute;left:560px;top:250px;z-index:40"><h6>' + ic("lock") + 'Security · locked by a rule</h6>'
@@ -232,7 +232,7 @@ lvl_sheet = ('<div class="cwsheet"><div style="display:grid;grid-template-column
              '<div class="fbx" style="max-width:880px"><h6>Why every engine shows its level</h6><p>So nothing overclaims. A level says what Orbyn can do with a member and how a message reaches it. An engine that can’t be steered never says “live”, and a joined member’s statements never look verified until a check has run.</p></div></div>')
 add_in("6. Members and joining", "levels-explain", "Member levels",
        "Every engine shows its level: L2 Steerable (live messages), L1 Driven (messages on the next turn) and L0 Joined (MCP only, such as a harness in your own terminal or a remote agent through A2A). Each badge has a one-line explanation, and the table says how it joins, what Orbyn can do and how a message arrives.",
-       f'<div class="stage"><div class="app uni has-side collapsed" style="width:1160px;height:auto"><div class="ebody" style="grid-template-columns:minmax(0,1fr);height:auto"><main class="emain" style="grid-template-columns:minmax(0,1fr);height:auto">{lvl_sheet}</main></div></div></div>')
+       f'<div class="stage"><div class="app uni has-side collapsed cwbare" style="width:1160px;height:auto">{TBC}<div class="ebody" style="grid-template-columns:minmax(0,1fr);height:auto"><main class="emain" style="grid-template-columns:minmax(0,1fr);height:auto">{lvl_sheet}</main></div></div></div>')
 
 
 def lvl_nodes(subs=True):
@@ -582,7 +582,7 @@ rank_sheet = ('<div class="cwsheet" style="max-width:980px"><div class="fbx"><h6
               '<div class="fbx" style="max-width:880px"><h6>What you control</h6><p>How long low-risk questions may wait before they interrupt (up to 10 minutes by default, set in Settings › Crew), and quiet hours. High-risk items (irreversible, security, money or data loss) interrupt at once, and neither the wait nor quiet hours holds them back.</p></div></div>')
 add_in("9. Needs you", "needsyou-budget", "The attention budget",
        "The inbox’s rules are visible, so the person can trust the order: risk first, then how hard it is to undo, then what waiting costs. Questions are batched, and low-risk ones wait a little before they interrupt, in a time the person sets. A high-risk approval is never delayed by the batching or by quiet hours.",
-       f'<div class="stage"><div class="app uni has-side collapsed" style="width:1160px;height:auto"><div class="ebody" style="grid-template-columns:minmax(0,1fr);height:auto"><main class="emain" style="grid-template-columns:minmax(0,1fr);height:auto">{rank_sheet}</main></div></div></div>')
+       f'<div class="stage"><div class="app uni has-side collapsed cwbare" style="width:1160px;height:auto">{TBC}<div class="ebody" style="grid-template-columns:minmax(0,1fr);height:auto"><main class="emain" style="grid-template-columns:minmax(0,1fr);height:auto">{rank_sheet}</main></div></div></div>')
 
 add_in("9. Needs you", "needsyou-empty", "Needs you, nothing waiting",
        "When nothing needs the person, the inbox says so and says what Crew is doing instead. The sidebar’s amber count is gone.",

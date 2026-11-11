@@ -21,6 +21,7 @@ def sec_of(i):
 
 SHELL = sec_of("shell-console")
 TB = re.search(r'<div class="tb">.*?</div></div>' if False else r'<div class="tb"><div class="lights">.*?aria-label="Forward">.*?</span></div>', SHELL, re.S).group(0)
+TBC = TB.replace('aria-label="Hide sidebar"', 'aria-label="Show sidebar"')
 SIDE = re.search(r'<aside class="side">.*?</aside>', SHELL, re.S).group(0)
 THREAD_COL = re.search(r'<main class="emain ">(.*?)<aside class="panel">', SHELL, re.S).group(1)  # the ecol, the real thread
 JS = ENG[ENG.rfind("<script>"):]
@@ -212,7 +213,17 @@ CSS = """
 .dec ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
 .dec .bx{background:var(--raise);border-radius:12px;padding:14px 16px;min-width:0}
 .dec .bx.wide{grid-column:1/-1}
-.cwpseg{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.cwpseg{overflow:visible}
+.app.uni.collapsed .cwpg>.ph:first-child:not(.bar),.app.uni.collapsed .emain>.ecol>.ph:first-child:not(.bar){padding-top:50px}
+.app.uni.collapsed .cwpg>.flcr:first-child{margin-top:46px}
+.app.uni.cwbare .ebody{padding-top:44px!important}
+.panel{position:relative}
+.cwpseg .segx span.ovf{padding:0 6px;color:var(--t2)}
+.cwpseg .segx span.ovf.hot{background:var(--sel);color:var(--t1)}
+.cwpmenu{position:absolute;right:10px;top:118px;z-index:30;min-width:150px}
+.cwpmenu .mi{height:28px}
+.cwpmenu .mi.on{background:var(--sel);color:var(--t1)}
+.cwpmenu .mh2{padding:5px 9px 3px;color:var(--t3);font-size:11px}
 /* fixed node heights so connector coordinates always meet the nodes (overrides above) */
 .cwn.kworker,.cwn.klead{height:130px;overflow:hidden}
 .cwn.kworker.hasacts{height:auto;min-height:130px;overflow:visible}
@@ -362,7 +373,7 @@ def add(group, id, title, desc, st):
 
 
 # --- decisions
-dec = f"""<div class="app uni has-side collapsed" style="width:1160px;height:auto;min-height:560px"><div class="ebody" style="grid-template-columns:minmax(0,1fr);height:auto"><main class="emain" style="grid-template-columns:minmax(0,1fr);height:auto"><div class="dec">
+dec = f"""<div class="app uni has-side collapsed cwbare" style="width:1160px;height:auto;min-height:560px">{TBC}<div class="ebody" style="grid-template-columns:minmax(0,1fr);height:auto"><main class="emain" style="grid-template-columns:minmax(0,1fr);height:auto"><div class="dec">
 <div class="bx"><h5>What Crew answers</h5><p>Without reading a transcript, a person can see who (an engine, a crew worker, or an engine’s own subagent) is working on what, why, and whether it is proven. Code, not a model, routes the work, carries the messages and decides pass or fail.</p></div>
 <div class="bx"><h5>Where it lives (no duplicate destinations)</h5><ul><li><b>Crew page</b>, one item in the sidebar after Scheduled tasks: every crew across projects, then one crew with Flow (its home), Map, Board, Lanes, Inbox and Report tabs.</li><li><b>Crew tab</b> in the thread’s side panel of a thread that leads a crew: the same views for this thread’s crew, compact. “Open in Crew” goes to the page; it is the same crew, not a copy.</li><li>The lead’s thread row in the sidebar shows a crew mark and the usual amber dot when something needs you.</li></ul></div>
 <div class="bx"><h5>A node shows</h5><ul><li>Engine, then model and effort</li><li>State, in words (Running, Verifying, Needs you, Passed, Failed, Quiet, May be stuck, Blocked, Stopped, Cancelled)</li><li>What it is doing now, in plain words, and why (its brief)</li><li>Elapsed time and usage</li><li>Worktree and branch, and its file lease</li><li>Unread messages</li></ul></div>
@@ -391,16 +402,48 @@ add("0. Decisions", "crew-decisions", "Crew decisions", "What each node and card
 
 
 # --- placement: panel tab and sidebar
-def panel_crew(body, width=380, active="Map", n_inbox=4):
+SEG_W = {"Flow": 35.3, "Review": 48.1, "Map": 33.1, "Board": 41.5, "Lanes": 41.8, "Inbox": 49.2, "Report": 45.4}
+
+
+def seg_split(names, active, width):
+    """Panel tab overflow rule: slots by measured width; tabs that don't fit go to the overflow menu; the active tab is always visible
+    (a tab chosen from the menu takes the last visible slot). Returns (visible, hidden)."""
+    wd = lambda n: SEG_W.get(n.split(" ")[0], 44.0)
+    avail = width - 1 - 20 - 4          # border, 2 x 10 padding, the control's own padding
+    if sum(wd(n) for n in names) + 2 * (len(names) - 1) <= avail:
+        return list(names), []
+    room = avail - 32                    # the ⋯ slot and its gap
+    vis, used = [], 0.0
+    for n in names:
+        w = wd(n) + (2 if vis else 0)
+        if used + w > room:
+            break
+        vis.append(n)
+        used += w
+    act = next(n for n in names if n.split(" ")[0] == active)
+    if act not in vis:
+        vis[-1] = act
+    return vis, [n for n in names if n not in vis]
+
+
+def panel_crew(body, width=380, active="Map", n_inbox=4, menu_open=False):
     strip = ("".join(f'<span class="ptab{" on" if t == "Crew" else ""}" role="tab" tabindex="0" aria-selected="{str(t == "Crew").lower()}" aria-label="{t}" title="{t}">{ic(i)}</span>'
                      for t, i in [("Changes", "diff"), ("Activity", "activity"), ("Side chat", "side"), ("Crew", "flow")]))
-    seg = '<span class="segx">' + "".join(f'<span class="{"on" if n == active else ""}">{n}</span>' for n in ["Flow", "Review", "Map", "Board", "Lanes", f"Inbox {n_inbox}", "Report"]) + '</span>'
+    names = ["Flow", "Review", "Map", "Board", "Lanes", f"Inbox {n_inbox}", "Report"]
+    vis, hid = seg_split(names, active, width)
+    seg = '<span class="segx" role="tablist" aria-label="Crew views">' + "".join(f'<span role="tab" aria-selected="{str(n.split(" ")[0] == active).lower()}" class="{"on" if n.split(" ")[0] == active else ""}">{n}</span>' for n in vis)
+    if hid:
+        seg += f'<span class="ovf{" hot" if menu_open else ""}" role="button" aria-haspopup="menu" aria-label="More Crew views" title="More Crew views">{ic("more")}</span>'
+    seg += '</span>'
+    menu = ""
+    if hid and menu_open:
+        menu = ('<div class="menu cwpmenu" role="menu"><div class="mh2">More Crew views</div>' + "".join(f'<div class="mi" role="menuitem">{n}</div>' for n in hid) + '</div>')
     return (f'<aside class="panel" style="width:{width}px"><div class="ptabs btabs ico" role="tablist" aria-label="Panel tabs">{strip}'
             f'<span class="padd" aria-label="Open a tab">{ic("plus")}</span><span class="end" style="margin-left:auto;display:flex"><span class="icb" role="button" aria-label="Maximise panel">{ic("max")}</span>'
             f'<span class="icb" role="button" aria-label="Close side panel">{ic("x")}</span></span></div>'
             f'<div class="phd2"><b>Crew</b>{preview()}<span class="pha"><span class="ghost" style="height:24px;font-size:12px;padding:0 9px">Open in Crew</span>'
             f'<span class="icb" role="button" aria-label="Tab menu">{ic("more")}</span></span></div>'
-            f'<div class="cwpseg" style="padding:8px 10px;flex:none">{seg}</div>{body}</aside>')
+            f'<div class="cwpseg" style="padding:8px 10px;flex:none">{seg}</div>{menu}{body}</aside>')
 
 
 def tree_row(name, model, state, step, ind=0, chev=True, extra="", on=False, unread=0, sub=False):
@@ -581,7 +624,7 @@ states = [
 grid = "".join(f'<div><div class="cwcap" style="padding:0 0 6px;color:var(--t2)">{t}</div>{h}</div>' for t, h in states)
 add("4. Crew map", "crew-node-states", "Every node state",
     "One node in each state. Needs you is the only amber, and it always has the one action it needs. Failed is red and says what happened. Quiet (no engine event for 5 minutes) and Blocked are quiet ink, not amber, because nothing is asked of the person yet; at 15 minutes a quiet task moves to Needs you as “May be stuck”, with Nudge, Cancel and Reassign. An engine that is offline or not signed in becomes Needs you on its tasks, with Reassign engine; Crew never falls back to another engine silently.",
-    f'<div class="stage"><div class="app uni has-side collapsed" style="width:1160px;height:auto"><div class="ebody" style="grid-template-columns:minmax(0,1fr);height:auto"><main class="emain" style="grid-template-columns:minmax(0,1fr);height:auto"><div class="cwns" style="padding:22px 26px">{grid}</div></main></div></div></div>')
+    f'<div class="stage"><div class="app uni has-side collapsed cwbare" style="width:1160px;height:auto">{TBC}<div class="ebody" style="grid-template-columns:minmax(0,1fr);height:auto"><main class="emain" style="grid-template-columns:minmax(0,1fr);height:auto"><div class="cwns" style="padding:22px 26px">{grid}</div></main></div></div></div>')
 
 # failed / blocked mix on map
 fi = std_nodes(states=("failed", "stale", "blocked"))
@@ -730,7 +773,7 @@ anat = (f'<div style="display:grid;grid-template-columns:320px minmax(0,1fr);gap
         f'</div></div>')
 add("5. Taskboard", "crew-card", "Task card anatomy",
     "Every part of a card, and what it says. Actions appear on hover or focus and stay out of the way at rest.",
-    f'<div class="stage"><div class="app uni has-side collapsed" style="width:1160px;height:auto"><div class="ebody" style="grid-template-columns:minmax(0,1fr);height:auto"><main class="emain" style="grid-template-columns:minmax(0,1fr);height:auto">{anat}</main></div></div></div>')
+    f'<div class="stage"><div class="app uni has-side collapsed cwbare" style="width:1160px;height:auto">{TBC}<div class="ebody" style="grid-template-columns:minmax(0,1fr);height:auto"><main class="emain" style="grid-template-columns:minmax(0,1fr);height:auto">{anat}</main></div></div></div>')
 
 # card actions: reassign menu / cancel confirm / add check / answer
 def ov(inner, pos="left:560px;top:150px"):
