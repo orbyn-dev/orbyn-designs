@@ -260,14 +260,15 @@ def diff_sec():
 
 
 def proof_card(state='ok', cmd=True):
-    chip = {'ok': st('ok', 'Verified'), 'stale': st('', 'Stale'), 'bad': st('err', 'Failed'), 'busy': st('info', 'Verifying…')}[state]
+    chip = '<span class="st planned">Planned</span>'
     kv = ('<div class="pf-kv"><span>Signed by</span><b>This device · key <code>7F3A…C21E</code></b>'
           '<span>Statement</span><b><code>https://orbyn.dev/crew-result/v0</code></b>'
           '<span>Commit</span><b><code>a41c9e2</code>%s</b>'
           '<span>Signed</span><b>Sat 7 Nov 2026, 14:58</b></div>' % (' <span class="t3">· the PR now has e7d03bb</span>' if state == 'stale' else ''))
     c = ('<div class="pf-cmd"><span>orbyn verify https://github.com/orbyn-dev/<wbr>orbyn-engineering/<wbr>pull/142</span><span class="icb" role="button" aria-label="Copy the command" title="Copy the command">%s</span></div>'
-         '<div class="pf-note"><span class="pf-chip2">Example</span><span>Anyone can run this. “Verify from file” checks an offline copy.</span></div>' % svg('i-copy')) if cmd else ''
-    return ('<div class="pf-sec"><div class="pf-sh"><b>Signed proof</b><span class="pf-r">%s</span></div>%s%s</div>' % (chip, kv, c))
+         '<div class="pf-note"><span class="pf-chip2">Example</span><span>Planned: verifying is not in the beta. This is how anyone will check it.</span></div>' % svg('i-copy')) if cmd else ''
+    return ('<div class="pf-sec"><div class="pf-sh"><b>Signed proof</b><span class="pf-r">%s</span></div>'
+            '<div class="pf-note">%s<span>Planned: signing the result is not in the beta. The values below are an example of what it will show.</span></div>%s%s</div>' % (chip, svg('i-info'), kv, c))
 
 
 def notverified_card(items=('The mobile app’s redirect: no check covers it.',)):
@@ -276,19 +277,21 @@ def notverified_card(items=('The mobile app’s redirect: no check covers it.',)
 
 
 def local_card():
-    return ('<div class="pf-sec"><div class="pf-sh"><b>This page</b></div><div class="pf-note">%s<span>Generated on this device from the run’s own records. Nothing leaves it unless you publish it.</span></div></div>' % svg('i-lock'))
+    return ('<div class="pf-sec"><div class="pf-sh"><b>This page</b></div><div class="pf-note">%s<span>Generated on this device from the run’s own records. Nothing leaves it unless you save it or copy it.</span></div></div>' % svg('i-lock'))
 
 
 def run_header(status=None, pub='private', title='Login redirect crew', sub='Lead: Claude Code · Opus 5.5 · High · 3 workers · Sat 7 Nov 2026, 14:58 · 2 h 14 min', failed=False):
     status = status or (st('err', 'Failed') if failed else st('ok', 'Passed'))
-    if pub == 'private':
-        right = '<span class="pf-priv">%s Private to this device</span><span class="btn">%s Publish…</span>' % (svg('i-lock'), svg('i-share'))
-    elif pub == 'published':
-        right = '<span class="pf-priv">%s Published to the pull request</span><span class="ghost">Unpublish</span>' % svg('i-globe')
+    save = '<span class="btn%s">%s Save as file</span>'
+    cp = '<span class="ghost%s">%s Copy PR comment</span>'
+    if pub in ('private', 'error'):
+        right = '<span class="pf-priv">%s Private to this device</span>' % svg('i-lock') + save % ('', svg('i-download')) + cp % ('', svg('i-copy'))
     elif pub == 'open':
-        right = '<span class="pf-priv">%s Private to this device</span><span class="btn on">%s Publish…</span>' % (svg('i-lock'), svg('i-share'))
-    elif pub == 'error':
-        right = '<span class="pf-priv">%s Private to this device</span><span class="btn">%s Publish…</span>' % (svg('i-lock'), svg('i-share'))
+        right = '<span class="pf-priv">%s Private to this device</span>' % svg('i-lock') + save % (' on', svg('i-download')) + cp % ('', svg('i-copy'))
+    elif pub == 'saved':
+        right = '<span class="pf-priv">%s Saved</span><span class="ghost">Show in Finder</span>' % svg('i-check') + cp % ('', svg('i-copy'))
+    elif pub == 'copied':
+        right = '<span class="pf-priv">%s Copied</span>' % svg('i-check') + save % ('', svg('i-download')) + cp % ('', svg('i-copy'))
     else:
         right = ''
     return ('<div class="pf-hd"><div class="pf-t"><b>%s %s</b><small>%s</small></div><span class="pf-r">%s</span></div>' % (title, status, sub, right))
@@ -302,3 +305,15 @@ def run_main(left, right, run_tab=True, banner_html='', hdr=None, pub='private',
     hdr = hdr if hdr is not None else run_header(pub=pub, status=status, failed=failed)
     pad = '<div style="padding:14px 28px 12px">%s</div>' % hdr
     return head() + banner_html + tabs(run_on=True, run_tab=run_tab) + pad + cols(left, right)
+
+
+# CSS added after the first Part F release (save/copy instead of publish, crew-run marker). Added once, marker first line.
+PF_CSS2 = """
+/* pf2: save as file and copy PR comment */
+.pf-md{font-family:var(--mono);font-size:11.5px;line-height:1.55;background:var(--sel);border-radius:8px;padding:10px 12px;color:var(--t2);white-space:pre-wrap;overflow-wrap:anywhere}
+.pf-opt.pf-dis{opacity:1}.pf-opt.pf-dis small{color:var(--t3)}
+.pf-opt .st.planned{margin-left:6px}
+.pf-crewrun{display:inline-flex;align-items:center;gap:4px;margin-left:8px;font-size:11.5px;color:var(--t3);white-space:nowrap;flex:none}
+.pf-crewrun .ic{width:12px;height:12px}
+.pf-crewrun.pf-first{margin-left:0;margin-right:8px}
+"""
