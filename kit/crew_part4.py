@@ -16,6 +16,7 @@ PART4_CSS = """
 .clm .cmi svg{width:12px;height:12px}
 .clm .cmi.cok{background:var(--green-bg);color:var(--green)}
 .clm .cmi.cbad{background:var(--red-bg);color:var(--red)}
+.app:not([data-th="dark"]):not([data-th="dim"]) .clm.csel .st.ok{color:#065f46}
 .clm .cmi.cold{background:var(--raise);color:var(--t2)}
 .clm .cmi.cunv{box-shadow:inset 0 0 0 1.5px var(--t4);border:0;color:var(--t3);background:transparent}
 .clm .cmi.crun{background:var(--blue-bg);color:var(--blue)}
@@ -203,7 +204,7 @@ oth_dlg = ('<div class="cwdlg" style="width:620px"><h4>Copy this into the harnes
            '<div class="cwseg"><span>Claude Code</span><span>Codex</span><span>OpenCode</span><span class="on">Other</span></div>'
            '<div class="cwtok"><span class="t">ojt_8d41f0c27a96b53e0d1a4c7f9e2b3k7q</span><span class="ghost" style="height:24px;padding:0 9px;font-size:12px">' + ic("copy") + 'Copy token</span></div>'
            '<div class="cwcmd">{ "mcpServers": { "crew": {\n    "url": "http://127.0.0.1:&lt;port&gt;/crew/&lt;crew-id&gt;/mcp",\n    "headers": { "Authorization": "Bearer &lt;token&gt;" } } } }</div>'
-           '<div class="ra" style="justify-content:space-between"><span style="color:var(--t3);font-size:12px">Expires today at 15:02 · Revoke it any time</span><span style="display:flex;gap:8px"><span class="ghost">' + ic("copy") + 'Copy configuration</span><span class="btn">Waiting for it to join…</span></span></div></div>')
+           '<div class="ra" style="justify-content:space-between"><span style="color:var(--t3);font-size:12px">Expires today at 15:02 · Revoke it any time</span><span style="display:flex;gap:8px"><span class="ghost">' + ic("copy") + 'Copy configuration</span><span class="ghost" aria-disabled="true">Waiting for it to join…</span></span></div></div>')
 add_in("10. Settings and joining", "join-command-other", "Join: raw MCP configuration (Other)",
        "The Other tab shows the raw MCP JSON for any harness that speaks MCP, with the local endpoint and the token as a Bearer header. It is marked Example.",
        stage(window(page("Map", canvas(std_nodes(), std_edges(), 540) + legend(), inbox=4, head=add_member_head()) + modal(oth_dlg), crew_n="4")))

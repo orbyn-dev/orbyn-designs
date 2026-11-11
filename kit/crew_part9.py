@@ -176,7 +176,7 @@ patch("crew-board", None, lambda d: d + " While redaction is off for the project
 patch("crew-start-prefilled",
       lambda s: win9(dlg9("Fast", BRIEF_BLK, title="Start a crew with this brief", ctx=CTX, changed=("perm",), bud="settings")))
 patch("crew-start-profile-invalid",
-      lambda s: win9(dlg9("Hands-off", BRIEF_DEF, engine_err="This profile uses Cursor, which is not installed. Pick another engine, or another profile.", bud=None), h=800))
+      lambda s: win9(dlg9("Hands-off", BRIEF_DEF, engine_err="This profile uses Cursor, which is not installed. Pick another engine, or another profile.", bud=None).replace('<span class="t9m">Cursor · Auto · Medium', '<span class="t9m" style="color:var(--red)">' + ic("x") + 'Cursor · Auto · Medium · not installed', 1), h=800))
 
 
 # ---- decisions of record, round 2: Set a budget opens the same per-engine table; one shared header badge

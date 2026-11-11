@@ -35,7 +35,7 @@ FLOW_CSS = """
 .fln.cskip{background:transparent;box-shadow:none;border:1px dotted var(--line2);color:var(--t3)}
 .fln.cskip b{color:var(--t3)}
 .fln.cpr{border:1px dashed var(--t3);box-shadow:none}
-.fln.cdim{opacity:.62}
+.fln.cdim{opacity:1}
 .fln.cc{padding:4px 6px;flex-direction:row;align-items:center;gap:3px}
 .fln.cc b{font-size:10px}
 .fln.cc b{flex:1;min-width:0}
@@ -120,7 +120,7 @@ FLOW_CSS = """
 .ffd .t b{font-weight:500;color:var(--t1);flex:1;min-width:0}
 .ffd .pa{font-family:var(--mono);font-size:11px;color:var(--t3)}
 .ffd.blk{box-shadow:inset 0 0 0 1px var(--red);background:var(--red-bg)}
-.ffd.dim{opacity:.62}
+.ffd.dim{opacity:1}
 .ffs{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px;border-radius:10px;font-size:11px;white-space:nowrap;background:var(--raise);color:var(--t2)}
 .ffs.c{background:var(--red-bg);color:var(--red)}
 .ffs.f{background:var(--green-bg);color:var(--green)}
