@@ -359,7 +359,7 @@ def mqrow(n, title, sub, state, cls="", right=""):
 
 
 def sub_nav(active="Merge queue"):
-    names = ["Review queue · 7", "Merge queue · 3", "Digest", "Trust", "Background"]
+    names = ["Review queue · 7", "Merge queue · 3", "Digest", "Trust", "Dashboard", "Background"]
     return '<div class="cwtool"><span class="cwseg">' + "".join(f'<span class="{"on" if n.split(" · ")[0] == active else ""}">{n}</span>' for n in names) + '</span><span style="margin-left:auto">Main is healthy · watched since 09:00</span></div>'
 
 
