@@ -93,8 +93,10 @@ CSS = """
 .cwn .h b{font-weight:500;color:var(--t1);white-space:nowrap}
 .cwn .mdl2{color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}
 .cwn .why{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cwn.klead .mdl2,.cwn.kworker .mdl2{font-size:11px}
 .cwn .h .mdl{color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .cwn .h .st{margin-left:auto;flex:none}
+.cwn .h .ur+.st{margin-left:0}
 .cwn .stp{color:var(--t1);line-height:1.35}
 .cwn .why{color:var(--t3);line-height:1.35}
 .cwn .mt{display:flex;flex-wrap:wrap;gap:3px 10px;color:var(--t3);font-size:11.5px}
@@ -192,7 +194,7 @@ CSS = """
 .cwdlg .fld2{display:flex;flex-direction:column;gap:5px}
 .cwdlg .fld2 .inp{white-space:nowrap;border-radius:9px;background:var(--raise);padding:8px 10px;color:var(--t1);font-family:var(--mono);font-size:12px}
 .cwov{position:absolute;inset:0;background:rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;z-index:30}
-.cwstate{display:flex;flex-direction:column;gap:8px;align-items:flex-start;justify-content:center;padding:0 0 0 8px;flex:1;max-width:460px;margin:auto 0}
+.cwstate{display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;justify-content:center;padding:0 8px;flex:1;max-width:460px;margin:auto}
 .cwstate b{font-weight:500;font-size:15px;color:var(--t1)}
 .cwstate p{margin:0;color:var(--t3);line-height:1.5}
 .cwlist{display:flex;flex-direction:column;gap:6px;padding:12px 16px;overflow:hidden;min-height:0;flex:1}
@@ -283,14 +285,14 @@ def page_head(run="Login redirect crew", sub="Lead: Fix login redirect on Claude
             f'<div class="acts">{a}</div></div>')
 
 
-def tabs(active="Map", inbox=4):
-    names = ["Flow", "Review · 7", "Map", "Board", "Lanes", f"Inbox · {inbox}" if inbox else "Inbox", "Report"]
+def tabs(active="Map", inbox=4, review=7, usage="Claude Code 412k of 1M tokens · Codex $3.20 of $10 · 2h 14m"):
+    names = ["Flow", f"Review · {review}" if review else "Review", "Map", "Board", "Lanes", f"Inbox · {inbox}" if inbox else "Inbox", "Report"]
     seg = '<span class="segx">' + "".join(f'<span class="{"on" if n.split(" ")[0] == active else ""}">{n}</span>' for n in names) + '</span>'
-    return f'<div class="cwtabs">{seg}<span class="end">Claude Code 412k of 1M tokens · Codex $3.20 of $10 · 2h 14m</span></div>'
+    return f'<div class="cwtabs">{seg}<span class="end">{usage}</span></div>'
 
 
-def page(active, body, inbox=4, head=None, banner="", **kw):
-    return (f'<div class="cwpg">{head or page_head(**kw)}{tabs(active, inbox)}{banner}{body}</div>')
+def page(active, body, inbox=4, head=None, banner="", review=7, usage="Claude Code 412k of 1M tokens · Codex $3.20 of $10 · 2h 14m", **kw):
+    return (f'<div class="cwpg">{head or page_head(**kw)}{tabs(active, inbox, review, usage)}{banner}{body}</div>')
 
 
 def stage(win_html, cap=""):
@@ -310,8 +312,9 @@ def node(x, y, kind="worker", engine="Claude Code", model="Sonnet 5.5 · Medium"
     ur = f'<span class="ur">{ic("chat")}<i>{unread}</i> unread</span>' if unread else ""
     wy = f'<div class="why">{why}</div>' if why else ""
     sub2 = " · ".join(x for x in [model, elapsed, usage] if x)
+    urh = f'<span class="ur" title="{unread} unread" style="white-space:nowrap;margin-left:auto;margin-right:-2px">{ic("chat")}{unread}</span>' if unread else ""
     urc = f'<span class="ur" style="white-space:nowrap;margin-left:auto">{ic("chat")}{unread} unread</span>' if unread else ""
-    return (f'<div class="{cl}" style="{st}"><div class="h"><b>{engine}</b>{sp(state, label)}</div><div class="mdl2" style="display:flex;gap:8px;align-items:center"><span style="overflow:hidden;text-overflow:ellipsis">{sub2}</span>{urc}</div>'
+    return (f'<div class="{cl}" style="{st}"><div class="h"><b>{engine}</b>{urh}{sp(state, label)}</div><div class="mdl2" style="display:flex;gap:8px;align-items:center"><span style="overflow:hidden;text-overflow:ellipsis">{sub2}</span></div>'
             f'<div class="stp">{step}</div>{wy}<div class="mt">{"".join(m for m in meta if m)}</div>{acts}</div>')
 
 
@@ -346,17 +349,17 @@ def canvas(items, ed, h=None, scale=None):
 def std_nodes(sel=None, states=("running", "verifying", "running")):
     lead = node(0, 185, "lead", "Claude Code", "Opus 5.5 · High", "running", "Waiting on 2 workers; reading the redirect tests report", elapsed="2h 14m", usage="412k tokens",
                 branch="fix/login", lease="", cls="sel" if sel == "lead" else "", w=232)
-    w1 = node(290, 0, "worker", "Claude Code", "Sonnet 5.5 · Medium", states[0], "Editing auth/redirect.ts", "Brief: use next when it points inside the app", "4m 12s", "38k tokens",
+    w1 = node(290, 0, "worker", "Claude Code", "Sonnet 5.5 · Medium", states[0], "Editing auth/redirect.ts", "Brief: use next inside the app", "4m 12s", "38k tokens",
               "crew/redirect-impl", "auth/redirect.ts", unread=1, cls="sel" if sel == "w1" else "")
     w2 = node(290, 160, "worker", "Codex", "GPT-5.5 · Medium", states[1], "Running check 3 of 3: npm test auth", "Brief: add tests for the redirect", "6m 40s", "52k tokens",
               "crew/redirect-tests", "auth/*.test.ts", cls="sel" if sel == "w2" else "")
-    w3 = node(290, 320, "worker", "OpenCode", "DeepSeek V4 · High", states[2], "Reading auth/redirect.ts and its callers", "Brief: review the diff for open redirects (read only)", "1m 58s", "19k tokens",
+    w3 = node(290, 320, "worker", "OpenCode", "DeepSeek V4 · High", states[2], "Reading auth/redirect.ts and callers", "Brief: review open redirects (read only)", "1m 58s", "19k tokens",
               "lead’s checkout", "none (read only)", unread=0, cls="sel" if sel == "w3" else "")
     s1 = node(596, 0, "sub", "Task agent · explorer", "Haiku 5.5", "running", "Reading 12 files in auth/", elapsed="0:48", usage="6k tokens")
     s2 = node(596, 90, "sub", "Task agent · test-runner", "Sonnet 5.5", "passed", "npm test auth: 48 passed", elapsed="0:21", usage="2k tokens")
     s3 = node(596, 178, "sub", "Collab agent · writer", "GPT-5.5", "running", "Writing tests for next=//evil.com", elapsed="1m 05s", usage="11k tokens")
     s4 = (f'<div class="cwn ksub cnr" style="left:596px;top:320px;width:236px"><div class="h"><b>OpenCode subagents</b></div>'
-          f'<div class="stp" style="color:var(--t2)">Subagents not reported</div><div class="why">This engine doesn’t say whether it started any, so this is not an empty tree.</div></div>')
+          f'<div class="stp" style="color:var(--t2)">Subagents not reported</div><div class="why">Not an empty tree: not reported.</div></div>')
     return [lead, w1, w2, w3, s1, s2, s3, s4]
 
 
@@ -393,7 +396,7 @@ dec = f"""<div class="app uni has-side collapsed cwbare" style="width:1160px;hei
 <div class="bx"><h5>A node shows</h5><ul><li>Engine, then model and effort</li><li>State, in words (Running, Verifying, Needs you, Passed, Failed, Quiet, May be stuck, Blocked, Stopped, Cancelled)</li><li>What it is doing now, in plain words, and why (its brief)</li><li>Elapsed time and usage</li><li>Worktree and branch, and its file lease</li><li>Unread messages</li></ul></div>
 <div class="bx"><h5>A task card shows</h5><ul><li>Kind (plan, implement, review, test, research, ui, docs) and the outcome in a line</li><li>Engine and model, and who owns it</li><li>Checks passed of total, with a bar</li><li>Last activity, and its lease</li><li>Actions: Reassign engine, Cancel, Add check, Answer, Open</li></ul></div>
 <div class="bx"><h5>Honesty rules</h5><ul><li>An engine that reports no subagents says “Subagents not reported”, never an empty tree.</li><li>Nothing says “live” for an ACP engine. Its messages say “next turn”.</li><li>Everything in Crew is labelled <b>Preview</b>; Auto routing too. No claim of a pass rate until real numbers exist.</li><li>Colour: ink for the interface, amber means needs you, red means failed, and blue appears while work runs.</li></ul></div>
-<div class="bx"><h5>States drawn without a cap</h5><p>Empty, one worker, many (12 and more), a deep subagent tree, failed, quiet, may be stuck, blocked, stopped for budget, cancelled, offline engine, engine not signed in, a worker that reports no subagents, a narrow panel (320) and a narrow window (640). For Flow also: 14 reviewer lanes, a long fix loop, stages skipped by a repo rule, a reviewer whose engine is offline, a review still running, a replay, and the last stage in three states. Part 1 covers the Crew map and the Taskboard. Part 2 (this page) adds Flow and the reviewer lanes. Part 3 adds member levels, joining a crew, leases, conversation lanes, the Route card and the Needs you inbox with its attention budget. Part 4 adds Settings › Crew, the task report as claims with their checks and evidence, contract facts, disagreement between reviewers, trying a stage on another engine, proof on the pull request, and the Auto engine picker. Part 5 adds Autopilot: its setting, the approval log, risk tiers, the merge queue, the Review queue, watch on main, the daily digest, trust scores and background crews. A Motion page follows.</p></div>
+<div class="bx"><h5>States drawn without a cap</h5><p>Empty, one worker, many (12 and more), a deep subagent tree, failed, quiet, may be stuck, blocked, stopped for budget, cancelled, offline engine, engine not signed in, a worker that reports no subagents, a narrow panel (320) and a narrow window (640). For Flow also: 11 reviewer lanes, a long fix loop, stages skipped by a repo rule, a reviewer whose engine is offline, a review still running, a replay, and the last stage in three states. The frames are grouped by area: the Crew map and the Taskboard; Flow and the reviewer lanes; member levels, joining a crew, leases, conversation lanes, the Route card and the Needs you inbox with its attention budget; Settings › Crew, the task report as claims with their checks and evidence, contract facts, disagreement between reviewers, trying a stage on another engine, proof on the pull request and the Auto engine picker; and Autopilot: its setting, the approval log, risk tiers, the merge queue, the Review queue, watch on main, the daily digest, trust scores and background crews. A Motion page follows.</p></div>
 <div class="bx wide"><h5>Reviews are separate runs, and Flow is the home of Crew</h5><ul><li>Stages per task: Brief, Route, Build, Checks, Code review, Security review, Finding check, Merge queue, Main (watched) and You (review after the merge). Flow draws all of them, for one task or the whole crew. PR review is optional by default and becomes a lane in Code review when a rule requires it.</li><li>Each review lane is its own run on a read-only checkout, given the diff, the brief’s purpose and the check results, never the author’s transcript. The router prefers a different engine from the author. A Security review is always its own run and lane with its own engine badge, so it can never be mistaken for something inside Claude or Codex.</li><li>No limit on lanes. You can add one at any time, also after a pass; repo rules add lanes (for example, auth changed adds Security) and say which rule did.</li><li>Gates are decided by code, a confirmed finding or you. Model review is advisory: only confirmed findings block, and unconfirmed ones stay visible.</li><li>You are always the last stage. With Full Autopilot, the default, you review what reached main after the merge: Looks good, Comment or Revert. With Autopilot On a High risk change waits for you before the merge; with Off every change does.</li></ul></div>
 <div class="bx wide"><h5>Decisions of record (Products Research)</h5><ul>
 <li><b>Scope:</b> the Crew page shows the current project’s crews by default. An “All projects” filter groups crews by project, and the choice is remembered per person.</li>
@@ -473,7 +476,7 @@ def compact_tree(w3_state="running"):
     r += '<div class="ind">' + tree_row("explorer", "Task agent", "running", "Reading 12 files in auth/", chev=False) + tree_row("test-runner", "Task agent", "passed", "npm test auth: 48 passed", chev=False) + '</div>'
     r += tree_row("Codex", "GPT-5.5 · Medium", "verifying", "Running check 3 of 3")
     r += '<div class="ind">' + tree_row("writer", "Collab agent", "running", "Writing tests for next=//evil.com", chev=False) + '</div>'
-    r += tree_row("OpenCode", "DeepSeek V4 · High", w3_state, "Reading auth/redirect.ts and its callers", chev=False)
+    r += tree_row("OpenCode", "DeepSeek V4 · High", w3_state, "Reading auth/redirect.ts and callers", chev=False)
     r += '<div class="ind"><div class="cwrow" style="color:var(--t3);padding-left:30px">Subagents not reported</div></div></div>'
     return f'<div class="cwtree">{r}</div>'
 
@@ -539,15 +542,15 @@ empty = (f'<div class="cwstate"><b>No workers yet</b><p>The lead hands tasks to 
          f'<div style="display:flex;gap:8px"><span class="btn">Open the lead thread</span><span class="ghost">How Crew works</span></div></div>')
 add("4. Crew map", "crew-map-empty", "Crew map, empty",
     "A crew with a lead and no workers yet. It says what will happen and where to act, and offers no “Start” button because the lead starts workers.",
-    stage(window(page("Map", empty, inbox=0, n_workers="no workers"), crew_n=None)))
+    stage(window(page("Map", empty, inbox=0, n_workers="no workers", review=0, usage="No usage yet"), crew_n=None)))
 
 # one worker
 one_items = [node(0, 120, "lead", "Claude Code", "Opus 5.5 · High", "running", "Waiting on 1 worker", elapsed="14m", usage="96k tokens", branch="fix/login", lease="", w=232),
-             node(290, 120, "worker", "Codex", "GPT-5.5 · Medium", "running", "Editing auth/redirect.ts", "Brief: use next when it points inside the app", "4m 12s", "38k tokens", "crew/redirect-impl", "auth/redirect.ts"),
+             node(290, 120, "worker", "Codex", "GPT-5.5 · Medium", "running", "Editing auth/redirect.ts", "Brief: use next inside the app", "4m 12s", "38k tokens", "crew/redirect-impl", "auth/redirect.ts"),
              node(596, 120, "sub", "Collab agent · explorer", "GPT-5.5", "running", "Reading 12 files in auth/", elapsed="0:48", usage="6k tokens")]
 add("4. Crew map", "crew-map-one", "Crew map, one worker",
     "The smallest crew: the lead, one worker and the worker’s own subagent. The canvas centres on it; it does not stretch it to fill the window.",
-    stage(window(page("Map", canvas(one_items, edges([elbow(232, 186, 290, 186), elbow(554, 186, 596, 157)])) + legend(), inbox=0, n_workers="1 worker"), crew_n=None)))
+    stage(window(page("Map", canvas(one_items, edges([elbow(232, 186, 290, 186), elbow(554, 186, 596, 157)])) + legend(), inbox=0, n_workers="1 worker", usage="Claude Code 96k of 1M tokens · Codex $0.45 of $10 · 14m"), crew_n=None)))
 
 # many
 def row_big(name, model, state, step, ind=0, sub=False, lease="", unread=0, chev=True):
@@ -617,22 +620,22 @@ def ns(state, title, step, why="", cls="", engine="Codex", model="GPT-5.5 · Med
 
 
 states = [
-    ("Running", ns("running", "", "Editing auth/redirect.ts", "Brief: use next when it points inside the app", engine="Claude Code", model="Sonnet 5.5 · Medium")),
+    ("Running", ns("running", "", "Editing auth/redirect.ts", "Brief: use next inside the app", engine="Claude Code", model="Sonnet 5.5 · Medium")),
     ("Verifying", ns("verifying", "", "Running check 3 of 3: npm test auth", "The worker reported; Crew is checking it")),
     ("Needs you", ns("needs", "", "Asked: which target wins, next or returnTo?", "Nothing else will happen on this task until you answer", cls="needs", unread=1,
                    acts=f'<div class="acts2"><span class="btn">Answer</span><span class="ghost">Open</span></div>')),
     ("Passed", ns("passed", "", "All 3 checks passed on 4c1e9a2", "1 of 1 reported; 2 things no check covers", elapsed="9m 14s")),
-    ("Failed", ns("failed", "", "Typecheck failed twice with the same error", "Stopped after one change of approach. The log is one click away", cls="fail",
+    ("Failed", ns("failed", "", "Typecheck failed twice, same error", "Stopped after one change of approach", cls="fail",
                   acts=f'<div class="acts2"><span class="btn">Open log</span><span class="ghost">Reassign engine</span></div>')),
-    ("Quiet", ns("stale", "", "Quiet for 5 min since the engine’s last event", "Nothing is asked of you yet. At 15 minutes it moves to Needs you as “May be stuck”. A running check or shell job counts as an event", cls="dim", label="Quiet · 5 min")),
-    ("Blocked", ns("blocked", "", "Waiting for the lease on auth/redirect.ts", "Held by Claude Code (crew/redirect-impl). Starts when it is released", cls="dim", label="Blocked")),
+    ("Quiet", ns("stale", "", "Quiet for 5 min, no engine event", "Nothing is asked of you yet; “May be stuck” at 15 min", cls="dim", label="Quiet · 5 min")),
+    ("Blocked", ns("blocked", "", "Waiting for the lease on auth/redirect.ts", "Held by Claude Code until it is released", cls="dim", label="Blocked")),
     ("Cancelled", ns("cancelled", "", "Cancelled by you at 14:02", "Its branch and notes are kept; nothing is deleted", cls="dim", elapsed="3m 01s")),
     ("Engine offline", ns("needs", "", "Codex isn’t running", "Start it or choose another engine for this task", cls="needs", label="Needs you · Offline",
                           acts=f'<div class="acts2"><span class="btn">Reassign engine</span><span class="ghost">Retry</span></div>', elapsed="—", usage="—")),
-    ("Not signed in", ns("needs", "", "Codex isn’t signed in", "The router won’t fall back silently. Sign in, or choose another engine", cls="needs", label="Needs you · Sign-in",
+    ("Not signed in", ns("needs", "", "Codex isn’t signed in", "No silent fallback. Sign in or choose another", cls="needs", label="Needs you · Sign-in",
                          acts=f'<div class="acts2"><span class="btn">Sign in to Codex</span><span class="ghost">Reassign engine</span></div>', elapsed="—", usage="—")),
-    ("Subagents not reported", ns("running", "", "Reading auth/redirect.ts and its callers", "OpenCode reports its own work, not its subagents", engine="OpenCode", model="DeepSeek V4 · High", unread=0, branch="lead’s checkout", lease="none (read only)")
-                               + '<div class="cwn ksub cnr" style="position:static;width:auto;margin-top:8px"><div class="stp" style="color:var(--t2)">Subagents not reported</div></div>'),
+    ("Subagents not reported", ns("running", "", "Reading auth/redirect.ts and callers", "OpenCode reports its own work, not its subagents", engine="OpenCode", model="DeepSeek V4 · High", unread=0, branch="lead’s checkout", lease="none (read only)")
+                               + '<div class="cwn ksub cnr" style="position:static;width:auto;margin-top:8px"><div class="h"><b>OpenCode subagents</b></div><div class="stp" style="color:var(--t2)">Subagents not reported</div><div class="why">Not an empty tree: not reported.</div></div>'),
     ("Subagent", node(0, 0, "sub", "Task agent · explorer", "Haiku 5.5", "running", "Reading 12 files in auth/", elapsed="0:48", usage="6k tokens", w=None).replace("position:absolute;", "position:static;").replace('left:0px;top:0px', '')),
 ]
 grid = "".join(f'<div><div class="cwcap" style="padding:0 0 6px;color:var(--t2)">{t}</div>{h}</div>' for t, h in states)
@@ -642,13 +645,13 @@ add("4. Crew map", "crew-node-states", "Every node state",
 
 # failed / blocked mix on map
 fi = std_nodes(states=("failed", "stale", "blocked"))
-fi[1] = node(290, 0, "worker", "Claude Code", "Sonnet 5.5 · Medium", "failed", "Typecheck failed twice with the same error", "Stopped after one change of approach", "11m 20s", "104k tokens", "crew/redirect-impl", "auth/redirect.ts", cls="fail")
-fi[2] = node(290, 160, "worker", "Codex", "GPT-5.5 · Medium", "stale", "Quiet for 5 min since the engine’s last event", "Neutral, not amber, until 15 minutes", "13m 02s", "52k tokens", "crew/redirect-tests", "auth/*.test.ts", cls="dim", label="Quiet · 5 min")
-fi[3] = node(290, 320, "worker", "OpenCode", "DeepSeek V4 · High", "blocked", "Waiting for the lease on auth/redirect.ts", "Held by crew/redirect-impl, which failed. Release it or reassign", "—", "0 tokens", "lead’s checkout", "auth/redirect.ts", cls="dim", label="Blocked")
+fi[1] = node(290, 0, "worker", "Claude Code", "Sonnet 5.5 · Medium", "failed", "Typecheck failed twice, same error", "Stopped after one change of approach", "11m 20s", "104k tokens", "crew/redirect-impl", "auth/redirect.ts", cls="fail")
+fi[2] = node(290, 160, "worker", "Codex", "GPT-5.5 · Medium", "stale", "Quiet for 5 min, no engine event", "Moves to Needs you at 15 minutes", "13m 02s", "52k tokens", "crew/redirect-tests", "auth/*.test.ts", cls="dim", label="Quiet · 5 min")
+fi[3] = node(290, 320, "worker", "OpenCode", "DeepSeek V4 · High", "blocked", "Waiting for the lease on auth/redirect.ts", "Held by crew/redirect-impl, failed", "—", "0 tokens", "lead’s checkout", "auth/redirect.ts", cls="dim", label="Blocked")
 ban = f'<div class="cwbn red">{ic("alert")}<span><b>One worker failed.</b> Typecheck failed twice with the same error, so Crew stopped it after one change of approach.</span><span class="acts"><span class="btn">Open log</span><span class="ghost">Reassign engine</span></span></div>'
 add("4. Crew map", "crew-map-problems", "Crew map, failed, quiet and blocked",
     "A failed worker, a quiet one (no engine event for 5 minutes) and one blocked behind the failed worker’s lease. The banner says what to do about the failure; the blocked worker explains who holds what it needs. Quiet and Blocked are quiet ink, not amber. Nothing here is amber because nothing is asked of the person except the failure, which is red.",
-    stage(window(page("Map", canvas(fi + [lbl(322, 136, "waiting on its lease", bold="OpenCode → Claude Code ")], std_edges([pth("M300,294 V320", "m")])) + legend(), inbox=0, banner=ban), crew_n=None)))
+    stage(window(page("Map", canvas(fi + [lbl(322, 136, "waiting on its lease", bold="OpenCode → Claude Code ")], std_edges([pth("M300,294 V320", "m")])) + legend(), inbox=4, banner=ban), crew_n="4")))
 
 # offline engine
 oi = std_nodes()
@@ -672,12 +675,12 @@ add("4. Crew map", "crew-map-signedout", "Crew map, an engine isn’t signed in"
 
 # ACP not reported (focused)
 ai = [node(0, 120, "lead", "Claude Code", "Opus 5.5 · High", "running", "Waiting on 1 worker", elapsed="2h 14m", usage="412k tokens", branch="fix/login", lease="", w=232),
-      node(290, 120, "worker", "OpenCode", "DeepSeek V4 · High", "running", "Reading auth/redirect.ts and its callers", "Brief: review the diff for open redirects (read only)", "1m 58s", "19k tokens", "lead’s checkout", "none (read only)"),
-      f'<div class="cwn ksub cnr" style="left:596px;top:140px;width:236px"><div class="h"><b>OpenCode subagents</b></div><div class="stp" style="color:var(--t2)">Subagents not reported</div><div class="why">OpenCode reports its own steps, not whether it started helpers. This is not an empty tree: the worker may be using some. Open its thread to see what it says.</div></div>',
+      node(290, 120, "worker", "OpenCode", "DeepSeek V4 · High", "running", "Reading auth/redirect.ts and callers", "Brief: review open redirects (read only)", "1m 58s", "19k tokens", "lead’s checkout", "none (read only)"),
+      f'<div class="cwn ksub cnr" style="left:596px;top:140px;width:236px"><div class="h"><b>OpenCode subagents</b></div><div class="stp" style="color:var(--t2)">Subagents not reported</div><div class="why">Not an empty tree: not reported.</div></div>',
       lbl(190, 264, "question · next turn", bold="Claude Code → OpenCode ")]
 add("4. Crew map", "crew-map-acp", "Crew map, an engine that reports no subagents",
     "ACP engines such as OpenCode don’t report subagents and can’t be steered mid-turn. The map says “Subagents not reported” instead of drawing nothing, and every message to this worker says “next turn”. The word “live” never appears for it.",
-    stage(window(page("Map", canvas(ai, edges([elbow(232, 186, 290, 186), pth("M554,186 H596", "m"), pth("M116,250 V274 H422 V250", "m")])) + legend(), inbox=0, n_workers="1 worker"), crew_n=None)))
+    stage(window(page("Map", canvas(ai, edges([elbow(232, 186, 290, 186), pth("M554,186 H596", "m"), pth("M116,250 V274 H422 V250", "m")])) + legend(), inbox=4, n_workers="1 worker", usage="Claude Code 412k of 1M tokens · OpenCode 19k tokens · 2h 14m"), crew_n="4")))
 
 # selected node details
 def det_panel():
@@ -693,7 +696,7 @@ def det_panel():
 
 
 # the details panel leaves about 600 px, so the selected frame draws the lead and its three workers at full size; subagents are summarised on each worker and listed in the panel
-_sel_nodes = [h.replace("Brief: use next when it points inside the app", "2 subagents: explorer, test-runner").replace("Brief: add tests for the redirect", "1 subagent: writer").replace("Brief: review the diff for open redirects (read only)", "Subagents not reported") for h in std_nodes("w2")[:4]]
+_sel_nodes = [h.replace("Brief: use next inside the app", "2 subagents: explorer, test-runner").replace("Brief: add tests for the redirect", "1 subagent: writer").replace("Brief: review open redirects (read only)", "Subagents not reported") for h in std_nodes("w2")[:4]]
 sel_main = canvas(_sel_nodes + std_labels(), edges([elbow(232, 250, 290, 65), elbow(232, 250, 290, 225), elbow(232, 250, 290, 385), pth("M300,134 V160", "m"), pth("M300,294 V320", "m")]))
 sel_page = f'<div class="cwpg">{page_head()}{tabs("Map")}<div style="display:flex;flex:1;min-height:0"><div style="flex:1;min-width:0;display:flex">{sel_main}</div>{det_panel()}</div></div>'
 add("4. Crew map", "crew-map-selected", "Crew map, a node selected",
@@ -770,7 +773,7 @@ exp_cols = (col("Queued", "queued", [c_q]) + col("Routed", "routed", [c_r]) + co
             + col("Stopped · Cancelled", "stopped", [c_stop], 2))
 add("5. Taskboard", "crew-board-expanded", "Taskboard, all seven columns",
     "With the sidebar hidden, or in a larger window, every column is open. A column that doesn’t fit scrolls sideways; its header stays pinned.",
-    stage(window(page("Board", f'<div class="cwboard" style="padding:14px 16px">{exp_cols}</div>', inbox=1), side=False, collapsed=True, crew_n=None)))
+    stage(window(page("Board", f'<div class="cwboard" style="padding:14px 16px">{exp_cols}</div>', inbox=4), side=False, collapsed=True, crew_n="4")))
 
 # card anatomy
 big = card("implement", "Use next in the auth redirect when it points inside the app", "Claude Code", "Sonnet 5.5 · Medium", (1, 3, 1), "now", lease="auth/redirect.ts",
@@ -812,10 +815,10 @@ answer = ('<div class="cwdlg"><h4>OpenCode asks</h4><p>“Which target wins when
           '<div class="opt">next wins</div><div class="opt">returnTo wins</div><div class="fld2"><span style="color:var(--t3)">Or write an answer</span><span class="inp" style="font-family:var(--sans)">Both set: reject the request.</span></div>'
           '<div class="ra"><span class="ghost">Open thread</span><span class="btn">Send answer</span></div></div>')
 for id_, title, desc, pos, inner in [
-    ("crew-card-reassign", "Reassign engine", "The menu lists every engine with why it can or can’t take the task, so nothing is hidden. An engine that can’t is greyed with the reason and the fix. “Why these?” opens the Route card.", "left:520px;top:215px", reassign),
-    ("crew-card-cancel", "Cancel a task", "Cancel says exactly what happens: the worker stops, nothing is deleted, and what depends on it. Red only on the confirming button.", "left:440px;top:210px", cancel),
-    ("crew-card-addcheck", "Add a check", "Checks are unlimited and can be added at any time, also after a pass. The form takes a kind, a command and what to expect.", "left:440px;top:170px", addchk),
-    ("crew-card-answer", "Answer from the card", "A card that needs you carries its question. The answer says how it will be delivered: live for Claude and Codex, next turn for ACP engines.", "left:440px;top:150px", answer)]:
+    ("crew-card-reassign", "Reassign engine", "The menu lists every engine with why it can or can’t take the task, so nothing is hidden. An engine that can’t is greyed with the reason and the fix. “Why these?” opens the Route card.", "left:182px;top:150px", reassign),
+    ("crew-card-cancel", "Cancel a task", "Cancel says exactly what happens: the worker stops, nothing is deleted, and what depends on it. Red only on the confirming button.", "left:501px;top:150px", cancel),
+    ("crew-card-addcheck", "Add a check", "Checks are unlimited and can be added at any time, also after a pass. The form takes a kind, a command and what to expect.", "left:501px;top:150px", addchk),
+    ("crew-card-answer", "Answer from the card", "A card that needs you carries its question. The answer says how it will be delivered: live for Claude and Codex, next turn for ACP engines.", "left:310px;top:150px", answer)]:
     w_ = window(page("Board", f'<div class="cwboard">{board_cols}</div>', inbox=4) + ov(inner, pos), crew_n="4")
     add("5. Taskboard", id_, title, desc, stage(w_))
 
@@ -823,7 +826,7 @@ for id_, title, desc, pos, inner in [
 add("5. Taskboard", "crew-board-empty", "Taskboard, empty",
     "No tasks yet. Cards are briefs the lead writes; a person can ask the lead for one.",
     stage(window(page("Board", f'<div class="cwboard">{col("Queued", "queued", [])}{col("Routed", "routed", [])}{col("Running", "running", [])}{col("Verifying", "verifying", [])}{col("Needs you", "needs", [], amber=True)}{rail("Passed", 0, "ok")}{rail("Stopped · Cancelled", 0, "")}</div>'
-                          f'<div class="cwcap" style="padding:0 24px 24px;max-width:520px;margin:auto auto 0;text-align:center">No tasks yet. When the lead hands work to another engine, a card appears under Queued, then moves to Routed once an engine is chosen.</div>', inbox=0, n_workers="no workers"), crew_n=None)))
+                          f'<div class="cwcap" style="padding:0 24px 24px;max-width:520px;margin:auto auto 0;text-align:center">No tasks yet. When the lead hands work to another engine, a card appears under Queued, then moves to Routed once an engine is chosen.</div>', inbox=0, n_workers="no workers", review=0, usage="No usage yet"), crew_n=None)))
 add("5. Taskboard", "crew-board-one", "Taskboard, one task",
     "One card in Running; the other columns stay as quiet headers with a zero, so the order of the work is still visible.",
     stage(window(page("Board", f'<div class="cwboard">{col("Queued", "queued", [])}{col("Routed", "routed", [])}{col("Running", "running", [c_run1])}{col("Verifying", "verifying", [])}{col("Needs you", "needs", [], amber=True)}{rail("Passed", 0, "ok")}{rail("Stopped · Cancelled", 0, "")}</div>', inbox=0, n_workers="1 worker"), crew_n=None)))

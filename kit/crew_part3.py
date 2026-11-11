@@ -167,12 +167,12 @@ stopped_cols = (rail("Queued", 0, "") + rail("Routed", 0, "") + col("Running", "
                 + card("docs", "Update the CHANGELOG", "OpenCode", "DeepSeek V4", (2, 2, 0), "12m ago", cls="dim", note="Stopped · budget: OpenCode reached 500k tokens. Nothing failed; the work so far is kept.") + '</div>')
 add_in("4. Crew map", "crew-budget-exhausted", "Budget used up: Stopped, reason “budget”",
        "When a budget runs out the task becomes Stopped with the reason “budget”, in quiet ink, never Failed and never red. Its branch and results stay. If the person is needed to raise the budget, the card shows in Needs you with one action.",
-       stage(window(page("Board", f'<div class="cwboard">{stopped_cols}</div>', inbox=4), crew_n="4")))
+       stage(window(page("Board", f'<div class="cwboard">{stopped_cols}</div>', inbox=4, usage="Codex $10 of $10 · OpenCode 500k of 500k · Claude Code 412k of 1M"), crew_n="4")))
 
 # stuck: moves to Needs you after 15 minutes
 stuck_node = ns("stuck", "", "No engine event for 15 minutes since: running npm test", "Nothing has arrived since 14:12. The check that was running may be hung.", cls="needs", label="May be stuck",
                 acts='<div class="acts2"><span class="btn">Nudge</span><span class="ghost">Cancel</span><span class="ghost">Reassign</span></div>', elapsed="21m 02s")
-quiet_node = ns("stale", "", "Quiet for 5 min since the engine’s last event", "Neutral, not amber. A running check or shell job counts as an event.", cls="dim", label="Quiet · 5 min", elapsed="11m 02s")
+quiet_node = ns("stale", "", "Quiet for 5 min, no engine event", "A running check or shell job counts as an event.", cls="dim", label="Quiet · 5 min", elapsed="11m 02s")
 add_in("4. Crew map", "crew-node-stuck", "Quiet at 5 minutes, May be stuck at 15",
        "A running task with no engine event for 5 minutes shows a neutral “Quiet for 5 min”; a running check or shell job counts as an event, so a long test run is never quiet. At 15 minutes the task moves to Needs you as “May be stuck”, with Nudge (sends a short message the engine reads on its next turn, or live if it is steerable), Cancel and Reassign.",
        f'<div class="stage"><div class="app uni has-side collapsed cwbare" style="width:1160px;height:auto">{TBC}<div class="ebody" style="grid-template-columns:minmax(0,1fr);height:auto"><main class="emain" style="grid-template-columns:minmax(0,1fr);height:auto"><div class="cwns" style="padding:22px 26px;grid-template-columns:repeat(2,minmax(0,1fr))">{quiet_node}{stuck_node}</div></main></div></div></div>')
@@ -237,8 +237,8 @@ add_in("6. Members and joining", "levels-explain", "Member levels",
 
 def lvl_nodes(subs=True):
     lead = mnode(0, 222, "L2", kind="lead", engine="Claude Code", model="Opus 5.5 · High", state="running", step="Waiting on 4 workers", elapsed="2h 14m", usage="412k tokens", branch="fix/login", lease="", w=232)
-    w1 = mnode(290, 0, "L2", engine="Claude Code", model="Sonnet 5.5 · Medium", state="running", step="Editing auth/redirect.ts", why="Brief: use next when it points inside the app", elapsed="4m 12s", usage="38k tokens", branch="crew/redirect-impl", lease="auth/redirect.ts")
-    w2 = mnode(290, 148, "L1", engine="OpenCode", model="DeepSeek V4 · High", state="running", step="Reading auth/redirect.ts and its callers", why="Brief: review the diff (read only)", elapsed="1m 58s", usage="19k tokens", branch="lead’s checkout", lease="none (read only)")
+    w1 = mnode(290, 0, "L2", engine="Claude Code", model="Sonnet 5.5 · Medium", state="running", step="Editing auth/redirect.ts", why="Brief: use next inside the app", elapsed="4m 12s", usage="38k tokens", branch="crew/redirect-impl", lease="auth/redirect.ts")
+    w2 = mnode(290, 148, "L1", engine="OpenCode", model="DeepSeek V4 · High", state="running", step="Reading auth/redirect.ts and callers", why="Brief: review the diff (read only)", elapsed="1m 58s", usage="19k tokens", branch="lead’s checkout", lease="none (read only)")
     w3 = mnode(290, 296, "L0", engine="Your harness", model="Aider · terminal", state="running", step="Reported: “updated the docs”", why="Brief: update docs/login.md · self-reported", elapsed="3m 40s", usage="not reported", branch="its own, not managed", lease="docs/login.md")
     w4 = mnode(290, 444, "L0", engine="Remote agent", model="A2A · cloud", state="idle", step="Waiting for its next call to Crew", why="Brief: run the accessibility audit", elapsed="8m 05s", usage="not reported", branch="not shared", lease="none")
     s2 = (f'<div class="cwn ksub cnr" style="left:596px;top:148px;width:236px"><div class="h"><b>OpenCode subagents</b></div><div class="stp" style="color:var(--t2)">Subagents not reported</div></div>')
