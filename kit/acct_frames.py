@@ -17,8 +17,16 @@ def build(B, s):
     # ------------------------------------------------------------------ frame makers
     def S(sid, title, desc, right, signed=True, state='ok', narrow=False, over='', h=None, settings_on=True, nav_on='Account'):
         t = T.settings(sid, title, desc, right, nav_on=nav_on, width=(640 if narrow else None), over=over)
+        if narrow:
+            # the template's window already carries a height, so the narrow helper left it full width; make it a 640 px window
+            t, k = re.subn(r'<div class="app uni has-side"(?: style="[^"]*")?>', '<div class="app uni has-side collapsed" style="width:640px;height:%dpx">' % (h or 780), t, count=1)
+            assert k <= 1
+        if narrow and signed:  # below the collapse width the sync status is one icon at the right end of the title bar
+            tbs = ('<div class="ac-tbc"><span class="tbi" role="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Sync: up to date" title="Sync: up to date">%s</span></div>' % ic('i-check2', 'ic'))
+            assert t.count('</div><div class="ebody"') >= 1
+            t = t.replace('</div><div class="ebody"', '</div>' + tbs + '<div class="ebody"', 1)
         if h and not narrow:
-            t = tall(t, h)
+            t = tall(t, max(h, 784))  # the Settings category list needs 784 px; shorter windows cut About and Archive
         if signed and not narrow:
             t = with_footer(t, state, settings_on=settings_on)
         return t
@@ -49,38 +57,40 @@ def build(B, s):
     def dev_block(rows, extra=''):
         return ''.join(rows) + extra
 
-    DEVS = [dev_row('MacBook Air', 'macOS 15', 'Orbyn Engineering', 'Trusted 4 months · Synced now', this=True, menu=False),
-            dev_row('iPhone', 'iOS 18', 'Orbyn Planner', 'Trusted 3 months · Seen 2 min ago', icon='i-phone'),
-            dev_row('Mac mini', 'macOS 15', 'Orbyn Engineering', 'Trusted 6 weeks · Seen yesterday')]
+    DEVS = [dev_row('MacBook Air', 'macOS 15', 'Orbyn Engineering', 'Trusted since 12 Jul 2026 · 4 months ago · Synced now', this=True, menu=False),
+            dev_row('iPhone', 'iOS 18', 'Orbyn Planner', 'Trusted since 8 Aug 2026 · 3 months ago · Seen 2 min ago', icon='i-phone'),
+            dev_row('Mac mini', 'macOS 15', 'Orbyn Engineering', 'Trusted since 26 Sep 2026 · 6 weeks ago · Seen yesterday')]
     HONEST = note('<b>Every trusted device can open all of your Orbyn data</b>, including the data of other Orbyn apps. Orbyn can’t limit a device to one app yet. Remove a device you no longer trust.', 'i-shield')
+    WINNOTE = note('<b>On Windows, any program you run can act as this device.</b> Keep this account protected.', 'i-alert', 'warn')
+    WDEVS = [dev_row('Work laptop', 'Windows 11', 'Orbyn Engineering', 'Trusted since 12 Jul 2026 · 4 months ago · Synced now', this=True, menu=False, icon='i-laptop')] + DEVS[1:]
 
-    def account_page(row_pw='<span class="ghost">Change</span>', pw_small='Changed 3 Nov', sync_right='', extra_top='', disabled=False, state_txt='Up to date · last synced 09:38', toast=''):
+    def account_page(win=False, row_pw='<span class="ghost dis">Change</span><span class="st planned"><i class="sd"></i>Planned</span>', pw_small='Changing it in the app is Planned', sync_right='', extra_top='', disabled=False, state_txt='Up to date · last synced 09:38', toast=''):
         dis = ' dis' if disabled else ''
         h = list_ph('Account') + '<div class="pad" style="gap:0px">' + extra_top
-        h += ('<div class="ac-id"><span class="ac-avb">SR</span><div style="flex:1;min-width:0"><b style="font-weight:500;color:var(--t1)">Sam Rivera</b><br><span class="t3" style="font-size:12.5px">sam@example.com</span></div>'
-              '<span class="ghost%s">Edit name</span></div>' % dis)
+        h += ('<div class="ac-id"><span class="ac-avb">S</span><div style="flex:1;min-width:0"><b style="font-weight:500;color:var(--t1)">sam@example.com</b><br><span class="t3" style="font-size:12.5px">Signed in on this device</span></div></div>')
         h += grp('Sync')
         h += srow('Settings sync', state_txt, sync_right or ('<span class="ghost%s">Sync now</span><span class="ghost%s">Pause</span>' % (dis, dis)))
         h += srow('What syncs', 'Appearance, keybindings, chat and diff preferences, execution profiles. Never threads, code, files or secrets.', '<span class="t3" style="font-size:12px">Settings only</span>')
         h += grp('Security')
         h += srow('Password', pw_small, row_pw)
-        h += srow('Two-factor', 'On · authenticator app', '<span class="ghost%s">Manage on orbyn.dev</span>' % dis)
+        h += srow('Two-factor', 'On · authenticator app · 10 recovery codes, each works once. Turning it off asks for your password on orbyn.dev.', '<span class="ghost%s">Manage on orbyn.dev</span>' % dis)
         h += srow('Passkeys', 'Not available yet.', '<span class="st planned"><i class="sd"></i>Planned</span>')
         h += grp('Devices · 3')
-        h += ''.join(DEVS)
+        h += ''.join(WDEVS if win else DEVS)
         h += '<div style="padding:10px 0 4px;display:flex;gap:8px;align-items:center"><span class="ghost%s">Manage devices</span></div>' % dis
-        h += '<div style="padding:6px 0 10px">%s</div>' % HONEST
+        h += '<div style="padding:6px 0 10px;display:flex;flex-direction:column;gap:8px">%s%s</div>' % (HONEST, WINNOTE if win else '')
         h += grp('Account')
         h += srow('Sign out', 'Signs out on this computer only.', '<span class="ghost%s">Sign out</span>' % dis)
+        h += srow('Sign out everywhere', 'Signs out every device, this one too. Asks for your password.', '<span class="ghost%s">Sign out everywhere…</span>' % dis)
         h += srow('Delete account', 'Deletes your account and its synced data. Your data on this computer stays.', '<span style="color:var(--red)">Delete account…</span>')
         h += '</div>'
         return h
 
     add('acct-settings-signed-in', 'Settings › Account: signed in', S(
         'acct-settings-signed-in', 'Settings › Account: signed in',
-        'Signed in, the sidebar footer shows an avatar and a sync status next to Settings (see Sync line). The Account page lists the name and email, Settings sync with Sync now and Pause, Security (password, two-factor, passkeys Planned), Devices with each device’s app label and the sign-out and delete rows. '
-        'The note under the devices says in plain words that every trusted device can open all of the account’s Orbyn data, including other Orbyn apps, until per-app access exists; it does not suggest each app is walled off. Delete account follows the Account Designs flow.',
-        account_page(), h=1080))
+        'Signed in, the sidebar footer shows an avatar and a sync status next to Settings (see Sync line). The Account page lists the email (an account has only an email address, so there is no name and no Edit name), Settings sync with Sync now and Pause, Security (password change Planned, two-factor managed on orbyn.dev with its ten recovery codes, passkeys Planned), Devices with each device’s app label and the sign-out and delete rows. '
+        'The note under the devices says in plain words that every trusted device can open all of the account’s Orbyn data, including other Orbyn apps, until per-app access exists; it does not suggest each app is walled off. On macOS no other note shows (the Windows-only note is drawn in acct-settings-signed-in-windows). Sign out everywhere asks for the password again (see Confirm it’s you). Delete account follows the Account Designs flow.',
+        account_page(), h=1160))
 
     sk = ('<div class="ac-sk" aria-busy="true" aria-label="Loading account">' + ''.join('<div class="ac-skr"><i style="width:%dpx"></i><i style="width:%dpx;flex:none"></i></div>' % (a, b) for a, b in ((180, 90), (140, 70), (210, 110), (160, 80), (190, 70), (150, 90))) + '</div>')
     add('acct-settings-loading', 'Settings › Account: loading', S(
@@ -92,8 +102,8 @@ def build(B, s):
         'acct-settings-error', 'Settings › Account: couldn’t load',
         'If the account can’t be read, the page says so in one compact row with a reason and Try again, and keeps what it last knew dimmed. Red is only for this failure. The sidebar footer reads “Couldn’t sync” while the server refuses requests.',
         account_page(disabled=True, state_txt='Couldn’t check · last synced 09:38',
-                     extra_top='<div class="ac-note" style="margin:0 0 8px;box-shadow:inset 2px 0 var(--red)"><span style="color:var(--red);display:inline-flex">%s</span><div><b>Couldn’t load your account.</b> Orbyn didn’t answer. Your settings on this computer are unchanged.<div style="margin-top:6px"><span class="ghost">Try again</span></div></div></div>' % ic('i-alert', 'ic sm')),
-        state='error', h=1140))
+                     extra_top='<div class="ac-note" style="margin:0 0 8px;box-shadow:0 0 0 1px color-mix(in srgb,var(--red) 40%%,transparent)"><span style="color:var(--red);display:inline-flex">%s</span><div><b>Couldn’t load your account.</b> Orbyn didn’t answer. Your settings on this computer are unchanged.<div style="margin-top:6px"><span class="ghost">Try again</span></div></div></div>' % ic('i-alert', 'ic sm')),
+        state='error', h=1220))
 
     add('acct-settings-offline', 'Settings › Account: offline', S(
         'acct-settings-offline', 'Settings › Account: offline',
@@ -101,42 +111,42 @@ def build(B, s):
         account_page(disabled=True, state_txt='Offline · 3 changes waiting · last synced 09:38', sync_right='<span class="t3" style="font-size:12px">Waiting for a connection</span>',
                      row_pw='<span class="ghost dis">Change</span>',
                      extra_top='<div class="ac-note" style="margin:0 0 8px">%s<div><b>You’re offline.</b> Password, device and sign-out changes need a connection. Your settings changes stay on this computer and sync when you’re back.</div></div>' % ic('i-cloudoff', 'ic sm')),
-        state='offline', h=1140))
+        state='offline', h=1220))
 
-    narrow_page = (list_ph('Account') + '<div class="pad" style="gap:0px"><div class="ac-id"><span class="ac-avb">SR</span><div style="flex:1;min-width:0"><b style="font-weight:500;color:var(--t1)">Sam Rivera</b><br><span class="t3" style="font-size:12.5px">sam@example.com</span></div></div>'
+    narrow_page = (list_ph('Account') + '<div class="pad" style="gap:0px"><div class="ac-id"><span class="ac-avb">S</span><div style="flex:1;min-width:0"><b style="font-weight:500;color:var(--t1)">sam@example.com</b><br><span class="t3" style="font-size:12.5px">Signed in on this device</span></div></div>'
                    + grp('Sync') + srow('Settings sync', 'Up to date · 09:38', '<span class="ghost">Sync now</span>')
-                   + grp('Security') + srow('Password', 'Changed 3 Nov', '<span class="ghost">Change</span>') + srow('Two-factor', 'On', '')
+                   + grp('Security') + srow('Password', 'Changing it in the app is Planned', '<span class="st planned"><i class="sd"></i>Planned</span>') + srow('Two-factor', 'On · manage on orbyn.dev', '')
                    + grp('Devices · 3') + DEVS[0] + DEVS[1] + '<div style="padding:8px 0">' + HONEST + '</div></div>')
     add('acct-settings-narrow', 'Settings › Account: narrow window', S(
         'acct-settings-narrow', 'Settings › Account in a narrow window',
         'In a narrow window the category list folds away and the page is one column. The sync status moves to the title bar (see Sync line, narrow). Device rows keep the name, app label and the menu; the trust age wraps under the name.',
-        narrow_page, narrow=True))
+        narrow_page, narrow=True, h=900))
 
     # ------------------------------------------------------------------ connect settings to the account
     base_in = account_page()
     cont = ('<div style="display:flex;flex-direction:column;gap:12px">'
             '<div class="ac-two"><div><b>Will sync</b><ul><li>Appearance and theme</li><li>Keybindings</li><li>Chat and diff preferences</li><li>Execution profiles</li></ul></div>'
-            '<div><b>Stays on this computer</b><ul><li>Threads and messages</li><li>Code and files</li><li>Secrets and provider sign-ins</li><li>Terminal history</li></ul></div></div>'
+            '<div><b>Stays on this device</b><ul><li>Threads and messages</li><li>Code and files</li><li>Secrets and provider sign-ins</li><li>Terminal history</li></ul></div></div>'
             '<div style="display:flex;flex-direction:column;gap:8px"><div class="ac-opt on"><span class="ac-rad"></span><div><b>Combine them</b>Settings on both sides are merged one setting at a time. If the same setting differs, the newer change wins and you can review it.</div></div>'
-            '<div class="ac-opt"><span class="ac-rad"></span><div><b>Use this computer’s settings</b>Replace the account’s settings with the ones here.</div></div>'
-            '<div class="ac-opt"><span class="ac-rad"></span><div><b>Use the account’s settings</b>Replace the settings here with the account’s. Your current ones are kept as a backup.</div></div></div></div>')
+            '<div class="ac-opt"><span class="ac-rad"></span><div><b>Use this device’s settings</b>Replace the account’s settings with the ones on this device.</div></div>'
+            '<div class="ac-opt"><span class="ac-rad"></span><div><b>Use the account’s settings</b>Replace the settings on this device with the account’s. Your current ones are kept as a backup.</div></div></div></div>')
     add('acct-connect-workspace', 'Connect this computer’s settings', S(
         'acct-connect-workspace', 'Account: connect this computer’s settings',
-        'After the first sign-in on a computer that already has settings, Orbyn asks once how to connect them: what will sync, what stays here, and how to combine them with the account’s settings (default: combine, one setting at a time). '
+        'After the first sign-in on a computer that already has settings, Orbyn asks once how to connect them: what will sync, what stays here, and how to combine them with the account’s settings (default “Combine them”, one setting at a time; the others are “Use this device’s settings” and “Use the account’s settings”). '
         'Not now leaves the computer local-only; Account › Settings sync can connect later. Phase 1 syncs settings only, never threads.',
-        account_page(), h=1080, over=dlg('Sync your settings?', cont, '<span class="ghost">Not now</span><span class="btn">Connect</span>', w=540,
-                                       sub='This computer has settings of its own. Choose how to connect them to Sam’s account.')))
+        account_page(), h=1160, over=dlg('Sync your settings?', cont, '<span class="ghost">Not now</span><span class="btn">Connect</span>', w=540,
+                                       sub='This device has settings of its own. Choose how to connect them to your account.')))
     prog = ('<div style="display:flex;flex-direction:column;gap:12px">' + bar(46, 'Combining settings…', '11 of 24') +
             '<div class="ac-sub" style="font-size:12px;color:var(--t3)">Nothing on this computer is deleted. You can keep using Orbyn while this runs.</div></div>')
     add('acct-connect-progress', 'Connect settings: in progress', S(
         'acct-connect-progress', 'Account: connecting settings, in progress',
         'The first sync shows its progress in a small dialog and can be dismissed; it keeps going in the background and the sidebar footer reads “Syncing…”. Cancel stops after the current setting and keeps the computer local-only.',
-        account_page(state_txt='Syncing · 11 of 24 settings'), state='syncing', h=1080,
+        account_page(state_txt='Syncing · 11 of 24 settings'), state='syncing', h=1160,
         over=dlg('Connecting your settings', prog, '<span class="ghost">Cancel</span><span class="btn">Keep working</span>', w=460)))
     add('acct-connect-done', 'Connect settings: done', S(
         'acct-connect-done', 'Account: settings connected',
-        'The first sync ends with a summary: how many settings were synced, how many were combined, and that nothing was deleted. Review changes opens the list of settings where this computer and the account differed.',
-        account_page(), h=1080,
+        'The first sync of a local-only workspace ends with a summary: how many settings were synced, how many were combined, and that nothing was deleted. Review changes opens the list of settings where this computer and the account differed.',
+        account_page(), h=1160,
         over=dlg('Settings connected', '<div class="ac-note">%s<div><b>24 settings synced.</b> 2 were different on both sides; the newer change was kept. Nothing was deleted.</div></div>' % ic('i-check2', 'ic sm'),
                  '<span class="ghost">Review changes</span><span class="btn">Done</span>', w=460)))
 
@@ -181,7 +191,7 @@ def build(B, s):
         return back_ph('Account', 'Create account') + '<div class="pad" style="gap:14px">' + page_card + '</div>'
 
     inv = step_card('Step 1 of 4 · Invite code', 'Orbyn is invite-only for now',
-                    field('Invite code', tin('K7QM-2XWH-9QXA-LC2D', mono=True, w='100%'), small='Paste it with or without dashes.'),
+                    field('Invite code', tin('K7QM-2XWH-9QXA-RC2D', mono=True, w='100%'), small='Paste it with or without dashes.'),
                     acts('<span class="btn">Continue</span>'),
                     lnks('Already have an account? ' + lnk('Sign in'), lnk('Use without an account')))
     add('acct-signup-invite', 'Sign up: invite code', S(
@@ -191,13 +201,13 @@ def build(B, s):
         su(inv), signed=False))
     det = step_card('Step 2 of 4 · Email and password', 'Create your account',
                     '<div class="ac-sub" style="display:flex;gap:6px;align-items:center"><span class="st beta">Invite accepted</span></div>',
-                    field('Name (optional)', tin('What should we call you?', w='100%', ph=True)), field('Email', tin('sam@example.com', w='100%')),
+                    field('Email', tin('sam@example.com', w='100%')),
                     field('Password', tin(pw(10), w='100%'), small='Your password never leaves this device. Orbyn checks it without ever seeing it. We email a code to confirm your address.'),
                     acts('<span class="btn">Continue with a password</span>'),
                     '<div class="ac-sub" style="display:flex;gap:8px;align-items:center"><span class="ghost dis">Continue with a passkey</span><span class="st planned"><i class="sd"></i>Planned</span><span>Not available yet.</span></div>')
     add('acct-signup-details', 'Sign up: email and password', S(
         'acct-signup-details', 'Create account: email and password (step 2 of 4)',
-        'After an accepted code the form shows “Invite accepted”. Signing up with an email that already has an account keeps the non-revealing answer: nothing here shows whether an email has an account. Step 2 and later end at their button, with no sign-in or local-only links.',
+        'After an accepted code the form shows “Invite accepted”. An account has only an email address, so there is no name field. Signing up with an email that already has an account keeps the non-revealing answer: nothing here shows whether an email has an account. Step 2 and later end at their button, with no sign-in or local-only links.',
         su(det), signed=False))
     chk = step_card('Step 2 of 4 · Email and password', 'Checking this device',
                     '<p>Orbyn does a short check on this device before it sends your code. This takes a moment, sometimes a few seconds.</p>',
@@ -219,14 +229,14 @@ def build(B, s):
 
     def code_card(code='ABCD-EFGH', bad=False, errtxt='', top='', foot=None, send='<span class="ac-lnk" role="link" tabindex="0">Send a new code</span>'):
         c = ('<div class="pd-fld"><span>8-character code</span><div class="tin ac-code%s" aria-label="8-character code"><span%s>%s</span></div>%s</div>'
-             % (' bad' if bad else '', ' class="ph"' if code == 'ABCD-EFGH' else '', code, ('<small class="pd-err">%s</small>' % errtxt) if errtxt else ''))
+             % (' bad' if bad else '', ' class="acph"' if code == 'ABCD-EFGH' else '', code, ('<small class="pd-err">%s</small>' % errtxt) if errtxt else ''))
         return step_card('Step 3 of 4 · Check your email', 'Check your inbox', '<p>Enter the 8-character code we emailed to sam@example.com. It works for 30 minutes.</p>', top, c,
                          acts('<span class="btn%s">Verify</span>' % ('' if code != 'ABCD-EFGH' else ' dis')),
                          lnks(send, 'Wrong address? ' + lnk('Change email')) if foot is None else foot)
 
     add('acct-signup-email-code', 'Sign up: email code', S(
         'acct-signup-email-code', 'Create account: the emailed code (step 3 of 4)',
-        'An emailed 8-character code in one field, grouped like K7QM-R4TW. It accepts paste with or without the hyphen or spaces, adds the hyphen after four characters, shows capitals and ignores case; the code never has 0, O, 1 or I. Verify turns on at eight characters. '
+        'An emailed 8-character code in one field, grouped like K7QM-R4TW. It accepts paste with or without the hyphen or spaces, adds the hyphen after four characters, shows capitals and ignores case; the code has 8 characters from a 30-symbol alphabet that never has 0, O, 1, I, L or U. Verify turns on at eight characters. '
         'Resend waits a minute (“Send a new code in 1:00”). Change email returns to step 2 with the same invite accepted; the invite is spent only when the code is verified. The pending sign-up expires after 30 minutes.',
         su(code_card()), signed=False))
     add('acct-signup-code-wrong', 'Sign up: wrong code', S(
@@ -254,32 +264,37 @@ def build(B, s):
         return back_ph('Account', 'Sign in · two-factor') + '<div class="pad" style="gap:14px">' + card + '</div>'
 
     add('acct-2fa-code', 'Two-factor: code', S('acct-2fa-code', 'Sign in: two-factor code',
-                                              'When the account has two-factor on, sign-in asks for the 6-digit code from the authenticator app after the password. The field takes digits only and Verify turns on at six. “Use a recovery code” switches to the recovery field.',
+                                              'When the account has two-factor on, sign-in asks for the 6-digit authenticator code (it changes every 30 seconds) after the password. The field takes digits only and Verify turns on at six. “Use a recovery code” switches to the recovery field. Turning two-factor on or off is done on orbyn.dev in the beta.',
                                               tfp(tf_card('Enter your two-factor code', 'Open your authenticator app and enter the 6-digit code for Orbyn.', '482 913', foot=lnks(lnk('Use a recovery code')))), signed=False))
     add('acct-2fa-wrong', 'Two-factor: wrong code', S('acct-2fa-wrong', 'Sign in: wrong two-factor code',
-                                                      'A wrong code turns the field red and says codes change every 30 seconds. The field keeps the digits so a typo can be fixed; after several wrong codes sign-in is paused for a while (same retry-time wording as Too many attempts).',
+                                                      'A wrong code turns the field red and says codes change every 30 seconds and how many tries are left. The field keeps the digits so a typo can be fixed. Five wrong codes close the sign-in (acct-2fa-closed).',
                                                       tfp(tf_card('Enter your two-factor code', 'Open your authenticator app and enter the 6-digit code for Orbyn.', '482 914', bad=True,
-                                                                  errtxt='That code isn’t right. Codes change every 30 seconds, so try the current one.', foot=lnks(lnk('Use a recovery code')))), signed=False))
+                                                                  errtxt='That code isn’t right. Codes change every 30 seconds, so try the current one. 3 tries left.', foot=lnks(lnk('Use a recovery code')))), signed=False))
+    closed = ac_card('Sign-in closed', err('Five codes in a row didn’t work, so this sign-in was closed. Nothing was changed on your account.'), '<p>Start again with your email and password. If you can’t use your authenticator, use one of your recovery codes.</p>',
+                     acts('<span class="btn">Start again</span>', '<span class="ghost">Back to Account</span>'), cls='ac-wide')
+    add('acct-2fa-closed', 'Two-factor: sign-in closed', S('acct-2fa-closed', 'Sign in: closed after five wrong codes',
+                                                           'The closed state of acct-2fa-wrong. After five wrong codes in a row the sign-in closes: the card says so plainly, nothing on the account changed, and Start again returns to the email and password step. Red is only the failure message.',
+                                                           tfp(closed), signed=False))
     add('acct-2fa-recovery', 'Two-factor: recovery code', S('acct-2fa-recovery', 'Sign in: recovery code',
-                                                            'A recovery code replaces the authenticator code once. Each recovery code works one time. After signing in with one, Orbyn says how many are left and offers to make new ones on orbyn.dev.',
-                                                            tfp(tf_card('Enter a recovery code', 'Use one of the recovery codes you saved when you turned on two-factor. Each code works once.', 'x7k2-9mqa-4fw8', label='Recovery code',
+                                                            'A recovery code replaces the authenticator code once. A recovery code is XXXXX-XXXXX, ten plain letters and digits (A–Z and 2–7) with a hyphen after five. Ten are made when two-factor is set up on orbyn.dev, each works once and is shown once. The field takes upper or lower case and ignores the hyphen and spaces. After signing in with one, Orbyn says how many are left and offers to make new ones on orbyn.dev.',
+                                                            tfp(tf_card('Enter a recovery code', 'Use one of the ten recovery codes you saved when you set up two-factor on orbyn.dev. Each code works once.', 'KJQMR-4WXTP', label='Recovery code',
                                                                         foot=lnks(lnk('Use an authenticator code instead')))), signed=False))
     add('acct-2fa-recovery-wrong', 'Two-factor: wrong recovery code', S('acct-2fa-recovery-wrong', 'Sign in: wrong recovery code',
                                                                         'A recovery code that isn’t accepted says so and does not say whether it was used before. The field keeps the text. Red is only the failed field.',
-                                                                        tfp(tf_card('Enter a recovery code', 'Use one of the recovery codes you saved when you turned on two-factor. Each code works once.', 'x7k2-9mqa-4fw9', bad=True, label='Recovery code',
+                                                                        tfp(tf_card('Enter a recovery code', 'Use one of the ten recovery codes you saved when you set up two-factor on orbyn.dev. Each code works once.', 'KJQMR-4WXTQ', bad=True, label='Recovery code',
                                                                                     errtxt='That recovery code didn’t work. Check it, or use a code you haven’t used.', foot=lnks(lnk('Use an authenticator code instead')))), signed=False))
 
     # ================================================================== new-device approval, new device side and trusted side
     def dv(card):
         return back_ph('Account', 'Sign in · approve this device') + '<div class="pad" style="gap:14px">' + card + '</div>'
 
-    pair = '<div class="ac-pair"><span>Check that this code matches</span><b>418 207</b><span>It is shown on your other device too.</span></div>'
+    pair = '<div class="ac-pair"><span>Check that this code matches</span><b>418 207</b><span>Your other device shows the same code. Both screens must match.</span></div>'
     add('acct-device-waiting', 'New device: waiting for approval', S(
         'acct-device-waiting', 'New device: waiting for approval',
-        'A new device asks a trusted device first. This screen shows the matching code and says where to look; it waits, with a spinner after 400 ms, and Cancel stops the request. The request expires after five minutes and says how long is left. '
-        'A person who can’t reach another trusted device can use a recovery code (Planned beyond two-factor recovery codes).',
-        dv(ac_card('Approve this sign-in on another device', '<p>We asked your other devices to approve this one. Open Orbyn on a device you trust and choose Allow.</p>', pair,
-                   '<div class="ac-sub" style="display:flex;gap:8px;align-items:center"><i class="spin" aria-label="Waiting"></i>Waiting for approval · asks expire in 4:32</div>', acts('<span class="ghost">Cancel</span>'), cls='ac-wide')), signed=False))
+        'A new device asks a trusted device first. This screen shows the matching code and says where to look; it waits, with a spinner after 400 ms, and Cancel stops the request. The request expires after ten minutes and says how long is left. '
+        'Approval is a two-way code comparison: both screens show a code and the person confirms they match. A person who can’t reach another trusted device can use a two-factor recovery code if the account has two-factor on.',
+        dv(ac_card('Approve this sign-in on another device', '<p>We asked your other devices to approve this one. Open Orbyn on a device you trust, compare the codes and allow it.</p>', pair,
+                   '<div class="ac-sub" style="display:flex;gap:8px;align-items:center"><i class="spin" aria-label="Waiting"></i>Waiting for approval · asks expire in 9:32</div>', acts('<span class="ghost">Cancel</span>'), cls='ac-wide')), signed=False))
     add('acct-device-approved', 'New device: approved', S(
         'acct-device-approved', 'New device: approved',
         'When a trusted device allows it, the card says so and finishes signing in. This lasts a moment, then the Account page shows the signed-in state and Connect this computer’s settings if this computer has settings.',
@@ -290,16 +305,21 @@ def build(B, s):
         dv(ac_card('This sign-in wasn’t allowed', err('A device you trust said no. If this was you, try again, or sign in from a device you already trust.'), acts('<span class="btn">Try again</span>', '<span class="ghost">Back to Account</span>'), cls='ac-wide')), signed=False))
     add('acct-device-timeout', 'New device: timed out', S(
         'acct-device-timeout', 'New device: nobody approved in time',
-        'After five minutes without an answer the request ends. The card says so and offers Try again, which asks again with a new code.',
+        'After ten minutes without an answer the request ends. The card says so and offers Try again, which asks again with a new code.',
         dv(ac_card('No one approved this sign-in in time', '<p>Open Orbyn on one of your trusted devices and try again. The code on this screen changes each time.</p>', acts('<span class="btn">Try again</span>', '<span class="ghost">Back to Account</span>'), cls='ac-wide')), signed=False))
+    mism = ac_card('The codes didn’t match', err('The code on the other device wasn’t the same as the one on this screen, so this sign-in was closed. No one is signed in.'), '<p>If you started this sign-in, try again and compare the codes carefully. If you didn’t, you don’t need to do anything.</p>',
+                   acts('<span class="btn">Try again</span>', '<span class="ghost">Back to Account</span>'), cls='ac-wide')
+    add('acct-device-codes-mismatch', 'New device: codes don’t match', S('acct-device-codes-mismatch', 'New device: the codes didn’t match',
+                                                                        'When the person on a trusted device says the codes don’t match, the request is closed on both screens. This device is not signed in and nothing is kept. The message says what happened and what to do without blaming anyone. Red is only the failure message.',
+                                                                        dv(mism), signed=False))
     appr = ('<div style="display:flex;flex-direction:column;gap:8px"><div class="ac-two" style="grid-template-columns:auto minmax(0,1fr);gap:4px 14px;background:var(--raise);padding:10px 12px;border-radius:12px;font-size:12.5px;color:var(--t2)">'
             '<span class="t3">Device</span><span>Orbyn Planner on iPad</span><span class="t3">Where</span><span>Near Melbourne</span><span class="t3">When</span><span>Just now</span></div>'
-            '<div class="ac-pair"><b>418 207</b><span>Type this code on the iPad.</span></div></div>')
+            '<div class="ac-pair"><b>418 207</b><span>Check that the iPad shows the same code.</span></div></div>')
     add('acct-device-approve-prompt', 'Trusted device: approve a sign-in', TH(
         'acct-device-approve-prompt', 'Trusted device: approve a new sign-in',
-        'A trusted device gets a dialog when another device asks to sign in: the device and its app (“Orbyn Planner on iPad”), roughly where and when, and the code to type on the new device. Allow and Don’t allow are the two choices; the dialog never auto-allows and expires with the request. '
+        'A trusted device gets a dialog when another device asks to sign in: the device name the person chose and its app (“Orbyn Planner on iPad”), roughly where and when, and the code to compare with the new device’s screen. The two choices are “Codes match · Allow” and “Codes don’t match” (which closes the request, see acct-device-codes-mismatch); the dialog never auto-allows and expires with the request after ten minutes. '
         'If this device was trusted less than an hour ago it can’t approve; the dialog then says how long is left (see devices-remove-too-new for the wording).',
-        dlg('New sign-in', appr, '<span class="ghost">Don’t allow</span><span class="btn">Allow</span>', w=420, sub='If this was you, allow it and type the code on the new device.')))
+        dlg('New sign-in', appr, '<span class="ghost">Codes don’t match</span><span class="btn">Codes match · Allow</span>', w=460, sub='Compare this code with the one on the new device. Only allow it if they match.')))
 
     # ================================================================== change password
     def pwp(card, desc_nav='Change password', extra=''):
@@ -308,9 +328,9 @@ def build(B, s):
     def pwcard(cur=pw(10), new=pw(14), conf=pw(14), cur_bad=False, new_bad=False, conf_bad=False, cur_err='', new_err='', conf_err='', top='', btn_html='<span class="btn">Change password</span>', dis=False):
         c = (top + field('Current password', tin(cur, w='100%', bad=cur_bad), errtxt=cur_err) + field('New password', tin(new, w='100%', bad=new_bad), small='' if new_err else 'Use at least 12 characters.', errtxt=new_err)
              + field('Confirm new password', tin(conf, w='100%', bad=conf_bad), errtxt=conf_err))
-        return ac_card('Change password', c, acts(btn_html, '<span class="ghost">Cancel</span>'), cls='ac-wide')
+        return ac_card('Change password <span class="st planned"><i class="sd"></i>Planned</span>', c, acts(btn_html, '<span class="ghost">Cancel</span>'), cls='ac-wide')
 
-    PWD = 'Settings › Account › Password. '
+    PWD = 'Planned: changing the password is not in the Engine yet, so the app does not offer it in the beta. Settings › Account › Password. '
     add('acct-password-form', 'Change password: form', S('acct-password-form', 'Account › Password: change',
                                                         PWD + 'Current, new and confirm. The button stays Change password; nothing is checked until it is pressed. After a successful change this device stays signed in and other devices are asked to sign in again. '
                                                         'A silent re-register at sign-in, after the account setup is updated, shows no copy at all.', pwp(pwcard()), signed=True))
@@ -331,15 +351,15 @@ def build(B, s):
                                                                    pwp(pwcard(top=err('Couldn’t change your password. Nothing changed. Check your connection and try again.'), btn_html='<span class="btn">Try again</span>')), signed=True))
     add('acct-password-done', 'Change password: done', S('acct-password-done', 'Account › Password: changed',
                                                         PWD + 'The form closes, the Password row reads “Changed just now” and a quiet note says this device stays signed in and other devices will ask for the new password. The owner is also emailed (the notice email is drawn in Account Designs, em-password-changed).',
-                                                        account_page(pw_small='Changed just now', extra_top='<div class="ac-note" style="margin:0 0 8px">%s<div><b>Password changed.</b> You’re still signed in here. Your other devices will ask you to sign in again.</div></div>' % ic('i-check2', 'ic sm')), signed=True, h=1140))
+                                                        account_page(pw_small='Changed just now', extra_top='<div class="ac-note" style="margin:0 0 8px">%s<div><b>Password changed.</b> You’re still signed in here. Your other devices will ask you to sign in again.</div></div>' % ic('i-check2', 'ic sm')), signed=True, h=1220))
     add('acct-password-too-new', 'Change password: device too new', S('acct-password-too-new', 'Account › Password: this device is too new',
                                                                       PWD + 'A device trusted less than an hour ago can’t change the password. The form is filled in and Change password is off; the message says how long is left and counts down live (minutes, then “in under a minute”). The account’s very first device is exempt, because there is no older device to wait for.',
                                                                       pwp(pwcard(top=err('This device was just added. You can change your password from it in 38 minutes.'), btn_html='<span class="btn dis">Change password</span>')), signed=True))
     other = (back_ph('Account', 'Sign in') + '<div class="pad" style="gap:14px">' +
-             ac_card('Sign in', note('<b>Your password was changed on another device.</b> Sign in with the new one.', 'i-info'), field('Email', tin('sam@example.com', w='100%')), field('Password', tin('', w='100%')),
+             ac_card('Sign in <span class="st planned"><i class="sd"></i>Planned</span>', note('<b>Your password was changed on another device.</b> Sign in with the new one.', 'i-info'), field('Email', tin('sam@example.com', w='100%')), field('Password', tin('', w='100%')),
                      acts('<span class="btn">Sign in</span>'), lnks(lnk('Forgot your password?')), cls='ac-wide') + '</div>')
     add('acct-password-other-device', 'Change password: seen on another device', S('acct-password-other-device', 'Another device after a password change',
-                                                                                  'Every other device is signed out after a password change. The next time one opens Orbyn it shows the sign-in card with a quiet line saying why. No sign-in is attempted with the old password.', other, signed=False))
+                                                                                  'Planned, with the rest of password change. Every other device is signed out after a password change. The next time one opens Orbyn it shows the sign-in card with a quiet line saying why. No sign-in is attempted with the old password.', other, signed=False))
 
     # ================================================================== sync line, popover and states
     def zone_row(name, small, right='', later=False):
@@ -383,57 +403,58 @@ def build(B, s):
                    zone_row('Settings', 'Last synced 09:38', '2 waiting'), '<span class="btn">Resume sync</span>')
     add('sync-paused', 'Sync: paused', TH('sync-paused', 'Sync: paused by the person',
                                          'Paused is a choice, so it is neutral, not an error. The footer reads “Paused”, the popover says what that means and Resume sync is the one action. Pausing survives a restart.', P_PAUSED, state='paused', open_=True))
-    P_CONF = pop('Sync', '<i class="ac-d amber"></i>', 'Changed on two devices', '2 settings were different on this computer and on Mac mini. Orbyn kept the newer change in each case.',
+    P_CONF = pop('Sync', '<i class="ac-d amber"></i>', 'Kept the newer change', '2 settings changed on this device and on Mac mini while one was offline. Orbyn kept the newer change in each case.',
                  zone_row('Settings', 'Last synced 09:38', '2 to review'), '<span class="btn">Review changes</span><span class="ghost">Dismiss</span>')
     add('sync-conflict', 'Sync: changed on two devices', S(
         'sync-conflict', 'Sync: changed on two devices',
-        'Settings are merged one setting at a time, and the newer change wins. When the same setting changed on two devices the popover and this page say so, and list each one with both values and what was kept. Use mine switches a row to this computer’s value. Amber marks it as something to look at; nothing is blocked and nothing is lost.',
+        'The Engine merges settings one setting at a time and the newer change wins automatically. A conflict is shown only when the same setting changed on two devices while one of them was offline: the popover and this page say “Kept the newer change” and list each setting with both values and what was kept. “Use the other value” switches a row afterwards. Amber marks it as something to look at; nothing is blocked and nothing is lost.',
         list_ph('Account') .replace('<h3 style="font-size:18px">Account</h3>', '<h3 style="font-size:18px">Changes on two devices</h3>') +
-        '<div class="pad" style="gap:12px"><div class="t3" style="font-size:12.5px;line-height:1.5">These settings were different on this computer and on Mac mini. The newer change was kept.</div>'
-        '<div class="ac-merge h"><span>Setting</span><span>This computer</span><span>Mac mini</span><span></span></div>'
-        '<div class="ac-merge"><span><b>Color theme</b><small>Appearance</small></span><span>Dim<small>14:02</small></span><span><b>Dark</b><small>Kept · 14:09</small></span><span class="ghost">Use mine</span></div>'
-        '<div class="ac-merge"><span><b>Default profile</b><small>Crew</small></span><span><b>Careful</b><small>Kept · 14:20</small></span><span>Fast<small>13:55</small></span><span class="ghost">Use theirs</span></div>'
-        '<div style="display:flex;gap:8px;padding-top:6px"><span class="btn">Keep what Orbyn chose</span></div></div>', state='conflict', h=700, nav_on='Account',
+        '<div class="pad" style="gap:12px"><div class="t3" style="font-size:12.5px;line-height:1.5">These settings changed on this device and on Mac mini while one was offline. Orbyn kept the newer change.</div>'
+        '<div class="ac-merge h"><span>Setting</span><span>This device</span><span>Mac mini</span><span></span></div>'
+        '<div class="ac-merge"><span><b>Color theme</b><small>Appearance</small></span><span>Dim<small>14:02</small></span><span><b>Dark</b><small>Kept the newer change · 14:09</small></span><span class="ghost">Use the other value</span></div>'
+        '<div class="ac-merge"><span><b>Default profile</b><small>Crew</small></span><span><b>Careful</b><small>Kept the newer change · 14:20</small></span><span>Fast<small>13:55</small></span><span class="ghost">Use the other value</span></div>'
+        '<div style="display:flex;gap:8px;padding-top:6px"><span class="btn">Done</span></div></div>', state='conflict', h=700, nav_on='Account',
         over=popover(P_CONF[P_CONF.index('>') + 1:P_CONF.rindex('</div>')], left=10, bottom=48)))
     add('sync-conflict-resolved', 'Sync: conflict resolved', S(
         'sync-conflict-resolved', 'Sync: conflict reviewed',
-        'After Use mine, the row says which value is now in use and when, and the sidebar footer returns to “Synced”. A short message says what changed. Nothing here needs undoing; changing it again is a normal setting change that syncs.',
+        'After “Use the other value”, the row says which value is now in use and when, and the sidebar footer returns to “Synced”. A short message says what changed. Nothing here needs undoing; changing it again is a normal setting change that syncs.',
         list_ph('Account').replace('<h3 style="font-size:18px">Account</h3>', '<h3 style="font-size:18px">Changes on two devices</h3>') +
-        '<div class="pad" style="gap:12px"><div class="ac-note">%s<div><b>Color theme is now Dim.</b> This computer’s value was kept and will reach your other devices.</div></div>'
-        '<div class="ac-merge h"><span>Setting</span><span>This computer</span><span>Mac mini</span><span></span></div>'
-        '<div class="ac-merge"><span><b>Color theme</b><small>Appearance</small></span><span><b>Dim</b><small>Kept · just now</small></span><span>Dark<small>14:09</small></span><span class="t3" style="font-size:12px">Reviewed</span></div>'
-        '<div class="ac-merge"><span><b>Default profile</b><small>Crew</small></span><span><b>Careful</b><small>Kept · 14:20</small></span><span>Fast<small>13:55</small></span><span class="t3" style="font-size:12px">Reviewed</span></div></div>' % ic('i-check2', 'ic sm'),
+        '<div class="pad" style="gap:12px"><div class="ac-note">%s<div><b>Color theme is now Dim.</b> You chose the other value; it will reach your other devices.</div></div>'
+        '<div class="ac-merge h"><span>Setting</span><span>This device</span><span>Mac mini</span><span></span></div>'
+        '<div class="ac-merge"><span><b>Color theme</b><small>Appearance</small></span><span><b>Dim</b><small>In use · just now</small></span><span>Dark<small>14:09</small></span><span class="ghost">Use the other value</span></div>'
+        '<div class="ac-merge"><span><b>Default profile</b><small>Crew</small></span><span><b>Careful</b><small>Kept the newer change · 14:20</small></span><span>Fast<small>13:55</small></span><span class="ghost">Use the other value</span></div></div>' % ic('i-check2', 'ic sm'),
         state='ok', h=700))
     add('sync-first-sync', 'Sync: first sync', S(
         'sync-first-sync', 'Sync: the first sync',
-        'Right after connecting, the footer reads “Syncing…” and the Settings row counts up. The first sync can take a little longer; it can be paused, and it never blocks work. When it ends the row reads Up to date and the footer returns to Synced.',
-        account_page(state_txt='Syncing · 11 of 24 settings', sync_right='<span class="ghost">Pause</span>'), state='syncing', h=1080))
+        'Right after connecting a local-only workspace (default “Combine them”), the footer reads “Syncing…” and the Settings row counts up. The first sync can take a little longer; it can be paused, and it never blocks work. When it ends the row reads Up to date and the footer returns to Synced.',
+        account_page(state_txt='Syncing · 11 of 24 settings', sync_right='<span class="ghost">Pause</span>'), state='syncing', h=1160))
     # narrow: the status moves to the title bar
     nar = Tpl(s).chat('sync-line-narrow', 'Sync line: narrow window',
                        'Below the width where the left bar folds away its footer is hidden too, so the sync status moves to the right end of the title bar as one icon button in the same state colour. It opens the same popover. Signed out, nothing shows there.',
                        TL, width=640)
     chipb = ('<div class="ac-tbc"><span class="tbi on" role="button" aria-haspopup="dialog" aria-expanded="true" aria-label="Sync: up to date" title="Sync: up to date">%s</span></div>' % ic('i-check2', 'ic'))
-    nar = nar.replace('</div><div class="ebody"', chipb + '</div><div class="ebody"', 1)
+    nar = nar.replace('</div><div class="ebody"', '</div>' + chipb + '<div class="ebody"', 1)
     nar = nar.replace('</main></div></div></div></section>', popover(P_OK[P_OK.index('>') + 1:P_OK.rindex('</div>')], left=0, bottom=0).replace('left:0px;bottom:0px', 'right:14px;top:44px;left:auto;bottom:auto') + '</main></div></div></div></section>', 1)
     add('sync-line-narrow', 'Sync line: narrow window', nar)
 
     # ================================================================== devices
-    def dpage(rows, title='Devices', extra='', n=None, tail=''):
+    def dpage(rows, title='Devices', extra='', n=None, tail='', win=False):
         h = back_ph('Account', title, '') + '<div class="pad" style="gap:0px">' + extra
-        h += '<div class="t3" style="font-size:12.5px;line-height:1.5;padding-bottom:4px">Devices signed in to Sam’s account. Each one shows the Orbyn app it signs in to.</div>' + rows
-        h += '<div style="padding:12px 0 6px">%s</div>%s</div>' % (HONEST, tail)
+        h += '<div class="t3" style="font-size:12.5px;line-height:1.5;padding-bottom:4px">Devices signed in to your account. Each one shows the Orbyn app it signs in to.</div>' + rows
+        h += '<div style="padding:12px 0 6px;display:flex;flex-direction:column;gap:8px">%s%s</div>%s</div>' % (HONEST, WINNOTE if win else '', tail)
         return h
 
-    FULL = (DEVS[0] + DEVS[1] + DEVS[2] + dev_row('Firefox on the work PC', 'Web', 'Orbyn Planner', 'Trusted 1 day · Seen 3 hours ago', icon='i-globe'))
+    NEWDEV = dev_row('Work laptop', 'Windows 11', 'Orbyn Engineering', 'Trusted since today 13:20 · Too new for some actions until 14:20', icon='i-laptop')
+    FULL = (DEVS[0] + DEVS[1] + DEVS[2] + NEWDEV + dev_row('Firefox on the work PC', 'Web', 'Orbyn Planner', 'Trusted since 6 Nov 2026 · 1 day ago · Seen 3 hours ago', icon='i-globe'))
     add('devices-list', 'Devices: list', S(
         'devices-list', 'Account › Devices',
-        'Each trusted device shows its name, platform, the Orbyn app it signs in to (“Orbyn Engineering” or “Orbyn Planner”), how long it has been trusted and when it was last seen. This device is marked and has no menu entry for Remove. Each other device’s menu has Rename and Remove. '
-        'The note under the list says every trusted device can open all of the account’s Orbyn data, including other Orbyn apps, until per-app access exists; it does not imply each app is walled off.',
+        'Each trusted device shows the name the person chose, its platform, the Orbyn app it signs in to (“Orbyn Engineering” or “Orbyn Planner”), “Trusted since” with the date and the relative age after it, and when it was last seen. A device trusted less than an hour ago says “Too new for some actions until 14:20”. This device is marked and has no menu entry for Remove. Each other device’s menu has Rename and Remove. '
+        'The note under the list says every trusted device can open all of the account’s Orbyn data, including other Orbyn apps, until per-app access exists; it does not imply each app is walled off. macOS shows no other note; on Windows a second note is added (devices-list-windows).',
         dpage(FULL), h=760))
-    wait = dev_row('iPad', 'iPadOS 18 · asks to sign in', 'Orbyn Planner', 'Waiting for approval · Near Melbourne · Just now', icon='i-phone', wait=True, actions='<span class="ghost">Don’t allow</span><span class="btn">Allow</span>')
+    wait = dev_row('iPad', 'iPadOS 18 · asks to sign in', 'Orbyn Planner', 'Waiting for approval · Near Melbourne · Just now', icon='i-phone', wait=True, actions='<span class="ghost">Don’t allow</span><span class="btn">Compare codes</span>')
     add('devices-waiting-approval', 'Devices: waiting for approval', S(
         'devices-waiting-approval', 'Account › Devices: a device waiting for approval',
-        'A device that asked to sign in appears at the top with its app, where and when, and Allow or Don’t allow, in addition to the dialog on trusted devices (acct-device-approve-prompt). It disappears when it is answered or the request expires.',
+        'A device that asked to sign in appears at the top with its app, where and when, and Compare codes or Don’t allow (Compare codes opens the same dialog as on trusted devices, acct-device-approve-prompt, where both screens’ codes are compared). It disappears when it is answered or the request expires.',
         dpage(FULL, extra=wait), h=800))
     add('devices-empty', 'Devices: only this device', S(
         'devices-empty', 'Account › Devices: only this device',
@@ -444,7 +465,7 @@ def build(B, s):
     add('devices-error', 'Devices: couldn’t load', S(
         'devices-error', 'Account › Devices: couldn’t load',
         'If the list can’t be read the page says so in a compact row with Try again and keeps the last list dimmed. Red is only this failure.',
-        dpage('<div style="opacity:.55;pointer-events:none">%s</div>' % FULL, extra='<div class="ac-note" style="margin:0 0 8px;box-shadow:inset 2px 0 var(--red)"><span style="color:var(--red);display:inline-flex">%s</span><div><b>Couldn’t load your devices.</b> Orbyn didn’t answer.<div style="margin-top:6px"><span class="ghost">Try again</span></div></div></div>' % ic('i-alert', 'ic sm')), h=800))
+        dpage('<div style="opacity:.55;pointer-events:none">%s</div>' % FULL, extra='<div class="ac-note" style="margin:0 0 8px;box-shadow:0 0 0 1px color-mix(in srgb,var(--red) 40%%,transparent)"><span style="color:var(--red);display:inline-flex">%s</span><div><b>Couldn’t load your devices.</b> Orbyn didn’t answer.<div style="margin-top:6px"><span class="ghost">Try again</span></div></div></div>' % ic('i-alert', 'ic sm')), h=800))
     add('devices-narrow', 'Devices: narrow window', S(
         'devices-narrow', 'Account › Devices in a narrow window',
         'In a narrow window each device row keeps its name, app label and menu; the platform and trust age wrap under the name and the tags sit on their own line.',
@@ -452,31 +473,31 @@ def build(B, s):
     ren = DEVS[2].replace('<b>Mac mini</b>', '<b><span class="tin" style="height:26px;width:170px;box-shadow:inset 0 0 0 1.5px var(--t1)">Mac mini<span class="pd-caret"></span></span></b>')
     add('devices-rename', 'Devices: rename', S(
         'devices-rename', 'Account › Devices: rename a device',
-        'Rename turns the name into a field in place. Return saves, Escape cancels. The name is only a label for you; it is shown in the approval dialog and in the list. Names can be up to 40 characters.',
+        'Rename turns the name into a field in place. Return saves, Escape cancels. The name is a label the person chooses, 1 to 100 characters; it is shown in the approval dialog and in the list.',
         dpage(DEVS[0] + DEVS[1] + ren), h=640))
     add('devices-remove-confirm', 'Devices: remove, confirm', S(
         'devices-remove-confirm', 'Account › Devices: remove Mac mini?',
         'Remove asks once and says what happens: the device is signed out, stops syncing, and keeps its own data on it. The default button is Cancel; the red button is the destructive one.',
         dpage(FULL), h=800, over=dlg('Remove Mac mini?', '', '<span class="ghost">Cancel</span><span class="danger">Remove device</span>', w=440,
-                                      sub='It will be signed out of Sam’s account and stop syncing. Threads, code and settings already on it stay on that computer.')))
+                                      sub='It will be signed out of your account and stop syncing. Threads, code and settings already on it stay on that computer.')))
     add('devices-removed', 'Devices: removed', S(
         'devices-removed', 'Account › Devices: removed',
         'After removing, the row leaves the list and a short message says what happened. The removed device sees signout-other-device-removed the next time it opens Orbyn.',
-        dpage(DEVS[0] + DEVS[1] + dev_row('Firefox on the work PC', 'Web', 'Orbyn Planner', 'Trusted 1 day · Seen 3 hours ago', icon='i-globe'),
+        dpage(DEVS[0] + DEVS[1] + dev_row('Firefox on the work PC', 'Web', 'Orbyn Planner', 'Trusted since 6 Nov 2026 · 1 day ago · Seen 3 hours ago', icon='i-globe'),
               extra='<div class="ac-note" style="margin:0 0 8px">%s<div><b>Mac mini was removed.</b> It was signed out and stopped syncing.</div></div>' % ic('i-check2', 'ic sm')), h=760))
     add('devices-remove-too-new', 'Devices: remove, device too new', S(
         'devices-remove-too-new', 'Account › Devices: this device is too new to remove devices',
-        'A device trusted less than an hour ago can’t remove other devices, approve sign-ins or change the password. Remove is off with the reason and a live countdown (minutes, then “in under a minute”). The account’s very first device is exempt.',
-        dpage(DEVS[0] + DEVS[1].replace('<span class="icb"', '<span class="icb" style="opacity:.4"', 1) + DEVS[2].replace('<span class="icb"', '<span class="icb" style="opacity:.4"', 1),
-              extra='<div class="ac-note" style="margin:0 0 8px">%s<div><b>This device was just added.</b> You can remove other devices from it in 38 minutes. A device you trusted earlier can do it now.</div></div>' % ic('i-info', 'ic sm')), h=700))
+        'A device trusted less than an hour ago can’t remove other devices or approve sign-ins, and changing the password (Planned) is off too. The device row says “Too new for some actions until 14:20”, and Remove is off with the reason. The account’s very first device is exempt.',
+        dpage(dev_row('MacBook Air', 'macOS 15', 'Orbyn Engineering', 'Trusted since today 13:42 · Too new for some actions until 14:20', this=True, menu=False) + DEVS[1].replace('<span class="icb"', '<span class="icb" style="opacity:.4"', 1) + DEVS[2].replace('<span class="icb"', '<span class="icb" style="opacity:.4"', 1),
+              extra='<div class="ac-note" style="margin:0 0 8px">%s<div><b>This device is too new for some actions until 14:20.</b> You can’t remove other devices, approve sign-ins or change the password from it yet. A device you trusted earlier can do it now.</div></div>' % ic('i-info', 'ic sm')), h=784))
     this = (back_ph('Devices', 'MacBook Air') + '<div class="pad" style="gap:0px">' + field('Device name', tin('MacBook Air', w='260px')) + '<div style="height:10px"></div>'
             + srow('Signs in as', 'The Orbyn app this computer uses', '<span class="ac-tag">Orbyn Engineering</span>') + srow('Platform', 'macOS 15 · Orbyn Engineering 0.1.0 (1)', '')
-            + srow('Trusted since', '4 months ago · 3 Jul', '') + srow('Last synced', 'Just now', '')
+            + srow('Trusted since', '12 Jul 2026 · 4 months ago', '') + srow('Last synced', 'Just now', '')
             + srow('Sign-in stored in', 'The macOS Keychain on this computer. It is never sent anywhere.', '')
             + '<div style="padding:12px 0 6px">%s</div>' % HONEST + '</div>')
     add('devices-this-device-detail', 'Devices: this device', S(
         'devices-this-device-detail', 'Account › Devices: this device',
-        'This device’s own page: its name (editable), the app it registers as (“Orbyn Engineering”), platform and app version, trusted-since and last-synced times, and where its sign-in is kept. Remove isn’t offered here; Sign out is on the Account page.',
+        'This device’s own page: its name (editable, 1 to 100 characters), the app it registers as (“Orbyn Engineering”), platform and app version, “Trusted since” with the date and relative age, last-synced time and where its sign-in is kept. A device under an hour old would add “Too new for some actions until 14:20” under Trusted since. Remove isn’t offered here; Sign out is on the Account page.',
         this, h=700))
 
     # ================================================================== sign-out
@@ -485,24 +506,26 @@ def build(B, s):
                 % (''.join('<li>%s</li>' % i for i in items_stay), ''.join('<li>%s</li>' % i for i in items_leave)))
 
     STAY = ['Threads, projects and the Crew ledger', 'Your settings (kept as they are)', 'Provider sign-ins']
-    LEAVE = ['Settings sync', 'Access to your account on this computer']
+    LEAVE = ['Settings sync', 'Access to your account on this computer', 'This device’s keys, removed from the macOS Keychain']
+    KEEPCH = ('<div style="display:flex;flex-direction:column;gap:8px"><div class="ac-opt on"><span class="ac-rad"></span><div><b>Keep unsynced changes on this device</b>They stay here and sync the next time you sign in.</div></div>'
+              '<div class="ac-opt"><span class="ac-rad"></span><div><b>Discard them</b>They are deleted from this device and never reach your other devices.</div></div></div>')
     add('signout-confirm', 'Sign out: confirm', S(
         'signout-confirm', 'Account: sign out of this computer?',
-        'Sign out asks once and says what stays on this computer (threads, projects, the Crew ledger, settings, provider sign-ins) and what stops (settings sync, account access). Other devices stay signed in. The default button is Cancel. Engineering keeps working without an account.',
-        account_page(), h=1080, over=dlg('Sign out of this computer?', so_body('', STAY, LEAVE), '<span class="ghost">Cancel</span><span class="btn">Sign out</span>', w=480,
-                                        sub='Orbyn keeps working here without an account. Other devices stay signed in.')))
+        'Sign out asks once and says what stays on this computer (threads, projects, the Crew ledger, settings, provider sign-ins) and what it removes: settings sync, account access and this device’s keys, which are deleted from the macOS Keychain. Other devices stay signed in. If settings changes haven’t synced the dialog adds the choice drawn in signout-with-unsynced (keep them on this device, or discard them). The default button is Cancel. Engineering keeps working without an account.',
+        account_page(), h=1160, over=dlg('Sign out of this computer?', so_body('', STAY, LEAVE), '<span class="ghost">Cancel</span><span class="btn">Sign out</span>', w=480,
+                                        sub='Signing out removes this device’s keys from the Keychain. Orbyn keeps working here without an account. Other devices stay signed in.')))
     add('signout-offline', 'Sign out: offline', S(
         'signout-offline', 'Account: sign out while offline',
-        'Signing out needs no connection: this computer forgets the account, and the dialog says that other devices will still list it until they or you remove it from Account › Devices later. Settings changes made offline stay here and sync the next time this computer signs in.',
-        account_page(state_txt='Offline · 3 changes waiting · last synced 09:38', sync_right='<span class="t3" style="font-size:12px">Waiting for a connection</span>'), state='offline', h=1080,
-        over=dlg('Sign out while offline?', so_body('', STAY + ['3 settings changes waiting to sync'], LEAVE), '<span class="ghost">Cancel</span><span class="btn">Sign out</span>', w=480,
+        'Signing out needs no connection: this device’s keys are removed from the Keychain and the account is forgotten here, and the dialog says that other devices will still list it until you remove it from Account › Devices. Settings changes made offline are kept or discarded by the same choice as in signout-with-unsynced; kept ones sync the next time this device signs in.',
+        account_page(state_txt='Offline · 3 changes waiting · last synced 09:38', sync_right='<span class="t3" style="font-size:12px">Waiting for a connection</span>'), state='offline', h=1160,
+        over=dlg('Sign out while offline?', so_body('', STAY, LEAVE) + '<div class="ac-sub" style="margin-top:10px">3 settings changes haven’t synced.</div><div style="margin-top:6px">' + KEEPCH + '</div>', '<span class="ghost">Cancel</span><span class="btn">Sign out</span>', w=500,
                  sub='You’re offline. This computer will sign out now; its entry in your device list stays until you remove it from another device.')))
     add('signout-with-unsynced', 'Sign out: unsynced changes', S(
         'signout-with-unsynced', 'Account: sign out with changes that haven’t synced',
-        'If settings changes haven’t synced the dialog says how many and offers Sync now and sign out, Sign out anyway (they stay on this computer and sync the next time it signs in) and Cancel. Nothing is dropped either way.',
-        account_page(state_txt='Syncing · 3 changes waiting'), state='syncing', h=1080,
-        over=dlg('Sign out with 3 changes not synced?', '<div class="ac-note">%s<div><b>3 settings changes haven’t reached your other devices yet.</b> They stay on this computer and sync the next time you sign in.</div></div>' % ic('i-info', 'ic sm'),
-                 '<span class="ghost">Cancel</span><span class="ghost">Sign out anyway</span><span class="btn">Sync now, then sign out</span>', w=500)))
+        'If settings changes haven’t synced the dialog says how many and asks what to do with them: “Keep unsynced changes on this device” (the default: they stay here and sync the next time it signs in) or “Discard them” (they are deleted and never reach other devices). Sync now, then sign out is also offered when there is a connection. Signing out removes this device’s keys from the Keychain either way. Nothing is dropped unless the person chooses Discard.',
+        account_page(state_txt='Syncing · 3 changes waiting'), state='syncing', h=1160,
+        over=dlg('Sign out with 3 changes not synced?', '<div class="ac-note">%s<div><b>3 settings changes haven’t reached your other devices yet.</b> Choose what happens to them. Signing out also removes this device’s keys from the Keychain.</div></div>%s' % (ic('i-info', 'ic sm'), KEEPCH),
+                 '<span class="ghost">Cancel</span><span class="ghost">Sync now, then sign out</span><span class="btn">Sign out</span>', w=520)))
     add('signout-done', 'Sign out: done', S(
         'signout-done', 'Account: signed out',
         'After signing out the Account page returns to its signed-out state, the footer returns to a plain Settings row and a message says what stayed: threads, settings and projects are still here.',
@@ -513,4 +536,79 @@ def build(B, s):
         'A device removed from another device finds out the next time it opens Orbyn: a dialog says it was signed out and what stayed. It offers Sign in; it can also be dismissed and Orbyn keeps working locally. Shown once.',
         dlg('This computer was removed from your account', gone, '<span class="ghost">Not now</span><span class="btn">Sign in</span>', w=460,
             sub='Someone with a trusted device removed it in Account › Devices, so you’re signed out here.')))
+
+    # ================================================================== Confirm it's you (re-ask for the password before sensitive actions)
+    def reauth(state='ask', action='', w=440):
+        pwd = pw(0) if state in ('ask', 'wrong') else pw(10)
+        c = field('Password', tin('' if state in ('ask', 'wrong') else pw(10), w='100%', bad=(state == 'wrong')),
+                  errtxt='That isn’t your password. Check it and try again.' if state == 'wrong' else '')
+        top = ''
+        if action:
+            top = '<div class="ac-note">%s<div><b>%s</b></div></div>' % (ic('i-shield', 'ic sm'), action)
+        if state == 'throttled':
+            top += err('Too many attempts. Try again in 12 minutes.')
+        if state == 'network':
+            top += err('Couldn’t reach Orbyn. Check your connection and try again. Nothing was changed.')
+        sub10 = '<div class="ac-sub">You won’t be asked again if you signed in within the last 10 minutes.</div>'
+        confirm = {'ask': '<span class="btn">Confirm</span>',
+                   'checking': '<span class="btn dis"><i class="spin" aria-label="Working" style="border-color:var(--btnt);border-top-color:transparent"></i>&nbsp;Checking…</span>',
+                   'wrong': '<span class="btn">Confirm</span>', 'throttled': '<span class="btn dis">Confirm</span>', 'network': '<span class="btn">Try again</span>'}[state]
+        return dlg('Confirm it’s you', top + c + sub10, '<span class="ghost">Cancel</span>' + confirm, w=w,
+                   sub='Enter your password to continue.')
+
+    RE_ACTIONS = ('Orbyn asks for your password again before sensitive actions: removing a device, signing out every device, turning two-factor off (that happens on orbyn.dev, so the app shows this only where it links there) and changing protection (Planned). '
+                  'It is not asked if you signed in within the last 10 minutes. ')
+    add('acct-reauth', 'Confirm it’s you', S('acct-reauth', 'Confirm it’s you: asking for the password',
+                                           RE_ACTIONS + 'The dialog asks for the password, says it won’t ask again for ten minutes after a sign-in, and has Cancel and Confirm. Confirm turns on once something is typed. Same fields and wording as the sign-in card.',
+                                           account_page(), h=1160, over=reauth('ask')))
+    add('acct-reauth-checking', 'Confirm it’s you: checking', S('acct-reauth-checking', 'Confirm it’s you: checking',
+                                                               'After Confirm the button shows a spinner and “Checking…” and the field is off. The spinner appears only after 400 ms; with reduced motion it is a still ring.',
+                                                               account_page(), h=1160, over=reauth('checking')))
+    add('acct-reauth-wrong-password', 'Confirm it’s you: wrong password', S('acct-reauth-wrong-password', 'Confirm it’s you: wrong password',
+                                                                           'A wrong password is said under the field and the field is cleared; the action is not done. Red is only the failed field and its message.',
+                                                                           account_page(), h=1160, over=reauth('wrong')))
+    add('acct-reauth-throttled', 'Confirm it’s you: too many attempts', S('acct-reauth-throttled', 'Confirm it’s you: too many attempts',
+                                                                         'After too many tries in an hour the dialog says so with a retry time that counts down live (minutes, then “in under a minute”). Confirm stays off until then; Cancel closes the dialog and the action is not done.',
+                                                                         account_page(), h=1160, over=reauth('throttled')))
+    add('acct-reauth-network', 'Confirm it’s you: couldn’t reach Orbyn', S('acct-reauth-network', 'Confirm it’s you: couldn’t reach Orbyn',
+                                                                          'If Orbyn can’t be reached the dialog says nothing was changed and offers Try again. The password stays typed. Offline, sensitive actions that need the server are off (see Settings › Account: offline).',
+                                                                          account_page(), h=1160, over=reauth('network')))
+    add('acct-reauth-narrow', 'Confirm it’s you: narrow window', S('acct-reauth-narrow', 'Confirm it’s you in a narrow window',
+                                                                  'In a narrow window the dialog keeps its width up to the window and the buttons stay on one line.',
+                                                                  narrow_page, narrow=True, over=reauth('ask', w=420)))
+    def shift(html, dx, dy):
+        assert html.find('style="width:') > 0 and html.find('class="dlg"') < html.find('style="width:')
+        return html.replace('style="width:', 'style="transform:translate(%dpx,%dpx);width:' % (dx, dy), 1)
+
+    def front(html):
+        assert html.startswith('<div class="scrim">')
+        return html.replace('<div class="scrim">', '<div class="scrim" style="background:transparent">', 1)
+
+    rm_dlg = dlg('Remove Mac mini?', '', '<span class="ghost">Cancel</span><span class="danger">Remove device</span>', w=440,
+                 sub='It will be signed out of your account and stop syncing. Threads, code and settings already on it stay on that computer.')
+    add('acct-reauth-before-remove', 'Confirm it’s you before removing a device', S(
+        'acct-reauth-before-remove', 'Confirm it’s you: before removing a device',
+        'Pressing Remove device in devices-remove-confirm asks for the password again before anything is removed (unless the person signed in within the last 10 minutes). The remove dialog stays behind it; Cancel returns to it and nothing is removed.',
+        dpage(FULL), h=800, over=shift(rm_dlg, -40, -70) + front(shift(reauth('ask', action='To remove Mac mini'), 40, 60))))
+    so_all = dlg('Sign out everywhere?', so_body('', ['Threads, projects and settings on each device', 'Provider sign-ins'], ['Settings sync on all 4 devices', 'Account access on every device, this one too', 'Each device’s keys, removed from its keychain']),
+                 '<span class="ghost">Cancel</span><span class="btn">Sign out everywhere</span>', w=520,
+                 sub='Every device signed in to your account is signed out, this one too. Each keeps its own data and works without an account.')
+    add('signout-everywhere', 'Sign out everywhere', S(
+        'signout-everywhere', 'Account: sign out everywhere?',
+        'Sign out everywhere ends every session of the account: all four devices, this one too. Each device keeps its threads, projects and settings and works without an account; each device’s keys are removed from its keychain. It asks for the password again (acct-reauth-before-signout-everywhere). The default button is Cancel.',
+        account_page(), h=1160, over=so_all))
+    add('acct-reauth-before-signout-everywhere', 'Confirm it’s you before signing out everywhere', S(
+        'acct-reauth-before-signout-everywhere', 'Confirm it’s you: before signing out everywhere',
+        'Pressing Sign out everywhere asks for the password again (unless the person signed in within the last 10 minutes). The confirmation stays behind it; Cancel returns to it and no one is signed out.',
+        account_page(), h=1160, over=shift(so_all, -50, -120) + front(shift(reauth('ask', action='To sign out every device'), 50, 90))))
+
+    # ================================================================== Windows variants (the macOS frames show no such note)
+    add('acct-settings-signed-in-windows', 'Settings › Account: signed in, Windows', S(
+        'acct-settings-signed-in-windows', 'Settings › Account: signed in, on Windows',
+        'The same page as acct-settings-signed-in with one more note beside the all-devices note: “On Windows, any program you run can act as this device. Keep this account protected.” The note shows only on Windows; macOS shows no such note. The window controls of the Windows build follow the platform and are not the subject of this frame.',
+        account_page(win=True), h=1160))
+    add('devices-list-windows', 'Devices: list, Windows', S(
+        'devices-list-windows', 'Account › Devices: on Windows',
+        'The same list as devices-list with the Windows-only note under the all-devices note: “On Windows, any program you run can act as this device. Keep this account protected.” macOS shows no such note. This device is the Windows computer.',
+        dpage(WDEVS[0] + DEVS[1] + DEVS[2] + NEWDEV + dev_row('Firefox on the work PC', 'Web', 'Orbyn Planner', 'Trusted since 6 Nov 2026 · 1 day ago · Seen 3 hours ago', icon='i-globe'), win=True), h=820))
     return out
