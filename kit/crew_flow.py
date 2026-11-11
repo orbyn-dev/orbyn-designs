@@ -20,11 +20,11 @@ FLOW_CSS = """
 .fe path.ah{fill:var(--t3);stroke:none}
 .fe path.ahb{fill:var(--blue-solid);stroke:none}
 .fe path.aht{fill:var(--t4);stroke:none}
-.fh{position:absolute;display:flex;align-items:center;justify-content:center;gap:5px;font-size:11.5px;color:var(--t2);text-align:center;white-space:nowrap}
+.fh{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;font-size:11.5px;color:var(--t2);text-align:center;white-space:nowrap;line-height:1.15}
 .fh svg{color:var(--t3)}
 .fg{position:absolute;height:16px;border-top:1.5px solid var(--line2);font-size:11px;color:var(--t3);padding-top:2px;white-space:nowrap}
-.fln{position:absolute;width:100px;background:var(--main);border-radius:10px;box-shadow:0 0 0 1px var(--line2);padding:6px 8px;display:flex;flex-direction:column;gap:2px;min-width:0;font-size:11.5px;color:var(--t2)}
-.fln b{font-weight:500;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.fln{position:absolute;width:93px;background:var(--main);border-radius:10px;box-shadow:0 0 0 1px var(--line2);padding:6px 7px;display:flex;flex-direction:column;gap:2px;min-width:0;font-size:11.5px;color:var(--t2)}
+.fln b{font-weight:500;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}
 .fln .s{color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
 .fln .st{height:18px;font-size:11px;padding:0 7px;margin-top:2px}
 .fln.cneeds{box-shadow:0 0 0 1px var(--amber-line);background:var(--amber-bg)}
@@ -36,8 +36,8 @@ FLOW_CSS = """
 .fln.cskip b{color:var(--t3)}
 .fln.cpr{border:1px dashed var(--t3);box-shadow:none}
 .fln.cdim{opacity:.62}
-.fln.cc{padding:4px 7px;flex-direction:row;align-items:center;gap:4px}
-.fln.cc b{font-size:10.5px}
+.fln.cc{padding:4px 6px;flex-direction:row;align-items:center;gap:3px}
+.fln.cc b{font-size:10px}
 .fln.cc b{flex:1;min-width:0}
 .fln.cc .gl{flex:none;display:inline-grid;place-items:center;width:16px;height:16px}
 .fln .rd{position:absolute;right:-6px;top:-8px;height:16px;padding:0 6px;border-radius:8px;background:var(--t1);color:var(--main);font-size:10.5px;display:inline-grid;place-items:center}
@@ -84,6 +84,7 @@ FLOW_CSS = """
 .fc.fail{background:var(--red-bg);color:var(--red)}
 .fc.pend{background:transparent;color:var(--t4);box-shadow:inset 0 0 0 1px var(--line2)}
 .fc.skip{background:transparent;color:var(--t4)}
+.fc.rev{background:transparent;color:var(--t2);box-shadow:inset 0 0 0 1px var(--t3)}
 .fc .spin{margin:0}
 .fpop{background:var(--main);border-radius:12px;box-shadow:0 0 0 1px var(--line2),0 12px 32px rgba(0,0,0,.16);padding:12px 14px;display:flex;flex-direction:column;gap:7px;font-size:12px;color:var(--t2);min-width:0}
 .fpop h6{margin:0;font-size:12.5px;font-weight:500;color:var(--t1);display:flex;gap:7px;align-items:center}
@@ -91,7 +92,7 @@ FLOW_CSS = """
 .fpop .fkv b{font-weight:400;color:var(--t1);overflow-wrap:anywhere}
 .fpop .ra{display:flex;gap:6px;margin-top:2px}
 .fpop .ra .ghost,.fpop .ra .btn{height:26px;font-size:12px;padding:0 10px}
-.panel .segx span{padding:0 7px}
+.panel .segx span{padding:0 5px;font-size:11.5px}
 .fyou .fbx{padding:8px 12px}
 .fyou{margin:2px 20px 0;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line2);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px;padding:10px 14px;font-size:12.5px;color:var(--t2);flex:none}
 .fyou h4{margin:0 0 6px;font-size:14px;font-weight:500;color:var(--t1);display:flex;gap:8px;align-items:center}
@@ -157,8 +158,8 @@ FLOW_CSS = """
 CSS += FLOW_CSS
 
 STAGES = [("Brief", "brief"), ("Route", "gate"), ("Build", "wrench"), ("Checks", "check2"), ("Code review", "eye"),
-          ("Security review", "shield"), ("Finding check", "scan"), ("PR review", "pr"), ("You", "user")]
-W, GAP, PITCH, NH = 100, 26, 126, 80
+          ("Security review", "shield"), ("Finding check", "scan"), ("Merge queue", "branch"), ("Main", "git"), ("You", "user")]
+W, GAP, PITCH, NH = 93, 20, 113, 80
 CH = 30   # compact lane height
 VG = 8
 WHO = {"code": "cpu", "finding": "bug", "you": "user"}
@@ -197,20 +198,55 @@ def _arrow_up(x, y, cls):
     return f'<path class="{cls}" d="M{x - 4},{y + 6} L{x},{y} L{x + 4},{y + 6} Z"/>'
 
 
+def _legacy10(cols, gates, loops):
+    """Frames drawn for the nine-stage flow (…, Finding check, PR review, You) become the ten-stage Autopilot flow:
+    PR review lanes join Code review (dashed), and Merge queue and Main (watched) sit before You (review after the merge)."""
+    cols = [list(c) for c in cols]
+    prn, you = cols[7], [dict(n) for n in cols[8]]
+    live_pr = [n for n in prn if n["state"] not in ("waiting", "skipped")]
+    if live_pr:
+        cols[4] = cols[4] + live_pr
+        if len(cols[4]) > 3:
+            cols[4] = [dict(n, compact=True) for n in cols[4]]
+    ys = you[0]["state"]
+    for n in you:
+        if n["name"] == "You":
+            n["sub"] = "Review · after merge"
+    if ys == "passed":
+        mq = fnode("Merge queue", "Re-checks · combined", "passed", "Merged")
+        mn = fnode("Main", "Watched", "passed", "Healthy")
+        you[0]["state"], you[0]["label"] = "waiting", "In your queue"
+    else:
+        mq, mn = pend("Merge queue", "Re-checks · combined"), pend("Main", "Watched")
+    cols = cols[:7] + [[mq], [mn], you]
+    g = list(gates)
+    g = g[:7] + [gate("merge", "code", "done" if ys == "passed" else "pend"), dict(g[7], art="review", st="pend")]
+    g[6] = gates[6]
+    lps = []
+    for lp in loops:
+        lp = dict(lp)
+        if lp["from"] == 7:
+            lp["from"] = 4
+        lps.append(lp)
+    return cols, g, lps
+
+
 def graph(cols, gates, loops=(), M=190, height=420, labels=(), groups=True, only=None):
-    """cols: 9 lists of fnode. gates: 8 dicts (art, who, st). loops: dicts. Returns the canvas html."""
+    """cols: 10 lists of fnode (or 9 in the legacy layout). gates: 9 dicts (art, who, st). loops: dicts. Returns the canvas html."""
+    if len(cols) == 9:
+        cols, gates, loops = _legacy10(cols, gates, loops)
     T = 52
     pos = []   # per column list of (x, y, h)
     for i, nodes in enumerate(cols):
         n = len(nodes)
-        comp = n > 4 or (n > 0 and all(q["compact"] for q in nodes))
+        comp = n > 3 or (n > 0 and all(q["compact"] for q in nodes))
         h = CH if comp else NH
         tot = n * h + max(n - 1, 0) * VG
         y0 = M - tot // 2
         pos.append([(PITCH * i, y0 + k * (h + VG), h) for k in range(n)])
     svg, html = [], []
     # edges
-    for b in range(8):
+    for b in range(9):
         g = gates[b]
         a, c = pos[b], pos[b + 1]
         if not a or not c:
@@ -237,18 +273,18 @@ def graph(cols, gates, loops=(), M=190, height=420, labels=(), groups=True, only
     # loops
     for lp in loops:
         fc = lp["from"]
-        tc = 2
+        tc = lp.get("to", 2)
         bot = max(p[1] + p[2] for c_ in range(tc, fc + 1) for p in pos[c_])
         bot0 = max(p[1] + p[2] for p in pos[fc])
         x1 = PITCH * fc + W // 2 + lp.get("dx", 0)
         build_bot = pos[tc][0][1] + pos[tc][0][2]
         x2 = PITCH * tc + W // 2 + lp.get("dx2", 0)
         yb = bot + lp["depth"]
-        cl = "pr" if lp.get("kind") == "pr" else "lp"
+        cl = "pr" if lp.get("kind") in ("pr", "after") else "lp"
         svg.append(f'<path class="{cl}" d="M{x1},{bot0} V{yb - 6} Q{x1},{yb} {x1 - 6},{yb} H{x2 + 6} Q{x2},{yb} {x2},{yb - 6} V{build_bot + 2}"/>')
         svg.append(_arrow_up(x2, build_bot + 1, "ah"))
         lx = (x1 + x2) // 2
-        cls2 = {"fail": "r", "find": "r", "pr": ""}.get(lp.get("kind"), "")
+        cls2 = {"fail": "r", "find": "r", "pr": "", "after": ""}.get(lp.get("kind"), "")
         html.append(f'<span class="flab {cls2}" style="left:{lx}px;top:{yb - 10}px">{lp["label"]}</span>')
     # nodes
     for i, nodes in enumerate(cols):
@@ -262,14 +298,15 @@ def graph(cols, gates, loops=(), M=190, height=420, labels=(), groups=True, only
     if groups:
         hd.append(f'<span class="fg" style="left:{PITCH * 1}px;top:0;width:{PITCH * 2 - GAP}px">Build</span>')
         hd.append(f'<span class="fg" style="left:{PITCH * 3}px;top:0;width:{PITCH * 4 - GAP}px">Prove: separate runs, no limit</span>')
-        hd.append(f'<span class="fg" style="left:{PITCH * 7}px;top:0;width:{PITCH * 2 - GAP}px">Ship</span>')
-    w = PITCH * 9 - GAP
+        hd.append(f'<span class="fg" style="left:{PITCH * 7}px;top:0;width:{PITCH * 2 - GAP}px">Land: no human wait</span>')
+        hd.append(f'<span class="fg" style="left:{PITCH * 9}px;top:0;width:{PITCH - GAP}px">You</span>')
+    w = PITCH * 10 - GAP
     for l in labels:
         html.append(l)
     return (f'<div class="fl" style="height:{height}px;width:{w}px">{"".join(hd)}<svg class="fe" width="{w}" height="{height}" aria-hidden="true">{"".join(svg)}</svg>{"".join(html)}</div>')
 
 
-art_icon = {"brief": "brief", "diff": "diff", "checks": "check2", "findings": "bug", "pr": "pr", "route": "gate"}
+art_icon = {"brief": "brief", "diff": "diff", "checks": "check2", "findings": "bug", "pr": "pr", "route": "gate", "merge": "branch", "main": "git", "review": "eye"}
 
 
 def gate(art, who, st="done", sel=False):
@@ -329,21 +366,27 @@ TASKS = [  # title, kind, author, round, cells (9: brief..you), lanes
 
 
 def cell(kind, text="", lanes=None):
-    inner = {"ok": ic("ok"), "run": '<i class="spin" aria-label="Working"></i>', "need": ic("alert"), "fail": ic("alert"), "pend": "", "skip": "–"}[kind]
+    inner = {"ok": ic("ok"), "run": '<i class="spin" aria-label="Working"></i>', "need": ic("alert"), "fail": ic("alert"), "pend": "", "skip": "–", "rev": ic("eye")}[kind]
     ln = f' ×{lanes}' if lanes else ""
     return f'<span class="fc {kind}">{inner}{text}{ln}</span>'
 
 
 def tr(title, sub, cells, rnd="", sel=False, rlab=""):
-    tpl = "minmax(0,230px) " + " ".join(["62px"] * 9) + " 74px"
+    tpl = "minmax(0,230px) " + " ".join(["58px"] * 10) + " 74px"
+    if len(cells) == 9:   # the old nine-stage row becomes Merge queue, Main, You (review after the merge)
+        last = cells[8][0] if isinstance(cells[8], tuple) else cells[8]
+        if last in ("ok", "need"):
+            cells = list(cells[:7]) + [("ok", ""), ("ok", ""), ("rev", "")]
+        else:
+            cells = list(cells[:7]) + [("pend", ""), ("pend", ""), ("pend", "")]
     cs = "".join(cell(*c) if isinstance(c, tuple) else cell(c) for c in cells)
     rd = f'<span class="fc {rlab}" style="min-width:64px">{rnd}</span>' if rnd else '<span></span>'
     return f'<div class="r{" sel" if sel else ""}" style="grid-template-columns:{tpl}"><div><b>{title}</b><small>{sub}</small></div>{cs}{rd}</div>'
 
 
 def flow_all_table(rows, head_extra=""):
-    tpl = "minmax(0,230px) " + " ".join(["62px"] * 9) + " 74px"
-    hd = "".join(f'<span style="text-align:center;white-space:nowrap">{n.replace(" review", "")}</span>' for n, _ in STAGES)
+    tpl = "minmax(0,230px) " + " ".join(["58px"] * 10) + " 74px"
+    hd = "".join(f'<span style="text-align:center;white-space:nowrap">{n.replace(" review", "").replace(" check", "").replace("Merge queue", "Merge")}</span>' for n, _ in STAGES)
     return (f'<div class="fta"><div class="r h" style="grid-template-columns:{tpl}"><span>Task</span>{hd}<span style="text-align:center">Round</span></div>{rows}</div>')
 
 
@@ -358,13 +401,13 @@ rows_all = "".join([
     tr("Move the CHANGELOG entry", "docs · Claude Code", [("ok", ""), ("ok", ""), ("pend", ""), ("pend", ""), ("pend", ""), ("pend", ""), ("pend", ""), ("pend", ""), ("pend", "")], "Queued"),
 ])
 add("2. Flow", "flow-all", "Flow: the whole crew",
-    "The home of Crew. Every task is one row through the same nine stages: Brief, Route, Build, Checks, Code review, Security review, Finding check, PR review, You. A cell shows where the task is: done, running, needs you (amber), failed (red), not reached or skipped. Review stages show how many reviewer lanes ran (×3), with no limit. The Round column counts loops back to Build. Click a row to zoom into it; the first row is the task zoomed on the next screen. Everything is Preview.",
+    "The home of Crew. Every task is one row through the same ten stages: Brief, Route, Build, Checks, Code review, Security review, Finding check, Merge queue, Main (watched) and You, who reviews what reached main. A cell shows where the task is: done, running, needs you (amber), failed (red), not reached or skipped. Review stages show how many reviewer lanes ran (×3), with no limit. The Round column counts loops back to Build. Click a row to zoom into it; the first row is the task zoomed on the next screen. Everything is Preview.",
     stage(window(page("Flow",
         f'<div class="cwtool"><span class="srch">{ic("search")}Find a task</span><span class="fil on">All 31</span><span class="fil">{ic("alert")}Needs you 2</span><span class="fil">Reviewing 5</span><span class="fil">Failed 2</span><span class="fil">Passed 14</span>'
         f'<span class="fil">{ic("down")}Engine: any</span><span class="end" style="margin-left:auto">8 of 31 shown</span></div>'
         + flow_all_table(rows_all) + '<div class="cwcap" style="padding:8px 28px">+23 more. Scroll inside the list; a row that needs you rises to the top.</div>'
-        '<div class="flk" style="margin-top:auto"><span>Cell:</span>' + "".join(f'<span class="fc {k}" style="min-width:34px">{v}</span>' for k, v in [("ok", ic("ok")), ("run", '<i class="spin" aria-label="Working"></i>'), ("need", ic("alert")), ("fail", ic("alert")), ("pend", ""), ("skip", "–")])
-        + '<span>done · running · needs you · failed · not reached · skipped by a repo rule</span><span style="margin-left:auto">×N: reviewer lanes that ran</span></div>',
+        '<div class="flk" style="margin-top:auto"><span>Cell:</span>' + "".join(f'<span class="fc {k}" style="min-width:34px">{v}</span>' for k, v in [("ok", ic("ok")), ("run", '<i class="spin" aria-label="Working"></i>'), ("need", ic("alert")), ("fail", ic("alert")), ("pend", ""), ("skip", "–"), ("rev", ic("eye"))])
+        + '<span>done · running · needs you · failed · not reached · skipped by a repo rule · waiting for your review after the merge</span><span style="margin-left:auto">×N: reviewer lanes that ran</span></div>',
         inbox=2, head=page_head(run="Login redirect crew", sub="Lead: Fix login redirect on Claude Code", n_workers="8 of 31 tasks")), crew_n="2")))
 
 # ---- Flow: one task zoomed
@@ -424,7 +467,7 @@ def pop(title, icon, kv, acts, w=300, st=""):
 
 P_BRIEF = pop("Brief", "brief", [("Written by", "Lead · Opus 5.5"), ("Purpose", "Use next when it points inside the app"), ("Scope", "auth/redirect.ts"), ("Answer key", "3 checks, no limit"), ("Route", "Claude Code · Sonnet 5.5")], ["Open the brief", "Add a check"])
 P_DIFF = pop("Diff · Build → Checks", "diff", [("Commit", "a41c9e2"), ("Changed", "2 files · +18 −4"), ("Author", "Claude Code · Sonnet 5.5"), ("Branch", "crew/redirect-impl"), ("Lease", "auth/redirect.ts")], ["Open the diff", "Copy commit"])
-P_CHECKS = pop("Check results · Checks → Code review", "check2", [("On commit", "a41c9e2 · current"), ("npm test auth", "exit 0 · 21 s"), ("tsc --noEmit", "exit 0 · 14 s"), ("File scope", "exit 0 · only auth/redirect.ts"), ("Proves", "The listed tests pass. Not that other callers work.")], ["Open results", "Re-run all"], w=320)
+P_CHECKS = pop("Check results · Checks → Code review", "check2", [("On commit", "a41c9e2 · current"), ("npm test auth", "exit 0 · 21 s"), ("tsc --noEmit", "exit 0 · 14 s"), ("File scope", "exit 0 · just auth/redirect.ts"), ("Proves", "The listed tests pass. Not that other callers work.")], ["Open results", "Re-run all"], w=320)
 P_FIND = pop("Findings · Code review → Security review", "bug", [("Confirmed", "0 (these block)"), ("Unconfirmed", "1 · Docs · low"), ("Dropped", "0"), ("Latest", "auth/redirect.test.ts:12 · the example uses //evil.com")], ["Open findings", "Run the Finding check"], w=320)
 P_PR = pop("PR · after the PR opens", "pr", [("Pull request", "#482 · draft"), ("Branch", "crew/redirect-impl → fix/login"), ("CI", "2 of 2 required checks passed"), ("PR review", "2 lanes · comments link back here")], ["Open the PR", "Copy link"])
 G_ART = [gate("brief", "code"), gate("route", "code"), gate("diff", "code", "done", sel=True), gate("checks", "code", "done"), gate("findings", "code", "live"), gate("findings", "finding", "pend"), gate("findings", "finding", "pend"), gate("pr", "you", "pend")]
@@ -448,12 +491,12 @@ gates_body = ('<div style="padding:20px 28px;display:flex;flex-direction:column;
               '<div style="display:flex;gap:16px;flex-wrap:wrap">'
               + gate_card("cpu", "Checks → Code review: passed", "3 of 3 checks ran on commit a41c9e2 and exited 0.", "Code. No model decided this gate.")
               + gate_card("bug", "Finding check → Build: blocks", "A finding was reproduced with a test that fails (exit 1) on a41c9e2.", "A confirmed finding. Nothing blocks without one.", "red")
-              + gate_card("user", "You → merge: approved", "Approved by you at 14:32. Merge needs every stage the repo requires, plus this.", "You. Or the standing rule named on the merge.")
+              + gate_card("user", "Finding check → Merge queue: you approved", "With Autopilot On (a High risk change) or Off (any change), it waited for you here, and you approved it at 14:32. Under Full nothing waits here.", "You. Under Full, the queue decides by code.")
               + '</div>'
               '<div class="fbx" style="max-width:1040px"><h6>Gate states</h6><div style="display:flex;gap:22px;flex-wrap:wrap;color:var(--t2);padding-top:6px">'
               + "".join(f'<span style="display:inline-flex;align-items:center;gap:8px"><i class="fgt {k}" style="position:static">{ic("cpu")}</i>{t}</span>' for k, t in [("done", "Decided"), ("live", "Deciding now"), ("pend", "Not reached"), ("block", "Blocked: failed check or confirmed finding"), ("need", "Needs you"), ("skip", "Skipped by a repo rule")])
               + '</div></div>'
-              '<div class="fbx" style="max-width:1040px"><h6>What a model can and can’t do at a gate</h6><p>A model’s review is shown as a finding. It never passes or fails a gate. A finding blocks only after a separate check confirms it: a code repro, or an independent second run. Unconfirmed findings stay visible, marked “unconfirmed”.</p></div></div>')
+              '<div class="fbx" style="max-width:1040px"><h6>What a model can and can’t do at a gate</h6><p>A model’s review is shown as a finding. It never passes or fails a gate. A finding blocks after a separate check confirms it: a code repro, or an independent second run. Unconfirmed findings stay visible, marked “unconfirmed”.</p></div></div>')
 add("2. Flow", "flow-gates", "Flow: who decided each gate",
     "Every gate says who decided it: code (a check ran), a confirmed finding, or you. The circle under a line shows it with the matching icon, and its outline says the state. Model review is advisory, so there is no “decided by a model” gate.",
     stage(fwin(gates_body)))
@@ -490,7 +533,7 @@ def finding(sev, path, claim, state, cls="", state_label=None, hi=False, extra="
 DR_RUN = drawer("Security", f'<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">{sp("running", "Reviewing · 1m 40s")}<span class="fbadge sep">{ic("shield")}Separate run</span><span class="fbadge">{ic("eye")}Different engine from the author</span></div>',
                 '<div class="fbx"><div class="fkv"><span>Engine</span><b>Codex · GPT-5.5 · lead tier</b><span>Checkout</span><b>Read-only at a41c9e2</b><span>Given</span><b>The diff, the brief’s purpose, the check results</b><span>Not given</span><b>The author’s transcript or verdict</b></div></div>'
                 '<div class="fcol"><h5>Findings so far</h5>' + finding("medium", "auth/redirect.ts:42", "next is accepted when it starts with //", "u") +
-                '<p style="margin:0;color:var(--t3);font-size:12px">It blocks only if the Finding check reproduces it. Until then it is shown, never counted.</p></div>',
+                '<p style="margin:0;color:var(--t3);font-size:12px">It blocks if the Finding check reproduces it. Until then it is shown, never counted.</p></div>',
                 btn("Open the run") + btn("Stop this lane", "ghost"))
 run_cols = [[BRIEF], [ROUTE], [BUILD], [CHECKS], [CR_CORR, CR_PERF, CR_DOCS], [dict(SEC, cls="sel")], [FIND], [pend("PR review", "After the PR opens")], [YOU_W]]
 add("2. Flow", "flow-running", "Flow: a review that is still running",
@@ -504,11 +547,11 @@ def cl(names, state="passed"):
 
 many_cols = [[BRIEF], [ROUTE], [BUILD], [CHECKS],
              cl([("Correctness", "passed"), ("Performance", "passed"), ("Accessibility", "running"), ("Design match", "passed"), ("Licence", "passed"), ("Docs", "passed"), ("Types", "running"), ("Telemetry", "waiting")]),
-             cl([("Security", "running"), ("Secrets", "passed"), ("Keys", "passed")]), [FIND], cl([("Correctness", "waiting"), ("Security", "waiting"), ("Docs", "waiting")]), [YOU_W]]
+             cl([("Security", "running"), ("Secrets", "passed"), ("Keys", "passed")]), [FIND], [pend("PR review", "Optional")], [YOU_W]]
 G_MANY = [gate("brief", "code"), gate("route", "code"), gate("diff", "code"), gate("checks", "code"), gate("findings", "code", "live"), gate("findings", "finding", "pend"), gate("findings", "finding", "pend"), gate("pr", "you", "pend")]
-add("2. Flow", "flow-lanes-many", "Flow: 14 reviewer lanes",
-    "There is no cap on lanes. With more than four in a stage the lanes become compact: name and state, one line each; hovering or selecting one shows its engine, model and findings. Here Code review has 8 lanes, Security review 3 and PR review 3. A stage with more lanes than fit scrolls inside its column, and the count in the header is the real total. A lane that is still waiting for a free engine says so.",
-    stage(fwin(flow_crumb(extra=f'<span class="fbadge">14 lanes</span>') + graph(many_cols, G_MANY, M=208, height=350) + key_row()
+add("2. Flow", "flow-lanes-many", "Flow: 11 reviewer lanes",
+    "There is no cap on lanes. With more than four in a stage the lanes become compact: name and state, one line each; hovering or selecting one shows its engine, model and findings. Here Code review has 8 lanes and Security review has 3. PR review is optional; when a rule requires it, its lanes join Code review as dashed lanes. A stage with more lanes than fit scrolls inside its column, and the count in the header is the real total. A lane that is still waiting for a free engine says so.",
+    stage(fwin(flow_crumb(extra=f'<span class="fbadge">11 lanes</span>') + graph(many_cols, G_MANY, M=208, height=350) + key_row()
                + scrub(76, [(5, "g"), (14, "g"), (22, "g"), (34, "g"), (44, "g"), (56, "g"), (66, "b"), (72, "b")]))))
 
 # ---- long fix loop
@@ -534,11 +577,11 @@ skip_cols = [[BRIEF], [ROUTE], [BUILD], [fnode("Checks", "2 of 2 · code", "pass
 G_SKIP = [gate("brief", "code"), gate("route", "code"), gate("diff", "code"), gate("checks", "code"), gate("findings", "code", "done"), gate("findings", "code", "skip"), gate("findings", "code", "skip"), gate("pr", "you", "need")]
 skip_tbl = ('<div class="fta" style="padding:0 20px;margin-top:8px"><div class="r h" style="grid-template-columns:130px minmax(0,1fr) 230px 120px;min-height:24px"><span>Skipped stage</span><span>Why</span><span>Rule</span><span></span></div>'
             + "".join(f'<div class="r" style="grid-template-columns:130px minmax(0,1fr) 230px 120px;min-height:34px"><b>{a}</b><span>{b}</span><span class="num">{c}</span>{btn("Run it anyway", "ghost")}</div>' for a, b, c in [
-                ("Security review", "skipped: docs only (no auth, key, network or dependency files changed)", "built in · only for docs-only diffs"),
+                ("Security review", "skipped: docs only (no auth, key, network or dependency files changed)", "built in · for docs-only diffs"),
                 ("Finding check", "Nothing to check: no review reported a finding", "built in"),
                 ("PR review", "Optional by default; no rule in .orbyn/crew.json requires it here", "built in · optional")]) + '</div>')
 add("2. Flow", "flow-skipped", "Flow: stages skipped by repo rules",
-    "A stage a repo rule skips is drawn dotted, says “Skipped”, and the table under the graph says why and which rule did it. “Run it anyway” adds the stage on this task. Nothing is hidden: the nine stages are always there, so a skipped review never looks like a missing one. This is a docs-only change, so the Security review is skipped automatically (“skipped: docs only”, the only automatic skip for Security), the Finding check has nothing to check and PR review is optional, and you are the last stage. “Run it anyway” stays on every skipped stage: a rule in .orbyn/crew.json can require stages or forbid skipping them, but can never forbid more verification.",
+    "A stage a repo rule skips is drawn dotted, says “Skipped”, and the table under the graph says why and which rule did it. “Run it anyway” adds the stage on this task. Nothing is hidden: the ten stages are always there, so a skipped review never looks like a missing one. This is a docs-only change, so the Security review is skipped automatically (“skipped: docs only”, the automatic skip for Security), the Finding check has nothing to check and PR review is optional (a lane in Code review when a rule requires it), so the change goes on to the merge queue and you review it after the merge. “Run it anyway” stays on every skipped stage: a rule in .orbyn/crew.json can require stages or forbid skipping them, but can never forbid more verification.",
     stage(fwin(flow_crumb("Update the login docs") + graph(skip_cols, G_SKIP, M=150, height=270) + skip_tbl, task_sub="Task: Update the login docs")))
 
 # ---- reviewer engine offline / not signed in
@@ -546,7 +589,7 @@ off_cols = [[BRIEF], [ROUTE], [BUILD], [CHECKS], [CR_CORR, fnode("Performance", 
             [fnode("Security", "Codex · Not signed in", "needs", "Needs you", "needs")], [fnode("Finding check", "Code repro", "waiting", "Waiting", "pend")], [pend("PR review")], [YOU_W]]
 G_OFF = [gate("brief", "code"), gate("route", "code"), gate("diff", "code"), gate("checks", "code"), gate("findings", "code", "need"), gate("findings", "finding", "pend"), gate("findings", "finding", "pend"), gate("pr", "you", "pend")]
 DR_OFF = drawer("Security can’t start on a different engine", f'<div style="display:flex;gap:6px;flex-wrap:wrap">{sp("needs", "Needs you")}<span class="fbadge sep">{ic("shield")}Lead tier required</span></div>',
-                '<div class="fbx amber"><h6>Codex isn’t signed in, and Claude Code is the only engine you are signed in to at the lead tier</h6><p>Security needs a different engine at the lead tier, and none is available. Nothing started, and Crew never falls back to the author’s engine without asking you.</p></div>'
+                '<div class="fbx amber"><h6>Codex isn’t signed in, and no engine besides Claude Code is signed in at the lead tier</h6><p>Security needs a different engine at the lead tier, and none is available. Nothing started, and Crew never falls back to the author’s engine without asking you.</p></div>'
                 '<div class="fcol"><h5>Your options</h5>'
                 f'<div class="fbx"><h6>Run on Claude Code once</h6><p>Its own separate run, labelled “Same engine as author” on the lane and in the PR proof.</p></div>'
                 f'<div class="fbx"><h6>Sign in to another engine</h6><p>Codex or OpenCode. The lane starts once you are signed in.</p></div>'
@@ -562,61 +605,79 @@ pr_cols = [[BRIEF], [ROUTE], [BUILD], [CHECKS], [fnode("Correctness", "Codex · 
            [fnode("Security", "Codex · GPT-5.5 · Lead", "passed", "No findings")], [fnode("Finding check", "Code repro", "passed", "Nothing")],
            [fnode("Correctness", "Codex · GPT-5.5", "running", "On PR #482", "pr"), fnode("Security", "Codex · GPT-5.5 · Lead", "passed", "2 comments", "pr")], [fnode("You", "approve + merge", "waiting", "Waiting", "pend")]]
 G_PR = [gate("brief", "code"), gate("route", "code"), gate("diff", "code"), gate("checks", "code"), gate("findings", "code"), gate("findings", "finding"), gate("pr", "code", "live"), gate("pr", "you", "pend")]
-LPPR = dict(**{"from": 7}, depth=34, label="<b>PR findings</b> → back to Build only when confirmed", kind="pr")
+LPPR = dict(**{"from": 7}, depth=34, label="<b>PR findings</b> → back to Build when confirmed", kind="pr")
 add("2. Flow", "flow-pr-review", "Flow: PR review after the PR opens",
-    "After the PR opens, the same lanes can review it on GitHub or the forge. PR review is optional by default and required only when a rule says so; in this repo a rule in .orbyn/crew.json requires it. These lanes are dashed because they run on the PR, not on the local checkout; their comments link back to this task, and a PR finding goes back to Build by the dashed line only after it is confirmed. Bots and agents never merge in the skills library: the last stage stays yours.",
-    stage(fwin(flow_crumb(extra='<span class="fbadge">PR #482</span>') + graph(pr_cols, G_PR, loops=[LPPR], M=170, height=300) + key_row() + scrub(94, [(5, "g"), (14, "g"), (22, "g"), (34, "g"), (46, "g"), (60, "g"), (72, "g"), (84, "g"), (92, "b")]))))
+    "After the PR opens, the same lanes can review it on GitHub or the forge. PR review is optional by default and required only when a rule says so; in this repo a rule in .orbyn/crew.json requires it, so its lanes sit in the Code review column. They are dashed because they run on the PR, not on the local checkout; their comments link back to this task, and a PR finding goes back to Build by the dashed line only after it is confirmed. Bots and agents never merge in the skills library: there, merging stays a person’s.",
+    stage(fwin(flow_crumb(extra='<span class="fbadge">PR #482</span>') + graph(pr_cols, G_PR, loops=[LPPR], M=170, height=300, labels=[f'<span class="flab" style="left:{PITCH * 4 + W // 2}px;top:62px">Dashed lanes: on PR #482</span>']) + key_row() + scrub(94, [(5, "g"), (14, "g"), (22, "g"), (34, "g"), (46, "g"), (60, "g"), (72, "g"), (84, "g"), (92, "b")]))))
 
 
-# ---- You: the last stage
-done_cols = lambda you: [[BRIEF], [ROUTE], [BUILD], [CHECKS], [fnode("Correctness", "Codex · GPT-5.5", "passed", "No findings"), fnode("Performance", "OpenCode · DeepSeek V4", "passed", "No findings")],
-                         [fnode("Security", "Codex · GPT-5.5 · Lead", "passed", "No findings")], [fnode("Finding check", "Code repro", "passed", "Nothing")],
-                         [fnode("PR review", "Optional · not required", "skipped", "Optional", "skip")], [you]]
-G_DONE = lambda last: [gate("brief", "code"), gate("route", "code"), gate("diff", "code"), gate("checks", "code"), gate("findings", "code"), gate("findings", "finding"), gate("pr", "code", "skip"), last]
+# ---- You: reviewing what reached main (Full Autopilot is the default). On and Off keep a "waiting for you before the merge" state.
+def done10(you, mq=None, mn=None, lanes=None):
+    return [[BRIEF], [ROUTE], [BUILD], [CHECKS], lanes or [fnode("Correctness", "Codex · GPT-5.5", "passed", "No findings"), fnode("Performance", "OpenCode · DeepSeek V4", "passed", "No findings")],
+            [fnode("Security", "Codex · GPT-5.5 · Lead", "passed", "No findings")], [fnode("Finding check", "No findings", "passed", "Clear")],
+            [mq or fnode("Merge queue", "Re-checks · combined", "passed", "Merged")], [mn or fnode("Main", "Watched", "passed", "Healthy")], [you]]
+
+
+def G10(gate6=None, gate7=None, gate8=None):
+    return [gate("brief", "code"), gate("route", "code"), gate("diff", "code"), gate("checks", "code"), gate("findings", "code"), gate("findings", "finding"),
+            gate6 or gate("findings", "finding"), gate7 or gate("merge", "code"), gate8 or gate("review", "you", "pend")]
+
+
 req = lambda items: '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 18px">' + "".join(f'<div style="display:flex;gap:8px;align-items:center;padding:3px 0;border-top:1px solid var(--line)"><span style="color:{"var(--t1)" if ok == "ok" else "var(--t3)"}">{ic("ok") if ok == "ok" else ic("clock")}</span><b style="font-weight:500;color:var(--t1)">{a}</b><span style="color:var(--t3);margin-left:auto">{b}</span></div>' for a, b, ok in items) + '</div>'
-REQ_OK = req([("Checks", "3 of 3 · commit a41c9e2", "ok"), ("Code review", "2 lanes · 0 confirmed", "ok"), ("Security review", "1 lane · 0 confirmed", "ok"), ("Finding check", "nothing to check", "ok"), ("CI on the PR", "2 of 2 required", "ok"), ("PR review", "optional here: not required", "ok")])
-DR_READY_OLD = drawer("You: approve and merge", f'<div style="display:flex;gap:6px">{sp("needs", "Needs you")}</div>',
-                  f'<div class="fbx"><h6>Every stage this repo requires is green</h6><div style="font-size:12px">{REQ_OK}</div></div>'
-                  '<div class="fbx"><h6>Not verified</h6><p>Other callers of redirect() outside auth/. No check covers them. Model review is advisory and was not counted.</p></div>',
-                  btn("Approve and merge") + btn("Approve only", "ghost") + btn("Send back to Build", "ghost"))
+REQ_OK = req([("Checks", "3 of 3 · commit a41c9e2", "ok"), ("Code review", "2 lanes · 0 confirmed", "ok"), ("Security review", "1 lane · 0 confirmed", "ok"), ("Finding check", "nothing to check", "ok"), ("CI on the PR", "2 of 2 required", "ok"), ("Merge queue", "re-checked combined", "ok")])
+
+
 def yousheet(title, pill, left, right, acts):
     return f'<div class="fyou"><div class="col"><h4>{title}{pill}</h4>{left}</div><div class="col">{right}</div><div class="acts3">{acts}</div></div>'
 
 
-REQ_BLK = req([("Checks", "3 of 3 · commit a41c9e2", "ok"), ("Code review", "Performance still reviewing", "no"), ("Security review", "running · 1m 40s", "no"), ("Finding check", "waiting", "no"), ("PR review", "not started", "no")])
-YS_READY = yousheet("You: approve and merge", sp("needs", "Needs you"), f'<div class="fbx"><h6>Every stage this repo requires is green</h6><div style="font-size:12px">{REQ_OK}</div></div>',
-                    '<div class="fbx"><h6>Not verified</h6><p>Other callers of redirect() outside auth/. No check covers them. Model review is advisory and was not counted.</p></div>',
-                    btn("Approve and merge") + btn("Approve only", "ghost") + btn("Send back to Build", "ghost"))
+REQ_BLK = req([("Checks", "3 of 3 · commit a41c9e2", "ok"), ("Code review", "Performance still reviewing", "no"), ("Security review", "running · 1m 40s", "no"), ("Finding check", "waiting", "no"), ("Merge queue", "not started", "no")])
+YS_READY = yousheet("You: review what reached main", sp("needs", "Review by Sun 8 Nov, 14:32").replace("st warn", "st neutral"),
+                    f'<div class="fbx"><h6>Merged by Crew at 14:32 on Sat 7 Nov 2026 · Medium risk</h6><div style="font-size:12px">{REQ_OK}</div></div>',
+                    '<div class="fbx"><h6>Not verified</h6><p>Other callers of redirect() outside auth/. No check covers them. Model review is advisory and was not counted.</p></div>'
+                    '<div class="fbx"><p>Nothing here waits on you. The merge already happened; your review can still turn it into a fix brief or a revert.</p></div>',
+                    btn("Looks good") + btn("Comment", "ghost") + btn("Revert", "ghost"))
 YS_RULE = yousheet("Merged under a standing rule", sp("passed", "Merged") + '<span class="fbadge">Rule: docs-direct</span>',
-                   '<div class="fbx"><h6>Merged by Crew at 14:32 on Sat 7 Nov 2026</h6><p>This repo gives standing merge authority to documentation-only changes when every required stage is green. You did not approve this one by hand.</p></div>',
+                   '<div class="fbx"><h6>Merged by Crew at 14:32 on Sat 7 Nov 2026</h6><p>This repo gives standing merge authority to documentation-only changes when every required stage is green. With Autopilot On or Off this is how a change merges without waiting for you; with Full, every change that passes merges.</p></div>',
                    '<div class="fbx"><div class="fkv"><span>Rule</span><b>docs-direct</b><span>Set by</span><b>Anh, in .orbyn/crew.json</b><span>Required stages</span><b>Checks, Code review</b></div></div>'
-                   '<div class="fbx"><h6>Where this does not apply</h6><p>Bots and agents never merge in the skills library; no rule can change that, so there it always waits for you.</p></div>',
+                   '<div class="fbx"><h6>Where this does not apply</h6><p>Bots and agents never merge in the skills library; no rule can change that, so there it always waits for a person.</p></div>',
                    btn("Open the PR") + btn("Edit the rule", "ghost") + btn("Turn the rule off", "ghost"))
-YS_BLK = yousheet("You: not ready yet", sp("blocked", "Not ready"), f'<div class="fbx"><h6>4 of 5 required stages are not green yet</h6><div style="font-size:12px">{REQ_BLK}</div></div>',
-                  '<div class="fbx"><p>Merge stays off until they are. You can still read the diff, add a reviewer or send the task back.</p></div>',
-                  btn("Approve and merge", "btn", True) + btn("Add reviewer", "ghost") + btn("Send back to Build", "ghost"))
+YS_BLK = yousheet("Nothing to review yet", sp("blocked", "Not merged"), f'<div class="fbx"><h6>4 of 5 stages before the merge are not green yet</h6><div style="font-size:12px">{REQ_BLK}</div></div>',
+                  '<div class="fbx"><p>The merge queue starts when they are green, and the change reaches your Review queue after it merges. You can still read the diff, add a reviewer or send the task back.</p></div>',
+                  btn("Add reviewer", "ghost") + btn("Send back to Build", "ghost"))
+YS_ON = yousheet("High risk: waiting for you before the merge", sp("needs", "Needs you"),
+                 '<div class="fbx amber"><h6>Autopilot is On for this repo</h6><p>Medium and Low risk changes merge by themselves. High risk waits for you here, and nothing else is blocked.</p></div>'
+                 '<div class="fbx"><h6>Why High</h6><div class="fkv"><span>Paths</span><b>auth/login.ts, keys/rotate.ts</b><span>Size</span><b>2 files · +64 −12 · coverage 71%</b></div></div>',
+                 f'<div class="fbx"><h6>Every stage before the merge is green</h6><div style="font-size:12px">{REQ_OK.replace("re-checked combined", "waits for you")}</div><p style="margin-top:4px">Not verified: key rotation under load.</p></div>',
+                 btn("Approve and merge") + btn("Send back to Build", "ghost") + btn("Switch this repo to Full", "ghost"))
+YS_OFF = yousheet("Every change waits for you before the merge", sp("needs", "Needs you"),
+                  '<div class="fbx amber"><h6>Autopilot is Off for this repo</h6><p>Crew proves the work, but nothing merges until you approve it, and agents’ requests come to you, as they did before Autopilot.</p></div>'
+                  '<div class="fbx"><h6>Risk · Low</h6><p>A documentation change. Shown so you can review quickly; it does not change what waits.</p></div>',
+                  f'<div class="fbx"><h6>Every stage before the merge is green</h6><div style="font-size:12px">{REQ_OK.replace("re-checked combined", "waits for you")}</div></div>',
+                  btn("Approve and merge") + btn("Approve only", "ghost") + btn("Send back to Build", "ghost"))
 
-add("2. Flow", "flow-you-ready", "Flow: you are the last stage, ready to merge",
-    "You are the last stage and are always visible, even when nothing is waiting on you. By default the stages required before you can merge are Checks, Code review, Security review, the Finding check and, when the repo has CI, CI; PR review is optional unless a rule requires it, so here it is drawn dotted as “Optional”. When every required stage is green, the panel lists them with what each covered, a “Not verified” note (what no check covered) and the actions: Approve and merge, Approve only (merge later), or Send back to Build. Amber, because it needs you.",
-    stage(fwin(flow_crumb() + graph(done_cols(fnode("You", "approve + merge", "needs", "Needs you", "needs")), G_DONE(gate("pr", "you", "need")), M=146, height=236) + YS_READY)))
+add("2. Flow", "flow-you-ready", "Flow: you, after the merge (Full, the default)",
+    "Full Autopilot is the default. The stages before the merge are Checks, Code review, Security review and the Finding check (and CI when the repo has it); then the merge queue re-checks the combined state, the change reaches main, which is watched, and you review what reached main. Nothing waits on you before the merge, so the You node is neutral, not amber, and says “In your queue”. The panel lists what the change was checked by, a “Not verified” note, and the three actions of the Review queue: Looks good, Comment (it becomes a fix brief) and Revert (the crew opens and verifies the revert). High risk changes also merge here and go to the top of the Review queue.",
+    stage(fwin(flow_crumb() + graph(done10(fnode("You", "Review · after merge", "waiting", "In your queue", "")), G10(), M=146, height=226) + YS_READY)))
 
-DR_RULE_OLD = drawer("Merged under a standing rule", f'<div style="display:flex;gap:6px">{sp("passed", "Merged")}<span class="fbadge">Rule: docs-direct</span></div>',
-                 '<div class="fbx"><h6>Merged by Crew at 14:32 on Sat 7 Nov 2026</h6><p>This repo gives standing merge authority to documentation-only changes when every required stage is green. You did not approve this one by hand.</p></div>'
-                 f'<div class="fbx"><div class="fkv"><span>Rule</span><b>docs-direct</b><span>Set by</span><b>Anh, in .orbyn/crew.json</b><span>Required stages</span><b>Checks, Code review</b></div></div>'
-                 '<div class="fbx"><h6>Where this does not apply</h6><p>Bots and agents never merge in the skills library; no rule can change that, so there it always waits for you.</p></div>',
-                 btn("Open the PR") + btn("Edit the rule", "ghost") + btn("Turn the rule off", "ghost"))
-rule_cols = done_cols(fnode("You", "docs-direct rule", "passed", "Merged", ""))
+rule_cols = done10(fnode("You", "Review · after merge", "waiting", "In your queue", ""), lanes=[fnode("Docs", "OpenCode · DeepSeek V4", "passed", "No findings")])
 add("2. Flow", "flow-you-rule", "Flow: merged under a standing rule",
-    "When the repo gives standing merge authority, the last stage says so: “Merged under rule docs-direct”, with the rule’s name, who set it and which stages it needed. The person can open the rule, edit it or turn it off. It never shows as if you approved by hand.",
-    stage(fwin(flow_crumb("Update the login docs") + graph(rule_cols, G_DONE(gate("pr", "you", "done")), M=146, height=236) + YS_RULE, task_sub="Task: Update the login docs")))
+    "When the repo gives standing merge authority (in .orbyn/crew.json), the merge says so: “Merged under rule docs-direct”, with the rule’s name, who set it and which stages it needed. It matters with Autopilot On or Off; with Full everything that passes merges. The person can open the rule, edit it or turn it off. It never shows as if you approved by hand.",
+    stage(fwin(flow_crumb("Update the login docs") + graph(rule_cols, G10(gate7=gate("merge", "code"), gate8=gate("review", "you", "pend")), M=146, height=236) + YS_RULE, task_sub="Task: Update the login docs")))
 
-DR_BLK_OLD = drawer("You: not ready yet", f'<div style="display:flex;gap:6px">{sp("blocked", "Not ready")}</div>',
-                f'<div class="fbx"><h6>4 of 5 required stages are not green yet</h6><div style="font-size:12px">{REQ_BLK}</div></div>'
-                '<div class="fbx"><p>Merge stays off until they are. You can still read the diff, add a reviewer or send the task back.</p></div>',
-                btn("Approve and merge", "btn", True) + btn("Add reviewer", "ghost") + btn("Send back to Build", "ghost"))
 add("2. Flow", "flow-you-blocked", "Flow: you, before the stages are green",
-    "Before the required stages are green the last stage stays visible but says what it is waiting for, and Approve and merge is off, with the reason beside it. Nothing here hides the other actions.",
-    stage(fwin(flow_crumb() + graph([[BRIEF], [ROUTE], [BUILD], [CHECKS], [CR_CORR, CR_PERF], [SEC], [FIND], [pend("PR review", "After the PR opens")], [YOU_W]], G_MID, M=146, height=236) + YS_BLK)))
+    "Before the stages ahead of the merge are green, the last stage says so: there is nothing to review yet because nothing has merged. The merge queue and Main are drawn dashed. The panel lists what each stage is waiting for and keeps the other actions: read the diff, add a reviewer, send the task back.",
+    stage(fwin(flow_crumb() + graph([[BRIEF], [ROUTE], [BUILD], [CHECKS], [CR_CORR, CR_PERF], [SEC], [FIND], [pend("Merge queue", "Re-checks · combined")], [pend("Main", "Watched")], [fnode("You", "Review · after merge", "waiting", "Nothing yet", "pend")]], G10(gate6=gate("findings", "finding", "pend"), gate7=gate("merge", "code", "pend"), gate8=gate("review", "you", "pend")), M=146, height=236) + YS_BLK)))
+
+on_cols = done10(fnode("You", "Approve · and merge", "needs", "Needs you", "needs"), mq=pend("Merge queue", "Waits for you"), mn=pend("Main", "Watched"))
+on_lab = [f'<span class="flab a" style="left:{PITCH * 6 + W + GAP // 2}px;top:56px">Waits for you before the merge</span>']
+add("2. Flow", "flow-you-waiting-on", "Flow: waiting for you before the merge (Autopilot On)",
+    "With Autopilot On, Medium and Low risk changes merge by themselves, and a High risk change waits for you before the merge queue. The gate between the Finding check and the merge queue is decided by you, in amber, with the risk reasons in the panel. Nothing else is blocked: other tasks keep going. This is the only mode in which a change waits for you before merging, other than Off. Switching the repo to Full is one button.",
+    stage(fwin(flow_crumb("Rotate the signing key") + graph(on_cols, G10(gate6=gate("findings", "you", "need"), gate7=gate("merge", "code", "pend"), gate8=gate("review", "you", "pend")), M=134, height=216, labels=on_lab) + YS_ON, task_sub="Task: Rotate the signing key")))
+
+add("2. Flow", "flow-you-off", "Flow: every merge waits for you (Autopilot Off)",
+    "With Autopilot Off, Crew proves the work and then stops: every change waits for you before the merge queue, whatever its risk, and you approve and merge. Agents’ requests come to you too, ranked in Needs you, and the hard limits still apply. The risk tier is shown, to help you review, but does not change what waits.",
+    stage(fwin(flow_crumb("Update the login docs") + graph(on_cols, G10(gate6=gate("findings", "you", "need"), gate7=gate("merge", "code", "pend"), gate8=gate("review", "you", "pend")), M=134, height=216, labels=on_lab) + YS_OFF, task_sub="Task: Update the login docs")))
 
 # ---- narrow: stage list in a 320 panel and a 640 window
 def srow(icon, name, state, label=None, lanes=(), open_=False, amber=False):
@@ -630,8 +691,8 @@ def stage_list(compact=False):
     return (f'<div class="fsm{" c" if compact else ""}">'
             + srow("brief", "Brief", "passed", "Written") + srow("gate", "Route", "passed", "Routed") + srow("wrench", "Build", "passed", "Done") + srow("check2", "Checks", "passed", "3 of 3")
             + srow("eye", "Code review", "running", "2 of 3", [("Correctness · Codex", "No findings"), ("Performance · OpenCode", "Reviewing"), ("Docs · OpenCode", "1 unconfirmed")], True)
-            + srow("shield", "Security review", "running", "Reviewing", [("Security · Codex · lead tier", "Separate run")], True)
-            + srow("scan", "Finding check", "waiting", "Waiting") + srow("pr", "PR review", "waiting", "After the PR") + srow("user", "You", "waiting", "Waiting")
+            + srow("shield", "Security review", "running", "Reviewing")
+            + srow("scan", "Finding check", "waiting", "Waiting") + srow("branch", "Merge queue", "waiting", "Waiting") + srow("git", "Main", "waiting", "Watched") + srow("user", "You", "waiting", "After the merge")
             + '</div>')
 
 
@@ -643,7 +704,7 @@ add("2. Flow", "flow-narrow-panel", "Flow in a 320 px panel",
 add("2. Flow", "flow-narrow-window", "Flow in a narrow window (640 px)",
     "Below 640 px the Crew page shows the same stage list full width, with the sidebar behind the toggle. The task picker, Add reviewer and Replay stay one tap away in the header.",
     stage(window(f'<div class="cwpg"><div class="ph"><h3>Crew{preview()}</h3><span class="sub">Login redirect crew · 5 runs</span></div>'
-                 f'<div class="cwtabs" style="padding:8px 14px;overflow:hidden"><span class="segx"><span class="on">Flow</span><span>Map</span><span>Board</span><span>Lanes</span><span>Inbox · 2</span><span>Report</span></span></div>{narrow_head}{stage_list(True)}</div>', collapsed=True, style="width:640px")))
+                 f'<div class="cwtabs" style="padding:8px 14px;overflow:hidden"><span class="segx"><span class="on">Flow</span><span>Review · 7</span><span>Map</span><span>Board</span><span>Lanes</span><span>Inbox · 2</span><span>Report</span></span></div>{narrow_head}{stage_list(True)}</div>', collapsed=True, style="width:640px")))
 
 
 # ================================================================ Reviewer lanes and findings

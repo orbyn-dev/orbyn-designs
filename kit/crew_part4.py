@@ -88,7 +88,8 @@ PART4_CSS = """
 .cbox.on{box-shadow:inset 0 0 0 1.5px var(--t1)}
 .cbox.on::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--t1)}
 .cbox svg{width:11px;height:11px}
-.ckind{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.ckind{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ckind>div{padding:6px 8px}
 .ckind>div{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:9px;background:var(--raise);min-width:0}
 .ckind>div.on{box-shadow:inset 0 0 0 1.5px var(--t3);background:var(--main)}
 .ckind b{font-weight:500;color:var(--t1);display:block}
@@ -173,12 +174,14 @@ add_in("10. Settings and joining", "settings-crew", "Settings › Crew",
 rem_dlg = ('<div class="cwdlg" style="width:580px"><h4>Invite a remote agent' + preview() + '</h4><p>A cloud or hosted agent joins over A2A with an agent card that includes the crew extension. It is an L0 member: Orbyn can’t start or stop it, its messages wait for its next call, and its reports are self-reported until a check verifies them.</p>'
            '<div class="fld2"><span style="color:var(--t3)">How does it connect?</span><div class="cwseg"><span>A harness in a terminal (MCP)</span><span class="on">A remote agent (A2A)</span></div></div>'
            '<div class="fld2"><span style="color:var(--t3)">Name</span><span class="inp" style="font-family:var(--sans)">Cloud accessibility agent</span></div>'
-           '<div class="fld2"><span style="color:var(--t3)">Give the agent this invitation <span class="rtag">Example</span></span><div class="cwtok"><span class="t">https://127.0.0.1:&lt;port&gt;/crew/&lt;crew-id&gt;/a2a</span><span class="ghost" style="height:24px;padding:0 9px;font-size:12px">' + ic("copy") + 'Copy</span></div>'
+           '<div class="fld2"><span style="color:var(--t3)">Your HTTPS address for this crew</span><span class="inp" style="font-family:var(--mono);font-size:12px">https://crew.example.com/a2a</span><small style="color:var(--t3)">Orbyn opens no tunnel. You provide an HTTPS address, for example from your own tunnel or reverse proxy, that forwards to this crew’s local endpoint.</small></div>'
+           '<div class="fld2"><span style="color:var(--t3)">Give the agent this invitation <span class="rtag">Example</span></span><div class="cwtok"><span class="t">https://crew.example.com/a2a</span><span class="ghost" style="height:24px;padding:0 9px;font-size:12px">' + ic("copy") + 'Copy</span></div>'
            '<div class="cwtok"><span class="t">ojt_••••••••••••••••••••3k7q</span></div>'
-           '<small style="color:var(--t3)">The token is shown once; afterwards only its last 4 characters. It works for 1 hour, once, and binds to the agent that joins with it. The address is local: a remote agent needs a tunnel you set up, and Orbyn doesn’t open one for you.</small></div>'
+           '<small style="color:var(--t3)">The token is shown once; afterwards only its last 4 characters. It works for 1 hour, once, and binds to the agent that joins with it.</small></div>'
+           '<div class="fnogo n" style="color:var(--t2)">' + ic("alert") + '<span><b style="font-weight:500;color:var(--t1)">This address is reachable from outside your computer.</b> Anyone who has both the address and the token can post to this crew until the token is used or expires. Keep the token private, and revoke it if it leaks.</span></div>'
            '<div class="ra"><span class="ghost">Cancel</span><span class="btn">Create invitation</span></div></div>')
 add_in("10. Settings and joining", "join-remote", "Invite a remote agent",
-       "Remote agents get their own path: “Invite remote agent”, separate from the harness-in-a-terminal path. The invitation is an A2A address plus a token shown once (afterwards only its last 4 characters), valid for 1 hour and one use. The address and format are examples. The frame says plainly that the address is local and Orbyn doesn’t open a tunnel.",
+       "Remote agents get their own path: “Invite remote agent”, separate from the harness-in-a-terminal path. The person gives an HTTPS address that forwards to the crew; Orbyn opens no tunnel, and says so. The invitation is that address plus a token shown once (afterwards only its last 4 characters), valid for 1 hour and one use, and a warning in plain words that the address is reachable from outside the computer. The address and format are examples.",
        stage(window(page("Map", canvas(std_nodes(), std_edges(), 540) + legend(), inbox=2, head=add_member_head()) + modal(rem_dlg), crew_n="2")))
 
 used_dlg = ('<div class="cwdlg" style="width:500px"><h4>This join token was already used</h4><p>A harness tried to join at 14:19 with the token for “Aider in my terminal”, but that token was used at 14:02 and binds to the member that joined then. The harness was not added and nothing it sent was read.</p>'
@@ -222,7 +225,7 @@ proof_body = ('<div class="prf"><span>Check</span><b>Redirect tests · command</
               '<div class="fbx"><h6>What this proves, and what it doesn’t</h6><p>It proves the three redirect cases pass on commit a41c9e2. It doesn’t prove the login page works in a browser, or that no other code uses the old behaviour.</p></div>')
 add_in(GR, "report-proof", "A claim’s proof, one click away",
        "Selecting a claim opens its proof: the exact check or command, its exit code, duration and the commit it ran on, an excerpt of the output with a link to the full log (and its hash), the artifacts it kept (screenshot, diff, report), and one line saying what it proves and what it doesn’t. Only Orbyn’s code writes this; a worker can’t.",
-       stage(rwin(rpage(CL_REDIR.replace('class="clm"', 'class="clm csel"') + CL_EXT + CL_SCOPE + CL_PREV + CL_SPEED), extra=drawer("Redirect tests", f'<div style="display:flex;gap:6px;flex-wrap:wrap">{sp("passed", "Passed")}<span class="rtag">Command</span></div>', proof_body, btn(f"{ic('refresh')}Run it again") + btn("Copy the command", "ghost"), w=380), inset=380)))
+       stage(rwin(rpage(CL_REDIR.replace('class="clm"', 'class="clm csel"') + CL_EXT + CL_SCOPE + CL_PREV, counts="4 claims · 3 verified · 1 stale"), extra=drawer("Redirect tests", f'<div style="display:flex;gap:6px;flex-wrap:wrap">{sp("passed", "Passed")}<span class="rtag">Command</span></div>', proof_body, btn(f"{ic('refresh')}Run it again") + btn("Copy the command", "ghost"), w=380), inset=380)))
 
 add_in(GR, "report-stale", "A stale check, marked",
        "A check that ran on an older commit is marked Stale, in quiet ink, with the commit it ran on and the commit the branch is at now. The report header says “Passed on a41c9e2 · 1 check stale”. It is not amber: nothing is asked of the person until they want the result to be current, and one action runs it again.",
@@ -240,13 +243,14 @@ add_in(GR, "report-unverified", "Unverified claims, and how to back them",
        stage(rwin(rpage(CL_REDIR + claim("unv", "The change doesn’t slow down login.", "", "No check backs this. It is a statement by the worker, not a result." + UACT) + claim("unv", "The login page looks the same as before.", "", "No check backs this. A visual compare against the design frame would." + UACT) + claim("unv", "Nothing else in auth/ depends on the old behaviour.", "", "Nobody checked the callers." + UACT), nv=UNV_NV, counts="4 claims · 1 verified · 3 unverified", head=rhead("passed", "Passed · 3 claims unverified")))))
 
 kinds = [("Command, test, lint or typecheck", "Run it in the worker’s worktree"), ("File scope", "Just the leased paths changed"), ("Diff size", "Stay under a limit"), ("Schema", "Match a contract fact"), ("HTTP probe", "A request returns what you expect"), ("Preview check", "A page loads with no console errors, with a screenshot"),
-         ("Visual compare", "Against a design frame in orbyn-designs"), ("Repo-required checks", "Inherited from .orbyn/crew.json"), ("A custom script", "Any command that exits 0 or not"), ("Your own manual check", "A checkbox with a note")]
-add_chk = ('<div class="cwdlg" style="width:660px"><h4>Add a check</h4><p>Checks run in the worker’s worktree. There is no limit on how many a task has, and you can add one after it passed. A claim with no check stays Unverified.</p>'
+         ("Screenshot only", "Take a preview screenshot, no compare"), ("Visual compare", "Against a design frame in orbyn-designs"), ("Accessibility audit", "Automated audit of the page"), ("Performance budget", "A timing stays under a threshold"),
+         ("Secret scan", "No keys or tokens in the diff"), ("Licence scan", "Added dependencies’ licences are allowed"), ("Repo-required checks", "Inherited from .orbyn/crew.json"), ("Custom script", "Covers any other kind"), ("Your own manual check", "A checkbox with a note")]
+add_chk = ('<div class="cwdlg" style="width:800px"><h4>Add a check</h4><p>Checks run in the worker’s worktree. There is no limit on how many a task has, and you can add one after it passed. A claim with no check stays Unverified.</p>'
            '<div class="fld2"><span style="color:var(--t3)">What should it prove?</span><span class="inp" style="font-family:var(--sans)">The login page still loads with no console errors</span></div>'
            '<div class="fld2"><span style="color:var(--t3)">Kind</span><div class="ckind">' + "".join(f'<div class="{"on" if i == 5 else ""}"><span class="cbox{" on" if i == 5 else ""}"></span><div><b>{a}</b><small>{b}</small></div></div>' for i, (a, b) in enumerate(kinds)) + '</div></div>'
            '<div class="ra"><span class="ghost">Cancel</span><span class="btn">Add and run it</span></div></div>')
 add_in(GR, "report-add-check", "Add a check, any kind, any time",
-       "Checks come in any number and kind: a command, test, lint or typecheck, a file-scope or diff-size rule, a schema, an HTTP probe, a preview check (a page loads with no console errors, with a screenshot), a visual compare against a design frame, the repo’s required checks, a custom script, or your own manual check. The person or the lead can add one before or after a pass.",
+       "Checks come in any number and kind: a command, test, lint or typecheck, a file-scope or diff-size rule, a schema, an HTTP probe, a preview check (a page loads with no console errors, with a screenshot), a screenshot only (no compare), a visual compare against a design frame, an accessibility audit, a performance budget (a timing under a threshold), a secret scan, a licence scan, the repo’s required checks, your own manual check, or a custom script, which covers any other kind. The person or the lead can add one before or after a pass.",
        stage(window(page("Report", rpage(CL_REDIR + CL_EXT + CL_SCOPE + CL_PREV + CL_SPEED), inbox=2, n_workers="3 workers") + modal(add_chk), collapsed=True, crew_n="2")))
 
 add_in(GR, "report-rerun", "Run a check again",
