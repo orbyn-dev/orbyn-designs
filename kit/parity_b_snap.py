@@ -56,11 +56,11 @@ def build(B, s):
 
     detail = ('<div class="prpop" role="dialog" aria-label="Snap Shot details" style="left:300px;bottom:150px;width:330px;padding:12px 14px;display:flex;flex-direction:column;gap:6px">'
               '<div class="pb-snap" style="background:var(--bg)"><span class="pbth" style="width:120px;height:78px"></span><div class="pbtx"><b>Safari · Acme · Sign in</b><small>Captured 14:32:08</small></div></div>'
-              + row('App', 'Safari 18.2 · com.apple.Safari') + row('Window', 'Acme · Sign in') + row('Size', '1280 × 800 at 2×')
-              + row('Accessibility data', '14 elements read with the capture, sent with the image', toggle(True)) + '</div>')
+              + row('App name', 'Safari') + row('Window title', 'Acme · Sign in') + row('Time', 'Captured 14:32:08')
+              + row('Accessibility data', 'Only when the setting is on: 14 elements read with the capture, sent as text', toggle(True)) + '</div>')
     add('snapshot-details', 'Snap Shot: details', F(
         'snapshot-details', 'Snap Shot: the attachment’s details',
-        'The details list what travels with the image: app name and bundle, window title, pixel size and, when Include accessibility data is on, how many elements were read. The switch here removes the accessibility data from this capture only; the setting is in Settings. Nothing outside the captured window is included.',
+        'A capture carries the window image, the app name, the window title and the time. Accessibility data travels only when Include accessibility data is on in Settings; then the details say how many elements were read, and the switch here removes them from this capture only. Nothing outside the captured window is included.',
         ecomp=with_chip(B.ecomp, meta), overlay=detail))
 
     wins = ('<div class="pb-scrim"></div>'
@@ -106,7 +106,7 @@ def build(B, s):
                 + row('Shortcut', 'Press both Shift keys', keys('⇧', '⇧'), 'i-keyboard') + row('Sound', 'Shutter', '<span class="sel">Shutter%s</span>' % svg('i-down'), 'i-wave'))
     add('snapshot-setup-mac', 'Snap Shot: setup on macOS', F(
         'snapshot-setup-mac', 'Snap Shot: setup on macOS',
-        'The setup dialog (H34, macOS part) opens the first time Snap Shot is turned on, and from Settings › Set up. It lists what macOS must allow and the two choices that are Orbyn’s own. Screen Recording is required; Accessibility is optional and only adds element text. Linux desktops are not covered: Snap Shot there is Planned.',
+        'The setup dialog (H34, macOS part) opens the first time Snap Shot is turned on, and from Settings › Set up. It lists what macOS must allow and the two choices that are Orbyn’s own. Screen Recording is required; Accessibility is optional and only adds element text. Snap Shots aren’t available on Linux, so this dialog does not exist there.',
         overlay=setup_dialog('Set up Snap Shot', 'Snap Shot captures a window and adds it to your draft. Orbyn needs two permissions from macOS.', mac_rows, btn('Not now', 'ghost') + btn('Done', 'btn'))))
 
     mac_denied = (row('Screen Recording', 'Not granted. Capture does not work until it is allowed. macOS needs Orbyn to restart after you allow it.', pill('Not granted', None, 'amber') + btn('Open System Settings', 'btn'), 'i-scan')
@@ -117,11 +117,13 @@ def build(B, s):
         'If Screen Recording is not granted the dialog says capture does not work yet and makes Open System Settings the primary action. Orbyn re-checks when the window gets focus again, so the row turns Granted without a manual refresh. Amber here marks something the person must do.',
         overlay=setup_dialog('Set up Snap Shot', 'Snap Shot cannot capture windows until macOS allows it.', mac_denied, btn('Done', 'btn'))))
 
-    win_rows = (row('Shortcut', 'Press both Shift keys', keys('⇧', '⇧'), 'i-keyboard') + row('Sound', 'Shutter', '<span class="sel">Shutter%s</span>' % svg('i-down'), 'i-wave')
-                + row('Accessibility data', 'Read from the window with Windows UI Automation when turned on in Settings.', pill('Available', 'i-check'), 'i-eye'))
+    win_rows = (row('Permission', 'Windows needs no permission grant for Snap Shot.', chip('', 'Not verified'), 'i-shield')
+                + row('Capture border', 'Windows draws a border around the window while it is captured. Orbyn cannot hide it.', chip('', 'Not verified'), 'i-scan')
+                + row('Shortcut', 'Press both Shift keys', keys('⇧', '⇧'), 'i-keyboard') + row('Sound', 'Shutter', '<span class="sel">Shutter%s</span>' % svg('i-down'), 'i-wave')
+                + row('Accessibility data', 'Read from the window when turned on in Settings.', chip('', 'Not verified'), 'i-eye'))
     add('snapshot-setup-windows', 'Snap Shot: setup on Windows', F(
         'snapshot-setup-windows', 'Snap Shot: setup on Windows',
-        'On Windows the dialog has no permission rows to grant: it shows the shortcut, the sound and whether element text can be read. What Windows requires beyond that has not been observed on a Windows machine and is a question in the pull request.',
+        'On Windows no permission needs to be granted, but Windows shows a border around the window while it is captured, and the dialog says so. The whole Windows setup is marked Not verified: it has not been observed on a Windows machine, so each row states what is expected and no more.',
         overlay=setup_dialog('Set up Snap Shot', 'Snap Shot captures a window and adds it to your draft.', win_rows, btn('Done', 'btn'))))
 
     # ---- K49 settings: a Snap Shot group on General: desktop app
@@ -160,10 +162,10 @@ def build(B, s):
 
     lin = ('<div class="ph"><h3 style="font-size:18px">General</h3></div><div class="pad" style="gap:0px"><div class="scope"><svg class="ic sm"><use href="#i-info"/></svg>Desktop app · applies to this computer</div>'
            + srow('Command line tool', 'Not installed. Installs orbyn into ~/.local/bin.', btn('Install', 'btn'))
-           + srow('Snap Shot', 'Capturing a window is not available on Linux yet.', PLANNED))
+           + srow('Snap Shot', 'Snap Shots aren’t available on Linux.', ''))
     add('snapshot-settings-linux', 'Snap Shot: on Linux', settings_frame(
         s, 'snapshot-settings-linux', 'Settings · General: Snap Shot on Linux',
-        'Linux desktops (GNOME, KDE, Hyprland, Niri) need a different capture path for each, which is not built: the parity list marks that part not applicable for now. The group collapses to one row marked Planned, so nobody looks for a setting that does nothing.',
+        'Linux is excluded from Snap Shot (H34): desktops there need a different capture path for each, which is not built and not planned for the beta. The group collapses to one row that says Snap Shots aren’t available on Linux, with no Planned label and no controls, so nobody looks for a setting that does nothing.',
         lin))
 
     add('snapshot-narrow', 'Snap Shot: narrow window', F(
@@ -226,7 +228,7 @@ def build(B, s):
     two = ('<div style="display:flex;min-height:0">%s%s</div>'
            % (panel(strip([('Changes', 'i-diff')], 'Changes'), body_changes(), phd('Changes'), width=320),
               panel(strip([('Browser', 'i-globe')], 'Browser'), pick(section_of(s, 'panel-browser'), '<div class="pbody">').replace(PILL, '').replace('<div class="pbody">', '<div class="pbody x2-pbody">', 1), phd('Browser', '<span class="t3" style="margin-left:8px">Moved here</span>'), width=320)))
-    t = frame(B, 'preview-more-moved', 'Preview: moved to the other panel', 'Move to the other panel puts the live tab, with its page, scroll and recording, into a second side panel next to the first; the thread narrows to make room and the tab keeps running. The same item in the second panel says Move to the first panel. The tab is never reloaded by the move, and closing the second panel returns the tab.',
+    t = frame(B, 'preview-more-moved', 'Preview: moved to the other panel', 'Move to the other panel puts the live tab, with its page, scroll and recording, into the other panel next to the current one, using the two-panel layout of the side panel; the thread narrows to make room and the tab keeps running. The same item in the other panel moves it back, under the same name. The tab is never reloaded by the move, and closing the other panel returns the tab.',
               SIDE, '', '', ph=re.sub(r'<span class="sub">.*?</span></span>', '', ph_variant(B.ph, False, True), count=1, flags=re.S), tl=B.tl, ecomp=B.ecomp)
     t = narrowize(t, 1160, 700)
     t = t.replace('</main></div></div></div></section>', two + '</main></div></div></div></section>', 1)
