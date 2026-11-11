@@ -196,7 +196,7 @@ add_in(GDB, "dash-narrow-window", "Dashboard in a narrow window (640 px)",
 
 
 # ---- progress audit (invented-progress rule): qualifiers for figures the engine only sometimes reports
-_QUOTA = " Quota comes from the engine’s own reported window. Claude Code reports one through its CLI (Not verified until a live window is observed). For an engine that reports none, the row says “Quota not reported” and Crew counts no headroom for it, instead of showing a percentage."
+_QUOTA = " Quota is shown only where the engine reports a window. Codex reports its subscription windows and plan through its own app-server, so Codex shows a window. Claude Code’s windows are partly built (Not verified until a live window is observed), and OpenCode and other ACP engines report none yet. For those the row says “Quota not reported” and Crew counts no headroom for it, instead of showing a percentage. Engineering confirms per engine when building."
 for _id in ("route-card", "route-change", "route-nodata", "crew-card-reassign"):
     patch(_id, None, lambda d: d + _QUOTA)
 _COV = " Coverage shows only when the repo produces a coverage report. With none, the row says “Not measured” and has no effect on the tier."

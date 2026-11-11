@@ -210,10 +210,10 @@ add_in("10. Settings and joining", "join-command-other", "Join: raw MCP configur
 
 # ---- route card: no data yet
 nd_left = ('<div class="col"><div class="fbx" style="box-shadow:inset 0 0 0 1.5px var(--t3)"><h6>Chosen: Claude Code · Sonnet 5.5 · Medium ' + preview() + '</h6><p style="color:var(--t2)">No verified results yet · using defaults. Crew picked an engine that can do this kind of task here, from what it can see right now.</p></div>'
-           '<div class="fbx"><h6>What Crew checked</h6><div class="fkv"><span>Installed</span><b>Yes</b><span>Signed in</span><b>Yes</b><span>Capability</span><b>Edits files, can be steered</b><span>Quota</span><b>62% of its limit left</b></div></div></div>')
+           '<div class="fbx"><h6>What Crew checked</h6><div class="fkv"><span>Installed</span><b>Yes</b><span>Signed in</span><b>Yes</b><span>Capability</span><b>Edits files, can be steered</b><span>Quota</span><b>Not reported</b></div></div></div>')
 nd_right = ('<div class="col"><h5 style="margin:0;font-size:12px;font-weight:500;color:var(--t1)">Every engine considered, and why not</h5>'
-            + rej("ok", "Claude Code · Sonnet 5.5", "Chosen. Installed, signed in, can edit files, can be steered, quota left", True)
-            + rej("x", "Codex · GPT-5.5", "Available. Not chosen because it is busy with the tests task")
+            + rej("ok", "Claude Code · Sonnet 5.5", "Chosen. Installed, signed in, can edit files, can be steered. Quota not reported", True)
+            + rej("x", "Codex · GPT-5.5", "Available, with 62% of its 5-hour window left. Not chosen because it is busy with the tests task")
             + rej("x", "OpenCode · DeepSeek V4", "Available. It can’t be steered mid-turn, and this task benefits from steering. Quota not reported")
             + rej("lock", "Cursor", "Not signed in. <u>Sign in</u>") + '</div>')
 add_in("8. Conversation lanes and route", "route-nodata", "Route card: no verified results yet",

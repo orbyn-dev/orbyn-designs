@@ -793,8 +793,8 @@ def ov(inner, pos="left:560px;top:150px"):
 
 
 reassign = ('<div class="cwmenu"><div class="hd">Reassign “Update the login docs” to…</div>'
-            '<div class="it on"><span style="width:16px">' + ic("ok") + '</span><div><b>Codex · GPT-5.5</b><small>Current choice · docs pass rate 88% (example data)</small></div></div>'
-            '<div class="it"><span style="width:16px"></span><div><b>Claude Code · Sonnet 5.5</b><small>Available · docs pass rate 91% (example data) · 62% of its quota left</small></div></div>'
+            '<div class="it on"><span style="width:16px">' + ic("ok") + '</span><div><b>Codex · GPT-5.5</b><small>Current choice · docs pass rate 88% (example data) · 62% of its 5-hour window left</small></div></div>'
+            '<div class="it"><span style="width:16px"></span><div><b>Claude Code · Sonnet 5.5</b><small>Available · docs pass rate 91% (example data) · quota not reported</small></div></div>'
             '<div class="it"><span style="width:16px"></span><div><b>OpenCode · DeepSeek V4</b><small>Available · no pass rate yet · quota not reported</small></div></div>'
             '<div class="it off"><span style="width:16px">' + ic("lock") + '</span><div><b>Cursor</b><small>Can’t take it: not signed in. <u>Sign in</u></small></div></div>'
             '<div class="it off"><span style="width:16px">' + ic("lock") + '</span><div><b>Kimi CLI</b><small>Can’t take it: no write approvals in this mode</small></div></div>'
