@@ -40,18 +40,21 @@ def _fix_desc(d):
 
 # route-card: after the action row, inside the page
 patch("route-card", lambda s: _ins_before(_drop_cap(s), '</div></main></div></div></div>', f'<div style="padding:0 20px 14px">{RUNAS_UI}</div>'), _fix_desc)
-# proof-pr: inside the proof block, after its one-sentence summary
-patch("proof-pr", lambda s: _ins_before(_drop_cap(s), '<div class="blk"><div class="card" style="gap:2px">', f'<div class="blk" style="padding-top:0">{RUNAS_UI}</div>'), _fix_desc)
+# proof-pr: inside the Proof from Crew card, under its disclaimer
+patch("proof-pr", lambda s: _ins_after(_drop_cap(s), 'it says what it did not cover.</span>', RUNAS_UI), _fix_desc)
 # proof-verify: in the dialog, before its buttons
 patch("proof-verify", lambda s: _ins_before(_drop_cap(s), '<div class="ra"><span class="ghost">Copy the command</span>', RUNAS_UI), _fix_desc)
 # lane-anatomy: in the drawer, after its closing explanation
 patch("lane-anatomy", lambda s: _ins_after(_drop_cap(s), 'The dropped one was ruled out by the Finding check.</p>', RUNAS_UI), _fix_desc)
 # report-proof: in the drawer, before its actions
-patch("report-proof", lambda s: _ins_before(_drop_cap(s), '<div class="da"><span class="btn">', RUNAS_UI), _fix_desc)
-FU += ["route-card", "proof-pr", "proof-verify", "lane-anatomy", "report-proof"]
+patch("report-proof", lambda s: _ins_before(_drop_cap(s), '<div class="da"><span class="btn">', '<div style="padding:0 16px 10px">' + RUNAS_UI + '</div>'), _fix_desc)
+# report-proof: the drawer gains one line, so the window is 28px taller and nothing in the drawer is clipped
+patch("report-proof", lambda s: s.replace('<div class="app uni has-side collapsed">', '<div class="app uni has-side collapsed" style="height:870px">', 1).replace('<span class="ghost" style="height:26px;font-size:12px;width:max-content">Open the full log', '<span class="ghost" style="height:26px;font-size:12px;width:max-content;flex:none">Open the full log', 1), None)
+FU += ["crew-decisions", "route-card", "proof-pr", "proof-verify", "lane-anatomy", "report-proof"]
 
 # crew-decisions: a design-notes page, so the line stays a note there (no change to its markup), described as a note
-patch("crew-decisions", None, lambda d: d)
+# the note goes inside the page’s card (Honesty rules), not under the frame
+patch("crew-decisions", lambda s: _ins_after(_drop_cap(s), 'and blue appears while work runs.</li>', '<li>Workers run as you, with your machine’s permissions.</li>'), lambda d: d)
 
 # 2. reviewer lane wording
 LANE_LINE = "Reviews in a read-only checkout and is given no write tools."
@@ -69,6 +72,13 @@ for _i, (g, i_, t, d, s) in enumerate(SECTIONS):
         nd, ns = nd.replace(a, b), ns.replace(a, b)
     if (nd, ns) != (d, s):
         SECTIONS[_i] = (g, i_, t, nd, ns)
+        FU.append(i_)
+
+# lane-security: the reviewer wording as a line under the author/security pair
+_SEC = 'the Security review never ran inside Claude Code.'
+for _i, (g, i_, t, d, s) in enumerate(SECTIONS):
+    if i_ == "lane-security" and _SEC in s and 'is given no write tools.' not in s:
+        SECTIONS[_i] = (g, i_, t, d, s.replace(_SEC, _SEC + ' Reviews in a read-only checkout and is given no write tools.', 1))
         FU.append(i_)
 
 # 3. Autopilot “Always denied” panel
