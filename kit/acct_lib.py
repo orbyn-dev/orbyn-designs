@@ -108,7 +108,7 @@ def foot_state(state):
     }[state]
 
 
-def foot_html(state='ok', open_=False, settings_on=False, initials='SR'):
+def foot_html(state='ok', open_=False, settings_on=False, initials='S'):
     i, t, c = foot_state(state)
     return ('<div class="ac-foot" style="margin-top:auto"><div class="ac-me%s" role="button" aria-haspopup="dialog" aria-expanded="%s" aria-label="Account and sync: %s">'
             '<span class="ac-avs" aria-hidden="true">%s</span><span class="ac-st %s">%s%s</span></div>'
