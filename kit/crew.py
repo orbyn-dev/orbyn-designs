@@ -218,7 +218,11 @@ def sidebar(crew_on=True, crew_n=None, thread_crew=True):
     s = SIDE
     badge = f'<span class="n{" amber" if False else ""}">{crew_n}</span>' if crew_n else ""
     crew = (f'<div class="nav{" on" if crew_on else ""}">{ic("flow", "ic")}Crew{preview()}{badge}</div>')
-    s = s.replace('Scheduled tasks</div>', 'Scheduled tasks</div>' + crew, 1)
+    old = '<div class="nav"><svg class="ic"><use href="#i-users"/></svg>Crew<span class="n">Preview</span></div>'
+    if old in s:
+        s = s.replace(old, crew, 1)
+    else:
+        s = s.replace('Scheduled tasks</div>', 'Scheduled tasks</div>' + crew, 1)
     if thread_crew:
         s = s.replace('<span class="nm">Fix login redirect</span><span class="n"><i class="spin" aria-label="Working"></i></span>',
                       f'<span class="nm">Fix login redirect</span><span class="n">{ic("flow")} <i class="spin" aria-label="Working"></i></span>', 1)
@@ -353,7 +357,7 @@ dec = f"""<div class="app uni has-side collapsed" style="width:1160px;height:aut
 <div class="bx"><h5>A node shows</h5><ul><li>Engine, then model and effort</li><li>State, in words (Running, Verifying, Needs you, Passed, Failed, Quiet, May be stuck, Blocked, Stopped, Cancelled)</li><li>What it is doing now, in plain words, and why (its brief)</li><li>Elapsed time and usage</li><li>Worktree and branch, and its file lease</li><li>Unread messages</li></ul></div>
 <div class="bx"><h5>A task card shows</h5><ul><li>Kind (plan, implement, review, test, research, ui, docs) and the outcome in a line</li><li>Engine and model, and who owns it</li><li>Checks passed of total, with a bar</li><li>Last activity, and its lease</li><li>Actions: Reassign engine, Cancel, Add check, Answer, Open</li></ul></div>
 <div class="bx"><h5>Honesty rules</h5><ul><li>An engine that reports no subagents says “Subagents not reported”, never an empty tree.</li><li>Nothing says “live” for an ACP engine. Its messages say “next turn”.</li><li>Everything in Crew is labelled <b>Preview</b>; Auto routing too. No claim of a pass rate until real numbers exist.</li><li>Colour: ink for the interface, amber only for “needs you”, red for failed, blue only while work runs.</li></ul></div>
-<div class="bx"><h5>States drawn without a cap</h5><p>Empty, one worker, many (12 and more), a deep subagent tree, failed, quiet, may be stuck, blocked, stopped for budget, cancelled, offline engine, engine not signed in, a worker that reports no subagents, a narrow panel (320) and a narrow window (640). For Flow also: 14 reviewer lanes, a long fix loop, stages skipped by a repo rule, a reviewer whose engine is offline, a review still running, a replay, and the last stage in three states. Part 1 covers the Crew map and the Taskboard. Part 2 (this page) adds Flow and the reviewer lanes. Part 3 adds member levels, joining a crew, leases, conversation lanes, the Route card and the Needs you inbox with its attention budget. The task report, the verification claims, the Auto engine picker and a Motion page follow.</p></div>
+<div class="bx"><h5>States drawn without a cap</h5><p>Empty, one worker, many (12 and more), a deep subagent tree, failed, quiet, may be stuck, blocked, stopped for budget, cancelled, offline engine, engine not signed in, a worker that reports no subagents, a narrow panel (320) and a narrow window (640). For Flow also: 14 reviewer lanes, a long fix loop, stages skipped by a repo rule, a reviewer whose engine is offline, a review still running, a replay, and the last stage in three states. Part 1 covers the Crew map and the Taskboard. Part 2 (this page) adds Flow and the reviewer lanes. Part 3 adds member levels, joining a crew, leases, conversation lanes, the Route card and the Needs you inbox with its attention budget. Part 4 adds Settings › Crew, the task report as claims with their checks and evidence, contract facts, disagreement between reviewers, trying a stage on another engine, proof on the pull request, and the Auto engine picker. A Motion page follows.</p></div>
 <div class="bx wide"><h5>Reviews are separate runs, and Flow is the home of Crew</h5><ul><li>Stages per task: Brief, Route, Build, Checks, Code review, Security review, Finding check, PR review, You (approve and merge). Flow draws all of them, for one task or the whole crew.</li><li>Each review lane is its own run on a read-only checkout, given the diff, the brief’s purpose and the check results, never the author’s transcript. The router prefers a different engine from the author. A Security review is always its own run and lane with its own engine badge, so it can never be mistaken for something inside Claude or Codex.</li><li>No limit on lanes. You can add one at any time, also after a pass; repo rules add lanes (for example, auth changed adds Security) and say which rule did.</li><li>Gates are decided by code, a confirmed finding or you. Model review is advisory: only confirmed findings block, and unconfirmed ones stay visible.</li><li>You are always the last stage: approve and merge, or “Merged under standing rule X”.</li></ul></div>
 <div class="bx wide"><h5>Decisions of record (Products Research)</h5><ul>
 <li><b>Scope:</b> the Crew page shows the current project’s crews by default. An “All projects” filter groups crews by project, and the choice is remembered per person.</li>
@@ -364,6 +368,9 @@ dec = f"""<div class="app uni has-side collapsed" style="width:1160px;height:aut
 <li><b>Before You can merge (default):</b> Checks, Code review, Security review, Finding check, and CI when the repo has CI. Security is skipped automatically only for docs-only diffs, shown as “skipped: docs only”. PR review is optional by default and required only when a rule says so.</li>
 <li><b>Rules:</b> they live in <span class="num">.orbyn/crew.json</span> in the repo and can only add stages or tighten, never loosen. Personal defaults live in Settings. “Run it anyway” stays on every skipped stage, because a rule can require stages or forbid skipping them, but can never forbid more verification. Only a person, with a recorded reason, can remove a required lane, and never one a rule marks locked; security lanes added by security rules are locked by default. Agents and the lead can never remove a lane.</li>
 <li><b>Replay and artifacts:</b> replay keeps the full event log for every task: the ledger is hash-chained and never truncated. Large artifacts (logs, screenshots) can be pruned after 30 days with their hash kept.</li>
+<li><b>Joining:</b> an L0 member joins over MCP at a local endpoint, http://127.0.0.1:&lt;port&gt;/crew/&lt;crew-id&gt;/mcp, with the token as a Bearer header. The join sheet has a tab per harness (Claude Code, Codex, OpenCode, Other with raw MCP JSON); the commands are marked Example because Engineering checks each tool’s syntax when it builds. The token is shown once with Copy, then only its last 4 characters. A token works for 1 hour (default), 24 hours or until the crew ends, once, and binds to the member that joins. Remote agents use a separate “Invite remote agent” path over A2A.</li>
+<li><b>Leases, limits and interruptions:</b> the lead has 2 minutes on a lease conflict before it goes to Needs you. Three exchanges between two members before the lead is told, and 30 posts per member per run, are read-only defaults in Settings › Crew that a repo rule can lower. Low-risk questions are batched and wait up to 10 minutes; high-risk ones (irreversible, security, money, data loss) interrupt at once.</li>
+<li><b>Route card and L0:</b> no pass rates until they are measured: “No verified results yet · using defaults”, with the reasons. A rate shows only with its sample size, such as “8 of 10 passed · last 30 days”; numbers in these frames are Sample data. L0 members always show “Subagents not reported” and a “Self-reported” tag.</li>
 <li><b>Same engine:</b> if only the author’s engine is signed in, Crew asks you first (“Run on the same engine once”, “Sign in to another engine”, “Wait”). A same-engine review carries a “Same engine as author” badge on the lane and in the PR proof. Settings can allow it by default, never silently.</li>
 </ul></div>
 <div class="bx wide"><h5>Example data</h5><p>The run is “Login redirect crew”: a lead on Claude Code (Opus 5.5) hands three tasks to Claude Code (Sonnet 5.5), Codex and OpenCode. Model names, token counts and times are examples, not measurements.</p></div>
@@ -374,7 +381,7 @@ add("0. Decisions", "crew-decisions", "Crew decisions", "What each node and card
 # --- placement: panel tab and sidebar
 def panel_crew(body, width=380, active="Map", n_inbox=2):
     strip = ("".join(f'<span class="ptab{" on" if t == "Crew" else ""}" role="tab" tabindex="0" aria-selected="{str(t == "Crew").lower()}" aria-label="{t}" title="{t}">{ic(i)}</span>'
-                     for t, i in [("Diff", "diff"), ("Files", "files"), ("Browser", "globe"), ("Activity", "activity"), ("Side chat", "side"), ("Crew", "flow")]))
+                     for t, i in [("Changes", "diff"), ("Activity", "activity"), ("Side chat", "side"), ("Crew", "flow")]))
     seg = '<span class="segx">' + "".join(f'<span class="{"on" if n == active else ""}">{n}</span>' for n in ["Flow", "Map", "Board", "Lanes", f"Inbox · {n_inbox}", "Report"]) + '</span>'
     return (f'<aside class="panel" style="width:{width}px"><div class="ptabs btabs ico" role="tablist" aria-label="Panel tabs">{strip}'
             f'<span class="padd" aria-label="Open a tab">{ic("plus")}</span><span class="end" style="margin-left:auto;display:flex"><span class="icb" role="button" aria-label="Maximise panel">{ic("max")}</span>'
@@ -805,6 +812,8 @@ add("5. Taskboard", "crew-board-narrow-window", "Taskboard in a narrow window (6
 
 
 exec(compile(open(os.path.join(HERE, "crew_part3.py"), encoding="utf-8").read(), "crew_part3.py", "exec"), globals())
+exec(compile(open(os.path.join(HERE, "crew_part4.py"), encoding="utf-8").read(), "crew_part4.py", "exec"), globals())
+exec(compile(open(os.path.join(HERE, "crew_part4b.py"), encoding="utf-8").read(), "crew_part4b.py", "exec"), globals())
 
 # ---------------------------------------------------------------- assemble
 def build():
@@ -813,8 +822,8 @@ def build():
     html = html.replace("</style>", CSS + "</style>", 1)
     toc = "".join(f'<a href="#{i}">{t}</a>' for g, i, t, d, s in SECTIONS)
     lede = ("Orbyn Crew, in Preview: a lead thread on any engine hands tasks to other engines, the engines talk to each other, and code decides pass or fail. These are the screens that let a person see "
-            "who is working on what, why, and whether it is proven, without reading a transcript. Parts 1 to 3 draw where Crew lives, the Flow view with its reviewer lanes and findings, the Crew map and the Taskboard, member levels, joining a crew, leases, conversation lanes, the Route card and the Needs you inbox, in every state; "
-            "the task report and the Auto picker follow. It reuses the Engineering chat, tool-call rows, side-panel tabs, unified title bar and the shared tokens, so nothing here is a second chat.")
+            "who is working on what, why, and whether it is proven, without reading a transcript. Parts 1 to 4 draw where Crew lives, the Flow view with its reviewer lanes and findings, the Crew map and the Taskboard, member levels, joining a crew, leases, conversation lanes, the Route card and the Needs you inbox, the task report, contract facts, disagreement, trying another engine, proof on the PR and the Auto picker, in every state; "
+            "a Motion page follows. It reuses the Engineering chat, tool-call rows, side-panel tabs, unified title bar and the shared tokens, so nothing here is a second chat.")
     head_tail = (f'<div class="wrap">\n  <header>\n    <div>\n      <h1>Orbyn Crew Designs</h1>\n      <p class="lede">{lede}</p>\n'
                  f'      <nav class="toc" aria-label="Screens">{toc}</nav>\n    </div>\n'
                  '    <div class="seg"><span>Theme</span><div role="group" aria-label="Theme" id="th">\n'
