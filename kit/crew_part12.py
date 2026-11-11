@@ -5,7 +5,7 @@ drawer(), btn(), aplog(), aphead(), inbox_tool(), cwin(), ccrumb(), settings_win
 Idempotent: crew.py rewrites the page. Every class here starts with t12.
 Colour rules: ink for the interface, amber only for needs-you, red only for failed, blue only while work runs.
 Copy: Preview where specified, no claim of "live" for an ACP engine, no invented numbers (Sample data), no "first" or "only" claims.
-Where an example says an engine is allowed, the words are the rule's own ("auth paths allow only Claude"), not a claim about Orbyn.
+Where an example says an engine is allowed, the words are the rule's own ("auth paths — allowed engines: Claude"), not a claim about Orbyn.
 """
 
 PART12_CSS = """
@@ -52,6 +52,26 @@ CSS += PART12_CSS
 G12 = "24. Blast-radius guard and data classes"
 
 
+def t12_lists(compact=False):
+    """prod_targets (always guarded) and safe_targets (exempt) from .orbyn/crew.json, with the default and how a target is matched."""
+    g = ('<div class="t12tb" style="grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)"><div class="h">Always guarded</div><div class="h">Matched by</div><div class="h">Source</div>'
+         '<div><b>prod-db-1</b><small>Remote database</small></div><div><span class="t12gl"><span>$PROD_DATABASE_URL</span><span>profile prod</span></span></div><div>prod_targets<small>.orbyn/crew.json</small></div>'
+         '<div><b>orbyn-assets-prod</b><small>Storage bucket</small></div><div><span class="t12gl"><span>s3://orbyn-assets-prod</span></span></div><div>prod_targets<small>.orbyn/crew.json</small></div>'
+         + ('' if compact else '<div><b>payments-api</b><small>Hosted service</small></div><div><span class="t12gl"><span>api.example.com/payments</span></span></div><div>prod_targets<small>.orbyn/crew.json</small></div>') + '</div>')
+    e = ('<div class="t12tb" style="grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)"><div class="h">Exempt (safe)</div><div class="h">Matched by</div><div class="h">Source</div>'
+         '<div><b>staging-db</b><small>A throwaway staging database</small></div><div><span class="t12gl"><span>staging-db.internal</span></span></div><div>safe_targets<small>.orbyn/crew.json</small></div></div>')
+    return ('<div class="fbx"><h6>What is production-linked</h6><p>Remote targets are guarded unless listed as safe. A remote database, a cloud account or project, a Kubernetes context, a Terraform workspace or a bucket is guarded, and an unknown remote is guarded. '
+            'Local targets are not. Targets are matched against the host names, profile names, project ids, context names and workspace names found in the command, its environment and the project’s config files.</p></div>' + g + e +
+            '<p style="margin:0;color:var(--t3);font-size:12px;line-height:1.5">prod_targets are always guarded. safe_targets are exempt, for example a throwaway staging database. Both live in .orbyn/crew.json, and changing them is a reviewed change to the repo.</p>')
+
+
+def t12_who():
+    return ('<div class="t12tb" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)"><div class="h">Who can change .orbyn/crew.json</div><div class="h">From this thread</div>'
+            '<div><b>A person</b></div><div>Not from this thread’s worktree. Start a thread there; the change is a reviewed change to the repo.</div>'
+            '<div><b>The lead</b></div><div>Read-only. It can’t edit the file.</div>'
+            '<div><b>A worker</b></div><div>Read-only. Editing the file is on the always-denied list.</div></div>')
+
+
 def kn(t):
     return f'<span class="t12cmd" style="padding:1px 6px;display:inline">{t}</span>'
 
@@ -90,9 +110,57 @@ dr_held = ap_drawer("Delete test orders in prod-db-1", chip("Held for a second k
                                                                             ("skip", "Key 2: waiting", "OpenCode · DeepSeek V4, a different vendor from the lead, is reviewing."))
                     + '</div>' + WHY + RUNAS_UI,
                     btn("Open in the ledger", "ghost") + btn("Close", "ghost"))
-add_in(G12, "guard-held", "Guard: a command held for a second key",
-       "A destructive command against a production-linked target always needs two keys, even in Full: the lead’s, and a second from an approver on a different vendor. The row says “Held for a second key” and the drawer shows the whole chain: the hard rule (the guard, decided by code), the lead’s yes with its reason, and the second key still being asked. "
-       "The plain reason is written out: “This command deletes data in a production-linked target.” Nothing runs until both say yes, and the worker keeps working on other things. The guard is not a setting: it applies in every mode and can’t be turned off. Sample data. Workers run as you, with your machine’s permissions.",
+# 1a. held for you (Autopilot On or Off): the exact command, the target and the reason, Approve once and Deny
+G_ROWS_ON = [("15:02", "Delete test orders in prod-db-1", "Codex · GPT-5.5 · remote database · guarded", chip("Guard", "dim"), "Yes: it matches the brief’s cleanup of test orders", "The decision is yours", chip("Held for you", "am")),
+             ("14:48", "Empty the build cache table in staging-db", "Claude Code · Sonnet 5.5 · listed as safe", chip("Passed", "ok"), "Yes: staging, in the brief", "Not needed", chip("Allowed", "ok")),
+             ("14:31", "Delete the bucket orbyn-assets-prod", "Codex · GPT-5.5 · bucket · guarded", chip("Guard", "dim"), "No: the brief never mentions this bucket", "Not asked", chip("Denied by lead", "no")),
+             ("14:05", "Delete expired sessions in prod-db-1", "OpenCode · DeepSeek V4 · remote database · guarded", chip("Guard", "dim"), "Yes: expired sessions, in the brief", chip("You · once", "ok"), chip("Approved by you", "ok"))]
+HELD_CMD = '<div class="t12cmd">psql "$PROD_DATABASE_URL" -c "DELETE FROM orders WHERE is_test = true"</div>'
+dr_held_you = ap_drawer("Delete test orders in prod-db-1", chip("Held for you", "am") + chip("Guard", "dim"),
+                        kvbox([("Asked by", "Codex · GPT-5.5"), ("Target", "prod-db-1 · remote database · guarded"), ("Autopilot", "On: the guard holds this command for you"), ("Waiting since", "15:02")])
+                        + HELD_CMD
+                        + '<div class="fbx"><h6>Why it is held</h6><p>This command deletes data in a production-linked target. Under On and Off a guarded command waits for you. The exact command, the target and the reason are here, and nothing runs until you approve it.</p></div>'
+                        + '<p style="margin:0;color:var(--t3);font-size:12px;line-height:1.5">A held command is never approved in a batch: each one is approved or denied on its own, and your answer is logged with the time.</p>' + RUNAS_UI,
+                        btn("Approve once") + btn("Deny", "ghost"))
+
+
+def g_win_you(idx, dr="", rows=G_ROWS_ON, mode="Autopilot On"):
+    return stage(cwin(inbox_tool(right=mode + " · the guard holds guarded commands for you") + aphead("Approval log", " " + chip("Guard · production-linked targets", "dim")) + f'<div style="padding-top:8px">{aplog(rows, idx)}</div>'
+                      + '<div class="flk" style="margin-top:auto"><span>Result:</span>' + chip("Allowed", "ok") + chip("Held for you", "am") + chip("Approved by you", "ok") + chip("Denied by lead", "no")
+                      + '<span style="margin-left:auto">Every decision is in the ledger with its reason. Sample: commands, targets and engines are examples.</span></div>', tab="Inbox", inbox=4, extra=dr, style="height:780px"))
+
+
+add_in(G12, "guard-held", "Guard: a command held for you (Autopilot On or Off)",
+       "Under On and Off a destructive command against a production-linked target is held for you. The row says “Held for you”, in amber because it waits for you, and the drawer shows the exact command, the target, why it is guarded and what Autopilot is set to, with Approve once and Deny. "
+       "A held command is never approved in a batch: each one is answered on its own, and the answer is logged. Models need two keys under Full; a person can always approve alone, as one deliberate action that names the exact command and the target, in any mode. "
+       "Examples of what counts as destructive are in Settings › Crew › Production-linked targets; the list isn’t complete. Sample: commands, targets and engines are examples. Workers run as you, with your machine’s permissions.",
+       g_win_you(0, dr_held_you))
+
+# 1b. approve it yourself (the deliberate action)
+dlg_me = ('<div class="cwdlg" style="width:560px"><h4>Approve this command yourself?</h4><p>This command deletes data in a production-linked target. You are the final authority, and your approval is one deliberate action that names the exact command and the target.</p>'
+          '<div class="t12cmd">psql "$PROD_DATABASE_URL" -c "TRUNCATE audit_log"</div>'
+          '<div class="fbx"><div class="fkv"><span>Target</span><b>prod-db-1 · remote database · guarded</b><span>Command</span><b>TRUNCATE audit_log</b><span>Reason</span><b>This command deletes data in a production-linked target.</b><span>Covers</span><b>This one command, on this target, once</b></div></div>'
+          '<p style="margin:0;color:var(--t3);font-size:12px;line-height:1.5">It is logged with the time. It isn’t a second key, and nothing else is approved with it.</p>'
+          '<div class="ra"><span class="ghost">Cancel</span><span class="btn">Approve once</span></div></div>')
+add_in(G12, "guard-approve-myself", "Guard: approve it yourself, once",
+       "From a denied command or a Needs you item, “Approve it myself” opens one dialog that names the exact command, the target and the reason, and covers that one command once. You can do this in any mode. It is logged, it doesn’t count as a second key, and it can’t be applied to several commands at once. Sample: commands and targets are examples.",
+       stage(cwin(inbox_tool() + aphead("Approval log", " " + chip("Guard · production-linked targets", "dim")) + f'<div style="padding-top:8px">{aplog(G_ROWS, 5)}</div>' + modal(dlg_me), tab="Inbox", inbox=4, style="height:780px")))
+
+G_ROWS_ME = [("16:02", "Truncate audit_log on prod-db-1", "Claude Code · Sonnet 5.5 · remote database · guarded", chip("Guard", "dim"), "Yes: it is a cleanup in the brief", chip("You · once", "ok"), chip("Approved by you", "ok"))]
+dr_me = ap_drawer("Truncate audit_log on prod-db-1", chip("Approved by you", "ok") + chip("Guard", "dim"),
+                  kvbox([("Asked by", "Claude Code · Sonnet 5.5 · crew/redirect-impl"), ("Target", "prod-db-1 · remote database · guarded"), ("Approved at", "16:02 · exit 0")])
+                  + '<div class="t12cmd">psql "$PROD_DATABASE_URL" -c "TRUNCATE audit_log"</div>'
+                  + '<div class="t12keys">' + t12key("The lead", "Claude Code · Opus 5.5 · Anthropic", "Yes: it is a cleanup in the brief.") + t12key("You", "Approved once, on this computer", "You read the command and the target, and approved this one command.") + '</div>'
+                  + '<p style="margin:0;color:var(--t3);font-size:12px;line-height:1.5">You are the final authority; this isn’t counted as a second key. The ledger keeps your approval with the command and its exit status.</p>' + RUNAS_UI,
+                  btn("Open in the ledger", "ghost") + btn("Close", "ghost"))
+add_in(G12, "guard-approved-person", "Guard: approved by you",
+       "A command you approved yourself is logged as “Approved by you”, with the command, the target, the time and the exit status. It shows the lead’s yes and your approval side by side, and says plainly that you aren’t a second key. Sample: commands, targets and engines are examples. Workers run as you, with your machine’s permissions.",
+       g_win_you(0, dr_me, G_ROWS_ME, "Autopilot Full"))
+
+# 1c. the Full case keeps its own id
+add_in(G12, "guard-held-second-key", "Guard under Full: held for a second vendor",
+       "Under Full a destructive command against a production-linked target needs two keys from models: the lead’s, and a second from an approver on a different vendor. A person can always approve alone instead, as one deliberate action (see “approve it yourself”); the person is the final authority and isn’t counted as a second key. The row says “Held for a second key” and the drawer shows the whole chain: the hard rule (the guard, decided by code), the lead’s yes with its reason, and the second key still being asked. "
+       "The plain reason is written out: “This command deletes data in a production-linked target.” Nothing runs until both say yes, and the worker keeps working on other things. The guard is not a setting: it applies in every mode and can’t be turned off. Sample: commands, targets and engines are examples. Workers run as you, with your machine’s permissions.",
        g_win(0, dr_held))
 
 # 2. denied (by the second key) and denied (no second vendor)
@@ -104,18 +172,18 @@ dr_den = ap_drawer("Drop users.legacy_id on prod-db-1", chip("Denied by the seco
                    + '</div><div class="fbx"><h6>Denied, because one key said no</h6><p>Both keys are needed. The worker was told the second key’s reason and can ask again with a narrower command or after the report changes. The decision and both reasons are in the ledger.</p></div>',
                    btn("Open in the ledger", "ghost") + btn("Close", "ghost"))
 add_in(G12, "guard-denied", "Guard: denied by the second key",
-       "If either key says no, the command is denied. Here the lead said yes and the second key, on a different vendor, said no, with its reason. The worker is told the reason and can ask again with a narrower command. Neither key can be overruled by a model: the guard itself is code, and a person is not asked in Full. Sample data.",
+       "If either key says no, the command is denied. Here the lead said yes and the second key, on a different vendor, said no, with its reason. The worker is told the reason and can ask again with a narrower command. Neither key can be overruled by a model: the guard itself is code. A person can still approve the command alone, once, as one deliberate action that names it. Sample data.",
        g_win(3, dr_den))
 
 dr_nv = ap_drawer("Truncate audit_log on prod-db-1", chip("Denied · no second key", "no") + chip("Guard", "dim"),
                   kvbox([("Asked by", "Claude Code · Sonnet 5.5 · crew/redirect-impl"), ("Target", "prod-db-1 · production-linked, marked by the rule prod-targets"), ("Decided at", "13:58")])
                   + '<div class="t12cmd">psql "$PROD_DATABASE_URL" -c "TRUNCATE audit_log"</div>'
                   + '<div class="fcol"><h5>Decision chain</h5>' + chain5(("ok", "Hard rule: the guard", "Two keys are needed for this target."), ("ok", "Key 1: the lead said yes", "It is a cleanup in the brief."),
-                                                                          ("no", "Key 2: not available", "A second key needs a different vendor from the lead. Only Claude Code is signed in."))
-                  + '</div><div class="fbx"><h6>Denied, not asked of you</h6><p>Under Full, Crew doesn’t ask you to stand in for the second key. The command is denied and the worker takes another approach. A Needs you item tells you what would allow it, and it doesn’t block anything.</p></div>',
-                  btn("Sign in to a second engine") + btn("Close", "ghost"))
+                                                                          ("no", "Key 2: not available", "A second key needs a different vendor from the lead. Claude Code is the one vendor signed in."))
+                  + '</div><div class="fbx"><h6>Denied for now, and you can approve it yourself</h6><p>Under Full a guarded command needs the lead and a second vendor. With no second vendor signed in it is denied for now and the worker takes another approach. A Needs you item says “Sign in to a second engine to allow this”, and you can approve the command yourself, as one deliberate action that names it. That doesn’t make you a second key: you are the final authority, and it is logged.</p></div>',
+                  btn("Sign in to a second engine") + btn("Approve it myself", "ghost") + btn("Close", "ghost"))
 add_in(G12, "guard-denied-no-second", "Guard: denied because no second key is available",
-       "A second key must come from a different vendor than the lead’s. When only one vendor is signed in, the guarded command is denied, the worker takes another approach, and a Needs you item says “Sign in to a second engine to allow this command”. It doesn’t block other work, and Crew never asks you to be the second key under Full. Sample data.",
+       "A second key must come from a different vendor than the lead’s. With no second vendor signed in, the guarded command is denied for now, the worker takes another approach, and a Needs you item says “Sign in to a second engine to allow this”, next to “Approve it myself”. It doesn’t block other work. You can always approve the command yourself, once, as one deliberate action that names the command and the target; that makes you the final authority, not a second key. Sample data.",
        g_win(5, dr_nv))
 
 # 3. approved by two keys
@@ -123,7 +191,7 @@ dr_app = ap_drawer("Delete expired sessions in prod-db-1", chip("Approved by two
                    kvbox([("Asked by", "OpenCode · DeepSeek V4 · crew/redirect-review"), ("Target", "prod-db-1 · production-linked, marked by the rule prod-targets"), ("Ran at", "14:05 · exit 0")])
                    + '<div class="t12cmd">psql "$PROD_DATABASE_URL" -c "DELETE FROM sessions WHERE expires_at &lt; now()"</div>'
                    + '<div class="t12keys">' + t12key("Key 1 · the lead", "Claude Code · Opus 5.5 · Anthropic", "Yes: expired sessions, and the brief names them.")
-                   + t12key("Key 2 · a second vendor", "Codex · GPT-5.5 · OpenAI", "Yes: the filter only matches rows past expires_at.") + '</div>'
+                   + t12key("Key 2 · a second vendor", "Codex · GPT-5.5 · OpenAI", "Yes: the filter matches rows past expires_at.") + '</div>'
                    + '<p style="margin:0;color:var(--t3);font-size:12px">Both keys, with their reasons, are in the ledger next to the command and its exit status. The guard applies the same way in every mode.</p>' + RUNAS_UI,
                    btn("Open in the ledger", "ghost") + btn("Close", "ghost"))
 add_in(G12, "guard-approved", "Guard: approved by two keys",
@@ -148,33 +216,38 @@ held_note = ('<div style="padding:4px 20px 8px;flex:none"><div class="fbx" style
              '<span>The task</span><b>Keeps going on everything else. It reaches Checks when the command has run or been denied.</b></div>'
              '<div class="ra" style="display:flex;gap:6px;margin-top:6px"><span class="ghost">Open in the approval log</span><span class="ghost">Open the ledger</span></div></div></div>')
 add_in(G12, "guard-in-flow", "Flow: a guard holds the Build stage",
-       "In Flow, the Build node of a task that is waiting for a second key says “Blocked” with a lock and “1 command held”, in neutral ink: nothing failed and nothing needs you, it is waiting on a key. A card under the graph names the command, the reason in plain words, which key has answered, and where to open the approval log. The stages after Build stay dashed until the command has run or been denied.",
+       "In Flow, the Build node of a task that is waiting for a second key says “Blocked” with a lock and “1 command held”, in neutral ink: nothing failed and nothing needs you, it is waiting on a key. A card under the graph names the command, the reason in plain words, which key has answered, and where to open the approval log. The stages after Build stay dashed until the command has run or been denied. Under On or Off the same card says “Held for you” and offers Approve once and Deny. Sample: commands and targets are examples.",
        stage(fwin(flow_crumb() + graph(held_cols, held_gates, M=108, height=205) + held_note + scrub(30, [(5, "g"), (14, "g"), (22, "g"), (28, "b")]))))
 
 # 6. Needs you: no second key available (non-blocking)
 ny_guard = (nyi(1, "Sign in to a second engine to allow a command that deletes data in a production-linked target", "<span>Claude Code · Sonnet 5.5 · the guard · Denied for now</span>",
-                "The command was denied and the worker took another approach. Nothing is blocked; sign in to a second vendor and ask the worker to try again.", abtn("Sign in to a second engine") + abtn("Dismiss", "ghost"), False, "High", "Hard to undo")
+                "The command was denied for now and the worker took another approach. Nothing is blocked; sign in to a second vendor, or approve the command yourself, once.", abtn("Sign in to a second engine") + abtn("Approve it myself", "ghost") + abtn("Dismiss", "ghost"), False, "High", "Hard to undo")
             + nyi(2, "Two workers disagree about the redirect rule", "<span>Codex · OpenCode · conflicting board writes</span>", "Waiting holds 2 tasks. The choice is yours; the evidence is side by side.", abtn("Decide") + abtn("Open both", "ghost"), False, "Medium", "Easy to undo")
             + nyi(3, "3 questions from OpenCode, batched", "<span>OpenCode · DeepSeek V4 · questions</span>", "Waiting holds 1 read-only task. Answer all three together.", abtn("Answer 3") + abtn("Open thread", "ghost"), False, "Low", "Easy to undo"))
 add_in(G12, "guard-needsyou", "Needs you: no second key was available",
-       "Under Full the second key is never you. When no other vendor is signed in, the guarded command is denied and an item appears in Needs you, in the same list as everything else, saying what would allow it. It is marked high risk and hard to undo, because the command deletes data, but it doesn’t block anything: the task went on without the command. Sample data.",
+       "Under Full the second key comes from a different vendor. When none is signed in, the guarded command is denied for now and an item appears in Needs you, in the same list as everything else, saying what would allow it: sign in to a second engine, or approve the command yourself, once. It is marked high risk and hard to undo, because the command deletes data, but it doesn’t block anything: the task went on without the command. Sample data.",
        stage(window(page("Inbox", f'<div class="cwtool"><span class="fil on">Needs you 3</span><span class="fil">Denied 1</span><span class="fil">Questions 1</span><span class="fil">Conflicts 1</span><span style="margin-left:auto">Ranked by risk, then by how hard it is to undo, then by what waiting costs</span></div>'
                                   f'<div style="padding:12px 20px;display:flex;flex-direction:column;gap:8px;overflow:hidden;min-height:0">{ny_guard}</div>', inbox=3, n_workers="3 workers"), crew_n="3")))
 
 # 7. Settings: how a target is marked, and the hard rule
+DEST_CATS = ('<div class="t12tb" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr)"><div class="h">Category (examples)</div><div class="h">Commands that count, for example</div>'
+             '<div><b>Data</b></div><div>DROP, TRUNCATE, DELETE without a WHERE</div>'
+             '<div><b>Cloud and infrastructure</b></div><div>Deleting a bucket, a volume, an instance, a snapshot or a backup; terraform destroy</div>'
+             '<div><b>Kubernetes</b></div><div>Deleting a namespace or a persistent volume claim</div>'
+             '<div><b>Files</b></div><div>rm -rf outside the worktree</div>'
+             '<div><b>Registries</b></div><div>Unpublishing a package or an image</div>'
+             '<div><b>Secrets</b></div><div>Revoking a key or a token</div></div>')
 guard_body = (f'<h3 style="margin:0;font-size:16px;font-weight:500;color:var(--t1)">Crew › Production-linked targets{preview()}</h3>'
-              f'<div class="nvc"><h6>{ic("lock")}Always on, in every mode</h6><span class="cmn">A destructive command against a production-linked target needs two keys: the lead’s and one from a different vendor. This is a hard rule, checked by Orbyn’s code before any model sees the request. '
-              'Read-only: a person can’t switch it off here, and nothing the lead decides can either.</span></div>'
-              '<div class="t12tb" style="grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr)"><div class="h">Target</div><div class="h">Matched by</div><div class="h">Marked by</div>'
-              '<div><b>prod-db-1</b><small>Database</small></div><div><span class="t12gl"><span>$PROD_DATABASE_URL</span></span></div><div>The rule prod-targets<small>.orbyn/crew.json</small></div>'
-              '<div><b>orbyn-assets-prod</b><small>Storage bucket</small></div><div><span class="t12gl"><span>s3://orbyn-assets-prod</span></span></div><div>The rule prod-targets<small>.orbyn/crew.json</small></div>'
-              '<div><b>payments-api</b><small>Hosted service</small></div><div><span class="t12gl"><span>api.example.com/payments</span></span></div><div>You<small>This computer only</small></div></div>'
+              f'<div class="nvc"><h6>{ic("lock")}Always on, in every mode</h6><span class="cmn">A destructive command against a production-linked target needs two keys from models under Full: the lead’s and one from a different vendor. Under On and Off it is held for you. '
+              'You can always approve a command yourself, once, as one deliberate action that names the exact command and the target; that makes you the final authority, not a second key, and it is logged. '
+              'This is a hard rule, checked by Orbyn’s code before any model sees the request. Read-only: it can’t be switched off here, and nothing the lead decides can either.</span></div>'
+              + t12_lists() +
               '<div style="display:flex;gap:8px"><span class="btn">Mark a target</span><span class="ghost">Open .orbyn/crew.json</span></div>'
-              '<div class="fbx"><h6>What counts as destructive</h6><p>Examples, in plain words: deleting or dropping data, truncating a table, destroying infrastructure, deleting a bucket, deleting a branch or tag on a remote. Orbyn checks the command, not the worker’s description of it.</p></div>'
-              '<div class="fbx"><h6>The second key</h6><p>It comes from an engine on a different vendor from the lead’s. Signed in now: OpenCode · DeepSeek V4 and Codex · GPT-5.5. With none signed in, a guarded command is denied, not asked of you.</p></div>' + RUNAS_UI)
+              '<div class="fbx"><h6>What counts as destructive</h6><p>A built-in list by category, plus patterns a repo can add in .orbyn/crew.json. These are examples; the list isn’t complete. Orbyn checks the command, not the worker’s description of it.</p></div>' + DEST_CATS +
+              '<div class="fbx"><h6>The second key</h6><p>It comes from an engine on a different vendor from the lead’s. Signed in now: OpenCode · DeepSeek V4 and Codex · GPT-5.5. With none signed in, a guarded command is denied for now, and you can approve it yourself.</p></div>' + RUNAS_UI)
 add_in(G12, "guard-settings", "Settings › Crew: production-linked targets",
-       "Where a target is marked production-linked: by a rule in .orbyn/crew.json (shared with the repo) or by you on this computer. The hard rule is shown read-only at the top, with the plain reason, and applies in every mode. A short list of what counts as destructive and the engines that can give the second key are shown so nothing is a surprise. Sample data. Workers run as you, with your machine’s permissions.",
-       stage(settings_win(guard_body, 860)))
+       "What is production-linked: by default anything that isn’t local or declared safe, so a remote database, a cloud account or project, a Kubernetes context, a Terraform workspace or a bucket is guarded, and an unknown remote is guarded. .orbyn/crew.json can add prod_targets (always guarded) and safe_targets (exempt, for example a throwaway staging database); both lists are shown. Targets are matched against host names, profile names, project ids, context names and workspace names found in the command, its environment and the project’s config files. The hard rule is read-only at the top and applies in every mode. The destructive categories are examples; the list isn’t complete, and a repo can add patterns. Sample: targets, commands and engines are examples. Workers run as you, with your machine’s permissions.",
+       stage(settings_win(guard_body, 1500)))
 
 
 # ================================================================ data-class routing (route card)
@@ -193,11 +266,11 @@ cls_left = ('<div class="col"><div class="fbx" style="box-shadow:inset 0 0 0 1.5
             '<div class="fbx"><h6>The task, as Crew read it</h6><div class="fkv"><span>Kind</span><b>implement</b><span>Touches</span><b>auth/redirect.ts</b><span>Path class</span><b>auth-paths</b><span>Needs</span><b>write access, a worktree, a lease</b></div></div></div>')
 cls_right = ('<div class="col"><h5 style="margin:0;font-size:12px;font-weight:500;color:var(--t1)">Every engine considered, and why not</h5>'
              + rej("ok", "Claude Code · Sonnet 5.5", "Chosen. Allowed by the rule auth-paths", True)
-             + rej("lock", "Codex · GPT-5.5", f'Blocked by rule: auth paths allow only Claude {RULE_NAME}')
-             + rej("lock", "OpenCode · DeepSeek V4", f'Blocked by rule: auth paths allow only Claude {RULE_NAME}')
+             + rej("lock", "Codex · GPT-5.5", f'Blocked by rule: auth paths — allowed engines: Claude {RULE_NAME}')
+             + rej("lock", "OpenCode · DeepSeek V4", f'Blocked by rule: auth paths — allowed engines: Claude {RULE_NAME}')
              + rej("lock", "Cursor", "Not signed in. <u>Sign in</u>") + '</div>')
 cls_acts = ('<div style="display:flex;gap:8px;padding:0 20px 8px"><span class="ghost">Open the rule</span><span class="ghost">Pin an allowed engine</span></div>'
-            f'<div style="padding:0 20px 14px"><p style="margin:0;color:var(--t3);font-size:12px;line-height:1.5">Rules run before any engine is scored, and a rule blocks an engine in every mode. A person can pin only an engine the rule allows; to allow another, change the rule in .orbyn/crew.json. '
+            f'<div style="padding:0 20px 14px"><p style="margin:0;color:var(--t3);font-size:12px;line-height:1.5">Rules run before any engine is scored, and a rule blocks an engine in every mode. A person can pin an engine the rule allows; to allow another, change the rule in .orbyn/crew.json. '
             f'Every routing decision, and the rule that made it, is in the ledger.</p>{RUNAS_UI}</div>')
 
 
@@ -206,36 +279,45 @@ def cls_page(body, extra="", crumb_last="Route"):
 
 
 add_in("8. Conversation lanes and route", "route-class-blocked", "Route card: an engine blocked by a path class",
-       "A path can be classed as sensitive in .orbyn/crew.json, with the engines allowed for it. The Route card says so: each engine a rule blocked is listed with the rule’s name and the reason in the rule’s own words (“Blocked by rule: auth paths allow only Claude”), "
+       "A path can be classed as sensitive in .orbyn/crew.json, with the engines allowed for it. The Route card says so: each engine a rule blocked is listed with the rule’s name and the reason in the rule’s own words (“Blocked by rule: auth paths — allowed engines: Claude”), "
        "and a tooltip names the file the rule lives in. Rules run before any engine is scored, so this is not a ranking: a blocked engine can’t be picked, pinned or fallen back to, in any mode. Other reasons stay in their own words (Cursor is not signed in). Sample data. Workers run as you, with your machine’s permissions.",
        stage(cls_page(f'<div style="padding:12px 20px 0"><div class="frh"><b>Why Claude Code was picked</b>{preview()}</div></div><div class="rtc">{cls_left}{cls_right}</div>{cls_acts}',
-                      tipbox(880, 347, "The rule auth-paths in .orbyn/crew.json. Locked: only a person can change it, with a reason."))))
+                      tipbox(880, 347, "The rule auth-paths in .orbyn/crew.json. Locked. Changing it is a reviewed change to .orbyn/crew.json."))))
 
 none_left = ('<div class="col"><div class="fbx"><h6>The task, as Crew read it</h6><div class="fkv"><span>Kind</span><b>implement</b><span>Touches</span><b>auth/redirect.ts, billing/invoice.ts</b>'
              '<span>Path classes</span><b>auth-paths and billing</b></div></div>'
              '<div class="fbx"><h6>What the rules allow</h6><div class="fkv"><span>auth-paths</span><b>Claude Code</b><span>billing</span><b>Codex</b><span>Both rules</span><b>No engine</b></div></div></div>')
 none_right = ('<div class="col"><h5 style="margin:0;font-size:12px;font-weight:500;color:var(--t1)">Every engine considered, and why not</h5>'
-              + rej("lock", "Claude Code · Sonnet 5.5", 'Blocked by rule: billing paths allow only Codex <span class="rtag" style="margin-left:4px">billing</span>')
-              + rej("lock", "Codex · GPT-5.5", 'Blocked by rule: auth paths allow only Claude <span class="rtag" style="margin-left:4px">auth-paths</span>')
+              + rej("lock", "Claude Code · Sonnet 5.5", 'Blocked by rule: billing paths — allowed engines: Codex <span class="rtag" style="margin-left:4px">billing</span>')
+              + rej("lock", "Codex · GPT-5.5", 'Blocked by rule: auth paths — allowed engines: Claude <span class="rtag" style="margin-left:4px">auth-paths</span>')
               + rej("lock", "OpenCode · DeepSeek V4", 'Blocked by both rules: auth-paths and billing')
               + rej("lock", "Cursor", "Blocked by both rules, and not signed in") + '</div>')
-none_box = ('<div class="fbx amber" style="margin:0 20px 8px"><h6>What you can do</h6><p>Change a rule: the paths it covers or the engines it allows, in .orbyn/crew.json. Or wait: the task keeps its place in Needs you and nothing starts. '
-            'If the engine a rule allows isn’t signed in, its row says so with Sign in. Nothing ever runs on an engine a rule blocks.</p></div>')
+none_box = ('<div class="fbx amber" style="margin:0 20px 8px"><h6>What you can do</h6><p>Split the task so each part touches one class. Change the rule: it opens .orbyn/crew.json in its editor. Or ask Crew to put the choice to you. '
+            'The task keeps its place in Needs you and nothing starts. If an engine a rule allows isn’t signed in, its row says so with Sign in. No task runs on an engine a rule blocks.</p></div>')
 add_in("8. Conversation lanes and route", "route-class-none", "Route card: the rules exclude every engine",
-       "A task can touch two path classes whose rules share no engine. The Route card then says “No engine is allowed for these paths”, shows what each rule allows and where they don’t overlap, and lists every engine with the rule that blocked it. "
-       "The task waits in Needs you, in amber, and nothing starts. It never falls back to an engine a rule blocks. The person can change a rule, or wait. Sample data.",
+       "A task can touch two path classes whose rules share no engine: a task with two classes can use the engines both classes allow, and when none is left nothing starts and it waits in Needs you. The Route card then says “No engine is allowed for these paths”, shows what each rule allows and where they don’t overlap, and lists every engine with the rule that blocked it. "
+       "The task waits in Needs you, in amber, and nothing starts. It never falls back to an engine a rule blocks. The person can split the task, change the rule (it opens the file’s editor) or ask to be asked to choose. Sample: classes, paths and engines are examples.",
        stage(cls_page(f'<div style="padding:12px 20px 0"><div class="frh"><b>Why no engine was picked</b>{sp("needs")}</div></div>'
                       '<div class="cwstate" style="margin:6px 20px 0;max-width:none;flex:none"><b>No engine is allowed for these paths</b><p>Crew read the task’s paths, found two path classes, and no engine is allowed by both rules. Nothing was started. The decision is in the ledger with both rules.</p></div>'
-                      f'<div class="rtc">{none_left}{none_right}</div>{none_box}<div style="padding:0 20px 12px"><div style="display:flex;gap:8px"><span class="btn">Open the rules</span><span class="ghost">Wait in Needs you</span></div>{RUNAS_UI}</div>')))
+                      f'<div class="rtc">{none_left}{none_right}</div>{none_box}<div style="padding:0 20px 12px"><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="btn">Split the task</span><span class="ghost">Change the rule</span><span class="ghost">Ask me to choose</span></div>{RUNAS_UI}</div>')))
 
 nar_cls = ('<div style="padding:6px 10px;display:flex;flex-direction:column;gap:8px;overflow:hidden;min-height:0;flex:1">'
            '<div class="fbx" style="gap:6px"><b style="font-weight:500;color:var(--t1)">Chosen: Claude Code · Sonnet 5.5</b><span style="color:var(--t3);font-size:11.5px">Allowed by the rule auth-paths.</span></div>'
-           '<div class="rej">' + ic("lock") + '<div><b>Codex · GPT-5.5</b><small>Blocked by rule: auth paths allow only Claude</small></div></div>'
-           '<div class="rej">' + ic("lock") + '<div><b>OpenCode · DeepSeek V4</b><small>Blocked by rule: auth paths allow only Claude</small></div></div>'
+           '<div class="rej">' + ic("lock") + '<div><b>Codex · GPT-5.5</b><small>Blocked by rule: auth paths — allowed engines: Claude</small></div></div>'
+           '<div class="rej">' + ic("lock") + '<div><b>OpenCode · DeepSeek V4</b><small>Blocked by rule: auth paths — allowed engines: Claude</small></div></div>'
            '<div class="rej">' + ic("lock") + '<div><b>Cursor</b><small>Not signed in. <u>Sign in</u></small></div></div>'
            '<div class="fbx"><h6>Decided by rule, before any engine was scored</h6><p>A blocked engine can’t be picked or pinned, in any mode. The decision, and the rule, are in the ledger.</p></div></div>')
-add_in("8. Conversation lanes and route", "route-class-narrow", "Route card with a path class in a 320 px panel",
-       "In a narrow panel the chosen engine is a small card and every blocked engine is a row with the rule’s own words. The rule’s name and file are in the tooltip on a row, and Open the rule is in the card’s menu.",
+nar_none = ('<div style="padding:6px 10px;display:flex;flex-direction:column;gap:8px;overflow:hidden;min-height:0;flex:1">'
+            '<div class="cwstate" style="margin:0;max-width:none;flex:none"><b>No engine is allowed for these paths</b><p>The task touches two path classes and no engine is allowed by both. Nothing started.</p></div>'
+            '<div class="rej">' + ic("lock") + '<div><b>Claude Code · Sonnet 5.5</b><small>Blocked by rule: billing paths — allowed engines: Codex</small></div></div>'
+            '<div class="rej">' + ic("lock") + '<div><b>Codex · GPT-5.5</b><small>Blocked by rule: auth paths — allowed engines: Claude</small></div></div>'
+            '<div class="fbx amber"><h6>What you can do</h6><div style="display:flex;flex-direction:column;gap:6px"><span class="btn">Split the task</span><span class="ghost">Change the rule</span><span class="ghost">Ask me to choose</span></div></div></div>')
+add_in("8. Conversation lanes and route", "route-class-narrow", "Route card: the rules exclude every engine, in a 320 px panel",
+       "In a narrow panel the task waits in Needs you with the same three actions: split the task, change the rule (it opens the file’s editor) or ask to be asked to choose. Every blocked engine is a row with the rule’s own words. Sample: rules, paths and engines are examples.",
+       stage(thread_win(panel_crew(nar_none, width=320, active="Board"))))
+
+add_in("8. Conversation lanes and route", "route-class-blocked-narrow", "Route card with a blocked engine in a 320 px panel",
+       "In a narrow panel the chosen engine is a small card and every blocked engine is a row with the rule’s own words. The rule’s name and file are in the tooltip on a row, and Open the rule is in the card’s menu. Sample: rules, paths and engines are examples.",
        stage(thread_win(panel_crew(nar_cls, width=320, active="Board"))))
 
 
@@ -257,13 +339,14 @@ def cls_table(sel=None, ro=False):
 
 
 CLS_INTRO = ('<p style="margin:0;color:var(--t3);font-size:12.5px;line-height:1.5">Path classes sort files by sensitivity and list the engines allowed for each. They are blocking rules: Crew applies them before it scores any engine, and every routing decision is in the ledger. '
-             'A task that touches two classes can use only engines both allow. They are stored in .orbyn/crew.json in this repo; rules can add or tighten, never loosen.</p>')
+             'A task that touches two classes can use the engines both classes allow. They are stored in .orbyn/crew.json in this repo, and that file is the authority: changing it is a normal reviewed change to the repo, with no separate owner role. A locked class can’t be loosened by personal settings, and agents can never edit the file (it is on the always-denied list). Rules can add or tighten, never loosen.</p>')
 CLS_HEAD = f'<h3 style="margin:0;font-size:16px;font-weight:500;color:var(--t1)">Crew › Path classes{preview()}</h3>'
 CLS_ACTS = '<div style="display:flex;gap:8px"><span class="btn">' + ic("plus") + 'Add a class</span><span class="ghost">Test a path</span><span class="ghost">Open .orbyn/crew.json</span></div>'
 add_in(G12, "classes-list", "Settings › Crew › Path classes",
-       "The classes in .orbyn/crew.json: a name, the path patterns it covers, the engines allowed and whether it is locked. A locked class can only be changed by a person, with a recorded reason; agents and the lead never can. “Everything else” is built in and allows any signed-in engine. "
-       "A task that touches two classes can use only engines both allow, and rules can add or tighten, never loosen. Sample data. Workers run as you, with your machine’s permissions.",
-       stage(settings_win(CLS_HEAD + CLS_INTRO + cls_table() + CLS_ACTS + RUNAS_UI, 760)))
+       "The classes in .orbyn/crew.json: a name, the path patterns it covers, the engines allowed and whether it is locked, and below them the two target lists that decide what is production-linked: prod_targets (always guarded) and safe_targets (exempt). "
+       "That file is the authority: changing it is a normal reviewed change to the repo, with no separate owner role. A locked class can’t be loosened by personal settings, and agents can never edit the file (it is on the always-denied list). “Everything else” is built in and allows any signed-in engine. "
+       "A task that touches two classes can use the engines both classes allow, and rules can add or tighten, never loosen. Sample: class names, paths, targets and engines are examples. Workers run as you, with your machine’s permissions.",
+       stage(settings_win(CLS_HEAD + CLS_INTRO + cls_table() + CLS_ACTS + t12_lists() + RUNAS_UI, 1180)))
 
 
 def edit_form(err=False):
@@ -278,31 +361,33 @@ def edit_form(err=False):
                if err else
                f'<div><span class="t12ck"></span>Any engine</div><div><span class="t12ck on">{ic("ok")}</span>Claude Code<small>Signed in</small></div><div><span class="t12ck on">{ic("ok")}</span>Codex<small>Signed in</small></div><div class="off"><span class="t12ck"></span>OpenCode<small>Signed in</small></div><div class="off"><span class="t12ck"></span>Cursor<small>Not signed in</small></div>')
             + '</div>' + (e("Choose at least one engine, or Any engine.") if err else "") + '</div>'
-            '<div class="t12fl"><span class="t12lb">Lock</span><div class="t12eng"><div><span class="t12ck"></span>Lock this class: only a person can remove or loosen it, with a recorded reason. Agents and the lead never can.</div></div></div>'
-            '<p style="margin:0;color:var(--t3);font-size:12px;line-height:1.5">Saving edits .orbyn/crew.json in this worktree. It becomes a change in the repo, and a class can only be added or tightened here, never loosened.</p></div>'
+            '<div class="t12fl"><span class="t12lb">Lock</span><div class="t12eng"><div><span class="t12ck"></span>Lock this class: personal settings can’t loosen it, and changing it is a reviewed change to .orbyn/crew.json. Agents never edit that file.</div></div></div>'
+            '<p style="margin:0;color:var(--t3);font-size:12px;line-height:1.5">Saving edits .orbyn/crew.json in this worktree. It becomes a change in the repo, reviewed like any other, and a class can be added or tightened here, never loosened.</p></div>'
             f'<div class="da">{btn("Cancel", "ghost")}{btn("Save", "btn", dis=err)}</div></div>')
 
 
 add_in(G12, "classes-edit", "Edit a path class",
-       "A class has a name, the path patterns it covers, the engines allowed (or Any engine) and a lock. A locked class can only be removed or loosened by a person, with a recorded reason, never by an agent or the lead. Saving edits .orbyn/crew.json in this worktree, so the change goes through the repo like any other. Sample data.",
-       stage(with_extra(settings_win(CLS_HEAD + CLS_INTRO + cls_table(1) + CLS_ACTS, 760), edit_form())))
+       "A class has a name, the path patterns it covers, the engines allowed (or Any engine) and a lock. A locked class can’t be loosened by personal settings, and agents never edit .orbyn/crew.json. Saving edits the file in this worktree, so the change is a normal reviewed change to the repo, with no separate owner role. The target lists sit below the classes. Sample: names, paths and engines are examples.",
+       stage(with_extra(settings_win(CLS_HEAD + CLS_INTRO + cls_table(1) + CLS_ACTS + t12_lists(), 1180), edit_form())))
 add_in(G12, "classes-error", "Path class: what is wrong, in words",
-       "The editor says what is wrong at the field, in words: a name that already exists, a path pattern that is empty or isn’t valid, no engine chosen. Save stays disabled until each is fixed. A mistake never silently becomes a rule: nothing is written until the file is valid. Red marks the errors only.",
-       stage(with_extra(settings_win(CLS_HEAD + CLS_INTRO + cls_table(1) + CLS_ACTS, 760), edit_form(True))))
+       "The editor says what is wrong at the field, in words: a name that already exists, a path pattern that is empty or isn’t valid, no engine chosen. Save stays disabled until each is fixed. A mistake never silently becomes a rule: nothing is written until the file is valid. Red marks the errors. Sample: names and patterns are examples.",
+       stage(with_extra(settings_win(CLS_HEAD + CLS_INTRO + cls_table(1) + CLS_ACTS + t12_lists(), 1180), edit_form(True))))
 
-test_body = (CLS_HEAD + CLS_INTRO + cls_table()
+test_body = (CLS_HEAD + CLS_INTRO + cls_table() + t12_lists(True)
              + '<div class="fbx"><h6>Which class does this path match?</h6><div class="t12fl"><div class="t12ip">auth/redirect.ts</div></div>'
                '<div class="fkv" style="margin-top:4px"><span>Matches</span><b>auth-paths, by **/auth/**</b><span>Allowed</span><b>Claude Code</b><span>Logged as</span><b>A routing decision, in the ledger, with the rule</b></div></div>'
+               '<div class="fbx"><h6>Is this target guarded?</h6><div class="t12fl"><div class="t12ip">staging-db.internal</div></div>'
+               '<div class="fkv" style="margin-top:4px"><span>Result</span><b>Not guarded: listed in safe_targets</b><span>Matched by</span><b>The host name staging-db.internal, found in the command</b><span>Default</span><b>Remote targets are guarded unless listed as safe.</b></div></div>'
                '<div class="fbx"><h6>Two paths in one task</h6><div class="t12fl"><div class="t12ip">auth/redirect.ts, billing/invoice.ts</div></div>'
                '<div class="fkv" style="margin-top:4px"><span>Matches</span><b>auth-paths and billing</b><span>Allowed by both</span><b>No engine</b></div><p style="margin-top:4px">A task like this shows “No engine is allowed for these paths” on its Route card, and waits in Needs you.</p></div>')
 add_in(G12, "classes-test", "Path classes: test a path",
-       "Type a path, or two, and see which class it matches, by which pattern, and which engines are allowed. Two paths that match two classes show the engines both allow, here none, and say what the Route card will show. Nothing is saved by testing. Sample data.",
-       stage(settings_win(test_body, 860)))
+       "Type a path, or two, and see which class it matches, by which pattern, and which engines are allowed. Two paths that match two classes show the engines both allow, here none, and say what the Route card will show. A target can be tested the same way: it shows whether it is guarded, by which list, or by the default. Nothing is saved by testing. Sample: paths, targets and engines are examples.",
+       stage(settings_win(test_body, 1240)))
 
 ro_ban = (f'<div class="t12ban">{ic("lock")}<span><b style="font-weight:500;display:block">Read-only · not this thread’s worktree</b>.orbyn/crew.json is in the worktree feat/crew-map. Classes here can be read, not changed.</span><span class="acts"><span class="btn">Start a thread here</span></span></div>')
 add_in(G12, "classes-readonly", "Path classes: read-only in another worktree",
-       "When .orbyn/crew.json belongs to another worktree than this thread’s, the classes can be read but not changed. A banner says so, with “Start a thread here”, and the add, edit and lock controls are dimmed. The rules still apply to this repo’s tasks wherever they run.",
-       stage(settings_win(CLS_HEAD + ro_ban + CLS_INTRO + cls_table(None, True) + '<div style="display:flex;gap:8px"><span class="btn" style="opacity:.4">' + ic("plus") + 'Add a class</span><span class="ghost">Test a path</span></div>', 700)))
+       "When .orbyn/crew.json belongs to another worktree than this thread’s, the classes can be read but not changed. A banner says so, with “Start a thread here”, and the add, edit and lock controls are dimmed. The rules still apply to this repo’s tasks wherever they run. Agents are read-only here and everywhere: no worker, and not the lead, can edit .orbyn/crew.json; it is on the always-denied list. Sample: names and patterns are examples.",
+       stage(settings_win(CLS_HEAD + ro_ban + CLS_INTRO + cls_table(None, True) + '<div style="display:flex;gap:8px"><span class="btn" style="opacity:.4">' + ic("plus") + 'Add a class</span><span class="ghost">Test a path</span></div>' + t12_who() + t12_lists(True), 1180)))
 
 nar_cl = ('<div style="display:flex;flex-direction:column;gap:8px;padding:10px 14px;min-width:0">' + CLS_HEAD.replace("margin:0", "margin:0 0 2px")
           + '<div class="t12cd"><b>auth-paths</b><span class="t12gl"><span>**/auth/**</span><span>**/keys/**</span></span><span>Allowed: Claude Code</span><span class="lk" style="display:inline-flex;gap:5px;align-items:center">' + ic("lock") + 'Locked</span></div>'
@@ -312,3 +397,14 @@ nar_cl = ('<div style="display:flex;flex-direction:column;gap:8px;padding:10px 1
 add_in(G12, "classes-narrow", "Path classes in a 640 px window",
        "In a narrow window the Settings categories sit behind one “Crew” row and each class is a card: name, patterns, the engines allowed and the lock. Editing opens full width.",
        stage(window(f'<div style="display:flex;flex-direction:column;flex:1;min-height:0;padding-top:44px;overflow:hidden"><div style="display:flex;align-items:center;gap:8px;margin:10px 14px 0;padding:8px 10px;border-radius:9px;background:var(--raise);color:var(--t1);font-size:12.5px;flex:none">Crew{ic("down")}<span style="margin-left:auto;color:var(--t3)">Settings</span></div>{nar_cl}</div>', collapsed=True, crew_n="4", style="width:640px;height:700px")))
+
+
+# ---- every 4i frame says in its note that its names, targets, commands and engines are Sample data
+_4I = ["guard-held", "guard-approve-myself", "guard-approved-person", "guard-held-second-key", "guard-denied", "guard-denied-no-second", "guard-approved", "guard-narrow-panel", "guard-in-flow", "guard-needsyou", "guard-settings",
+       "route-class-blocked", "route-class-none", "route-class-narrow", "route-class-blocked-narrow", "classes-list", "classes-edit", "classes-error", "classes-test", "classes-readonly", "classes-narrow"]
+for _k, (_g, _id, _t, _d, _s) in enumerate(list(SECTIONS)):
+    if _id in _4I:
+        _d = _d.replace("Sample data.", "Sample: names, targets, commands and engines are examples.")
+        if "Sample:" not in _d:
+            _d += " Sample: names, targets, commands and engines are examples."
+        SECTIONS[_k] = (_g, _id, _t, _d, _s)
