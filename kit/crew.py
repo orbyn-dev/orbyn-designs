@@ -830,6 +830,7 @@ exec(compile(open(os.path.join(HERE, "crew_part4.py"), encoding="utf-8").read(),
 exec(compile(open(os.path.join(HERE, "crew_part4b.py"), encoding="utf-8").read(), "crew_part4b.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "crew_part5.py"), encoding="utf-8").read(), "crew_part5.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "crew_part6.py"), encoding="utf-8").read(), "crew_part6.py", "exec"), globals())
+exec(compile(open(os.path.join(HERE, "crew_part7.py"), encoding="utf-8").read(), "crew_part7.py", "exec"), globals())
 
 # ---------------------------------------------------------------- assemble
 def build():
@@ -838,7 +839,7 @@ def build():
     html = html.replace("</style>", CSS + "</style>", 1)
     toc = "".join(f'<a href="#{i}">{t}</a>' for g, i, t, d, s in SECTIONS)
     lede = ("Orbyn Crew, in Preview: a lead thread on any engine hands tasks to other engines, the engines talk to each other, and code decides pass or fail. These are the screens that let a person see "
-            "who is working on what, why, and whether it is proven, without reading a transcript. Parts 1 to 5 draw where Crew lives, the Flow view with its reviewer lanes and findings, the Crew map and the Taskboard, member levels, joining a crew, leases, conversation lanes, the Route card and the Needs you inbox, the task report, contract facts, disagreement, trying another engine, proof on the PR, the Auto picker, and Autopilot (the approval log, the merge queue, the Review queue, watch on main, the digest, trust scores and background crews), in every state; "
+            "who is working on what, why, and whether it is proven, without reading a transcript. Parts 1 to 5 draw where Crew lives, the Flow view with its reviewer lanes and findings, the Crew map and the Taskboard, member levels, joining a crew, leases, conversation lanes, the Route card and the Needs you inbox, the task report, contract facts, disagreement, trying another engine, proof on the PR, the Auto picker, and Autopilot (the approval log, the merge queue, the Review queue, watch on main, the digest, trust scores and background crews) and assigning work by hand with @ tags, in every state; "
             "a Motion page follows. It reuses the Engineering chat, tool-call rows, side-panel tabs, unified title bar and the shared tokens, so nothing here is a second chat.")
     head_tail = (f'<div class="wrap">\n  <header>\n    <div>\n      <h1>Orbyn Crew Designs</h1>\n      <p class="lede">{lede}</p>\n'
                  f'      <nav class="toc" aria-label="Screens">{toc}</nav>\n    </div>\n'
