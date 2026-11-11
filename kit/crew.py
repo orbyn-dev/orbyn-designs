@@ -874,6 +874,7 @@ exec(compile(open(os.path.join(HERE, "crew_part4b.py"), encoding="utf-8").read()
 exec(compile(open(os.path.join(HERE, "crew_part5.py"), encoding="utf-8").read(), "crew_part5.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "crew_part6.py"), encoding="utf-8").read(), "crew_part6.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "crew_part7.py"), encoding="utf-8").read(), "crew_part7.py", "exec"), globals())
+exec(compile(open(os.path.join(HERE, "crew_part8.py"), encoding="utf-8").read(), "crew_part8.py", "exec"), globals())
 
 # ---------------------------------------------------------------- assemble
 def build():
