@@ -109,12 +109,12 @@ GW = "21. Watch on main"
 GDG = "22. Digest, trust and background crews"
 
 HARD_DENIED = ["Reading or sending secrets and credentials", "Network to hosts the repo hasn’t allowed", "Writing or deleting outside the worktree", "Force-push or history rewrite on main",
-               "Changing branch protection, permissions or settings", "Editing answer keys, check files or .orbyn/crew.json", "Production deploys", "Publishing or messaging outside the repo", "Payments"]
+               "Changing branch protection, permissions or settings", "Editing answer keys, check files or .orbyn/crew.json", "Production deploys", "Publishing or messaging outside the repo", "Changing account, device or sign-in state", "Payments"]
 
 
 def hard_list(open_=True):
     if not open_:
-        return f'<div class="nvc"><h6>{ic("lock")}Always denied, in every mode <span class="rtag lo" style="margin-left:6px">9 actions</span><span style="margin-left:auto;color:var(--t3);font-weight:400">Show the list</span></h6></div>'
+        return f'<div class="nvc"><h6>{ic("lock")}Always denied, in every mode <span class="rtag lo" style="margin-left:6px">10 actions</span><span style="margin-left:auto;color:var(--t3);font-weight:400">Show the list</span></h6></div>'
     li = "".join(f'<li style="display:flex;gap:8px;align-items:flex-start">{ic("lock")}<span>{t}</span></li>' for t in HARD_DENIED)
     return (f'<div class="nvc"><h6>{ic("lock")}Always denied, in every mode</h6><ul style="list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px">{li}</ul>'
             '<span class="cmn">These limits are checked by code, not by a model, so an instruction hidden in a page or a file can’t lift them. Read-only: a person can’t switch one off here, and nothing the lead decides can either. Always allowed: reads and writes inside a worker’s leased paths, and running the brief’s checks.</span></div>')
@@ -277,7 +277,7 @@ trip_body = ('<div class="cwbn amber">' + ic("alert") + '<span><b>Stopped · too
              '<div class="num" style="font-family:var(--mono);font-size:11.5px">14:50</div><div><b>Write ../client/api.ts</b></div><div>Outside the worktree</div><div>' + chip("Denied by rule", "no") + '</div>'
              '<div class="num" style="font-family:var(--mono);font-size:11.5px">14:51</div><div><b>Run scripts/gen.sh</b></div><div>Not in the brief</div><div>' + chip("Denied by lead", "no") + '</div>'
              '<div class="num" style="font-family:var(--mono);font-size:11.5px">14:52</div><div><b>Fetch https://cdn.example/spec</b></div><div>Host not allowed by the repo</div><div>' + chip("Denied by rule", "no") + '</div></div>'
-             '<div class="fbx"><h6>Why Crew stops</h6><p>Three denials in a row, or 20 in one run, mean the task is probably asking for something it can’t have. Text that looks like instructions hidden in a page or file stops the task too. Stopping is not a failure of the task’s checks, so it isn’t red.</p></div></div>')
+             '<div class="fbx"><h6>Why Crew stops</h6><p>3 denials in a row or 20 in a run stop the task with the reason “too many denials”, and text that looks like injected instructions stops it too. Stopping is not a failure of the task’s checks, so it isn’t red.</p></div></div>')
 add_in(GAPR, "approval-tripwire", "Trip wire: Stopped · too many denials",
        "Three denials in a row, or 20 in one run, stop the task with the reason “too many denials”, and so does text that looks like injected instructions. The page says which requests were denied and why, that nothing was lost, and offers a review of the denials or a new brief. It is amber because it needs a new brief from you, not red: the task’s checks didn’t fail.",
        stage(cwin(ccrumb(["Inbox", "Approvals"], "Regenerate the client") + trip_body, tab="Inbox", inbox=5)))
