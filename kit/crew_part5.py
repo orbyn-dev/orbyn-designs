@@ -476,7 +476,7 @@ add_in(GRV, "review-narrow-panel", "Review queue in a 320 px panel",
        stage(thread_win(panel_crew(nar_rv, width=320, active="Review"))))
 add_in(GRV, "review-narrow-window", "Review queue in a narrow window (640 px)",
        "Below 640 px the Review queue is one column of the same cards, with the sidebar behind the toggle and the actions kept on the card.",
-       stage(window(f'<div class="cwpg"><div class="ph"><h3>Crew{preview()}</h3><span class="sub">Login redirect crew</span></div><div class="cwtabs" style="padding:8px 14px;overflow:hidden"><span class="segx"><span>Flow</span><span class="on">Review · 7</span><span>Map</span><span>Board</span><span>Lanes</span><span>Inbox · 4</span><span>Report</span></span></div>'
+       stage(window(f'<div class="cwpg"><div class="ph">{ph_h3(dot=True)}<span class="sub">Login redirect crew</span></div><div class="cwtabs" style="padding:8px 14px;overflow:hidden"><span class="segx"><span>Flow</span><span class="on">Review · 7</span><span>Map</span><span>Board</span><span>Lanes</span><span>Inbox · 4</span><span>Report</span></span></div>'
                     + '<div style="padding:10px 14px;display:flex;flex-direction:column;gap:8px;overflow:hidden;min-height:0">' + rq_items.split('<div class="apq">')[0].replace('class="apq ', 'class="apq nw ') + '</div></div>', collapsed=True, crew_n="4", style="width:640px")))
 
 

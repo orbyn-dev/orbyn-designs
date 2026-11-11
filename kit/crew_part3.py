@@ -137,7 +137,7 @@ scope_body = ('<div class="cwtool"><span class="fil on">' + ic("folder") + 'All 
               + f'<div class="cwgrp">{ic("folder")}<b style="font-weight:500;color:var(--t1)">orbyn.dev</b><span class="num" style="margin-left:auto">No crews running</span></div></div>')
 add_in("4. Crew map", "crew-scope-all-projects", "Crew page, All projects",
        "The Crew page lists the current project’s crews by default. The “All projects” filter groups crews by project, and the person’s choice is remembered. A project with no crew running still has a quiet line, so the list explains itself.",
-       stage(window(f'<div class="cwpg"><div class="ph"><h3>Crew{preview()}</h3><span class="sub">4 crews in 3 projects</span></div>{scope_body}</div>', crew_n="4")))
+       stage(window(f'<div class="cwpg"><div class="ph">{ph_h3()}<span class="sub">4 crews in 3 projects</span></div>{scope_body}</div>', crew_n="4")))
 
 # budget: set when starting a crew, raw usage per engine
 budget_dlg = ('<div class="cwdlg" style="width:560px"><h4>Start a crew' + preview() + '</h4><p>The lead hands tasks to other engines. Set a budget if you want one; Crew stops a task when it runs out, and says why.</p>'

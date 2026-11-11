@@ -77,7 +77,7 @@ PART4_CSS = """
 .auto .mtx small{color:var(--t3);font-size:11.5px;line-height:1.35}
 .auto.off{opacity:.6}
 .cwpg>.ph h3{flex:none;overflow:visible;text-overflow:clip;max-width:none}
-.cwpg>.ph .sub{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cwpg>.ph .sub{display:block;flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .setrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 18px;padding:12px 0;border-top:1px solid var(--line);align-items:center;font-size:12.5px;color:var(--t2)}
 .setrow:first-child{border-top:0}
 .setrow b{font-weight:500;color:var(--t1)}
@@ -310,4 +310,4 @@ add_in(GR, "report-narrow-panel", "Task report in a 320 px panel",
 win_rep = (rcrumb() + rhead("passed", "Passed · 1 check stale") + f'<div style="padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0"><div class="cllist">{CL_REDIR}{CL_PREV}{CL_SPEED}</div>{NV_MAIN}</div>')
 add_in(GR, "report-narrow-window", "Task report in a narrow window (640 px)",
        "Below 640 px the report is one column: claims first, then the Not verified list and the Advisory reviews. The sidebar is behind the toggle.",
-       stage(window(page("Report", win_rep, inbox=4, n_workers="3 workers"), collapsed=True, crew_n="4", style="width:640px")))
+       stage(window(page("Report", win_rep, inbox=4, n_workers="3 workers", dot=True), collapsed=True, crew_n="4", style="width:640px")))
