@@ -218,7 +218,11 @@ def sidebar(crew_on=True, crew_n=None, thread_crew=True):
     s = SIDE
     badge = f'<span class="n{" amber" if False else ""}">{crew_n}</span>' if crew_n else ""
     crew = (f'<div class="nav{" on" if crew_on else ""}">{ic("flow", "ic")}Crew{preview()}{badge}</div>')
-    s = s.replace('Scheduled tasks</div>', 'Scheduled tasks</div>' + crew, 1)
+    old = '<div class="nav"><svg class="ic"><use href="#i-users"/></svg>Crew<span class="n">Preview</span></div>'
+    if old in s:
+        s = s.replace(old, crew, 1)
+    else:
+        s = s.replace('Scheduled tasks</div>', 'Scheduled tasks</div>' + crew, 1)
     if thread_crew:
         s = s.replace('<span class="nm">Fix login redirect</span><span class="n"><i class="spin" aria-label="Working"></i></span>',
                       f'<span class="nm">Fix login redirect</span><span class="n">{ic("flow")} <i class="spin" aria-label="Working"></i></span>', 1)
@@ -377,7 +381,7 @@ add("0. Decisions", "crew-decisions", "Crew decisions", "What each node and card
 # --- placement: panel tab and sidebar
 def panel_crew(body, width=380, active="Map", n_inbox=2):
     strip = ("".join(f'<span class="ptab{" on" if t == "Crew" else ""}" role="tab" tabindex="0" aria-selected="{str(t == "Crew").lower()}" aria-label="{t}" title="{t}">{ic(i)}</span>'
-                     for t, i in [("Diff", "diff"), ("Files", "files"), ("Browser", "globe"), ("Activity", "activity"), ("Side chat", "side"), ("Crew", "flow")]))
+                     for t, i in [("Changes", "diff"), ("Activity", "activity"), ("Side chat", "side"), ("Crew", "flow")]))
     seg = '<span class="segx">' + "".join(f'<span class="{"on" if n == active else ""}">{n}</span>' for n in ["Flow", "Map", "Board", "Lanes", f"Inbox · {n_inbox}", "Report"]) + '</span>'
     return (f'<aside class="panel" style="width:{width}px"><div class="ptabs btabs ico" role="tablist" aria-label="Panel tabs">{strip}'
             f'<span class="padd" aria-label="Open a tab">{ic("plus")}</span><span class="end" style="margin-left:auto;display:flex"><span class="icb" role="button" aria-label="Maximise panel">{ic("max")}</span>'
