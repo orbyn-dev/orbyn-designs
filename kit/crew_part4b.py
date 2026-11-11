@@ -299,7 +299,7 @@ add_in(GA, "picker-auto-menu", "Engine picker with Auto",
        pstage(pick_menu(on=False).replace('<div class="mpr on" role="option">', '<div class="mpr on" role="option">'), "380 px"))
 
 sel_pill = ('<div style="display:flex;flex-direction:column;gap:12px;padding:20px;max-width:520px"><div style="display:flex;gap:8px;align-items:center"><span class="pick">' + ic("sparkle") + 'Auto' + preview() + '</span><span class="pick">' + ic("sparkle") + 'High</span><span class="pick">' + ic("shield") + 'Supervised</span></div>'
-            '<div class="fbx"><h6>Auto is on for this thread' + preview() + '</h6><p>Crew chooses an engine for each task from what is installed, signed in, able to do the task and has quota left. The Route card of each task shows its reasons and the engines it didn’t pick. No results are measured yet, so it uses defaults, and says so.</p></div>'
+            '<div class="fbx"><h6>Auto is on for this thread' + preview() + '</h6><p>Crew chooses an engine for each task from what is installed, signed in, able to do the task and, where the engine reports one, has quota left. The Route card of each task shows its reasons and the engines it didn’t pick. No results are measured yet, so it uses defaults, and says so.</p></div>'
             '<div style="display:flex;gap:6px"><span class="ghost" style="height:26px;font-size:12px">See a Route card</span><span class="ghost" style="height:26px;font-size:12px">Pick an engine myself</span></div></div>')
 add_in(GA, "picker-auto-selected", "Auto selected",
        "With Auto chosen, the composer pill reads “Auto” with the Preview label, and a short note says what Auto does and that no results are measured yet. It never claims better outcomes. The Route card of each task shows the reasons.",

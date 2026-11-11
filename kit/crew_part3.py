@@ -416,15 +416,41 @@ def lanes_svg(rows, msgs, bars, w=860, ticks=("14:00", "14:10", "14:20", "14:30"
         ah = "ah2 live" if kind == "live" else "ah2"
         dy = -6 if r1 > r0 else 6
         s.append(f'<path class="{ah}" d="M{x1 - 4},{y1 + dy} L{x1},{y1} L{x1 + 4},{y1 + dy} Z"/>')
-        mx, my = (x0 + x1) // 2, (y0 + y1) // 2
         lab = {"live": "live", "next": "next turn", "board": "board fact"}[kind]
         c2 = {"live": "live", "next": "", "board": ""}[kind]
         lw_ = int((len(lab) + len(re.sub(r"<[^>]+>", "", tx))) * 7.2 + 34)
-        lx, ly = mx + 6, my
-        for dy_ in (0, -26, 26, -52, 52, -78, 78):  # nudge the label until it clears the ones already placed
-            if all(abs(ly + dy_ - py_) >= 24 or lx + lw_ + 6 <= px_ or px_ + pw_ + 6 <= lx for px_, py_, pw_ in placed):
-                ly += dy_
+        # candidate anchors: where the arrow crosses a gap between two lanes first (nearest the middle), then points along the arrow
+        mid_y = (y0 + y1) / 2
+        cands = []
+        if y1 != y0:
+            lo, hi = min(r0, r1), max(r0, r1)
+            gaps = [top + pitch * (r + 1) for r in range(lo, hi)]
+            for gy in sorted(gaps, key=lambda g: abs(g - mid_y)):
+                if min(y0, y1) <= gy <= max(y0, y1):
+                    cands.append((x0 + (gy - y0) / (y1 - y0) * (x1 - x0), gy))
+        for f in (0.5, 0.35, 0.65, 0.22, 0.78):
+            cands.append((x0 + f * (x1 - x0), y0 + f * (y1 - y0)))
+        bar_rects = [(X(b[1]) - 3, Y(b[0]) - 8 - 3, X(b[2]) + 3, Y(b[0]) + 8 + 3) for b in bars]
+        def clear(lx_, ly_):
+            if lx_ < lw + 2 or lx_ + lw_ > w - 2 or ly_ < 24 or ly_ > h - 14:
+                return False
+            a = (lx_, ly_ - 10, lx_ + lw_, ly_ + 10)
+            if any(a[0] < br[2] and a[2] > br[0] and a[1] < br[3] and a[3] > br[1] for br in bar_rects):
+                return False
+            return all(not (a[0] < px_ + pw_ + 6 and a[2] + 6 > px_ and a[1] < py_ + 10 + 4 and a[3] + 4 > py_ - 10) for px_, py_, pw_ in placed)
+        lx = ly = None
+        for ax, ay in cands:
+            for dx_ in (6, -lw_ - 6, 6 + lw_ // 2):
+                for dy_ in (0, -26, 26, -52, 52):
+                    if clear(int(ax) + dx_, int(ay) + dy_):
+                        lx, ly = int(ax) + dx_, int(ay) + dy_
+                        break
+                if lx is not None:
+                    break
+            if lx is not None:
                 break
+        if lx is None:  # nothing clears everything: fall back to the first anchor, never over a bar if avoidable
+            lx, ly = int(cands[0][0]) + 6, int(cands[0][1])
         placed.append((lx, ly, lw_))
         html.append(f'<span class="lmk {c2}" style="left:{lx}px;top:{ly}px"><b>{lab}</b>{tx}</span>')
     return f'<div class="ltl" style="height:{h}px"><svg width="{w}" height="{h}" aria-hidden="true">{"".join(s)}</svg>{"".join(html)}</div>'
@@ -490,21 +516,21 @@ add_in("8. Conversation lanes and route", "lanes-narrow-panel", "Lanes in a 320 
 
 # ================================================================ E. route card
 rej = lambda icon, name, why, pick=False: (f'<div class="rej{" chosen" if pick else ""}">{ic(icon)}<div><b>{name}</b><small>{why}</small></div></div>')
-route_left = ('<div class="col"><div class="fbx" style="box-shadow:inset 0 0 0 1.5px var(--t3)"><h6>Chosen: Claude Code · Sonnet 5.5 · Medium ' + preview() + '</h6><p style="color:var(--t2)">Implement tasks that edit TypeScript in auth/ have passed on this engine in this repo before (Sample data: 14 of 16 passed · last 30 days). It is signed in, has 62% of its quota left and can be steered live.</p></div>'
+route_left = ('<div class="col"><div class="fbx" style="box-shadow:inset 0 0 0 1.5px var(--t3)"><h6>Chosen: Claude Code · Sonnet 5.5 · Medium ' + preview() + '</h6><p style="color:var(--t2)">Implement tasks that edit TypeScript in auth/ have passed on this engine in this repo before (Sample data: 14 of 16 passed · last 30 days). It is signed in and can be steered live. Its quota is not reported.</p></div>'
               '<div class="fbx"><h6>The task, as Crew read it</h6><div class="fkv"><span>Kind</span><b>implement</b><span>Touches</span><b>auth/redirect.ts</b><span>Needs</span><b>write access, a worktree, a lease</b><span>Prefers</span><b>An engine that can be steered</b></div></div></div>')
 route_right = ('<div class="col"><h5 style="margin:0;font-size:12px;font-weight:500;color:var(--t1)">Every engine considered, and why not</h5>'
                + rej("ok", "Claude Code · Sonnet 5.5", "Chosen. Verified pass rate for this kind of task is the highest here (Sample data: 14 of 16 passed · last 30 days)", True)
-               + rej("x", "Codex · GPT-5.5", "Available, but busy with the tests task, and its lease on auth/*.test.ts would overlap")
+               + rej("x", "Codex · GPT-5.5", "Available, with 62% of its 5-hour window left, but busy with the tests task, and its lease on auth/*.test.ts would overlap")
                + rej("x", "OpenCode · DeepSeek V4", "Can’t be steered mid-turn (L1), and this task benefits from steering. No verified pass rate yet")
                + rej("lock", "Cursor", "Not signed in. <u>Sign in</u>") + '</div>')
 route_acts = ('<div style="display:flex;gap:8px;padding:0 20px 14px"><span class="ghost">Change the engine</span><span class="ghost">Pin this engine for this kind of task</span><span class="ghost">Re-route</span></div>')
 route_page = lambda extra="": window(f'<div class="cwpg"><div class="flcr"><span style="color:var(--t3)">Board</span>{ic("right")}<span style="color:var(--t3)">Use next in the auth redirect</span>{ic("right")}<b>Route</b></div>'
                                       f'<div style="padding:12px 20px 0"><div class="frh"><b>Why Claude Code was picked</b>{preview()}</div></div><div class="rtc">{route_left}{route_right}</div>{route_acts}{extra}</div>', collapsed=True, crew_n="4")
 add_in("8. Conversation lanes and route", "route-card", "Route card: why this engine",
-       "Every task has a Route card. It says why the engine was picked, in plain words, and lists every engine that was considered and why it was not chosen, so nothing is hidden. The reasons use real facts: signed in, quota left, whether it can be steered, what it passed before in this repo. The pass rates drawn here are Sample data. In the product a rate shows only with its sample size, for example “8 of 10 passed · last 30 days”, and before there is data the card says so (see Route card, no results yet).",
+       "Every task has a Route card. It says why the engine was picked, in plain words, and lists every engine that was considered and why it was not chosen, so nothing is hidden. The reasons use real facts: signed in, quota left (where the engine reports one), whether it can be steered, what it passed before in this repo. The pass rates drawn here are Sample data. In the product a rate shows only with its sample size, for example “8 of 10 passed · last 30 days”, and before there is data the card says so (see Route card, no results yet).",
        stage(route_page()))
 
-change_menu = ('<div class="cwmenu" style="width:420px;position:absolute;left:640px;top:300px;z-index:40"><div class="hd">What you can change</div>'
+change_menu = ('<div class="cwmenu" style="width:420px;position:absolute;left:640px;top:326px;z-index:40"><div class="hd">What you can change</div>'
                '<div class="it on"><span style="width:16px">' + ic("ok") + '</span><div><b>Auto · let Crew pick</b><small>Preview. It picks again if this engine goes offline, and says why on this card</small></div></div>'
                '<div class="it"><span style="width:16px"></span><div><b>Pin Claude Code · Sonnet 5.5</b><small>This task keeps this engine. If it goes offline the task moves to Needs you</small></div></div>'
                '<div class="it"><span style="width:16px"></span><div><b>Codex · GPT-5.5</b><small>Available. Its test lease overlaps; the lead would sequence the two</small></div></div>'
@@ -515,8 +541,8 @@ add_in("8. Conversation lanes and route", "route-change", "Route card: what you 
        stage(route_page(change_menu)))
 
 route_none = ('<div class="cwstate" style="margin:0 20px"><b>No engine can take this task</b><p>Crew considered 5 engines. None is signed in with write access and enough quota. Nothing was started, and the task waits under Needs you rather than running on an engine that doesn’t fit.</p></div>')
-route_none_rows = ('<div class="rtc"><div class="col">' + rej("lock", "Claude Code · Sonnet 5.5", "Quota used up until 18:00. <u>Open usage</u>") + rej("lock", "Codex · GPT-5.5", "Not signed in. <u>Sign in</u>") + rej("x", "OpenCode · DeepSeek V4", "Read only in this mode: it can’t edit files") + '</div>'
-                   '<div class="col">' + rej("lock", "Cursor", "Not signed in. <u>Sign in</u>") + rej("lock", "Kimi CLI", "No write approvals in this mode") + '<div class="fbx amber"><h6>What you can do</h6><p>Sign in to an engine, or wait for Claude Code’s quota to come back at 18:00. The task keeps its place in the queue.</p></div></div></div>')
+route_none_rows = ('<div class="rtc"><div class="col">' + rej("lock", "Claude Code · Sonnet 5.5", "Not signed in. <u>Sign in</u>") + rej("lock", "Codex · GPT-5.5", "Its 5-hour window is used up until 18:00. <u>Open usage</u>") + rej("x", "OpenCode · DeepSeek V4", "Read only in this mode: it can’t edit files") + '</div>'
+                   '<div class="col">' + rej("lock", "Cursor", "Not signed in. <u>Sign in</u>") + rej("lock", "Kimi CLI", "No write approvals in this mode") + '<div class="fbx amber"><h6>What you can do</h6><p>Sign in to an engine, or wait for Codex’s window to reopen at 18:00. The task keeps its place in the queue.</p></div></div></div>')
 add_in("8. Conversation lanes and route", "route-none", "Route card: no engine can take it",
        "When no engine fits, the Route card says so and lists every one with its reason and the fix. The task waits in Needs you, in amber, and nothing starts on an engine that doesn’t fit. It never quietly falls back to another engine.",
        stage(window(f'<div class="cwpg"><div class="flcr"><span style="color:var(--t3)">Board</span>{ic("right")}<span style="color:var(--t3)">Use next in the auth redirect</span>{ic("right")}<b>Route</b></div><div style="padding:12px 20px 0"><div class="frh"><b>Why no engine was picked</b>{sp("needs")}</div></div>{route_none}{route_none_rows}</div>', collapsed=True, crew_n="4")))
