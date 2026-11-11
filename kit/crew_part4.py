@@ -214,7 +214,7 @@ nd_left = ('<div class="col"><div class="fbx" style="box-shadow:inset 0 0 0 1.5p
 nd_right = ('<div class="col"><h5 style="margin:0;font-size:12px;font-weight:500;color:var(--t1)">Every engine considered, and why not</h5>'
             + rej("ok", "Claude Code · Sonnet 5.5", "Chosen. Installed, signed in, can edit files, can be steered, quota left", True)
             + rej("x", "Codex · GPT-5.5", "Available. Not chosen because it is busy with the tests task")
-            + rej("x", "OpenCode · DeepSeek V4", "Available. It can’t be steered mid-turn, and this task benefits from steering")
+            + rej("x", "OpenCode · DeepSeek V4", "Available. It can’t be steered mid-turn, and this task benefits from steering. Quota not reported")
             + rej("lock", "Cursor", "Not signed in. <u>Sign in</u>") + '</div>')
 add_in("8. Conversation lanes and route", "route-nodata", "Route card: no verified results yet",
        "Until Orbyn has measured results for a repo, the Route card says “No verified results yet · using defaults” and gives the reasons it used: installed, signed in, capability and quota. No pass rate is shown. Once results exist a rate appears only with its sample size (“8 of 10 passed · last 30 days”). Numbers drawn on the other Route frames are Sample data.",

@@ -504,7 +504,7 @@ add_in(GW, "watch-broke", "Main broke: Crew starts looking for the cause",
 
 add_in(GW, "watch-bisecting", "Bisecting the merges",
        "Crew tests the queue’s merges in a bisect, halving the list each time. The strip says how far along it is and what it knows so far. Each step is a real run of the failing check on that commit, so the answer is a result, not a guess. You can watch it, and nothing needs you.",
-       stage(cwin(sub_nav("Review queue") + main_strip("bad", "<b style=font-weight:500>Main broke at 15:11.</b> Bisecting: tested 2 of about 3 steps. The cause is between 5c2f7e0 and 9be4410.", '<span class="ghost">Open the failing run</span>')
+       stage(cwin(sub_nav("Review queue") + main_strip("bad", "<b style=font-weight:500>Main broke at 15:11.</b> Bisecting: tested 2 of at most 3 steps. The cause is between 5c2f7e0 and 9be4410.", '<span class="ghost">Open the failing run</span>')
                   + '<div style="padding:12px 20px">' + bis_rows([(sp("passed", "Passes here"), ""), (sp("passed", "Passes here"), ""), (sp("running", "Testing now"), "run"), (sp("failed", "Fails here"), "out"), (sp("queued", "Not needed"), ""), (sp("queued", "Not needed"), "")]) + '</div>', tab="Review", inbox=4)))
 
 add_in(GW, "watch-reverted", "Main broke: reverted automatically (the cause is certain)",
