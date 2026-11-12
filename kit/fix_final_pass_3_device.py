@@ -125,7 +125,19 @@ sub('device-tool-versions', '<span class="ghost">Update</span>', '<span class="g
 sub('device-tool-versions', 'A row with an update shows Update, which opens the vendor’s steps',
     'A row with an update shows Show steps, which opens the vendor’s steps')
 sub('device-tool-versions-steps', '<span class="btn">Update</span>', '<span class="ghost">Hide steps</span>')
-sub('device-tool-versions-steps', 'Installed iOS 17.5 · latest iOS 18.4', 'Installed iOS 18.2 · latest iOS 18.4')
+def rep(i, olds, new):
+    t = sec(i)
+    for o in olds:
+        if o in t:
+            put(i, t.replace(o, new))
+            return
+    assert new in t, (i, new)
+
+
+# one wording for the runtime row in both frames: iOS 18.2 everywhere (the steps frame said 17.5); the longer button label
+# would wrap the line to three lines, and the row name already says iOS Simulator runtime
+rep('device-tool-versions-steps', ['Installed iOS 17.5 · latest iOS 18.4', 'Installed iOS 18.2 · latest iOS 18.4'], 'Installed 18.2 · latest 18.4')
+rep('device-tool-versions', ['Installed iOS 18.2 · latest iOS 18.4'], 'Installed 18.2 · latest 18.4')
 sub('device-tool-versions-steps', 'Update opens the vendor’s steps in the panel',
     'Show steps opens the vendor’s steps in the panel (open here, so the button reads Hide steps)')
 
