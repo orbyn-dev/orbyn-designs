@@ -224,6 +224,9 @@ CSS = """
 .panel{position:relative}
 .cwpseg .segx span.ovf{padding:0 6px;color:var(--t2)}
 .cwpseg .segx span.ovf.hot{background:var(--sel);color:var(--t1)}
+.cwpseg .segx span.ovf{display:inline-flex;align-items:center;gap:4px}
+.cwpseg .segx span.ovf .ovc{font-style:normal;font-size:11px;line-height:1;color:var(--t1)}
+.cwpseg .segx span.ovf .ic{stroke-width:2.4}
 .cwpmenu{position:absolute;right:10px;top:118px;z-index:30;min-width:150px}
 .cwpmenu .mi{height:28px}
 .cwpmenu .mi.on{background:var(--sel);color:var(--t1)}
@@ -420,12 +423,14 @@ add("0. Decisions", "crew-decisions", "Crew decisions", "What each node and card
 
 # --- placement: panel tab and sidebar
 SEG_W = {"Flow": 35.3, "Review": 48.1, "Map": 33.1, "Board": 41.5, "Lanes": 41.8, "Inbox": 49.2, "Report": 45.4}
+SEG_SLACK = 1.1                       # the app measures real widths; the split is drawn with 10% room so a wider font never clips a tab
+SEG_COUNT_W = 10.0                    # a count after the name ("Inbox 4") adds this much
 
 
 def seg_split(names, active, width):
     """Panel tab overflow rule: slots by measured width; tabs that don't fit go to the overflow menu; the active tab is always visible
     (a tab chosen from the menu takes the last visible slot). Returns (visible, hidden)."""
-    wd = lambda n: SEG_W.get(n.split(" ")[0], 44.0)
+    wd = lambda n: SEG_W.get(n.split(" ")[0], 44.0) * SEG_SLACK + (SEG_COUNT_W if len(n.split(" ")) > 1 else 0.0)
     avail = width - 1 - 20 - 4          # border, 2 x 10 padding, the control's own padding
     if sum(wd(n) for n in names) + 2 * (len(names) - 1) <= avail:
         return list(names), []
@@ -450,11 +455,13 @@ def panel_crew(body, width=380, active="Map", n_inbox=4, menu_open=False, redoff
     vis, hid = seg_split(names, active, width)
     seg = '<span class="segx" role="tablist" aria-label="Crew views">' + "".join(f'<span role="tab" aria-selected="{str(n.split(" ")[0] == active).lower()}" class="{"on" if n.split(" ")[0] == active else ""}">{n}</span>' for n in vis)
     if hid:
-        seg += f'<span class="ovf{" hot" if menu_open else ""}" role="button" aria-haspopup="menu" aria-label="More Crew views" title="More Crew views">{ic("more")}</span>'
+        hcount = [n.split(" ")[1] for n in hid if len(n.split(" ")) > 1]
+        chip = f'<i class="ovc" aria-hidden="true">{hcount[0] if len(hcount) == 1 else "·"}</i>' if hcount else ""
+        seg += f'<span class="ovf{" hot" if menu_open else ""}" role="button" aria-haspopup="menu" aria-label="More Crew views{(", " + str(len(hcount)) + " with a count") if hcount else ""}" title="More Crew views">{ic("more")}{chip}</span>'
     seg += '</span>'
     menu = ""
     if hid and menu_open:
-        menu = ('<div class="menu cwpmenu" role="menu"><div class="mh2">More Crew views</div>' + "".join(f'<div class="mi" role="menuitem">{n}</div>' for n in hid) + '</div>')
+        menu = ('<div class="menu cwpmenu" role="menu"><div class="mh2">More Crew views</div>' + "".join((f'<div class="mi" role="menuitem">{n.split(" ")[0]}<span class="k">{n.split(" ")[1]}</span></div>' if len(n.split(" ")) > 1 else f'<div class="mi" role="menuitem">{n}</div>') for n in hid) + '</div>')
     return (f'<aside class="panel" style="width:{width}px"><div class="ptabs btabs ico" role="tablist" aria-label="Panel tabs">{strip}'
             f'<span class="padd" aria-label="Open a tab">{ic("plus")}</span><span class="end" style="margin-left:auto;display:flex"><span class="icb" role="button" aria-label="Maximise panel">{ic("max")}</span>'
             f'<span class="icb" role="button" aria-label="Close side panel">{ic("x")}</span></span></div>'
@@ -904,6 +911,7 @@ exec(compile(open(os.path.join(HERE, "fix_crew_4k_corrections.py"), encoding="ut
 exec(compile(open(os.path.join(HERE, "crew_part15.py"), encoding="utf-8").read(), "crew_part15.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "crew_part16.py"), encoding="utf-8").read(), "crew_part16.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "crew_part17.py"), encoding="utf-8").read(), "crew_part17.py", "exec"), globals())
+exec(compile(open(os.path.join(HERE, "fix_crew_tabs_overflow.py"), encoding="utf-8").read(), "fix_crew_tabs_overflow.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_no_dollars.py"), encoding="utf-8").read(), "fix_crew_no_dollars.py", "exec"), globals())
 
 # ---------------------------------------------------------------- assemble
