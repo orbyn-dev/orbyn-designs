@@ -903,6 +903,7 @@ exec(compile(open(os.path.join(HERE, "fix_crew_autopilot_pass.py"), encoding="ut
 exec(compile(open(os.path.join(HERE, "fix_crew_4k_corrections.py"), encoding="utf-8").read(), "fix_crew_4k_corrections.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "crew_part15.py"), encoding="utf-8").read(), "crew_part15.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "crew_part16.py"), encoding="utf-8").read(), "crew_part16.py", "exec"), globals())
+exec(compile(open(os.path.join(HERE, "crew_part17.py"), encoding="utf-8").read(), "crew_part17.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_no_dollars.py"), encoding="utf-8").read(), "fix_crew_no_dollars.py", "exec"), globals())
 
 # ---------------------------------------------------------------- assemble
