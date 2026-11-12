@@ -43,6 +43,7 @@ _DOLLAR_SUBS = [
     ("Codex $6.10", "Codex 540k tokens"),
     ("Codex $4.30", "Codex 380k tokens"),
     ("Codex $48.60", "Codex 4.3M tokens"),
+    ("$0.56 together", "50k tokens together"),
     ("tokens and dollars are never combined into one figure", "one engine’s units are never combined with another’s into one figure"),
     ("Tokens and dollars are never added together.", "Each engine stays in its own row and is never added into one figure."),
     ("median 41 min · $1.62", "median 41 min · 143k tokens"),
