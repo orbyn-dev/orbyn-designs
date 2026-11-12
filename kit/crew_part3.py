@@ -132,8 +132,8 @@ scope_body = ('<div class="cwtool"><span class="fil on">' + ic("folder") + 'All 
               + proj_row("Login redirect crew", "Lead: Fix login redirect · Claude Code · 3 workers", "running", indent=True)
               + proj_row("Usage page crew", "Lead: Usage cost filters · Codex · 2 workers", "needs", indent=True)
               + proj_row("Docs refresh crew", "Lead: Update the CHANGELOG · Claude Code · 1 worker", "passed", indent=True)
-              + f'<div class="cwgrp">{ic("folder")}<b style="font-weight:500;color:var(--t1)">orbyn-designs</b><span class="num" style="margin-left:auto">1 crew</span></div>'
-              + proj_row("Planner narrow frames crew", "Lead: Narrow content widths · Claude Code · 4 workers", "running", indent=True)
+              + f'<div class="cwgrp">{ic("folder")}<b style="font-weight:500;color:var(--t1)">orbyn-docs</b><span class="num" style="margin-left:auto">1 crew</span></div>'
+              + proj_row("Handbook refresh crew", "Lead: Rewrite the setup guide · Claude Code · 4 workers", "running", indent=True)
               + f'<div class="cwgrp">{ic("folder")}<b style="font-weight:500;color:var(--t1)">orbyn.dev</b><span class="num" style="margin-left:auto">No crews running</span></div></div>')
 add_in("4. Crew map", "crew-scope-all-projects", "Crew page, All projects",
        "The Crew page lists the current project’s crews by default. The “All projects” filter groups crews by project, and the person’s choice is remembered. A project with no crew running still has a quiet line, so the list explains itself.",
@@ -620,7 +620,7 @@ many_items = "".join(nyi(i + 1, t, f'<span>{w}</span>', c, abtn("Open", "ghost")
     ("Approve: rm -rf build/", "Claude Code · usage crew", "Holds 2 tasks.", "High"), ("Answer: keep the old export name?", "OpenCode · usage crew", "Holds 1 task.", "Low")]))
 add_in("9. Needs you", "needsyou-many", "Needs you with many items",
        "With many items the list groups by project and crew, and shows a count in each group header; the first group is open and the rest collapse. A single-line item keeps its risk and the cost of waiting. The inbox scrolls inside, and the header’s count is the real total.",
-       stage(window(page("Inbox", f'<div class="cwtool"><span class="fil on">All projects · 27</span><span class="fil">orbyn-engineering 21</span><span class="fil">orbyn-designs 6</span><span style="margin-left:auto">Showing the top 4 of 27 · the rest are grouped below</span></div>'
+       stage(window(page("Inbox", f'<div class="cwtool"><span class="fil on">All projects · 27</span><span class="fil">orbyn-engineering 21</span><span class="fil">orbyn-docs 6</span><span style="margin-left:auto">Showing the top 4 of 27 · the rest are grouped below</span></div>'
                           f'<div style="padding:12px 20px;display:flex;flex-direction:column;gap:8px;overflow:hidden;min-height:0">{many_items}<div class="cwacc">{ic("right")}<b style="font-weight:500">Usage page crew</b><span class="n">9</span></div><div class="cwacc">{ic("right")}<b style="font-weight:500">Docs refresh crew</b><span class="n">14</span></div></div>', inbox=27, n_workers="9 workers"), crew_n="27")))
 
 nar_inbox = ('<div style="padding:6px 10px;display:flex;flex-direction:column;gap:8px;overflow:hidden;min-height:0;flex:1">'
