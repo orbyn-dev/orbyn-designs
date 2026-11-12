@@ -847,9 +847,9 @@ many_run = "".join(card(k, t, e, m, ch, la, lease=ls) for k, t, e, m, ch, la, ls
 add("5. Taskboard", "crew-board-many", "Taskboard, many tasks and a long column",
     "A column shows as many cards as fit and ends with “+N more”; it scrolls inside the column, and the header stays. 12 tasks here: 8 running. Filters above the board narrow it by engine, kind or state; the count in the header is always the real total.",
     stage(window(page("Board", f'<div class="cwtool"><span class="srch">{ic("search")}Find a task</span><span class="fil on">All 31</span><span class="fil">Claude Code 14</span><span class="fil">Codex 11</span><span class="fil">OpenCode 6</span><span class="fil">{ic("down")}Kind: any</span></div>'
-                          f'<div class="cwboard">{col("Queued", "queued", [c_q, card("docs", "Update the CHANGELOG", "Not routed yet", "", None, "2m ago", lease="CHANGELOG.md"), card("docs", "Add the redirect rule to the docs", "Not routed yet", "", None, "3m ago", lease="docs/login.md"), MORE.format(6)], 9)}'
+                          f'<div class="cwboard">{col("Queued", "queued", [c_q, card("docs", "Update the CHANGELOG", "Not routed yet", "", None, "2m ago", lease="CHANGELOG.md"), card("docs", "Add the redirect rule to the docs", "Not routed yet", "", None, "3m ago", lease="docs/login.md"), MORE.format(4)], 7)}'
                           f'{col("Routed", "routed", [c_r, card("implement", "Remove the old returnTo helper", "Claude Code", "Sonnet 5.5 · Low", (0, 2, 0), "now", lease="auth/legacy.ts"), MORE.format(2)], 4)}'
-                          f'{col("Running", "running", [many_run, MORE.format(4)], 8)}{col("Verifying", "verifying", [c_ver], 3)}{col("Needs you", "needs", [c_need], amber=True, n=2)}'
+                          f'{col("Running", "running", [many_run, MORE.format(4)], 8)}{col("Verifying", "verifying", [c_ver, MORE.format(2)], 3)}{col("Needs you", "needs", [c_need, MORE.format(1)], amber=True, n=2)}'
                           f'{rail("Passed", 5, "ok")}{rail("Stopped · Cancelled", 2, "")}</div>', inbox=4, n_workers="12 workers"), crew_n="4", style="height:960px")))
 
 # drag
@@ -914,6 +914,7 @@ exec(compile(open(os.path.join(HERE, "crew_part17.py"), encoding="utf-8").read()
 exec(compile(open(os.path.join(HERE, "fix_crew_tabs_overflow.py"), encoding="utf-8").read(), "fix_crew_tabs_overflow.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_no_dollars.py"), encoding="utf-8").read(), "fix_crew_no_dollars.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_final_pass_rest.py"), encoding="utf-8").read(), "fix_crew_final_pass_rest.py", "exec"), globals())
+exec(compile(open(os.path.join(HERE, "fix_crew_final_pass_2.py"), encoding="utf-8").read(), "fix_crew_final_pass_2.py", "exec"), globals())
 
 # ---------------------------------------------------------------- assemble
 def build():
