@@ -1,0 +1,205 @@
+"""Orbyn product marks: builds assets/<product>-logo/ for Planner, Notes (and Study), Studio, Account and the
+Orbyn umbrella mark, plus assets/family-sheet.svg/.png. Same system as Orbyn Engineering (kit/logo_engineering.py
+builds assets/engineering-logo/ and is not touched): a ring (radius 124.5, stroke 29 on the 512 grid), a dot (radius 31)
+centred on the ring, a glyph inside. The dot's position and accent colour, and the glyph, tell the apps apart.
+Idempotent: rewrites the same bytes. Tools: rsvg-convert, iconutil, ImageMagick magick. Run from the repo root."""
+import math, os, subprocess, shutil, tempfile
+
+INK, PAPER, NIGHT = '#1a1a1a', '#f4f3ee', '#101010'
+INK_D = '#f4f3ee'
+
+# product: (title, dir, file prefix, dot angle in degrees clockwise from 12, accent light, accent dark, glyph key)
+PRODUCTS = {
+    'planner':     ('Orbyn Planner',     'planner-logo',     'Orbyn-Planner',     0,   None,      None,      None),
+    'engineering': ('Orbyn Engineering', 'engineering-logo', 'Orbyn-Engineering', 45,  '#3b82f6', '#60a5fa', 'prompt'),
+    'notes':       ('Orbyn Notes',       'notes-logo',       'Orbyn-Notes',       135, '#16a34a', '#4ade80', 'lines'),
+    'studio':      ('Orbyn Studio',      'studio-logo',      'Orbyn-Studio',      225, '#a855f7', '#c084fc', 'play'),
+    'account':     ('Orbyn Account',     'account-logo',     'Orbyn-Account',     315, '#f97316', '#fb923c', 'person'),
+    'orbyn':       ('Orbyn',             'orbyn-logo',       'Orbyn',             None, None,     None,      None),
+}
+BUILD = ['planner', 'notes', 'studio', 'account', 'orbyn']   # engineering is built by kit/logo_engineering.py
+
+# glyphs on the 512 grid (ring centre 256,256). ('line', x1,y1,x2,y2) ('poly', pts) ('tri', pts) ('dotc', cx,cy,r) ('arc', x1,y1,x2,y2,r)
+GLYPH = {
+    'prompt': [('poly', [(202, 204), (262, 254), (202, 304)]), ('line', 286, 304, 322, 304)],
+    'lines':  [('line', 208, 226, 304, 226), ('line', 208, 286, 270, 286)],
+    'play':   [('tri', [(228, 212), (228, 300), (304, 256)])],
+    'person': [('dotc', 256, 216, 28), ('dome', 208, 322, 304, 322, 48)],
+}
+
+def fmt(v):
+    return ('%.2f' % v).rstrip('0').rstrip('.')
+
+def glyph_svg(key, cx, cy, k, cs, ink):
+    """glyph drawn about (cx,cy) at scale k (512 grid to target); cs = stroke width in target units."""
+    if not key:
+        return ''
+    def X(x): return cx + (x - 256) * k
+    def Y(y): return cy + (y - 256) * k
+    out = ''
+    for g in GLYPH[key]:
+        if g[0] == 'line':
+            out += '<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="%s" stroke-width="%s" stroke-linecap="round"/>' % (fmt(X(g[1])), fmt(Y(g[2])), fmt(X(g[3])), fmt(Y(g[4])), ink, fmt(cs))
+        elif g[0] == 'poly':
+            out += '<polyline points="%s" fill="none" stroke="%s" stroke-width="%s" stroke-linecap="round" stroke-linejoin="round"/>' % (' '.join('%s,%s' % (fmt(X(x)), fmt(Y(y))) for x, y in g[1]), ink, fmt(cs))
+        elif g[0] == 'tri':
+            out += '<polygon points="%s" fill="%s" stroke="%s" stroke-width="%s" stroke-linejoin="round"/>' % (' '.join('%s,%s' % (fmt(X(x)), fmt(Y(y))) for x, y in g[1]), ink, ink, fmt(cs * 0.76))
+        elif g[0] == 'dotc':
+            out += '<circle cx="%s" cy="%s" r="%s" fill="%s"/>' % (fmt(X(g[1])), fmt(Y(g[2])), fmt(g[3] * k * (1.0 if k > .5 else 1.12)), ink)
+        elif g[0] == 'dome':
+            out += '<path d="M%s %s A%s %s 0 0 1 %s %s Z" fill="%s" stroke="%s" stroke-width="%s" stroke-linejoin="round"/>' % (fmt(X(g[1])), fmt(Y(g[2])), fmt(g[5] * k), fmt(g[5] * k), fmt(X(g[3])), fmt(Y(g[4])), ink, ink, fmt(cs * 0.5))
+    return out
+
+def dot_xy(cx, cy, r, ang):
+    return cx + r * math.sin(math.radians(ang)), cy - r * math.cos(math.radians(ang))
+
+def body(pk, cx, cy, r, sw, dot_r, cs, ink, dot, k=None, with_dot=True):
+    t, d, f, ang, al, ad, gk = PRODUCTS[pk]
+    k = k if k is not None else r / 124.5
+    s = '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="%s" stroke-width="%s"/>' % (fmt(cx), fmt(cy), fmt(r), ink, fmt(sw))
+    s += glyph_svg(gk, cx, cy, k, cs, ink)
+    if ang is not None and with_dot:
+        x, y = dot_xy(cx, cy, r, ang)
+        s += '<circle cx="%s" cy="%s" r="%s" fill="%s"/>' % (fmt(x), fmt(y), fmt(dot_r), dot)
+    return s
+
+def big(pk, ink, dot):
+    return body(pk, 256, 256, 124.5, 29, 31, 29, ink, dot)
+
+# hand sizes: ring r, ring stroke, dot r, glyph stroke
+SMALL = {16: (6, 2, 2.4, 1.4), 20: (8, 2, 2.8, 1.7), 24: (9.75, 2.5, 3.3, 2.0)}
+
+def svg(w, h, vb, inner, title):
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="%s" height="%s" viewBox="%s" role="img"><title>%s</title>%s</svg>\n' % (fmt(w), fmt(h), vb, title, inner)
+
+def build(pk):
+    title, d, fp, ang, al, ad, gk = PRODUCTS[pk]
+    OUT = os.path.join('assets', d)
+    os.makedirs(OUT, exist_ok=True)
+    def W(name, text): open(os.path.join(OUT, name), 'w').write(text)
+    def P(name):
+        return os.path.join(OUT, name)
+    def render(svgname, pngpath, px):
+        subprocess.run(['rsvg-convert', '-w', str(px), '-h', str(px), P(svgname), '-o', pngpath], check=True)
+    LIGHT_DOT = al or INK
+    DARK_DOT = ad or INK_D
+    has_dot = ang is not None
+    uid = 'knock-' + pk
+
+    def mono(vb, cx, cy, r, sw, dot_r, cs, ink, halo, w, h, k=None):
+        """one colour; the ring is cut around the dot so the dot still reads as separate"""
+        s = body(pk, cx, cy, r, sw, dot_r, cs, ink, ink, k=k, with_dot=False)
+        if not has_dot:
+            return svg(w, h, vb, s, title)
+        dx, dy = dot_xy(cx, cy, r, ang)
+        m = ('<defs><mask id="%s" maskUnits="userSpaceOnUse" x="%s" y="%s" width="%s" height="%s"><rect x="%s" y="%s" width="%s" height="%s" fill="#fff"/>'
+             '<circle cx="%s" cy="%s" r="%s" fill="#000"/></mask></defs>') % (uid, fmt(cx - 300), fmt(cy - 300), 600, 600, fmt(cx - 300), fmt(cy - 300), 600, 600, fmt(dx), fmt(dy), fmt(dot_r + halo))
+        # ring and glyph masked, dot drawn on top
+        ring_glyph = body(pk, cx, cy, r, sw, dot_r, cs, ink, ink, k=k, with_dot=False)
+        return svg(w, h, vb, m + '<g mask="url(#%s)">%s</g><circle cx="%s" cy="%s" r="%s" fill="%s"/>' % (uid, ring_glyph, fmt(dx), fmt(dy), fmt(dot_r), ink), title)
+
+    # 1 symbol alone
+    W('symbol.svg', svg(512, 512, '0 0 512 512', big(pk, INK, LIGHT_DOT), title))
+    W('symbol-dark.svg', svg(512, 512, '0 0 512 512', big(pk, INK_D, DARK_DOT), title))
+    W('symbol-mono.svg', mono('0 0 512 512', 256, 256, 124.5, 29, 31, 29, 'currentColor', 14, 512, 512))
+    render('symbol.svg', P('symbol-512.png'), 512)
+
+    # 3 small sizes: ring and glyph take the text colour, the dot takes --logo-accent
+    for n in (16, 20, 24):
+        r, sw, dr, cs = SMALL[n]
+        accent = 'var(--logo-accent,%s)' % LIGHT_DOT if al else 'currentColor'
+        W('symbol-%d.svg' % n, svg(n, n, '0 0 %d %d' % (n, n), body(pk, n / 2.0, n / 2.0, r, sw, dr, cs, 'currentColor', accent), title))
+
+    # tray / menu bar template
+    W('tray-template.svg', mono('-1 -1 18 18', 8, 8, 6, 2, 2.4, 1.4, '#000', 0.9, 18, 18))
+    for sc, px in ((1, 18), (2, 36)):
+        subprocess.run(['rsvg-convert', '-w', str(px), '-h', str(px), P('tray-template.svg'), '-o', P('tray-template%s.png' % ('' if sc == 1 else '@2x'))], check=True)
+    W('tray-template-white.svg', open(P('tray-template.svg')).read().replace('#000', '#fff'))
+    for sc, px in ((1, 18), (2, 36)):
+        subprocess.run(['rsvg-convert', '-w', str(px), '-h', str(px), P('tray-template-white.svg'), '-o', P('tray-template-white%s.png' % ('' if sc == 1 else '@2x'))], check=True)
+
+    # 2 macOS app icon: 1024 canvas, 824 body, radius 184 (Apple template), no shadow
+    K = 824 / 512.0
+    def app(bg, ink, dot):
+        return ('<rect x="100" y="100" width="824" height="824" rx="184" fill="%s"/>' % bg
+                + '<g transform="translate(100 100) scale(%.6f)">%s</g>' % (K, big(pk, ink, dot)))
+    W('app-icon-1024-light.svg', svg(1024, 1024, '0 0 1024 1024', app(PAPER, INK, LIGHT_DOT), title + ' app icon, light'))
+    W('app-icon-1024-dark.svg', svg(1024, 1024, '0 0 1024 1024', app(NIGHT, INK_D, DARK_DOT), title + ' app icon, dark'))
+    render('app-icon-1024-light.svg', P('app-icon-1024-light.png'), 1024)
+    render('app-icon-1024-dark.svg', P('app-icon-1024-dark.png'), 1024)
+
+    # full-bleed tiles
+    def tile_big(bg, ink, dot, rx):
+        return svg(512, 512, '0 0 512 512', '<rect width="512" height="512" rx="%s" fill="%s"/>%s' % (fmt(rx), bg, big(pk, ink, dot)), title)
+    W('tile-512-light.svg', tile_big(PAPER, INK, LIGHT_DOT, 112))
+    W('tile-512-dark.svg', tile_big(NIGHT, INK_D, DARK_DOT, 112))
+    W('tile-512-square-light.svg', tile_big(PAPER, INK, LIGHT_DOT, 0))
+    def tile_small(px, bg, ink, dot):
+        r, sw, dr, cs = {16: (5.2, 1.6, 1.9, 1.2), 32: (10.6, 3.2, 3.8, 2.4)}[px]
+        c = px / 2.0
+        return svg(px, px, '0 0 %d %d' % (px, px), '<rect width="%d" height="%d" rx="%s" fill="%s"/>' % (px, px, fmt(px * 0.22), bg) + body(pk, c, c, r, sw, dr, cs, ink, dot), title)
+    W('tile-16-light.svg', tile_small(16, PAPER, INK, LIGHT_DOT))
+    W('tile-32-light.svg', tile_small(32, PAPER, INK, LIGHT_DOT))
+    W('tile-16-dark.svg', tile_small(16, NIGHT, INK_D, DARK_DOT))
+    W('tile-32-dark.svg', tile_small(32, NIGHT, INK_D, DARK_DOT))
+
+    tmp = tempfile.mkdtemp()
+    def tmpng(svgname, px, tag):
+        f = os.path.join(tmp, '%s-%d.png' % (tag, px)); render(svgname, f, px); return f
+    # macOS .icns
+    iconset = os.path.join(tmp, fp + '.iconset'); os.makedirs(iconset)
+    def src_for(px):
+        return 'tile-16-light.svg' if px == 16 else ('tile-32-light.svg' if px == 32 else 'app-icon-1024-light.svg')
+    for name, px in (('icon_16x16', 16), ('icon_16x16@2x', 32), ('icon_32x32', 32), ('icon_32x32@2x', 64), ('icon_128x128', 128),
+                     ('icon_128x128@2x', 256), ('icon_256x256', 256), ('icon_256x256@2x', 512), ('icon_512x512', 512), ('icon_512x512@2x', 1024)):
+        render(src_for(px), os.path.join(iconset, name + '.png'), px)
+    subprocess.run(['iconutil', '-c', 'icns', iconset, '-o', P(fp + '.icns')], check=True)
+    # Windows .ico
+    frames = []
+    for px in (16, 24, 32, 48, 64, 128, 256):
+        src = 'tile-16-light.svg' if px == 16 else ('tile-32-light.svg' if px in (24, 32) else 'tile-512-light.svg')
+        frames.append(tmpng(src, px, 'win'))
+    subprocess.run(['magick'] + frames + [P(fp + '.ico')], check=True)
+    # favicon set
+    if has_dot:
+        dx, dy = dot_xy(16, 16, 10.6, ang)
+        dotel = '<circle class="d" cx="%s" cy="%s" r="3.8"/>' % (fmt(dx), fmt(dy))
+    else:
+        dotel = ''
+    glyph_fav = glyph_svg(gk, 16, 16, 10.6 / 124.5, 2.4, '#000').replace('stroke="#000"', 'class="k"').replace('fill="#000"', 'class="f"')
+    glyph_fav = glyph_fav.replace('<polygon ', '<polygon class="f" ').replace('class="f" points', 'points')
+    fav = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img"><title>%s</title>'
+           '<style>.t{fill:%s}.k{stroke:%s;fill:none}.f{fill:%s;stroke:%s}.d{fill:%s}'
+           '@media (prefers-color-scheme:dark){.t{fill:%s}.k{stroke:%s}.f{fill:%s;stroke:%s}.d{fill:%s}}</style>'
+           '<rect class="t" width="32" height="32" rx="7"/><circle class="k" cx="16" cy="16" r="10.6" stroke-width="3.2"/>%s%s</svg>\n') % (
+        title, PAPER, INK, INK, INK, LIGHT_DOT, NIGHT, INK_D, INK_D, INK_D, DARK_DOT, glyph_fav, dotel)
+    W('favicon.svg', fav)
+    render('tile-32-light.svg', P('favicon-32.png'), 32)
+    render('tile-16-light.svg', P('favicon-16.png'), 16)
+    render('tile-512-square-light.svg', P('apple-touch-icon-180.png'), 180)
+    subprocess.run(['magick', tmpng('tile-16-light.svg', 16, 'fav'), tmpng('tile-32-light.svg', 32, 'fav'), tmpng('tile-512-light.svg', 48, 'fav'), P('favicon.ico')], check=True)
+    shutil.rmtree(tmp)
+
+def main():
+    for pk in BUILD:
+        build(pk)
+    sheet()
+
+# family sheet: all six marks, light and dark, big and small
+def sheet():
+    cell, pad = 200, 40
+    keys = ['planner', 'engineering', 'notes', 'studio', 'account', 'orbyn']
+    W_, H_ = pad + len(keys) * (cell + pad), pad + 2 * (cell + pad)
+    s = '<rect width="%d" height="%d" fill="#e9e8e3"/>' % (W_, H_)
+    for row, (bg, ink, dark) in enumerate(((PAPER, INK, False), (NIGHT, INK_D, True))):
+        y0 = pad + row * (cell + pad)
+        for i, pk in enumerate(keys):
+            x0 = pad + i * (cell + pad)
+            al, ad = PRODUCTS[pk][4], PRODUCTS[pk][5]
+            dot = (ad or INK_D) if dark else (al or INK)
+            s += '<rect x="%d" y="%d" width="%d" height="%d" rx="%d" fill="%s"/>' % (x0, y0, cell, cell, int(cell * .22), bg)
+            s += '<g transform="translate(%d %d) scale(%.5f)">%s</g>' % (x0, y0, cell / 512.0, body(pk, 256, 256, 124.5, 29, 31, 29, ink, dot))
+    open('assets/family-sheet.svg', 'w').write('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" role="img"><title>Orbyn product marks</title>%s</svg>\n' % (W_, H_, W_, H_, s))
+    subprocess.run(['rsvg-convert', '-w', str(W_), 'assets/family-sheet.svg', '-o', 'assets/family-sheet.png'], check=True)
+if __name__ == '__main__':
+    main()

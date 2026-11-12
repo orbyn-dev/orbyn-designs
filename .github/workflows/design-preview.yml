@@ -55,11 +55,51 @@ jobs:
           git diff --name-only "$BASE_SHA" "$HEAD_SHA" > "$RUNNER_TEMP/changed.txt"
           cat "$RUNNER_TEMP/changed.txt"
 
+      - name: Cache the browser
+        id: browser-cache
+        uses: actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('tools/pr-preview/package-lock.json') }}
+
       - name: Install the renderer
         working-directory: tools/pr-preview
         run: |
-          npm ci
-          npx playwright install --with-deps chromium
+          set -uo pipefail
+          # Runs a command up to 5 times, waiting 10, 30, 60 and 120 seconds between tries.
+          retry() {
+            local delays=(10 30 60 120) n=0
+            until "$@"; do
+              if [ "$n" -ge "${#delays[@]}" ]; then
+                echo "giving up after $((n + 1)) tries: $*" >&2
+                return 1
+              fi
+              echo "try $((n + 1)) failed: $*; waiting ${delays[$n]}s" >&2
+              sleep "${delays[$n]}"
+              n=$((n + 1))
+            done
+          }
+          # After repeated DNS failures, the runner's own Azure mirror may be the broken one.
+          apt_update() {
+            sudo apt-get update && return 0
+            sudo sed -i 's#azure\.archive\.ubuntu\.com#archive.ubuntu.com#g' \
+              /etc/apt/sources.list /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.list 2>/dev/null
+            return 1
+          }
+          retry npm ci
+          # The browser download is skipped on a cache hit.
+          if [ "${{ steps.browser-cache.outputs.cache-hit }}" != "true" ]; then
+            retry npx playwright install chromium
+          fi
+          # System libraries: only touch apt when the cached or fresh browser cannot start.
+          probe='import("playwright").then(async ({chromium}) => { const b = await chromium.launch(); await b.close(); })'
+          if node -e "$probe"; then
+            echo "chromium starts without extra system packages"
+          else
+            retry apt_update
+            retry npx playwright install-deps chromium
+            node -e "$probe"
+          fi
 
       - name: Test the renderer
         working-directory: tools/pr-preview

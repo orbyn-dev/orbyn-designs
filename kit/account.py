@@ -182,7 +182,7 @@ def launcher(state="ok"):
     return f'<div class="launch">{head}{search}{body}{foot}</div>'
 
 def desktop(inner, w=1160):
-    return f'<div class="app" style="grid-template-rows:26px minmax(0,1fr)"><div class="menubar"><span class="logo" style="width:14px;height:14px;border-radius:4px"></span><b style="font-weight:500;color:var(--t1)">Orbyn</b><span>Edit</span><span>Window</span><span style="margin-left:auto">Fri 7 Nov 9:41</span></div><div class="dsk">{inner}</div></div>'
+    return f'<div class="app" style="grid-template-rows:26px minmax(0,1fr)"><div class="menubar"><span class="logo" style="width:14px;height:14px;border-radius:4px"></span><b style="font-weight:500;color:var(--t1)">Orbyn</b><span>Edit</span><span>Window</span><span style="margin-left:auto">Sat 7 Nov 9:41</span></div><div class="dsk">{inner}</div></div>'
 
 launch1 = desktop(f'<div style="position:absolute;right:16px;top:8px">{launcher()}</div>')
 launch2 = desktop(f'<div style="position:absolute;left:40px;top:40px;display:flex;gap:28px;align-items:flex-start">{launcher("first")}{launcher("err")}</div>')
