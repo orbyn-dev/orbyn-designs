@@ -1,3 +1,10 @@
+# RETIRED (2026-11-15): do not run or import this file to rebuild artifacts/crew-motion.html.
+# What happened: PR #270 fixed 22 Crew Motion demos directly in the published HTML with kit/fix_crew_motion_pass.py, and
+# the Engineer head that kit/crew_motion.py reads has moved on, so a rebuild from these sources would lose those fixes.
+# artifacts/crew-motion.html is now the source of truth. Edit the HTML, using an idempotent fix script in kit/ that
+# replaces exact strings in the published file (see kit/fix_crew_motion_pass.py and kit/fix_crew_motion_cleanup.py).
+# The helper files (crew_motion_lib.py, crew_motion_d1..d4.py, crew_motion_demos.py, crew_motion*.css and *.js) are kept
+# only as history of how the first version was written; crew_motion.py is the only one that writes the page.
 """Crew Motion demos, set 3: merge queue, Main watched, the Review queue, the digest."""
 from crew_motion_lib import *
 
