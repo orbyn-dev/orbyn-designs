@@ -929,6 +929,7 @@ exec(compile(open(os.path.join(HERE, "fix_crew_final_pass.py"), encoding="utf-8"
 exec(compile(open(os.path.join(HERE, "fix_crew_followup.py"), encoding="utf-8").read(), "fix_crew_followup.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_taskboard.py"), encoding="utf-8").read(), "fix_crew_taskboard.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_leftovers.py"), encoding="utf-8").read(), "fix_crew_leftovers.py", "exec"), globals())
+exec(compile(open(os.path.join(HERE, "fix_flow_live_gaps.py"), encoding="utf-8").read(), "fix_flow_live_gaps.py", "exec"), globals())
 
 # ---------------------------------------------------------------- assemble
 def build():
