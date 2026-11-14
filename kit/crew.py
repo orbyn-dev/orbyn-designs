@@ -941,6 +941,7 @@ exec(compile(open(os.path.join(HERE, "fix_crew_v47_answers.py"), encoding="utf-8
 exec(compile(open(os.path.join(HERE, "fix_crew_guard_classes_c.py"), encoding="utf-8").read(), "fix_crew_guard_classes_c.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_corrections_6.py"), encoding="utf-8").read(), "fix_crew_corrections_6.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_seeded_40_2.py"), encoding="utf-8").read(), "fix_seeded_40_2.py", "exec"), globals())
+exec(compile(open(os.path.join(HERE, "fix_crew_sweep_7.py"), encoding="utf-8").read(), "fix_crew_sweep_7.py", "exec"), globals())
 
 # ---------------------------------------------------------------- assemble
 def build():
