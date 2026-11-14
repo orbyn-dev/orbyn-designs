@@ -937,6 +937,7 @@ exec(compile(open(os.path.join(HERE, "fix_crew_shell_sync.py"), encoding="utf-8"
 exec(compile(open(os.path.join(HERE, "fix_crew_strings_resync.py"), encoding="utf-8").read(), "fix_crew_strings_resync.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_map_lanes_list.py"), encoding="utf-8").read(), "fix_crew_map_lanes_list.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_autonomy_c.py"), encoding="utf-8").read(), "fix_crew_autonomy_c.py", "exec"), globals())
+exec(compile(open(os.path.join(HERE, "fix_crew_v47_answers.py"), encoding="utf-8").read(), "fix_crew_v47_answers.py", "exec"), globals())
 
 # ---------------------------------------------------------------- assemble
 def build():
