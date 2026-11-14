@@ -1,16 +1,17 @@
 """Orbyn Crew designs: builds artifacts/crew-designs.html.
 
-The page reuses the head (tokens, CSS, icons, theme switch script) and the shell
-markup (unified title row, sidebar, thread, side panel) of the published Engineer
-Designs, so Crew is drawn in the same pieces and never forks a second chat.
-Idempotent: re-running rewrites the same file.
+The page reuses the head (tokens, CSS, icons, theme switch script: kit/crew_head_pinned.html) and the shell
+markup (unified title row, sidebar, thread, side panel: kit/crew_shell_pinned.html, a snapshot of the Engineer
+Designs made by kit/crew_shell_snapshot.py), so Crew is drawn in the same pieces and never forks a second chat.
+Idempotent: re-running rewrites the same file. Rebuild: `python3 kit/crew.py` from the repository root (no environment variable, no other input than kit/).
+Resync with a newer Engineer shell: `python3 kit/crew_shell_snapshot.py [--ref <ref>]`, then rebuild and look at the frames that moved.
 Part 1: decisions, placement, Crew map, Taskboard. Part 2: Flow (crew_flow.py). Part 3: levels, join, leases, lanes, route, Needs you (crew_part3.py).
 """
 import os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ART = os.path.join(HERE, "..", "artifacts")
-ENG = open(os.environ.get("ORBYN_CREW_ENG") or os.path.join(ART, "engineer-designs.html"), encoding="utf-8").read()   # ORBYN_CREW_ENG pins the shell source (see the PR body)
+ENG = open(os.path.join(HERE, "crew_shell_pinned.html"), encoding="utf-8").read()   # the Engineer shell, snapshotted by kit/crew_shell_snapshot.py (no moving source)
 OUT = os.path.join(ART, "crew-designs.html")
 
 
@@ -25,7 +26,7 @@ TBC = TB.replace('aria-label="Hide sidebar"', 'aria-label="Show sidebar"')
 SIDE = re.search(r'<aside class="side">.*?</aside>', SHELL, re.S).group(0)
 THREAD_COL = re.search(r'<main class="emain ">(.*?)<aside class="panel">', SHELL, re.S).group(1)  # the ecol, the real thread
 JS = ENG[ENG.rfind("<script>"):]
-HEAD = ENG[:ENG.find('<div class="wrap">')]
+HEAD = open(os.path.join(HERE, "crew_head_pinned.html"), encoding="utf-8").read()   # the pinned page head (tokens and CSS); fix_crew_final_pass.py reads the same file
 
 
 def ic(n, cls="ic sm", st=""):
@@ -932,6 +933,7 @@ exec(compile(open(os.path.join(HERE, "fix_crew_leftovers.py"), encoding="utf-8")
 exec(compile(open(os.path.join(HERE, "fix_flow_live_gaps.py"), encoding="utf-8").read(), "fix_flow_live_gaps.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_flow_all_align.py"), encoding="utf-8").read(), "fix_flow_all_align.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_writes_map_lanes.py"), encoding="utf-8").read(), "fix_crew_writes_map_lanes.py", "exec"), globals())
+exec(compile(open(os.path.join(HERE, "fix_crew_shell_sync.py"), encoding="utf-8").read(), "fix_crew_shell_sync.py", "exec"), globals())
 
 # ---------------------------------------------------------------- assemble
 def build():
