@@ -54,13 +54,23 @@ def glyph_svg(key, cx, cy, k, cs, ink):
 def dot_xy(cx, cy, r, ang):
     return cx + r * math.sin(math.radians(ang)), cy - r * math.cos(math.radians(ang))
 
-def body(pk, cx, cy, r, sw, dot_r, cs, ink, dot, k=None, with_dot=True):
+def fit_dot(n, r, dr, ang):
+    """Small-size dot inside the canvas: the ring stays; a dot that crosses the edge (Planner's 12 o'clock dot) gives half the
+    overflow to a smaller radius and half to a step toward the centre, ending 0.25 px or more clear. Returns (distance, radius)."""
+    dx, dy = dot_xy(n / 2.0, n / 2.0, r, ang)
+    over = dr + 0.25 - min(dx, dy, n - dx, n - dy)
+    if over <= 0:
+        return r, dr
+    half = math.ceil(over / 2 * 20) / 20.0
+    return r - half, dr - half
+
+def body(pk, cx, cy, r, sw, dot_r, cs, ink, dot, k=None, with_dot=True, dot_dist=None):
     t, d, f, ang, al, ad, gk = PRODUCTS[pk]
     k = k if k is not None else r / 124.5
     s = '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="%s" stroke-width="%s"/>' % (fmt(cx), fmt(cy), fmt(r), ink, fmt(sw))
     s += glyph_svg(gk, cx, cy, k, cs, ink)
     if ang is not None and with_dot:
-        x, y = dot_xy(cx, cy, r, ang)
+        x, y = dot_xy(cx, cy, dot_dist if dot_dist is not None else r, ang)
         s += '<circle cx="%s" cy="%s" r="%s" fill="%s"/>' % (fmt(x), fmt(y), fmt(dot_r), dot)
     return s
 
@@ -136,10 +146,13 @@ def build(pk):
     for n in (16, 20, 24):
         r, sw, dr, cs = SMALL[n]
         # The top dot must fit in the small SVG canvas, not be clipped above it.
+        dd = None
         if pk == 'notes':
             r = min(r, n / 2.0 - dr)
+        elif ang is not None:
+            dd, dr = fit_dot(n, r, dr, ang)
         accent = 'var(--logo-accent,%s)' % LIGHT_DOT if al else 'currentColor'
-        W('symbol-%d.svg' % n, svg(n, n, '0 0 %d %d' % (n, n), body(pk, n / 2.0, n / 2.0, r, sw, dr, cs, 'currentColor', accent), title))
+        W('symbol-%d.svg' % n, svg(n, n, '0 0 %d %d' % (n, n), body(pk, n / 2.0, n / 2.0, r, sw, dr, cs, 'currentColor', accent, dot_dist=dd), title))
 
     # tray / menu bar template
     W('tray-template.svg', mono('-1 -1 18 18', 8, 8, 6, 2, 2.4, 1.4, '#000', 0.9, 18, 18))
