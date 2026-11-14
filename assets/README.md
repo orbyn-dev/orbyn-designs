@@ -8,7 +8,7 @@ All six are shown in Components › `logo-family`, and in `family-sheet.svg` / `
 | --- | --- | --- | --- | --- |
 | `planner-logo/` | Orbyn Planner | 12 o'clock | ink | none |
 | `engineering-logo/` | Orbyn Engineering | 1:30 | `c1` blue `#3b82f6` / `#60a5fa` | prompt (chevron, underscore) |
-| `notes-logo/` | Orbyn Notes (and Study) | 4:30 | `c2` green `#16a34a` / `#4ade80` | two lines of text |
+| `notes-logo/` | Orbyn Notes (and Study) | 12 o'clock | ink, matching Planner | two lines of text, second shorter |
 | `studio-logo/` | Orbyn Studio | 7:30 | `c3` purple `#a855f7` / `#c084fc` | play triangle |
 | `account-logo/` | Orbyn Account | 10:30 | `c4` orange `#f97316` / `#fb923c` | person |
 | `orbyn-logo/` | Orbyn (umbrella: orbyn.dev, sign-in, account menu) | none | none | none (the ring alone) |
@@ -35,7 +35,7 @@ Same file set as `engineering-logo/` (its README describes each file in full). `
 
 - Clear space is the dot's diameter (12% of the mark) on every side. Smallest size is 16 px.
 - One app mark per place. The unified 44 px title bar carries no mark on any platform. No attribution line is added to pull requests.
-- Choosing an accent for a new app: a free dot position (eight, 45° apart; five are taken) and a glyph of its own, then a colour from `c1` to `c4` that no neighbouring app uses. Never grey, red or amber.
+- Planner and Notes share the ink dot at 12 o'clock; Notes adds two text lines. Other apps use their own glyph, a free dot position (eight, 45° apart; four are taken) and an accent from `c1` to `c4`. Never grey, red or amber.
 - Never recolour the dot, stretch the mark, or add a shadow, outline or gradient.
 - Copyright line in About panels: "© 2026 Anh Dang".
 
@@ -44,3 +44,7 @@ Same file set as `engineering-logo/` (its README describes each file in full). `
 `python3 kit/logo_family.py` writes every folder except `engineering-logo/` (that one is `python3 kit/logo_engineering.py`),
 and `family-sheet.*`. Tools: `rsvg-convert`, `iconutil` (macOS), ImageMagick `magick`. Edit the scripts, not the files.
 The frames are written by `kit/fix_logo_family.py`.
+
+For the approved Notes mark only: `python kit/logo_family.py --product notes`, then
+`python kit/fix_logo_family.py --refresh-notes`. On hosts without the native tools, install
+`resvg-py==0.5.0` and Pillow for SVG-to-PNG and icon-container export.
