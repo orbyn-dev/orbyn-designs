@@ -239,16 +239,16 @@ def f_family():
             + '<div class="bcol" style="margin-top:20px"><h3 class="bh3">Dark</h3><div class="bbox" style="justify-content:space-around;padding:28px 12px;background:#2a2a2a;color:#f4f3ee">%s</div></div>' % row(True)
             + '<div class="bcol" style="margin-top:20px"><h3 class="bh3">At 24, 20 and 16 px</h3><div class="bbox" style="justify-content:space-around;padding:20px 12px;background:var(--main)">%s</div></div>' % small
             + '<div class="bg2" style="margin-top:24px"><div class="bcol"><h3 class="bh3">What is shared and what changes</h3>%s'
-              '<div class="bcap">Every mark is one ring (radius 124.5, stroke 29 on the 512 grid) with one dot (radius 31) centred on it. What changes from app to app is the glyph inside, the dot’s position round the ring and the dot’s accent.</div></div>'
+              '<div class="bcap">Every app mark on the 512 grid is one ring (radius 124.5, stroke 29) with one dot (radius 31) centred on it; the umbrella mark is the ring alone. What changes from app to app is the glyph inside, the dot’s position round the ring and the dot’s accent. The 24, 20 and 16 px drawings are hand-set, not scaled copies: their ring and dot sizes are set by hand for each size, and the Notes ring is drawn a little smaller.</div></div>'
               '<div class="bcol"><h3 class="bh3">Rules</h3><div class="btab" style="grid-template-columns:120px minmax(0,1fr)">'
               '<b>Clear space</b><span>The dot’s diameter (12%% of the mark) on every side.</span>'
-              '<b>Smallest size</b><span>16 px full colour, with the hand-set 16, 20 and 24 px drawings. Never scale the large file down.</span>'
+              '<b>Smallest size</b><span>16 px, with the hand-set 16, 20 and 24 px drawings. Never scale the large file down.</span>'
               '<b>Pairing</b><span>One app mark per place. A launcher, the update list or this sheet may show several, always at one size, each with its name beside it, left to right in the order Planner, Engineering, Notes, Studio, Account. The umbrella mark (the ring alone) stands for Orbyn itself: the website, the sign-in and the account menu.</span>'
               '<b>Choosing the accent</b><span>Planner and Notes share an ink dot at 12 o’clock; Notes is distinguished by its two text lines. Other apps use a free dot position (the ring has eight, 45° apart; four are taken) and their own glyph and accent: blue for Engineering, purple for Studio, orange for Account. Never use red or amber (those mean failed and needs you).</span>'
               '<b>Study</b><span>Study lives inside Orbyn Notes and has no mark of its own.</span>'
               '<b>Never</b><span>Recolour the dot to something else, stretch the mark, add a shadow, outline or gradient, or put a mark in the unified title bar.</span></div></div></div>' % table)
     return sec('logo-family', 'Brand · The Orbyn family of marks',
-               'All six Orbyn marks together: Planner, Engineering, Notes (with Study), Studio, Account and the umbrella mark used by orbyn.dev. Files: assets/<product>-logo/ for each, and assets/family-sheet.svg and .png with all six in light and dark; assets/README.md lists every file.',
+               'All six Orbyn marks together: Planner, Engineering, Notes (with Study), Studio, Account and the umbrella mark used by orbyn.dev. Files: assets/&lt;product&gt;-logo/ for each, and assets/family-sheet.svg and .png with all six in light and dark; assets/README.md lists every file.',
                body, 'planner')
 
 # ---------------- insertion ----------------
