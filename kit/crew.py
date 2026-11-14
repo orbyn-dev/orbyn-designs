@@ -10,7 +10,7 @@ import os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ART = os.path.join(HERE, "..", "artifacts")
-ENG = open(os.path.join(ART, "engineer-designs.html"), encoding="utf-8").read()
+ENG = open(os.environ.get("ORBYN_CREW_ENG") or os.path.join(ART, "engineer-designs.html"), encoding="utf-8").read()   # ORBYN_CREW_ENG pins the shell source (see the PR body)
 OUT = os.path.join(ART, "crew-designs.html")
 
 
@@ -931,6 +931,7 @@ exec(compile(open(os.path.join(HERE, "fix_crew_taskboard.py"), encoding="utf-8")
 exec(compile(open(os.path.join(HERE, "fix_crew_leftovers.py"), encoding="utf-8").read(), "fix_crew_leftovers.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_flow_live_gaps.py"), encoding="utf-8").read(), "fix_flow_live_gaps.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_flow_all_align.py"), encoding="utf-8").read(), "fix_flow_all_align.py", "exec"), globals())
+exec(compile(open(os.path.join(HERE, "fix_crew_writes_map_lanes.py"), encoding="utf-8").read(), "fix_crew_writes_map_lanes.py", "exec"), globals())
 
 # ---------------------------------------------------------------- assemble
 def build():
