@@ -55,8 +55,8 @@ def _native21(cmd, worker, task):
            f'<div style="font-family:{_MONO20};font-size:11.5px;line-height:1.5;padding:8px 10px;margin-top:10px;border-radius:7px;background:rgba(127,127,127,.16);color:var(--t1);overflow-wrap:break-word">{cmd}</div>'
            f'<div style="margin-top:10px;font-size:12px;line-height:1.5;color:var(--t2)">Worker: {worker}<br>Task: {task}</div>'
            '<div style="margin-top:10px;font-size:12px;line-height:1.5;color:var(--t1)">This approves this one command. It cannot be reused.</div>'
-           f'<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px"><span style="{_BTN20};background:rgba(127,127,127,.22);color:var(--t1)">Approve once</span>'
-           f'<span style="{_BTN20};background:#0b63ce;color:#fff;font-weight:500">Cancel</span></div></div></div>')
+           f'<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px"><span style="{_BTN20};background:rgba(127,127,127,.22);color:var(--t1)">Cancel</span>'
+           f'<span style="{_BTN20};background:#0b63ce;color:#fff;font-weight:500">Approve once</span></div></div></div>')
     # centred on the area left of the 420 px drawer, so the denied card (and its button) stays readable behind the scrim
     return f'<div class="cwov"><div style="margin-right:420px">{box}</div></div>'
 
@@ -69,7 +69,7 @@ _g, _id, _t, _d, _s = SECTIONS[_i]
 SECTIONS[_i] = (_g, _id, "Guard: approve it yourself, once",
                 "“Approve it myself”, on a denied command or a Needs you item, is the same action as Approve once: it hands off to the system dialog, the one drawn by the operating system, not by Orbyn’s screens (see “Approve once: the system dialog”). "
                 "Here the command was denied because no second vendor is signed in, the denied card stays open with its target and its reason, and pressing “Approve it myself” opens the dialog over it: “Approve this command once?”, the exact command, the worker and the task, "
-                "“This approves this one command. It cannot be reused.”, and two buttons, Approve once and Cancel, with Cancel the default. Nothing runs until Approve once is pressed there. You can do this in any mode. It is logged, it doesn’t count as a second key, "
+                "“This approves this one command. It cannot be reused.”, and two buttons: Approve once, the first button and so the default button on macOS and Windows (the OS lays it out last, with the default look), and Cancel. Escape or closing the dialog cancels; approving needs a click on Approve once. Nothing runs until Approve once is pressed there. You can do this in any mode. It is logged, it doesn’t count as a second key, "
                 "and it can’t be applied to several commands at once. It needs the Orbyn desktop app: in a plain browser tab the card says “Approving once needs the Orbyn desktop app.” (see “Approve once in a browser tab”) and keeps its other buttons. "
                 "The OS draws the dialog, so Windows and Linux look different; only its text and its two buttons are Orbyn’s. Sample: commands and targets are examples. Workers run as you, with your machine’s permissions.",
                 _new_frame)
@@ -84,6 +84,15 @@ _p21_sub("guard-approved-person", "A command you approved yourself is logged as 
 
 # ================================================================ PART 2: what .orbyn/crew.json holds in v1
 _FILE21 = "the review lanes (a repo rule can add a lane or tighten one, never remove one), the hosts the repo allows, the repository’s own checks and the path classes"
+
+# --- the system dialog: Approve once is the first (OK) button and Cancel the cancel button (macOS and Windows make the first button the default)
+_p21_sub("approval-confirm",
+         f'<span style="{_BTN20};background:rgba(127,127,127,.22);color:var(--t1)">Approve once</span><span style="{_BTN20};background:#0b63ce;color:#fff;font-weight:500">Cancel</span>',
+         f'<span style="{_BTN20};background:rgba(127,127,127,.22);color:var(--t1)">Cancel</span><span style="{_BTN20};background:#0b63ce;color:#fff;font-weight:500">Approve once</span>')
+_p21_sub("approval-confirm",
+         "The buttons are Approve once and Cancel, and Cancel is the default button, so Return and Esc close the dialog and nothing runs. The approval goes through when Approve once is pressed there.",
+         "The buttons are Approve once, the first button and so the default button on macOS and Windows (the OS lays it out last, with the default look), and Cancel. Escape or closing the dialog cancels; approving needs a click on Approve once. The approval goes through when Approve once is pressed there.",
+         where="d")
 
 # --- crew-decisions
 _p21_sub("crew-decisions", "stages skipped by a repo rule", "skipped stages")
