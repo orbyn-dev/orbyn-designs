@@ -934,6 +934,7 @@ exec(compile(open(os.path.join(HERE, "fix_flow_live_gaps.py"), encoding="utf-8")
 exec(compile(open(os.path.join(HERE, "fix_flow_all_align.py"), encoding="utf-8").read(), "fix_flow_all_align.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_writes_map_lanes.py"), encoding="utf-8").read(), "fix_crew_writes_map_lanes.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_shell_sync.py"), encoding="utf-8").read(), "fix_crew_shell_sync.py", "exec"), globals())
+exec(compile(open(os.path.join(HERE, "fix_crew_strings_resync.py"), encoding="utf-8").read(), "fix_crew_strings_resync.py", "exec"), globals())
 
 # ---------------------------------------------------------------- assemble
 def build():
