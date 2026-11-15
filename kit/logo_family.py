@@ -2,8 +2,9 @@
 Orbyn umbrella mark, plus assets/family-sheet.svg/.png. Same system as Orbyn Engineering (kit/logo_engineering.py
 builds assets/engineering-logo/ and is not touched): a ring (radius 124.5, stroke 29 on the 512 grid), a dot (radius 31)
 centred on the ring, a glyph inside. The dot's position and accent colour, and the glyph, tell the apps apart.
-Idempotent: rewrites the same bytes. Tools: rsvg-convert, iconutil, ImageMagick magick. Run from the repo root."""
-import math, os, subprocess, shutil, tempfile
+Idempotent: rewrites the same bytes. Native tools: rsvg-convert, iconutil, ImageMagick magick.
+Portable fallback: resvg-py and Pillow. Use --product notes to rebuild Notes only. Run from the repo root."""
+import argparse, math, os, subprocess, shutil, tempfile
 
 INK, PAPER, NIGHT = '#1a1a1a', '#f4f3ee', '#101010'
 INK_D = '#f4f3ee'
@@ -12,7 +13,7 @@ INK_D = '#f4f3ee'
 PRODUCTS = {
     'planner':     ('Orbyn Planner',     'planner-logo',     'Orbyn-Planner',     0,   None,      None,      None),
     'engineering': ('Orbyn Engineering', 'engineering-logo', 'Orbyn-Engineering', 45,  '#3b82f6', '#60a5fa', 'prompt'),
-    'notes':       ('Orbyn Notes',       'notes-logo',       'Orbyn-Notes',       135, '#16a34a', '#4ade80', 'lines'),
+    'notes':       ('Orbyn Notes',       'notes-logo',       'Orbyn-Notes',       0,   None,      None,      'lines'),
     'studio':      ('Orbyn Studio',      'studio-logo',      'Orbyn-Studio',      225, '#a855f7', '#c084fc', 'play'),
     'account':     ('Orbyn Account',     'account-logo',     'Orbyn-Account',     315, '#f97316', '#fb923c', 'person'),
     'orbyn':       ('Orbyn',             'orbyn-logo',       'Orbyn',             None, None,     None,      None),
@@ -53,13 +54,23 @@ def glyph_svg(key, cx, cy, k, cs, ink):
 def dot_xy(cx, cy, r, ang):
     return cx + r * math.sin(math.radians(ang)), cy - r * math.cos(math.radians(ang))
 
-def body(pk, cx, cy, r, sw, dot_r, cs, ink, dot, k=None, with_dot=True):
+def fit_dot(n, r, dr, ang):
+    """Small-size dot inside the canvas: the ring stays; a dot that crosses the edge (Planner's 12 o'clock dot) gives half the
+    overflow to a smaller radius and half to a step toward the centre, ending 0.25 px or more clear. Returns (distance, radius)."""
+    dx, dy = dot_xy(n / 2.0, n / 2.0, r, ang)
+    over = dr + 0.25 - min(dx, dy, n - dx, n - dy)
+    if over <= 0:
+        return r, dr
+    half = math.ceil(over / 2 * 20) / 20.0
+    return r - half, dr - half
+
+def body(pk, cx, cy, r, sw, dot_r, cs, ink, dot, k=None, with_dot=True, dot_dist=None):
     t, d, f, ang, al, ad, gk = PRODUCTS[pk]
     k = k if k is not None else r / 124.5
     s = '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="%s" stroke-width="%s"/>' % (fmt(cx), fmt(cy), fmt(r), ink, fmt(sw))
     s += glyph_svg(gk, cx, cy, k, cs, ink)
     if ang is not None and with_dot:
-        x, y = dot_xy(cx, cy, r, ang)
+        x, y = dot_xy(cx, cy, dot_dist if dot_dist is not None else r, ang)
         s += '<circle cx="%s" cy="%s" r="%s" fill="%s"/>' % (fmt(x), fmt(y), fmt(dot_r), dot)
     return s
 
@@ -72,6 +83,33 @@ SMALL = {16: (6, 2, 2.4, 1.4), 20: (8, 2, 2.8, 1.7), 24: (9.75, 2.5, 3.3, 2.0)}
 def svg(w, h, vb, inner, title):
     return '<svg xmlns="http://www.w3.org/2000/svg" width="%s" height="%s" viewBox="%s" role="img"><title>%s</title>%s</svg>\n' % (fmt(w), fmt(h), vb, title, inner)
 
+
+def render_svg(source, destination, width, height=None):
+    """Use librsvg when available, or the portable resvg-py wheel."""
+    if shutil.which('rsvg-convert'):
+        args = ['rsvg-convert', '-w', str(width)]
+        if height is not None:
+            args += ['-h', str(height)]
+        subprocess.run(args + [source, '-o', destination], check=True)
+    else:
+        import resvg_py
+        with open(destination, 'wb') as output:
+            output.write(resvg_py.svg_to_bytes(svg_path=source, width=width, height=height))
+
+
+def icon_container(destination, frames, format_name):
+    """Pillow writes the same icon containers on Windows, macOS and Linux."""
+    from contextlib import ExitStack
+    from PIL import Image
+    with ExitStack() as stack:
+        images = [stack.enter_context(Image.open(path)) for path in frames]
+        largest = max(images, key=lambda image: image.width)
+        options = {'append_images': images}
+        if format_name == 'ICO':
+            options['sizes'] = [image.size for image in images]
+        largest.save(destination, format=format_name, **options)
+
+
 def build(pk):
     title, d, fp, ang, al, ad, gk = PRODUCTS[pk]
     OUT = os.path.join('assets', d)
@@ -80,7 +118,7 @@ def build(pk):
     def P(name):
         return os.path.join(OUT, name)
     def render(svgname, pngpath, px):
-        subprocess.run(['rsvg-convert', '-w', str(px), '-h', str(px), P(svgname), '-o', pngpath], check=True)
+        render_svg(P(svgname), pngpath, px, px)
     LIGHT_DOT = al or INK
     DARK_DOT = ad or INK_D
     has_dot = ang is not None
@@ -107,16 +145,22 @@ def build(pk):
     # 3 small sizes: ring and glyph take the text colour, the dot takes --logo-accent
     for n in (16, 20, 24):
         r, sw, dr, cs = SMALL[n]
+        # The top dot must fit in the small SVG canvas, not be clipped above it.
+        dd = None
+        if pk == 'notes':
+            r = min(r, n / 2.0 - dr)
+        elif ang is not None:
+            dd, dr = fit_dot(n, r, dr, ang)
         accent = 'var(--logo-accent,%s)' % LIGHT_DOT if al else 'currentColor'
-        W('symbol-%d.svg' % n, svg(n, n, '0 0 %d %d' % (n, n), body(pk, n / 2.0, n / 2.0, r, sw, dr, cs, 'currentColor', accent), title))
+        W('symbol-%d.svg' % n, svg(n, n, '0 0 %d %d' % (n, n), body(pk, n / 2.0, n / 2.0, r, sw, dr, cs, 'currentColor', accent, dot_dist=dd), title))
 
     # tray / menu bar template
     W('tray-template.svg', mono('-1 -1 18 18', 8, 8, 6, 2, 2.4, 1.4, '#000', 0.9, 18, 18))
     for sc, px in ((1, 18), (2, 36)):
-        subprocess.run(['rsvg-convert', '-w', str(px), '-h', str(px), P('tray-template.svg'), '-o', P('tray-template%s.png' % ('' if sc == 1 else '@2x'))], check=True)
-    W('tray-template-white.svg', open(P('tray-template.svg')).read().replace('#000', '#fff'))
+        render('tray-template.svg', P('tray-template%s.png' % ('' if sc == 1 else '@2x')), px)
+    W('tray-template-white.svg', mono('-1 -1 18 18', 8, 8, 6, 2, 2.4, 1.4, '#fff', 0.9, 18, 18))
     for sc, px in ((1, 18), (2, 36)):
-        subprocess.run(['rsvg-convert', '-w', str(px), '-h', str(px), P('tray-template-white.svg'), '-o', P('tray-template-white%s.png' % ('' if sc == 1 else '@2x'))], check=True)
+        render('tray-template-white.svg', P('tray-template-white%s.png' % ('' if sc == 1 else '@2x')), px)
 
     # 2 macOS app icon: 1024 canvas, 824 body, radius 184 (Apple template), no shadow
     K = 824 / 512.0
@@ -134,6 +178,8 @@ def build(pk):
     W('tile-512-light.svg', tile_big(PAPER, INK, LIGHT_DOT, 112))
     W('tile-512-dark.svg', tile_big(NIGHT, INK_D, DARK_DOT, 112))
     W('tile-512-square-light.svg', tile_big(PAPER, INK, LIGHT_DOT, 0))
+    render('tile-512-light.svg', P('tile-512-light.png'), 512)
+    render('tile-512-dark.svg', P('tile-512-dark.png'), 512)
     def tile_small(px, bg, ink, dot):
         r, sw, dr, cs = {16: (5.2, 1.6, 1.9, 1.2), 32: (10.6, 3.2, 3.8, 2.4)}[px]
         c = px / 2.0
@@ -153,13 +199,19 @@ def build(pk):
     for name, px in (('icon_16x16', 16), ('icon_16x16@2x', 32), ('icon_32x32', 32), ('icon_32x32@2x', 64), ('icon_128x128', 128),
                      ('icon_128x128@2x', 256), ('icon_256x256', 256), ('icon_256x256@2x', 512), ('icon_512x512', 512), ('icon_512x512@2x', 1024)):
         render(src_for(px), os.path.join(iconset, name + '.png'), px)
-    subprocess.run(['iconutil', '-c', 'icns', iconset, '-o', P(fp + '.icns')], check=True)
+    if shutil.which('iconutil'):
+        subprocess.run(['iconutil', '-c', 'icns', iconset, '-o', P(fp + '.icns')], check=True)
+    else:
+        icon_container(P(fp + '.icns'), [os.path.join(iconset, name) for name in sorted(os.listdir(iconset))], 'ICNS')
     # Windows .ico
     frames = []
     for px in (16, 24, 32, 48, 64, 128, 256):
         src = 'tile-16-light.svg' if px == 16 else ('tile-32-light.svg' if px in (24, 32) else 'tile-512-light.svg')
         frames.append(tmpng(src, px, 'win'))
-    subprocess.run(['magick'] + frames + [P(fp + '.ico')], check=True)
+    if shutil.which('magick'):
+        subprocess.run(['magick'] + frames + [P(fp + '.ico')], check=True)
+    else:
+        icon_container(P(fp + '.ico'), frames, 'ICO')
     # favicon set
     if has_dot:
         dx, dy = dot_xy(16, 16, 10.6, ang)
@@ -177,11 +229,18 @@ def build(pk):
     render('tile-32-light.svg', P('favicon-32.png'), 32)
     render('tile-16-light.svg', P('favicon-16.png'), 16)
     render('tile-512-square-light.svg', P('apple-touch-icon-180.png'), 180)
-    subprocess.run(['magick', tmpng('tile-16-light.svg', 16, 'fav'), tmpng('tile-32-light.svg', 32, 'fav'), tmpng('tile-512-light.svg', 48, 'fav'), P('favicon.ico')], check=True)
+    fav_frames = [tmpng('tile-16-light.svg', 16, 'fav'), tmpng('tile-32-light.svg', 32, 'fav'), tmpng('tile-512-light.svg', 48, 'fav')]
+    if shutil.which('magick'):
+        subprocess.run(['magick'] + fav_frames + [P('favicon.ico')], check=True)
+    else:
+        icon_container(P('favicon.ico'), fav_frames, 'ICO')
     shutil.rmtree(tmp)
 
 def main():
-    for pk in BUILD:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--product', action='append', choices=BUILD, help='Build only this product (repeatable).')
+    args = parser.parse_args()
+    for pk in args.product or BUILD:
         build(pk)
     sheet()
 
@@ -200,6 +259,6 @@ def sheet():
             s += '<rect x="%d" y="%d" width="%d" height="%d" rx="%d" fill="%s"/>' % (x0, y0, cell, cell, int(cell * .22), bg)
             s += '<g transform="translate(%d %d) scale(%.5f)">%s</g>' % (x0, y0, cell / 512.0, body(pk, 256, 256, 124.5, 29, 31, 29, ink, dot))
     open('assets/family-sheet.svg', 'w').write('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" role="img"><title>Orbyn product marks</title>%s</svg>\n' % (W_, H_, W_, H_, s))
-    subprocess.run(['rsvg-convert', '-w', str(W_), 'assets/family-sheet.svg', '-o', 'assets/family-sheet.png'], check=True)
+    render_svg('assets/family-sheet.svg', 'assets/family-sheet.png', W_)
 if __name__ == '__main__':
     main()

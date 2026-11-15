@@ -12,8 +12,8 @@ PR = {  # key: name, dir, accent var, dot position, glyph words, kind, tagline, 
                     tag='Tasks, lists, projects and calendar.', file='planner-designs.html', light=None),
     'engineering': dict(name='Orbyn Engineering', d='engineering-logo', var='--c1', pos='1:30', angle=45, glyph='a prompt: a chevron and an underscore', kind='desktop',
                         tag='A workspace for coding agents.', file='engineer-designs.html', light='#3b82f6'),
-    'notes': dict(name='Orbyn Notes', d='notes-logo', var='--c2', pos='4:30', angle=135, glyph='two lines of text, the second shorter', kind='desktop',
-                  tag='Encrypted notes and pages.', file='notes-designs.html', light='#16a34a'),
+    'notes': dict(name='Orbyn Notes', d='notes-logo', var=None, pos='12 o’clock', angle=0, glyph='two lines of text, the second shorter', kind='desktop',
+                  tag='Encrypted notes and pages.', file='notes-designs.html', light=None),
     'studio': dict(name='Orbyn Studio', d='studio-logo', var='--c3', pos='7:30', angle=225, glyph='a play triangle', kind='desktop',
                    tag='Films, lyric videos and demos, made from code.', file='studio-designs.html', light='#a855f7'),
     'account': dict(name='Orbyn Account', d='account-logo', var='--c4', pos='10:30', angle=315, glyph='a person: a head over rounded shoulders', kind='web',
@@ -63,7 +63,7 @@ def symbols(pk):
     out = '<symbol id="m-%s" viewBox="0 0 512 512">%s</symbol>' % (pk, big)
     for n in (16, 20, 24):
         out += '<symbol id="m-%s-%d" viewBox="0 0 %d %d">%s</symbol>' % (pk, n, n, n, inner(d + 'symbol-%d.svg' % n))
-    tray = inner(d + 'tray-template.svg').replace('#000', 'currentColor')
+    tray = re.sub(r'(<defs>.*?</defs>)|#000', lambda match: match.group(1) or 'currentColor', inner(d + 'tray-template.svg'), flags=re.S)
     out += '<symbol id="m-%s-tray" viewBox="-1 -1 18 18">%s</symbol>' % (pk, tray)
     return out
 
@@ -107,7 +107,10 @@ def construction(pk, px):
 # ---------------- frames ----------------
 def f_mark(pk):
     p = PR[pk]
-    dotline = ('The dot sits at %s on the ring%s.' % (p['pos'], (' and is %s' % ('ink, like Planner’s shipped icon' if pk == 'planner' else 'the app’s accent colour (' + p['var'].replace('--', '') + ')')))) if p['angle'] is not None else 'There is no dot: the umbrella mark is the ring alone.'
+    # These two swatches demonstrate fixed light/dark variants in every gallery theme.
+    light_mark = file_svg(A + p['d'] + '/symbol.svg', 170)
+    dark_mark = file_svg(A + p['d'] + '/symbol-dark.svg', 170)
+    dotline = ('The dot sits at %s on the ring%s.' % (p['pos'], (' and is %s' % ('ink, like Planner’s shipped icon' if pk == 'planner' else 'ink, matching Planner’s mark' if pk == 'notes' else 'the app’s accent colour (' + p['var'].replace('--', '') + ')')))) if p['angle'] is not None else 'There is no dot: the umbrella mark is the ring alone.'
     gl = 'Inside the ring: %s.' % p['glyph'] if pk not in ('planner', 'orbyn') else ('The ring and the dot, nothing inside.' if pk == 'planner' else 'The ring alone, nothing inside.')
     body = (
         '<div class="bg3"><div class="bcol"><h3 class="bh3">The mark</h3><div class="bbox" style="gap:16px">'
@@ -119,7 +122,7 @@ def f_mark(pk):
         '<div class="bcol"><h3 class="bh3">Clear space and size</h3><div class="bbox" style="gap:28px">'
         '<span style="outline:1px dashed var(--t3);outline-offset:0;padding:16px;display:inline-block">%s</span><span class="mk" style="display:flex;gap:12px;align-items:flex-end">%s%s%s</span></div>'
         '<div class="btab"><b>Clear space</b><span>The dot’s diameter (12%% of the mark) on every side.</span><b>Smallest size</b><span>16 px, full colour.</span><b>Small sizes</b><span>Use the 16, 20 and 24 px drawings, never a scaled-down large file.</span></div></div></div>'
-        % (LT + ';' + acc(pk), mk('m-' + pk, 170), DK + ';' + acc(pk), mk('m-' + pk, 170), dotline, gl, construction(pk, 330),
+        % (LT + ';' + acc(pk), light_mark, DK + ';' + acc(pk), dark_mark, dotline, gl, construction(pk, 330),
            mk('m-' + pk, 130), mk('m-%s-24' % pk, 24), mk('m-%s-20' % pk, 20), mk('m-%s-16' % pk, 16)))
     return sec('logo-mark', 'Brand · The mark',
                '%s’s mark, in the family of the Orbyn apps: a ring with a dot on it, and a glyph that says what the app is for. Files: assets/%s/symbol.svg (full colour), symbol-dark.svg and symbol-mono.svg (currentColor, the dot knocked out of the ring). All six marks are together in Components › logo-family.' % (p['name'], p['d']),
@@ -144,7 +147,7 @@ def f_icon(pk):
         '<b>Windows and web</b><span>Windows uses the full-bleed tile as one .ico with 16, 24, 32, 48, 64, 128 and 256 px. The favicon is the 32 px tile and follows the browser’s light or dark setting.</span></div>'
         % (app_icon(pk, 'app-icon-1024-light.svg', 300), app_icon(pk, 'app-icon-1024-dark.svg', 300),
            app_icon(pk, 'app-icon-1024-light.svg', 64), app_icon(pk, 'app-icon-1024-dark.svg', 64), app_icon(pk, 'app-icon-1024-light.svg', 40),
-           ('ink (no colour)' if pk == 'planner' else '%s, %s in light, lightened in dark' % (p['var'].replace('--', ''), p['light']))))
+           ('ink (no colour)' if not p['var'] else '%s, %s in light, lightened in dark' % (p['var'].replace('--', ''), p['light']))))
     return sec('logo-app-icon', 'Brand · App icon, light and dark',
                'The macOS app icon in both variants, on the Apple template. Files: assets/%s/app-icon-1024-light.svg and .png, app-icon-1024-dark.svg and .png, and %s.icns built from them. Windows: %s.ico. Web: favicon.svg, favicon-16.png, favicon-32.png, apple-touch-icon-180.png, favicon.ico.' % (d, fp, fp),
                body, pk)
@@ -179,7 +182,7 @@ def f_small(pk):
                   file_svg(A + p['d'] + '/tile-16-light.svg', 16), file_svg(A + p['d'] + '/tile-32-light.svg', 32), file_svg(A + p['d'] + '/tile-512-light.svg', 64)))
     body = ('<div class="bg3">%s</div>%s<div class="btab" style="margin-top:20px"><b>Where</b><span>%s. The unified 44 px title bar carries no mark on any platform.</span>'
             '<b>Colour</b><span>Ring and glyph take the text colour of the place they sit in. The dot takes --logo-accent (%s). Files: assets/%s/symbol-16.svg, symbol-20.svg, symbol-24.svg. Never scale the large file down.</span>'
-            '<b>16 px check</b><span>At 16 px the six Orbyn marks differ by glyph, by dot position and by colour (see Components › logo-family), so no two are taken for each other.</span></div>'
+            '<b>16 px check</b><span>At 16 px the glyph distinguishes Notes from Planner, which shares its ink top dot. The other apps add their own dot position and colour (see Components › logo-family).</span></div>'
             % (cols, web, rowsA, 'the app’s accent, ' + p['var'].replace('--', '') if p['var'] else 'ink', p['d']))
     return sec('logo-small-sizes', 'Brand · Small sizes: 16, 20 and 24 px',
                'Three drawings of %s’s mark for rows, headers and tabs, each set on the pixel grid rather than scaled from the large file. Shown at their real size on a selected and a plain row, then magnified.' % p['name'],
@@ -224,26 +227,28 @@ def f_family():
         pass
     def tile_ic(pk, px, dark):
         st = (DK if dark else LT) + ';width:%dpx;height:%dpx;border-radius:%dpx' % (px, px, int(px * .22))
-        return '<span class="mkt" style="%s;%s">%s</span>' % (st, acc(pk), mk('m-' + pk, int(px * .7)))
+        filename = 'symbol-dark.svg' if dark else 'symbol.svg'
+        fixed_mark = file_svg(A + PR[pk]['d'] + '/' + filename, int(px * .7))
+        return '<span class="mkt" style="%s;%s">%s</span>' % (st, acc(pk), fixed_mark)
     row = lambda dark: ''.join('<div class="bcol" style="align-items:center"><span>%s</span><b class="bh3" style="color:inherit">%s</b></div>' % (tile_ic(pk, 120, dark), PR[pk]['name']) for pk in keys)
     small = ''.join('<div class="bcol" style="align-items:center;gap:8px"><span style="display:flex;gap:10px;align-items:flex-end">%s%s%s</span><span class="bcap">%s</span></div>'
                     % (mk('m-%s-24' % pk, 24, ' style="%s"' % acc(pk)), mk('m-%s-20' % pk, 20, ' style="%s"' % acc(pk)), mk('m-%s-16' % pk, 16, ' style="%s"' % acc(pk)), PR[pk]['name'].replace('Orbyn ', '') or 'Orbyn') for pk in keys)
     table = ('<div class="btab btab2" style="grid-template-columns:130px 90px 90px minmax(0,1fr)"><b>App</b><b>Dot at</b><b>Accent</b><b>Glyph</b>'
-             + ''.join('<span>%s</span><span>%s</span><span>%s</span><span>%s</span>' % (PR[pk]['name'], PR[pk]['pos'], (PR[pk]['var'].replace('--', '') if PR[pk]['var'] else ('ink' if pk == 'planner' else 'none')), PR[pk]['glyph']) for pk in keys) + '</div>')
+             + ''.join('<span>%s</span><span>%s</span><span>%s</span><span>%s</span>' % (PR[pk]['name'], PR[pk]['pos'], (PR[pk]['var'].replace('--', '') if PR[pk]['var'] else ('ink' if pk in ('planner', 'notes') else 'none')), PR[pk]['glyph']) for pk in keys) + '</div>')
     body = ('<div class="bcol"><h3 class="bh3">Light</h3><div class="bbox" style="justify-content:space-around;padding:28px 12px;background:#e9e8e3;color:#1a1a1a">%s</div></div>' % row(False)
             + '<div class="bcol" style="margin-top:20px"><h3 class="bh3">Dark</h3><div class="bbox" style="justify-content:space-around;padding:28px 12px;background:#2a2a2a;color:#f4f3ee">%s</div></div>' % row(True)
             + '<div class="bcol" style="margin-top:20px"><h3 class="bh3">At 24, 20 and 16 px</h3><div class="bbox" style="justify-content:space-around;padding:20px 12px;background:var(--main)">%s</div></div>' % small
             + '<div class="bg2" style="margin-top:24px"><div class="bcol"><h3 class="bh3">What is shared and what changes</h3>%s'
-              '<div class="bcap">Every mark is one ring (radius 124.5, stroke 29 on the 512 grid) with one dot (radius 31) centred on it. What changes from app to app is the glyph inside, the dot’s position round the ring and the dot’s accent.</div></div>'
+              '<div class="bcap">Every app mark on the 512 grid is one ring (radius 124.5, stroke 29) with one dot (radius 31) centred on it; the umbrella mark is the ring alone. What changes from app to app is the glyph inside, the dot’s position round the ring and the dot’s accent. The 24, 20 and 16 px drawings are hand-set, not scaled copies: their ring and dot sizes are set by hand for each size, and the Notes ring is drawn a little smaller.</div></div>'
               '<div class="bcol"><h3 class="bh3">Rules</h3><div class="btab" style="grid-template-columns:120px minmax(0,1fr)">'
               '<b>Clear space</b><span>The dot’s diameter (12%% of the mark) on every side.</span>'
-              '<b>Smallest size</b><span>16 px full colour, with the hand-set 16, 20 and 24 px drawings. Never scale the large file down.</span>'
+              '<b>Smallest size</b><span>16 px, with the hand-set 16, 20 and 24 px drawings. Never scale the large file down.</span>'
               '<b>Pairing</b><span>One app mark per place. A launcher, the update list or this sheet may show several, always at one size, each with its name beside it, left to right in the order Planner, Engineering, Notes, Studio, Account. The umbrella mark (the ring alone) stands for Orbyn itself: the website, the sign-in and the account menu.</span>'
-              '<b>Choosing the accent</b><span>Dot colours come from the four content colours c1 to c4, never grey and never red or amber (those mean failed and needs you). A new app takes a free dot position (the ring has eight, 45° apart; five are taken) and a glyph of its own, then the colour no neighbouring app uses: today blue is Engineering, green Notes, purple Studio, orange Account. Planner’s dot is ink, as in its shipped icon, because Planner is the family’s base.</span>'
+              '<b>Choosing the accent</b><span>Planner and Notes share an ink dot at 12 o’clock; Notes is distinguished by its two text lines. Other apps use a free dot position (the ring has eight, 45° apart; four are taken) and their own glyph and accent: blue for Engineering, purple for Studio, orange for Account. Never use red or amber (those mean failed and needs you).</span>'
               '<b>Study</b><span>Study lives inside Orbyn Notes and has no mark of its own.</span>'
               '<b>Never</b><span>Recolour the dot to something else, stretch the mark, add a shadow, outline or gradient, or put a mark in the unified title bar.</span></div></div></div>' % table)
     return sec('logo-family', 'Brand · The Orbyn family of marks',
-               'All six Orbyn marks together: Planner, Engineering, Notes (with Study), Studio, Account and the umbrella mark used by orbyn.dev. Files: assets/<product>-logo/ for each, and assets/family-sheet.svg and .png with all six in light and dark; assets/README.md lists every file.',
+               'All six Orbyn marks together: Planner, Engineering, Notes (with Study), Studio, Account and the umbrella mark used by orbyn.dev. Files: assets/&lt;product&gt;-logo/ for each, and assets/family-sheet.svg and .png with all six in light and dark; assets/README.md lists every file.',
                body, 'planner')
 
 # ---------------- insertion ----------------
@@ -288,7 +293,7 @@ def run():
         'planner': ('p-today-empty', [('<div class="empty" style="align-items:flex-start;padding:30px 0"><h4>', '<div class="empty" style="align-items:flex-start;padding:30px 0"><span class="mk" style="color:var(--t3);%s">%s</span><h4>' % (acc('planner'), mk('m-planner', 48)))],
                     'Planner’s empty Today with the mark above the headline: the 48 px mark in the tertiary colour, left-aligned with the text. The mark appears only on blank screens and in About, never in the sidebar or the unified title bar.'),
         'notes': ('empty-library', [('<span class="icb fill" style="width:40px;height:40px;border-radius:12px"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg></span>', '<span class="mk" style="color:var(--t2);%s">%s</span>' % (acc('notes'), mk('m-notes', 48)))],
-                  'The empty library with the app’s mark in place of the generic note icon: the 48 px symbol without a tile, ring and glyph in the secondary colour and the dot in the accent green.'),
+                  'The empty library with the app’s mark in place of the generic note icon: the 48 px symbol without a tile, ring, two text lines and top dot in the secondary colour.'),
         'studio': ('empty-projects', [('<span class="mini-ap" style="background:var(--raise);color:var(--t2)"><svg class="ic" aria-hidden="true"><use href="#i-film"/></svg></span>', '<span class="mk" style="color:var(--t2);%s">%s</span>' % (acc('studio'), mk('m-studio', 48)))],
                    'The empty projects screen with the app’s mark in place of the generic film icon: the 48 px symbol without a tile, ring and glyph in the secondary colour and the dot in the accent purple.'),
     }
@@ -313,5 +318,53 @@ def run():
     for p, ch in out:
         print(('changed ' if ch else 'unchanged ') + p)
 
+def refresh_notes():
+    """Refresh existing Notes brand frames after changing the canonical assets."""
+    from pathlib import Path
+
+    def replace_once(source, pattern, replacement):
+        result, count = re.subn(pattern, lambda match: replacement, source, count=1, flags=re.S)
+        if count != 1:
+            raise ValueError('Missing expected brand content: ' + pattern)
+        return result
+
+    def update_symbols(source):
+        for symbol in re.findall(r'<symbol\b.*?</symbol>', symbols('notes'), re.S):
+            sid = re.search(r'id="([^"]+)"', symbol).group(1)
+            source = replace_once(source, r'<symbol id="' + re.escape(sid) + r'".*?</symbol>', symbol)
+        return source
+
+    path = Path('artifacts/notes-designs.html')
+    source = update_symbols(path.read_text(encoding='utf-8'))
+    for fid, frame in [('logo-mark', f_mark), ('logo-app-icon', f_icon), ('logo-small-sizes', f_small),
+                       ('logo-mono-tray', f_tray), ('logo-about', f_about)]:
+        source = replace_once(source, r'<section id="' + fid + r'">.*?</section>', frame('notes'))
+    source = source.replace('the dot in the accent green', 'the top dot in the same ink')
+    # The blank-state mark follows the surrounding text, without a green override.
+    source = source.replace('--logo-accent:var(--c2)', '--logo-accent:currentColor')
+    path.write_text(source, encoding='utf-8')
+
+    path = Path('artifacts/components.html')
+    source = update_symbols(path.read_text(encoding='utf-8'))
+    source = replace_once(source, r'<section id="logo-family">.*?</section>', f_family())
+    path.write_text(source, encoding='utf-8')
+
+    # Product badges only: ordinary note/document UI icons remain unchanged.
+    badge = inner('assets/notes-logo/tile-32-light.svg').replace('#1a1a1a', 'var(--mk-ink)').replace('#f4f3ee', 'var(--mk-bg)')
+    badge = '<span class="appi ap-no" style="background:transparent"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">' + badge + '</svg></span>'
+    for filename in ['notes-designs.html', 'orbyn-dev-designs.html']:
+        path = Path('artifacts') / filename
+        source = path.read_text(encoding='utf-8')
+        source, count = re.subn(r'<span class="appi ap-no"[^>]*>.*?</span>', lambda match: badge, source, flags=re.S)
+        if count == 0:
+            raise ValueError('No Notes product badges found in ' + filename)
+        path.write_text(source, encoding='utf-8')
+
+
 if __name__ == '__main__':
-    run()
+    if sys.argv[1:] == ['--refresh-notes']:
+        refresh_notes()
+    elif not sys.argv[1:]:
+        run()
+    else:
+        raise SystemExit('Usage: python kit/fix_logo_family.py [--refresh-notes]')
