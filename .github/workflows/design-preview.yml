@@ -28,7 +28,12 @@ jobs:
     name: Design preview
     # Same-repository pull requests only: the renderer is taken from the pull request itself.
     if: github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-24.04
+    # Variable CI_RUNNER=local moves this job to the org's self-hosted runners (ephemeral Linux x64,
+    # no Docker, no persistent cache). Unset or anything else keeps the hosted runner. The local runner
+    # is picked only for a pull request whose head is this repository; fork and non-pull-request events
+    # (head.repo is empty there) resolve to the hosted label. This is a convenience, not a protection:
+    # a fork's pull request can edit this file. The boundary is that this repository is private.
+    runs-on: ${{ (vars.CI_RUNNER == 'local' && github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","orbyn-local"]') || 'ubuntu-24.04' }}
     timeout-minutes: 25
     env:
       GH_TOKEN: ${{ github.token }}
@@ -55,11 +60,60 @@ jobs:
           git diff --name-only "$BASE_SHA" "$HEAD_SHA" > "$RUNNER_TEMP/changed.txt"
           cat "$RUNNER_TEMP/changed.txt"
 
+      # Pointless on ephemeral local runners (no persistent cache) but harmless there.
+      - name: Cache the browser
+        id: browser-cache
+        uses: actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('tools/pr-preview/package-lock.json') }}
+
       - name: Install the renderer
         working-directory: tools/pr-preview
         run: |
-          npm ci
-          npx playwright install --with-deps chromium
+          set -uo pipefail
+          # Runs a command up to 5 times, waiting 10, 30, 60 and 120 seconds between tries.
+          retry() {
+            local delays=(10 30 60 120) n=0
+            until "$@"; do
+              if [ "$n" -ge "${#delays[@]}" ]; then
+                echo "giving up after $((n + 1)) tries: $*" >&2
+                return 1
+              fi
+              echo "try $((n + 1)) failed: $*; waiting ${delays[$n]}s" >&2
+              sleep "${delays[$n]}"
+              n=$((n + 1))
+            done
+          }
+          # Root or sudo is needed for apt. Hosted runners have sudo; a self-hosted image may not.
+          SUDO=""
+          if [ "$(id -u)" != "0" ]; then
+            if command -v sudo >/dev/null 2>&1; then SUDO="sudo"; else SUDO="none"; fi
+          fi
+          # After repeated DNS failures, the runner's own Azure mirror may be the broken one.
+          apt_update() {
+            $SUDO apt-get update && return 0
+            $SUDO sed -i 's#azure\.archive\.ubuntu\.com#archive.ubuntu.com#g' \
+              /etc/apt/sources.list /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.list 2>/dev/null
+            return 1
+          }
+          retry npm ci
+          # The browser download is skipped on a cache hit.
+          if [ "${{ steps.browser-cache.outputs.cache-hit }}" != "true" ]; then
+            retry npx playwright install chromium
+          fi
+          # System libraries: only touch apt when the cached or fresh browser cannot start.
+          probe='import("playwright").then(async ({chromium}) => { const b = await chromium.launch(); await b.close(); })'
+          if node -e "$probe"; then
+            echo "chromium starts without extra system packages"
+          elif [ "$SUDO" = "none" ]; then
+            echo "chromium cannot start and this runner has neither root nor sudo, so system packages are not installed here; the image needs the packages from 'playwright install-deps chromium'" >&2
+            node -e "$probe"
+          else
+            retry apt_update
+            retry npx playwright install-deps chromium
+            node -e "$probe"
+          fi
 
       - name: Test the renderer
         working-directory: tools/pr-preview

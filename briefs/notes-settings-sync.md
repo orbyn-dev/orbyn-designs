@@ -81,3 +81,13 @@ Existing sections keep their ids; Study and Journal pages are not touched.
 4. Pause: stops both directions? Draft: yes.
 5. Phone grants: revoke only? Draft: yes; granting happens where the agent runs.
 6. Encryption: a separate Settings section, or keep it as the Protection row inside Sync and devices? Draft: its own section; the row links to it.
+
+## Decision when merging main (2026-11-15)
+
+Main's rule from #125 wins: devices and the protection level are managed once, in the Orbyn account (Account › Devices and Protection). So in Notes Settings:
+
+- `settings-sync` keeps main's Devices and Protection rows with Open account, and adds this contract's Pause sync, "2 notes need review" and Last synced.
+- Gap 5 (Encryption and recovery) is dropped: no `settings-protection` frame and no menu item; Protection opens the account.
+- `settings-narrow` and `settings-phone` show Devices and Protection as rows that open the account, not device lists.
+- The menu name is "Sync", not "Sync and devices".
+- `kit/notes_settings.py` still generates the earlier version; regenerate only after updating it to this decision.
