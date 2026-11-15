@@ -41,7 +41,7 @@ tn=tn.replace('<div style="display:flex;gap:8px"><span class="btn">Change passwo
 assert 'only just added' in tn
 
 # ---------- Planner: recovery screens ----------
-def auth(i,title,p,inner,url='orbyn.app / Recover',w=420):
+def auth(i,title,p,inner,url='orbyn.dev / Recover',w=420):
     return ('<section id="%s"><h2>%s</h2><p>%s</p><div class="stage"><div class="app uni no-side"><div class="tb"><div class="lights"><i></i><i></i><i></i></div>'
      '<span class="tt"><b>Orbyn</b> · %s</span></div><main class="sheet public" style="border-radius:0;border:0"><div class="authcard" style="width:%dpx">%s</div></main></div></div></section>')%(i,title,p,url,w,inner)
 H=lambda t:'<span style="display:flex;align-items:center;gap:10px"><b style="font-weight:500;font-size:18px">'+t+'</b> '+CHIP+'</span>'

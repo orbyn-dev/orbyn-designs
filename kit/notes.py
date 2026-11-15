@@ -276,7 +276,7 @@ slash_ed = slash_ed.replace(slash_menu, '<p>/lin<span class="caret"></span></p>'
 picker = ('<div style="position:relative;height:0"><div class="slash" style="top:4px;left:0;width:400px" role="dialog" aria-label="Link picker">'
           f'<div class="field" style="border:0;background:var(--raise);height:34px;margin-bottom:4px">{ic("search")}<span style="margin-left:8px;color:var(--t1)">lis</span><span class="caret"></span></div>'
           f'<div class="mh2">Tasks · Planner</div><div class="mi on">{ic("calcheck")}Book hostel in Alfama<span class="k">Due Fri</span></div><div class="mi">{ic("calcheck")}List places to eat<span class="k">No date</span></div>'
-          f'<div class="mh2">Events · Planner</div><div class="mi">{ic("cal")}Flight to Lisbon<span class="k">Mon 5 May</span></div>'
+          f'<div class="mh2">Events · Planner</div><div class="mi">{ic("cal")}Flight to Lisbon<span class="k">Tue 5 May</span></div>'
           f'<div class="mh2">Notes</div><div class="mi">{ic("note")}Lisbon trip, May<span class="k">This note</span></div><div class="mi">{ic("note")}Packing list<span class="k">Edited 3 Nov</span></div>'
           f'<div class="msep"></div><div class="mh2">↑ ↓ to move · ⏎ to link · Esc to close</div></div></div>')
 link_picker = editor_win(note_ed(extra_mid=picker, short=True).replace('<p>' + EVTC + '</p>', '<p>' + EVTC + '</p><p>Booked through the Alfama place, see <span class="t4">[[lis</span></p>', 1), state=SAVING)
@@ -297,7 +297,7 @@ note_menu = editor_win(note_ed(), overlay=note_menu_html)
 
 hist_inner = "".join(
     f'<div class="vrow{" on" if on else ""}"><span class="num" style="margin-top:3px">{n}</span><div><b>{t}</b><small>{d}</small></div></div>'
-    for n, t, d, on in [("", "Now", "This Mac · current", False), ("", "Today, 08:55", "Sam’s iPhone · added 2 to-dos", False), ("", "Yesterday, 21:10", "This Mac · removed a paragraph", True), ("", "Mon 3 Nov, 18:02", "This Mac · first draft", False)])
+    for n, t, d, on in [("", "Now", "This Mac · current", False), ("", "Today, 08:55", "Sam’s iPhone · added 2 to-dos", False), ("", "Yesterday, 21:10", "This Mac · removed a paragraph", True), ("", "Tue 3 Nov, 18:02", "This Mac · first draft", False)])
 hist_body = (f'<div class="banner" style="margin:10px 28px 0">{ic("clock")}Viewing Yesterday, 21:10. Restoring keeps the current version in history.'
              f'<div class="end">{ghost("Back to current", kind="ghost sm")}{btn("Restore this version", kind="btn sm")}</div></div>')
 hist_ed = note_ed().replace("<p>Three nights in Alfama with Maya. Flights are booked; the rest is below.</p>", "<p>Three nights in Alfama with Maya.</p>").replace(TASKC, "")
@@ -330,7 +330,7 @@ trows = "".join(f'<div class="trow" style="grid-template-columns:22px minmax(0,1
                 for t, p, c, du, d, a in [("Book hostel in Alfama", "Trips", "#3b82f6", "Fri", False, True), ("Send launch announcement draft", "Spring launch", "#f97316", "Mon", False, False), ("Review Priya’s onboarding notes", "Spring launch", "#f97316", "Tue", False, False), ("Book flights", "Trips", "#3b82f6", "Done", True, False)])
 task_panel = (f'<aside class="panel" style="width:380px" aria-label="Task"><div class="ptabs"><b style="font-weight:500;color:var(--t1);padding:0 4px">Task</b><span class="end">{ib("x","Close panel")}</span></div>'
               f'<div class="pbody" style="padding:0 14px;gap:10px"><div style="font-size:16px;color:var(--t1);font-weight:500">Book hostel in Alfama</div>'
-              f'{kv("Due", "Friday 14 Nov")}{kv("Project", "Trips")}{kv("Repeat", "None")}'
+              f'{kv("Due", "Saturday 14 Nov")}{kv("Project", "Trips")}{kv("Repeat", "None")}'
               f'<div class="bh"><b>Notes</b><span>1 linked</span></div>'
               f'<div class="card" style="gap:4px"><div style="display:flex;align-items:center;gap:8px;color:var(--t1);font-weight:500">{ic("note")}Lisbon trip, May<span style="margin-left:auto">{ib("more","Note link menu")}</span></div><span class="t3">Three nights in Alfama with Maya. Flights are booked…</span><div style="display:flex;gap:6px;margin-top:6px">{ghost("Open in Notes", "right", kind="ghost sm")}{ghost("Unlink", kind="ghost sm")}</div></div>'
               f'<div>{ghost("Link a note", "plus")}</div><p class="cap" style="margin:0">Planner shows the note title only. The text opens in Orbyn Notes.</p></div></aside>')
@@ -338,7 +338,7 @@ planner_task = win("Tasks", ph("Tasks", "4 open", btn("New task", "plus")) + '<d
                    app="Orbyn Planner", sidebar=pl_side)
 
 hover = (f'<div class="menu" style="left:300px;top:226px;width:300px;padding:12px;gap:8px"><div style="display:flex;gap:8px;align-items:center;color:var(--t1);font-weight:500">{ic("calcheck")}Book hostel in Alfama</div>'
-         f'<span class="t3">Task in Planner · Due Friday 14 Nov · Trips</span><div style="display:flex;gap:6px">{ghost("Open in Planner", "right", kind="ghost sm")}{ghost("Unlink", kind="ghost sm")}</div></div>')
+         f'<span class="t3">Task in Planner · Due Saturday 14 Nov · Trips</span><div style="display:flex;gap:6px">{ghost("Open in Planner", "right", kind="ghost sm")}{ghost("Unlink", kind="ghost sm")}</div></div>')
 chip_states = (f'<div class="banner" style="margin:6px 22px 12px;flex-wrap:wrap;gap:16px"><span class="cap" style="width:100%">Chip states</span>{chip("calcheck", "Book hostel in Alfama", "Fri")}'
                f'{chip("calcheck", "Book flights", "Done")}{chip("cal", "Dinner with Priya", "Sat 18:30")}{chip("calcheck", "Task unavailable", "Deleted in Planner", muted=True)}{chip("cal", "Event unavailable", "Not shared", muted=True)}</div>')
 planner_note = editor_win(chip_states + note_ed(), overlay=hover)
