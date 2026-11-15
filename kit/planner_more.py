@@ -358,7 +358,7 @@ ev_clash = ew(ehead("Call with the builder", "c3") + KV("When", "Fri 7 Nov · 13
               f'''<div class="ask" style="flex-direction:column;align-items:stretch;gap:8px;padding:12px 14px"><span class="lab"><span class="dot amber"></span>Needs you</span><span class="q">This overlaps “Lunch with Maya”, 13:30 to 14:30</span><span class="why">Maya is going to both.</span><div style="display:flex;gap:6px;justify-content:flex-end">{GH("Keep both","","sm")}{GH("Find another time","","sm")}{BTN("Move to 14:30","","sm")}</div></div>''' + BH("People", "1") + KV("Jordan", '<span class="t3">No reply</span>') + EFOOT, left=eleft(clash=True))
 
 ev_vid = ew(ehead("Call with the builder") + KV("When", "Fri 7 Nov · 13:00 to 14:00") + KV("Calendar", "Work") +
-            BH("Video call") + f'''<div class="card" style="gap:8px"><span style="display:flex;align-items:center;gap:8px;color:var(--t1)">{ICN("link","ic sm")}<span class="mono">orbyn.app/call/kx7-9fa-2lm</span></span><span class="pm-note">Anyone you invite can join with the link. It stops working a day after the event.</span><span style="display:flex;gap:6px">{GH("Copy link","","sm")}{GH("Remove","","sm")}{BTN("Join","","sm")}</span></div>''' +
+            BH("Video call") + f'''<div class="card" style="gap:8px"><span style="display:flex;align-items:center;gap:8px;color:var(--t1)">{ICN("link","ic sm")}<span class="mono">meet.example.com/kx7-9fa-2lm</span></span><span class="pm-note">A link from your own meeting service. Orbyn doesn’t host video calls.</span><span style="display:flex;gap:6px">{GH("Copy link","","sm")}{GH("Remove","","sm")}{BTN("Join","","sm")}</span></div>''' +
             BH("People", "1") + KV("Jordan", '<span class="t3">Invited · link sent</span>') + EFOOT, left=eleft(clash=True, sel=False))
 
 ev_del = ew(ehead() + EPROPS + BH("People", "3") + KV("Maya Chen", "Going") + EFOOT,
@@ -592,7 +592,7 @@ set_err = {
     "Planning": seterr("Planning", "Couldn’t save Week starts on. Your other devices still start the week on Monday.", [("Week starts on", f"Sunday {NS}"), ("Working days", "Mon to Fri"), ("Day starts", "08:00"), ("New tasks go to", "Inbox"), ("Default reminder", "At the due time")]),
     "Notifications": seterr("Notifications", "Couldn’t save the daily summary. It’s still off on every device.", [("Reminders", "App and email"), ("When someone changes a shared list", "App"), ("Daily summary email", f"On {NS}"), ("Quiet hours", "22:00 to 07:00")]),
     "Connected apps": seterr("Connected apps", "Couldn’t change what Orbyn Engineering can use. It keeps its earlier access.", [("Orbyn Engineering", "Connected 3 Nov"), ("Lists it can use", f"Work, Home {NS}"), ("Change tasks it created", "Allowed"), ("Delete tasks", '<span class="t3">Not allowed</span>')]),
-    "Calendars": seterr("Calendars", "Couldn’t create an app password. Nothing was created.", [("School holidays", '<span style="color:var(--red)">Couldn’t refresh · Retry</span>'), ("Public holidays", "Refreshed 1h ago"), ("CalDAV address", '<span class="mono">dav.orbyn.app/sam</span>'), ("App password", f"Create {NS}")]),
+    "Calendars": seterr("Calendars", "Couldn’t create an app password. Nothing was created.", [("School holidays", '<span style="color:var(--red)">Couldn’t refresh · Retry</span>'), ("Public holidays", "Refreshed 1 h ago"), ("CalDAV address", '<span class="mono">dav.orbyn.dev/sam</span>'), ("App password", f"Create {NS}")]),
     "Privacy": seterr("Privacy", "Couldn’t turn on Advanced protection. Your account is still on Standard and Orbyn still holds its key copy.", [("Data protection", f"Advanced {NS}"), ("Access your planner on the web", "On"), ("Export everything", "Download"), ("Delete my account", "Delete…")]),
 }
 
@@ -672,7 +672,7 @@ groups = [
         D("p-event-invitees", "Event panel · Invitees and replies", "Each guest’s reply in a word, with a summary line.", ev_inv),
         D("p-event-recurring", "Event panel · Edit a repeating event", "Choose between this event and the whole series before saving.", ev_rec),
         D("p-event-conflict", "Event panel · Conflict", "An overlap is the one amber on this screen, with three ways out.", ev_clash),
-        D("p-event-video", "Event panel · Video link", "A call link that anyone invited can use, and stops after the event.", ev_vid),
+        D("p-event-video", "Event panel · Video link", "A meeting link the person pastes from their own meeting service. Orbyn has no video-call service.", ev_vid),
         D("p-event-delete", "Event panel · Delete", "Choose this event or the series; guests are told.", ev_del),
     ]),
     ("Calendar states", [

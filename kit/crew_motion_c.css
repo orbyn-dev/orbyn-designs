@@ -1,0 +1,64 @@
+/* set 2: Flow stages, loop, stack, scrub, lease, join */
+.cmstg{position:relative;width:668px;height:96px;margin:14px 16px 0}
+.cmsn{position:absolute;top:0;width:62px;height:62px;border-radius:10px;background:var(--main);box-shadow:0 0 0 1px var(--line2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:10.5px;color:var(--t3);transition:background-color var(--m-fast) var(--m-io),color var(--m-fast) var(--m-io),box-shadow var(--m-fast) var(--m-io)}
+.cmsn .cl{white-space:nowrap}
+.cmsn .cck{position:absolute;right:5px;top:5px;opacity:0;color:var(--green);transition:opacity var(--m-fast) var(--m-io)}
+.cmsn .cck .ic{width:12px;height:12px}
+.cmsn .spin{opacity:0;transition:opacity var(--m-fast) var(--m-io);width:12px;height:12px}
+.cmsn.cur{color:var(--t1);box-shadow:0 0 0 1.5px var(--t1)}
+.cmsn.cur .spin{opacity:1}
+.cmsn.done{background:var(--raise);color:var(--t2);box-shadow:0 0 0 1px var(--line2)}
+.cmsn.done .cck{opacity:1}
+.cmsn.done .spin{opacity:0}
+.cmsn.you{box-shadow:none;outline:1px dashed var(--line2);outline-offset:-1px}.cmsn.you.cur{outline-color:var(--t1)}
+.cmtrack{position:absolute;left:0;right:0;top:76px;height:2px;border-radius:1px;background:var(--line2)}
+.cmtok{position:absolute;left:0;top:70px;width:14px;height:14px;transform:translateX(calc(var(--i,0)*66px + 24px));transition:transform var(--m-base) var(--m-out)}
+.cmtok i{display:block;width:14px;height:14px;border-radius:50%;background:var(--t1);box-shadow:0 0 0 3px var(--main)}
+.cmcap2{margin:6px 16px 0;font-size:12px;color:var(--t2);min-height:20px}
+.cmln{position:absolute;top:0;width:118px;height:48px;border-radius:10px;background:var(--main);box-shadow:0 0 0 1px var(--line2);display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--t3);transition:background-color var(--m-fast) var(--m-io),color var(--m-fast) var(--m-io),box-shadow var(--m-fast) var(--m-io)}
+.cmln .cck{opacity:0;color:var(--green);transition:opacity var(--m-fast) var(--m-io);display:inline-flex}
+.cmln.done{background:var(--raise);color:var(--t2)}
+.cmln.done .cck{opacity:1}
+.cmln.cur{color:var(--t1);box-shadow:0 0 0 1.5px var(--t1)}
+.cmln.cur .cck{opacity:0}
+.cmrail path{transition:stroke var(--m-fast) var(--m-io)}
+.cmfind{position:absolute;left:520px;top:96px;transform:translate(var(--x,0px),var(--y,0px));transition:transform var(--m-slow) var(--m-out),opacity var(--m-base) var(--m-out);z-index:3;height:28px;padding:0 11px;border-radius:999px;background:var(--main);box-shadow:0 0 0 1.5px var(--t1),0 6px 16px rgba(0,0,0,.14);display:flex;align-items:center;font-size:11.5px;color:var(--t1);white-space:nowrap}
+.cmround{font-size:12px;color:var(--t2)}
+.cmstackh{display:flex;gap:10px;align-items:baseline;padding:14px 22px 6px;color:var(--t1)}
+.cmsl{position:relative;margin:0 22px;height:190px}
+.cmsr{position:absolute;left:0;right:0;top:0;height:34px;display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);transform:translateY(calc(var(--i,0)*34px));transition:transform var(--m-base) var(--m-out),opacity var(--m-base) var(--m-out)}
+.cmsr .t{color:var(--t1);min-width:78px;flex:none;white-space:nowrap}
+.cmsr .m{color:var(--t3);font-size:11.5px}
+.cmsr.dim{opacity:.6}
+.cmsr.pre{opacity:0;transform:translateY(-8px)}
+.cmsr.gone{opacity:0;pointer-events:none}
+.cmsr.cmin{transform:translateY(calc(var(--i,0)*34px))}
+.cmscr{padding:16px 22px;--w:600px}
+.cmrd{display:flex;gap:12px;align-items:baseline;color:var(--t1)}
+.cmrd .rt{margin-left:auto;color:var(--t2)}
+.cmtrk2{position:relative;width:600px;height:56px;margin-top:22px}
+.cmtrk2::before{content:"";position:absolute;left:0;right:0;top:27px;height:2px;border-radius:1px;background:var(--line2)}
+.cmtick{position:absolute;top:21px;width:2px;height:14px;margin-left:-1px;border-radius:1px;background:var(--line2);transition:background-color var(--m-fast) var(--m-io)}
+.cmtick span{position:absolute;top:20px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;color:var(--t4);white-space:nowrap;display:none}
+.cmtick.done{background:var(--t1)}
+.cmtick.cur span{display:block;color:var(--t1)}
+.cmph{position:absolute;left:0;top:10px;width:16px;height:38px;margin-left:-8px;cursor:ew-resize;touch-action:none;transform:translateX(calc(var(--f,0)*var(--w)));transition:transform var(--m-fast) var(--m-out)}
+.cmph i{position:absolute;left:7px;top:0;width:2px;height:38px;background:var(--t1);border-radius:1px}
+.cmph i::before{content:"";position:absolute;left:-4px;top:-2px;width:10px;height:10px;border-radius:50%;background:var(--t1)}
+.cmph.drag{transition:none}
+.cmstate{margin-top:14px}
+.cmleases{position:relative;width:628px;height:170px;margin:8px 16px 0}
+.cmslot{height:30px;margin-top:6px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line2)}
+.cmlease{position:absolute;left:10px;top:92px;height:30px;padding:0 11px;display:flex;align-items:center;gap:7px;border-radius:8px;background:var(--btn);color:var(--btnt);font-size:12px;font-family:var(--mono);transform:translate(var(--x,0px),var(--y,0px));transition:transform var(--m-slow) var(--m-out),box-shadow var(--m-fast) var(--m-io);z-index:2}
+.cmlease.lift{box-shadow:0 8px 22px rgba(0,0,0,.2)}
+.cmled{position:absolute;left:0;right:0;top:134px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--t2)}
+.cmled .ic{color:var(--green)}
+.cmjoin{position:absolute;left:0;top:0;width:332px;display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:12px;background:var(--main);box-shadow:0 0 0 1px var(--line2)}
+.cmjoin .h{display:flex;flex-direction:column;gap:2px;color:var(--t1)}
+.cmjoin .r{display:flex;align-items:center;gap:8px;min-height:26px}
+.cmcmdblk{border-radius:8px;background:var(--raise);padding:8px 10px;min-height:56px;word-break:break-all;line-height:1.5;color:var(--t1)}
+.cmcmdblk .cm1{display:block;margin-top:2px}
+/*RM*/
+.cmtok,.cmph,.cmfind,.cmlease{transition-property:opacity !important}
+.cmsr,.cmsr.pre,.cmsr.cmin{transition-property:opacity !important;transform:translateY(calc(var(--i,0)*34px)) !important}
+/*/RM*/
