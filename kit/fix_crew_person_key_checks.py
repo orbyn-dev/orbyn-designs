@@ -145,12 +145,9 @@ for _id, _txt in (('escape-log', _B_RULES), ('escape-possible', _B_SIGNALS + ' '
 # the log's rule box and its first tile
 _pk_sub('escape-log', 's',
         '<span>An escape</span><b>A merge that reached main and was reverted, or turned out to have a bug and was not reverted</b>',
-        '<span>A possible escape</span><b>A merge that was reverted (at once), or that Crew noticed: a revert made outside the crew, a later fix to the same files, a failing repository check on this device</b>'
-        '<span>A confirmed escape</span><b>A possible escape you confirm, or a merge you mark as an escape yourself. Possible and confirmed escapes are counted separately</b>')
+        '<span>An escape</span><b>Possible at once for a revert, or when Crew notices one; confirmed when you confirm or mark it. Counted separately</b>')
 _pk_sub('escape-log', 's', 'No escape log is kept in v1, so nothing is counted.',
         'No escape log is kept in v1, so nothing is counted: not the possible escapes (every revert) and not the confirmed ones, which are counted separately.')
-_pk_sub('escape-log', 's', '<b>Shown from 10 merges, with the merges under it. Below that Crew shows the escapes themselves</b>'.replace('<b>', '').replace('</b>', ''),
-        'Shown from 10 merges, with the merges under it. Below that Crew shows the escapes themselves. Confirmed escapes feed neither the circuit breaker nor the Router in v1')
 
 # tooling gap: a created check adds test files only
 for _id in ('escape-log', 'escape-possible'):
@@ -179,20 +176,20 @@ _pk_log('B mark dialog: how it was found and the fix are Planned', 'escape-repor
 
 # router tie-break: confirmed escapes do not feed the Router in v1
 _RT_OLD = 'Escape counts will decide between equal engines when both have at least 10 merges in the area and one rate is at least double the other.'
-_RT_NEW = ('In v1 escape counts decide nothing: confirmed escapes do not feed the Router. A tie-break between equal engines (both with at least 10 merges in the area, one rate at least double '
-           'the other) is Proposed and Planned.')
+_RT_NEW = 'In v1 escape counts decide nothing: confirmed escapes do not feed the Router. A tie-break is Planned.'
 _pk_sub('escape-settings', 's', '<b>Router tie-break</b><small>' + _RT_OLD, '<b>Router tie-break' + (_PLN % 'confirmed escapes do not feed the Router in v1') + '</b><small>' + _RT_NEW)
-_pk_sub('escape-settings', 's', '<span class="sv ro">10 merges · 2× · Proposed</span>', '<span class="sv ro">Not used in v1 · 10 merges · 2× · Proposed</span>')
+_pk_sub('escape-settings', 's', '<span class="sv ro">10 merges · 2× · Proposed</span>', '<span class="sv ro">Not used in v1 · Proposed</span>')
 _pk_sub('escape-settings', 's', 'This sets whether it opens the task itself. “Open it by itself” is a choice here and is off until you turn it on, under Full as well.',
-        'Crew asks each time, under every mode including Full: nothing opens until you accept it, and no worker starts before that. “Open it by itself” is Planned: the first backend has no such setting.')
+        'Crew asks each time, under every mode including Full. “Open it by itself” is Planned.')
 _pk_sub('escape-settings', 's', '<b>Propose the check</b>', '<b>Propose the check%s</b>' % (_PLN % 'a choice to open it by itself is not in the first backend'))
 _pk_sub('escape-settings', 's', '<span>A revert</span><b>A merge that Crew or you reverted, unless you mark it Not an escape</b>',
-        '<span>A possible escape</span><b>A merge that Crew or you reverted is one at once, unless you mark it Not an escape. It becomes a confirmed escape when you confirm it; the two are counted separately</b>')
+        '<span>A possible escape</span><b>A merge reverted by Crew or you, at once. Confirmed when you confirm it; counted separately</b>')
 _pk_sub('escape-settings', 's', '<span>An escape not reverted</span><b>A bug that reached main and stays: found by a person, a later check or a report</b>',
-        '<span>An escape not reverted</span><b>A bug that reached main and stays: you mark it (confirmed at once), or Crew notices it and you confirm it. A failing check means this device’s repository checks; a forge’s CI status is Planned</b>')
+        '<span>An escape not reverted</span><b>A bug that stays on main: you mark it, or Crew notices it and you confirm. Checks are this device’s; forge CI is Planned</b>')
 _pk_sub('escape-settings', 'd', 'and the two Proposed values: the router tie-break and the window.',
         'and the Proposed window. The router tie-break is Planned and unused in v1: confirmed escapes feed neither the Router nor the circuit breaker.')
 _pk_sub('escape-settings', 's', 'and counts the escape against the engine, model and area that produced it.', 'and counts a confirmed escape against the engine, model and area that produced it.')
+_pk_sub('escape-settings', 'd', 'or opens the check’s task by itself (a choice, off until the person turns it on)', '(opening the task by itself is Planned)')
 _pk_append('escape-settings', 'A created check only adds test files and never edits .orbyn/crew.json; the proof runs from this device’s repository checks.')
 _pk_log('B settings: tie-break and open-by-itself are Planned; possible versus confirmed', 'escape-settings')
 
