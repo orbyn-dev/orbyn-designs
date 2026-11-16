@@ -945,6 +945,7 @@ exec(compile(open(os.path.join(HERE, "fix_crew_sweep_7.py"), encoding="utf-8").r
 exec(compile(open(os.path.join(HERE, "fix_crew_approval_card.py"), encoding="utf-8").read(), "fix_crew_approval_card.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_review_controls.py"), encoding="utf-8").read(), "fix_crew_review_controls.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_merged_work.py"), encoding="utf-8").read(), "fix_crew_merged_work.py", "exec"), globals())
+exec(compile(open(os.path.join(HERE, "fix_crew_join_tag_route.py"), encoding="utf-8").read(), "fix_crew_join_tag_route.py", "exec"), globals())
 
 # ---------------------------------------------------------------- assemble
 def build():
