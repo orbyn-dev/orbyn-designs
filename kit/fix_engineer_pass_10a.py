@@ -9,6 +9,14 @@ B  redact-off-project: the dialog drew a Project dropdown; the code's confirm di
 C  redact-pattern-broad: the note used the info icon and the result line read "of the sample text above"; the code uses the warning triangle and "Of a sample of ordinary text".
 D  redact-pattern-add / -error / -broad: the code opens the Add a pattern dialog with a hint sentence ("Orbyn tests a new pattern on a sample of ordinary text. ..."); drawn now.
 
+E  changes-huge: the header total (+4,812 -120) did not equal its rows (+4,790 -118 and +2 -1); now +4,792 -119.
+F  changes-view-menu: Split was drawn enabled in a 380px panel; the code (ChangesHeader.tsx, WIDE = 640) disables it with the title "Needs about 640 px".
+G  changes-find: the bar read "2 of 4" but only 2 of the 4 visible "next" were marked; all 4 are marked now, and the description's "2 of 5" is "2 of 4".
+H  comment-select, comment-crew-menu: the unsent comment box said "Sent to the agent"; DiffPatch.tsx says "Sent with your next message" until it is sent.
+I  comment-thread (and editor-comment, same markup, script only): the agent reply, Reply and Resolve are not in the code (DiffPatch.tsx draws only the You chip); the Reply/Resolve row gets the Planned pill.
+K  dialog-switch-branch: the remote row read "Remote"; GitControl.tsx says "Remote only".
+L  dialog-switch-branch: "2 ahead" is not in the code (no ahead count) and had no pill; it gets the Planned pill.
+
 Idempotent: python3 kit/fix_engineer_pass_10a.py edits artifacts/engineer-designs.html in place; a second run changes nothing.
 """
 import os
@@ -98,6 +106,43 @@ def hint(sec):
 
 for sid in ('redact-pattern-add', 'redact-pattern-error', 'redact-pattern-broad'):
     edit('D hint sentence', sid, hint)
+
+edit('E huge header total', 'changes-huge', lambda sec: rep(sec, '<span class="num x2n">+4,812 <span class="r">\u2212120</span></span>', '<span class="num x2n">+4,792 <span class="r">\u2212119</span></span>'))
+
+SPLIT = '<div class="mi" role="menuitem" tabindex="0"><span style="width:14px"></span>Split<span class="k"></span></div>'
+SPLIT_OFF = '<div class="mi" role="menuitem" aria-disabled="true" title="Needs about 640 px" style="opacity:.45"><span style="width:14px"></span>Split<span class="k"></span></div>'
+edit('F split disabled', 'changes-view-menu', lambda sec: rep(sec, SPLIT, SPLIT_OFF))
+
+HL = '<span style="background:var(--sel);box-shadow:0 0 0 1px var(--t3);border-radius:2px">next</span>'
+
+
+def find(sec):
+    sec = rep(sec, 'const ' + HL + ' = req.query.next', 'const ' + HL + ' = req.query.' + HL)
+    sec = rep(sec, 'return inside(' + HL + ') ? next : ', 'return inside(' + HL + ') ? ' + HL + ' : ')
+    return rep(sec, '\u201c2 of 5\u201d', '\u201c2 of 4\u201d')
+
+
+edit('G find marks', 'changes-find', find)
+
+for sid in ('comment-select', 'comment-crew-menu'):
+    edit('H unsent footer', sid, lambda sec: rep(sec, '<div class="row"><span class="t3" style="flex:1">Sent to the agent</span>',
+                                                  '<div class="row"><span class="t3" style="flex:1">Sent with your next message</span>'))
+
+RR = '<div class="row"><span class="ghost" style="height:24px">Reply</span><span class="ghost" style="height:24px">Resolve</span></div>'
+RR_NEW = '<div class="row"><span class="ghost" style="height:24px">Reply</span><span class="ghost" style="height:24px">Resolve</span><span class="st planned"><i class="sd"></i>Planned</span></div>'
+for sid in ('comment-thread', 'editor-comment'):
+    edit('I thread planned', sid, lambda sec: rep(sec, RR, RR_NEW))
+
+REMOTE = '<span class="t3" style="font-size:12px">Remote</span>'
+
+
+def branch(sec):
+    sec = rep(sec, REMOTE, '<span class="t3" style="font-size:12px">Remote only</span>')
+    return rep(sec, '<span class="t3" style="font-size:12px">2 ahead</span>',
+               '<span class="t3" style="font-size:12px;display:flex;gap:6px;align-items:center"><span class="st planned"><i class="sd"></i>Planned</span>2 ahead</span>')
+
+
+edit('KL switch branch', 'dialog-switch-branch', branch)
 
 if src.count('<section id="') != N_SECTIONS:
     sys.exit('section count changed')
