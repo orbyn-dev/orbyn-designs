@@ -4,7 +4,7 @@ Source: app code, read only (orbyn-engineering origin/main), `web/src/features/p
 
 Drawn as #332 did for changes-default: `<span class="icb" role="button" aria-haspopup="menu" aria-label="Actions for <path>" title="Actions for <path>">` with the `#i-more` icon, last in the header. The path is the name the header shows (the new path for a rename). No new CSS.
 
-Script: `kit/fix_engineer_file_header_actions.py` (asserted counts, second run a no-op). `artifacts/engineer-designs.html` is byte-identical to origin/main (fcdbd855) outside the 107 changed sections, checked per section.
+Script: `kit/fix_engineer_file_header_actions.py` (asserted counts, second run a no-op). `artifacts/engineer-designs.html` is byte-identical to origin/main (5485cc2a) outside the 107 changed sections, checked per section.
 
 ## Counts
 - Engineer frames with a Changes file header: 109, one header each = 109 headers. Other "Open in editor" controls (the Details popover rows) are not file headers and are untouched.
