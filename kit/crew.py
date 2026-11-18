@@ -968,6 +968,7 @@ exec(compile(open(os.path.join(HERE, "fix_crew_capacity_gaps.py"), encoding="utf
 exec(compile(open(os.path.join(HERE, "fix_crew_tag_queue.py"), encoding="utf-8").read(), "fix_crew_tag_queue.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_escapes_20.py"), encoding="utf-8").read(), "fix_crew_escapes_20.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_pinned_ref_recovery.py"), encoding="utf-8").read(), "fix_crew_pinned_ref_recovery.py", "exec"), globals())
+exec(compile(open(os.path.join(HERE, "fix_crew_capacity_built.py"), encoding="utf-8").read(), "fix_crew_capacity_built.py", "exec"), globals())
 
 # ---------------------------------------------------------------- assemble
 def build():
