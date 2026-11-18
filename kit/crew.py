@@ -958,6 +958,7 @@ exec(compile(open(os.path.join(HERE, "fix_crew_rulings_12.py"), encoding="utf-8"
 exec(compile(open(os.path.join(HERE, "fix_crew_pass_12a.py"), encoding="utf-8").read(), "fix_crew_pass_12a.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_background_12.py"), encoding="utf-8").read(), "fix_crew_background_12.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_pass_13a.py"), encoding="utf-8").read(), "fix_crew_pass_13a.py", "exec"), globals())
+exec(compile(open(os.path.join(HERE, "fix_crew_rulings_13.py"), encoding="utf-8").read(), "fix_crew_rulings_13.py", "exec"), globals())
 
 # ---------------------------------------------------------------- assemble
 def build():
