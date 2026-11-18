@@ -14,5 +14,25 @@
   "explorer-truncated",
   "explorer-non-git",
   "explorer-no-thread"
+ ],
+ "crew-designs": [
+  "disagree-card",
+  "disagree-history",
+  "disagree-narrow-panel",
+  "disagree-resolved",
+  "disagree-tiebreak",
+  "disagree-you",
+  "fork-compare",
+  "fork-few",
+  "fork-inconclusive",
+  "fork-menu",
+  "fork-narrow-panel",
+  "fork-offline",
+  "fork-picked",
+  "fork-rate",
+  "fork-running",
+  "mergequeue-forecast",
+  "report-narrow-panel",
+  "settings-crew"
  ]
 }
