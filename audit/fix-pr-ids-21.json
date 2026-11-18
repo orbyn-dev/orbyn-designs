@@ -1,0 +1,24 @@
+{
+ "pass": 21,
+ "artifact": "crew-designs.html",
+ "changed": [
+  "tag-suggest",
+  "tag-suggest-model",
+  "tag-suggest-role",
+  "tag-suggest-empty",
+  "tag-suggest-unmapped",
+  "tag-chip",
+  "tag-chip-model",
+  "tag-chip-role",
+  "tag-multi",
+  "tag-multi-sequenced",
+  "tag-failed-notinstalled",
+  "tag-failed-signedout",
+  "tag-failed-offline",
+  "tag-failed-reasons",
+  "tag-narrow"
+ ],
+ "changed_count": 15,
+ "left_stop_buttons": 29,
+ "left_idle_send": 0
+}
