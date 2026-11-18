@@ -16,8 +16,8 @@ Section diff against origin/main: engineer 12 of 894 sections, crew 9 of 412, 0 
 - crew-node-states: Open (After the beta), Open log, Retry, Sign in to codex (Planned) pills beside the Answer and Reassign engine ones; description line. Seen: Light full, Dark, Dim.
 
 ## Checks
-- Scripted (headless Chrome, fresh profile per call, Light/Dark/Dim, before and after, 22 frames, 132 renders): no new clipped text, no new overflow, no new text under 4.5:1 measured from rendered pixels, apart from text behind a dialog scrim (signout-offline "Mac mini") and wrapped-line box overlaps reported for crew-decisions and signout-offline (text boxes of wrapped lines, not overlapping glyphs). Lowest contrast in changed text: 4.26 (crew-decisions Light, a comma glyph; unchanged from before). Disabled Save in profile-duplicate 2.65 (unchanged).
-- By eye: 22 of 22 changed frames, 66 frame-theme views after the fix: 14 full-frame Light views and 52 views of the changed region.
+- Scripted (headless Chrome, fresh profile per call, Light/Dark/Dim, before and after, 21 frames, 126 renders): no new clipped text, no new overflow, no new text under 4.5:1 measured from rendered pixels, apart from text behind a dialog scrim (signout-offline "Mac mini") and wrapped-line box overlaps reported for crew-decisions and signout-offline (text boxes of wrapped lines, not overlapping glyphs). Lowest contrast in changed text: 4.26 (crew-decisions Light, a comma glyph; unchanged from before). Disabled Save in profile-duplicate 2.65 (unchanged).
+- By eye: 21 of 21 changed frames, 63 frame-theme views after the fix: 14 full-frame Light views and 49 views of the changed region.
 - Changed and not seen by eye in full: the exchange and post rows of profile-none, profile-invalid, profile-in-use (and of profile-list in Dark and Dim) are the same text as profile-list Light, checked by script.
 
 ## Limits
