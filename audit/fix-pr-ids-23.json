@@ -10,5 +10,17 @@
   "cards_in_states_frame": 6,
   "new_card": "Not set up",
   "version_row_wording": "up to date"
+ },
+ "update-pill": {
+  "artifact": "engineer-designs.html",
+  "kit": "kit/fix_engineer_update_pill.py",
+  "changed": [
+   "update",
+   "update-current",
+   "update-notes",
+   "update-notes-library"
+  ],
+  "changed_count": 4,
+  "pills_changed": 4
  }
 }
