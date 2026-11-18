@@ -1,0 +1,47 @@
+{
+ "capacity-built": {
+  "artifact": "crew-designs.html",
+  "kit": "kit/fix_crew_capacity_built.py",
+  "changed": [
+   "capacity-coverage",
+   "capacity-coverage-area",
+   "capacity-coverage-empty",
+   "capacity-coverage-error",
+   "capacity-coverage-gaps",
+   "capacity-coverage-loading",
+   "capacity-coverage-low",
+   "capacity-coverage-narrow-panel",
+   "capacity-coverage-narrow-window",
+   "capacity-coverage-no-project",
+   "capacity-coverage-not-begun",
+   "capacity-coverage-picker",
+   "capacity-coverage-picker-narrow",
+   "capacity-digest",
+   "capacity-narrow-panel",
+   "capacity-narrow-window",
+   "capacity-over",
+   "capacity-paused-board",
+   "capacity-paused-card",
+   "capacity-projects-error",
+   "capacity-projects-loading",
+   "capacity-resumed",
+   "capacity-sampling",
+   "capacity-settings",
+   "capacity-settings-error",
+   "capacity-settings-loading",
+   "capacity-settings-no-plan",
+   "capacity-settings-paused-banner",
+   "capacity-settings-saved-off",
+   "capacity-settings-unset"
+  ],
+  "changed_count": 30,
+  "built_sentence_frames": 17,
+  "pill_title_frames": 12,
+  "title_changes": [
+   "capacity-coverage-picker",
+   "capacity-coverage-picker-narrow"
+  ],
+  "sections_untouched": 418,
+  "views_seen": 90
+ }
+}
