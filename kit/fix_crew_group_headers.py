@@ -41,4 +41,5 @@ def _net_close(_html):
     return _c - _o
 
 _stray = [_i for _g, _i, _t, _d, _s in SECTIONS if _net_close(_s) > 0]
-print("crew group headers 25: groups", len(_groups), "; frames with an extra </div> (left as they are):", len(_stray), _stray[:3], "...")
+assert not _stray, ("frames with an extra </div> (removed at the source in fix_crew_escapes_20._page)", _stray)
+print("crew group headers 25: groups", len(_groups), "; frames with an extra </div>:", len(_stray))
