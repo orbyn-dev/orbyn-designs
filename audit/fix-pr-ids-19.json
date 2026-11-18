@@ -1,0 +1,27 @@
+{
+ "crew-designs": [
+  "capacity-settings",
+  "capacity-settings-unset",
+  "capacity-coverage",
+  "capacity-coverage-gaps",
+  "capacity-coverage-empty",
+  "capacity-coverage-error",
+  "capacity-coverage-low",
+  "capacity-settings-saved-off",
+  "capacity-settings-editor",
+  "capacity-settings-editor-narrow",
+  "capacity-settings-editor-error",
+  "capacity-settings-paused-banner",
+  "capacity-settings-loading",
+  "capacity-settings-error",
+  "capacity-settings-no-plan",
+  "capacity-coverage-picker",
+  "capacity-coverage-picker-narrow",
+  "capacity-coverage-gaps-narrow",
+  "capacity-coverage-loading",
+  "capacity-coverage-not-begun",
+  "capacity-projects-loading",
+  "capacity-projects-error",
+  "capacity-coverage-no-project"
+ ]
+}

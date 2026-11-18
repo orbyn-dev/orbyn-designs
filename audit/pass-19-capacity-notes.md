@@ -1,0 +1,29 @@
+# Pass 19: capacity and coverage frames follow the live screens (#689)
+
+Source of truth: the app code (read-only, orbyn-engineering origin/main, merge ac913ded of #689). Frames changed or added only by `kit/fix_crew_capacity_gaps.py` (exec'd from `kit/crew.py` after `fix_crew_built_17.py`; every exec line kept). Second run, and a standalone run of the script: byte-identical. Outside the 7 changed and 16 new sections (and their TOC links and the "N screens" count) `artifacts/crew-designs.html` is byte-identical to origin/main (a3be666f). Sections 420 -> 436. The backtest screens and `capacity-over` are not touched.
+
+## Code read (what decided the drawing)
+- `capacity/live/LiveCapacity.tsx`: reads the project list itself; Loading "Reading projects", ErrorState "Can’t read the projects" (+ Retry), Empty "No project to show"; shows `projects[0]`, no picker.
+- `live/LiveSettings.tsx`: h3 "Crew › Review capacity" + Preview; the paused banner is on the settings sheet (not the Review queue); "No limit is set." banner; pause row "Needs a limit" / "Pause new Low-priority starts" / "Off"; sampling row "Review every batch · default" only before a limit is saved, "Review every batch" after, "Review a sample"; Loading "Reading review capacity", ErrorState "Can’t read review capacity", Empty "No sampling plan to show". No editor, no button that writes.
+- `live/LiveCoverage.tsx`: header, "This device only", project chip without a dropdown; gaps banner "N of M merges aren’t in the map." when `not_measured_merges > 0`, no list, no button; error banner + raw detail line + ONE "—" tile; empty state in two wordings; "How to read this" in the app's words (counted per merge, never per line, not the lines on main today).
+- `live/model.ts`: engine label "<engine> · <model>" as the service gives them, "<engine> · model not measured" when absent; no display-name helper. `live/api.ts`: `saveSettings` sends `{project, limit, sampling "off" | "one_in_four", pause_enabled}` to a Person-only route; no screen calls it. `product/ui/states.tsx` + `styles/base.css`: Loading bars after 400 ms, ErrorState, Empty.
+- No cutoff for a thin map exists anywhere in the code.
+
+## Frames
+Changed (7): capacity-settings (rows in the app's words, Change the limit Planned), capacity-settings-unset (Set a limit Planned, full intro), capacity-coverage (gaps banner, how-to-read in the app's words, chevron off, crumb pill says what is Planned), capacity-coverage-gaps (banner as the app has it; two lists and Try the 2 again Planned), capacity-coverage-empty (the app's wording; Open the Review queue Planned), capacity-coverage-error (ONE dash tile, raw error line), capacity-coverage-low (the invented "This map rests on 3 merges" line replaced by the app's banner; open question in the description).
+
+New (16): capacity-settings-saved-off, capacity-settings-editor, capacity-settings-editor-narrow, capacity-settings-editor-error, capacity-settings-paused-banner, capacity-settings-loading, capacity-settings-error, capacity-settings-no-plan, capacity-coverage-picker, capacity-coverage-picker-narrow, capacity-coverage-gaps-narrow, capacity-coverage-loading, capacity-coverage-not-begun, capacity-projects-loading, capacity-projects-error, capacity-coverage-no-project.
+
+Built (drawn from code): saved-off, paused-banner, settings-loading, settings-error, settings-no-plan, coverage-loading, coverage-not-begun, projects-loading, projects-error, coverage-no-project, and the page, rows and banners of the changed frames. Planned (Planned pill): the limit/sampling/pause editor and its failed save (editor, editor-narrow, editor-error), the Change the limit and Set a limit buttons, the project picker (picker, picker-narrow), the two gap lists and Try the 2 again (gaps, gaps-narrow), the page head, tabs and breadcrumb around the coverage page, the area-to-files link, Open the Review queue.
+
+## Differences between the old frames and the code (code decided)
+- capacity-coverage "How to read this" said "lines on main today" and "You pressed Looks good ... on the line": the app says counted per merge, never per line, and not the lines on main today. Redrawn in the app's words.
+- capacity-settings rows had extra help text (background crews, Agent Trace, "see the plan below", add to your queue) and "· Proposed" values: now the app's strings.
+- capacity-coverage-low drew "This map rests on 3 merges", a thin-map line the app does not have. Replaced with the app's gaps banner; the cutoff is an open product question and no number is drawn.
+- capacity-coverage-gaps banner text and the "Try the 2 again" button: the app's text, button Planned.
+- Review queue placement of the paused banner (capacity-over): left as is and Planned; the Review queue is not in the beta. The new capacity-settings-paused-banner draws it where the app does, on the settings sheet.
+
+## By-eye pass (headless Chrome, fresh profile per run, one image at a time)
+- 23 frames x Light, Dark, Dim = 69 views. Found and fixed during the pass: saved-off clipped the sidebar's last item at 720 px (all sheet frames now 820); a Planned pill between the value and the button read as qualifying the value (now grouped with the button); the narrow editor was 400 px too tall; the narrow gaps list showed one shared reason for two merges (now one per merge); capacity-coverage-low carried an invented line. Re-viewed after each fix.
+- Overlap/clip scan on every view: 0, except capacity-coverage-picker and -picker-narrow, where the open menu sits over the tiles on purpose (2 intended overlaps each, viewed by eye in all themes). An injected overlapping box, a clipped box and a low-contrast text were reported on every frame (overlap 3 to 8, clip 1, contrast 1), so the scan can fail.
+- Contrast from rendered pixels, text >= 4.5 (3 for large text): 0 failures on all 69 views. The skeleton bars of the loading frames are non-text and match the app's quiet chip fill.
