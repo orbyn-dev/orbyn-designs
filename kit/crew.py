@@ -965,6 +965,7 @@ exec(compile(open(os.path.join(HERE, "fix_crew_composer_labels.py"), encoding="u
 exec(compile(open(os.path.join(HERE, "fix_crew_worker_provider.py"), encoding="utf-8").read(), "fix_crew_worker_provider.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_built_17.py"), encoding="utf-8").read(), "fix_crew_built_17.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_capacity_gaps.py"), encoding="utf-8").read(), "fix_crew_capacity_gaps.py", "exec"), globals())
+exec(compile(open(os.path.join(HERE, "fix_crew_tag_queue.py"), encoding="utf-8").read(), "fix_crew_tag_queue.py", "exec"), globals())
 
 # ---------------------------------------------------------------- assemble
 def build():
