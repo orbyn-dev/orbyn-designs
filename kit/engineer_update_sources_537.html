@@ -1,0 +1,19 @@
+<section id="update-sources"><h2>Sidebar updates by source</h2><p>Proposed for #537. The existing neutral pill names its sources and opens Update everything. A build without an update channel shows only Skills library and engine notices that are present.</p>
+<style>
+#update-sources .source-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(224px,1fr));align-items:start;gap:16px}
+#update-sources .source-sample{margin:0;max-width:224px;min-width:0}
+#update-sources figcaption{font-size:12.5px;color:var(--ink2);min-height:38px;margin-bottom:5px}
+#update-sources .app{width:min(224px,100%);height:auto;min-height:88px;display:flex;flex-direction:column;justify-content:end;padding:6px 0 4px;border-radius:12px}
+#update-sources .pillx{margin:0 8px 4px;width:auto;min-height:28px;height:auto;padding:4px 10px;justify-content:center;line-height:1.35;text-align:center;font-family:inherit;font-size:12px;border:0}
+#update-sources .pillx:focus-visible{outline:2px solid var(--t1);outline-offset:2px}
+#update-sources .nav{margin:0 8px;font-size:12.5px}
+@media(max-width:280px){#update-sources .source-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="source-grid" aria-label="Sidebar foot in each state"><figure class="source-sample"><figcaption>Configured desktop · App, library and engines</figcaption><div class="app"><button class="pillx" type="button" aria-label="Updates available: 1 app, 1 Skills library, 2 engines"><svg class="ic sm" aria-hidden="true"><use href="#i-download"/></svg><span>App 1 · Library 1 · Engines 2</span></button><div class="nav"><svg class="ic sm" aria-hidden="true"><use href="#i-gear"/></svg>Settings</div></div></figure>
+<figure class="source-sample"><figcaption>No update channel · Library and engine</figcaption><div class="app"><button class="pillx" type="button" aria-label="Updates available: 1 Skills library, 1 engine"><svg class="ic sm" aria-hidden="true"><use href="#i-download"/></svg><span>Library 1 · Engines 1</span></button><div class="nav"><svg class="ic sm" aria-hidden="true"><use href="#i-gear"/></svg>Settings</div></div></figure>
+<figure class="source-sample"><figcaption>No update channel · No other updates</figcaption><div class="app"><div class="nav"><svg class="ic sm" aria-hidden="true"><use href="#i-gear"/></svg>Settings</div></div></figure>
+<figure class="source-sample"><figcaption>Configured desktop · App only</figcaption><div class="app"><button class="pillx" type="button" aria-label="Updates available: 1 app"><svg class="ic sm" aria-hidden="true"><use href="#i-download"/></svg><span>App 1</span></button><div class="nav"><svg class="ic sm" aria-hidden="true"><use href="#i-gear"/></svg>Settings</div></div></figure>
+<figure class="source-sample"><figcaption>Configured server · Manual release</figcaption><div class="app"><button class="pillx" type="button" aria-label="Server update"><svg class="ic sm" aria-hidden="true"><use href="#i-download"/></svg><span>Server update</span></button><div class="nav"><svg class="ic sm" aria-hidden="true"><use href="#i-gear"/></svg>Settings</div></div></figure>
+<figure class="source-sample"><figcaption>Engines only</figcaption><div class="app"><button class="pillx" type="button" aria-label="Updates available: 2 engines"><svg class="ic sm" aria-hidden="true"><use href="#i-download"/></svg><span>Engines 2</span></button><div class="nav"><svg class="ic sm" aria-hidden="true"><use href="#i-gear"/></svg>Settings</div></div></figure>
+</div>
+<p class="note">Each excerpt is the existing sidebar foot at 224px. Omit zero sources. Count the Skills library once and each engine notice once. App appears only for an available, applicable app update from a configured channel. A configured server can still expose its existing manual release instructions. The pill can wrap at enlarged text sizes. Keep progress and failure states on the existing pill.</p></section>
