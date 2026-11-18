@@ -1,0 +1,14 @@
+{
+ "maint-checked": {
+  "artifact": "engineer-designs.html",
+  "kit": "kit/fix_engineer_maint_checked.py",
+  "changed": [
+   "s-x-maint-updates-states"
+  ],
+  "changed_count": 1,
+  "cards_in_states_frame": 7,
+  "new_card": "Update found",
+  "version_row_wording": "checked 09:12",
+  "status": "built"
+ }
+}
