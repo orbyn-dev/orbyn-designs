@@ -1,0 +1,27 @@
+{
+ "engineer-designs": [
+  "profile-duplicate",
+  "signout-with-unsynced",
+  "signout-syncing",
+  "signout-failed",
+  "signout-offline",
+  "dialog-switch-branch",
+  "palette",
+  "shell-project-controls",
+  "profile-list",
+  "profile-none",
+  "profile-invalid",
+  "profile-in-use"
+ ],
+ "crew-designs": [
+  "crew-decisions",
+  "crew-node-states",
+  "flow-artifact-diff",
+  "flow-lanes-many",
+  "flow-pr-review",
+  "flow-task",
+  "flow-task-loop",
+  "guard-in-flow",
+  "settings-crew"
+ ]
+}
