@@ -21,3 +21,6 @@ update-notes Light and Dim, update-current Dark, update-notes-library Dark, upda
 ## Limits
 - Dot colour is `--logo-accent` (the page's accent); not compared pixel by pixel with the app. No collapsed-sidebar frame draws the pill, so none could be checked.
 - The page keeps the design's own pill chrome (raised background, 11.5px) as before; only the icon was in scope.
+
+## Rebase onto main 12d48ab9 (after #340)
+Rebuilt from main: `git checkout origin/main -- artifacts/engineer-designs.html audit/fix-pr-ids-23.json`, then `kit/fix_engineer_update_pill.py` (4 pills changed; second run 0). Diff against main is exactly 4 lines in 4 sections, byte-identical elsewhere. `audit/fix-pr-ids-23.json` now holds `maint-states` (#340) and `update-pill`. Re-viewed after rebuild: update-notes and update-current in Light, Dark, Dim (6 images, mark and text correct); scripted checks re-run on all 12 combinations, all pass.
