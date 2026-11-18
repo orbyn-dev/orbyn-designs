@@ -1,0 +1,18 @@
+{
+ "engineer-designs": [
+  "s-source",
+  "s-x-source-more",
+  "s-x-source-states",
+  "profile-list",
+  "profile-none",
+  "profile-invalid",
+  "profile-in-use",
+  "profile-duplicate",
+  "explorer-default",
+  "explorer-conflict-states",
+  "explorer-readonly-locked",
+  "explorer-truncated",
+  "explorer-non-git",
+  "explorer-no-thread"
+ ]
+}
