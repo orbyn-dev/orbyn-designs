@@ -146,7 +146,7 @@ def _page(body, h, crumb=None):
     cr = _O_FLCR + '<span>Dashboard</span>' + _RIGHT
     cr += ('<span>Escape log</span>' + _RIGHT + '<b>%s</b>' % crumb) if crumb else '<b>Escape log</b>'
     cr += '</div>'
-    return _app_h(_O_PRE, h) + cr + body + '</div>' + _E_STAGE_END
+    return _app_h(_O_PRE, h) + cr + body + _E_STAGE_END
 
 
 def _dlg(inner, ra):
