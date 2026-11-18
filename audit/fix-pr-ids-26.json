@@ -1,0 +1,12 @@
+{
+ "coverage-wording": {
+  "artifact": "crew-designs.html",
+  "kit": "kit/fix_crew_coverage_wording.py",
+  "changed": ["capacity-coverage", "capacity-coverage-area"],
+  "changed_count": 2,
+  "frames_in_view": ["capacity-coverage"],
+  "description_only": ["capacity-coverage-area"],
+  "new_string": "Agent or unconfirmed",
+  "status": "planned"
+ }
+}
