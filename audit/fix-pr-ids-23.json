@@ -1,0 +1,14 @@
+{
+ "maint-states": {
+  "artifact": "engineer-designs.html",
+  "kit": "kit/fix_engineer_maint_states.py",
+  "changed": [
+   "s-x-maint-updates",
+   "s-x-maint-updates-states"
+  ],
+  "changed_count": 2,
+  "cards_in_states_frame": 6,
+  "new_card": "Not set up",
+  "version_row_wording": "up to date"
+ }
+}
