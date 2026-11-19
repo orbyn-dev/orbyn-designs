@@ -1,0 +1,12 @@
+{
+ "run-failure-built-28": {
+  "artifact": "engineer-designs.html",
+  "kit": "kit/fix_engineer_run_failure_built.py",
+  "changed": ["thread-run-no-reply", "thread-run-no-reply-narrow", "thread-run-session-lost", "thread-run-session-lost-narrow", "thread-background-stopped", "thread-background-stopped-narrow", "thread-background-stopped-many", "thread-background-stopped-many-narrow", "x-chat-mention"],
+  "changed_count": 9,
+  "new": ["x-chat-mention-thread-chip"],
+  "new_count": 1,
+  "status": "built (#732, #730); Planned only for what the app lacks in the @ menu",
+  "app_differences_not_drawn": ["workflow (local_workflow) stopped draws a Background task row in the app", "Codex subagent (codex_subagent) reads Background task, not Subagent"]
+ }
+}
