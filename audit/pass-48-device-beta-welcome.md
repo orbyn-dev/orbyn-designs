@@ -1,0 +1,21 @@
+# Pass 48: Device tab frames to Beta, Welcome revised to the #950 ruling (rebuilt on main 50bb7541)
+
+Scripts: `kit/fix_engineer_parity_device_beta.py` (new) and `kit/fix_engineer_parity_beta.py` (extended); frame sources `kit/pb_frames_b.py` (K59 block rewritten). Both scripts are idempotent, a pure function of the page and the kit; a second run changes nothing.
+
+## 1. Device tab: Planned to Beta (46 frames)
+All `device-*` frames except `device-fold-*` (done in pass 47) carried a Planned Device tab pill. The Device tab is in scope: docs/parity.md H20 to H27 and H31 are open and need the device tool chain (H24 and H25 only the 2D part), and Engineering 1 builds the tab this sprint. So: section label, in-frame Device tab pill (panel header, `+` launcher menu, popovers) and TOC suffix are Beta; the sentence now reads "The Device tab is Beta: the app has no device panel yet (H20 to H27 and H31 are open), and Engineering 1 builds it this sprint."
+Stays Planned, with the reason: H35 (DevTools) is not_doable and has no device frame; H28 SSH hosts, H29 EAS, H30 Simlock and H32 mobile viewer are excluded and have no device frame; the H24 3D model has no frame. Nothing in `device-*` falls in those groups.
+Pixels changed only at the Device tab pill (and, in `device-launcher`, `-launcher-disabled` and `-float`, the Beta pill replacing Planned in the menu row and float header).
+
+## 2. Welcome (`pb-k59-*`) revised to the ruling on app PR #950
+First run opens the setup wizard (K35). After it is finished or dismissed, an empty home shows Welcome in place of the old empty home. With projects the home stays the draft view and Welcome stays reachable from the command palette (an Actions entry). Welcome has a Projects section: New project, Clone, Add a folder, Recent. Wording taken from `WelcomePage.tsx`, `routes.tsx` and `CommandPalette` of the merged code.
+9 frames, all Beta: `pb-k59-empty-home` (new: no projects, after the wizard), `-palette` (new: palette with the Welcome entry, projects present), `-reopened` (Welcome opened from the palette with projects present, Recent filled), `-new-project` (new), `-clone` (new), `-add-folder` (new; the menu), `-engine-chosen`, `-engine-failed`, `-narrow`. Screen count 1216 to 1221; TOC and group header follow.
+
+## 3. t3gap-welcome-page* (5 frames, text only)
+The sentence "it goes away as soon as there is a project" is replaced by the ruling above. Conflicts left for the owner of those frames: the agent-history "Found in your agent history" row and the "Setting up this computer" subtitle differ from the code (Recent projects, own subtitle); the Issue trackers section is drawn there and omitted in `pb-k59-*` (the code's page has none; F67 is not built); `t3gap-welcome-page-first-run` says "nothing to recall" where the code opens the wizard.
+
+## Scans (60 frames x 3 themes, 3531 text rects each)
+Fresh headless Chrome per theme, copy of the page with `<meta charset="utf-8">`. Contrast from rendered pixels: 0 below 4.5 (min 5.05 Light, 5.20 Dark, 5.51 Dim; 72 disabled and 367 covered rects skipped and counted). 0 outside the frame; 2 clipped, both pre-existing and by design (`pb-dsel` horizontal clip, an ellipsis in an Android steps box). Overlap scan proven by an injected overlap (2 hits in `device-agent-driving`); its 62 hits are popovers, menus, dialogs and the error overlay drawn over the device screen or the page, by design and unchanged. HTML balance (html.parser): 0 mismatches, 0 open. Every changed frame (46 device + 9 pb-k59 + 5 t3gap) viewed by eye in Light, Dark and Dim after the last edit.
+
+## Left alone, reported
+Remaining Planned or "After the beta" sections: Code Mode (40), engine host (29), new engines (engine 19, cursor 15, updateall 6), Crew review queue and gate (x-gate, t-gate), account and sync (acct 67, sync 16, devices 12, signout 11, account, connect, pair, phone), updates (update 10, s-x 5), memory and audits (t 15), MCP app access (10), tool-call states (tc 10), remote access scopes (4), redact (2), block (2), and singles: palette-prs-loading and -unreadable (A37 is in scope, partial: candidates), dialog-sent-files (B65 is built), host-picker-accounts (F3: account picker excluded), x-term-agent and x-panel-tabs-more, conn-remote, logo-cards.
