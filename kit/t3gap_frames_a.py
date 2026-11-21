@@ -139,9 +139,9 @@ def frames(L):
     def event(text, when):
         return '<div class="t3" style="font-size:12.5px;display:flex;gap:8px;align-items:center;padding:0 4px">%s<span>%s</span><span style="margin-left:auto;font-size:12px">%s</span></div>' % (ic('rec', 'ic sm', 'width:8px;height:8px'), text, when)
 
-    body_card = ('<div class="card" style="gap:8px"><div style="display:flex;align-items:center;gap:8px">%s<b style="font-weight:500">riley</b><span class="t3" style="font-size:12px">opened 2 days ago</span><span class="icb" role="button" aria-label="Edit description" style="margin-left:auto">%s</span></div>'
+    body_card = ('<div class="card" style="gap:8px"><div style="display:flex;align-items:center;gap:8px">%s<b style="font-weight:500">riley</b><span class="t3" style="font-size:12px">opened 2 days ago</span><span style="margin-left:auto;display:inline-flex;align-items:center;gap:6px"><span class="icb" role="button" aria-label="Edit description">%s</span>%s</span></div>'
                  '<span class="t2">After sign-in the app opens <span class="code">/home</span> even when <span class="code">next</span> names another page. Steps: open <span class="code">/settings</span> signed out, sign in, and watch the address.</span>'
-                 '<span class="t2">Expected: the page that asked for sign-in.</span></div>' % (L.av('RC', 1), ic('edit')))
+                 '<span class="t2">Expected: the page that asked for sign-in.</span></div>' % (L.av('RC', 1), ic('edit'), L.PLANNED))
     prs = ('<div class="card" style="gap:2px"><div class="kv" style="height:auto;padding-bottom:4px"><b style="font-weight:500;color:var(--t1)">Linked pull requests</b></div>'
            '<div role="link" tabindex="0" style="display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line)">%s<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--t1)">Return to the page people came from</span><span class="t3" style="font-size:12px">Closes this issue</span><span class="t3" style="font-size:12px;font-variant-numeric:tabular-nums">#142</span></div></div>' % ic('pr'))
     composer = ('<div class="card" style="gap:8px"><div class="field" style="height:auto;min-height:56px;align-items:flex-start;padding:10px 12px;color:var(--t3)">Write a comment</div>'
@@ -151,13 +151,17 @@ def frames(L):
         return ('<div class="card" style="gap:8px"><div class="kv" style="height:auto"><b style="font-weight:500;color:var(--t1)">Activity · %d</b></div>%s%s</div>'
                 % (total, ('<div><span class="ghost sm" role="button">Load older comments</span></div>' if older else ''), items))
 
-    def facts(state='open', opened='2 days ago'):
-        stbtn = '<span class="sel" aria-haspopup="menu" aria-label="Issue state, %s">%s%s%s</span>' % (L.STATE_WORD[state], L.state_ic(state, '' if state == 'open' else 'color:var(--t3)'), '&nbsp;' + L.STATE_WORD[state], ic('down'))
+    def facts(state='open', opened='2 days ago', menu=False):
+        lead = L.state_ic(state, '' if state == 'open' else 'color:var(--t3)')
+        if menu:  # the Planned design: a button that opens the menu of the state-menu frame
+            stbtn = ('<span style="display:inline-flex;align-items:center;gap:8px"><span class="sel" aria-haspopup="menu" aria-label="Issue state, %s">%s%s%s</span>%s</span>' % (L.STATE_WORD[state], lead, '&nbsp;' + L.STATE_WORD[state], ic('down'), L.PLANNED))
+        else:  # the beta: the state is text, with a Planned note, and nothing is sent
+            stbtn = '<span style="display:inline-flex;align-items:center;gap:8px" aria-label="Issue state, %s">%s%s%s</span>' % (L.STATE_WORD[state], lead, L.STATE_WORD[state], L.PLANNED)
         return ('<div class="card" style="gap:2px"><div class="kv"><span>State</span><b>%s</b></div><div class="kv"><span>Repository</span><b>%s</b></div><div class="kv"><span>Tracker</span><b>GitHub · github.com</b></div><div class="kv"><span>Author</span><b>riley</b></div>'
-                '<div class="kv"><span>Labels</span><b style="display:flex;gap:4px;align-items:center">%s%s<span class="icb" role="button" aria-label="Change labels" style="width:20px;height:20px">%s</span></b></div>'
-                '<div class="kv"><span>Assignees</span><b style="display:flex;gap:4px;align-items:center">%s<span class="icb" role="button" aria-label="Change assignees" style="width:20px;height:20px">%s</span></b></div>'
+                '<div class="kv"><span>Labels</span><b style="display:flex;gap:4px;align-items:center">%s%s<span class="icb" role="button" aria-label="Change labels" style="width:20px;height:20px">%s</span>%s</b></div>'
+                '<div class="kv"><span>Assignees</span><b style="display:flex;gap:4px;align-items:center">%s<span class="icb" role="button" aria-label="Change assignees" style="width:20px;height:20px">%s</span>%s</b></div>'
                 '<div class="kv"><span>Opened</span><b>%s</b></div><div class="kv"><span>Updated</span><b>4 min ago</b></div></div>'
-                % (stbtn, scope, L.label('bug', 4), L.label('auth', 1), ic('plus'), L.avs([('RC', 1)]), ic('plus'), opened))
+                % (stbtn, scope, L.label('bug', 4), L.label('auth', 1), ic('plus'), L.PLANNED, L.avs([('RC', 1)]), ic('plus'), L.PLANNED, opened))
 
     def lt(title, eng, branch, state, when=''):
         return ('<div role="link" tabindex="0" style="display:flex;flex-direction:column;gap:2px;padding:6px 0;border-top:1px solid var(--line)"><span style="display:flex;align-items:center;gap:8px"><b style="font-weight:500;color:var(--t1)">%s</b><span style="margin-left:auto">%s</span></span>'
@@ -173,16 +177,16 @@ def frames(L):
     base_act = event('riley labeled <b style="font-weight:500;color:var(--t2)">bug</b>', '2 days ago') + event('sam assigned riley', '1 day ago')
     base_comments = comment('SR', 2, '1 day ago', 'Reproduced. The redirect reads <span class="code">next</span> but never uses it.') + comment('MK', 2, '4 hours ago', 'The picker has the same problem when it is opened from a link.')
 
-    def detail(state='open', rows=None, empty=False, n=2, planned_start=False, acts=None, older=False, opened='2 days ago', total=4):
+    def detail(state='open', rows=None, empty=False, n=2, planned_start=False, acts=None, older=False, opened='2 days ago', total=4, menu=False):
         left = '<div class="blk" style="gap:12px">%s%s%s%s</div>' % (body_card, prs, activity(acts if acts is not None else base_act + base_comments, older, total), composer)
-        right = '<div class="blk" style="gap:10px">%s%s</div>' % (facts(state, opened), linked_card(rows, empty, n))
+        right = '<div class="blk" style="gap:10px">%s%s</div>' % (facts(state, opened, menu), linked_card(rows, empty, n))
         return '<div class="ecol">%s<div class="cols">%s%s</div></div>' % (detail_head(state, planned_start, n), left, right)
     two = lt('Fix login redirect', 'Claude Code', 'fix/login', 'running') + lt('Try cookie-based redirect', 'Codex', 'fix/login-cookie', 'done', '1d')
     pr_side = L.side_pr().replace('<div class="nav on"><svg class="ic"><use href="#i-pr"/></svg>Pull requests</div>', '<div class="nav"><svg class="ic"><use href="#i-pr"/></svg>Pull requests</div>').replace(
         '<div class="nav"><svg class="ic"><use href="#i-hash"/></svg>Issues', '<div class="nav on"><svg class="ic"><use href="#i-hash"/></svg>Issues')
     add('t3gap-issue-detail', 'Issue: detail', 'Beta',
         P + 'The key opens the issue in the tracker; the page shows its repository, author, labels, assignees, description, linked pull requests (with “Closes this issue”) and the activity: comments with the events the tracker reports (labeled, assigned, closed), oldest first, and a box to comment. '
-        'A person with the right can change the state, labels, assignees, title and description in place (the pencil and the plus buttons); without it the controls are not drawn. The thread count and the link button give the linked threads (see the other frames). ' + BACK,
+        'The state is shown as text with a Planned pill: changing an issue’s state is not in the beta, so nothing is sent (the state menu frame shows what it will be). The pencil and plus buttons beside labels, assignees and the description follow T3 Code and are Planned: the beta page is read only (the app code has no edit for them). The thread count and the link button give the linked threads (see the other frames). ' + BACK,
         L.wide(pr_side, detail('open', two), height=800))
     add('t3gap-issue-detail-closed', 'Issue: closed as not planned', 'Beta',
         P + 'Closed as not planned is its own state, with its own glyph, where the tracker reports it (GitHub does). The header meta line adds “closed 3 hours ago”, and the activity says who closed it and how. Every other tracker’s closed issue reads plain Closed (see the state menu frame). ' + BACK,
@@ -201,9 +205,9 @@ def frames(L):
         lead = L.state_ic(state, '' if state == 'open' else 'color:var(--t3)')
         return '<div class="mi%s" role="menuitem" style="gap:9px">%s%s%s</div>' % (' on' if on else '', lead, L.STATE_WORD[state], ic('check2') if on else '')
     smenu = '<div class="menu" role="menu" aria-label="Issue state" style="right:36px;top:112px;width:230px">%s%s%s</div>' % (smenu_row('open', False), smenu_row('closed', True), smenu_row('np', False))
-    add('t3gap-issue-detail-state-menu', 'Issue: change the state', 'Beta',
-        P + 'The state button lists the states this issue can be moved to, in the tracker’s own words and order, and marks the current one. On GitHub they are Open, Closed and Closed as not planned; a tracker with a workflow lists its own names (In review, Done), and one that cannot change state shows the state as text. Here the issue is plain Closed. ' + BACK,
-        L.wide(pr_side, detail('closed', two, n=2, opened='2 days ago · closed 3 hours ago', acts=base_act + event('sam closed this', '3 hours ago') + base_comments, total=5), height=800, extra=smenu))
+    add('t3gap-issue-detail-state-menu', 'Issue: change the state', 'Planned',
+        'Planned: changing an issue’s state is not in the beta (the service has no route for it, and the page draws the state as text with a Planned pill and sends nothing). This is what it will be. The state button lists the states this issue can be moved to, in the tracker’s own words and order, and marks the current one. On GitHub they are Open, Closed and Closed as not planned; a tracker with a workflow lists its own names (In review, Done), and one that cannot change state shows the state as text. Here the issue is plain Closed. ' + BACK.replace('Beta: ', 'Planned: '),
+        L.wide(pr_side, detail('closed', two, n=2, opened='2 days ago · closed 3 hours ago', acts=base_act + event('sam closed this', '3 hours ago') + base_comments, total=5, menu=True), height=800, extra=smenu))
 
     dlg = ('<div class="scrim"><div class="dlg" style="width:520px"><h4>Start a thread from #412</h4>'
            '<div class="card" style="gap:2px"><div class="kv"><span>Issue</span><b>#412 Login sends people back to /home</b></div></div>'

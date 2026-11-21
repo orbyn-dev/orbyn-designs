@@ -196,19 +196,16 @@ def frames(L):
     prs_chip = '<span class="prchip" role="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Pull requests">%sPR 1<span class="d red"></span></span>' % ic('pr')
     panel = L.PANEL
     pb = panel.index('<div class="pbody">')
-    fr = lambda n, c, on=False: '<div class="file%s"><svg class="ic sm" aria-hidden="true"><use href="#i-diff"/></svg><span class="nm">%s</span><span class="num">+%s <span class="r">−%s</span></span></div>' % (' on' if on else '', n, c[0], c[1])
-    # one section per repository (T3 Code's thread repository sections): chevron, name, branch, pull request, counts; every section has its own actions and its own menu
-    gh = lambda name, br, c, pr, open_, actions: ('<div role="group" aria-label="Repository %s" style="display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:8px;padding:8px 12px 4px;border-top:1px solid var(--line)">%s<b style="font-weight:500;color:var(--t1)">%s</b>'
-                                                  '<span class="hm">%s%s</span>%s<span class="num" style="margin-left:auto">+%s <span class="r">−%s</span></span><span class="icb" role="button" aria-haspopup="menu" aria-label="Git actions for %s">%s</span></div>%s</div>'
-                                                  % (name, ic('down' if open_ else 'right'), name, ic('branch'), br, ('<span class="t3" style="font-size:12px">#%s</span>' % pr) if pr else '', c[0], c[1], name, ic('more'), actions))
-    acts_eng = '<div style="display:flex;gap:6px;padding:2px 12px 6px"><span class="ghost sm" role="button">Commit…</span><span class="ghost sm" role="button">Push</span><span class="ghost sm" role="button">Pull</span></div>'
-    body = ('<div class="pbody"><div style="display:flex;flex-direction:column;padding-top:0;min-height:0">%s%s%s%s</div></div></aside>'
-            % (gh('orbyn-engineering', 'fix/login', (4, 3), 142, True, acts_eng + fr('auth/redirect.ts', (2, 1), True) + fr('auth/redirect.test.ts', (2, 2))), '', gh('orbyn-planner', 'fix/login', (3, 0), None, False, ''), ''))
-    panel_repos = panel[:pb] + body
+    # the Changes panel of the app (changes-default) with its file list grouped by repository: a header per repository (name, the thread's branch, +/- counts, its own Git menu button)
+    REPO_GROUPS = [dict(name='orbyn-engineering', branch='fix/login', files=[('M', 'auth/redirect.ts', 2, 1), ('M', 'auth/redirect.test.ts', 2, 2)]),
+                   dict(name='orbyn-planner', branch='fix/login', files=[('M', 'calendar/feed.ts', 3, 0)])]
+    panel_repos = L.repo_changes_panel(REPO_GROUPS, None, (0, 0))
     sd2 = sd
+    GM_TOP = 328
+    L.rt = dict(sd=sd2, repo_chip=repo_chip, prs_chip=prs_chip, groups=REPO_GROUPS)
     add('t3gap-repos-thread', 'Thread across two repositories', 'Beta',
-        P + 'A thread that works in several repositories shows a Repos chip in its header, and the Changes tab has one section per repository: its name, the thread’s branch in it, its pull request and its +/− counts. Each section has its own actions (Commit…, Push, Pull) and its own … menu; '
-        'there is no button that acts on all repositories at once. Everything else in the thread is unchanged. ' + NOTE,
+        P + 'A thread that works in several repositories shows a Repos chip in its header, and the Changes list has one group per repository in the thread’s own order: its name, the thread’s branch in it, its +/− counts and its own … menu, with the repository’s files under it (paths are relative to the repository). '
+        'Files no repository claims come last under Other files. There is no button that acts on all repositories at once. Everything else in the thread is unchanged. ' + NOTE,
         L.wide(sd2, L.thread_main(repo_chip % ('false', ic('layers')) + prs_chip, '', panel=panel_repos), height=700))
 
     def rr(name, br, c, pr=None):
@@ -220,13 +217,12 @@ def frames(L):
         P + 'The chip opens one row per repository: its name, its pull request, the thread’s branch in it, the change counts and its own … menu. The footer adds another repository of the project to the thread (a worktree of it is made). There is no all-repositories action in the popover either. ' + NOTE,
         L.wide(sd2, L.thread_main((repo_chip % ('true', ic('layers'))).replace('prchip"', 'prchip on"', 1) + prs_chip, pop, panel=panel_repos), height=700))
 
-    gmenu = ('<div class="menu" role="menu" aria-label="Git actions for orbyn-planner" style="right:20px;top:252px;width:250px">'
+    gmenu = ('<div class="menu" role="menu" aria-label="Git menu for orbyn-planner" style="right:20px;top:%dpx;width:250px">'
              '<div class="grp" style="padding:6px 9px 3px;text-transform:none">orbyn-planner · fix/login</div>'
-             '<div class="mi">%sCommit…</div><div class="mi">%sPush</div><div class="mi">%sPull</div><div class="mi">%sCreate pull request…</div>'
-             '<div style="height:1px;background:var(--line);margin:3px 0"></div><div class="mi red">%sRemove from this thread</div></div>' % (ic('check2'), ic('up'), ic('down'), ic('pr'), ic('x')))
+             '<div class="mi">%sCommit…</div><div class="mi">%sPush</div><div class="mi">%sCreate pull request…</div></div>' % (GM_TOP, ic('check2'), ic('up'), ic('pr')))
     add('t3gap-repos-thread-git-menu', 'Thread across repositories: one repository’s Git menu', 'Beta',
-        P + 'The … of a repository’s section opens that repository’s own Git menu, named at the top: Commit…, Push, Pull, Create pull request… (or Open pull request when it has one) and Remove from this thread. Each acts on this repository only. '
-        'Remove from this thread stops the thread working there and leaves the worktree’s files for you to decide. ' + NOTE,
+        P + 'The … of a repository’s group opens that repository’s own Git menu, named at the top with its branch: Commit…, Push and, when the repository has no pull request yet, Create pull request…. Merge and Review appear only when the repository has a pull request (see the next frame). '
+        'Each item acts on this repository only. There is no Pull item and no Remove from this thread in the beta. ' + NOTE,
         L.wide(sd2, L.thread_main(repo_chip % ('false', ic('layers')) + prs_chip, gmenu, panel=panel_repos), height=700))
 
     # -------------------------------------------------------------- narrow and phone
