@@ -247,7 +247,7 @@ def _phone_toolbar(src):
 
 
 def narrow_frame(src, width, step):
-    chrome = _chrome(src, width, 440 if step != 'phone' else 470)
+    chrome = _chrome(src, width, 440 if step != 'phone' else 580)
     head = _page_head(src)
     if step == 'phone':
         # the window under 600 px: refresh icon only in the bar, the phone toolbar, rows without a header, 16 px sides
