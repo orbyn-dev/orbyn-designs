@@ -195,31 +195,36 @@ def frames(L):
                   trow2('GL', 'GitLab', 'Saved in your keychain · gitlab.com', chipx('ok', 'Saved'), '<span class="ghost sm" role="button">Replace…</span>') +
                   trow2('AZ', 'Azure DevOps', 'Saved in your keychain. Azure DevOps rejected it.', chipx('err', 'Rejected'), '<span class="ghost sm" role="button">Replace…</span>') +
                   trow2('FJ', 'Forgejo', KEEPH, chipx('', 'Not connected'), ADD) + trow2('LN', 'Linear', 'Saved in your keychain · Orbyn team', chipx('ok', 'Saved'), '<span class="ghost sm" role="button">Replace…</span>'))
-    hist = ('<div class="pc-row"><span>%s</span><span><b>Found in your agent history</b><small>3 projects with 41 threads. Import them to see them here.</small></span><span style="display:flex;gap:8px;align-items:center"><span class="ghost sm" role="button">Review</span></span></div>' % ic('restore', 'ic'))
-    hist_none = '<div class="pc-row"><span>%s</span><span><b>Nothing found in your agent history</b><small>Projects you add show up in the left bar.</small></span><span></span></div>' % ic('restore', 'ic')
+    def rproj(initial, name, path, when, n):
+        return ('<div class="pc-row" role="link" tabindex="0"><span>%s</span><span><b>%s</b><small class="mono">%s</small></span><span class="t3" style="font-size:12px;white-space:nowrap">%s · %s</span></div>' % (L.pl(initial), name, path, when, n))
+    hist = ('<div class="tbl">%s</div>' % (rproj('O', 'orbyn-engineering', '~/Documents/Github/orbyn-engineering', '4 min ago', '12 threads') + rproj('P', 'orbyn-planner', '~/Documents/Github/orbyn-planner', '2 d ago', '5 threads') +
+                                          rproj('E', 'orbyn-engine', '~/Documents/Github/orbyn-engine', '1 w ago', '1 thread')))
+    hist_none = '<p class="t3" style="margin:0;font-size:12.5px;padding:6px 0">Projects you open or clone show up here.</p>'
+
+    ASIDE_P = L.ASIDE_T.replace('<div class="nav sub on">', '<div class="nav sub">', 1)
 
     def welcome_main(history=hist, eng_html=engines, trk=trk_one, banner='', narrow=False, trk_banner=''):
         buttons = '<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="ghost" role="button">New project</span><span class="ghost" role="button">Clone a repository</span><span class="btn" role="button">Add a folder</span></div>'
-        return ('<div class="ecol"><div class="doc" style="max-width:760px;gap:14px%s"><div><h4 style="font-size:22px;margin:0">Welcome to Orbyn Engineering %s</h4><p class="t3" style="margin:6px 0 0;font-size:13px">Setting up this computer. Add a project to begin; the rest can wait.</p></div>%s%s%s%s%s</div></div>'
+        return ('<div class="ecol"><div class="doc" style="max-width:760px;gap:14px%s"><div><h4 style="font-size:22px;margin:0">Welcome to Orbyn Engineering %s</h4><p class="t3" style="margin:6px 0 0;font-size:13px">Open a project and pick the engine your threads start with.</p></div>%s%s%s%s%s</div></div>'
                 % (';padding-top:60px' if narrow else '', L.BETA, banner,
-                   band('Agents', '<div class="tbl">%s</div>' % eng_html), band('Projects', buttons + '<div class="tbl">%s</div>' % history),
-                   band('Issue trackers', trk_banner + '<div class="tbl">%s</div>' % trk, L.BETA), '<p class="t3" style="margin:0;font-size:12px">Issues appear in the left bar once a tracker is connected.</p>'))
-    WNOTE = ('Beta: Engineering 4 builds the backend and Engineering 1 the interface this sprint. Welcome follows T3 Code at 9168ca73d (function only): one page with Agents and Projects, no steps. Here it takes the place of the empty home, in the same window and with the same left bar; '
-             'it is not a wizard step and not a page of its own, and it goes away as soon as there is a project. The Issue trackers section is ours: GitHub uses the gh sign-in, the others an API token in the keychain (see the tracker token frames). '
-             'The earlier three-step wizard frames (welcome, welcome-agents and the others) are not changed by this group.')
-    add('t3gap-welcome-page', 'Welcome page', 'Beta', 'Beta. When there is no project the main area shows Welcome where the empty home (Add a project) is: Agents with what each still needs, Projects with the same three buttons as the empty home plus anything found in the agent history, and Issue trackers. ' + WNOTE,
-        L.wide(L.ASIDE_NP, welcome_main(), height=960))
-    add('t3gap-welcome-page-first-run', 'Welcome page: first run, no projects', 'Beta',
-        'Beta. On a new computer there is nothing to recall: no agent history, no tracker connected. The Projects section says so in one line and the three buttons stay; GitHub offers Check again after the person signs in with gh. ' + WNOTE,
+                   band('Agents', '<div class="tbl">%s</div>' % eng_html), band('Projects', buttons + '<div class="grp" style="padding:12px 0 0;font-size:12px">Recent projects</div>' + history),
+                   band('Issue trackers', trk_banner + '<div class="tbl">%s</div>' % trk, L.BETA), '<p class="t3" style="margin:0;font-size:12px">Issues appear in the left bar once a tracker is connected. The app’s Welcome page has no Issue trackers section yet; this one is ours.</p>'))
+    WNOTE = ('Beta: Engineering 4 builds the backend and Engineering 1 the interface this sprint. The page follows the app (WelcomePage.tsx, app PR #950): the first run opens the welcome steps; once they are finished or skipped an empty home shows Welcome in place of the old empty home; '
+             'with projects the home stays the draft view and Welcome stays in the command palette (see pb-k59-palette). Agents, then Projects (New project, Clone a repository, Add a folder, Recent projects). The Issue trackers section is ours and is not in the app’s page yet: '
+             'GitHub uses the gh sign-in, the others an API token in the keychain (see the tracker token frames). The earlier three-step wizard frames (welcome, welcome-agents and the others) are not changed by this group.')
+    add('t3gap-welcome-page', 'Welcome page', 'Beta', 'Beta. Welcome in a window with projects, opened from the command palette: Agents with what each still needs, Projects with the same three buttons as the empty home and Recent projects, and Issue trackers. ' + WNOTE,
+        L.wide(ASIDE_P, welcome_main(), height=1010))
+    add('t3gap-welcome-page-first-run', 'Welcome page: the empty home after the steps', 'Beta',
+        'Beta. The first run opens the welcome steps, not this page. Once they are finished or skipped and there is no project, an empty home shows Welcome: Recent projects says “Projects you open or clone show up here.”, the three buttons stay, and no tracker is connected (GitHub offers Check again after the person signs in with gh). ' + WNOTE,
         L.wide(L.ASIDE_NP, welcome_main(hist_none, engines, trk_none), height=960))
     nban = '<div class="banner warn"><span>%s</span><span>No agent is ready. Sign in to one below, or install Claude Code or OpenCode.</span><div class="end"><span class="ghost sm">Check again</span></div></div>' % ic('alert')
     add('t3gap-welcome-page-no-engine', 'Welcome page: no agent ready', 'Beta',
         'Beta. When no agent is ready a banner says so above the sections and every agent row has its one next step, in the words of the Providers and wizard frames. Adding a project still works; a thread cannot start until an agent is ready. ' + WNOTE,
-        L.wide(L.ASIDE_NP, welcome_main(hist, noeng, trk_one, nban), height=1020))
+        L.wide(L.ASIDE_NP, welcome_main(hist_none, noeng, trk_one, nban), height=1020))
     add('t3gap-welcome-page-trackers', 'Welcome page: trackers connected', 'Beta',
         'Beta. The Issue trackers section with the states a row can be in: Signed in (GitHub, from the gh sign-in), Saved (an API token in the keychain, with Replace…), Rejected (the tracker did not accept it) and Not connected with Add token…, which opens the token dialog of the token frames (enter, saved, rejected). '
         'There is no sign-in through a browser (no OAuth) in the beta. Connecting one tracker turns the Issues row in the left bar on. ' + WNOTE,
-        L.wide(L.ASIDE_NP, welcome_main(hist, engines, trk_states, '', False, '<div class="banner err" style="margin:2px 0">%s<div>Azure DevOps didn’t accept the saved token. Replace it or remove it in Settings › Source control.</div><div class="end"></div></div>' % ic('alert')), height=1020))
+        L.wide(ASIDE_P, welcome_main(hist, engines, trk_states, '', False, '<div class="banner err" style="margin:2px 0">%s<div>Azure DevOps didn’t accept the saved token. Replace it or remove it in Settings › Source control.</div><div class="end"></div></div>' % ic('alert')), height=1070))
     add('t3gap-welcome-page-narrow', 'Welcome page, narrow window', 'Beta',
         'Beta. In a 640 px window the left bar is folded and the sections stack; rows keep their text and the buttons wrap. ' + WNOTE,
         L.narrow(welcome_main(hist, engines, trk_one, '', True), 640, 1240))

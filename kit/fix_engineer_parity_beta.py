@@ -2,8 +2,7 @@
 """Parity follow-up (Engineer): every frame of an in-scope parity row is Beta, and the batch-2 corrections from Engineering 1.
 
 Does three things to artifacts/engineer-designs.html and nothing else:
-1. Regenerates the 58 pb-* sections in place from kit/pb_lib.py, pb_frames_a.py and pb_frames_b.py (same ids, same order): all of them Beta now; the Welcome frames (pb-k59-*) are the
-   first-run page with the empty left bar and no command-palette path; the theme inspector (pb-k15-*) keeps Settings open (its modal layer is hidden and the app dimmed) and uses the
+1. Regenerates the pb-* sections (63 now: 58 + 5 Welcome frames added) in place from kit/pb_lib.py, pb_frames_a.py and pb_frames_b.py (same ids, same order; new ids go after their group neighbour): all of them Beta now; the Welcome frames (pb-k59-*) follow the ruling on app PR #950 (first run opens the setup wizard; afterwards an empty home shows Welcome; with projects Welcome is reachable from the command palette; Projects section: New project, Clone, Add a folder, Recent); the theme inspector (pb-k15-*) keeps Settings open (its modal layer is hidden and the app dimmed) and uses the
    breadcrumb on a wide window; the breadcrumb replaces the back link on a wide window and the back link stays on a narrow one (pb-k55-*). The group header and the TOC titles follow.
 2. Relabels device-fold-* (H24 and H25, 2D) to Beta: section title, opening word, the Device tab pill and the sentence about the Device tab.
 3. Relabels the Planned pc-* frames (pc-b8-*, pc-b43-*, pc-k36-*, pc-d27-save-file) to Beta: pill and the "Planned:" sentence.
@@ -31,22 +30,37 @@ SEC = r'<section id="%s">.*?</section>'
 
 out = src
 
-# ---------------------------------------------------------------- 1. pb-* regenerated in place
+# ---------------------------------------------------------------- 1. pb-* regenerated in place (new ones inserted after the frame before them)
 L = PB(src)
 frames = pb_frames_a.frames(L) + pb_frames_b.frames(L)
 ids = [f[0] for f in frames]
-assert len(ids) == 58 and len(set(ids)) == 58
+assert len(ids) == len(set(ids)) and all(i.startswith('pb-') for i in ids)
 have = re.findall(r'<section id="(pb-[^"]+)">', src)
-assert have == ids, 'the page does not hold the 58 pb-* sections in kit order'
-for sid, title, label, desc, body in frames:
+assert set(have) <= set(ids) and [i for i in ids if i in have] == have, 'unexpected pb-* sections on the page'
+n_new = 0
+for k, (sid, title, label, desc, body) in enumerate(frames):
     assert label == 'Beta', sid
     new = L.section(sid, title, label, desc, body)
     assert new.count('<section') == 1 and new.count('<div') == new.count('</div>'), sid
-    m = re.search(SEC % re.escape(sid), out, re.S)
-    out = out[:m.start()] + new + out[m.end():]
     link = '<a href="#%s">%s</a>' % (sid, re.sub(r'<[^>]+>', '', title))
-    out, n = re.subn(r'<a href="#%s">[^<]*</a>' % re.escape(sid), lambda _m: link, out)
-    assert n == 1, sid
+    m = re.search(SEC % re.escape(sid), out, re.S)
+    if m:
+        out = out[:m.start()] + new + out[m.end():]
+        out, n = re.subn(r'<a href="#%s">[^<]*</a>' % re.escape(sid), lambda _m: link, out)
+        assert n == 1, sid
+    else:
+        assert k > 0
+        prev = ids[k - 1]
+        pm = re.search(SEC % re.escape(prev), out, re.S)
+        out = out[:pm.end()] + '\n' + new + out[pm.end():]
+        out, n = re.subn(r'(<a href="#%s">[^<]*</a>)' % re.escape(prev), lambda _m: _m.group(1) + link, out)
+        assert n == 1, sid
+        n_new += 1
+if n_new:
+    m = re.search(r'(\d+) screens, each drawn', out)
+    n0 = int(m.group(1))
+    assert out.count('<section id=') == n0 + n_new, (n0, out.count('<section id='))
+    out = out.replace('%d screens, each drawn' % n0, '%d screens, each drawn' % (n0 + n_new), 1)
 assert out.count(OLD_GROUP) + out.count(NEW_GROUP) == 1
 out = out.replace(OLD_GROUP, NEW_GROUP)
 
