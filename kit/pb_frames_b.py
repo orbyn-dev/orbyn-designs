@@ -13,8 +13,9 @@ SRC_K26 = ('Beta: the Activity profile choice and the two intervals are in the a
            'and there is no pause behaviour (parity K26). Sample: the minutes are examples.')
 SRC_K55 = ('Beta: Settings has the section list and section links but no breadcrumb yet, and Engineering 1 builds it this sprint (parity K55). The wording follows the Crew escape pages: ancestors in grey with a chevron, the current page in bold, and in a 640 px window or a 320 px panel “Back to …” '
            'instead (Settings › Crew › Reviewer backtest). On a wide window the breadcrumb replaces the back link; the back link stays on a narrow one. Sample: pages are examples.')
-SRC_K59 = ('Beta: the one-page Welcome is built (WelcomePage.tsx: Use for new threads, Recent projects, Open, Clone, Connect a tracker) and is drawn by the merged t3gap-welcome-page frames, which these frames do not repeat: they add what those lack. '
-           'Welcome opens only on the first run (no project yet, setup not done: WelcomeWizard.tsx) and goes away once a project exists; there is no way to it from the command palette. Sample: projects, paths and times are examples.')
+SRC_K59 = ('Beta: the one-page Welcome is built (WelcomePage.tsx: Agents, Use for new threads, Projects with New project, Clone a repository and Add a folder, Recent projects) and is drawn by the merged t3gap-welcome-page frames, which these frames do not repeat: they add what those lack. '
+           'The first run opens the welcome steps (K35); once they are finished or skipped an empty home shows Welcome where the old empty home was. With projects the home stays the draft view and Welcome stays in the command palette (the Welcome entry under Actions). '
+           'Recent projects lists the person’s own projects, so on an empty home it says “Projects you open or clone show up here.” Sample: projects, paths and times are examples.')
 
 
 def frames(L):
@@ -284,25 +285,63 @@ def frames(L):
         return ('<div class="pc-row" role="link" tabindex="0"><span><span class="pl" style="background:var(--sel);color:var(--t1)">%s</span></span><span><b>%s</b><small class="mono">%s</small></span>'
                 '<span class="t3" style="font-size:12px;white-space:nowrap">%s · %s</span></div>' % (initial, name, path, when, n))
 
-    def projects(narrow=False):
+    EMPTY_RECENT = '<p class="t3" style="margin:0;font-size:12.5px;padding:6px 0">Projects you open or clone show up here.</p>'
+
+    def projects(narrow=False, rows_on=True):
         rows = (proj('O', 'orbyn-engineering', '~/Documents/Github/orbyn-engineering', '4 min ago', '12 threads') + proj('P', 'orbyn-planner', '~/Documents/Github/orbyn-planner', '2 d ago', '5 threads') +
                 proj('E', 'orbyn-engine', '~/Documents/Github/orbyn-engine', '1 w ago', '1 thread'))
         return ('<div style="display:flex;flex-direction:column;gap:6px"><div class="grp" style="padding:8px 0 2px;display:flex;align-items:center;gap:8px">Projects</div>'
-                '<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="ghost" role="button">New project</span><span class="ghost" role="button">Clone a repository</span><span class="btn" role="button">Add a folder</span></div>'
-                '<div class="grp" style="padding:12px 0 0;font-size:12px">Recent projects</div><div class="tbl">%s</div></div>' % rows)
+                '<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="ghost" role="button">%s New project</span><span class="ghost" role="button">%s Clone a repository</span><span class="btn" role="button">%s Add a folder</span></div>'
+                '<div class="grp" style="padding:12px 0 0;font-size:12px">Recent projects</div>%s</div>'
+                % (ic('plus', 'ic sm'), ic('download', 'ic sm'), ic('folder', 'ic sm'), ('<div class="tbl">%s</div>' % rows) if rows_on else EMPTY_RECENT))
 
-    def welcome(second, extra='', narrow=False, h=None, first=None):
+    def welcome(second, extra='', narrow=False, h=None, first=None, rows_on=False, with_projects=False, ovl=''):
         main = ('<div class="ecol"><div class="doc" style="max-width:760px;gap:14px%s"><div><h4 style="font-size:22px;margin:0">Welcome to Orbyn Engineering <span class="st beta"><i class="sd"></i>Beta</span></h4>'
-                '<p class="t3" style="margin:6px 0 0;font-size:13px">Open a project and pick the engine your threads start with.</p></div>%s%s</div></div>' % (';padding-top:60px' if narrow else '', agents(second, first), projects(narrow)))
+                '<p class="t3" style="margin:6px 0 0;font-size:13px">Open a project and pick the engine your threads start with.</p></div>%s%s</div></div>' % (';padding-top:60px' if narrow else '', agents(second, first), projects(narrow, rows_on)))
         if narrow:
-            return L.narrow(main, w=640, h=h or 840, extra=extra)
-        side = L.ASIDE_NP
-        return L.wide(side, main, height=h or 760, extra=extra)
+            html = L.narrow(main, w=640, h=h or 840, extra=extra)
+        else:
+            side = L.ASIDE_T.replace('<div class="nav sub on">', '<div class="nav sub">', 1) if with_projects else L.ASIDE_NP
+            html = L.wide(side, main, height=h or 760, extra=extra)
+        return into_app(html, ovl) if ovl else html
 
-    add('pb-k59-reopened', 'Welcome: first run with recent projects', 'Beta',
-        'Beta. Welcome opens only on the first run, when there is no project and setup is not done; it is not on the command palette, and it goes away once a project exists (so the left bar is the empty one). Its Projects section also lists Recent projects, each with its path, when it was last used and its thread count, '
-        'and each ready agent either says Used for new threads (a tick) or offers Use for new threads, which sets the engine a new thread starts on. ' + SRC_K59,
+    PALETTE_OVL = ('<div class="scrim" style="background:rgba(0,0,0,.08)"></div><div class="menu" style="left:50%;top:64px;transform:translateX(-50%);width:600px;padding:8px"><div class="search" style="height:40px;background:var(--main);box-shadow:0 0 0 1px var(--line2);color:var(--t1)">'
+                   '<svg class="ic sm"><use href="#i-search"/></svg><span style="color:var(--t3)">Search threads, pull requests and commands</span></div><div class="mh2">Actions</div>'
+                   '<div class="mi"><svg class="ic sm"><use href="#i-sun"/></svg>Toggle theme<span class="k"></span></div><div class="mi"><svg class="ic sm"><use href="#i-edit"/></svg>New thread<span class="k"></span></div>'
+                   '<div class="mi"><svg class="ic sm"><use href="#i-edit"/></svg>New thread in...<span class="k"></span></div><div class="mi on"><svg class="ic sm"><use href="#i-sparkle"/></svg>Welcome<span class="k"></span></div>'
+                   '<div class="mi"><svg class="ic sm"><use href="#i-folder"/></svg>Add project<span class="k"></span></div><div class="mh2">Settings</div>'
+                   '<div class="mi"><svg class="ic sm"><use href="#i-gear"/></svg>General<span class="k"></span></div><div class="mi"><svg class="ic sm"><use href="#i-gear"/></svg>Appearance<span class="k"></span></div>'
+                   '<div style="display:flex;gap:14px;padding:8px 9px 2px;margin-top:6px;border-top:1px solid var(--line);font-size:11.5px;color:var(--t3)"><span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span><span><kbd>Enter</kbd> Select</span><span><kbd>Esc</kbd> Close</span></div></div>')
+
+    add('pb-k59-empty-home', 'Welcome: the empty home after the steps', 'Beta',
+        'Beta. The first run opens the welcome steps. Once they are finished or skipped and there is no project, home is the Welcome page in the place of the old empty home: Agents, then Projects with New project, Clone a repository and Add a folder, then Recent projects, which is empty because nothing has been opened yet (“Projects you open or clone show up here.”). '
+        'Each ready agent either says Used for new threads (a tick) or offers Use for new threads, which sets the engine a new thread starts on. The left bar is the empty one. ' + SRC_K59,
         welcome(CODEX_USE))
+    add('pb-k59-palette', 'Welcome: the command palette entry', 'Beta',
+        'Beta. With projects the home stays the draft view; Welcome is one entry in the command palette, Welcome under Actions (the sparkle icon), after New thread in… and before Add project. Enter opens the page. ' + SRC_K59,
+        into_app(jwin('', side_mark=None, status='Done', conv=L.CONV), PALETTE_OVL))
+    add('pb-k59-reopened', 'Welcome: opened from the palette, with projects', 'Beta',
+        'Beta. Opened from the command palette while there are projects, Welcome shows the same sections with the person’s projects in the left bar. Recent projects lists each one with its path, when it was last used and its thread count; a row opens the project (a new thread in it, or the trust question first for a folder that is not trusted yet). ' + SRC_K59,
+        welcome(CODEX_USE, rows_on=True, with_projects=True))
+    NEW_DLG = ('<div class="scrim"><div class="dlg" style="width:500px"><h4>New project</h4><div class="form" style="width:auto"><label>Name</label><div class="field" style="color:var(--t1)">orbyn-notes</div>'
+               '<span class="t3" style="font-size:12px">Created in <span class="mono">~/Documents/Github</span>, your base directory. <span class="link">Change</span></span>'
+               '<span class="t3" style="font-size:12px">Creates a folder with a README and an initial commit, so worktrees work.</span></div><div class="acts"><span class="ghost">Cancel</span><span class="btn">Create project</span></div></div></div>')
+    CLONE_DLG = ('<div class="scrim"><div class="dlg" style="width:500px"><h4>Clone a repository</h4><div class="form" style="width:auto"><label>Git URL or owner/name</label><div class="field" style="color:var(--t1)"><span class="mono" style="font-size:12.5px">orbyn-dev/orbyn-notes</span></div>'
+                 '<span class="t3" style="font-size:12px">A Git URL works, or an owner/name on GitHub. It is cloned into <span class="mono">~/Documents/Github</span>; progress shows in the sidebar until it finishes.</span></div><div class="acts"><span class="ghost">Cancel</span><span class="btn">Clone</span></div></div></div>')
+    FOLDER_MENU = ('<div class="scrim" style="background:rgba(0,0,0,.08)"></div><div class="menu" style="left:50%;top:70px;transform:translateX(-50%);width:560px;padding:8px"><div class="search" style="height:38px;background:var(--main);box-shadow:0 0 0 1px var(--line2);color:var(--t1)">'
+                   '<svg class="ic sm"><use href="#i-folder"/></svg><span class="mono" style="font-size:12.5px">~/Documents/Github/orb</span></div><div class="mh2">Folders</div>'
+                   '<div class="mi on"><svg class="ic sm"><use href="#i-folder"/></svg><span class="mono">~/Documents/Github/orbyn-engine</span><span class="k">Git · main</span></div>'
+                   '<div class="mi"><svg class="ic sm"><use href="#i-folder"/></svg><span class="mono">~/Documents/Github/orbyn-planner</span><span class="k">Git · main</span></div>'
+                   '<div class="mi"><svg class="ic sm"><use href="#i-folder"/></svg><span class="mono">~/Documents/Github/orbyn-references</span><span class="k">Folder</span></div></div>')
+    add('pb-k59-new-project', 'Welcome: New project', 'Beta',
+        'Beta. New project on the Welcome page opens the same New project dialog as the command palette (add-project-new): a name, the base directory it is created in, a README and an initial commit so worktrees work. One click on the button, one dialog. ' + SRC_K59,
+        welcome(CODEX_USE, ovl=NEW_DLG))
+    add('pb-k59-clone', 'Welcome: Clone a repository', 'Beta',
+        'Beta. Clone a repository opens the Git URL dialog of the command palette (add-project-clone): a Git URL or an owner/name on GitHub, cloned into the base directory, with its progress in the sidebar. ' + SRC_K59,
+        welcome(CODEX_USE, ovl=CLONE_DLG))
+    add('pb-k59-add-folder', 'Welcome: Add a folder', 'Beta',
+        'Beta. Add a folder opens the palette on its folder list (add-project): type a path or pick a folder; it is added in place, not copied. ' + SRC_K59,
+        welcome(CODEX_USE, ovl=FOLDER_MENU))
     toast_ok = '<div class="toast" role="status" style="right:18px;bottom:18px">%s<span>New threads start on Codex.</span></div>' % ic('check2', 'ic sm', 'color:var(--green);flex:none')
     add('pb-k59-engine-chosen', 'Welcome: Use for new threads chosen', 'Beta',
         'Beta. Pressing Use for new threads on Codex moves the tick to Codex, which now says Used for new threads, Claude Code offers the button, and a toast says “New threads start on Codex.” ' + SRC_K59,
@@ -311,8 +350,8 @@ def frames(L):
     add('pb-k59-engine-failed', 'Welcome: the engine could not be changed', 'Beta',
         'Beta. If the service does not take the change, a toast says “Couldn’t change the engine.” with the reason and the tick stays where it was; the button is pressable again. ' + SRC_K59,
         welcome(CODEX_USE, extra=toast_bad))
-    add('pb-k59-narrow', 'Welcome in a narrow window: first run with recent projects', 'Beta',
+    add('pb-k59-narrow', 'Welcome in a narrow window: opened from the palette, with projects', 'Beta',
         'Beta. In a 640 px window the left bar is folded and the sections stack; each project row keeps its name, its path, the time and the thread count on one line. ' + SRC_K59,
-        welcome(CODEX_USE, narrow=True, h=900))
+        welcome(CODEX_USE, narrow=True, h=900, rows_on=True))
 
     return out
