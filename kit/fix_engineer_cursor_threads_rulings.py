@@ -5,12 +5,12 @@ Planned until Cursor SDK use is allowed.
 Rulings drawn (lead, final):
  1. A Cursor thread has ONE mode: "No approvals (Cursor)". The mode pick is disabled, with a one-line reason. Auto and Full access are not shown.
  2. A saved or default mode of Supervised or Auto edits meets a Cursor thread: the core refuses to start. The refusal is inline above the composer with two actions: "Run this thread without approvals"
-    (a person action, this thread only, not remembered) and "Pick another engine" (opens the engine picker). Replaces the old "mode refused when picked" frames.
+    (a person action, this thread only, not remembered) and "Choose another engine" (opens the engine picker). Replaces the old "mode refused when picked" frames.
  3. The first-run notice is asked once per project, inline above the composer, exact text "Cursor does not ask before acting. Its own sandbox applies." with Continue / Choose another engine.
  4. The Engine row in Details is shown for every engine, not only Cursor.
 
 REBUILT in place (10): cursor-thread-mode-picker(-narrow), -mode-refused(-narrow), -first-run(-narrow), -first-run-engine(-narrow), -acknowledged, -acknowledged-details.
-NEW (5): cursor-thread-mode-refused-auto-edits(-narrow), -refused-engine(-narrow) (Pick another engine opens the picker), -details-other-engine.
+NEW (5): cursor-thread-mode-refused-auto-edits(-narrow), -refused-engine(-narrow) (Choose another engine opens the picker), -details-other-engine.
 Run: python3 kit/fix_engineer_cursor_threads_rulings.py. Idempotent: does nothing when cursor-thread-details-other-engine is present; all-or-none; counts asserted; bytes outside the changed
 sections, their TOC links and the screen count are untouched.
 """
@@ -99,7 +99,7 @@ def refusal(saved):
              '<span>Cursor does not ask before acting, so it can’t run where approvals are required.</span>'
              '<span style="color:var(--t2)">Running without approvals applies to this thread only. Orbyn does not remember it.</span>'
              '<span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px">' % saved +
-             btn('Run this thread without approvals') + ghost('Pick another engine', sm=False) + '</span></div></div>')
+             btn('Run this thread without approvals') + ghost('Choose another engine', sm=False) + '</span></div></div>')
     return inner
 
 
@@ -155,11 +155,11 @@ for narrow in (False, True):
             narrow, fid, title,
             (PL + 'The thread or the default carries the mode %s and the engine is Cursor, so the core refuses to start the run (Engineering builds the refusal). The card sits inline above the composer, '
              'the message stays in the box and Send is dimmed. The mode pick shows the saved mode, dimmed. Two actions: Run this thread without approvals (a person’s action, this thread only, not remembered, and the card says so) '
-             'and Pick another engine (opens the engine picker, cursor-thread-refused-engine).' % saved + NR),
+             'and Choose another engine (opens the engine picker, cursor-thread-refused-engine).' % saved + NR),
             EMPTY_COL, composer(c0, MSG, 'off', mode=saved), above=refusal(saved)))
     put(P + 'refused-engine' + sfx, frame(
-        narrow, P + 'refused-engine' + sfx, 'Cursor thread: Pick another engine, after a refusal (Planned)',
-        (PL + 'Pick another engine opens the engine picker (the existing one, drawn on an idle thread) with Cursor ticked. The refusal card closes while the picker is open and comes back if the picker is closed with Cursor still chosen. '
+        narrow, P + 'refused-engine' + sfx, 'Cursor thread: Choose another engine, after a refusal (Planned)',
+        (PL + 'Choose another engine opens the engine picker (the existing one, drawn on an idle thread) with Cursor ticked. The refusal card closes while the picker is open and comes back if the picker is closed with Cursor still chosen. '
          'Picking another engine’s model ends the refusal: the saved mode is valid there and the message stays in the box.' + N),
         EMPTY_COL, composer(c0, MSG, 'off', mode='Supervised'), menus=picker(narrow)))
     put(P + 'first-run' + sfx, frame(

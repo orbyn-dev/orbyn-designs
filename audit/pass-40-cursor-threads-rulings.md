@@ -5,7 +5,7 @@ Planned until Cursor SDK use is allowed.
 
 ## Rulings drawn
 1. One mode: the pick reads "No approvals (Cursor)", dimmed, with a one-line reason as tooltip ("Cursor does not ask before acting, so this thread has one mode."). No Auto, no Full access. All Cursor frames carry the pick.
-2. A saved or default Supervised or Auto edits meets a Cursor thread: the core refuses to start; inline card above the composer, "Run this thread without approvals" (this thread only; the card says Orbyn does not remember it) and "Pick another engine" (opens the picker).
+2. A saved or default Supervised or Auto edits meets a Cursor thread: the core refuses to start; inline card above the composer, "Run this thread without approvals" (this thread only; the card says Orbyn does not remember it) and "Choose another engine" (opens the picker).
 3. First-run notice: once per project (frame text); exact text unchanged.
 4. Engine row in Details for every engine.
 
