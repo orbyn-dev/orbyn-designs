@@ -1,6 +1,6 @@
 # Pass 37: Code Mode texts follow the contract (follow-up to pass 34)
 
-Eng 4's answers (docs/code-mode.md, "Error texts") replace the placeholders in the Code Mode frames. Built by `kit/add_engineer_codemode_frames.py`, which now has an update mode: on a page that already has the frames it rebuilds each `codemode-` section from the kit, adds missing ones after the section before them, and changes nothing else. Second run prints "nothing to do" and the file is byte-identical. Screens 989 to 992.
+Eng 4's answers (docs/code-mode.md, "Error texts") replace the placeholders in the Code Mode frames. Built by `kit/add_engineer_codemode_frames.py`, which now has an update mode: on a page that already has the frames it rebuilds each `codemode-` section from the kit, adds missing ones after the section before them, and changes nothing else. Second run prints "nothing to do" and the file is byte-identical. Screens 1005 to 1008 (rebuilt on main after #364).
 
 ## What changed
 - Error texts shown as is: limit "The script used more than its CPU time." (the other five are listed in the frame text), denied "The person said no." (the gate's own reason), lost "This run was lost when Orbyn restarted. Call orbyn_code_run again with the same code and run_id to replay it."
