@@ -8,13 +8,13 @@ Crew escape pages (crumb Settings › Crew › ...; Back to ... in a narrow wind
 import re
 
 SRC_J26 = ('Beta: all of it is in the app (ThreadBanners.tsx LimitBanner; the buttons, the countdown and the toasts are the app’s words). Sample: the engine’s message and the times are examples.')
-SRC_K15 = ('Planned: the app’s theme editor edits the palette token by token and has no element inspector (parity K15). The token names and labels are the app’s (THEME_TOKENS). Sample: values and the elements shown are examples.')
-SRC_K26 = ('Beta: the Activity profile choice and the two intervals are in the app. Planned: a cadence of its own for each profile, and the pause rules (screen locked, on battery, low-power mode); the profile and interval values are stored with nothing reading them yet '
+SRC_K15 = ('Beta: the app’s theme editor edits the palette token by token and has no element inspector yet, and Engineering 1 builds it this sprint (parity K15). The token names and labels are the app’s (THEME_TOKENS). Sample: values and the elements shown are examples.')
+SRC_K26 = ('Beta: the Activity profile choice and the two intervals are in the app. Not in the app yet, and Engineering 1 builds it this sprint: a cadence of its own for each profile, and the pause rules (screen locked, on battery, low-power mode); the profile and interval values are stored with nothing reading them yet '
            'and there is no pause behaviour (parity K26). Sample: the minutes are examples.')
-SRC_K55 = ('Planned: Settings has the section list and section links but no breadcrumb (parity K55). The wording follows the Crew escape pages: ancestors in grey with a chevron, the current page in bold, and in a 640 px window or a 320 px panel “Back to …” '
-           'instead (Settings › Crew › Reviewer backtest). Sample: pages are examples.')
+SRC_K55 = ('Beta: Settings has the section list and section links but no breadcrumb yet, and Engineering 1 builds it this sprint (parity K55). The wording follows the Crew escape pages: ancestors in grey with a chevron, the current page in bold, and in a 640 px window or a 320 px panel “Back to …” '
+           'instead (Settings › Crew › Reviewer backtest). On a wide window the breadcrumb replaces the back link; the back link stays on a narrow one. Sample: pages are examples.')
 SRC_K59 = ('Beta: the one-page Welcome is built (WelcomePage.tsx: Use for new threads, Recent projects, Open, Clone, Connect a tracker) and is drawn by the merged t3gap-welcome-page frames, which these frames do not repeat: they add what those lack. '
-           'Sample: projects, paths and times are examples.')
+           'Welcome opens only on the first run (no project yet, setup not done: WelcomeWizard.tsx) and goes away once a project exists; there is no way to it from the command palette. Sample: projects, paths and times are examples.')
 
 
 def frames(L):
@@ -112,7 +112,7 @@ def frames(L):
     TAIL = (L.srow('Check providers for updates', '', '<span class="tgl on"></span>') +
             L.srow('Keep the computer awake during runs', 'Desktop app. The display can still sleep.', '<span class="tgl on"></span>'))
     add('pb-k26-profile', 'Settings · General: activity profile', 'Beta',
-        'Beta. The Activity profile choice (Balanced, Saver, Performance) sits above the two intervals it is about, as the app orders them. This frame is the background-work part of the page as built (Base directory and the confirmations are drawn in s-x-general-background); the frames after it add the cadence each profile carries and the pause rules, which are Planned. ' + SRC_K26,
+        'Beta. The Activity profile choice (Balanced, Saver, Performance) sits above the two intervals it is about, as the app orders them. This frame is the background-work part of the page as built (Base directory and the confirmations are drawn in s-x-general-background); the frames after it add the cadence each profile carries and the pause rules, which are built this sprint. ' + SRC_K26,
         L.settings('General', gpage(PROFILE + FETCH + HEALTH + TAIL), base='s-x-general-background'))
 
     GRID = 'minmax(0,1fr) 150px 170px'
@@ -120,43 +120,43 @@ def frames(L):
     def prow(name, a, b, cur=False):
         return ('<div class="tr" style="grid-template-columns:%s"><span style="display:flex;align-items:center;gap:8px"><b style="font-weight:500">%s</b>%s</span><span>%s</span><span>%s</span></div>'
                 % (GRID, name, ('<span class="st beta"><i class="sd"></i>In use</span>') if cur else '', numin(a, 'min'), numin(b, 'min')))
-    cad = ('<div class="grp" style="padding:18px 0 4px;display:flex;align-items:center;gap:8px">Cadence per profile%s</div>' % L.PLANNED +
+    cad = ('<div class="grp" style="padding:18px 0 4px;display:flex;align-items:center;gap:8px">Cadence per profile%s</div>' % L.BETA +
            '<p class="t3" style="margin:0 0 6px;font-size:12.5px;max-width:560px;line-height:1.5">Each profile keeps its own times. Choosing a profile above switches all three at once; a time you change here belongs to that profile only.</p>'
            '<div class="tbl"><div class="tr h" style="grid-template-columns:%s"><span>Profile</span><span>Git fetch</span><span>Provider health</span></div>%s%s%s</div>'
            % (GRID, prow('Balanced', '5', '10', True), prow('Saver', '15', '30'), prow('Performance', '1', '2')))
-    add('pb-k26-cadence', 'Settings · General: cadence per profile', 'Planned',
-        'Planned. The two intervals become a table with one row per profile: the git fetch period and the provider health period each profile uses. The profile in use is marked; the rest are editable without switching to them. '
-        'The app stores one pair of intervals today and nothing reads the profile, so this is Planned. ' + SRC_K26,
+    add('pb-k26-cadence', 'Settings · General: cadence per profile', 'Beta',
+        'Beta. The two intervals become a table with one row per profile: the git fetch period and the provider health period each profile uses. The profile in use is marked; the rest are editable without switching to them. '
+        'The app stores one pair of intervals today and nothing reads the profile, so this is new work. ' + SRC_K26,
         L.settings('General', gpage(PROFILE + cad + TAIL), base='s-x-general-background'))
 
     def rule(title, small, on, extra='', dim=False):
         r = L.srow(title, small, extra + '<span class="tgl%s"></span>' % (' on' if on else ''))
         return r.replace('<div class="srow">', '<div class="srow" style="opacity:.5" aria-disabled="true">', 1) if dim else r
-    PAUSE_HEAD = ('<div class="grp" style="padding:18px 0 4px;display:flex;align-items:center;gap:8px">Pause background work%s</div>' % L.PLANNED +
+    PAUSE_HEAD = ('<div class="grp" style="padding:18px 0 4px;display:flex;align-items:center;gap:8px">Pause background work%s</div>' % L.BETA +
                   '<p class="t3" style="margin:0 0 6px;font-size:12.5px;max-width:560px;line-height:1.5">While a rule applies, git fetches, provider checks and update checks wait. Running threads are never paused.</p>')
     rules = (rule('When the screen is locked', 'Resumes when you unlock', True) + rule('On battery', 'Resumes when the computer is plugged in', False) + rule('In low-power mode', 'Follows the system setting', True))
-    add('pb-k26-pause-rules', 'Settings · General: pause rules', 'Planned',
-        'Planned. Three switches say when background work waits: the screen is locked, the computer runs on battery, or the system is in low-power mode. They are independent, and any one that applies pauses the work. Running threads are never paused. '
+    add('pb-k26-pause-rules', 'Settings · General: pause rules', 'Beta',
+        'Beta. Three switches say when background work waits: the screen is locked, the computer runs on battery, or the system is in low-power mode. They are independent, and any one that applies pauses the work. Running threads are never paused. '
         'The pause rules are not in the app: nothing reads the lock, battery or low-power state yet. ' + SRC_K26,
         L.settings('General', gpage(PROFILE + FETCH + HEALTH + PAUSE_HEAD + rules + TAIL), base='s-x-general-background', height=860))
     paused = ('<div class="banner info" role="status" style="margin:10px 0 4px">%s<div>Background work is paused: the screen is locked. It resumes when you unlock.</div></div>' % ic('pause'))
     rules2 = (rule('When the screen is locked', 'Resumes when you unlock', True, extra='<span class="st warn" style="margin-right:12px"><i class="sd"></i>Paused now</span>') +
               rule('On battery', 'Resumes when the computer is plugged in', False) + rule('In low-power mode', 'Follows the system setting', True))
-    add('pb-k26-paused', 'Settings · General: paused now', 'Planned',
-        'Planned. While a rule applies the page says so at the top, and the rule that is holding the work is marked Paused now. The same state shows in Maintenance › Diagnostics. Nothing is stopped for good: when the rule no longer applies the next fetch and check run on their own. ' + SRC_K26,
+    add('pb-k26-paused', 'Settings · General: paused now', 'Beta',
+        'Beta. While a rule applies the page says so at the top, and the rule that is holding the work is marked Paused now. The same state shows in Maintenance › Diagnostics. Nothing is stopped for good: when the rule no longer applies the next fetch and check run on their own. ' + SRC_K26,
         L.settings('General', gpage(paused + PROFILE + FETCH + HEALTH + PAUSE_HEAD + rules2 + TAIL), base='s-x-general-background', height=900))
     rules3 = (rule('When the screen is locked', 'Needs the desktop app', True, dim=True) + rule('On battery', 'Needs the desktop app', False, dim=True) + rule('In low-power mode', 'Needs the desktop app', True, dim=True))
-    add('pb-k26-unavailable', 'Settings · General: pause rules in a browser tab', 'Planned',
-        'Planned. A web page cannot see the lock screen or the battery, so in a browser tab the three switches are dimmed and each says “Needs the desktop app”, as Keep the computer awake already says Desktop app. The rest of the page works. ' + SRC_K26,
+    add('pb-k26-unavailable', 'Settings · General: pause rules in a browser tab', 'Beta',
+        'Beta. A web page cannot see the lock screen or the battery, so in a browser tab the three switches are dimmed and each says “Needs the desktop app”, as Keep the computer awake already says Desktop app. The rest of the page works. ' + SRC_K26,
         L.settings('General', gpage(PROFILE + FETCH + HEALTH + PAUSE_HEAD + rules3 + TAIL), base='s-x-general-background', height=860))
 
     # =============================================================== K55: settings breadcrumb
     CHAT_ROWS = (L.srow('Search engine', 'For the Browser panel’s address bar', L.sel('DuckDuckGo', 170)) +
                  L.srow('Open links in', '', '<span class="segx"><span>System browser</span><span class="on">Browser panel</span></span>') +
                  L.srow('Open links from other apps here', 'macOS links open in the Browser panel', '<span class="tgl"></span>'))
-    add('pb-k55-page', 'Settings: breadcrumb on a page', 'Planned',
-        'Planned. The Settings header carries a breadcrumb above the page title: Settings in grey (a link back to the first page), a chevron, and the current page in bold. It names where the person is when a page is opened from a link or the command palette, not only from the list. '
-        'The list on the left stays; the breadcrumb does not replace it. ' + SRC_K55,
+    add('pb-k55-page', 'Settings: breadcrumb on a page', 'Beta',
+        'Beta. The Settings header carries a breadcrumb above the page title: Settings in grey (a link back to the first page), a chevron, and the current page in bold. It names where the person is when a page is opened from a link, not only from the list. '
+        'The list on the left stays; on a wide window the breadcrumb replaces the back link, and on a narrow one the back link stays (see the narrow frame). ' + SRC_K55,
         L.settings('Chat', L.rpage('Chat', CHAT_ROWS, crumb=['Settings', 'Chat'])))
 
     te = L.sec('s-x-theme-editor')
@@ -165,8 +165,8 @@ def frames(L):
     tail = '</div></div></div></main></div></div></div></section>'
     assert r.endswith(tail)
     r = r[:-len(tail)]
-    add('pb-k55-sub-page', 'Settings: breadcrumb on a sub-page', 'Planned',
-        'Planned. A page inside a page, the Theme editor, shows the whole path: Settings › Appearance › Theme editor. Each ancestor goes back to its page; this replaces the small “Appearance” back link in front of the title. Current page in bold, as on the Crew escape pages. ' + SRC_K55,
+    add('pb-k55-sub-page', 'Settings: breadcrumb on a sub-page', 'Beta',
+        'Beta. A page inside a page, the Theme editor, shows the whole path: Settings › Appearance › Theme editor. Each ancestor goes back to its page; this replaces the small “Appearance” back link in front of the title. Current page in bold, as on the Crew escape pages. ' + SRC_K55,
         L.settings('Appearance', L.crumb(['Settings', 'Appearance', 'Theme editor']) +
                    '<div class="ph" style="padding-top:6px"><h3 style="font-size:18px">Theme editor</h3><span class="acts"><span class="icb" role="button" aria-label="Close settings" title="Close settings">%s</span></span></div>' % ic('x', 'ic') + r,
                    base='s-x-theme-editor'))
@@ -175,13 +175,13 @@ def frames(L):
     rows_dl = (L.srow('Search engine', 'For the Browser panel’s address bar', L.sel('DuckDuckGo', 170)).replace('<div class="srow">', '<div class="srow" style="%s;padding-left:12px;padding-right:12px;margin:0 -12px">' % anchor, 1) +
                L.srow('Open links in', '', '<span class="segx"><span>System browser</span><span class="on">Browser panel</span></span>') +
                L.srow('Open links from other apps here', 'macOS links open in the Browser panel', '<span class="tgl"></span>'))
-    add('pb-k55-deep-link', 'Settings: opened from a link to one setting', 'Planned',
-        'Planned. A link to a section opens Settings at that page, and a link to one setting also scrolls to it and marks the row with a ring and the selected background so it is found at once. The breadcrumb and the list show the page it is on. '
-        'Section links are in the app; the row anchor is Planned. ' + SRC_K55,
+    add('pb-k55-deep-link', 'Settings: opened from a link to one setting', 'Beta',
+        'Beta. A link to a section opens Settings at that page, and a link to one setting also scrolls to it and marks the row with a ring and the selected background so it is found at once. The breadcrumb and the list show the page it is on. '
+        'Section links are in the app; the row anchor is new. ' + SRC_K55,
         L.settings('Chat', L.rpage('Chat', rows_dl, crumb=['Settings', 'Chat'])))
     note_un = ('<div class="banner info" role="status" style="margin:12px 0 4px">%s<div>There is no setting called “voice” in this app. Showing General instead.</div><div class="end"><span class="ghost sm" role="button">Dismiss</span></div></div>' % ic('info'))
-    add('pb-k55-unknown', 'Settings: a link to a page that is not here', 'Planned',
-        'Planned. A link to a settings page the app does not have (one that exists elsewhere but has no backend here is left out of the list) opens General and says so in a banner under the header, with Dismiss; the breadcrumb names the page that is open. '
+    add('pb-k55-unknown', 'Settings: a link to a page that is not here', 'Beta',
+        'Beta. A link to a settings page the app does not have (one that exists elsewhere but has no backend here is left out of the list) opens General and says so in a banner under the header, with Dismiss; the breadcrumb names the page that is open. '
         'The person is not left on an empty page. ' + SRC_K55,
         L.settings('General', L.rpage('General', note_un + SCOPE + FETCH + HEALTH + TAIL, crumb=['Settings', 'General']), base='s-x-general-background'))
 
@@ -193,8 +193,8 @@ def frames(L):
     main_n = ('<div class="ecol">%s<div class="ph" style="padding-top:6px"><h3 style="font-size:18px">Theme editor</h3></div><div class="pad" style="gap:0">'
               '<div style="display:flex;gap:8px;align-items:center;padding:4px 0 6px"><span class="sel" style="min-width:200px;justify-content:space-between">Light theme · Orbyn Light%s</span>'
               '<span style="margin-left:auto;display:flex;gap:6px"><span class="ghost sm">Import…</span><span class="ghost sm">Reset</span></span></div>%s</div></div>' % (back, ic('down', 'ic sm', 'color:var(--t3)'), tokens))
-    add('pb-k55-narrow', 'Settings in a narrow window: Back to Appearance', 'Planned',
-        'Planned. In a 640 px window (and a 320 px panel) there is no room for the breadcrumb, so a “Back to Appearance” link with a left arrow sits above the title, the way the Crew escape pages do (Back to Review capacity). It only navigates. ' + SRC_K55,
+    add('pb-k55-narrow', 'Settings in a narrow window: Back to Appearance', 'Beta',
+        'Beta. In a 640 px window (and a 320 px panel) there is no room for the breadcrumb, so a “Back to Appearance” link with a left arrow sits above the title, the way the Crew escape pages do (Back to Review capacity). It only navigates. ' + SRC_K55,
         L.narrow(main_n, w=640, h=620))
 
     # =============================================================== K15: element inspector in the theme editor
@@ -211,34 +211,35 @@ def frames(L):
         # card and banner go above the token grid
         k = body.index('<div class="tokg">')
         body = body[:k] + banner + card + body[k:]
-        return ('<div class="ph"><span class="t3" style="font-size:12.5px;display:inline-flex;align-items:center;gap:4px">%sAppearance</span><h3 style="font-size:18px">Theme editor</h3>%s'
-                '<span class="acts"><span class="icb" role="button" aria-label="Close settings" title="Close settings">%s</span></span></div>' % (ic('left'), L.PLANNED, ic('x', 'ic')) + body)
+        return (L.crumb(['Settings', 'Appearance', 'Theme editor']) + '<div class="ph" style="padding-top:6px"><h3 style="font-size:18px">Theme editor</h3>%s'
+                '<span class="acts"><span class="icb" role="button" aria-label="Close settings" title="Close settings">%s</span></span></div>' % (L.BETA, ic('x', 'ic')) + body)
 
     INSPECT = '<span class="ghost sm" role="button">%sInspect</span>' % ic('cursor')
-    add('pb-k15-start', 'Settings · Theme editor: Inspect', 'Planned',
-        'Planned. The Theme editor’s row of actions gets an Inspect button before Import…. It starts the element inspector: instead of finding the colour in a list of 17, the person points at part of the app and the editor shows which colour it uses. '
+    add('pb-k15-start', 'Settings · Theme editor: Inspect', 'Beta',
+        'Beta. The Theme editor’s row of actions gets an Inspect button before Import…. It starts the element inspector: instead of finding the colour in a list of 17, the person points at part of the app and the editor shows which colour it uses. '
         'The token list is unchanged. ' + SRC_K15,
         L.settings('Appearance', theme_editor(INSPECT), base='s-x-theme-editor'))
 
     bar = ('<div style="position:absolute;left:50%%;transform:translateX(-50%%);top:236px;display:flex;align-items:center;gap:10px;padding:7px 8px 7px 14px;border-radius:12px;background:var(--main);'
            'box-shadow:0 10px 30px rgba(0,0,0,.14),0 0 0 1px var(--line2);z-index:6;font-size:12.5px;color:var(--t1)" role="status">%s<span>Point at part of the app to see which colour it uses. Esc cancels.</span>'
            '<span class="ghost sm" role="button" style="outline:2px solid var(--t1);outline-offset:2px">Cancel</span></div>' % ic('cursor', 'ic sm', 'color:var(--t2)'))
+    DIM = '<div aria-hidden="true" style="position:absolute;inset:0;background:rgba(0,0,0,.14);z-index:4"></div>'
     thread = jwin('', side_mark=None, status='Done', conv=L.CONV)
     hover = ('<div aria-hidden="true" style="position:absolute;left:254px;top:598px;width:660px;height:83px;border-radius:14px;outline:2px solid var(--blue-solid);outline-offset:0;background:rgba(59,130,246,.1);z-index:5"></div>'
              '<div role="tooltip" style="position:absolute;left:260px;top:508px;display:flex;flex-direction:column;gap:3px;padding:8px 10px;border-radius:10px;background:var(--main);box-shadow:0 10px 30px rgba(0,0,0,.14),0 0 0 1px var(--line2);z-index:6;width:230px">'
              '<span style="display:flex;align-items:center;gap:8px"><span class="swc" style="background:rgba(0,0,0,.035)"></span><b style="font-weight:500;color:var(--t1)">Raised</b></span>'
              '<span class="mono t2" style="font-size:11.5px">--color-sunken</span><span class="t3" style="font-size:12px">Click to edit this colour</span></div>')
-    add('pb-k15-picking', 'Theme editor: picking an element', 'Planned',
-        'Planned. Inspect closes Settings and lets the person point at the app itself. A bar at the top says what to do and has Cancel (Esc does the same). The element under the pointer is outlined, and a note beside it gives the theme colour it uses by its editor label and token name: '
+    add('pb-k15-picking', 'Theme editor: picking an element', 'Beta',
+        'Beta. Inspect does not close Settings: it hides Settings’ modal layer and dims the app, so the person can point at the app itself, and Settings comes back, as it was, when picking ends. A bar at the top says what to do and has Cancel (Esc does the same). The element under the pointer is outlined, and a note beside it gives the theme colour it uses by its editor label and token name: '
         'here the composer’s box is Raised, --color-sunken. Clicking it picks it. ' + SRC_K15,
-        into_app(thread, bar + hover))
+        into_app(thread, DIM + bar + hover))
 
     sel_card = ('<div class="banner" role="group" aria-label="Picked element" style="margin:8px 0 10px;flex-direction:column;align-items:stretch;gap:10px;box-shadow:0 0 0 1px var(--line2);background:var(--main)">'
                 '<div style="display:flex;align-items:center;gap:10px"><span class="swc" style="background:#ffffff"></span><div style="display:flex;flex-direction:column;gap:1px"><b style="font-weight:500;color:var(--t1)">Surface</b>'
                 '<span class="mono t3" style="font-size:11.5px">--color-background</span></div><span style="margin-left:auto;display:flex;gap:6px"><span class="ghost sm" role="button">%sPick again</span><span class="ghost sm" role="button">Reset this colour</span></span></div>'
                 '<div class="t2" style="font-size:12.5px">You picked the thread’s background. It uses Surface. Changing the colour below changes it everywhere Surface is used: the thread, the composer and the dialogs.</div></div>' % ic('cursor'))
-    add('pb-k15-selected', 'Theme editor: the picked element’s colour', 'Planned',
-        'Planned. After a pick the editor opens again with the colour the element uses selected in the list (outlined, and scrolled into view), and a card above the list says what was picked, which colour it maps to and where else it is used. '
+    add('pb-k15-selected', 'Theme editor: the picked element’s colour', 'Beta',
+        'Beta. After a pick Settings’ modal layer is shown again, on the Theme editor, with the colour the element uses selected in the list (outlined, and scrolled into view), and a card above the list says what was picked, which colour it maps to and where else it is used. '
         'The value is edited in the list as before; Pick again starts over and Reset this colour puts back the theme’s own value. ' + SRC_K15,
         L.settings('Appearance', theme_editor(INSPECT, selected='Surface', card=sel_card), base='s-x-theme-editor'))
 
@@ -246,20 +247,20 @@ def frames(L):
                    '<div style="display:flex;align-items:center;gap:10px"><span class="swc" style="background:rgba(0,0,0,.60)"></span><div style="display:flex;flex-direction:column;gap:1px"><b style="font-weight:500;color:var(--t1)">Text 3</b>'
                    '<span class="mono t3" style="font-size:11.5px">--color-muted</span></div><span style="margin-left:auto;display:flex;gap:6px"><span class="ghost sm" role="button">%sPick again</span><span class="ghost sm" role="button">Reset this colour</span></span></div>'
                    '<div class="t2" style="font-size:12.5px">You picked a thread row’s time. It uses Text 3, which 14 other parts of the app use as well: hints, paths and counts. Changing it changes all of them.</div></div>' % ic('cursor'))
-    add('pb-k15-shared', 'Theme editor: a colour many elements share', 'Planned',
-        'Planned. Most colours are shared, so the card says how many other parts use the same one before the person edits it. There is no per-element override: the inspector finds the colour, the list changes it. ' + SRC_K15,
+    add('pb-k15-shared', 'Theme editor: a colour many elements share', 'Beta',
+        'Beta. Most colours are shared, so the card says how many other parts use the same one before the person edits it. There is no per-element override: the inspector finds the colour, the list changes it. ' + SRC_K15,
         L.settings('Appearance', theme_editor(INSPECT, selected='Text 3', card=shared_card), base='s-x-theme-editor'))
 
     thread2 = jwin('', side_mark=None, status='Done', conv=L.CONV)
     hover2 = ('<div aria-hidden="true" style="position:absolute;left:19px;top:482px;width:8px;height:8px;border-radius:50%;outline:2px solid var(--blue-solid);outline-offset:1px;z-index:5"></div>'
               '<div role="tooltip" style="position:absolute;left:246px;top:436px;display:flex;flex-direction:column;gap:3px;padding:8px 10px;border-radius:10px;background:var(--main);box-shadow:0 10px 30px rgba(0,0,0,.14),0 0 0 1px var(--line2);z-index:6;width:230px">'
               '<b style="font-weight:500;color:var(--t1)">No theme colour</b><span class="t3" style="font-size:12px">This colour is the project’s own, set in the project’s settings. The theme cannot change it.</span></div>')
-    add('pb-k15-unmapped', 'Theme editor: an element the theme does not colour', 'Planned',
-        'Planned. Some colours belong to the content, not the theme: a project’s colour, a provider’s tint, terminal output. The note says so and points to where it is set; clicking such an element picks nothing and keeps the inspector open. ' + SRC_K15,
-        into_app(thread2, bar + hover2))
+    add('pb-k15-unmapped', 'Theme editor: an element the theme does not colour', 'Beta',
+        'Beta. Some colours belong to the content, not the theme: a project’s colour, a provider’s tint, terminal output. The note says so and points to where it is set; clicking such an element picks nothing and keeps the inspector open. ' + SRC_K15,
+        into_app(thread2, DIM + bar + hover2))
     cancelled = ('<div class="banner" role="status" style="margin:8px 0 10px;gap:10px">%s<div>Nothing picked. The colours are as they were.</div><div class="end"><span class="ghost sm" role="button">Dismiss</span></div></div>' % ic('info'))
-    add('pb-k15-cancelled', 'Theme editor: picking cancelled', 'Planned',
-        'Planned. Cancel or Esc ends picking and returns to the Theme editor exactly as it was, with a one-line note that nothing was picked. No colour changes and no list row is selected. ' + SRC_K15,
+    add('pb-k15-cancelled', 'Theme editor: picking cancelled', 'Beta',
+        'Beta. Cancel or Esc ends picking: the dim goes, Settings’ modal layer is shown again and the Theme editor is exactly as it was, with a one-line note that nothing was picked. No colour changes and no list row is selected. ' + SRC_K15,
         L.settings('Appearance', theme_editor(INSPECT, banner=cancelled), base='s-x-theme-editor'))
 
     # =============================================================== K59: Welcome gaps
@@ -295,11 +296,11 @@ def frames(L):
                 '<p class="t3" style="margin:6px 0 0;font-size:13px">Open a project and pick the engine your threads start with.</p></div>%s%s</div></div>' % (';padding-top:60px' if narrow else '', agents(second, first), projects(narrow)))
         if narrow:
             return L.narrow(main, w=640, h=h or 840, extra=extra)
-        side = L.ASIDE_T.replace('<div class="nav sub on">', '<div class="nav sub">', 1)
+        side = L.ASIDE_NP
         return L.wide(side, main, height=h or 760, extra=extra)
 
-    add('pb-k59-reopened', 'Welcome: reopened with projects', 'Beta',
-        'Beta. The Welcome page can be opened again from the command palette once there are projects (the merged frames draw it as the empty home). Then its Projects section also lists Recent projects, each with its path, when it was last used and its thread count, '
+    add('pb-k59-reopened', 'Welcome: first run with recent projects', 'Beta',
+        'Beta. Welcome opens only on the first run, when there is no project and setup is not done; it is not on the command palette, and it goes away once a project exists (so the left bar is the empty one). Its Projects section also lists Recent projects, each with its path, when it was last used and its thread count, '
         'and each ready agent either says Used for new threads (a tick) or offers Use for new threads, which sets the engine a new thread starts on. ' + SRC_K59,
         welcome(CODEX_USE))
     toast_ok = '<div class="toast" role="status" style="right:18px;bottom:18px">%s<span>New threads start on Codex.</span></div>' % ic('check2', 'ic sm', 'color:var(--green);flex:none')
@@ -310,7 +311,7 @@ def frames(L):
     add('pb-k59-engine-failed', 'Welcome: the engine could not be changed', 'Beta',
         'Beta. If the service does not take the change, a toast says “Couldn’t change the engine.” with the reason and the tick stays where it was; the button is pressable again. ' + SRC_K59,
         welcome(CODEX_USE, extra=toast_bad))
-    add('pb-k59-narrow', 'Welcome in a narrow window: reopened with projects', 'Beta',
+    add('pb-k59-narrow', 'Welcome in a narrow window: first run with recent projects', 'Beta',
         'Beta. In a 640 px window the left bar is folded and the sections stack; each project row keeps its name, its path, the time and the thread count on one line. ' + SRC_K59,
         welcome(CODEX_USE, narrow=True, h=900))
 
