@@ -265,3 +265,46 @@ class Lib:
         return ('<div class="prr" role="link" tabindex="0" style="grid-template-columns:minmax(0,1fr) auto;padding-left:%dpx%s"><span class="tt">%s<b>%s</b>%s</span><span class="wt">%s</span>'
                 '<span class="mt"><span>%s</span><span class="mono">%s</span>%s</span></div>'
                 % (10 + indent * 22, ';background:var(--sel)' if current else '', relh, title, cur, res, engine, branch, ''))
+
+    # ------------------------------------------------------------------ Changes panel of a thread across repositories
+    def repo_changes_panel(self, groups, other=None, sel=None, hdr_repo=None, filt='Filter files'):
+        """The Changes panel of changes-default with the file list grouped by repository, as the app's ChangedFiles does for a multi-repository thread: a header per
+        repository (name, the thread's branch, +/- counts, its own Git menu button), the repository's files under it with paths relative to it, then an 'Other files' group
+        for files no repository claims. groups: [dict(name, branch, files=[(letter, path, add, del)])]; sel: (group index or None for Other, file index); hdr_repo: the repository
+        name shown before the path in the file header (a repository label tells two files of the same name apart)."""
+        import re as _re
+        tpl = self.sec('changes-default')
+        a0 = tpl.index('<aside class="panel"')
+        aside = tpl[a0:tpl.index('</aside>', a0) + 8]
+        pre = aside[:aside.index('<div class="fl2">')]
+        d2 = aside[aside.index('<div class="d2">'):aside.index('<div class="x2foot">')]
+        fh = aside[aside.index('<div class="fh2">'):aside.index('<div class="d2">')]
+        tot = [sum(f[2] for g in groups for f in g['files']), sum(f[3] for g in groups for f in g['files'])]
+        for f in (other or []):
+            tot[0] += f[2]
+            tot[1] += f[3]
+        pre = _re.sub(r'<span class="num x2n">\+\d+ <span class="r">−\d+</span></span>', '<span class="num x2n">+%d <span class="r">−%d</span></span>' % tuple(tot), pre, count=1)
+
+        def row(f, on):
+            return '<div class="fli%s"><span class="xm %s">%s</span><span class="nm">%s</span><span class="num">+%d −%d</span></div>' % (' on' if on else '', {'M': 'm', 'A': 'a'}.get(f[0], 'm'), f[0], f[1], f[2], f[3])
+
+        def head(name, branch, a, d, menu=True):
+            btn = ('<span class="icb" role="button" aria-haspopup="menu" aria-label="Git actions for %s" title="Git actions for %s">%s</span>' % (name, name, self.ic('more'))) if menu else ''
+            br = ('<span class="mono t3" style="font-size:11.5px">%s</span>' % branch) if branch else ''
+            return ('<div style="display:flex;align-items:center;gap:8px;padding:8px 8px 3px;min-width:0"><b style="font-weight:500;color:var(--t1);font-size:12.5px;flex:none">%s</b>%s'
+                    '<span class="num" style="margin-left:auto">%s</span>%s</div>' % (name, br, ('+%d <span class="r">−%d</span>' % (a, d)) if a is not None else '', btn))
+        body = '<div class="flf">%s<span class="t3">%s</span></div>' % (self.ic('search', 'ic sm'), filt)
+        for gi, g in enumerate(groups):
+            a, d = sum(f[2] for f in g['files']), sum(f[3] for f in g['files'])
+            rows = ''.join(row(f, sel == (gi, fi)) for fi, f in enumerate(g['files']))
+            body += '<div role="group" aria-label="%s changes">%s%s</div>' % (g['name'], head(g['name'], g['branch'], a, d), rows)
+        if other:
+            rows = ''.join(row(f, sel == (None, fi)) for fi, f in enumerate(other))
+            body += '<div role="group" aria-label="Other changed files">%s%s</div>' % (head('Other files', None, None, None, False), rows)
+        gi, fi = sel
+        f = (other if gi is None else groups[gi]['files'])[fi]
+        fhd = ('<div class="fh2"><span class="xm %s">%s</span>%s<span class="nm">%s</span><span class="num">+%d <span class="r">−%d</span></span>'
+               '<span class="icb" role="button" aria-label="Open in editor" title="Open in editor">%s</span><span class="icb" role="button" aria-haspopup="menu" aria-label="Actions for %s" title="Actions for %s">%s</span></div>'
+               % ({'M': 'm', 'A': 'a'}.get(f[0], 'm'), f[0], ('<span class="pillx" style="height:18px;font-size:11px;flex:none">%s</span>' % hdr_repo) if hdr_repo else '', f[1], f[2], f[3],
+                  self.ic('edit'), f[1], f[1], self.ic('more')))
+        return pre + '<div class="fl2">' + body + '</div>' + fhd + d2 + '</div></aside>'
