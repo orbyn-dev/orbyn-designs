@@ -19,3 +19,11 @@ All ids transcript-*, a kit script (idempotent, counts asserted), pc-b43/pc-k36 
 - Toast wording: "Download started" (code) or a file name in it. Does the desktop shell show where the file went?
 - Engine missing in the file makes import fail with "engine: name the engine for this thread." Does the sheet need an engine choice?
 - A second entry in Settings, Maintenance next to agent history import? It needs a project.
+
+## Rulings from the lead (2026-11-22, while paused)
+
+- Export toast reads "Download started"; the file is named after the thread title plus `.orbyn.json`.
+- The import preview includes an engine choice that defaults to the project's default engine.
+- No second entry in Settings > Maintenance.
+- The composer-chip attach IS coming (POST /api/threads/{id}/transcripts, Eng 3): keep pc-b43-*, but fix it to `.orbyn.json` and 2 MiB.
+- #391 and #328 stay as they are.
