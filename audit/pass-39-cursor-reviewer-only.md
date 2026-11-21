@@ -17,3 +17,7 @@ Same method as pass-39-cursor-threads. Both frames: lowest Light 5.61, Dark 6.68
 
 ## Structure
 html.parser depth tracking: 2 of 2 balanced; section ids unique (486).
+
+## Update: the lead's final ruling on "Reviewer only" (second commit)
+"Reviewer only" is a limit on the engine's Crew role, not a tier. The two frames are rebuilt by the same kit: the tier row is unchanged (Builder, not mapped, Map it) and a separate chip "Reviewer only" sits under it, with the reason as a tooltip (drawn open): "Cursor can run writing briefs only after Orbyn's confinement check passes for it under the engine host; until then it reviews only." The wording follows docs/engine-host-protocol.md ("a family passes a confinement probe before Crew routes writing briefs to it"). Cursor is a Builder again only after Eng 2's confinement probe passes. The row is 84 px taller for the tooltip and each frame grows by as much.
+Views: all 6 images (2 frames x Light, Dark, Dim) viewed one at a time after the last structural edit (the first render of the narrow frame cut Repo rules at the bottom; fixed by growing the frame, then viewed again). Contrast: lowest Light 5.61, Dark 6.68, Dim 7.46, none below 4.5. Scan: 0 flags in 2 frames x 3 themes, injected overlap flagged each time. html.parser: 2 of 2 balanced. Bytes outside the 2 sections, their TOC links and the screen count are identical to origin/main 94c6804e.
