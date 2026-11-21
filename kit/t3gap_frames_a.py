@@ -69,7 +69,7 @@ def frames(L):
 
     def sect_text(tracker, text):
         return L.tracker_head(tracker) + '<p class="t3" style="margin:0;padding:0 4px;font-size:13px">%s</p>' % text
-    no_issues = '<div class="pad" style="padding-top:0">%s%s</div>' % (sect_text('GitHub', 'No issues under these filters.'), sect_text('Linear', 'No issues under these filters.'))
+    no_issues = '<div class="pad" style="padding-top:0">%s%s</div>' % (sect_text('GitHub', 'No issues yet.'), sect_text('Linear', 'No issues yet.'))
     add('t3gap-issues-empty', 'Issues: none yet', 'Beta',
         P + 'Connected trackers with nothing to list: each section says so in one line. The page has no create button: issues are made in the tracker itself (agents can file one there), and Orbyn lists and links them. ' + BACK,
         L.wide(side, '<div class="ecol">%s%s%s</div>' % (head, L.issue_toolbar('open', ('Open · 0', 'Closed · 0', 'All')), no_issues)))
@@ -363,7 +363,7 @@ def frames(L):
 
     def drow_issue(k, first=False):
         d = L.ISSUES[k]
-        return ('<div class="drow" role="button" tabindex="0" aria-label="Issue %s, %s"><span role="img" aria-label="%s">%s</span><span class="dl">%s</span><span class="dv"><span class="row1"><span class="t2" style="white-space:nowrap">%s · %s</span><span class="pillx">%s</span></span><small>%s</small></span>'
+        return ('<div class="drow" role="button" tabindex="0" aria-label="Issue %s, %s"><span role="img" aria-label="%s">%s</span><span class="dl">%s</span><span class="dv" style="min-width:0"><span class="row1" style="flex-wrap:wrap;justify-content:flex-end;row-gap:4px"><span class="t2" style="white-space:nowrap">%s · %s</span><span class="pillx">%s</span></span><small>%s</small></span>'
                 '<span class="ghost sm" role="button" aria-label="Unlink %s" style="margin-left:8px">Unlink</span></div>'
                 % (d['key'], L.STATE_WORD[d['state']], L.STATE_WORD[d['state']], L.state_ic(d['state'], '' if d['state'] == 'open' else 'color:var(--t3)'), 'Issues' if first else '', d['tr'], d['key'], L.STATE_WORD[d['state']], d['title'], d['key']))
     LINK = '<div class="drow act" role="button" tabindex="0" aria-label="Link an issue">%s<span class="dl">Link an issue…</span><span class="dv"><span class="row1"></span></span></div>' % ic('link', 'ic')
