@@ -5,7 +5,9 @@ the per-engine switch, and the Crew worker view. Every id starts with codemode-.
 Contract (read only, orbyn-engineering origin/main): docs/code-mode.md (orbyn-dev/orbyn-engineering#860). Nothing of Code Mode is built yet, so every frame is Planned.
 Real code reused: ApprovalCard.tsx (Needs you · tool, Waiting for approval, More / Always allow this command / Deny / Allow, Approved / Declined / Expired),
 tools/mcp/tools/definitions.rs (tool names, descriptions, argument names), crew/workers.rs (worker allow list and the refusal text "A crew worker cannot use <tool>.").
-Run: python3 kit/add_engineer_codemode_frames.py. Idempotent: does nothing when codemode-approval is already there.
+Run: python3 kit/add_engineer_codemode_frames.py. Idempotent. On a page without the frames it adds them; on a page that has them it
+rebuilds each codemode- section from this file, adds sections that are missing (after the one before them) and changes nothing else.
+Texts follow docs/code-mode.md "Error texts" (Eng 4, after #860): messages are shown as is; no cancel in v1; no simple-task bypass.
 New CSS is one block scoped to section[id^="codemode-"], placed last in the stylesheet.
 """
 import html as H
@@ -16,9 +18,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 PATH = os.path.join(os.path.dirname(HERE), 'artifacts', 'engineer-designs.html')
 src = open(PATH, encoding='utf-8').read()
-if '<section id="codemode-approval">' in src:
-    print('codemode frames already present: nothing to do')
-    sys.exit(0)
+UPDATE = '<section id="codemode-approval">' in src  # frames exist: rebuild each section from this file, add the new ones, change nothing else
 
 
 def section(i):
@@ -206,8 +206,8 @@ def header(title, status, branch='fix/login'):
 
 
 def composer(ph, running):
-    send = ('<span class="send" role="button" aria-label="Stop">%s</span>' % ic('stop', 'ic') if running
-            else '<span class="send" role="button" aria-label="Send">%s</span>' % ic('up', 'ic'))
+    # Code Mode has no cancel in v1 (docs/code-mode.md): the composer never draws Stop in these frames.
+    send = '<span class="send" role="button" aria-label="Send">%s</span>' % ic('up', 'ic')
     return ('<div class="ecomp"><span class="phd">%s</span><div class="r"><span class="icb">%s</span><span class="pick" style="opacity:.6">Opus 5.5%s</span>'
             '<span class="pick" style="opacity:.6">%sHigh</span><span class="pick" style="opacity:.6">%sSupervised</span>%s</div></div>'
             % (ph, ic('clip', 'ic'), ic('down'), ic('sparkle'), ic('shield'), send))
@@ -233,7 +233,7 @@ def steps(*rows):
 # ---------------------------------------------------------------- frame registry
 FRAMES = []
 # Window heights, fitted to the content (measured in headless Chrome); a frame that is not listed keeps its own or the default 700.
-HEIGHTS = {'codemode-approval': 890, 'codemode-approval-script': 980, 'codemode-approval-several': 900, 'codemode-approval-answered': 700, 'codemode-approval-expired': 700, 'codemode-approval-narrow': 840, 'codemode-approval-script-narrow': 980, 'codemode-search': 700, 'codemode-describe': 700, 'codemode-run-running': 760, 'codemode-run-completed': 850, 'codemode-run-error-syntax': 810, 'codemode-run-error-runtime': 750, 'codemode-run-error-limit': 730, 'codemode-run-error-denied': 820, 'codemode-run-long-script': 800, 'codemode-run-long-logs': 880, 'codemode-run-long-result': 770, 'codemode-run-narrow': 850, 'codemode-run-error-narrow': 690, 'codemode-paused': 1010, 'codemode-paused-resumed': 880, 'codemode-paused-completed': 850, 'codemode-paused-denied-caught': 940, 'codemode-paused-expired': 920, 'codemode-paused-lost': 830, 'codemode-paused-narrow': 1010, 'codemode-simple-task': 700, 'codemode-worker-search': 700, 'codemode-worker-refused': 700}
+HEIGHTS = {'codemode-approval': 890, 'codemode-approval-script': 980, 'codemode-approval-several': 900, 'codemode-approval-answered': 700, 'codemode-approval-expired': 700, 'codemode-approval-narrow': 840, 'codemode-approval-script-narrow': 980, 'codemode-search': 700, 'codemode-describe': 700, 'codemode-run-running': 760, 'codemode-run-completed': 850, 'codemode-run-error-syntax': 810, 'codemode-run-error-runtime': 750, 'codemode-run-error-limit': 730, 'codemode-run-error-denied': 820, 'codemode-run-long-script': 800, 'codemode-run-long-logs': 880, 'codemode-run-long-result': 770, 'codemode-run-narrow': 850, 'codemode-run-error-narrow': 690, 'codemode-runs-list': 700, 'codemode-paused': 1010, 'codemode-paused-resumed': 880, 'codemode-paused-completed': 850, 'codemode-paused-denied-caught': 940, 'codemode-paused-expired': 920, 'codemode-paused-lost': 760, 'codemode-paused-lost-changed': 740, 'codemode-paused-lost-inflight': 760, 'codemode-paused-narrow': 1010, 'codemode-simple-task': 700, 'codemode-worker-search': 700, 'codemode-worker-refused': 700}
 
 
 def set_height(stage, h):
@@ -266,7 +266,8 @@ def code_row_wait():
 frame('codemode-approval', 'Code Mode: approval for one call in a script',
       'A script is running and one of its calls needs a person. The card is the ordinary approval card for a tool: Needs you · tool, Waiting for approval, the tool as “Use orbyn_thread_send”, its arguments, then More, Always allow this command, Deny and Allow. '
       'What is new is what sits around the one action: which call it is, the script as context (an excerpt, with Show all lines to expand it, up to 64 KiB) and the calls already made. Allow and Deny answer this one call. '
-      'Always allow covers the tool, never the script, and the card says so; the same call from another script asks again unless the person always allowed the tool.' + PLAN_WHY,
+      'Always allow covers the tool, never the script, and the card says so; the same call from another script asks again unless the person always allowed the tool. '
+      'The arguments come from the ask’s own detail. The From row and the script hash come from the call’s via (run id, call number, script hash), which is display only; it names no line, so the script is not highlighted.' + PLAN_WHY,
       thread(YOU, SAY, steps('<div class="tg">%s</div>' % code_row_wait()) + approval('pending'), 'wait', height=760))
 frame('codemode-approval-script', 'Code Mode: approval with the whole script open',
       'Show all lines opens the full script inside the card, in a box that scrolls past about 260 px, so a 64 KiB script never pushes Allow off the screen. The buttons stay where they were. Hide script folds it back. '
@@ -325,7 +326,7 @@ def run_frame(fid, title, desc, state, du, tln, parts, footer, status='none', ru
 OKF = foot('Completed <span class="t4">·</span> 3.1s <span class="t4">·</span> 6 calls')
 run_frame('codemode-run-running', 'Code Mode: run log while the script runs',
           'The row spins and its block fills in as calls finish. Each call is one line: its number, the tool, a state mark and a preview of what came back (up to 4 KiB is kept; the line shows the start). A call that is still running shows a spinner. '
-          'Logs show what the script printed so far. The thread header says Running and the composer offers Stop.',
+          'Logs show what the script printed so far. The thread header says Running. A run has no cancel of its own in v1.',
           'run', '6s', '· 4 calls so far',
           script_box(5) + calls_sec(READ_ROWS + [call_row(5, 'orbyn_thread_read', 'run', '', '')]) + logs_sec([]), foot('%s Running <span class="t4">·</span> 6s' % SPIN, None), status='run', running=True, height=780)
 run_frame('codemode-run-completed', 'Code Mode: run log, completed',
@@ -342,13 +343,13 @@ run_frame('codemode-run-error-runtime', 'Code Mode: run log, error: runtime',
           'fail', 'Failed', '· runtime error',
           script_box(5) + calls_sec(READ_ROWS[:2]) + logs_sec(['1 thread read']) + err_sec('runtime', 'TypeError: Cannot read properties of undefined (reading “id”)', 4), foot('Failed <span class="t4">·</span> 2 calls'), height=860)
 run_frame('codemode-run-error-limit', 'Code Mode: run log, error: limit',
-          'A sandbox limit ended the run: heap, stack, CPU time (10 s of script time, not counting calls), calls per run (200), result size or the 15 minute clock. The block names the kind (limit) and the message says which. '
-          'Nothing hangs; the sandbox is gone the moment the run ends.',
-          'fail', 'Failed', '· limit', script_box(5) + calls_sec(READ_ROWS[:1]) + logs_sec(['starting']) + err_sec('limit', 'The script used more than 10 s of CPU time.'), foot('Failed <span class="t4">·</span> 1 call'), height=800)
+          'A sandbox limit ended the run. The block names the kind (limit) and shows the message as the core wrote it. The six texts are: “The script used more than its CPU time.”, “The script used more than its memory limit (heap).”, “The script used more than its stack limit.”, '
+          '“A script may make 200 calls.”, “The run took longer than its time limit.” and “The script is over 65536 bytes.” Nothing hangs; the sandbox is gone the moment the run ends.',
+          'fail', 'Failed', '· limit', script_box(5) + calls_sec(READ_ROWS[:1]) + logs_sec(['starting']) + err_sec('limit', 'The script used more than its CPU time.'), foot('Failed <span class="t4">·</span> 1 call'), height=800)
 run_frame('codemode-run-error-denied', 'Code Mode: run log, error: denied',
-          'The person declined a call and the script did not catch the refusal, so the run stopped. The call shows as Declined, and the block says denied with the gate’s reason. A script that catches the refusal goes on instead (see Paused, declined, script goes on).',
+          'The person declined a call and the script did not catch the refusal, so the run stopped. The call shows as Declined, and the block says denied with the gate’s own reason, word for word. A script that catches the refusal goes on instead (see Paused, declined, script goes on).',
           'fail', 'Failed', '· denied',
-          script_box(5) + calls_sec(READ_ROWS + [call_row(5, 'orbyn_thread_send', 'declined', 'Declined', '')]) + logs_sec(['1 of 3 failed']) + err_sec('denied', 'orbyn_thread_send was declined.'), foot('Failed <span class="t4">·</span> 5 calls'), height=900)
+          script_box(5) + calls_sec(READ_ROWS + [call_row(5, 'orbyn_thread_send', 'declined', 'Declined', '')]) + logs_sec(['1 of 3 failed']) + err_sec('denied', 'The person said no.'), foot('Failed <span class="t4">·</span> 5 calls'), height=900)
 
 LONG_SCRIPT = SCRIPT[:]  # the long-script frame draws 412 lines; only the box differs
 frame('codemode-run-long-script', 'Code Mode: run log, a long script',
@@ -377,6 +378,53 @@ run_frame('codemode-run-error-narrow', 'Code Mode: run log with an error, narrow
           'fail', 'Failed', '· runtime error',
           script_box(5) + calls_sec(READ_ROWS[:2]) + err_sec('runtime', 'TypeError: Cannot read properties of undefined (reading “id”)', 4), foot('Failed <span class="t4">·</span> 2 calls'), narrow=True, height=860)
 
+
+CSS2 = '''/* Code Mode run list (follow-up, docs/code-mode.md "Error texts"): one row per run. Scoped to codemode- sections; tokens only. */
+section[id^="codemode-"] .cm-rl{display:flex;flex-direction:column;min-width:0}
+section[id^="codemode-"] .cm-rr{display:flex;flex-direction:column;gap:3px;padding:9px 14px;border-bottom:1px solid var(--line);min-width:0}
+section[id^="codemode-"] .cm-rr .l1{display:flex;align-items:center;gap:8px;min-width:0}
+section[id^="codemode-"] .cm-rr .cm-st{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--t2);white-space:nowrap}
+section[id^="codemode-"] .cm-rr .cm-st.pa{color:var(--amber-text)}
+section[id^="codemode-"] .cm-rr .cm-st.er{color:var(--red)}
+section[id^="codemode-"] .cm-rr .l2{font-size:11.5px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+section[id^="codemode-"] .cm-rr .l3{font:11.5px/1.5 var(--mono);font-variant-ligatures:none;color:var(--t2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+section[id^="codemode-"] .cm-rn{padding:8px 14px;font-size:11.5px;color:var(--t2)}
+'''
+
+
+def first120(code):
+    t = ' '.join(x.strip() for x in code.split('\n'))
+    return t[:120] + ('…' if len(t) > 120 else '')
+
+
+RUNS = [
+    ('run_7c41e2', 'pa', 'pause', 'Paused', 'Started 12:41:08', 5, '\n'.join(SCRIPT)),
+    ('run_3d90ab', '', 'check', 'Completed', '12:38:02 to 12:38:05', 3, 'const t = await tools.orbyn_thread_list({});\nreturn t.filter((x) => x.status === "failed").map((x) => x.id);'),
+    ('run_b218f4', 'er', 'x', 'Error', '12:30:44 to 12:30:44', 0, '\n'.join(SYNTAX_SCRIPT)),
+    ('run_0e63c7', '', 'check', 'Completed', '12:22:19 to 12:23:40', 112, 'const out = [];\nfor (const t of await tools.orbyn_thread_list({})) {\n  const r = await tools.orbyn_thread_read({ thread_id: t.id });\n  out.push(r.id);\n}\nreturn out;'),
+]
+
+
+def runs_panel():
+    tabs = TABS.replace('ptab on" role="tab" tabindex="0" aria-selected="true"', 'ptab" role="tab" tabindex="0" aria-selected="false"', 1)
+    new_tab = ('<span class="ptab on" role="tab" tabindex="0" aria-selected="true" aria-label="Code runs" title="Code runs">%s</span>' % ic('term'))
+    assert tabs.count('<span class="padd"') == 1
+    tabs = tabs.replace('<span class="padd"', new_tab + '<span class="padd"', 1)
+    rows = ''
+    for rid, cls, icn, label, when, n, code in RUNS:
+        ico = SPIN if icn == 'spin' else ic(icn)
+        rows += ('<div class="cm-rr" role="button" tabindex="0" aria-label="Run %s, %s"><div class="l1"><span class="cm-id">%s</span><span class="cm-st %s">%s%s</span></div>'
+                 '<div class="l2">%s · %d calls</div><div class="l3">%s</div></div>' % (rid, label, rid, cls, ico, label, when, n, e(first120(code))))
+    return ('<aside class="panel">%s<div class="phd2"><b>Code runs</b><span class="pha"><span class="icb" role="button" aria-label="Tab menu" title="Tab menu">%s</span></span></div>'
+            '<div class="pbody"><div class="cm-rl">%s<div class="cm-rn">Open a run to see its calls. Runs are kept for 7 days.</div></div></div></aside>' % (tabs, ic('more'), rows))
+
+
+frame('codemode-runs-list', 'Code Mode: the list of runs',
+      'One row per run for this thread: the run id, its status, when it started and ended, how many calls it made and the first 120 characters of the script. The list holds no calls; opening a run shows the same block as in the thread, with its calls and their 4 KiB previews, '
+      'and a call’s full result is fetched on its own. Status is running, paused, completed or error; the error kind belongs to the run, not the list. There is no Stop: a paused run ends when its pending approval is declined. '
+      'The list reads code_run.get and a per-thread list that do not exist yet. Where it opens is not settled, so it is drawn as a panel tab.' + PLAN_WHY,
+      thread(YOU, SAY, steps('<div class="tg">%s</div>' % code_row_wait()), 'wait', panel=runs_panel(), height=700))
+
 # (c) paused ---------------------------------------------------------------
 PEND = ('<div class="cm-sec cm-pend"><div class="cm-h">Waiting on · 1</div><div class="cm-c cm-wait"><span class="ci"><span class="cm-w">%s</span></span><span class="cn">5</span>'
         '<span class="ct">orbyn_thread_send</span><span class="cr">call 5 · waiting for approval</span><span class="cd"></span></div></div>' % ic('pause'))
@@ -403,15 +451,28 @@ frame('codemode-paused-denied-caught', 'Code Mode: declined, the script goes on'
       thread(YOU, SAY, steps(run_block('ok', 'orbyn_code_run', '1m 21s', '· 5 calls', script_box(5) + calls_sec(READ_ROWS + [call_row(5, 'orbyn_thread_send', 'declined', 'Declined', '')], n=5) + logs_sec(['1 of 3 failed', 'send was declined, skipping']) + result_sec('["t_52"]'),
                                        foot('Completed <span class="t4">·</span> 1m 21s <span class="t4">·</span> 5 calls'), cm_head('Run ID %s · resumed once' % runid()))) + decided('denied', 'orbyn_thread_send', 5, 'The script got a refusal: denied.'), 'none', height=900))
 frame('codemode-paused-expired', 'Code Mode: nobody answered',
-      'An approval times out if nobody answers. The call did not run and the script got a refusal, exactly as if it were declined; the card turns to Expired. If the script does not catch it, the run ends with an error of kind denied.' + PLAN_WHY,
-      thread(YOU, SAY, steps(run_block('fail', 'orbyn_code_run', 'Failed', '· denied', script_box(5) + calls_sec(READ_ROWS + [call_row(5, 'orbyn_thread_send', 'declined', 'Expired', '')], n=5) + logs_sec(['1 of 3 failed']) + err_sec('denied', 'orbyn_thread_send was not answered in time.'),
+      'An approval times out if nobody answers. The call did not run and the script got a refusal, exactly as if it were declined; the card turns to Expired. If the script does not catch it, the run ends with an error of kind denied, and the message is the gate’s timeout reason (the text shown here is a placeholder).' + PLAN_WHY,
+      thread(YOU, SAY, steps(run_block('fail', 'orbyn_code_run', 'Failed', '· denied', script_box(5) + calls_sec(READ_ROWS + [call_row(5, 'orbyn_thread_send', 'declined', 'Expired', '')], n=5) + logs_sec(['1 of 3 failed']) + err_sec('denied', 'The approval timed out.'),
                                        foot('Failed <span class="t4">·</span> 5 calls'), cm_head('Run ID %s' % runid()))) + decided('expired', 'orbyn_thread_send', 5, 'Nobody answered. The call did not run.'), 'none', height=900))
-frame('codemode-paused-lost', 'Code Mode: the run was lost',
-      'A live run exists only in the memory of one core process. If the core restarted, resuming returns error: lost. The block says what happened and what can be done: the engine can call orbyn_code_run again with the same code and the run id, '
-      'and the core replays the script from the start with the recorded results. Calls that finished do not run again, so no side effect repeats. A call that was in flight with an effect at the crash ends the replay as lost too, because nobody can know whether it happened.' + PLAN_WHY,
-      thread(YOU, SAY, steps(run_block('fail', 'orbyn_code_run', 'Lost', '· core restarted', script_box(5) + calls_sec(READ_ROWS + [call_row(5, 'orbyn_thread_send', 'skip', 'In flight when the core restarted', '')], n=5) +
-                                       err_sec('lost', 'The core restarted and this run could not be resumed.', extra='<div class="banner" style="margin:0 12px 10px">%s<div>Resume replays the script with the recorded calls. Calls that finished do not run again. A call with an effect that was still running ends the replay.</div></div>' % ic('info')),
-                                       foot('Lost <span class="t4">·</span> 4 calls recorded'), cm_head('Run ID %s' % runid()))), 'none', height=900))
+def lost_frame(fid, title, desc, calls, message, tln, footer, height):
+    frame(fid, title, desc + PLAN_WHY,
+          thread(YOU, SAY, steps(run_block('fail', 'orbyn_code_run', 'Lost', tln, script_box(5) + calls_sec(calls, n=len(calls)) + err_sec('lost', message), footer, cm_head('Run ID %s' % runid()))), 'none', height=height))
+
+
+lost_frame('codemode-paused-lost', 'Code Mode: the run was lost',
+           'A live run exists only in the memory of one core process. If Orbyn restarted, resuming returns error: lost, and the block shows the core’s message as is. The message says what to do: the engine calls orbyn_code_run again with the same code and the run id, '
+           'and the core replays the script from the start with the recorded results. Calls that finished do not run again, so no side effect repeats. The calls list shows what the record holds.',
+           READ_ROWS, 'This run was lost when Orbyn restarted. Call orbyn_code_run again with the same code and run_id to replay it.', '· lost',
+           foot('Lost <span class="t4">·</span> 4 calls recorded'), 860)
+lost_frame('codemode-paused-lost-changed', 'Code Mode: the replay could not match',
+           'The engine replayed the run, but the script was not the same, or it does not do the same calls in the same order. Calls are matched by number, tool and arguments, so the first mismatch ends the replay as error: lost, with the core’s message as is. '
+           'Nothing was repeated; the recorded calls stay in the list.',
+           READ_ROWS, "The script changed or is not repeatable, so the recorded calls can't be replayed.", '· lost',
+           foot('Lost <span class="t4">·</span> 4 calls recorded'), 860)
+lost_frame('codemode-paused-lost-inflight', 'Code Mode: a call was running at the restart',
+           'A call that could change something was running when Orbyn restarted, and nobody can know whether it happened. The replay does not guess, so it ends as error: lost, with the core’s message as is. The call stays marked, and it is not run again.',
+           READ_ROWS + [call_row(5, 'orbyn_thread_send', 'skip', 'Running when Orbyn restarted', '')], "A call that may have changed something was running when Orbyn restarted, so the run can't continue.", '· lost',
+           foot('Lost <span class="t4">·</span> 4 calls done, 1 unknown'), 900)
 frame('codemode-paused-narrow', 'Code Mode: paused in a narrow window',
       'The paused block and the approval card stack in the same order. The waiting line wraps under the call number.' + PLAN_WHY,
       thread(YOU, SAY, steps(run_block('wait', 'orbyn_code_run', '<span class="am">Paused</span>', '· 4 calls done', PEND, foot('Paused <span class="t4">·</span> 42s', None), PAUSE_HEAD)) + approval('pending'), 'wait', narrow=True, height=1000))
@@ -579,6 +640,47 @@ section[id^="codemode-"] .cm-callno{margin-left:auto;font-size:11.5px;color:var(
 section[id^="codemode-"] .cm-done .apr-res{margin:0;display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--t1)}
 section[id^="codemode-"] .cm-sub{margin:0;font-size:12px;color:var(--t2)}
 '''
+if UPDATE:
+    out = src
+    ids = [f[0] for f in FRAMES]
+    assert len(ids) == len(set(ids)) and all(i.startswith('codemode-') for i in ids)
+    if 'Code Mode run list (follow-up' not in out:
+        assert out.index('</style>') < out.index('<div class="wrap">')
+        out = out.replace('</style>', CSS2 + '</style>', 1)
+    else:  # the block is ours: keep it equal to this file
+        c0 = out.index('/* Code Mode run list (follow-up')
+        c1 = out.index('</style>', c0)
+        out = out[:c0] + CSS2 + out[c1:]
+    added = changed = 0
+    prev = None
+    for fid, blk in FRAMES:
+        m = re.search(r'<section id="%s">.*?</section>' % re.escape(fid), out, re.S)
+        if m:
+            if m.group(0) != blk:
+                out = out[:m.start()] + blk + out[m.end():]
+                changed += 1
+        else:
+            assert prev, 'no section before %s to insert after' % fid
+            pm = re.search(r'<section id="%s">.*?</section>' % re.escape(prev), out, re.S)
+            out = out[:pm.end()] + blk + out[pm.end():]
+            title = re.search(r'<h2>(.*?)(?:<span|</h2>)', blk).group(1)
+            tp = re.search(r'<a href="#%s">.*?</a>' % re.escape(prev), out)
+            assert tp
+            out = out[:tp.end()] + '<a href="#%s">%s</a>' % (fid, re.sub('<[^>]+>', '', title)) + out[tp.end():]
+            added += 1
+        prev = fid
+    if added:
+        mm = re.search(r'(\d+) screens, each drawn', out)
+        n = int(mm.group(1))
+        assert out.count('<section id=') == n + added
+        out = out.replace('%d screens, each drawn' % n, '%d screens, each drawn' % (n + added), 1)
+    if out == src:
+        print('codemode frames already up to date: nothing to do')
+        sys.exit(0)
+    open(PATH, 'w', encoding='utf-8').write(out)
+    print('Code Mode frames updated: %d changed, %d added' % (changed, added))
+    sys.exit(0)
+
 out = src
 assert out.index('</style>') < out.index('<div class="wrap">')
 out = out.replace('</style>', CSS + '</style>', 1)
