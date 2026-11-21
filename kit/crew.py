@@ -973,6 +973,7 @@ exec(compile(open(os.path.join(HERE, "fix_crew_rule_notes_built.py"), encoding="
 exec(compile(open(os.path.join(HERE, "fix_crew_capacity_built.py"), encoding="utf-8").read(), "fix_crew_capacity_built.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_group_headers.py"), encoding="utf-8").read(), "fix_crew_group_headers.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_coverage_wording.py"), encoding="utf-8").read(), "fix_crew_coverage_wording.py", "exec"), globals())
+exec(compile(open(os.path.join(HERE, "fix_crew_entry_points.py"), encoding="utf-8").read(), "fix_crew_entry_points.py", "exec"), globals())
 
 # ---------------------------------------------------------------- assemble
 def build():
