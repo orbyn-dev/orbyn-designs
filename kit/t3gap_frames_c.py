@@ -1,9 +1,13 @@
-"""T3 gaps, part C: linked threads on a pull request and the thread family (real data), side chat replacement (Planned), and the Welcome page (Planned)."""
+"""T3 gaps, part C: linked threads on a pull request and the thread family (Real data; the link-a-thread frames Planned), and the Welcome page (Beta).
+
+Rulings of the lead (2026-11-21): a linked thread is a side relation, a link, not a fork (a fork stays its own thing); T3 Code at 9168ca73d still has the standalone side chat (docs/user/thread-sidebar.md, SideThreadPane.tsx,
+sideThread.ts; "linked" there means a thread on a linked environment, which is another idea), so the side chat is kept as it is and nothing here replaces it. Welcome is Beta and takes the place of the empty home when
+there are no projects: it is not a wizard step and not a page of its own."""
 import re
 
 REAL = ('Real data: GET /api/projects/{id}/pulls/{number}/linked-threads returns the threads linked to the pull request, and GET .../breakdown returns counts by change kind (files, added, modified, deleted, renamed) and lines added and deleted. '
         'Samples below are not real people or pull requests.')
-FAM = ('Real data: GET /api/threads/{id}/family returns the whole family as one tree; the one stored edge is the parent thread, and relation names how a thread was made: fork, side or subagent. '
+FAM = ('Real data: GET /api/threads/{id}/family returns the whole family as one tree; the one stored edge is the parent thread, and relation names how a thread was made: fork, side or subagent. The app calls the side relation a linked thread: a link between two threads that each stay their own, not a copy (a fork is a copy). '
        'The screen is new: the app does not draw the family yet. Samples below are not real threads.')
 
 
@@ -82,7 +86,7 @@ def frames(L):
     sd = L.side_issues(None, None, True)
 
     def rel(kind):
-        return {'fork': ('Fork', 'fork'), 'side': ('Side chat', 'side'), 'subagent': ('Subagent', 'agent')}[kind]
+        return {'fork': ('Fork', 'fork'), 'side': ('Linked', 'link'), 'subagent': ('Subagent', 'agent')}[kind]
 
     def relpill(kind):
         t, i = rel(kind)
@@ -100,6 +104,7 @@ def frames(L):
         cur = '<span class="t3" style="font-size:11.5px">This thread</span>' if current else ''
         return ('<div class="prr" role="link" tabindex="0"%s style="grid-template-columns:minmax(0,1fr) auto%s"><span class="tt">%s%s<b>%s</b>%s</span><span class="wt">%s</span><span class="mt"><span style="padding-left:%dpx">%s</span></span></div>'
                 % (' aria-current="true"' if current else '', ';background:var(--sel)' if current else '', guide, tag, title, cur, stt(state, when), 0, engine))
+
     def tree_html(cur):
         return (fam_row('Fix login redirect', None, 'Claude Code', 'running', '', 0, cur == 0) + fam_row('Try cookie-based redirect', 'fork', 'Claude Code', 'done', '1d', 1, cur == 1) +
                 fam_row('Run the e2e shard', 'subagent', 'Claude Code', 'done', '1d', 2, cur == 2) + fam_row('Where is inside() used?', 'side', 'Claude Code', 'done', '3h', 1, cur == 3) +
@@ -112,109 +117,109 @@ def frames(L):
     link = lambda t: '<span style="color:var(--t1);text-decoration:underline;text-underline-offset:2px" role="link" tabindex="0">%s</span>' % t
     rels = ''
     for cap, extra, title in [
-        ('A fork: made from another thread to try a different approach.', '<span class="hm">%sFork of %s</span>' % (ic('fork'), link('Fix login redirect')), 'Try cookie-based redirect'),
-        ('A side chat: made to ask something on the side. Planned: it is made as a linked thread, so it reads the same way.', '<span class="hm">%sSide chat of %s</span>' % (ic('side'), link('Fix login redirect')), 'Where is inside() used?'),
+        ('A fork: a copy made from another thread to try a different approach. It carries on from the point it was made at.', '<span class="hm">%sFork of %s</span>' % (ic('fork'), link('Fix login redirect')), 'Try cookie-based redirect'),
+        ('A linked thread: joined to another thread by a side relation. It stays its own thread and is only linked, not copied. A side chat is made this way.', '<span class="hm">%sLinked to %s</span>' % (ic('link'), link('Fix login redirect')), 'Where is inside() used?'),
         ('A subagent: started by another thread to do one job.', '<span class="hm">%sSubagent of %s</span>' % (ic('agent'), link('Fix login redirect')), 'Check callers of after()'),
         ('The thread they come from: no “of” line, a chip with the number of threads below and beside it.', '', 'Fix login redirect')]:
-        chip = (fam_chip % ('', 'false', ic('tree'))) if extra == '' else (fam_chip.replace('Linked 4', 'Linked 4') % ('', 'false', ic('tree')))
+        chip = fam_chip % ('', 'false', ic('tree'))
         rels += '<div style="border-bottom:1px solid var(--line);padding-bottom:8px"><div class="t3" style="padding:10px 28px 0;font-size:12px">%s</div>%s</div>' % (cap, hdr(extra, chip, title).replace('<div class="ph bar">', '<div class="ph bar" style="padding-top:10px">', 1))
     add('t3gap-family-header', 'Linked threads: the link in the thread header', 'Real data',
-        'A thread made from another thread says so in its header: one quiet line after the branch, the relation (Fork, Side chat, Subagent) and the parent’s title as a link. Every thread in a family also gets a Linked chip with the number of other threads in its family. '
-        'Four headers are stacked here; each is one frame in the app. ' + FAM,
+        'A thread made from another thread says so in its header: one quiet line after the branch, the relation (Fork of, Linked to, Subagent of) and the parent’s title as a link. A fork and a linked thread read differently on purpose: a fork is a copy, a linked thread is a link. '
+        'Every thread in a family also gets a Linked chip with the number of other threads in its family. Four headers are stacked here; each is one frame in the app. The side chat in the side panel is unchanged (T3 Code still has it). ' + FAM,
         L.wide(sd, '<div class="ecol" style="overflow:hidden">%s</div>' % rels))
 
-    pop = L.pop('<div class="ph0">Linked threads · 5 in this family</div>%s<div role="button" tabindex="0" aria-label="Start a linked thread" style="display:flex;align-items:center;gap:8px;padding:8px 14px;border-top:1px solid var(--line);color:var(--t2);font-size:12.5px">%sStart a linked thread… %s</div>'
-                % (tree, ic('plus'), L.PLANNED), 460, 'right:470px;top:38px', 'Linked threads')
+    foot_link = ('<div role="button" tabindex="0" aria-label="Link a thread" style="display:flex;align-items:center;gap:8px;padding:8px 14px;border-top:1px solid var(--line);color:var(--t2);font-size:12.5px">%sLink a thread… %s</div>' % (ic('link'), L.PLANNED))
+    pop = L.pop('<div class="ph0">Linked threads · 5 in this family</div>%s%s' % (tree, foot_link), 460, 'right:470px;top:38px', 'Linked threads')
     add('t3gap-family-tree', 'Linked threads: the family tree', 'Real data',
-        'The chip opens the family as one tree, root first and every parent before its children, as the service returns it. Each row names the relation, the title, the engine and the state; the open thread is marked and shaded. Archived, settled and snoozed members stay in the tree, as the service keeps them. '
-        'A row opens that thread. Start a linked thread is Planned (see the panel frame). ' + FAM,
+        'The chip opens the family as one tree, root first and every parent before its children, as the service returns it. Each row names the relation (Fork, Linked, Subagent), the title, the engine and the state; the open thread is marked and shaded. Archived, settled and snoozed members stay in the tree, as the service keeps them. '
+        'A row opens that thread. Link a thread… is Planned (see the next frame). ' + FAM,
         L.wide(sd, L.thread_main(fam_chip % (' on', 'true', ic('tree')), pop, '', None), height=700))
 
-    def panel_tab(body_inner, title_b='Linked threads'):
-        p = L.PANEL
-        p = p.replace('aria-label="Side chat" title="Side chat"', 'aria-label="Linked threads" title="Linked threads"', 1)
-        p = p.replace('<use href="#i-side"/>', '<use href="#i-tree"/>', 1)
-        p = p.replace('<span class="ptab" role="tab" tabindex="0" aria-selected="false" aria-label="Changes"', '<span class="ptab" role="tab" tabindex="0" aria-selected="false" aria-label="Changes"', 1)
-        # make the Linked threads tab the active one and Changes inactive
-        p = p.replace('<span class="ptab on" role="tab" tabindex="0" aria-selected="true" aria-label="Changes"', '<span class="ptab" role="tab" tabindex="0" aria-selected="false" aria-label="Changes"', 1)
-        p = p.replace('<span class="ptab" role="tab" tabindex="0" aria-selected="false" aria-label="Linked threads"', '<span class="ptab on" role="tab" tabindex="0" aria-selected="true" aria-label="Linked threads"', 1)
-        p = p.replace('<div class="phd2"><b>Changes</b>', '<div class="phd2"><b>%s</b>' % title_b, 1)
-        i = p.index('<div class="pbody">')
-        return p[:i] + '<div class="pbody">%s</div></aside>' % body_inner
-    new_row = ('<div role="button" tabindex="0" aria-label="Start a linked thread" style="display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--line);color:var(--t2);font-size:12.5px">%sStart a linked thread… %s</div>'
-               % (ic('plus'), L.PLANNED))
-    panel_rows = '<div style="display:flex;flex-direction:column;padding:6px 6px 0">%s</div>%s' % (tree.replace('grid-template-columns:minmax(0,1fr) auto', 'grid-template-columns:minmax(0,1fr) auto'), new_row)
-    add('t3gap-family-panel', 'Linked threads replace the side chat', 'Planned',
-        'Planned. The panel’s Side chat tab goes away and a Linked threads tab takes its place: the same tree as the chip, always visible beside the thread. Start a linked thread there asks for the relation (Fork, or a side question) and makes the thread; '
-        'the old side chat, which is a fork with side set, is no longer started on its own. The existing side chat frames stay as built until then and carry a Planned note. ' + FAM,
-        L.wide(sd, L.thread_main(fam_chip % ('', 'false', ic('tree')), '', '', panel_tab(panel_rows)), height=700))
+    trow = lambda t, pj, sel=False: ('<div class="prr" style="grid-template-columns:minmax(0,1fr) auto%s"><span class="tt">%s<b>%s</b></span><span class="mt"><span class="t3">%s</span></span></div>' % (';background:var(--sel)' if sel else '', ic('chat'), t, pj))
+    linkpick = L.pop('<div class="ph0">Link a thread</div><div style="padding:6px 10px 10px;display:flex;flex-direction:column;gap:6px"><div class="field" style="height:32px;border-radius:10px;padding:0 10px;gap:6px">%s<span class="fph">Search threads or projects...</span></div>%s%s%s'
+                     '<div style="display:flex;justify-content:flex-end;gap:8px"><span class="ghost sm">Cancel</span><span class="btn sm">Link</span></div></div>'
+                     % (ic('search'), trow('Project icon picker', 'orbyn-engineering', True), trow('Calendar feed token', 'orbyn-planner'), trow('Usage cost filters', 'orbyn-engineering')), 460, 'right:470px;top:38px', 'Link a thread')
+    add('t3gap-family-panel', 'Linked threads: link a thread', 'Planned',
+        'Planned. Link a thread… in the chip’s popover opens a search over the unarchived threads by title or project; Link joins the chosen thread to this one with the side relation and both show the Linked chip. It makes no copy and starts no work, which is what separates it from Fork. '
+        'It is a link, not a new place: the side chat stays as it is in the side panel, and the family is read in this one popover, so there is no second Linked threads tab. ' + FAM,
+        L.wide(sd, L.thread_main(fam_chip % (' on', 'true', ic('tree')), linkpick, '', None), height=700))
 
-    empty = ('<div style="display:flex;flex-direction:column;gap:6px;padding:20px 18px;align-items:flex-start"><span style="color:var(--t3)">%s</span><b style="font-weight:500;color:var(--t1)">No linked threads</b>'
-             '<span class="t3" style="font-size:12.5px">Fork this thread to try another approach, or start a linked thread to ask something on the side.</span><span class="btn sm" style="margin-top:4px">%sStart a linked thread</span> %s</div>' % (ic('tree', 'ic'), ic('plus'), L.PLANNED))
+    empty = ('<div style="display:flex;flex-direction:column;gap:6px;padding:16px 18px;align-items:flex-start"><span style="color:var(--t3)">%s</span><b style="font-weight:500;color:var(--t1)">No linked threads</b>'
+             '<span class="t3" style="font-size:12.5px">Fork this thread to try another approach, or link another thread to it.</span><span class="ghost sm" role="button" style="margin-top:4px">%sLink a thread… %s</span></div>' % (ic('tree', 'ic'), ic('link'), L.PLANNED))
     add('t3gap-family-empty', 'Linked threads: none yet', 'Planned',
-        'Planned. A thread with no relatives has no chip and no “of” line. The panel tab says so and offers the one action. ' + FAM,
-        L.wide(sd, L.thread_main('', '', '', panel_tab(empty)), height=700))
-    skr = '<div style="display:flex;flex-direction:column;gap:6px;padding:10px 12px"><span class="skel" style="width:60%;border-radius:6px"></span><span class="skel" style="width:35%;border-radius:6px"></span></div>'
-    add('t3gap-family-loading', 'Linked threads: loading', 'Planned', 'Planned. Quiet static bars in the tab while the family loads; the header chip shows no count until it is there. ' + FAM,
-        L.wide(sd, L.thread_main(fam_chip.replace('Linked 4', 'Linked') % ('', 'false', ic('tree')), '', '', panel_tab(skr + skr + skr)), height=700))
-    errp = ('<div style="display:flex;flex-direction:column;gap:6px;padding:20px 18px;align-items:flex-start"><span style="color:var(--red)">%s</span><b style="font-weight:500;color:var(--t1)">Can’t load linked threads</b>'
+        'Planned. A thread with no relatives has no count on its chip: it reads just Linked. The popover says so and offers the one action, Link a thread…. ' + FAM,
+        L.wide(sd, L.thread_main(fam_chip.replace('Linked 4', 'Linked') % (' on', 'true', ic('tree')), L.pop(empty, 400, 'right:470px;top:38px', 'Linked threads'), '', None), height=700))
+    skr = '<div style="display:flex;flex-direction:column;gap:6px;padding:10px 14px"><span class="skel" style="width:60%;border-radius:6px"></span><span class="skel" style="width:35%;border-radius:6px"></span></div>'
+    add('t3gap-family-loading', 'Linked threads: loading', 'Planned', 'Planned. Quiet static bars in the popover while the family loads; the chip shows no count until it is there. ' + FAM,
+        L.wide(sd, L.thread_main(fam_chip.replace('Linked 4', 'Linked') % (' on', 'true', ic('tree')), L.pop('<div class="ph0">Linked threads</div>' + skr + skr + skr, 460, 'right:470px;top:38px', 'Linked threads'), '', None), height=700))
+    errp = ('<div style="display:flex;flex-direction:column;gap:6px;padding:16px 18px;align-items:flex-start"><span style="color:var(--red)">%s</span><b style="font-weight:500;color:var(--t1)">Can’t load linked threads</b>'
             '<span class="t3" style="font-size:12.5px">The thread is fine. Nothing is changed. Retry asks again.</span><span class="ghost sm" style="margin-top:4px">%sRetry</span></div>' % (ic('x', 'ic'), ic('refresh')))
-    add('t3gap-family-error', 'Linked threads: can’t load', 'Planned', 'Planned. If the family cannot be fetched the tab says so, keeps the thread usable and offers Retry. ' + FAM,
-        L.wide(sd, L.thread_main('', '', '', panel_tab(errp)), height=700))
+    add('t3gap-family-error', 'Linked threads: can’t load', 'Planned', 'Planned. If the family cannot be fetched the popover says so, keeps the thread usable and offers Retry. ' + FAM,
+        L.wide(sd, L.thread_main(fam_chip.replace('Linked 4', 'Linked') % (' on', 'true', ic('tree')), L.pop(errp, 400, 'right:470px;top:38px', 'Linked threads'), '', None), height=700))
 
     pa = L.phone('<div style="padding:0 20px 8px;display:flex;gap:8px">%s</div><div class="list" style="gap:12px;padding:0 16px"><div class="you">What else calls after()?</div><div class="say">Two callers, both in <code>auth/</code>.</div></div>'
-                 % (fam_chip % ('', 'false', ic('tree'))), 'Where is inside() used?', '<span class="hm">%sSide chat of %s</span>' % (ic('side'), link('Fix login redirect')))
+                 % (fam_chip % ('', 'false', ic('tree'))), 'Where is inside() used?', '<span class="hm">%sLinked to %s</span>' % (ic('link'), link('Fix login redirect')))
     pb = L.phone('<div style="padding:0 20px 8px;display:flex;gap:8px">%s</div><div class="list" style="gap:12px;padding:0 16px"><div class="you">What else calls after()?</div></div>'
                  '<div style="position:absolute;inset:0;background:rgba(0,0,0,.32);z-index:4"></div><div class="bsheet" style="height:520px" role="dialog" aria-label="Linked threads"><div class="grab"></div><div class="sh"><b style="font-weight:500">Linked threads · 5</b><span style="margin-left:auto"><span class="icb" role="button" aria-label="Close">%s</span></span></div>'
-                 '<div class="sbody" style="padding:4px 8px 0;overflow:hidden">%s</div></div>' % (fam_chip % (' on', 'true', ic('tree')), ic('x'), tree_html(3)), 'Where is inside() used?', '<span class="hm">%sSide chat of Fix login redirect</span>' % ic('side'))
+                 '<div class="sbody" style="padding:4px 8px 0;overflow:hidden">%s</div></div>' % (fam_chip % (' on', 'true', ic('tree')), ic('x'), tree_html(3)), 'Where is inside() used?', '<span class="hm">%sLinked to Fix login redirect</span>' % ic('link'))
     add('t3gap-family-phone', 'Phone: linked threads', 'Real data',
         'On a phone the relation line sits under the title and the chip opens the family as a bottom sheet with rows tall enough for a thumb. ' + FAM, L.phones(pa, pb))
 
-    # ================================================================ Welcome page (Planned)
-    def action(icon, title, text, on=False):
-        return ('<div class="stat" role="button" tabindex="0" style="display:flex;flex-direction:column;gap:6px%s"><span style="color:var(--t2)">%s</span><b style="font-size:14px;font-weight:500">%s</b><span class="t3" style="font-size:12px">%s</span></div>'
-                % (';box-shadow:inset 0 0 0 2px var(--t1)' if on else '', ic(icon, 'ic'), title, text))
-
+    # ================================================================ Welcome (Beta): it takes the place of the empty home when there is no project; same window and left bar as the empty home
     def band(title, inner, note=''):
         return '<div style="display:flex;flex-direction:column;gap:6px"><div class="grp" style="padding:8px 0 2px;display:flex;align-items:center;gap:8px">%s%s</div>%s</div>' % (title, note, inner)
 
     def eng(m, name, sub, pill, act=''):
         return ('<div class="pc-row"><span><span class="pl" style="background:var(--sel);color:var(--t1)">%s</span></span><span><b>%s</b><small>%s</small></span><span style="display:flex;gap:8px;align-items:center">%s%s</span></div>' % (m, name, sub, pill, act))
-    engines = (eng('C', 'Claude Code', '2.1.318 · signed in', '<span class="st ok"><i class="sd"></i>Ready</span>', '<span class="ghost sm">Use for new threads</span>') +
-               eng('X', 'Codex', 'Not signed in', '<span class="st warn"><i class="sd"></i>Needs sign-in</span>', '<span class="ghost sm">Sign in</span>') +
-               eng('O', 'OpenCode', '1.4.0 · runs over ACP', '<span class="st ok"><i class="sd"></i>Ready</span>'))
-    recents_rows = [('orbyn-engineering', '~/Documents/Github/orbyn-engineering', '2h ago', '4 threads', 1), ('orbyn-planner', '~/Documents/Github/orbyn-planner', 'yesterday', '2 threads', 2), ('orbyn-engine', '~/Documents/Github/orbyn-engine', '3 days ago', '1 thread', 3)]
-    recents = '<div class="tbl">%s</div>' % ''.join(
-        '<div class="tr" style="grid-template-columns:28px minmax(0,1fr) 84px 64px;gap:10px" role="link" tabindex="0"><span><span class="sw" style="background:var(--c%d);width:10px;height:10px"></span></span><span style="display:flex;flex-direction:column;min-width:0"><b style="font-weight:500;color:var(--t1)">%s</b><span class="mono t3" style="font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">%s</span></span><span class="t3" style="font-size:12px">%s</span><span class="t3" style="font-size:12px">%s</span></div>'
-        % (c, n, p, w, t) for n, p, w, t, c in recents_rows)
+    CHK = '<span class="ghost sm" role="button">Check again</span>'
+    engines = (eng('C', 'Claude Code', '2.1.318 · signed in', '<span class="st ok"><i class="sd"></i>Ready</span>') +
+               eng('X', 'Codex', '0.166.0 · needs sign-in. Run codex login in a terminal.', '<span class="st "><i class="sd"></i>Needs sign-in</span>', CHK) +
+               eng('O', 'OpenCode', '2.2.5 · found. Add a model in its own config.', '<span class="st "><i class="sd"></i>Needs a model</span>', CHK))
+    noeng = (eng('C', 'Claude Code', 'Not installed. Orbyn installs nothing itself.', '<span class="st "><i class="sd"></i>Not found</span>', '<span class="ghost sm" role="button">Open instructions</span>') +
+             eng('X', 'Codex', '0.166.0 · needs sign-in. Run codex login in a terminal.', '<span class="st "><i class="sd"></i>Needs sign-in</span>', CHK) +
+             eng('O', 'OpenCode', 'Not installed. Orbyn installs nothing itself.', '<span class="st "><i class="sd"></i>Not found</span>', '<span class="ghost sm" role="button">Open instructions</span>'))
 
-    def welcome_main(rec=True, eng_html=engines, banner='', tmenu=False, narrow=False):
-        cards = ('<div class="grid3" style="gap:10px%s">%s%s%s</div>' % (';grid-template-columns:minmax(0,1fr)' if narrow else '',
-                                                                       action('folder', 'Open a project', 'A folder on this computer'), action('download', 'Clone a repository', 'Git URL, or owner/name on GitHub'),
-                                                                       action('plug', 'Connect a tracker', 'GitHub, GitLab, Azure DevOps, Forgejo, Linear', tmenu)))
-        recent = band('Recent projects', recents if rec else '<span class="t3" style="font-size:12.5px;padding:4px 0">Projects you open or clone show up here.</span>')
-        return ('<div class="ecol"><div class="doc" style="max-width:760px;gap:14px%s"><div><h4 style="font-size:22px;margin:0">Welcome to Orbyn Engineering %s</h4><p class="t3" style="margin:6px 0 0;font-size:13px">Open a project, connect a tracker and pick the engine your threads start with.</p></div>%s%s%s%s</div></div>'
-                % (';padding-top:60px' if narrow else '', L.PLANNED, banner, cards, band('Engine for new threads', '<div class="tbl">%s</div>' % eng_html), recent))
-    WNOTE = ('The first-run Welcome wizard (steps 1 to 3) stays as built. This page is the T3 Welcome equivalent: what a person sees first, with the five things they came to do. Nothing on it is built yet; the engine rows reuse the Providers statuses. '
-             'Whether it replaces the empty home, the wizard’s last step or is a separate page is an open question.')
-    add('t3gap-welcome-page', 'Welcome page', 'Planned', 'Planned. ' + WNOTE, L.wide(L.side_issues(None, None, False), welcome_main()))
-    add('t3gap-welcome-page-first-run', 'Welcome page: first run, no projects', 'Planned',
-        'Planned. On a new computer there is nothing to recall: the left bar has no projects and the Recent projects band says where they will appear. The three actions stay the same. ' + WNOTE,
-        L.wide(L.ASIDE_NP, welcome_main(False)))
-    nban = '<div class="banner warn"><span>%s</span><span>No engine is ready. Sign in to one below, or install Claude Code, Codex or OpenCode.</span><div class="end"><span class="ghost sm">Check again</span></div></div>' % ic('alert')
-    noeng = (eng('C', 'Claude Code', 'Not installed', '<span class="st"><i class="sd"></i>Not found</span>', '<span class="ghost sm">How to install</span>') +
-             eng('X', 'Codex', 'Not signed in', '<span class="st warn"><i class="sd"></i>Needs sign-in</span>', '<span class="ghost sm">Sign in</span>') +
-             eng('O', 'OpenCode', 'Not installed', '<span class="st"><i class="sd"></i>Not found</span>', '<span class="ghost sm">How to install</span>'))
-    add('t3gap-welcome-page-no-engine', 'Welcome page: no engine ready', 'Planned',
-        'Planned. When no engine is ready a banner says so above the actions and every engine row has its one next step (Sign in, How to install), the same words as Providers. Opening a project still works; a thread cannot start. ' + WNOTE,
-        L.wide(L.side_issues(None, None, False), welcome_main(True, noeng, nban)))
-    tm = ('<div class="menu" role="menu" aria-label="Connect a tracker" style="left:592px;top:216px;width:290px">%s</div>'
-          % ''.join('<div class="mi" style="height:34px">%s%s<span class="k" style="font-family:var(--sans)">Connect</span></div>' % (L.pl(m), n) for m, n in [('GH', 'GitHub'), ('GL', 'GitLab'), ('AZ', 'Azure DevOps'), ('FJ', 'Forgejo'), ('LN', 'Linear')]))
-    wm = welcome_main(True, engines, '', True)
-    add('t3gap-welcome-page-trackers', 'Welcome page: connect a tracker', 'Planned',
-        'Planned. Connect a tracker opens the five trackers the plan names; each row goes to its sign-in (GitHub and GitLab use Settings › Source control, the others a short sign-in). Connecting one turns the Issues row in the left bar on. ' + WNOTE,
-        L.wide(L.side_issues(None, None, False), wm.replace('</div></div>', '</div></div>', 1), extra=tm))
-    add('t3gap-welcome-page-narrow', 'Welcome page, narrow window', 'Planned',
-        'Planned. In a 640 px window the left bar is folded and the three actions stack; engine and project rows keep one line and truncate the path. ' + WNOTE,
-        L.narrow(welcome_main(True, engines, '', False, True), 640, 900))
+    def chipx(kind, text):
+        return '<span class="st %s"><i class="sd"></i>%s</span>' % (kind, text)
+
+    def trow2(m, name, small, chips, act=''):
+        return ('<div class="pc-row"><span>%s</span><span><b>%s</b><small>%s</small></span><span style="display:flex;gap:8px;align-items:center">%s%s</span></div>' % (L.pl(m), name, small, chips, act))
+    ADD = '<span class="ghost sm" role="button">Add token…</span>'
+    KEEP = 'API token, kept in your keychain'
+    trk_none = (trow2('GH', 'GitHub', 'Not signed in. Sign in with gh in a terminal.', chipx('', 'Not connected'), CHK) + trow2('GL', 'GitLab', KEEP, chipx('', 'Not connected'), ADD) +
+                trow2('AZ', 'Azure DevOps', KEEP, chipx('', 'Not connected'), ADD) + trow2('FJ', 'Forgejo', KEEP, chipx('', 'Not connected'), ADD) + trow2('LN', 'Linear', KEEP, chipx('', 'Not connected'), ADD))
+    trk_one = (trow2('GH', 'GitHub', 'Uses the gh sign-in on this computer · sam-arden', chipx('ok', 'Signed in')) + trow2('GL', 'GitLab', KEEP, chipx('', 'Not connected'), ADD) +
+               trow2('AZ', 'Azure DevOps', KEEP, chipx('', 'Not connected'), ADD) + trow2('FJ', 'Forgejo', KEEP, chipx('', 'Not connected'), ADD) + trow2('LN', 'Linear', KEEP, chipx('', 'Not connected'), ADD))
+    trk_states = (trow2('GH', 'GitHub', 'Uses the gh sign-in on this computer · sam-arden', chipx('ok', 'Signed in')) +
+                  trow2('GL', 'GitLab', 'Saved in your keychain · gitlab.com', chipx('ok', 'Saved'), '<span class="ghost sm" role="button">Replace…</span>') +
+                  trow2('AZ', 'Azure DevOps', 'Saved in your keychain. Azure DevOps rejected it.', chipx('err', 'Rejected'), '<span class="ghost sm" role="button">Replace…</span>') +
+                  trow2('FJ', 'Forgejo', KEEP, chipx('', 'Not connected'), ADD) + trow2('LN', 'Linear', 'Saved in your keychain · Orbyn team', chipx('ok', 'Saved'), '<span class="ghost sm" role="button">Replace…</span>'))
+    hist = ('<div class="pc-row"><span>%s</span><span><b>Found in your agent history</b><small>3 projects with 41 threads. Import them to see them here.</small></span><span style="display:flex;gap:8px;align-items:center"><span class="ghost sm" role="button">Review</span></span></div>' % ic('restore', 'ic'))
+    hist_none = '<div class="pc-row"><span>%s</span><span><b>Nothing found in your agent history</b><small>Projects you add show up in the left bar.</small></span><span></span></div>' % ic('restore', 'ic')
+
+    def welcome_main(history=hist, eng_html=engines, trk=trk_one, banner='', narrow=False, trk_banner=''):
+        buttons = '<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="ghost" role="button">New project</span><span class="ghost" role="button">Clone a repository</span><span class="btn" role="button">Add a folder</span></div>'
+        return ('<div class="ecol"><div class="doc" style="max-width:760px;gap:14px%s"><div><h4 style="font-size:22px;margin:0">Welcome to Orbyn Engineering %s</h4><p class="t3" style="margin:6px 0 0;font-size:13px">Setting up this computer. Add a project to begin; the rest can wait.</p></div>%s%s%s%s%s</div></div>'
+                % (';padding-top:60px' if narrow else '', L.BETA, banner,
+                   band('Agents', '<div class="tbl">%s</div>' % eng_html), band('Projects', buttons + '<div class="tbl">%s</div>' % history),
+                   band('Issue trackers', trk_banner + '<div class="tbl">%s</div>' % trk, L.BETA), '<p class="t3" style="margin:0;font-size:12px">Issues appear in the left bar once a tracker is connected.</p>'))
+    WNOTE = ('Beta: Engineering 4 builds the backend and Engineering 1 the interface this sprint. Welcome follows T3 Code at 9168ca73d (function only): one page with Agents and Projects, no steps. Here it takes the place of the empty home, in the same window and with the same left bar; '
+             'it is not a wizard step and not a page of its own, and it goes away as soon as there is a project. The Issue trackers section is ours: GitHub uses the gh sign-in, the others an API token in the keychain (see the tracker token frames). '
+             'The earlier three-step wizard frames (welcome, welcome-agents and the others) are not changed by this group.')
+    add('t3gap-welcome-page', 'Welcome page', 'Beta', 'Beta. When there is no project the main area shows Welcome where the empty home (Add a project) is: Agents with what each still needs, Projects with the same three buttons as the empty home plus anything found in the agent history, and Issue trackers. ' + WNOTE,
+        L.wide(L.ASIDE_NP, welcome_main(), height=960))
+    add('t3gap-welcome-page-first-run', 'Welcome page: first run, no projects', 'Beta',
+        'Beta. On a new computer there is nothing to recall: no agent history, no tracker connected. The Projects section says so in one line and the three buttons stay; GitHub offers Check again after the person signs in with gh. ' + WNOTE,
+        L.wide(L.ASIDE_NP, welcome_main(hist_none, engines, trk_none), height=960))
+    nban = '<div class="banner warn"><span>%s</span><span>No agent is ready. Sign in to one below, or install Claude Code or OpenCode.</span><div class="end"><span class="ghost sm">Check again</span></div></div>' % ic('alert')
+    add('t3gap-welcome-page-no-engine', 'Welcome page: no agent ready', 'Beta',
+        'Beta. When no agent is ready a banner says so above the sections and every agent row has its one next step, in the words of the Providers and wizard frames. Adding a project still works; a thread cannot start until an agent is ready. ' + WNOTE,
+        L.wide(L.ASIDE_NP, welcome_main(hist, noeng, trk_one, nban), height=1020))
+    add('t3gap-welcome-page-trackers', 'Welcome page: trackers connected', 'Beta',
+        'Beta. The Issue trackers section with the states a row can be in: Signed in (GitHub, from the gh sign-in), Saved (an API token in the keychain, with Replace…), Rejected (the tracker did not accept it) and Not connected with Add token…, which opens the token dialog of the token frames (enter, saved, rejected). '
+        'There is no sign-in through a browser (no OAuth) in the beta. Connecting one tracker turns the Issues row in the left bar on. ' + WNOTE,
+        L.wide(L.ASIDE_NP, welcome_main(hist, engines, trk_states, '', False, '<div class="banner err" style="margin:2px 0">%s<div>Azure DevOps didn’t accept the saved token. Replace it or remove it in Settings › Source control.</div><div class="end"></div></div>' % ic('alert')), height=1020))
+    add('t3gap-welcome-page-narrow', 'Welcome page, narrow window', 'Beta',
+        'Beta. In a 640 px window the left bar is folded and the sections stack; rows keep their text and the buttons wrap. ' + WNOTE,
+        L.narrow(welcome_main(hist, engines, trk_one, '', True), 640, 1240))
     return out
