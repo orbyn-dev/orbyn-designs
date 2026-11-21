@@ -97,7 +97,7 @@ for sid in ('s-source', 's-x-source-more'):
     assert NEW_S in re.search(r'<section id="%s">.*?</section>' % sid, out, re.S).group(0), sid
 
 # ---- group header
-OLD_H, NEW_H = '<p class="group-h">T3 gaps, Planned</p>', '<p class="group-h">T3 gaps (Beta; Real data frames are marked)</p>'
+OLD_H, NEW_H = '<p class="group-h">T3 gaps, Planned</p>', '<p class="group-h">T3 gaps (Beta; Planned and Real data frames are marked)</p>'
 if OLD_H in out:
     assert out.count(OLD_H) == 1
     out = out.replace(OLD_H, NEW_H, 1)

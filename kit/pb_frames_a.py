@@ -5,9 +5,9 @@ crates/orbyn-core/src/browser/preview/profiles.rs and crates/orbynd/src/routes/p
 docs/parity.md rows H2 and H10, output/harness-crew/eng1-parity-triage-2026-11-21.md.
 """
 
-SRC_H2 = ('Beta: the app offers six engines and a value it does not know falls back to DuckDuckGo; a custom address is not stored or read yet, and Engineering 1 builds it this sprint (parity H2). Sample: the address and the words are examples.')
+SRC_H2 = ('Planned: the app offers six engines and a value it does not know falls back to DuckDuckGo; a custom address is not stored or read yet (parity H2). Sample: the address and the words are examples.')
 SRC_H10 = ('Beta: the service lists, creates, clears and deletes named profiles (crates/orbyn-core browser profiles; the Browser panel’s start view already offers them on a new tab); the Settings page for them is not built yet (parity H10). '
-           'Beta: Rename too; the service has no rename call yet and gets one with this page. Sample: names are examples.')
+           'Planned: Rename, which the service has no call for. Sample: names are examples.')
 
 
 def frames(L):
@@ -41,18 +41,18 @@ def frames(L):
         ' on' if o == 'DuckDuckGo' else '', 'true' if o == 'DuckDuckGo' else 'false', o, '<span class="k">✓</span>' if o == 'DuckDuckGo' else '') for o in OPTS)
     menu_items += '<div class="msep"></div><div class="mi" role="menuitemradio" aria-checked="false">Custom…<span class="k" style="font-family:var(--sans)">Your own address</span></div>'
     h2_menu = '<div class="menu" role="menu" aria-label="Search engine" style="right:28px;top:62px;width:250px">%s</div>' % menu_items
-    add('pb-h2-menu', 'Settings · Chat: search engine menu with Custom', 'Beta',
-        'Beta. The Search engine menu keeps the six engines the app has (DuckDuckGo, Google, Bing, Brave, Kagi, Startpage) and adds one more row after a divider: Custom…, which asks for an address. Choosing it shows the address field of the next frames. '
+    add('pb-h2-menu', 'Settings · Chat: search engine menu with Custom', 'Planned',
+        'Planned. The Search engine menu keeps the six engines the app has (DuckDuckGo, Google, Bing, Brave, Kagi, Startpage) and adds one more row after a divider: Custom…, which asks for an address. Choosing it shows the address field of the next frames. '
         'Nothing changes for a person who stays on a built-in engine. ' + SRC_H2,
         L.settings('Chat', chat_page(CH_LEAD % L.sel('DuckDuckGo', 170) + tail_rows()), menu=h2_menu))
 
-    add('pb-h2-valid', 'Settings · Chat: custom search address', 'Beta',
-        'Beta. With Custom chosen a Search address row appears under the menu. A valid address starts with https:// or http:// and holds %s once, where the search words go; the words are encoded the way the built-in engines encode them. '
+    add('pb-h2-valid', 'Settings · Chat: custom search address', 'Planned',
+        'Planned. With Custom chosen a Search address row appears under the menu. A valid address starts with https:// or http:// and holds %s once, where the search words go; the words are encoded the way the built-in engines encode them. '
         'Under the field a Preview row shows what typing “orbyn designs” in the address bar would open, so a typo is seen before it is used. It is saved as it is typed once it is valid. ' + SRC_H2,
         L.settings('Chat', chat_page(CH_LEAD % L.sel('Custom', 170) + addr_row(L.tin(TRY, 340, caret=True, focus=True)) + preview_row(RES) + tail_rows())))
 
-    add('pb-h2-invalid-token', 'Settings · Chat: custom address without %s', 'Beta',
-        'Beta. An address with no %s has nowhere to put the search words, so the field turns red, says what to add, and the Preview row says which engine is used meanwhile. The last valid address (or DuckDuckGo, the app’s fallback for an engine it does not know) stays in use until this is fixed; '
+    add('pb-h2-invalid-token', 'Settings · Chat: custom address without %s', 'Planned',
+        'Planned. An address with no %s has nowhere to put the search words, so the field turns red, says what to add, and the Preview row says which engine is used meanwhile. The last valid address (or DuckDuckGo, the app’s fallback for an engine it does not know) stays in use until this is fixed; '
         'nothing is saved while it is invalid. ' + SRC_H2,
         L.settings('Chat', chat_page(CH_LEAD % L.sel('Custom', 170) +
                                      L.srow('Search address', 'Use %s where the search words go. Start with https:// or http://.',
@@ -60,16 +60,16 @@ def frames(L):
                                             L.err('Add %s where the search words go.') + '</div>') +
                                      preview_row('Not used yet. Searches use DuckDuckGo until this is fixed.', mono=False) + tail_rows())))
 
-    add('pb-h2-invalid-scheme', 'Settings · Chat: custom address without https://', 'Beta',
-        'Beta. An address must start with https:// or http://; a bare host such as find.example/?q=%s is refused with that sentence so it is not mistaken for words. Same fallback as the frame before. ' + SRC_H2,
+    add('pb-h2-invalid-scheme', 'Settings · Chat: custom address without https://', 'Planned',
+        'Planned. An address must start with https:// or http://; a bare host such as find.example/?q=%s is refused with that sentence so it is not mistaken for words. Same fallback as the frame before. ' + SRC_H2,
         L.settings('Chat', chat_page(CH_LEAD % L.sel('Custom', 170) +
                                      L.srow('Search address', 'Use %s where the search words go. Start with https:// or http://.',
                                             '<div style="display:flex;flex-direction:column;align-items:flex-end;width:340px">' + L.tin('find.example/?q=%s', 340, bad=True, caret=True, focus=True) +
                                             L.err('Start the address with https:// or http://.') + '</div>') +
                                      preview_row('Not used yet. Searches use DuckDuckGo until this is fixed.', mono=False) + tail_rows())))
 
-    add('pb-h2-empty', 'Settings · Chat: Custom chosen, no address yet', 'Beta',
-        'Beta. Custom is chosen and the field is empty: it shows the shape of an address as a placeholder, there is no error (nothing was typed wrong), and the Preview row says searches still use DuckDuckGo. Choosing a built-in engine again keeps the typed address for next time. ' + SRC_H2,
+    add('pb-h2-empty', 'Settings · Chat: Custom chosen, no address yet', 'Planned',
+        'Planned. Custom is chosen and the field is empty: it shows the shape of an address as a placeholder, there is no error (nothing was typed wrong), and the Preview row says searches still use DuckDuckGo. Choosing a built-in engine again keeps the typed address for next time. ' + SRC_H2,
         L.settings('Chat', chat_page(CH_LEAD % L.sel('Custom', 170) + addr_row(L.tin('https://example.com/search?q=%s', 340, ph=True, caret=True, focus=True)) +
                                      preview_row('Not used yet. Searches use DuckDuckGo until an address is added.', mono=False) + tail_rows())))
 
@@ -82,8 +82,8 @@ def frames(L):
                              ('Orbyn Engineering', 'orbyn.dev', 'An agent workspace for software work.')]) + '</div></div>')
     pan = L.panel(L.CHIPS.replace('localhost:5173', 'Find') + L.urlrow('find.example/?q=orbyn%20designs', hand='', pick=False, more=False) + results)
     tl = L.chat_tl(L.step('eye', 'Read 4 files') + L.step('edit', 'Edited <span class="t2">auth/redirect.ts</span><span class="num">+2 <span class="r">−1</span></span>'))
-    add('pb-h2-address-bar', 'Browser panel: words in the address bar with a custom engine', 'Beta',
-        'Beta. With Custom set to https://find.example/?q=%s, words typed in the Browser panel’s address bar (orbyn designs) open that engine’s results page, and the address bar then shows the address that was opened, with the words encoded. '
+    add('pb-h2-address-bar', 'Browser panel: words in the address bar with a custom engine', 'Planned',
+        'Planned. With Custom set to https://find.example/?q=%s, words typed in the Browser panel’s address bar (orbyn designs) open that engine’s results page, and the address bar then shows the address that was opened, with the words encoded. '
         'Addresses and localhost still open as themselves; only words go to the engine. If the saved address were invalid the panel would use DuckDuckGo, as it does for an unknown engine today. ' + SRC_H2,
         L.bwin(tl, pan, status='Done'))
 
@@ -96,7 +96,7 @@ def frames(L):
         return ('<div class="tr" style="grid-template-columns:%s"><span><b style="font-weight:500">%s</b>%s</span><span>%s</span><span>%s</span></div>' % (GRID, name, extra, status, acts))
 
     def tbl(rows):
-        return ('<div class="tbl"><div class="tr h" style="grid-template-columns:%s"><span>Profile</span><span>Status</span><span style="display:flex;justify-content:flex-end"></span></div>%s</div>' % (GRID, rows))
+        return ('<div class="tbl"><div class="tr h" style="grid-template-columns:%s"><span>Profile</span><span>Status</span><span style="display:flex;justify-content:flex-end"><span class="st planned" style="margin:0"><i class="sd"></i>Rename is Planned</span></span></div>%s</div>' % (GRID, rows))
 
     INTRO = ('<p class="t3" style="margin:0 0 4px;font-size:12.5px;line-height:1.5;max-width:560px">A profile keeps cookies, storage and history between Browser tabs, so a sign-in lasts. '
              'A tab with no profile starts clean and forgets everything when it closes. A profile is open in one tab at a time.</p>')
@@ -109,7 +109,7 @@ def frames(L):
 
     PROFILES = row('Work') + row('Client demo', used=True) + row('Staging')
     add('pb-h10-list', 'Settings · Browser: profiles', 'Beta',
-        'Beta. A new Settings page, Browser, in the Code group after Worktrees: the named profiles. Each row has its name, whether a tab has it open, and three actions: Rename (the service gets a rename call with this page), Clear… and Delete…. '
+        'Beta. A new Settings page, Browser, in the Code group after Worktrees: the named profiles. Each row has its name, whether a tab has it open, and three actions: Rename (Planned: the service has no rename), Clear… and Delete…. '
         'Clear empties cookies, storage and history and keeps the name; Delete removes the profile and its folder. New profile is at the top right of the list. A profile that is open in a tab says so, and clearing or deleting it is refused until the tab is closed (pb-h10-in-use). ' + SRC_H10,
         L.settings('Browser', bpage(INTRO + head_row() + tbl(PROFILES)), browser=True))
 
@@ -128,9 +128,9 @@ def frames(L):
 
     rn = ('<div class="tr" style="grid-template-columns:%s"><span>%s</span><span class="t3">Not open</span><span style="display:flex;gap:6px;justify-content:flex-end"><span class="btn sm" role="button">Save</span><span class="ghost sm" role="button">Cancel</span></span></div>'
           % (GRID, L.tin('Work account', 240, mono=False, focus=True, caret=True)))
-    add('pb-h10-rename', 'Settings · Browser: rename a profile', 'Beta',
-        'Beta. Rename turns the name into a field with Save and Cancel. The folder, cookies and history stay; only the name changes, and a profile that is open in a tab can be renamed because nothing on disk moves. '
-        'The service lists, creates, clears and deletes profiles today and gets a rename call with this page. The name rule is the same as for a new profile. ' + SRC_H10,
+    add('pb-h10-rename', 'Settings · Browser: rename a profile', 'Planned',
+        'Planned. Rename turns the name into a field with Save and Cancel. The folder, cookies and history stay; only the name changes, and a profile that is open in a tab can be renamed because nothing on disk moves. '
+        'Planned because the service lists, creates, clears and deletes profiles but has no rename call. The name rule is the same as for a new profile. ' + SRC_H10,
         L.settings('Browser', bpage(INTRO + head_row() + tbl(rn + row('Client demo', used=True) + row('Staging'))), browser=True))
 
     dlg_clear = ('<div class="scrim"><div class="dlg" style="width:460px"><h4>Clear the profile Work?</h4><p>Its cookies, storage and history are removed, so you will be signed out of the sites it kept. The profile and its name stay. This can’t be undone.</p>'
@@ -166,7 +166,7 @@ def frames(L):
 
     # =============================================================== H16: take control and hand back
     SRC_H16 = ('Beta: the Hand button in the address row takes a page for the person and gives it back (the service holds the page for the human and lets others watch read-only). '
-               'Beta: the agent-active and paused states and the footer are not in the app yet, and Engineering 1 builds it this sprint (parity H16; the device panel’s footer, device-agent-paused, is the pattern). Sample: names and page are examples.')
+               'Planned: an agent acting on a preview page, so the agent-active and paused states and the footer are not in the app yet (parity H16; the device panel’s footer, device-agent-paused, is the pattern). Sample: names and page are examples.')
     cursor = ('<span style="position:absolute;left:232px;top:292px;width:24px;height:24px;border-radius:50%;border:2px solid var(--blue-solid);background:var(--sel);box-shadow:0 0 0 2px var(--main);z-index:2" aria-label="Agent pointer"></span>')
 
     def site_cur(left=232):
@@ -182,36 +182,36 @@ def frames(L):
     FOOT_PAUSED = L.foot('pause', 'Paused. You are in control.', '<span class="btn sm" role="button">Hand back</span>')
     FOOT_BACK = L.foot('', 'Handed back. Claude Code is continuing.', '', spin=True)
     ST_WAIT = '<span class="dot amber"></span>Waiting for you'
-    add('pb-h16-agent-active', 'Browser panel: an agent is using the page', 'Beta',
-        'Beta. While an agent drives the page its pointer is drawn on it, the thread runs, and the panel’s footer says who is using the page, with Take control. The Hand button in the address row does the same thing. '
+    add('pb-h16-agent-active', 'Browser panel: an agent is using the page', 'Planned',
+        'Planned. While an agent drives the page its pointer is drawn on it, the thread runs, and the panel’s footer says who is using the page, with Take control. The Hand button in the address row does the same thing. '
         'The page stays visible and stays the agent’s until the person takes it. ' + SRC_H16,
         h16(L.hand(False), FOOT_ACTIVE, S_OPEN + L.step('cursor', 'Clicked <span class="t2">Sign in</span>'), '<i class="spin" aria-label="Running"></i>Running', site=site_cur()))
-    add('pb-h16-agent-paused', 'Browser panel: paused because you took control', 'Beta',
-        'Beta. Taking control pauses the agent. The footer says “Paused. You are in control.” and offers Hand back (the words of the device panel’s paused footer); the Hand button shows pressed; the page takes the person’s clicks and keys. '
+    add('pb-h16-agent-paused', 'Browser panel: paused because you took control', 'Planned',
+        'Planned. Taking control pauses the agent. The footer says “Paused. You are in control.” and offers Hand back (the words of the device panel’s paused footer); the Hand button shows pressed; the page takes the person’s clicks and keys. '
         'The agent’s next call on the page waits and the thread says “Waiting for you to hand the page back”; its header says Waiting for you and its row in the left bar shows no spinner. ' + SRC_H16,
         h16(L.hand(True), FOOT_PAUSED, S_OPEN + L.step('clock', 'Waiting for you to hand the page back'), ST_WAIT, still=True))
-    add('pb-h16-handed-back', 'Browser panel: control handed back', 'Beta',
-        'Beta. Hand back (or the pressed Hand button) returns the page. For a few seconds the footer says so with no button, the agent carries on from the page as the person left it, and the thread runs again. Then the footer returns to the agent-active one. ' + SRC_H16,
+    add('pb-h16-handed-back', 'Browser panel: control handed back', 'Planned',
+        'Planned. Hand back (or the pressed Hand button) returns the page. For a few seconds the footer says so with no button, the agent carries on from the page as the person left it, and the thread runs again. Then the footer returns to the agent-active one. ' + SRC_H16,
         h16(L.hand(False), FOOT_BACK, S_OPEN + L.step('cursor', 'Continued on the page you left'), '<i class="spin" aria-label="Running"></i>Running', site=site_cur()))
     tip = ('<div class="menu" role="tooltip" style="right:20px;top:150px;width:auto;padding:5px 9px;font-size:12px;color:var(--t1)">Give control back</div>')
     pan = L.panel(L.CHIPS + L.urlrow(hand=L.hand(True)) + L.SITE.replace('<span class="t3" style="font-size:11.5px;margin-left:auto">Sign in</span>', ''))
     add('pb-h16-human-hold', 'Browser panel: you hold the page', 'Beta',
-        'Beta. With no agent on the page, Take control holds it for the person: the Hand button shows pressed, its label becomes Give control back, and the page takes input from this window only (other viewers watch read-only). Pressing it again gives control back. This is what the app does today; the footer and the agent states around it are the frames above, built this sprint. ' + SRC_H16,
+        'Beta. With no agent on the page, Take control holds it for the person: the Hand button shows pressed, its label becomes Give control back, and the page takes input from this window only (other viewers watch read-only). Pressing it again gives control back. This is what the app does today; the footer and the agent states around it are Planned (the frames above). ' + SRC_H16,
         L.bwin(L.chat_tl(L.step('eye', 'Read 4 files') + L.step('edit', 'Edited <span class="t2">auth/redirect.ts</span><span class="num">+2 <span class="r">−1</span></span>')), pan, status='Done', extra=tip))
     pan = L.panel(L.CHIPS + L.urlrow(hand=L.hand(False)) + '<div style="padding:0 10px">' + L.err('Couldn’t take control. The service did not answer.', mt=0) + '</div>' + L.SITE)
     add('pb-h16-error', 'Browser panel: take control failed', 'Beta',
         'Beta. If the service does not take the request, the panel says so in a red line under the address row, the Hand button stays unpressed and the page stays as it was. The line goes away on the next successful action. ' + SRC_H16,
         L.bwin(L.chat_tl(L.step('eye', 'Read 4 files')), pan, status='Done'))
-    add('pb-h16-agent-active-narrow', 'Browser panel in a 320 px panel: an agent is using the page', 'Beta',
-        'Beta. In a 320 px panel the footer keeps its text and its button on one line; the address row keeps the page address, Pick, the Hand button and ⋯. ' + SRC_H16,
+    add('pb-h16-agent-active-narrow', 'Browser panel in a 320 px panel: an agent is using the page', 'Planned',
+        'Planned. In a 320 px panel the footer keeps its text and its button on one line; the address row keeps the page address, Pick, the Hand button and ⋯. ' + SRC_H16,
         h16(L.hand(False), FOOT_ACTIVE, S_OPEN + L.step('cursor', 'Clicked <span class="t2">Sign in</span>'), '<i class="spin" aria-label="Running"></i>Running', narrow=True, site=site_cur(196)))
-    add('pb-h16-agent-paused-narrow', 'Browser panel in a 320 px panel: paused because you took control', 'Beta',
-        'Beta. In a 320 px panel “Paused. You are in control.” and Hand back share one line. ' + SRC_H16,
+    add('pb-h16-agent-paused-narrow', 'Browser panel in a 320 px panel: paused because you took control', 'Planned',
+        'Planned. In a 320 px panel “Paused. You are in control.” and Hand back share one line. ' + SRC_H16,
         h16(L.hand(True), FOOT_PAUSED, S_OPEN + L.step('clock', 'Waiting for you to hand the page back'), ST_WAIT, narrow=True, still=True))
 
     # =============================================================== H36: typed size, aspect lock, handles after the toolbar hides
     SRC_H36 = ('Beta: the toolbar has the device choice, the size as text and Rotate, and with it open the page keeps its own shape in a box with draggable edges and corners (parity H36). '
-               'Beta: typed width and height, the aspect-ratio lock and the handles after the toolbar is hidden are not in the app yet, and Engineering 1 builds it this sprint. Sizes are 100 to 4096 pixels (the service’s range). Sample: sizes are examples.')
+               'Planned: typed width and height, the aspect-ratio lock, and the handles after the toolbar is hidden. Sizes are 100 to 4096 pixels (the service’s range). Sample: sizes are examples.')
 
     def num(v, w=54, bad=False, focus=False, caret=False, label=''):
         st = 'width:%dpx;justify-content:center;font-variant-numeric:tabular-nums;padding:0 6px' % w
@@ -249,29 +249,29 @@ def frames(L):
         pan = L.panel(L.CHIPS + L.urlrow('localhost:5173', lock=not narrow, hand=L.hand(False)) + bar + (('<div style="padding:0 10px 6px">%s</div>' % err) if err else '') + box, narrow=narrow)
         return L.bwin(L.chat_tl(L.step('eye', 'Read 4 files')), pan, status=status)
 
-    add('pb-h36-fields', 'Browser panel: device toolbar with typed size', 'Beta',
-        'Beta. The device toolbar gets two number fields, width and height in pixels, between the device choice and Rotate, and a lock button for the aspect ratio. The fields show the page’s real size (the same numbers the toolbar writes today as “393 by 852”). '
+    add('pb-h36-fields', 'Browser panel: device toolbar with typed size', 'Planned',
+        'Planned. The device toolbar gets two number fields, width and height in pixels, between the device choice and Rotate, and a lock button for the aspect ratio. The fields show the page’s real size (the same numbers the toolbar writes today as “393 by 852”). '
         'Dragging an edge or a corner, picking a device or rotating changes them; typing in them resizes the page. The page keeps its shape in a box in the stage, with its edges and corners as handles. ' + SRC_H36,
         h36(dev_bar('Phone, 393 by 852', '393', '852'), page_box(200, 430)))
-    add('pb-h36-editing', 'Browser panel: typing a width', 'Beta',
-        'Beta. Typing in the width field resizes the page when Enter is pressed or the field loses focus (one resize, not one per key), and the device choice reads Custom once the size leaves the preset, as it does after a drag (today “Custom, 500 by 852”; the numbers now live in the fields). Arrow keys in a field step by 1, Shift by 10. ' + SRC_H36,
+    add('pb-h36-editing', 'Browser panel: typing a width', 'Planned',
+        'Planned. Typing in the width field resizes the page when Enter is pressed or the field loses focus (one resize, not one per key), and the device choice reads Custom once the size leaves the preset, as it does after a drag (today “Custom, 500 by 852”; the numbers now live in the fields). Arrow keys in a field step by 1, Shift by 10. ' + SRC_H36,
         h36(dev_bar('Custom', '500', '852', focus='w'), page_box(250, 430)))
-    add('pb-h36-out-of-range', 'Browser panel: a size outside the range', 'Beta',
-        'Beta. A size outside 100 to 4096 turns its field red and says so in one line under the toolbar. The page keeps its last valid size; Escape puts the previous number back, and leaving the field with a bad value does the same. ' + SRC_H36,
+    add('pb-h36-out-of-range', 'Browser panel: a size outside the range', 'Planned',
+        'Planned. A size outside 100 to 4096 turns its field red and says so in one line under the toolbar. The page keeps its last valid size; Escape puts the previous number back, and leaving the field with a bad value does the same. ' + SRC_H36,
         h36(dev_bar('Phone, 393 by 852', '80', '852', bad_w=True, focus='w'), page_box(200, 430), err=L.err('Sizes run from 100 to 4096 pixels.', mt=0)))
-    add('pb-h36-locked', 'Browser panel: aspect ratio locked', 'Beta',
-        'Beta. With the lock on, the other number follows: the ratio of the moment it was locked (393 to 852) is kept while typing in a field or dragging an edge, and the lock button shows pressed. Typing 500 in the width gives 1084 in the height. '
+    add('pb-h36-locked', 'Browser panel: aspect ratio locked', 'Planned',
+        'Planned. With the lock on, the other number follows: the ratio of the moment it was locked (393 to 852) is kept while typing in a field or dragging an edge, and the lock button shows pressed. Typing 500 in the width gives 1084 in the height. '
         'Rotate swaps the numbers and the ratio. The lock is not remembered: it is off again when the toolbar is closed. ' + SRC_H36,
         h36(dev_bar('Custom', '500', '1084', lock=True, focus='w'), page_box(200, 434),
             ))
     hint = ('<span class="pillx" style="gap:8px;padding:0 6px 0 10px" role="status">500 by 852%s<span class="ghost sm" role="button" style="height:20px">Show device toolbar</span></span>' % '')
     pan = L.panel(L.CHIPS + L.urlrow(hand=L.hand(False)) + page_box(250, 410, hint=hint))
-    add('pb-h36-toolbar-hidden', 'Browser panel: handles after the toolbar is hidden', 'Beta',
-        'Beta. Hide device toolbar (in the page menu) keeps the page at the size it has, in its box, and now keeps its handles too, so it can still be dragged or stepped with the arrow keys. A pill under the box says what size it is and brings the toolbar back. '
+    add('pb-h36-toolbar-hidden', 'Browser panel: handles after the toolbar is hidden', 'Planned',
+        'Planned. Hide device toolbar (in the page menu) keeps the page at the size it has, in its box, and now keeps its handles too, so it can still be dragged or stepped with the arrow keys. A pill under the box says what size it is and brings the toolbar back. '
         'Today the box stays after the toolbar is hidden but with no handles. ' + SRC_H36,
         L.bwin(L.chat_tl(L.step('eye', 'Read 4 files')), pan, status='Done'))
-    add('pb-h36-narrow', 'Browser panel in a 320 px panel: device toolbar with typed size', 'Beta',
-        'Beta. In a 320 px panel the device choice takes its own row and the fields, the lock and Rotate share the row under it. The box scales down to the room left. ' + SRC_H36,
+    add('pb-h36-narrow', 'Browser panel in a 320 px panel: device toolbar with typed size', 'Planned',
+        'Planned. In a 320 px panel the device choice takes its own row and the fields, the lock and Rotate share the row under it. The box scales down to the room left. ' + SRC_H36,
         h36(dev_bar('Phone, 393 by 852', '393', '852', narrow=True), page_box(170, 390), narrow=True))
 
     return out
