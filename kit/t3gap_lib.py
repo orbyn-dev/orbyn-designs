@@ -1,0 +1,216 @@
+"""Shared pieces for the T3 gaps frames (Group 4). Everything is copied from existing frames at build time, so no new component or style is introduced;
+only inline styles made of the page's own tokens are used. Imported by kit/fix_engineer_t3_gaps.py."""
+import re
+
+
+class Lib:
+    def __init__(self, src):
+        self.src = src
+
+        def sec(i):
+            m = re.search(r'<section id="%s">.*?</section>' % re.escape(i), src, re.S)
+            assert m, i
+            return m.group(0)
+        self.sec = sec
+        t3 = sec('thread-prs-three')
+        pr = sec('pr-list-running')
+        nar = sec('welcome-agents-narrow')
+        npj = sec('no-projects')
+        self.TB = t3[t3.index('<div class="tb">'):t3.index('<div class="ebody"')]
+        self.TB_N = nar[nar.index('<div class="tb">'):nar.index('<div class="ebody"')]
+        self.ASIDE_T = t3[t3.index('<aside class="side">'):t3.index('</aside>') + 8]
+        self.ASIDE_PR = pr[pr.index('<aside class="side">'):pr.index('</aside>') + 8]
+        self.ASIDE_NP = npj[npj.index('<aside class="side">'):npj.index('</aside>') + 8]
+        self.PANEL = t3[t3.index('<aside class="panel">'):t3.index('</aside>', t3.index('<aside class="panel">')) + 8]
+        a = t3.index('<div class="ecomp">')
+        self.COMPOSER = t3[a:t3.index('</div></div></div><aside class="panel">') + 12]
+        self.PROJ = sec('s-projects')
+        assert self.ASIDE_T.count('<aside') == 1 and self.PANEL.count('</aside>') == 1 and self.COMPOSER.endswith('</div></div>')
+
+    # ------------------------------------------------------------------ atoms
+    @staticmethod
+    def ic(n, c='ic sm', style=''):
+        return '<svg class="%s" aria-hidden="true"%s><use href="#i-%s"/></svg>' % (c, (' style="%s"' % style) if style else '', n)
+
+    PLANNED = '<span class="st planned"><i class="sd"></i>Planned</span>'
+
+    @staticmethod
+    def av(initials, c):
+        return '<span class="av2" style="background:var(--c%d)">%s</span>' % (c, initials)
+
+    def avs(self, people):
+        return '<span class="avs">%s</span>' % ''.join(self.av(i, c) for i, c in people)
+
+    @staticmethod
+    def label(name, c):
+        return ('<span class="pillx" style="height:20px;padding:0 8px;gap:5px"><i style="width:7px;height:7px;border-radius:50%%;background:var(--c%d);flex:none"></i>%s</span>' % (c, name))
+
+    def state_ic(self, state):
+        if state == 'open':
+            return self.ic('rec', 'ic sm')
+        return self.ic('ok', 'ic sm', 'color:var(--t3)')
+
+    @staticmethod
+    def pillstate(state):
+        return '<span class="pillx">%s</span>' % {'open': 'Open', 'closed': 'Closed', 'np': 'Not planned'}[state]
+
+    @staticmethod
+    def mono(t):
+        return '<span class="mono">%s</span>' % t
+
+    @staticmethod
+    def pl(mono):
+        return '<span class="pl" style="background:var(--sel);color:var(--t1)">%s</span>' % mono
+
+    # ------------------------------------------------------------------ shells
+    def side_issues(self, active=None, thread_tags=None, on_thread=False):
+        """left bar with the Issues row (Planned) after Pull requests; active: 'issues' | None"""
+        s = self.ASIDE_T
+        if not on_thread:
+            s = s.replace('<div class="nav sub on">', '<div class="nav sub">', 1)
+        row = ('<div class="nav%s"><svg class="ic"><use href="#i-hash"/></svg>Issues<span class="n">Planned</span></div>' % (' on' if active == 'issues' else ''))
+        pr = '<div class="nav"><svg class="ic"><use href="#i-pr"/></svg>Pull requests</div>'
+        assert s.count(pr) == 1
+        s = s.replace(pr, pr + row)
+        for name, tag in (thread_tags or {}).items():
+            old = '<span class="nm">%s</span>' % name
+            assert s.count(old) == 1, name
+            s = s.replace(old, old + tag)
+        return s
+
+    def side_pr(self):
+        s = self.ASIDE_PR
+        pr = '<div class="nav on"><svg class="ic"><use href="#i-pr"/></svg>Pull requests</div>'
+        assert s.count(pr) == 1
+        return s.replace(pr, pr + '<div class="nav"><svg class="ic"><use href="#i-hash"/></svg>Issues<span class="n">Planned</span></div>')
+
+    def wide(self, side, main, height=None, extra=''):
+        st = ' style="height:%dpx"' % height if height else ''
+        return ('<div class="stage"><div class="app uni has-side"%s>%s<div class="ebody" style="grid-template-columns:224px minmax(0,1fr)">%s<main class="emain ">%s%s</main></div></div></div>'
+                % (st, self.TB, side, main, extra))
+
+    def narrow(self, main, w=640, h=700, extra=''):
+        return ('<div class="stage"><div class="app uni has-side collapsed" style="width:%dpx;height:%dpx">%s<div class="ebody" style="grid-template-columns:minmax(0,1fr)"><main class="emain ">%s%s</main></div></div></div>'
+                % (w, h, self.TB_N, main, extra))
+
+    @staticmethod
+    def phones(*items):
+        return '<div class="stage"><div class="phonepair">%s</div></div>' % ''.join(items)
+
+    @staticmethod
+    def phone(inner, title=None, sub=None, ttl_style='font-size:19px'):
+        h = '<div class="phone app"><div class="top"><span>9:41</span><span>●●●</span></div>'
+        if title:
+            h += '<div class="ttl" style="%s">%s</div>' % (ttl_style, title)
+        if sub:
+            h += '<div class="sub">%s</div>' % sub
+        return h + inner + '</div>'
+
+    @staticmethod
+    def section(sid, title, label, desc, body):
+        lab = '<span class="sbb-label">%s</span>' % label if label else ''
+        return '<section id="%s"><h2>%s%s</h2><p>%s</p>%s</section>' % (sid, title, lab, desc, body)
+
+    # ------------------------------------------------------------------ page heads
+    def page_head(self, title, planned=True, acts=None):
+        return ('<div class="ph bar"><h3>%s</h3><span class="sub">%s</span><div class="acts">%s</div></div>'
+                % (title, self.PLANNED if planned else '', acts if acts is not None else
+                   '<span class="upd">Updated 2 min ago</span><span class="icb" role="button" aria-label="Refresh">%s</span>' % self.ic('refresh')))
+
+    # ------------------------------------------------------------------ thread pieces
+    def thread_head(self, chips='', sub_extra='', title='Fix login redirect', branch='fix/login'):
+        return ('<div class="ph bar"><h3><span style="white-space:nowrap">%s</span></h3><span class="sub"><span class="hm">%s%s</span>%s</span><div class="acts">%s'
+                '<span class="dbtn" role="button" aria-haspopup="dialog" aria-pressed="false" aria-label="Details">%sDetails</span>'
+                '<span class="icb" role="button" aria-label="Terminal">%s</span><span class="icb on" role="button" aria-label="Show side panel">%s</span></div></div>'
+                % (title, self.ic('branch'), branch, sub_extra, chips, self.ic('info'), self.ic('term'), self.ic('panel')))
+
+    CONV = ('<div class="tl"><div class="col"><div class="you">Find out why login sends people back to /home instead of the page they were on.</div>'
+            '<div class="steps"><div class="step"><svg class="ic sm" aria-hidden="true"><use href="#i-eye"/></svg>Read 4 files</div>'
+            '<div class="step"><svg class="ic sm" aria-hidden="true"><use href="#i-edit"/></svg>Edited <span class="t2">auth/redirect.ts</span><span class="num">+2 <span class="r">−1</span></span></div></div>'
+            '<div class="say">The redirect ignored <code>next</code>. I changed it and the tests now expect the original page.</div></div></div>')
+
+    def thread_main(self, chips='', pop='', sub_extra='', panel=None, title='Fix login redirect', branch='fix/login'):
+        return ('<div class="ecol">%s%s%s</div>%s%s' % (self.thread_head(chips, sub_extra, title, branch), self.CONV, self.COMPOSER, panel or self.PANEL, pop))
+
+    # ------------------------------------------------------------------ issue pieces
+    ISSUES = {
+        'g412': dict(tr='GitHub', key='#412', title='Login sends people back to /home', state='open', labels=[('bug', 4), ('auth', 1)], who=[('RC', 1)], upd='4m', author='riley'),
+        'g409': dict(tr='GitHub', key='#409', title='Project icon picker is not reachable by keyboard', state='open', labels=[('a11y', 3), ('design', 2)], who=[('MK', 2)], upd='2h', author='mika'),
+        'g405': dict(tr='GitHub', key='#405', title='Usage cost filters reset on reload', state='open', labels=[('bug', 4)], who=[], upd='1d', author='sam'),
+        'g398': dict(tr='GitHub', key='#398', title='Calendar feed token should expire', state='open', labels=[('security', 1)], who=[('SR', 2), ('RC', 1)], upd='2d', author='sam'),
+        'g391': dict(tr='GitHub', key='#391', title='Settings rows jump when a scope changes', state='closed', labels=[('bug', 4)], who=[('RC', 1)], upd='5d', author='mika'),
+        'l87': dict(tr='Linear', key='ORB-87', title='Show Issues next to Pull requests', state='open', labels=[('design', 2)], who=[('MK', 2)], upd='3h', author='riley'),
+        'l91': dict(tr='Linear', key='ORB-91', title='Icon picker search is slow', state='open', labels=[('design', 2)], who=[('MK', 2)], upd='2d', author='mika'),
+        'gl31': dict(tr='GitLab', key='#31', title='Runner goes offline after an update', state='open', labels=[('ci', 3)], who=[('SR', 2)], upd='1d', author='sam'),
+        'az220': dict(tr='Azure DevOps', key='#220', title='Install page link returns 404', state='open', labels=[('docs', 1)], who=[], upd='4d', author='mika'),
+        'fj18': dict(tr='Forgejo', key='#18', title='Mirror fails over SSH', state='closed', labels=[('bug', 4)], who=[('RC', 1)], upd='1w', author='riley'),
+    }
+    GRID = '24px minmax(0,1fr) 150px 84px 70px 44px'
+
+    def issue_row(self, k, tracker_in_sub=False, hover=False):
+        d = self.ISSUES[k]
+        muted = d['state'] != 'open'
+        labs = ''.join(self.label(n, c) for n, c in d['labels'][:2])
+        if len(d['labels']) > 2:
+            labs += '<span class="t3" style="font-size:11.5px">+%d</span>' % (len(d['labels']) - 2)
+        who = self.avs(d['who']) if d['who'] else '<span class="t3" style="font-size:12px">None</span>'
+        sub = '%s · %s · opened by %s' % (d['tr'] if tracker_in_sub else d['key'], d['key'] if tracker_in_sub else 'GitHub', d['author'])
+        return ('<div class="tr" style="grid-template-columns:%s"><span>%s</span><span style="display:block;min-width:0"><b style="font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block%s">%s</b>'
+                '<span class="t3" style="font-size:12px;display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">%s</span></span><span style="display:flex;gap:4px;align-items:center;min-width:0;overflow:hidden">%s</span>'
+                '<span>%s</span><span>%s</span><span><span class="t3">%s</span></span></div>'
+                % (self.GRID, self.state_ic(d['state']), ';color:var(--t3)' if muted else '', d['title'], sub, labs, self.pillstate(d['state']), who, d['upd']))
+
+    def issue_table(self, keys, tracker_in_sub=False):
+        h = ('<div class="tr h" style="grid-template-columns:%s"><span></span><span>Title and tracker</span><span>Labels</span><span>State</span><span>Assignees</span><span>Updated</span></div>' % self.GRID)
+        return '<div class="pad" style="padding-top:0"><div class="tbl">%s%s</div></div>' % (h, ''.join(self.issue_row(k, tracker_in_sub) for k in keys))
+
+    def issue_toolbar(self, tab='open', counts=('Open · 4', 'Closed · 12', 'All'), search='Search, or label:bug', tracker='GitHub', filters='Filters', extra_chips='', narrow=False):
+        pills = ''.join('<span class="pill%s">%s</span>' % (' on' if i == ['open', 'closed', 'all'].index(tab) else '', t) for i, t in enumerate(counts))
+        sch = ('<div class="fld sr"><div class="inp">%s<span class="%s">%s</span><kbd>/</kbd></div></div>'
+               % (self.ic('search'), 'fph' if search.startswith('Search') else 'v', search))
+        trk = '<span class="sel" aria-haspopup="menu">%s&nbsp;%s%s</span>' % (self.pl(self.TRK_MONO.get(tracker, 'A')) if tracker in self.TRK_MONO else '', tracker, self.ic('down'))
+        return ('<div class="tbx"><div class="tbp">%s</div><div class="tbr">%s%s<span class="sel">%s%s</span><span class="sel">Sort: Updated%s</span></div></div>%s'
+                % (pills, sch, trk, self.ic('sliders'), filters, self.ic('down'), extra_chips))
+
+    TRK_MONO = {'GitHub': 'GH', 'GitLab': 'GL', 'Azure DevOps': 'AZ', 'Forgejo': 'FJ', 'Linear': 'LN', 'All trackers': '·'}
+
+    def chip_row(self, chips):
+        return '<div style="display:flex;gap:6px;padding:0 28px 8px;align-items:center;flex-wrap:wrap">%s</div>' % chips
+
+    def center(self, icon, title, text, actions='', extra='', color='var(--t3)'):
+        return ('<div style="flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;padding:0 28px 80px"><span style="color:%s">%s</span>'
+                '<b style="font-weight:500;font-size:15px;color:var(--t1)">%s</b><span class="t3" style="max-width:460px">%s</span>%s%s</div>'
+                % (color, self.ic(icon, 'ic'), title, text, extra, ('<div style="display:flex;gap:6px;margin-top:6px">%s</div>' % actions) if actions else ''))
+
+    def issue_chip(self, state='open', text='#412', on=False, many=False):
+        ic = self.ic('rec' if state == 'open' else 'ok')
+        if many:
+            ic = self.ic('hash')
+        return ('<span class="prchip%s" role="button" aria-haspopup="dialog" aria-expanded="%s" aria-label="Linked issues">%s%s</span>'
+                % (' on' if on else '', 'true' if on else 'false', ic, text))
+
+    def issue_prr(self, k, unlink=False, hover=False):
+        d = self.ISSUES[k]
+        un = ('<span role="button" tabindex="0" aria-label="Unlink %s" class="t3" style="font-size:12px;text-decoration:underline;text-underline-offset:2px;margin-left:10px">Unlink</span>' % d['key']) if unlink else ''
+        st = '<span class="pillx">%s</span>' % ('Open' if d['state'] == 'open' else 'Closed')
+        labs = ' '.join(self.label(n, c) for n, c in d['labels'][:2])
+        return ('<div class="prr"%s role="link" tabindex="0" aria-label="%s %s"><span class="tt"><span class="n">%s</span><b>%s</b>%s</span>'
+                '<span class="mt">%s <span class="t3">%s</span>%s</span></div>'
+                % (' style="background:var(--raise)"' if hover else '', d['key'], d['title'], d['key'], d['title'], un, st, d['tr'], (' ' + labs) if labs else ''))
+
+    def pop(self, inner, w=420, style='right:470px;top:38px', label='Linked issues'):
+        return '<div class="prpop" role="dialog" aria-label="%s" style="width:%dpx;%s">%s</div>' % (label, w, style, inner)
+
+    def link_row(self, text='Link an issue…'):
+        return ('<div role="button" tabindex="0" aria-label="%s" style="display:flex;align-items:center;gap:8px;padding:8px 14px;border-top:1px solid var(--line);color:var(--t2);font-size:12.5px">%s%s</div>'
+                % (text.rstrip('…'), self.ic('plus'), text))
+
+    def thread_row(self, title, engine, branch, state, when='', rel=None, indent=0, current=False, rel_ic=None):
+        res = {'running': '<span class="res blue"><i class="spin" aria-label="Working"></i>Running</span>',
+               'needs': '<span class="res amber">Needs you</span>', 'failed': '<span class="res red">%s Failed</span>' % self.ic('x'),
+               'done': '<span class="t3" style="font-size:12px">%s</span>' % when}[state]
+        relh = ('<span class="pillx" style="height:20px">%s%s</span>' % (self.ic(rel_ic, 'ic sm', 'width:12px;height:12px') if rel_ic else '', rel)) if rel else ''
+        cur = '<span class="t3" style="font-size:11.5px">This thread</span>' if current else ''
+        return ('<div class="prr" role="link" tabindex="0" style="grid-template-columns:minmax(0,1fr) auto;padding-left:%dpx%s"><span class="tt">%s<b>%s</b>%s</span><span class="wt">%s</span>'
+                '<span class="mt"><span>%s</span><span class="mono">%s</span>%s</span></div>'
+                % (10 + indent * 22, ';background:var(--sel)' if current else '', relh, title, cur, res, engine, branch, ''))
