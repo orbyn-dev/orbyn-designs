@@ -24,7 +24,7 @@ Sources (read only): orbyn-engineering origin/main 5134ffbb5 (`AttachmentStrip.t
 - D27 (10; 9 Beta, `pc-d27-save-file` Planned): `-header` (hover on Save file), `-source`, `-edit`, `-copied`, `-copy-failed`, `-copy-off` (archive: Copy and Add dimmed), `-save-file`, `-save-error` (409 line), `-tab-menu` (Copy contents and Add file to message in the editor's ⋯), `-narrow`.
 - K36 (2, Planned): `pc-k36-earlier` (earlier messages above "Imported 21 Nov · continues in Orbyn", "Show earlier"), `pc-k36-unreadable`.
 
-Left as is, on purpose: `editor-tab-menu` still draws Reveal in the left bar and has no Copy contents; `pc-d27-tab-menu` is the menu the code has. Replacing it is a decision for the Designer lead (open question in the PR).
+Retired afterwards (pass 46): `editor-tab-menu` is replaced by `pc-d27-tab-menu`, so only one tab menu frame remains.
 
 ## Method and results
 
