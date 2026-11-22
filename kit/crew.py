@@ -987,6 +987,7 @@ exec(compile(open(os.path.join(HERE, "fix_crew_backtest_pass.py"), encoding="utf
 exec(compile(open(os.path.join(HERE, "fix_crew_backtest_narrow.py"), encoding="utf-8").read(), "fix_crew_backtest_narrow.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_cursor_reviewer_tooltip.py"), encoding="utf-8").read(), "fix_crew_cursor_reviewer_tooltip.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_after_beta_vocab.py"), encoding="utf-8").read(), "fix_crew_after_beta_vocab.py", "exec"), globals())
+exec(compile(open(os.path.join(HERE, "fix_crew_byeye_batch1.py"), encoding="utf-8").read(), "fix_crew_byeye_batch1.py", "exec"), globals())
 
 # ---------------------------------------------------------------- assemble
 def build():
