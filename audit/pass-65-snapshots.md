@@ -1,4 +1,4 @@
-# Pass 64: the Snap Shot frames follow docs/snapshots.md
+# Pass 65: the Snap Shot frames follow docs/snapshots.md
 
 Built on origin/main fbdce10f by `kit/fix_engineer_snapshots.py` (one new script). Idempotent: a second run prints "already applied", bytes identical. 20 new ids, 14 rebuilt in place (ids stable), 1403 screens. Read against app origin/main 8c916add0 (read only): `docs/snapshots.md` (#1143, #1144), `docs/parity.md` H33, H34, K49, `web/src/features/settings/sections/DesktopApp.tsx`, `desktop/src-tauri/src/system.rs`, `crates/orbyn-contracts/src/shell.rs`.
 
