@@ -38,8 +38,8 @@ out = src
 
 OLD = ['attention-thread', 'attention-answer', 'attention-answer-yesno', 'attention-password', 'attention-cleared', 'attention-badge', 'attention-many', 'attention-toast',
        'attention-notification', 'attention-notification-password', 'attention-narrow', 'attention-settings']
-NEW = ['attention-hostile', 'attention-cleared-more', 'attention-many-narrow']
-assert len(OLD) == 12 and len(NEW) == 3
+NEW = ['attention-hostile', 'attention-cleared-more', 'attention-many-narrow', 'attention-toast-password']
+assert len(OLD) == 12 and len(NEW) == 4
 
 if 'id="attention-hostile"' in out:
     assert all(('id="%s"' % n) in out for n in NEW)
@@ -200,8 +200,7 @@ CAPS['attention-thread'] = (
     P_BUILT + 'When an engine running in a terminal (an engine console) stops and its last line reads like a question or a choice, the thread that owns the terminal gets a Needs you item above the composer. '
     'It names the engine and the terminal, shows the terminal’s last lines (at most 6) with the question line marked, and says how long it has been silent. '
     'Open terminal goes to the thread and brings that terminal forward; it writes nothing to it. Dismiss hides the item on this window and changes nothing on the service. '
-    '“Told you at” is when this window heard. The terminal’s text is drawn as plain text, never as markup or a link (attention-hostile). The item is the only mark: the thread header, its sidebar row and the terminal button '
-    'do not change for it yet (attention-badge, Planned), because a terminal is not a run. Answer here, Yes and No are Planned (attention-answer, attention-answer-yesno). ' + SAMPLE)
+    '“Told you at” is when this window heard. The terminal’s text is drawn as plain text, never as markup or a link (attention-hostile). In the built item nothing else marks it yet: the terminal tab dot and the thread’s sidebar row are Planned (attention-badge), and the thread header stays about runs only, because a terminal is not a run. Answer here, Yes and No are Planned (attention-answer, attention-answer-yesno). ' + SAMPLE)
 CAPS['attention-answer'] = (
     'Terminal agent: answer without opening the terminal',
     P_NOT + 'Answer here is not built: it would write to the terminal’s own connection, which is a Person-class action, so it stays Planned until the field and its rule are built and reviewed. '
@@ -216,7 +215,7 @@ CAPS['attention-answer-yesno'] = (
 CAPS['attention-password'] = (
     'Terminal agent: a prompt for a secret',
     P_BUILT + 'When the terminal is asking for something it hides as it is typed (a password, a passphrase, a token), the title says the engine asked for a password and the box shows only the prompt’s label, never anything typed. '
-    'The item has Open terminal and Dismiss: no Answer here, Yes or No, and no answer field. Orbyn takes no password, token or key. The toast and the system notification do not repeat the prompt (attention-toast, attention-notification-password). '
+    'The item has Open terminal and Dismiss (Dismiss only hides the item on this device): no Answer here, Yes or No, and no answer field. Orbyn takes no password, token or key. The toast and the system notification say the engine is waiting for a password and never carry the prompt or its label (attention-toast-password, attention-notification-password). '
     'The service tells such a prompt apart by the terminal’s no-echo mode, not from the words. ' + SAMPLE)
 CAPS['attention-hostile'] = (
     'Terminal agent: text that looks like markup',
@@ -235,7 +234,8 @@ CAPS['attention-badge'] = (
     'Terminal agent: the terminal tab',
     P_NOT + 'In the drawer, the terminal that is waiting would have a dot on its tab, and a strip under the tabs would say the engine has been silent for how long and offer Answer here. '
     'The engine’s own screen stays as it is (an engine console is a full-screen program, so it is not split into blocks). The dot would clear when the terminal prints again or the person types in it. '
-    'The thread header’s terminal button would have the same dot while the drawer is closed. The thread header and sidebar marks drawn here are Planned too: the app follows the run for those, and a terminal is not a run. ' + SAMPLE)
+    'Two surfaces would show attention, both from the same event: this dot and the amber dot on the thread’s row in the sidebar. Neither is in the header, which keeps showing run status only (a terminal is not a run). '
+    'The dot goes when the event clears (the person typed, the terminal printed, or it closed) or the item is dismissed. ' + SAMPLE)
 CAPS['attention-many'] = (
     'Terminal agents: several are waiting',
     P_BUILT + 'When more than one terminal in the thread is waiting, one item lists them, each row with the terminal’s name, the engine, its last line and its own Open. A prompt for a secret shows its label and Open. '
@@ -246,7 +246,11 @@ CAPS['attention-many-narrow'] = (
 CAPS['attention-toast'] = (
     'Terminal agent waiting: in-app toast',
     P_BUILT + 'While the app is open and the person is in another thread, a toast says which engine needs them, in which terminal and which thread, with an Open action that goes to that thread and brings the terminal forward. '
-    'It follows In-app notifications, appears once per terminal in 30 seconds, and is not shown for the thread that is open (its item is already on screen). A password prompt gets the same toast: it names the terminal and never the prompt or an answer. ' + SAMPLE)
+    'It follows In-app notifications, appears once per terminal in 30 seconds, and is not shown for the thread that is open (its item is already on screen). A password prompt gets a different toast (attention-toast-password). ' + SAMPLE)
+CAPS['attention-toast-password'] = (
+    'Terminal agent waiting for a password: in-app toast',
+    P_NOT + 'For a password, passphrase or token prompt the toast says only that the engine is waiting for a password, with the thread, and an Open action. It never carries the prompt, its label or the terminal’s name, because a prompt can echo program output. '
+    'The code differs today (its toast text is the same for every kind), and Eng 1 will change it, so this wording is Planned; the question and yes/no toast stays as drawn in attention-toast. ' + SAMPLE)
 CAPS['attention-notification'] = (
     'Terminal agent: system notification',
     P_BUILT + 'When Orbyn is in the background the same event is a system notification. Its title is the thread’s title; its body names the engine, the terminal and the thread, then the question’s last line. '
@@ -254,8 +258,8 @@ CAPS['attention-notification'] = (
     + IN_DESIGN + 'The card is drawn here in our style to show the copy; the real one is the system’s. ' + SAMPLE)
 CAPS['attention-notification-password'] = (
     'Terminal agent: system notification for a prompt for a secret',
-    P_BUILT + 'For a password, passphrase or token prompt the body says the engine is waiting for a password in the terminal, with no prompt text, no thread name and no answer; the title is still the thread’s title. '
-    'Clicking it goes to the thread, where the item has Open terminal and Dismiss. ' + IN_DESIGN + 'The card is drawn here in our style to show the copy; the real one is the system’s. ' + SAMPLE)
+    P_NOT + 'For a password, passphrase or token prompt the body says only that the engine is waiting for a password: no prompt text, no prompt label, no terminal name and no answer, because a prompt can echo program output. The title is still the thread’s title. '
+    'The code differs today (it names the terminal), and Eng 1 will change it, so this wording is Planned. Clicking the notification goes to the thread, where the item has Open terminal and Dismiss. ' + IN_DESIGN + 'The card is drawn here in our style to show the copy; the real one is the system’s. ' + SAMPLE)
 CAPS['attention-narrow'] = (
     'Terminal agent: narrow window',
     P_BUILT + 'When the item is 420 px wide or less (a window of about 460 px, drawn here), the box keeps only the question line, the engine name and “Told you at” are left out, and Open terminal and Dismiss stay on one row. '
@@ -311,6 +315,9 @@ toast_app = once(toast_app, '<span class="n amber">1</span>', '')
 toast_app = once(toast_app, '<div class="nav sub"><span class="nm">Fix login redirect</span><span class="n"><span class="dot amber"></span></span></div>',
                  '<div class="nav sub"><span class="nm">Fix login redirect</span><span class="n">2m</span></div>')
 new_html['attention-toast'] = section('attention-toast', toast_app)
+_t = 'Claude Code needs you in “dev” · Fix login redirect'
+assert toast_app.count(_t) == 1
+new_html['attention-toast-password'] = section('attention-toast-password', toast_app.replace(_t, 'Claude Code is waiting for a password · Fix login redirect'))
 
 # system notifications
 NOTE_OLD_RE = r'<div class="pe-os" role="alert">(<div class="pe-oh">.*?</div>)<div class="pe-ot">.*?</div><div>.*?</div><div class="pe-acts">.*?</div></div>'
@@ -328,11 +335,11 @@ def note_page(title, body):
 
 
 new_html['attention-notification'] = section('attention-notification', note_page('Fix login redirect', 'Claude Code in “dev” · Fix login redirect: %s' % QUESTION))
-new_html['attention-notification-password'] = section('attention-notification-password', note_page('Fix login redirect', 'Claude Code is waiting for a password in “dev”'))
+new_html['attention-notification-password'] = section('attention-notification-password', note_page('Fix login redirect', 'Claude Code is waiting for a password'))
 
 # the badge frame: kept as drawn (Planned), only the title pill and the caption change
 b = sec(src, 'attention-badge').group(0)
-b_app = app_of('attention-badge')
+b_app = drop_marks(app_of('attention-badge'))
 new_html['attention-badge'] = section('attention-badge', b_app)
 
 # settings: the two rows carry the Planned mark the other unbuilt rows have
@@ -347,13 +354,13 @@ assert set(new_html) == set(OLD) | set(NEW)
 for sid in OLD:
     m = sec(out, sid)
     out = out[:m.start()] + new_html[sid] + out[m.end():]
-PLACE = {'attention-hostile': 'attention-password', 'attention-cleared-more': 'attention-cleared', 'attention-many-narrow': 'attention-many'}
+PLACE = {'attention-toast-password': 'attention-toast', 'attention-hostile': 'attention-password', 'attention-cleared-more': 'attention-cleared', 'attention-many-narrow': 'attention-many'}
 for sid, after in PLACE.items():
     m = sec(out, after)
     out = out[:m.end()] + '\n' + new_html[sid] + out[m.end():]
 
 TOC_NEW = {'attention-hostile': 'Terminal agent: text that looks like markup', 'attention-cleared-more': 'Terminal agent: one still waiting, two moved on',
-           'attention-many-narrow': 'Terminal agents: several are waiting, narrow window'}
+           'attention-many-narrow': 'Terminal agents: several are waiting, narrow window', 'attention-toast-password': 'Terminal agent waiting for a password: in-app toast'}
 OLD_LABELS = {}
 for sid in OLD:
     ms = re.findall(r'<a href="#%s">([^<]*)</a>' % re.escape(sid), out)
