@@ -991,6 +991,7 @@ exec(compile(open(os.path.join(HERE, "fix_crew_byeye_batch1.py"), encoding="utf-
 exec(compile(open(os.path.join(HERE, "fix_crew_absolutes.py"), encoding="utf-8").read(), "fix_crew_absolutes.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_byeye_batch2.py"), encoding="utf-8").read(), "fix_crew_byeye_batch2.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_sweep_3.py"), encoding="utf-8").read(), "fix_crew_sweep_3.py", "exec"), globals())
+exec(compile(open(os.path.join(HERE, "fix_crew_byeye_batch3.py"), encoding="utf-8").read(), "fix_crew_byeye_batch3.py", "exec"), globals())
 
 # ---------------------------------------------------------------- assemble
 def build():
