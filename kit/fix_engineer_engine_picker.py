@@ -446,6 +446,18 @@ for sid, expect in (('engine-acp-list-failed', 6), ('engine-acp-list-failed-narr
     assert c == expect, (sid, c)
     out = out.replace(sec, new, 1)
 
+
+# Kiro and Kimi Code have a sign-in command, so their auth is unknown until the engine fails to open (authLabels.unknown), not "No login needed"
+LOGIN = re.compile(r'(<b>Login</b><small>)No login needed(</small></div><span class="mono t2"[^>]*>(?:kiro-cli|kimi) login)')
+for sid in ('engine-acp-kiro-states', 'engine-acp-kimi-states'):
+    sec = section(out, sid)
+    new, c = LOGIN.subn(r'\1Login unknown\2', sec)
+    assert c == 2, (sid, c)
+    old = 'Login reads No login needed, and the labels'
+    assert new.count(old) == 1, sid
+    new = new.replace(old, 'Login reads Login unknown with the command to copy (auth is only learned when the engine fails to open, as the app’s own label says), and the labels')
+    out = out.replace(sec, new, 1)
+
 sec = section(out, 'engine-new-signin')
 assert sec.count('Sign in through its own CLI.') == 1
 out = out.replace(sec, sec.replace('Sign in through its own CLI.', 'Sign in with its own app.'), 1)

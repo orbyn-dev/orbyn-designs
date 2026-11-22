@@ -18,12 +18,13 @@ Edited (wording, no status change): engine-acp-kiro/droid/omp/vibe/glm/kimi-stat
 Signed out: "<Name> isn’t signed in. Run <command>, then try again." (Kiro `kiro-cli login`, Kimi `kimi login`); no command: "<Name> isn’t signed in. Sign in with its own app, then try again." Failed: "Couldn’t run <path>. It exited with code <n>." / "It did not answer in time." / "It could not be started." Row labels Signed out and Start failed; login row Not signed in. Typographic apostrophes follow the app.
 
 ## Checks (CI off, temporary: local checks)
-- Idempotent rerun byte-identical; 22 sections changed or added, screen count 1361 to 1374; html.parser balance of the 22 sections: 0 unbalanced.
-- By eye, fresh headless Chrome per theme, after the final edit: the 13 new frames in at least one theme each, most in all three; defects found and fixed: composer still showed Supervised for an Unmanaged engine; Crew rows squeezed; project, host and list frames too short for the settings nav; new-thread label row inside the composer; history frame kept a composer.
-- Scripted: contrast from pixels, 1337 text rects per theme, min 5.05 Light, 5.31 Dark, 5.51 Dim; overlap, clip, outside: 0 flags except the picker chip row that scrolls sideways on purpose (open-states, open-narrow); injected overlap flagged in each theme. 155 text rects per theme skipped as covered by a popover.
+- Rebuild from origin/main fdccdfb9: second kit run byte-identical; 22 sections changed or added, screen count 1361 to 1374; html.parser balance of the 22 sections: 0 unbalanced. `provider-picker` is unchanged.
+- By eye, complete: all 22 changed or added frames (13 new, 9 edited #404 frames) in Light, Dark and Dim, one image at a time from a fresh headless Chrome profile per theme, after the final kit edit. A frame viewed before the last two edits counts only where its section is byte-identical to the final one (checked section by section: only `engine-acp-kiro-states` and `engine-acp-kimi-states` changed in the last edit, and both were re-viewed in all three themes after it).
+- Defects found by eye and fixed: composer still showed Supervised for an Unmanaged engine; Crew rows squeezed; project, host and list frames too short for the settings nav; new-thread label row inside the composer; history frame kept a composer; text under the open picker; Kiro and Kimi Code Installed and Ready pages read "No login needed" beside their sign-in command, now "Login unknown" (the app's label for unknown auth) with the intro sentence corrected.
+- Scripted (not a substitute): contrast from pixels, 1337 text rects per theme, min 5.05 Light, 5.31 Dark, 5.51 Dim; overlap, clip, outside: 0 flags except the picker chip row that scrolls sideways on purpose (open-states, open-narrow); injected overlap flagged in each theme. 155 text rects per theme skipped as covered by a popover.
 
-## Changed, not re-viewed after the final edit
-Not every frame in every theme was looked at one by one after the last kit edit. Views after the final edit: closed (Dark), open-states (Dim), history (Light), list-only-ready (Dark), project-default and host-rows (Light). Earlier-edit views only: the rest of the new frames in Light and a few in Dark and Dim; the nine edited #404 frames were viewed once (engine-acp-list-failed, Light) and otherwise checked by the scripted scans and sentence asserts, not by eye.
+## Changed, not re-viewed
+None.
 
 ## Open for Eng 4 / Eng 2
 Wording above; the Crew writer filter and `crew_role_reason` on the wire; HostDriver mapping for host rows; whether the thread header should name the engine.
