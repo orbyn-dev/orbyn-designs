@@ -976,6 +976,7 @@ exec(compile(open(os.path.join(HERE, "fix_crew_coverage_wording.py"), encoding="
 exec(compile(open(os.path.join(HERE, "fix_crew_entry_points.py"), encoding="utf-8").read(), "fix_crew_entry_points.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_entry_back.py"), encoding="utf-8").read(), "fix_crew_entry_back.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_escape_entries.py"), encoding="utf-8").read(), "fix_crew_escape_entries.py", "exec"), globals())
+exec(compile(open(os.path.join(HERE, "fix_crew_claims_sweep_2.py"), encoding="utf-8").read(), "fix_crew_claims_sweep_2.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_back_links.py"), encoding="utf-8").read(), "fix_crew_back_links.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_cursor_reviewer_only.py"), encoding="utf-8").read(), "fix_crew_cursor_reviewer_only.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_copy_857_856.py"), encoding="utf-8").read(), "fix_crew_copy_857_856.py", "exec"), globals())
