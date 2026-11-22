@@ -980,6 +980,7 @@ exec(compile(open(os.path.join(HERE, "fix_crew_back_links.py"), encoding="utf-8"
 exec(compile(open(os.path.join(HERE, "fix_crew_cursor_reviewer_only.py"), encoding="utf-8").read(), "fix_crew_cursor_reviewer_only.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_copy_857_856.py"), encoding="utf-8").read(), "fix_crew_copy_857_856.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_background_daily_budget.py"), encoding="utf-8").read(), "fix_crew_background_daily_budget.py", "exec"), globals())
+exec(compile(open(os.path.join(HERE, "fix_crew_background_range_message.py"), encoding="utf-8").read(), "fix_crew_background_range_message.py", "exec"), globals())
 
 # ---------------------------------------------------------------- assemble
 def build():
