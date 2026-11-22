@@ -202,7 +202,7 @@ def build(B, s):
     det = step_card('Step 2 of 4 · Email and password', 'Create your account',
                     '<div class="ac-sub" style="display:flex;gap:6px;align-items:center"><span class="st beta">Invite accepted</span></div>',
                     field('Email', tin('sam@example.com', w='100%')),
-                    field('Password', tin(pw(10), w='100%'), small='Your password never leaves this device. Orbyn checks it without ever seeing it. We email a code to confirm your address.'),
+                    field('Password', tin(pw(10), w='100%'), small='Your password stays on this computer. Orbyn checks it without ever seeing it. We email a code to confirm your address.'),
                     acts('<span class="btn">Continue with a password</span>'),
                     '<div class="ac-sub" style="display:flex;gap:8px;align-items:center"><span class="ghost dis">Continue with a passkey</span><span class="st planned"><i class="sd"></i>Planned</span><span>Not available yet.</span></div>')
     add('acct-signup-details', 'Sign up: email and password', S(
