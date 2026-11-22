@@ -3,8 +3,9 @@
 
 (a) artifacts/components.html: 5 hits (3 "After the beta", 2 "after the beta").
 (b) artifacts/crew-motion.html: 6 hits (5 "After the beta", 1 "comes after the beta").
-(c) artifacts/engineer-designs.html: s-x-maint-updates-notify-edge gets the caption pill "not built" and one sentence (the app has no edge or channel concept; the notify
-    download flow beside it is built and hidden); update-tracks-switch / -nightly / -back (the Update track channel picker beyond today's dimmed Nightly row) get the same pill
+(c) artifacts/engineer-designs.html: s-x-maint-updates-notify-edge (it draws the notify recovery states) gets the caption pills "built, hidden" and "not built" and one sentence
+    with Eng 3's per-state answer (offline, active runs, changed release, installing, install failed are built and hidden; a refresh action, an app-install-failure pill and an
+    edge or channel boundary are not built); update-tracks-switch / -nightly / -back (the Update track channel picker beyond today's dimmed Nightly row) get the same pill
     and, where the frame does not already say it, the same kind of sentence. Only these four sections change.
 Both components.html and crew-motion.html are published files that earlier passes edited in place (kit/fix_components_*.py, kit/fix_crew_motion_*.py); so is this one.
 Rules as in kit/after_beta_vocab_lib.py (a pill/label -> Planned, b prose -> reworded without a time). Idempotent: a second run changes nothing.
@@ -66,8 +67,11 @@ apply('crew-motion.html', [
 # ---------------------------------------------------------------- (c) Engineer: not built
 ENG = 'engineer-designs.html'
 CAP = '<span class="sbb-label" style="color:var(--t2);border-color:var(--line2)">not built</span>'
-EDGE = (' Not built: an edge or channel boundary. The app has no edge or channel concept, so nothing handles one. The notify download beside it (Download update, then Restart to update; s-x-maint-updates-notify) is built, '
-        'hidden: it shows only in a build with a configured updater, and the unsigned beta shows “This build has no update channel.”')
+HID = '<span class="sbb-label" style="color:var(--t2);border-color:var(--line2)">built, hidden</span>'
+EDGE = (' Built, hidden: offline, active runs (desktop only), a changed release, installing and install failed are built in Maintenance; '
+        'they show only in a build with a configured updater, otherwise the app says “Updates aren’t set up for this build.” '
+        'Not built: any refresh action after the release changes (the button becomes Download update, nothing refreshes), an Update failed pill or dialog Retry for an app install failure '
+        '(the pill follows only library and engine run failures), and an edge or channel boundary: the app has no edge or channel concept.')
 CHAN = ' Not built: no setting chooses an update channel today. Today the Update track row lists Stable, with Nightly dimmed and Planned (update-tracks).'
 s = rd(ENG)
 SEC = re.compile(r'<section id="([^"]+)">(.*?)</section>', re.S)
@@ -78,15 +82,16 @@ for sid, sentence in (('s-x-maint-updates-notify-edge', EDGE), ('update-tracks-s
     assert len(ms) == 1, sid
     m = ms[0]
     t = m.group(0)
+    pills = (HID + CAP) if sid == 's-x-maint-updates-notify-edge' else CAP
     if CAP in t:
         continue
     h = '<span class="sbb-label">Planned</span></h2><p>'
     assert t.count(h) == 1, sid
-    t2 = t.replace(h, '<span class="sbb-label">Planned</span>' + CAP + '</h2><p>')
+    t2 = t.replace(h, '<span class="sbb-label">Planned</span>' + pills + '</h2><p>')
     if sentence:
         i = t2.index('<span class="sbb-note">') if '<span class="sbb-note">' in t2 else t2.index('</p>')
         t2 = t2[:i].rstrip() + sentence + (' ' if t2[i:].startswith('<span') else '') + t2[i:]
-    LOG.append((ENG, sid + ': pill Planned', sid + ': pill Planned + "not built"' + (' + sentence' if sentence else ''), 'c'))
+    LOG.append((ENG, sid + ': pill Planned', sid + (': pill Planned + "built, hidden" + "not built"' if sid.endswith('notify-edge') else ': pill Planned + "not built"') + (' + sentence' if sentence else ''), 'c'))
     s = s[:m.start()] + t2 + s[m.end():]
     changed.append(sid)
 if changed:
