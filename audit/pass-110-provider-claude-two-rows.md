@@ -1,0 +1,26 @@
+# Pass 110: the Providers list draws the two Claude rows (provider-list, provider-list-narrow)
+
+One new script, `kit/fix_engineer_provider_claude_two_rows.py`, on designs origin/main c30295ee. Idempotent (second run prints "already applied", sha1 equal). 4 sections changed; no frame added or removed; ids, TOC and the screen count (1595) unchanged; every byte outside the 4 sections identical (asserted). App read only (`git show origin/main:<path>`, clone HEAD never moved), origin/main 896453eff: `ClaudePathRows.tsx` and `ProviderTable.tsx` are unchanged since #1234 (848808ae8).
+
+## What the code draws (it decides)
+- `claudePathRows` returns two rows for the engine whose id is `claude` and is not an instance; every other engine and every instance ("Claude Code · Name") keeps one row. Names Claude (SDK) and Claude (CLI); each row's note replaces the line under the name (no account line); both read the engine's own version and Status; the SDK row adds the host's chip (`HostChip`; Running when the host runs); both In use switches read the one engine's switch (`!off.includes(engine.id)`), so both are on or both off; both open the one Claude Code page.
+
+## Changed
+- provider-list, provider-list-narrow (picture + caption): the one "Claude Code" row (sam@example.com, Update 2.1.319, switch on) becomes the two rows, made from the frame's own row (grid, mark, Update pill, switch kept): Claude (SDK) with Update 2.1.319 and the green Running chip, Claude (CLI) with Update 2.1.319; both Version 2.1.318, both switches on. All other rows unchanged. Narrow frame 840 to 920 px (the SDK note wraps to four lines in 560 px; measured, nothing cut, about 30 px spare). The wide frame stays 784 px (it fits). Labels unchanged (provider-list has none, narrow stays Beta: every drawn piece is built). Captions: "one row per engine except Claude, which has two", a paragraph on the two rows with the source, instances and other engines keep one row.
+- claude-path-providers-list, -narrow (caption only, stage identical): the Planned sentence "today both Claude rows write the one In use switch; Eng 1 is changing this so that only the chosen path's row has the switch (the other row shows 'Not selected' and a 'Choose in Claude path' link)", marked not drawn. The label stays Beta (the picture is as built).
+
+## Which frames draw the Claude engine row (checked over every stage)
+Only provider-list and provider-list-narrow draw it in the current provider table. The other frames in the request draw no Claude row (they draw Codex, OpenCode, the ACP engines, the groups below In use): provider-list-more, provider-extras, engine-acp-list-ready, -only-ready, -signed-out, -not-installed, -failed, -ready-narrow, -failed-narrow, acp-status-list-mixed, -not-installed-narrow, -signed-out-narrow: nothing to redraw, asserted byte-identical. s-providers draws two person-added instances ("Claude Code" with Personal / Work, Edit buttons), which keep one row in the app: untouched. Pickers, headers and cards that name Claude Code: untouched.
+
+## Open (not changed here)
+Older, different-layout frames that draw one "Claude Code" engine row inside an old table (Open button, grid 28px 1fr auto auto, Version in the line), not the current provider table: enginehost-list(+narrow), enginehost-keychain-list(+narrow), enginehost-keychain-nokey, enginehost-gaps-list(+narrow), enginehost-unknown-list/-narrow, updateall-confirm/-running/-partial/-offline/-none/-narrow, connect-agent, connect-agent-ready. Putting two rows in those layouts would draw something the app does not draw; they need the table redrawn first (pass 104 left them for the same reason). For the lead: redraw them in a later pass, or leave.
+Eng 1 question carried from pass 108: two In use switches for one engine.
+
+## Checks (CI off, temporary)
+- Script asserts: only the two lists hold the row in the current grid, the row ends as expected, switch count +1, ids/TOC/screens stable, bytes outside the 4 sections identical, claude-path stages identical, h2/labels of the lists identical, the 12 other listed frames and s-providers identical, names and notes equal to the claude-path frames', second run no-op.
+- html.parser: unbalanced counts of the 4 sections equal before and after (11, 11, 13, 13; the page's void and svg tags).
+- By eye, after the final edit, fresh headless Chrome per theme from a copy with `<meta charset="utf-8">`, one image at a time: provider-list and provider-list-narrow in Light, Dark, Dim (6 images): two rows present, Running only on the SDK row, switches on, no clip, nothing overlapping. The claude-path frames' stages are identical (asserted) and were not re-viewed.
+- Contrast from real rendered pixels (scratch copy of tools/frame-contrast-overlap.mjs, colours through a canvas, viewport height 2400), 4 frames x 3 themes, 263 text rects per theme: minimum 5.05 Light (Running chip), 6.69 Dark, 7.45 Dim; none below 4.5. No overflow, clip or overlap flag; the injected overlap is flagged (1 hit, 0 without) in each theme.
+
+## Not verified
+The app was not run; the layout is the design's own CSS matched to the app by reading. Whether the real host shows Running in this state is the sample's choice, as in claude-path-providers-list.
