@@ -516,7 +516,8 @@ for sid in CONNECT_OTHER:
 edit('issues-linear-connect-enter', lambda t: enter_new)
 edit('issues-linear-connect-needs-attention', lambda t: add_caption(t, ' The Linear connection also stores a team key as its scope (Planned: the app’s dialog has no field for it yet; see issues-linear-connect-team-key).'))
 for sid in HOST_WORDS:
-    edit(sid, lambda t: t.replace('Address and API token, kept in your keychain', 'Host and API token, kept in your keychain'))
+    edit(sid, lambda t: t.replace('Address and API token, kept in your keychain', 'Host and API token, kept in your keychain').replace(
+        'GitLab</b><br><small class="t3" style="font-size:12px">API token, kept in your keychain', 'GitLab</b><br><small class="t3" style="font-size:12px">Host and API token, kept in your keychain'))  # GitLab has a host field in the app (default gitlab.com)
 
 # whole-read failure frame: the app's own words
 def fix_error(t):
