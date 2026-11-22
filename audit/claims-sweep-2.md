@@ -19,6 +19,13 @@ Kept by reason:
 
 - Evidence path:line is given for every change and every kept item that relies on code or a test. Kept items in the reasons `spec`, `speclabel` and `appnotest` are layout, display or state rules in design notes or labels; they were classified, not each proven against code, and the `appnotest` rows say the app shows the string with no test of it found.
 - App strings changed here still read the old way in the app (listed in the Evidence column as "app string ..."); the app needs the same wording change, which this PR does not make.
+- By-eye coverage (headless Chrome, a fresh browser per theme, rendered from a copy with `<meta charset="utf-8">`, one image at a time, after the final edit; nothing was found to fix):
+  - Every frame where any replacement is longer than the old text, in Light, Dark and Dim: 90 frames (Engineer 44, Crew 46), 270 views. This includes the six frames the scan tool fails on (workflow-detail, workflow-readonly, english-signedout, english-offline, classes-edit, classes-error), 18 views.
+  - A sample of shorter-or-equal-only frames in Light, Dark and Dim: 20 frames (Engineer 10, Crew 10), 60 views: acct-reauth-before-signout-everywhere, acct-reauth-checking, acct-reauth-throttled, acct-settings-narrow, codemode-approval-narrow, english-detected, input-completions, input-completions-path, signout-sync-failed, snapshot-excluded-narrow; contract-empty, crew-budget-none, crew-budget-start, entry-crew-coverage-link-log, flow-gates, lanes-main, lanes-message, lease-expired, report-main, report-unverified.
+  - Not viewed: 138 changed frames whose edits only shortened or kept the length of the text (Engineer 73, Crew 65), outside the sample. They were covered by the contrast and overflow scans only.
+  - Views of frames up to 900 px wide or tall were taken from copies scaled to at most 900 px on the long side; crew-decisions (2237 px tall) was viewed as three full-size crops per theme (9 more views). The first 17 Engineer growth frames were viewed at full size.
+  - classes-edit and classes-error have no `.stage` wrapper, so they were captured from their `.app` box with the same tool.
+- Pixel-contrast and overflow/clip/overlap scans ran on the earlier render copies, before the charset fix, for all changed frames in Light, Dark and Dim except the six scan-failed frames; the by-eye views were redone on the corrected copies.
 - A test "covers the string" means the sentence appears in a test file; it does not always prove the behaviour behind it.
 
 ## Changed
