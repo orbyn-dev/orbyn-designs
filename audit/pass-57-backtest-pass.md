@@ -1,0 +1,26 @@
+# Pass 57: reviewer backtest frames follow the code
+
+`kit/fix_crew_backtest_pass.py` (one new script, one `exec` line in `kit/crew.py`, after `fix_crew_backtest_lanes.py`). Idempotent: a second run, in `crew.py` or alone, is a no-op. No frame is added or removed (507 screens); 16 changed in place, 3 TOC titles change. Read against app origin/main 0522908d3 (docs/crew.md, docs/crew/backtest-live-lane-runner.md, `web/src/features/crew/backtest/live/*`, `web/mock/backtest.ts`, #655, #702, #891, #1041, #1103).
+
+## What the code does now
+- Built in the web: three of the 16 frames read the routes. `backtest-estimate` reads `GET /api/crew/backtest/estimate` (eligible pull requests in the 180-day window, 30 days old or more; outcomes Measured or Not measured; the run in progress). `backtest-report` and `backtest-stopped` are one screen on two runs, `GET /api/crew/backtest/{id}/report`: state chip, day, three cards (Outcomes, Lanes that scored, What it used per engine), a four-column lane table (lane, escapes caught, findings raised, findings that matched), the Planned note that replays per lane are not served, and the two boxes. A stopped run reads Partial with a banner ("You stopped this backtest." or the service's own reason).
+- Built in the service, not read by the web beyond that: store, replay, escape-log scoring (#702), start-view (#1041), lane kind (#1103).
+- Not built: the live lane runner (a start is refused; the lane runner note says proposal, nothing built); per-lane replays and token estimates (the routes serve neither); Run again (the web does not wire it); Continue or Delete on a stopped run (no route); results by vendor, per escape or by cause; setting a lane or a budget.
+
+## Frames
+- Redrawn as the app draws them: `backtest-estimate`, `backtest-report`, `backtest-stopped`. Title loses "(Planned)"; the Planned pill on the title and the Sample data tag go; the pictures follow the app's own run fixtures (finished run: 6 of 9 recall 66%, 5 of 9 recall 55%, one lane Not measured, Partly measured, 2 of 3 lanes scored; stopped run: one lane Not scored). Rates are rounded down as the code does (666 reads 66%). Run again, Continue from #432 and Delete the partial result are gone; Planned stays only on the per-lane estimate, Start (disabled) and the replay count. The live runner is not approved and no start or stop of a live run is drawn.
+- Text and pill only (picture byte-identical apart from the Planned pill title): `backtest-settings-unset`, `-settings`, `-over-budget`, `-vendors`, `-escapes`, `-unmatched`, `-empty`, `-lane-picker`. The stale "not built in v1" and "no run, budget, replay or report backend" are replaced by what each frame truly lacks.
+- Picture touched: `backtest-running` loses Stop the backtest; `backtest-low-history` loses Run again; `backtest-lane-failed` loses Report without codex and Continue codex later (and the sentence that promised a continue); `backtest-narrow-panel` and `backtest-narrow-window` (and `backtest-lane-failed`) carry the rounded-down rates (66%, 55%, 28%).
+- Every description also drops "the budgets are Proposed: Engineering sets the real ones" for what the service does: the windows and thresholds are its values, a budget is the person's, per engine, and nothing stores one before a first backtest.
+- No section says "not built in v1" any more (the script asserts it).
+
+## Checks (CI off, temporary: these are the local checks)
+- Rebuild: second run no-op (same sha256), the script alone no-op; bytes outside the 16 changed sections and their 3 changed TOC entries identical to origin/main; html.parser unclosed 0 and mismatched 4 for the page, the same as before; every changed section balanced.
+- By eye: the 8 frames whose picture changed (estimate, report, stopped, running, lane-failed, low-history, narrow-panel, narrow-window) x Light, Dark, Dim, a fresh headless Chrome profile per theme, 24 images, one at a time, after the final picture edit (`backtest-estimate` was re-viewed in all three themes after its dialog moved down so it no longer covers the page header). Defects found and fixed: the estimate dialog covered the project chip and Settings (moved to the lower part of the frame); frame heights trimmed to fit.
+- Scripted, not by eye: the other 8 frames (picture identical, proven by DOM compare); contrast from rendered pixels, min 5.74 Light, 6.86 Dark, 7.88 Dim for the estimate, report, stopped, running, lane-failed and low-history frames (text under the estimate's modal scrim and disabled controls skipped); `backtest-narrow-panel` reads 3.71 on "Waiting for you" in Light, a shell string that is identical in origin/main (not changed here); clip, outside-the-frame and overlap scans 0; an injected overlap on real content in `backtest-report` was flagged (1).
+- Counts: 507 screens, 16 changed, 3 TOC titles, 0 new.
+
+## Open questions
+- The app's running banner says a person stops a run on its report, but `LiveReport` has no Stop and the live runner is not approved: Engineering should say whether the banner or the control is wrong.
+- `backtest-narrow-panel` and `-narrow-window` still draw "64 pull requests replayed", vendor names and a Checks card that the report does not serve. Left as drawn samples; redraw them to the report when the web gets a narrow layout.
+- Run again: drawn nowhere until the web wires it.
