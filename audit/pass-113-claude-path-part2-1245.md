@@ -49,14 +49,24 @@ No caption in the file still says the can't-send line reads "Claude Code can't s
 - Picture text of the 14 picker frames is identical to before (only pills restyled); the thread-line frames likewise; run-cut differs only by the removed note. The 19 older frames are identical outside the Claude chip and sections, sizes and fade (normalised and asserted).
 - Contrast from rendered pixels (patched scratch copy of `tools/frame-contrast-overlap.mjs`, viewport height 2400), 42 frames x 3 themes: minimum 4.73 Light (claude-path-thread-run-cut, "failed"), 5.20 Dark, 5.43 Dim; all >= 4.5. 16 disabled and 79 covered rects skipped by rule.
 - Overflow, clip and overlap scan (injected proofs detected: overlap 1, outside text 1, cut 1): all 22 new frames show no cut, outside or overlap in any theme. The older frames show only the expected scroll-clipped rows, ellipsis and chip-row fade cuts (17 frames with a cut, 0 outside, 1 overlap). The one overlap is in acp-status-picker-states-narrow and exists in the old file too.
-- By eye (fresh headless Chrome per theme, `<meta charset="utf-8">` copy, one image at a time, after the final edit): the changed region of every one of the 14 picker and 8 thread frames, and of the 19 older frames, in Light, Dark and Dim. enginehost-states: full frame in Light; the three changed rows and the footer in Dark and Dim. Whole frames in Dark and Dim were not viewed for the other frames; crops cover the changed region only.
+- By eye (fresh headless Chrome per theme, `<meta charset="utf-8">` copy, one image at a time, after the final edit): the WHOLE section (title, caption and stage) of all 44 frames (22 new, 19 older, enginehost-states, enginehost-thread-send-disabled and its narrow twin) in Light, Dark and Dim, 132 single images. The frames changed by the follow-up (send-disabled x2, picker-missing, picker-narrow) were re-rendered and viewed after their last edit.
+
+## Follow-up (review of #476)
+
+Script `kit/fix_engineer_claude_path_part2_1245_followup.py` (idempotent), 4 frames:
+
+| id | change | code |
+|---|---|---|
+| enginehost-thread-send-disabled, -narrow | the can't-send line draws red text (it drew the page colour) and radius 16 (was 12) | `.eh-line` `enginehost.css:45-54` (danger text on dangerSoft, radius-xl) |
+| enginehost-picker-missing | the sentence prints the engine name: "This build does not include the Claude Code SDK." (was "the Claude SDK"); caption says so | `gaps.ts:40`, `gaps.test.ts:17` |
+| enginehost-picker-narrow | the SDK-missing row drew a shortened "Runs through its claude program."; it now draws the code's whole sentence (list +30 px, app +30 px) | `gaps.ts:40` |
+
+Caption on both SDK-missing frames: "the host chip, Not used, is a sample, since the core sends no sdk_missing state yet." Contrast after the edit: min 4.73 Light, 5.20 Dark, 5.43 Dim over the 44 frames (send-disabled red text is above those minima). Scan: no cut, outside or overlap on the 22 new frames or the 4 follow-up frames.
 
 ## Not verified, open questions
 
 - Behaviour in a packaged build was not observed; pictures follow the code read at 82a8d0fdd.
-- The SDK-missing host chip "Not used" is a sample: the core sends no sdk_missing state.
+- The SDK-missing host chip "Not used" is a sample: the core sends no sdk_missing state yet (now said in both captions).
 - Update Orbyn is drawn only when an app update is ready; the sample assumes it is.
 - The thread frames keep their own 660 px margin and cap.
 - Older frames still draw pills on other engines' headings; the Claude sections now draw a plain dot and word, as the code does (`ModelPicker.tsx:193-198`). Left as is.
-- enginehost-thread-send-disabled (a Cursor can't-send line) draws dark text, while `.eh-line` is red text in the code. Not touched.
-- enginehost-picker-missing says "the Claude SDK"; the code prints engine.name ("Claude Code SDK"). Not changed.
