@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Engineer page: small fixes 5, three items from the lead, checked against the app code (read only: app origin/main 4b202726d).
 
-1. Welcome page: "Address and API token" -> "Host and API token" (the app's shared trackerLine: model.ts). Five t3gap-welcome-page frames carried it;
+1. Welcome page: "Address and API token" -> "Host and API token" (the app's shared trackerLine: model.ts). Five t3gap-welcome-page frames carried it (and four of them read GitLab as plain \"API token\", which trackerLine does not: GitLab is a host and token tracker);
    engine-picker-welcome-agents never did. That frame's Factory Droid row is corrected to the app's welcomeModel (detail "Not signed in", button "Sign in").
 2. Issues (app #1186, #1190, and the coordinator's correction from Eng 4):
    - The Linked pull requests card is hidden unless the tracker reports one (IssueDetail.tsx), and linked pull requests and the close reason are Planned for the beta:
@@ -119,6 +119,9 @@ for sid in WELCOME:
     sec = [m.group(0) for m in SEC_RE.finditer(out) if m.group(1) == sid][0]
     edit(sid, 'Address and API token, kept in your keychain', 'Host and API token, kept in your keychain', sec.count('Address and API token'))
 assert 'Address and API token' not in out
+# GitLab's row on the Welcome page read "API token"; the app's trackerLine gives every tracker but GitHub and Linear "Host and API token"
+for sid in ('t3gap-welcome-page', 't3gap-welcome-page-first-run', 't3gap-welcome-page-no-engine', 't3gap-welcome-page-narrow'):
+    edit(sid, 'GitLab</b><small>API token, kept in your keychain', 'GitLab</b><small>Host and API token, kept in your keychain')
 
 # engine-picker-welcome-agents: the Factory Droid row as welcomeModel.ts / WelcomePage.tsx draw a signed-out engine
 edit('engine-picker-welcome-agents', '<small>Not signed in. Sign in with its own app, then try again.</small>', '<small>Not signed in</small>')
@@ -148,6 +151,12 @@ edit('t3gap-issue-linked-empty', 'Linked pull requests says so; a tracker that r
 edit('t3gap-issue-linked-error', 'when only that fails, the pull requests and facts still show,', 'when only that fails, the facts still show (linked pull requests are Planned, and the card is hidden unless a pull request is reported),')
 
 # 2b. frames that exist to show pull requests or a close reason are Planned; the Beta frames draw plain Closed
+# the second phone of t3gap-issue-linked-phone drew the empty card; the app hides it when the tracker reports none
+EMPTY_CARD = ('<div class="card" style="gap:2px"><div class="kv" style="height:auto;padding-bottom:4px"><b style="font-weight:500;color:var(--t1)">Linked pull requests</b></div>'
+              '<span class="t3" style="font-size:12.5px;padding:2px 0 4px">No pull request is linked to this issue.</span></div>')
+edit('t3gap-issue-linked-phone', EMPTY_CARD, '')
+edit('t3gap-issue-linked-phone', 'The second phone shows nothing linked for pull requests and the thread links that could not be read, with Retry.',
+     'The second phone shows the thread links that could not be read, with Retry; with no pull request reported it draws no pull request card.')
 PLAN_PR = ('t3gap-issue-linked-items', 't3gap-issue-linked-many', 't3gap-issue-linked-phone')
 for sid in PLAN_PR:
     set_label(sid, 'Planned')
@@ -262,6 +271,7 @@ edit('acp-status-list-signed-out-narrow', 'Signed out for an ACP engine is the a
      'Signed out for an ACP engine is the start issue of kind signed_out (merged, orbyn-engineering #1187), which the app draws as the status and the row note. The frame stays Planned for the arrangement: the rows stack the labels under the sentence here, which was not checked against the app at 560 px. The Unmanaged and Not verified labels are built.')
 edit('engine-picker-open-states', 'Signed out and Start failed are Planned: the picker reads no sign-in state for an ACP engine, and EngineStatus has no start_issue field yet (the agreed shape is start_issue {kind signed_out|failed, message, at}).',
      'Signed out and Start failed are Planned: EngineStatus has start_issue (merged, orbyn-engineering #1187), but the picker (ModelPicker.tsx) reads no sign-in or start state for an ACP engine.')
+edit('acp-status-list-signed-out-narrow', '(the sentence wraps under the name); Start issue (merged', '(the sentence wraps under the name). Start issue (merged')
 edit('acp-status-picker-states', 'EngineStatus has no start_issue, and the sentences are Orbyn’s own (Eng 4), never the agent’s output.',
      'EngineStatus has start_issue (merged, orbyn-engineering #1187) but the picker does not read it, and the sentences are Orbyn’s own, never the agent’s output.')
 edit('engine-acp-list-failed', 'a provider label (here Start failed; the word is not fixed).', 'a provider label (here Start failed; the service sends start_failed, and the app has no word for it yet).')
