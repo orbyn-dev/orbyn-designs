@@ -1,0 +1,23 @@
+# Pass 59: ACP rows in the provider list, the Library run form, Code Mode Planned to Beta
+
+Built on origin/main 8a3aac8d by `kit/fix_engineer_provider_codemode_beta.py` (one new script). Idempotent: a second run prints "already applied", bytes identical. 1 new id, 36 changed in place, screens 1360 -> 1361. Read against app origin/main (`provider_list.rs`, `provider_facts.rs`, `ProviderTable.tsx`, `UseDialog.tsx`, `model.ts`, `docs/code-mode.md`, `web/src/features/codemode`, `ToolsList.tsx`).
+
+## What the code says
+- Provider list: the status cell writes Signed out only for `auth == logged_out`; an ACP engine never has that, so it reads Ready (then the service's labels, Not verified for a known engine not seen on a real install). A row with no note and tier ACP reads "via ACP". Goose is not in `known.rs`, so no Not verified and no program line: "via ACP" and Ready. "No login needed" is a Login line of a detail page, and only Claude Code, Codex and OpenCode have one.
+- Library run form (`UseDialog.tsx`): one field per parameter (menu for a choice, text field otherwise), the exact command the service rendered, one hint line, Cancel and Run. No "Run in", no "Watch", no per-field hint. Parameter kinds are text, choice and path. The checks (`valueProblems`): required empty ("Enter X." / "Choose X."), a choice outside its list, a path outside the project, a too long value.
+- Code Mode: built (routes, run record, replay, approval via, switch, run block, runs list, search and describe rows). Still marked Planned in the app: the three tools in the Tools tab (`cm-planned`), and the Crew worker allow list (not built).
+
+## Frames
+- Changed in place: `provider-list`, `-list-more`, `-list-narrow`, `provider-extras` (Ready added to Cursor, fx, Kimi Code, DeepSeek, Command Code, Cline, Kilo Code, Hermes Agent; Goose loses Signed out and its fake version line); `workflow-run`, `workflow-run-error` (rebuilt on a path parameter: the old number-range error has no rule in the code); `shipped-workflow-run-confirm-source`, `-env`, `-env-many`, `-cancel`, `-unreadable` (the per-field hint line is gone); 21 `codemode-*` frames and the 4 `codemode-setting-*` frames from Planned to Beta (the setting frames also lose the Planned pill beside the group, as the app does once the service answered).
+- New: `codemode-setting-not-offered` (Planned: the 404 case, pill kept, switch cannot be pressed).
+- Stay Planned, and why: `codemode-worker-tools`, `-worker-tools-narrow`, `-worker-search`, `-worker-refused` (the worker allow list is not built; the lead keeps them out); `codemode-tools-listed` (the app still draws Planned beside the three tools); `codemode-runs-list` (the app puts the list under the Tools tab, the frame draws a panel tab and says the routes do not exist: needs its own redraw); `codemode-paused-completed` (its "waited 52s for you" needs `waited_ms`, which the service records as null).
+- Not changed: the Library panel behind the dialog still shows "Where it runs", "Last run" and an Insert menu next to Copy to Personal; the app's page differs (a repository item has only Copy to Personal, a personal item has Run, Insert into the terminal line, Insert into the composer, Copy the command, Edit, Delete). `updateall-confirm` and `-narrow` keep the Cursor and fx rows without Ready and Goose with a version line.
+- Repos popover (not changed): the app puts the x of a row alone on a third line; the frame keeps it on the first line. The app should follow the frame.
+
+## Checks (CI off, temporary: these are the local checks)
+- Rebuild on moved main (#401, #402 landed during the pass): rebuilt from origin/main 8a3aac8d; the 37 sections are byte-identical to the build that was viewed. Bytes outside the 37 sections differ only by the TOC line and the screen count. html.parser unclosed 146 and mismatched 122, equal to origin/main; every one of the 37 sections balanced; all ids in the TOC.
+- By eye: 37 frames x Light, Dark, Dim (111 images), one at a time. `provider-list-more` and `provider-extras` had their closing sentence reworded after the first Light view and were viewed again in all three themes; `provider-list` and `-list-narrow` did not change after their Light view.
+- Scripted (not a substitute): contrast from rendered pixels over 2402 text rects, min 4.83 Dark, 5.04 Light, 5.08 Dim (58 disabled and 403 covered rects skipped); the remaining overlap flags are the confirm sheet over the run form (existing modal pattern) and the clips are the script excerpt; an injected overlap on real content was flagged.
+
+## Open questions
+- None for the lead; the Library panel behind the run dialog and the two updateall frames are the next candidates.
