@@ -983,6 +983,7 @@ exec(compile(open(os.path.join(HERE, "fix_crew_background_daily_budget.py"), enc
 exec(compile(open(os.path.join(HERE, "fix_crew_background_range_message.py"), encoding="utf-8").read(), "fix_crew_background_range_message.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_backtest_lanes.py"), encoding="utf-8").read(), "fix_crew_backtest_lanes.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_backtest_pass.py"), encoding="utf-8").read(), "fix_crew_backtest_pass.py", "exec"), globals())
+exec(compile(open(os.path.join(HERE, "fix_crew_backtest_narrow.py"), encoding="utf-8").read(), "fix_crew_backtest_narrow.py", "exec"), globals())
 
 # ---------------------------------------------------------------- assemble
 def build():
