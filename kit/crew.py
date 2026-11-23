@@ -1005,6 +1005,7 @@ exec(compile(open(os.path.join(HERE, "fix_crew_pass_138.py"), encoding="utf-8").
 exec(compile(open(os.path.join(HERE, "fix_crew_kc2_close_lead.py"), encoding="utf-8").read(), "fix_crew_kc2_close_lead.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_kc8_resumed.py"), encoding="utf-8").read(), "fix_crew_kc8_resumed.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_pass_144.py"), encoding="utf-8").read(), "fix_crew_pass_144.py", "exec"), globals())
+exec(compile(open(os.path.join(HERE, "fix_crew_kc10_notify.py"), encoding="utf-8").read(), "fix_crew_kc10_notify.py", "exec"), globals())
 
 # ---------------------------------------------------------------- assemble
 def build():
