@@ -109,7 +109,7 @@ add("s-x-appearance-env", "Settings · Appearance: environment",
 
 TOKS = [("Window", "#f6f6f6"), ("Surface", "#ffffff"), ("Raised", "rgba(0,0,0,.035)"), ("Selected", "rgba(0,0,0,.065)"), ("Line", "rgba(0,0,0,.07)"), ("Line, strong", "rgba(0,0,0,.12)"),
         ("Text 1", "rgba(0,0,0,.92)"), ("Text 2", "rgba(0,0,0,.74)"), ("Text 3", "rgba(0,0,0,.56)"), ("Text 4", "rgba(0,0,0,.44)"), ("Button", "#111111"), ("Button text", "#ffffff"),
-        ("Amber", "#c2710a"), ("Amber text", "#9a5705"), ("Green", "#047857"), ("Blue", "#1d4ed8"), ("Red", "#d42a2a")]
+        ("Amber", "#c2710a"), ("Amber text", "#9a5705"), ("Green", "#046c4e"), ("Blue", "#1d4ed8"), ("Red", "#d42a2a")]
 def tokens(bad=None):
     cells = ""
     for n, v in TOKS:
