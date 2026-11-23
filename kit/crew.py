@@ -1003,6 +1003,7 @@ exec(compile(open(os.path.join(HERE, "fix_crew_pass_139_kc5_rulings.py"), encodi
 exec(compile(open(os.path.join(HERE, "fix_crew_kc4_low_disk.py"), encoding="utf-8").read(), "fix_crew_kc4_low_disk.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_pass_138.py"), encoding="utf-8").read(), "fix_crew_pass_138.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_kc2_close_lead.py"), encoding="utf-8").read(), "fix_crew_kc2_close_lead.py", "exec"), globals())
+exec(compile(open(os.path.join(HERE, "fix_crew_kc8_resumed.py"), encoding="utf-8").read(), "fix_crew_kc8_resumed.py", "exec"), globals())
 
 # ---------------------------------------------------------------- assemble
 def build():
