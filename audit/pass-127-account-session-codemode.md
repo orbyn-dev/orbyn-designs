@@ -1,0 +1,45 @@
+# Pass 127: account session captions, Code Mode worker frames
+
+Script: `kit/fix_engineer_pass_127.py` (12 caption edits in 9 sections of `artifacts/engineer-designs.html`). Captions only: the stage of every edited section is asserted byte-identical, the heading and pill of every section are asserted unchanged (no Beta/Planned change, so the TOC part is byte-identical and no ` (Planned)` suffix moves), section ids and count (1595) unchanged, bytes outside the 9 sections identical, html.parser balance of each edited section 0 before and after. Idempotent (second run prints "already applied"). `artifacts/account-designs.html` is not touched (see below). App read only with `git show origin/main:<path>` (origin/main 8df4c1281; clone HEAD never moved).
+
+## 1. Account session (lead ruling from Eng 2)
+Evidence: `docs/account.md` (Account trait, line 72): "A signed-in session is not restored at startup: a restart signs the person out (the session is only set by sign-up, sign-in and the second factor), so a Pause sync choice does not survive one and a fresh sign-in starts sync again." `crates/orbyn-core/src/account/flow.rs`: `paused: bool` is in the in-memory state; `inner.session = Some(session)` (the only place a session is set in the real flow) also sets `inner.paused = false`; `pause_sync` sets it, `resume_sync` clears it. Test `account/tests/flow.rs::a_confirmation_is_cleared_by_sign_out_and_does_not_survive_a_restart` (a restart is a new core on the same data folder, memory only) and `pause_and_resume_move_the_sync_line_and_resume_restarts_the_worker`. Unsynced settings changes do survive a restart (the outbox, docs/account.md line 324), so the "sync the next time you sign in" lines in signout-* stay true and were not changed.
+
+All account/sync/signout frames were scanned (captions and stage text) for restart, relaunch, reopen, stays/remains signed in, remember, next time, on launch, resume, persist, quit, survive, paused. Every acct-*, sync-* and signout-* frame already carries the Planned pill, so no pill or TOC change was needed.
+
+| id | before | after |
+|---|---|---|
+| sync-paused | "The app keeps the pause in memory only (account::flow), so it does not survive a restart today; surviving one is the design intent." | pause is in memory only; the app does not restore an account session at startup, a restart signs the person out so the pause ends with it and a fresh sign-in starts sync again (cites docs/account.md); keeping a person signed in, or a pause, across a restart is not built. The "design intent" claim is dropped: there is no pause to persist |
+| sync-popover | "Pause sync stops it until Resume." | "... until Resume or until a restart, which signs the person out (docs/account.md)." |
+| acct-settings-paused | no statement on how long a pause lasts | adds: lasts until Resume sync or a restart; restart signs out; fresh sign-in starts sync again |
+| acct-password-other-device | "The next time one opens Orbyn it shows the sign-in card with a quiet line saying why." | "is meant to show"; adds that a restart already signs a device out today, so the quiet line is the design and not something a restart keeps |
+| acct-settings-signed-in | no statement on how long signed in lasts | adds: lasts until sign-out or a restart; after a restart the person signs in again |
+
+Looked at, not changed: acct-password-form / -done ("this device stays signed in" is about the password change, not a restart; the frames are already Planned and "meant to"); acct-settings-not-connected; signout-offline / -with-unsynced / -sync-failed (outbox survives a restart); signout-everywhere; sync-paused-reason* (reason-driven, no restart claim); signout-other-device-removed.
+
+Account page (`artifacts/account-designs.html`, 101 frames, held): scanned for the same words. The only hits are web/orbyn.dev and Planner statements (del-dialog "gone ... the next time it opens", pv-keys-moved "sign in again here next time", a Studio launcher "installs on restart"), none about a desktop restart keeping a session or a sync pause. Nothing edited, so no republish of the account page is needed from this PR.
+
+## 2. Code Mode worker frames (Eng 4, #1290)
+Evidence (origin/main): `crates/orbyn-core/src/crew/workers.rs` `ALLOWED` now has `SEARCH_TOOL`, `DESCRIBE_TOOL`, `RUN_TOOL`, one entry each (commit 2a7d222bc, "let a Crew worker run scripts held to its allow list on every call"); `crew/tests/code_mode.rs::a_workers_script_is_held_to_the_allow_list_on_every_call` (calls 3 and 4 refused, never listed, no pending approval, replay answers the refusals without running them), `::a_workers_search_lists_only_tools_it_may_call`, `::a_workers_describe_declares_only_tools_it_may_call` (describe echoes only names the caller passed, under `unknown`); `tools/mcp/code/tests.rs::crew_workers_together_are_capped_and_leave_room_for_the_lead` (8 workers, the 9th refused, the lead still starts); `docs/code-mode.md` ("Who may call what": `tools/list` is separate and unchanged, so no claim that a worker never sees a tool name anywhere).
+
+| id | before | after |
+|---|---|---|
+| codemode-worker-tools | "meant to be added ... one by one"; "built to hold to the same list"; "Today the worker allow list does not include Code Mode ..."; "A Crew worker cannot call the three tools yet" | tools are on the list, one entry each (workers.rs); "a name not on the worker list is refused on every call, even one the script was never shown" (test cited); adds the shared cap of 8 of 16 live runs (test cited); a worker can call the tools when flag and engine switch are on; Cancel run not drawn (see below) |
+| codemode-worker-tools-narrow | "a Crew worker cannot call the three Code Mode tools yet" | Planned because the Tools tab does not mark a worker's list; list carries the tools; same refused-on-every-call sentence |
+| codemode-worker-search | "built to list only ... not meant to read the name of a tool it cannot use"; "Today the worker allow list does not include Code Mode"; "cannot call the three tools yet" | "search and describe list only tools the worker may call" (both tests cited); says it is the lookup claim only and the engine's own tool list is separate; notes the picture's empty-result wording differs from the app's ("No tool matches that.", LookupBlocks.tsx); worker can call the tools when flag and switch are on |
+| codemode-worker-refused | "built to be refused"; "Today a worker cannot start a script at all" | "is refused ... on every call", no card and nothing on the gate (tested); replay answers the recorded refusals; says the test's script catches its refusals so an uncaught one's end is not covered; notes the picture's "Refused" row label is not what the app draws (the service records `failed`, the web has no refused word, CallList.tsx / model.ts CALL_WORDS), so the app says Failed |
+
+"Built to" was dropped only where a named test backs the sentence. Pill: all four stay Planned, checked from code: `ToolsTab.tsx` has no worker case (the worker list is not drawn), the app still draws a Planned chip on the three Code Mode tools (`ToolsList.tsx:72`, drawn in the narrow picture too), the lookup and call-row wording differs as above. The flag is `ORBYN_CODE_MODE` (`crates/orbynd/src/main.rs:211`) plus the per-engine switch (`GET/PUT /api/engines/{id}/code-mode`), as in pass 122.
+
+Cancel run: origin/main now has the service side (`POST /api/code-runs/{id}/cancel`, `record.rs code_run_cancel`, docs/code-mode.md "Cancel": the person only, no script or Crew worker reaches it) but `web/src/features/codemode` has no Cancel run button or client call. The worker frame says so. `codemode-run-running` (Beta, not in this pass's list) still says "A run has no cancel of its own in v1", which the service side now contradicts: flagged below.
+
+## By eye and checks
+No picture changed in any frame: the nine stages are asserted byte-identical, so there are no changed pictures to view and no pixel contrast to re-measure; captions were proofread as text. The nine frames were not rendered in a browser in this pass (page tokens unchanged). Checks: script asserts above; second run no-op; `git diff --stat` shows only the two long lines of the artifact (it is a single-line-per-section file) plus the new files.
+
+## Flagged, not changed
+- `codemode-run-running` caption: "A run has no cancel of its own in v1" is stale for the service (route and core exist); the web still has no button.
+- The worker frames' pictures use "Refused" and "Nothing this worker may call matches." that the app does not draw; redraw (or app copy change) is a later pass.
+- Whether any acct-* frame outside Engineer's `acct-*`, `sync-*`, `signout-*` ids (for example in the Settings-account frames of other groups) mentions a restart: scanned by the words above across ids starting `acct`, `sync`, `signout`, `account`, `settings-account`; other groups not scanned.
+
+## Not verified
+App not run; all from code and docs at origin/main 8df4c1281. The real (non-dev) account flow's startup path was read through `flow.rs` and docs/account.md; no separate startup file was traced.
