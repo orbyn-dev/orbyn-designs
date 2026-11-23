@@ -999,6 +999,7 @@ exec(compile(open(os.path.join(HERE, "fix_crew_sweep_6.py"), encoding="utf-8").r
 exec(compile(open(os.path.join(HERE, "fix_crew_g6_watches.py"), encoding="utf-8").read(), "fix_crew_g6_watches.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_g3_needs_you_one_source.py"), encoding="utf-8").read(), "fix_crew_g3_needs_you_one_source.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_g5_lessons.py"), encoding="utf-8").read(), "fix_crew_g5_lessons.py", "exec"), globals())
+exec(compile(open(os.path.join(HERE, "fix_crew_pass_139_kc5_rulings.py"), encoding="utf-8").read(), "fix_crew_pass_139_kc5_rulings.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_kc4_low_disk.py"), encoding="utf-8").read(), "fix_crew_kc4_low_disk.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_pass_138.py"), encoding="utf-8").read(), "fix_crew_pass_138.py", "exec"), globals())
 
