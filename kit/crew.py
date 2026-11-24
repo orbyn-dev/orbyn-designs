@@ -1010,6 +1010,7 @@ exec(compile(open(os.path.join(HERE, "fix_crew_kc9_skill_proposal.py"), encoding
 exec(compile(open(os.path.join(HERE, "fix_crew_pass_145.py"), encoding="utf-8").read(), "fix_crew_pass_145.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_pass_146.py"), encoding="utf-8").read(), "fix_crew_pass_146.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_pass_150.py"), encoding="utf-8").read(), "fix_crew_pass_150.py", "exec"), globals())
+exec(compile(open(os.path.join(HERE, "fix_crew_pass_151.py"), encoding="utf-8").read(), "fix_crew_pass_151.py", "exec"), globals())
 
 # ---------------------------------------------------------------- assemble
 def build():
