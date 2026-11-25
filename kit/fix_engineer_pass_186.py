@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Engineer page, pass 186: the issue-write frames (F68) and the Clear all blocks frames (G17).
 
-Read against the app (origin/main 08fa490d6, 26 Nov 2026) and docs:
+Read against the app (origin/main 2c4444aef, 26 Nov 2026) and docs:
   docs/issues.md (Issues, "Issue writes and list controls", "Create, comment, react, templates and project binding")
   and docs/command-blocks.md (Clear all blocks, the Person write merged in #1497).
   web/src/features/issues/: IssuesPage.tsx, IssueDetail.tsx, IssueComment.tsx, IssueEdit.tsx, IssueStateMenu.tsx,
@@ -12,7 +12,7 @@ Frames: new issue-write-* frames and new block-clear-* frames; five existing fra
 (issues-detail-built, issues-list-built, t3gap-issue-detail, t3gap-issue-detail-state-menu, block-menu) and the
 TOC entries that go with them. Nothing is removed; every other existing section is asserted byte-identical.
 
-Idempotent: does nothing once the pin "Pass 186 (app origin/main 08fa490d6)" is in the page.
+Idempotent: does nothing once the pin "Pass 186 (app origin/main 2c4444aef)" is in the page.
 --out PATH writes to PATH and leaves the artifact alone.
 All counts asserted; bytes outside the changed sections are asserted identical."""
 import os
@@ -24,12 +24,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PATH = os.path.join(os.path.dirname(HERE), 'artifacts', 'engineer-designs.html')
 OUT = sys.argv[sys.argv.index('--out') + 1] if '--out' in sys.argv else None
 src = open(PATH, encoding='utf-8').read()
-PIN = 'Pass 186 (app origin/main 08fa490d6)'
+PIN = 'Pass 186 (app origin/main 2c4444aef)'
 if PIN in src:
     print('already applied: nothing to do')
     sys.exit(0)
 
-APP = 'app origin/main 08fa490d6'
+APP = 'app origin/main 2c4444aef'
 
 
 # ---------------------------------------------------------------- helpers
@@ -263,7 +263,7 @@ EDITED = []       # (id, fn(block) -> block)
 
 # ================================================================ FRAME SET
 # ================================================================ the issue-write frames (F68)
-# The page these frames draw: the built Issue page (app origin/main 08fa490d6) with two comments. Each frame swaps in
+# The page these frames draw: the built Issue page (app origin/main 2c4444aef) with two comments. Each frame swaps in
 # the writer it is about: the create dialog, the comment box, an editor, a picker, the state menu or the reaction bar.
 DESC_TEXT = ('<span class="t2">After sign-in the app opens <span class="code">/home</span> even when '
              '<span class="code">next</span> names another page. Steps: open <span class="code">/settings</span> '
@@ -286,20 +286,16 @@ def detail(left, right, actions=None):
     return cols((actions or actions_row()) + left, right)
 
 
-def comment_box_ready(draft, count='1 of 64 KiB', placeholder=None):
-    body = draft if draft else ''
-    if placeholder:
-        field = ('<div class="field" style="height:auto;min-height:84px;align-items:flex-start;padding:10px 12px;color:var(--t3)">'
-                 + placeholder + '</div>')
-    else:
-        field = ('<div class="field" style="height:auto;min-height:84px;align-items:flex-start;padding:10px 12px;color:var(--t1);line-height:1.5;white-space:pre-wrap">'
-                 + body + '</div>')
+def comment_box_ready(draft, count='1 of 64 KiB'):
+    field = ('<div class="field" style="height:auto;min-height:84px;align-items:flex-start;padding:10px 12px;color:var(--t1);line-height:1.5;white-space:pre-wrap">'
+             + draft + '</div>')
+    action = button('Comment', sm=True) if draft else '<span class="btn sm dis">Comment</span>'
     return ('<div class="card" style="gap:8px" role="group" aria-label="Comment">'
             '<span class="t3" style="font-size:12px">Comment</span>'
             + field +
             '<div style="display:flex;align-items:center;justify-content:flex-end;gap:8px">'
             '<span class="t3" style="font-size:12px;margin-right:auto">' + count + '</span>'
-            + button('Comment', sm=True) + '</div></div>')
+            + action + '</div></div>')
 
 
 def comment_box_refused(draft, error):
@@ -386,7 +382,7 @@ def edit_detail_built(block):
         'withdrawn.'))
     block = rep(block, 'opened from a link.</span></div></div><div class="blk" style="gap:10px">',
                 'opened from a link.</span></div>'
-                + comment_box_ready('', '0 of 64 KiB', placeholder='Write a comment')
+                + comment_box_ready('', '0 of 64 KiB')
                 + '</div><div class="blk" style="gap:10px">')
     block = rep(block, '<span style="margin-left:auto"><span class="st planned"><i class="sd"></i>Planned</span></span>',
                 '<span style="margin-left:auto">' + icon_button('edit', 'Edit description') + '</span>')
@@ -498,7 +494,7 @@ CAP_NEW_REFUSED = ('Planned design; the web create is not built. The state that 
 add_issue(frame('issue-write-new', 'Issue: new issue', 'Planned', CAP_NEW,
                 list_page(new_issue_act() + '<span class="upd">Updated 2 min ago</span>' + icon_button('refresh', 'Refresh')
                           + create_dialog(tracker_row('GitHub', 'GH', 'orbyn-dev/orbyn-engineering'), '',
-                                          '', 'A one-line title', '', 'Add a description, or start from a template.',
+                                          '', 'A one-line title', '', 'Add a description.',
                                           '<span class="t3" style="font-size:12px">None</span>'
                                           + ghost('Choose labels', icon='plus', sm=True),
                                           '<span class="t3" style="font-size:12px">None</span>'
@@ -509,7 +505,7 @@ add_issue(frame('issue-write-new-template', 'Issue: new issue, a template chosen
                 list_page(new_issue_act() + '<span class="upd">Updated 2 min ago</span>' + icon_button('refresh', 'Refresh')
                           + create_dialog(tracker_row('GitLab', 'GL', 'group/app'),
                                           fld('Template', '<span class="v">Bug report</span>' + ic('down'),
-                                              'Fills the Description when it is empty. The template’s labels are not added.'),
+                                              'Fills the description if it is empty.'),
                                           NEW_TITLE, '', DESC_FILLED, '')),
                 height='780px'),
           'Issue: new issue, a template chosen')
@@ -531,13 +527,14 @@ DESC_DRAFT = ('After sign-in the app opens /home even when next names another pa
               'sign in, and watch the address.\n\nExpected: the page that asked for sign-in.')
 
 
-def desc_editor(text, error='', count='1 of 64 KiB'):
+def desc_editor(text, error='', count='1 of 64 KiB', save_off=False):
     body = ('<div class="fld" style="gap:4px"><label>Description</label>'
             '<div class="field" style="height:auto;min-height:170px;align-items:flex-start;padding:10px 12px;color:var(--t1);line-height:1.5;white-space:pre-wrap">'
             + text + '</div></div>'
             '<div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">'
             '<span class="t3" style="font-size:12px;margin-right:auto">' + count + '</span>'
-            + ghost('Cancel', sm=True) + button('Save', sm=True) + '</div>'
+            + ghost('Cancel', sm=True)
+            + ('<span class="btn sm dis">Save</span>' if save_off else button('Save', sm=True)) + '</div>'
             + ('<span style="color:var(--red);font-size:12px">' + error + '</span>' if error else ''))
     return desc_card(body, pencil='none')
 
@@ -603,7 +600,7 @@ CAP_ASSIGNEES = ('Beta. The Assignees row’s plus and its picker: the same rule
 
 add_issue(frame('issue-write-description', 'Issue: edit the description', 'Beta', CAP_DESCRIPTION,
                 ecol(DETAIL_TITLE, DETAIL_SUB, '',
-                     detail(desc_editor(DESC_DRAFT) + COMMENTS,
+                     detail(desc_editor(DESC_DRAFT, save_off=True) + COMMENTS,
                             facts(state_button_open()) + linked_threads()))),
           'Issue: edit the description')
 add_issue(frame('issue-write-description-refused', 'Issue: an edit the tracker refused', 'Beta', CAP_DESCRIPTION_REFUSED,
@@ -622,7 +619,7 @@ ASSIGNEE_ROWS = ''.join([check_row('riley', checked=True, unresolved=True),
 add_issue(frame('issue-write-labels', 'Issue: change labels', 'Beta', CAP_LABELS,
                 ecol(DETAIL_TITLE, DETAIL_SUB, '',
                      detail(desc_card(DESC_TEXT) + COMMENTS,
-                            facts(state_button_open(), labels_live(), after_labels=picker('Change labels', LABEL_ROWS, apply_off=False)) + linked_threads())),
+                            facts(state_button_open(), labels_live(), after_labels=picker('Change labels', LABEL_ROWS)) + linked_threads())),
                 height='900px'),
           'Issue: change labels')
 add_issue(frame('issue-write-assignees', 'Issue: change assignees, one cannot be addressed', 'Beta', CAP_ASSIGNEES,
@@ -648,7 +645,7 @@ CAP_NOT_OFFERED = ('Beta. The page while the service has not said it offers the 
 add_issue(frame('issue-write-not-offered', 'Issue: the issue writers not offered', 'Beta', CAP_NOT_OFFERED,
                 ecol(DETAIL_TITLE, DETAIL_SUB, '',
                      detail(desc_card(DESC_TEXT, pencil='planned') + COMMENTS
-                            + comment_box_ready('', '0 of 64 KiB', placeholder='Write a comment'),
+                            + comment_box_ready('', '0 of 64 KiB'),
                             facts(state_planned_open(), labels_planned(), assignees_planned()) + linked_threads()))),
           'Issue: the issue writers not offered')
 
@@ -679,9 +676,9 @@ def unsupported_picker():
             + ghost('Cancel', sm=True) + '<span class="btn sm dis">Apply</span></div></div>')
 
 
-CAP_NOT_SUPPORTED = ('Beta. A tracker that reads issues but cannot edit them yet: update, state, candidates and the list’s sort are built for GitHub only (#1593), and the '
-                     'service answers 422 unsupported with its own sentence — “GitLab issue edits arrive in a later update.” (Core::editing_source) — before anything is '
-                     'sent. The Labels plus is live (the route exists) and its picker says “Couldn’t read the labels.” with that sentence and Retry, Apply is off, and '
+CAP_NOT_SUPPORTED = ('Beta. A tracker that reads issues but cannot edit them yet: update, state and candidates are built for GitHub only, and the list’s sort orders '
+                     'only on GitHub — the other trackers accept sort=created but still fetch by updated date (#1593). The service answers 422 unsupported with its own '
+                     'sentence — “GitLab issue edits arrive in a later update.” (Core::editing_source) — before anything is sent. The Labels plus is live (the route exists) and its picker says “Couldn’t read the labels.” with that sentence and Retry, Apply is off, and '
                      'nothing changed. The State row has no states list on these trackers, so it stays the state as text with the Planned note. Create, comment and react '
                      'are built for all five trackers, so those controls still work here. Tests: IssueEdit.test.tsx “a candidates read that fails says so with Retry, and the '
                      'retry reads again”; the sentence in crates/orbyn-core/src/issues/mod.rs (editing_source). Source: ' + APP +
@@ -887,7 +884,7 @@ COMMENT_PLANNED_CARD = ('<div class="card" style="gap:8px"><div class="field" st
                         'Write a comment</div><div style="display:flex;justify-content:space-between;align-items:center">'
                         '<span class="st planned" style="margin-left:0" aria-label="Comment box, Planned"><i class="sd"></i>Planned</span>'
                         '<span class="btn sm" style="opacity:.55">Comment</span></div></div>')
-COMMENT_BUILT_CARD = comment_box_ready('', '0 of 64 KiB', placeholder='Write a comment')
+COMMENT_BUILT_CARD = comment_box_ready('', '0 of 64 KiB')
 STATE_PLANNED_CLOSED = ('<span class="sel" aria-haspopup="menu" aria-label="Issue state, Closed">'
                         '<svg class="ic sm" aria-hidden="true" style="color:var(--t3)"><use href="#i-ok"/></svg>&nbsp;Closed'
                         '<svg class="ic sm" aria-hidden="true"><use href="#i-down"/></svg></span>'
