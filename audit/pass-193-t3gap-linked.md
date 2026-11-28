@@ -10,7 +10,7 @@ Built by `kit/fix_engineer_pass_193.py` (standalone like passes 188 and 189: edi
 | 2 | pull request number at the right of the title | `.iss-pr-sub`: number first, then repository, "Closes this issue", checks; state is a quiet word, not a pill; no row dividers or dots | number first, state word, gap layout; titles wrap |
 | 3 | no Start button anywhere | card ends with "Start a thread from this issue" and "Link to a thread…"; the left column has Open on GitHub and the primary "Start a thread" | both drawn as built (the brief's "drop unless the app has it": the app has both) |
 | 4 | thread rows: title with Running at the right, engine line | three lines: title, Running or the age, engine and branch (`.iss-threads a` is a column) | redrawn |
-| 5 | Facts card has a Repository row | none (Facts.tsx rows: State, Tracker, Host, Author, Assignees, Labels, Opened, Closed, Updated) | row removed |
+| 5 | Facts card has a Repository row | none (the Facts function in IssueDetail.tsx, rows: State, Tracker, Host, Author, Assignees, Labels, Opened, Closed, Updated) | row removed |
 | 6 | read-failure card: red alert icon, no buttons | quiet text, plain Retry, then the two card buttons | redrawn (phone, second screen) |
 
 ## Status (Beta only where web draws it and a named web test covers it)
