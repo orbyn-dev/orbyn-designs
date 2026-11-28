@@ -6,6 +6,17 @@ Rule used: a frame is "buildable now" only when a route or field, and a test or 
 
 Sizes: S = under a day, M = 1 to 3 days, L = more. Owners for blocked items are suggestions (Eng 2 = Crew core and service, Eng 3 = desktop, notifications, digest); the lead routes.
 
+## Update 2026-11-30 (app `origin/main a2e0b21df`)
+
+Everything merged after `b253ab1e7`, read with `git log` and `git diff`: #1923 `869654c66` (the Inbox waits for every read; Right now shows for a repository with no merges), #1922 `c5fdb03ea` (the Inbox and the sidebar count share one read), `cf5c5fe03` (the dashboard model carries the idle flag), and two docs-only parity records (`26fcd911f`, `6d3891e0c`). **No file under `crates/` changed**, so no frame moved out of "Blocked on core". The three web changes are built and tested and were judged in pass 213 (`audit/pass-213-crew-rejudge-2.md`); none adds a row to the ranked list. Open app PRs: #1921 and #1728, both unrelated. The current ranked list, with the service evidence found again, is in `audit/eng1-queue-2026-11-30.md`; ranks 1 to 10 below are unchanged and still unbuilt (`git grep` on `web/src` outside `generated/` and tests).
+
+| Frame | App evidence on main |
+|---|---|
+| Sidebar Crew count and the Inbox share one read | #1922 `c5fdb03ea`: `needsyou/NeedsYouShared.tsx`, `Shell.tsx`; `needsyou/sharedCount.test.tsx` |
+| Inbox first read never says "Nothing needs you" early | #1923 `869654c66`: `needsyou/useNeedsYou.ts`; `needsyou/firstLoad.test.tsx`, `inbox.test.tsx` "announces the wait while the sources are read" |
+| Dashboard: Right now above "No merges yet" | #1923: `dashboard/Dashboard.tsx` `ProjectView`; `dashboard/rightNow.test.tsx` "still draws Right now for a repository with no merges, beside No merges yet" (presence asserted, not order) |
+| Idle flag on the dashboard model | `cf5c5fe03`: `dashboard/model.ts` `DashLive.idle` (carried, not drawn; no Idle tile is designed) |
+
 ## Already done since the captions were written (re-judge, do not build)
 
 These frames still say Planned in the artifact but the app has moved. The Designer should re-read them; Engineering 1 has nothing to build.
