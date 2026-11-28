@@ -18,7 +18,7 @@ App read at `origin/main 4d1a4c0ba` by `git show` only (the app checkout never m
 ## Findings that changed the pictures
 
 1. **The field has twelve kinds, not ten.** `command_approval` (id is the hold's) and `merge_gate_waiting` (id is the task's) are in `crates/orbyn-contracts/src/crew/needs_you.rs` and tested in `crates/orbyn-core/src/crew/tests/needs_you.rs`. The older captions said the field has no kind for a held command or a merge at the gate; both statements are corrected in the five frames above.
-2. **`waiting_elsewhere` leaves out four kinds** (`merge_waiting`, `background_review`, `command_approval`, `merge_gate_waiting`; `review_queue.rs`). The old Review-queue line "a command to approve and a merge" could never be sent. The exclusions have no test, so the caption says "from the code only".
+2. (Corrected in pass 195: this is design, not a gap; see `audit/pass-195-crew-heldcmd.md`.) **`waiting_elsewhere` leaves out four kinds** (`merge_waiting`, `background_review`, `command_approval`, `merge_gate_waiting`; `review_queue.rs`). The old Review-queue line "a command to approve and a merge" could never be sent. The exclusions have no test, so the caption says "from the code only".
 3. **The sidebar's Crew row draws no count** (`CrewNavRow.tsx`), and the title bar's count is of waiting threads. Every "the sidebar's count is the field" claim was unsupported; removed from these frames.
 4. **The web never calls the service's dismiss** (`POST /api/crew/needs-you/dismiss`); the Inbox keeps dismissals in browser storage.
 5. **Flow's You cell reads the field only for `merge_waiting`**; the Merge cell reads the merge entry's own `waiting` state, so the gate wait shows on Flow from the entry, not from the field.
