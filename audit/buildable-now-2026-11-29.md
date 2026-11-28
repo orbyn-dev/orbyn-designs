@@ -49,7 +49,7 @@ Ranks 2 and the Idle word, sidebar count and stop sentences are or were in Engin
 | capacity-digest | `AutopilotDigest` has no not-sampled list (`crates/orbyn-contracts/src/autopilot.rs:714`) | Eng 2 |
 | capacity-coverage-area | `ReviewCoverage` stops at areas and engines (`crates/orbyn-contracts/src/crew_capacity.rs:132-174`); no per-file counts or last-writer change | Eng 2 |
 | capacity-sampling | Needs the live Batch review first: `review/Batch.tsx` is mounted only by the sample `PreviewScreens.tsx`; `CapacityState.picked` is read by no web module. Web prerequisite, then M | Eng 1 after a Batch slice; Eng 2 only if `picked` is not enough |
-| backtest-vendors, -escapes, -unmatched, -lane-picker | The report has per-lane counts only (`LaneScore`, `BacktestLaneRun`, `crates/orbyn-contracts/src/crew_backtest/est.rs`); no per-escape rows, no builder-vendor split, no unmatched-finding split, no lane-picker read | Eng 2 |
+| backtest-vendors, -escapes, -unmatched, -lane-picker | The report has per-lane counts only (`LaneScore`, `BacktestLaneRun`, `crates/orbyn-contracts/src/crew_backtest.rs`); no per-escape rows, no builder-vendor split, no unmatched-finding split, no lane-picker read | Eng 2 |
 | escape-dashboard, escape-route-shifted | `GET /api/crew/escapes/report` is not built (not in the route table); the Router does not read escapes (owner decision, v1) | Eng 2 |
 | mergequeue-forecast | The frame's forecast is from a dependency graph that does not exist. The service has a different forecast, a dry-run of queued merges (`AutopilotForecast.conflicts`, `autopilot.rs`, tests named in pass 204), which no web module reads (web never calls `/api/crew/autopilot/merge-queue` except its resolve POST). Needs a design decision, then a web draw | Designer, then Eng 1 |
 | kc10-notify-task-stopped | The service's trip-wire reason is always "A trip wire stopped the task." (`needs_you.rs`), not a budget stop | Eng 2 |
@@ -70,7 +70,7 @@ No Crew frame is rejected: the only "reject" notes in the audit passes are the b
 | lessons-edit-saving, lessons-list-narrow, lessons-edit-narrow | Built in the web; the frames say no test asserts them (read at `ab1c3ba5f`). Test-only work | S each |
 | needs-one-source-merge-gate-waiting (Board card) | The board shows the card's `reason` as a fallback, but no test names this kind (`kc3.test.tsx` falls back for unknown kinds). A test and, if wanted, a fixed sentence "A merge waits for your release." Service: `tests/needs_you.rs:803` | S |
 | Layout-only frames (service not involved): kc8-resumed-card-narrow, kc8-resumed-inbox-narrow, kc4-low-disk-floor-narrow, kc10-notify-settings-denied-narrow, background-create-daily-narrow, background-create-daily-range-narrow, watch-setup-narrow, capacity-settings-editor-narrow, capacity-narrow-panel, capacity-narrow-window, capacity-coverage-narrow-panel, capacity-coverage-narrow-window, backtest-narrow-panel, backtest-narrow-window, escape-detail-narrow, escape-detail-tooling-narrow | Pure CSS and layout on pages that already draw. The escape pair is called out in its own frame as a clip at 640 px today (#1667); I did not check that. Mount of the capacity and backtest panel versions is **unverified** | S each |
-| flow-task-wide, lane-add, crew-board-moved | Target design or animation only; no service dependence found, not ranked | - |
+| lane-add (UI only), crew-board-moved | lane-add needs a route (see blocked list); crew-board-moved is motion only | - |
 
 ## Unverified (summary)
 
