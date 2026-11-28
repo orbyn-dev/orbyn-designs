@@ -1043,6 +1043,7 @@ exec(compile(open(os.path.join(HERE, "fix_crew_pass_190.py"), encoding="utf-8").
 exec(compile(open(os.path.join(HERE, "fix_crew_pass_192.py"), encoding="utf-8").read(), "fix_crew_pass_192.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_pass_194.py"), encoding="utf-8").read(), "fix_crew_pass_194.py", "exec"), globals())
 exec(compile(open(os.path.join(HERE, "fix_crew_pass_195.py"), encoding="utf-8").read(), "fix_crew_pass_195.py", "exec"), globals())
+exec(compile(open(os.path.join(HERE, "fix_crew_pass_197.py"), encoding="utf-8").read(), "fix_crew_pass_197.py", "exec"), globals())
 
 # ---------------------------------------------------------------- assemble
 def build():
