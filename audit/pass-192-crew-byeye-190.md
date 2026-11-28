@@ -16,4 +16,4 @@ Built by `kit/fix_crew_pass_192.py` (wired last in `kit/crew.py`, asserted repla
 
 Rendered with `tools/frame-pixels.mjs` and scanned with `tools/frame-contrast-overlap.mjs` (fresh headless Chrome per theme, scratch copy with `<meta charset="utf-8">`): min contrast 5.34 (Light), 5.69 (Dark), 6.18 (Dim), none under 4.5; injected-overlap proof flagged. Flagged overlaps all intended: dialogs over the Lessons list (scrim), the repository menus of the two picker frames, and the Skills cards' two-line clamp (`vclip`). Numbers in the capacity frames add up (areas, engines, low).
 
-Looked at by eye: every frame once in at least one theme, the five changed kc9 frames and the notify frames in Light, Dark and Dim as far as listed in the PR. No other defect found.
+Looked at by eye (Read on the PNG): every one of the 43 frames in one theme (Light, Dark or Dim, spread across them), plus the changed confirm and dismiss-confirm in Light and Dark. Not viewed by eye: the other two themes of most frames (covered by the contrast and overlap scan only). No other defect found.
