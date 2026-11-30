@@ -3,10 +3,14 @@
 A small helper, no CLI. PAGE1 is the frozen first review page; PAGE2 is the second
 page for frames added after PAGE1 reached the artifact size cap.
 
-ensure_page2() builds PAGE2 from PAGE1's head, icon sprites and header on first use.
-add_group() and insert_section() change an HTML string and return it, so a pass can
-write the file once at the end. add_group(title), with no html argument, reads and
-writes PAGE2 directly.
+ensure_page2() builds PAGE2 from PAGE1's head, icon sprites and header on first use,
+and gives it the skeleton the publishing platform adds around page 1. Page 1 itself
+stays without the skeleton: the platform wraps it.
+
+upgrade_page2_skeleton() upgrades a page 2 built before the skeleton was carried in
+the file. add_group() and insert_section() change an HTML string and return it, so a
+pass can write the file once at the end. add_group(title), with no html argument,
+reads and writes PAGE2 directly.
 """
 import os
 import re
@@ -14,6 +18,20 @@ import re
 HERE = os.path.dirname(os.path.abspath(__file__))
 PAGE1 = os.path.join(os.path.dirname(HERE), 'artifacts', 'engineer-designs.html')
 PAGE2 = os.path.join(os.path.dirname(HERE), 'artifacts', 'engineer-designs-2.html')
+
+# Exactly the skeleton the publishing platform puts around page 1. An extra page
+# file is not wrapped by the tool, so page 2 carries these bytes itself.
+SKELETON_HEAD = (
+    '<!doctype html><html><head><meta charset=utf8>'
+    '<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">'
+    '<style>:root{color-scheme:light;box-sizing:border-box;'
+    'padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}'
+    'html{scroll-padding-top:env(safe-area-inset-top,0px)}'
+    'body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;'
+    'background:#fff;color:#000}img{max-width:100%}'
+    '[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>\n'
+)
+SKELETON_TAIL = '\n\n</body></html>'
 
 TITLE2 = 'Orbyn Engineer Designs 2'
 INTRO2 = ('More screens for Orbyn Engineer Designs. Same tokens, sidebar, settings pane, rows and dialogs as page 1; '
@@ -53,10 +71,40 @@ def section_ids(html):
     return [m.group(1) for m in re.finditer(SECTION_RE, html, re.S)]
 
 
+def _assert_skeleton(html):
+    """The page-2 file carries the platform skeleton, whole, once, at its ends."""
+    assert html.startswith(SKELETON_HEAD), 'page 2 does not start with the skeleton'
+    assert html.endswith(SKELETON_TAIL), 'page 2 does not end with the skeleton tail'
+    assert not html.endswith('\n'), 'page 2 has a trailing newline after </html>'
+    assert html.count('<!doctype html>') == 1, html.count('<!doctype html>')
+    assert html.count('</body></html>') == 1, html.count('</body></html>')
+
+
+def upgrade_page2_skeleton():
+    """Wrap PAGE2 in the platform skeleton if it does not have one.
+
+    Idempotent: a file that already starts with a doctype is left alone. Returns
+    the page-2 text that is now on disk.
+    """
+    if not os.path.exists(PAGE2):
+        return ensure_page2()
+    html = _read(PAGE2)
+    if html.startswith('<!doctype html>'):
+        return html
+    out = SKELETON_HEAD + html + SKELETON_TAIL
+    _assert_skeleton(out)
+    _write(PAGE2, out)
+    return out
+
+
 def ensure_page2():
-    """Return PAGE2's text, building it from PAGE1 the first time."""
+    """Return PAGE2's text with the platform skeleton, building it on first use."""
     if os.path.exists(PAGE2):
-        return _read(PAGE2)
+        html = _read(PAGE2)
+        if not html.startswith('<!doctype html>'):
+            html = upgrade_page2_skeleton()
+        _assert_skeleton(html)
+        return html
 
     page1 = _read(PAGE1)
     nav_start = page1.index(NAV_OPEN)
@@ -92,11 +140,14 @@ def ensure_page2():
     assert html.count(nav) == 1
     assert read_sections(html) == {}
     assert html.count('<script') == page1.count('<script')
+    html = SKELETON_HEAD + html + SKELETON_TAIL
+    _assert_skeleton(html)
     _write(PAGE2, html)
     return html
 
 
 def write_page2(html):
+    _assert_skeleton(html)
     _write(PAGE2, html)
 
 
@@ -108,15 +159,17 @@ def add_group(title, html=None):
     """
     write = html is None
     if html is None:
-        html = _read(PAGE2)
+        html = upgrade_page2_skeleton()
+    _assert_skeleton(html)
     groups = re.findall(r'<p class="group-h">(.*?)</p>', html)
     if groups and groups[-1] == title:
         return html
     at = html.index(NOTE_OPEN)
     new = html[:at] + '<p class="group-h">%s</p>\n  ' % title + html[at:]
     assert new.count('<p class="group-h">%s</p>' % title) == 1
+    _assert_skeleton(new)
     if write:
-        _write(PAGE2, new)
+        write_page2(new)
     return new
 
 
@@ -127,6 +180,7 @@ def insert_section(html, section, after_id=None, toc_title=None):
     Otherwise (a page-1 sibling, or None) they go at the end of the last group.
     Idempotent by section id: an identical section with its one TOC link is a no-op.
     """
+    _assert_skeleton(html)
     m = re.match(r'<section id="([^"]+)">', section)
     assert m, 'section id'
     sid = m.group(1)
@@ -178,4 +232,5 @@ def insert_section(html, section, after_id=None, toc_title=None):
         assert ids[ids.index(after_id) + 1] == sid, (after_id, sid)
     else:
         assert ids[-1] == sid, sid
+    _assert_skeleton(new)
     return new
