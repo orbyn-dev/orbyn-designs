@@ -4,7 +4,7 @@
 Page 1 (artifacts/engineer-designs.html) is at the artifact size cap, so the five new
 frames go to artifacts/engineer-designs-2.html. Page 1 changes by one TOC link only.
 
-Page 2, created by kit/page2.py:
+Page 2, created by kit/page2.py and carrying the platform skeleton:
   group "Settings · Maintenance (continued)"
   s-x-maint-requests         the Processes group, then Recent requests (open, 7 rows)
   s-x-maint-requests-empty   the same group with "No requests yet."
@@ -289,7 +289,9 @@ page1_ids = set(page2.read_sections(page1_before))
 for sid in NEW:
     assert sid not in page1_ids, sid
 
-page2_before = page2.ensure_page2()
+# The page-2 file on main was built before it carried the platform skeleton.
+# Upgrade it first; the insertions below stay inside the skeleton.
+page2_before = page2.upgrade_page2_skeleton()
 page2_after = page2.add_group(GROUP, page2_before)
 for sid in NEW:
     page2_after = page2.insert_section(page2_after, NEW_SECTIONS[sid], AFTER[sid], NEW[sid][0])
