@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Pass 372: 25 chip-less frames the app does not draw get a Planned chip and a plain label. Idempotent; --dry-run; --out-page1/--out-page2."""
+"""Pass 372: 31 chip-less frames the app does not draw get a Planned chip and a plain label. Idempotent; --dry-run; --out-page1/--out-page2."""
 import os, re, sys
 from html.parser import HTMLParser
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -36,7 +36,7 @@ def find(pages, i):
 def rep(sec, old, new, fid, count=1):
     if sec.count(old) != count: fail('%s: expected %d of %r, found %d' % (fid, count, old[:80], sec.count(old)))
     return sec.replace(old, new)
-NFTB = ['provider-cursor','provider-cursor-signout','provider-grok','provider-antigravity','provider-pi','provider-muse','provider-fx','changes-staged','runpage-verify']
+NFTB = ['provider-cursor','provider-cursor-signout','provider-grok','provider-antigravity','provider-pi','provider-muse','provider-fx','changes-staged','runpage-verify','enginehost-signin-states','enginehost-signin-cursor','enginehost-signin-codex','enginehost-signin-antigravity','english-redacted','x-chat-suggest']
 DECISION = ['pr-detail-checks','x-browser-console','explorer-filter','preview-more-clear-confirm','preview-more-clear-done','preview-more-window','redact-off-indicator','redact-ledger','runpage-other-device','summary-crew-collapsed','summary-crew-expanded','summary-crew-running','summary-crew-failed','summary-crew-stale','summary-crew-empty','summary-crew-narrow']
 IDS = NFTB + DECISION
 CHIP = '<span class="sbb-label">Planned</span>'
