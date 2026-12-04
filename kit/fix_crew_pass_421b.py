@@ -161,6 +161,9 @@ ids = re.findall(r'<section id="([^"]+)"', out)
 assert len(ids) == len(set(ids)), 'duplicate section id'
 dup = lambda s: {k for k, v in Counter(re.findall(r'\bid="([^"]+)"', s)).items() if v > 1}
 assert dup(out) == dup(t), ('duplicate id introduced', dup(out) - dup(t))
+OLDS='Display only: nothing reads the counts.'
+assert out.count(OLDS)==1
+out=out.replace(OLDS,'Display only: the counts do not affect Router decisions in v1.')
 assert out.count(PIN) == 2
 if args.dry_run:
     print('dry run ok'); sys.exit(0)
