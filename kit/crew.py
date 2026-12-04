@@ -3,7 +3,7 @@
 The page reuses the head (tokens, CSS, icons, theme switch script: kit/crew_head_pinned.html) and the shell
 markup (unified title row, sidebar, thread, side panel: kit/crew_shell_pinned.html, a snapshot of the Engineer
 Designs made by kit/crew_shell_snapshot.py), so Crew is drawn in the same pieces and never forks a second chat.
-Idempotent: re-running rewrites the same file. Rebuild: `python3 kit/crew.py` from the repository root (no environment variable, no other input than kit/).
+NOT RERUN since pass 407: artifacts/crew-designs.html is the source of truth and is changed only by the idempotent kit/fix_crew_pass_*.py scripts; a rebuild drops those passes. Before that it was idempotent. Rebuild: `python3 kit/crew.py` from the repository root (no environment variable, no other input than kit/).
 Resync with a newer Engineer shell: `python3 kit/crew_shell_snapshot.py [--ref <ref>]`, then rebuild and look at the frames that moved.
 Part 1: decisions, placement, Crew map, Taskboard. Part 2: Flow (crew_flow.py). Part 3: levels, join, leases, lanes, route, Needs you (crew_part3.py).
 """
