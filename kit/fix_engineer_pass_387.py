@@ -54,6 +54,8 @@ def main():
         p, m = find(pages, fid); sec = m.group(0)
         if PIN in sec: done += 1; continue
         if fid == 'runpage-publish-menu':
+            sec = rep(sec, '<div class="pf-opt"><span class="pf-cb on"><svg class="ic sm" aria-hidden="true"><use href="#i-check"/></svg></span><div>Plan<small>6 steps with their owners.</small></div><span class="pf-sz">2 KB</span></div>', '<div class="pf-opt pf-dis"><span class="pf-cb"></span><div>Plan<span class="st planned">Planned</span><small>Not on the run page yet.</small></div><span class="pf-sz"></span></div>', fid)
+            sec = rep(sec, '<div class="pf-opt"><span class="pf-cb"></span><div>Diff<small>Off. It is already in the pull request.</small></div><span class="pf-sz">9 KB</span></div>', '<div class="pf-opt pf-dis"><span class="pf-cb"></span><div>Diff<span class="st planned">Planned</span><small>Not on the run page yet.</small></div><span class="pf-sz"></span></div>', fid)
             sec = rep(sec, ' The plan, route, checks and findings are on; the diff (already in the pull request) and the prompt (it can hold private context) are off.', ' The checks, route and findings are on; the prompt (it can hold private context) is off. The plan and the diff are drawn as Planned rows that cannot be turned on.', fid)
         h = re.match(r'<section id="%s"><h2>([^<]*)</h2><p>' % re.escape(fid), sec)
         if not h: fail(fid + ': h2 is not chip-less plain text')
