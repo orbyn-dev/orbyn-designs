@@ -1717,7 +1717,7 @@ def sec_card():
     body = '<div class="pair">%s%s%s</div>' % (fig(DESK, card_frame("d", "cd-d")), fig(PHON, card_frame("p", "cd-p")),
                                                 fig("Phone, 375 by 740, end of the page", phone_studio("cd-p2", "card", end=True, watch="Watch the story")))
     cap = ("The card page at /{login}/card?year=: the studio on its own with no story chrome, a header with the wordmark and the theme icon button, and Watch the story in place of Watch again. "
-           "On phone the footer Public GitHub data only. Nothing is stored. closes the page after the links, under a sticky Share... and Save image bar. "
+           "On phone the footer, Public GitHub data only. Nothing is stored., closes the page after the links, under a sticky Share... and Save image bar. "
            "Compare with someone is not offered for the sample.")
     return section("recap-card-page", "Card page", cap, body + animline(
         POSTER_IN.replace("fly in from the Persona grid's last positions", "assemble from nothing (design assumption: the card page has no story to carry them in)")))
@@ -1793,9 +1793,9 @@ def sec_no_activity():
     body = ('<div class="pair">%s%s</div><div class="pair">%s%s</div>'
             % (fig("Summary, " + DESK, summary_frame("d", "na-sd", "quiet")), fig("Summary, " + PHON, summary_frame("p", "na-sp", "quiet")),
                fig("Card page, " + DESK, card_frame("d", "na-cd", "quiet")), fig("Card page, " + PHON, card_frame("p", "na-cp", "quiet"))))
-    cap = ("A person with no public activity in the year, on the Summary and on the card page: the persona is Quiet year with the line A quiet year. Next year is yours., "
-           "all 365 days are ghost squares, and the six stats read zero. There is no highlight cell, because no day is busiest, and the language bar is one empty ghost bar. "
-           "Design assumption: design.md does not draw this case; the busiest day reads None, the year shown is 2021, and the studio offers only the Calendar template, because the other two would draw empty art.")
+    cap = ("A person with no public activity in the year, on the Summary and on the card page: the persona is Quiet year with the line “A quiet year. Next year is yours.” and "
+           "all 365 days are ghost squares, the six stats read zero. There is no highlight cell, because no day is busiest, and the language bar is one empty ghost bar. "
+           "Design assumption: design.md does not draw this case; the busiest day reads None, the year shown is 2021, and the studio draws no Template row, because with one template there is nothing to choose; only Calendar applies, because the other two would draw empty art.")
     return section("recap-no-activity", "No activity", cap, body
                    + animline("with no active day there is nothing to rank, so the ghost cells appear together on a 330 ms colour cross-fade (design assumption) and the text rises 10 px and fades in over 420 ms with cubic-bezier(.16,1,.3,1)."))
 
@@ -2372,11 +2372,12 @@ def panel_el(fid, tpl="calendar", kind="sample", variant="full", watch="Watch ag
     tpls = TEMPLATES4 if kind != "quiet" else TEMPLATES4[:1]
     thumbs = "".join(thumb_btn(t, fid, kind, t == tpl, 98, 128) for t, _ in tpls)
     pto = "".join('<button type="button" class="ghost">%s%s</button>' % (n, ICON_OUT) for n in POST_TO)
-    return ('<div class="pnl"><div><h4>Template</h4><div class="tgrid" role="group" aria-label="Template">%s</div></div>'
+    tsec = '' if kind == "quiet" else '<div><h4>Template</h4><div class="tgrid" role="group" aria-label="Template">%s</div></div>' % thumbs
+    return ('<div class="pnl">%s'
             '<div><h4>Format</h4>%s</div>'
             '<div><h4>Share</h4>%s</div>'
             '<div><h4>Post to</h4><div class="pto">%s</div></div>%s</div>'
-            % (thumbs, chips_el(fid), share_sec(variant, status), pto, links_el(person, watch)))
+            % (tsec, chips_el(fid), share_sec(variant, status), pto, links_el(person, watch)))
 
 
 def studio_d(uid, tpl="calendar", fid="post", kind="sample", ph=640, **kw):
@@ -2412,6 +2413,9 @@ def phone_studio(uid, mode, kind="sample", end=False, tpl="calendar", fid="post"
         (24, links_el(person, watch)),
     ]
     gaps = [14, 14, 14, 18]
+    if kind == "quiet":
+        del blocks[1]
+        gaps = [14, 14, 18]
     body, total = "", 0
     for i, (h, html) in enumerate(blocks):
         gp = gaps[i] if i < len(gaps) else 0
