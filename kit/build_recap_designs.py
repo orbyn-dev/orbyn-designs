@@ -38,7 +38,7 @@ THEMES = {
         "--th-btn-ghost-bg-hover": "rgba(0,0,0,0.025)",
         "--st-danger-fg": "#dc2626", "--st-danger-bg": "rgba(239,68,68,0.1)",
         "--st-danger-bd": "rgba(239,68,68,0.2)",
-        "--hl": "oklch(62.3% 0.214 259.815)", "--hl-tx": "color-mix(in oklab, oklch(62.3% 0.214 259.815) 78%, #000)", "--cell-ghost-alpha": "0.07",
+        "--own-alpha": "0.90", "--hl": "oklch(62.3% 0.214 259.815)", "--hl-tx": "color-mix(in oklab, oklch(62.3% 0.214 259.815) 78%, #000)", "--cell-ghost-alpha": "0.07",
         "color-scheme": "light",
     },
     "dark": {
@@ -60,7 +60,7 @@ THEMES = {
         "--th-btn-ghost-bg-hover": "rgba(255,255,255,0.04)",
         "--st-danger-fg": "#f04848", "--st-danger-bg": "rgba(239,68,68,0.1)",
         "--st-danger-bd": "rgba(239,68,68,0.2)",
-        "--hl": "oklch(70.5% 0.213 47.604)", "--hl-tx": "oklch(70.5% 0.213 47.604)", "--cell-ghost-alpha": "0.1",
+        "--own-alpha": "0.82", "--hl": "oklch(70.5% 0.213 47.604)", "--hl-tx": "oklch(70.5% 0.213 47.604)", "--cell-ghost-alpha": "0.1",
         "color-scheme": "dark",
     },
     "dim": {
@@ -82,7 +82,7 @@ THEMES = {
         "--th-btn-ghost-bg-hover": "rgba(255,255,255,0.05)",
         "--st-danger-fg": "hsl(4 82% 67%)", "--st-danger-bg": "hsl(4 72% 54% / .20)",
         "--st-danger-bd": "hsl(4 68% 58% / .34)",
-        "--hl": "hsl(82 64% 72%)", "--hl-tx": "hsl(82 64% 72%)", "--cell-ghost-alpha": "0.1",
+        "--own-alpha": "0.85", "--hl": "hsl(82 64% 72%)", "--hl-tx": "hsl(82 64% 72%)", "--cell-ghost-alpha": "0.1",
         "color-scheme": "dark",
     },
 }
@@ -2954,7 +2954,7 @@ def lang_field(v, W, pa, pb):
                 else:
                     n_ = lang_cells_n(days)
                     cells = "".join(cell(bx + j * pitch, y - 12, pitch, None, colr) for j, _ in enumerate(range(n_)))
-                    out.append('<g%s>%s</g>' % ("" if shared else ' opacity=".4"', cells))
+                    out.append('<g%s>%s</g>' % ("" if shared else ' style="opacity:var(--own-alpha)"', cells))
                     out.append('<text class="mn tmu" x="%s" y="%s" font-size="13">%d%%</text>' % (g(bx + n_ * pitch + 8), g(y), share))
         Hh = 22 + len(rows) * pitch_y - 14
     else:
@@ -2979,7 +2979,7 @@ def lang_field(v, W, pa, pb):
                 else:
                     n_ = lang_cells_n(days)
                     cells = "".join(cell(14 + j * pitch, yy - 2, pitch, None, colr) for j in range(n_))
-                    out.append('<g%s>%s</g>' % ("" if shared else ' opacity=".4"', cells))
+                    out.append('<g%s>%s</g>' % ("" if shared else ' style="opacity:var(--own-alpha)"', cells))
                     out.append('<text class="mn tmu" x="%s" y="%s" font-size="12">%d%%</text>' % (g(14 + n_ * pitch + 6), g(yy + 8), share))
         Hh = 16 + len(rows) * pitch_y - 10
     return Hh, "".join(out)
@@ -2991,7 +2991,7 @@ def scene_c5(v, pa=PA, pb=PB):
     html, h = head_block(v, "You both write TypeScript.")
     b.add("headline", html, h, P["gap_w"])
     b.add("key", key_html(pa, pb), 20, P["gap_c"])
-    cap, ch = cap_block("Each square is 5 active days. Shared languages are in full colour; a language only one of you writes is fainter.", 1 if v == "d" else 3)
+    cap, ch = cap_block("Each square is 5 active days. Shared languages are in full colour; a language only one of you writes is a little fainter and tagged Only @login.", 1 if v == "d" else 3)
     Hh, inner = lang_field(v, P["stage"], pa, pb)
     b.add("field", svg(P["stage"], Hh, inner, "Language rows: shared languages first, then each person's own, as rows of squares for each person"), Hh, P["gap_c"])
     b.add("caption", cap, ch)
@@ -3065,7 +3065,7 @@ CSCENES = [
      "A key names both people beside their colours and the caption names each person's busiest weekday. On phone this is segment 3 of 6 (scene 4).",
      "Cells regroup into bars on the field spring with a wave spread of 520 ms. Each person's busiest total counts up over 900 to 1100 ms. The old columns lower first, then the cells regroup. Dwell 8000 ms on phone (two-line caption)."),
     ("05-languages", "Compare 5: Languages", scene_c5, 5,
-     "The Languages scene at rest: labelled rows (swatch, name, a row of squares per person, share), the shared languages (TypeScript and Rust) first on the same row index in full language colour, then each person's own at 0.4 alpha with the tag Only @login, the other person's column showing that row as ghost squares. "
+     "The Languages scene at rest: labelled rows (swatch, name, a row of squares per person, share), the shared languages (TypeScript and Rust) first on the same row index in full language colour, then each person's own at the token --own-alpha with the tag Only @login, the other person's column showing that row as ghost squares. The alpha is computed per theme as the lowest value at which the blended own-language colours (Python, Go, JavaScript, Swift) reach 3:1 against the page: Light 0.90, Dark 0.82, Dim 0.85 (0.4 gave 1.1 to 3.1:1). Colours that cannot reach 3:1 even at full alpha are the language's own limit, not the fade: on Light, Go is 2.5:1 and JavaScript 1.3:1, so the tag and the text carry those rows. "
      "The headline names a shared language. Labelled rows keep every square above 10 px on phone, where two year-long grids side by side would not. On phone this is segment 4 of 6 (scene 5).",
      "Rows fill square by square with a wave spread of 700 ms, shared rows first. Shares count up over 900 to 1100 ms. Dwell 8000 ms on phone."),
     ("06-scorecard", "Compare 6: Scorecard", scene_c6, 6,
@@ -3178,6 +3178,35 @@ def flow3(top, mid, bot, x, y, w, h, gap):
     return out
 
 
+def cscore_line(x, y, w, rows, pitch, N=12):
+    """Wide: one column of rows on a single line each, the label between the two bars."""
+    out = []
+    vw, lw = 176, 290
+    cx = x + w / 2.0
+    pc = (w / 2.0 - lw / 2.0 - vw - 16) / N
+    for r, (lab, a, bb, ta, tb) in enumerate(rows):
+        yy = y + r * pitch
+        mid = yy + pitch / 2.0
+        mx = max(a, bb) or 1
+        na = N if a == mx else (max(1, int(N * a / float(mx) + 0.5)) if a else 0)
+        nb = N if bb == mx else (max(1, int(N * bb / float(mx) + 0.5)) if bb else 0)
+        top = mid - pc * 0.84 / 2.0
+        for j in range(na):
+            out.append(cell(cx - lw / 2.0 - (j + 1) * pc, top, pc, "l4"))
+        for j in range(nb):
+            out.append(cell(cx + lw / 2.0 + j * pc, top, pc, "k4"))
+        if a == 0:
+            for j in range(3):
+                out.append(cell(cx - lw / 2.0 - (j + 1) * pc, top, pc, "l0"))
+        if bb == 0:
+            for j in range(3):
+                out.append(cell(cx + lw / 2.0 + j * pc, top, pc, "l0"))
+        out.append(_t(cx, mid + 12, MINT, lab, "pfm", anchor="middle"))
+        out.append(_t(x, mid + 14, CVAL, ta if a else "None", "pft" if a else "pfm", 500, ls="-0.02em"))
+        out.append(_t(x + w, mid + 14, CVAL, tb if bb else "None", "pfhc" if bb else "pfm", 500, anchor="end", ls="-0.02em"))
+    return out
+
+
 def cscore_draw(x, y, w, rows, pitch, N, pa, pb):
     out = []
     vw = 170
@@ -3210,8 +3239,12 @@ def cscore_draw(x, y, w, rows, pitch, N, pa, pb):
 def cscore_blk(Z, w, pa, pb, wide, story=False):
     rows = rows_of(pa, pb)
     if wide:
-        cw = (w - 48) / 2.0
-        return Bk(3 * 86 - 4, lambda x, y, ww, hh: cscore_draw(x, y, cw, rows[:3], 86, 7, pa, pb) + cscore_draw(x + cw + 48, y, cw, rows[3:], 86, 7, pa, pb))
+        mn = 5 * 60
+
+        def fnw(x, y, ww, hh):
+            pitch = min(72, hh / 5.0)
+            return cscore_line(x, y + (hh - 5 * pitch) / 2.0, ww, rows, pitch)
+        return Bk(mn, fnw, flex=1, minh=mn)
     if story:
         return Bk(5 * 132 - 10, lambda x, y, ww, hh: cscore_draw(x, y, ww, rows, 132, 16, pa, pb))
     mn = 5 * 82 - 10
@@ -3279,7 +3312,9 @@ def cpost_svg(uid, tpl, fid, kind="sample", thumb=False, swap=False):
     story = fid == "story"
     if tpl == "scorecard":
         nb, rb, cb = cnames_blk(Z, inner_w, pa, pb, not wide), cscore_blk(Z, inner_w, pa, pb, wide, story), ccals_blk(inner_w, pa, pb, wide)
-        if story:
+        if wide:
+            parts = flow([hb, nb, rb], M, M, inner_w, H - 2 * M, 16)  # Wide drops the calendars: five single-line rows read better than a 3 and 2 split with a thin strip
+        elif story:
             parts = flow3([hb, nb], [rb], [cb], M, M, inner_w, H - 2 * M, 30)
         else:
             parts = flow([hb, nb, rb, cb], M, M, inner_w, H - 2 * M, 16 if wide else 30, None if wide else 70)
@@ -3498,8 +3533,8 @@ def sec_compare_posters():
     frame2 = '<div class="frame d board"><div class="tiles" style="flex-wrap:wrap;padding:24px 36px;height:auto">%s</div></div>' % tiles
     cap = ("Both compare templates in the three formats, Post 1080 by 1350, Story 1080 by 1920 and Wide 1200 by 630, at 22% scale with the size above each, then in Light, Dark and Dim at 1/3 scale. "
            "Each cell is restacked for its shape, not scaled; the Story posters are laid out on purpose in three bands, the header and names at the top, the five rows in the middle and the calendars on the bottom edge, rather than packed at the top. The first person is ink and the second is the theme's --hl in every theme, with the name beside its colour square. "
-           "Design assumption: the Wide Scorecard shows the five rows in two columns (three and two) with shorter bars (seven squares) and the two mini calendars side by side, and the Wide Side by side drops the calendars, because five rows and two calendars cannot be 34 px on 630 px. "
-           "Recommendation: the Wide formats are the first to cut for comparisons; the bars are short and a link preview is not built.")
+           "Design assumption: the Wide Scorecard drops the calendars and sets the five rows in one column, each on a single line with the label between the two bars of twelve squares, because five rows plus two calendars cannot be 34 px on 630 px; at full size the earlier three-and-two split with a thin calendar strip was cramped and uneven, and one column with longer bars reads better. The Wide Side by side also has no calendars, five stat lines per person at 44 px. "
+           "Recommendation: the Wide formats are the first to cut for comparisons, since each shows less than Post. A link preview is not built.")
     return section("recap-compare-posters", "Compare posters", cap,
                    fig("Formats, desktop width 1280 (taller than 800, scrolls with the page)", frame1) + fig("Themes, desktop width 1280", frame2)
                    + animline("nothing; the posters are stills. A theme change recolours cells over about 330 ms."))
