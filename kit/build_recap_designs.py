@@ -38,7 +38,7 @@ THEMES = {
         "--th-btn-ghost-bg-hover": "rgba(0,0,0,0.025)",
         "--st-danger-fg": "#dc2626", "--st-danger-bg": "rgba(239,68,68,0.1)",
         "--st-danger-bd": "rgba(239,68,68,0.2)",
-        "--hl": "oklch(62.3% 0.214 259.815)", "--cell-ghost-alpha": "0.07",
+        "--hl": "oklch(62.3% 0.214 259.815)", "--hl-tx": "color-mix(in oklab, oklch(62.3% 0.214 259.815) 78%, #000)", "--cell-ghost-alpha": "0.07",
         "color-scheme": "light",
     },
     "dark": {
@@ -60,7 +60,7 @@ THEMES = {
         "--th-btn-ghost-bg-hover": "rgba(255,255,255,0.04)",
         "--st-danger-fg": "#f04848", "--st-danger-bg": "rgba(239,68,68,0.1)",
         "--st-danger-bd": "rgba(239,68,68,0.2)",
-        "--hl": "oklch(70.5% 0.213 47.604)", "--cell-ghost-alpha": "0.1",
+        "--hl": "oklch(70.5% 0.213 47.604)", "--hl-tx": "oklch(70.5% 0.213 47.604)", "--cell-ghost-alpha": "0.1",
         "color-scheme": "dark",
     },
     "dim": {
@@ -82,7 +82,7 @@ THEMES = {
         "--th-btn-ghost-bg-hover": "rgba(255,255,255,0.05)",
         "--st-danger-fg": "hsl(4 82% 67%)", "--st-danger-bg": "hsl(4 72% 54% / .20)",
         "--st-danger-bd": "hsl(4 68% 58% / .34)",
-        "--hl": "hsl(82 64% 72%)", "--cell-ghost-alpha": "0.1",
+        "--hl": "hsl(82 64% 72%)", "--hl-tx": "hsl(82 64% 72%)", "--cell-ghost-alpha": "0.1",
         "color-scheme": "dark",
     },
 }
@@ -558,6 +558,11 @@ import math
 HANDLE = "sample-person-example"
 PERSON = "Sample Person"
 N_SEG = 11  # ten scenes plus the summary that pass 3 adds
+SEGS = {"d": None, "p": None}  # a story with a different count per view (the comparison skips In depth on phone)
+
+
+def nseg(v):
+    return SEGS[v] or N_SEG
 
 WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 WDF = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
@@ -787,7 +792,7 @@ def story_inner(v, k, body, hint=False, overlay=False):
     assert tot <= av, "scene overflows: %s %s %d > %d" % (v, [i[0] for i in body.items], tot, av)
     pad = (av - tot) // 2
     segs = "".join('<span class="sg"><i style="width:%s"></i></span>' % ("100%" if n < k else "60%" if n == k else "0")
-                   for n in range(1, N_SEG + 1))
+                   for n in range(1, nseg(v) + 1))
     items, y = "", P["chrome"] + pad
     boxes = []
     for idx, (name, html, h, gp) in enumerate(body.items):
@@ -800,7 +805,7 @@ def story_inner(v, k, body, hint=False, overlay=False):
               '<div class="sbt" style="margin-top:%dpx"><span class="tag">Sample data</span><span class="sp"></span>%s'
               '<button type="button" class="ib" aria-label="Pause">%s</button>'
               '<button type="button" class="ib" aria-label="Close">%s</button></div></div>'
-              % (P["chrome"], P["bar_top"], N_SEG, k, segs, P["bar_btn"], theme_btn(), ico_pause(), ico_close()))
+              % (P["chrome"], P["bar_top"], nseg(v), k, segs, P["bar_btn"], theme_btn(), ico_pause(), ico_close()))
     out = ('<div class="st" style="padding:0 %dpx"><div class="sin">%s<div class="sb" style="height:%dpx;padding-top:%dpx">%s</div></div>%s</div>'
            % (P["gut"], chrome, av, pad, items,
               '<div class="hint">Tap or press &rarr; to continue</div>' if hint else ""))
@@ -2361,13 +2366,13 @@ def studio_d(uid, tpl="calendar", fid="post", kind="sample", ph=640, **kw):
 
 def story_chrome(v):
     P = VP[v]
-    segs = "".join('<span class="sg"><i style="width:100%"></i></span>' for _ in range(N_SEG))
+    segs = "".join('<span class="sg"><i style="width:100%"></i></span>' for _ in range(nseg(v)))
     return ('<div class="sch" style="height:%dpx;padding-top:%dpx">'
             '<div class="seg" role="progressbar" aria-label="Story progress" aria-valuemin="1" aria-valuemax="%d" aria-valuenow="%d">%s</div>'
             '<div class="sbt" style="margin-top:%dpx"><span class="sp"></span>%s'
             '<button type="button" class="ib" aria-label="Pause">%s</button>'
             '<button type="button" class="ib" aria-label="Close">%s</button></div></div>'
-            % (P["chrome"], P["bar_top"], N_SEG, N_SEG, segs, P["bar_btn"], theme_btn(), ico_pause(), ico_close()))
+            % (P["chrome"], P["bar_top"], nseg(v), nseg(v), segs, P["bar_btn"], theme_btn(), ico_pause(), ico_close()))
 
 
 LINKS_H = {"h": 24}
@@ -2630,14 +2635,14 @@ PASS4_NAV = [("recap-studio", "Studio"), ("recap-studio-templates", "Templates")
 # ================================================================ pass 6: compare
 HANDLE_B = "sample-friend-example"
 PERSON_B = "Sample Friend"
-N_SEG_C = 7  # the comparison keeps its own segment count: six scenes plus the final page
+N_SEG_C = {"d": 7, "p": 6}  # desktop: six scenes plus the final page; phone skips In depth, so six segments
 
 
 class Per(object):
     pass
 
 
-def make_per(name, handle, counts, prs, rev, stars, langs):
+def make_per(name, handle, counts, prs, rev, langs):
     p = Per()
     p.name, p.handle, p.counts = name, handle, counts
     anyc = any(counts)
@@ -2650,7 +2655,7 @@ def make_per(name, handle, counts, prs, rev, stars, langs):
         cur = cur + 1 if c else 0
         best = max(best, cur)
     p.streak = best
-    p.prs, p.rev, p.stars = prs, rev, stars
+    p.prs, p.rev = prs, rev
     p.langs = langs
     p.wd_it = [[] for _ in range(7)]
     p.wd_tot, p.wd_days = [0] * 7, [0] * 7
@@ -2704,12 +2709,12 @@ def sample_year_b():
 COUNTS_B = sample_year_b()
 LANGS_B_SRC = [("TypeScript", "#3178c6", 4100), ("Swift", "#f05138", 3300), ("Rust", "#dea584", 2600)]
 _ACT_B = sum(1 for c in COUNTS_B if c)
-PA = make_per(PERSON, HANDLE, COUNTS, 130, 200, 74,
+PA = make_per(PERSON, HANDLE, COUNTS, 130, 200,
               [(n, c, d) for (n, c, _), d in zip(LANGS, LANG_CELLS)])
-PB = make_per(PERSON_B, HANDLE_B, COUNTS_B, 88, 241, 121,
+PB = make_per(PERSON_B, HANDLE_B, COUNTS_B, 88, 241,
               [(n, c, d) for (n, c, _), d in zip(LANGS_B_SRC, lr([w for _, _, w in LANGS_B_SRC], _ACT_B))])
-PE = make_per(PERSON_B, HANDLE_B, [0] * NDAYS, 0, 0, 0, [])  # a year with no public activity
-PL = make_per("Alexandria Montgomery-Featherstone", "sample-alexandria-montgomery-feather-ex", COUNTS, 130, 200, 74, PA.langs)
+PE = make_per(PERSON_B, HANDLE_B, [0] * NDAYS, 0, 0, [])  # a year with no public activity
+PL = make_per("Alexandria Montgomery-Featherstone", "sample-alexandria-montgomery-feather-ex", COUNTS, 130, 200, PA.langs)
 assert PA.busy_wd != PB.busy_wd and PB.streak == 35 and PB.total != PA.total, (PA.busy_wd, PB.busy_wd, PB.streak, PB.total)
 
 
@@ -2718,8 +2723,7 @@ def rows_of(pa, pb):
             ("active days", pa.active, pb.active, str(pa.active), str(pb.active)),
             ("longest streak", pa.streak, pb.streak, "%d days" % pa.streak, "%d days" % pb.streak),
             ("pull requests", pa.prs, pb.prs, str(pa.prs), str(pb.prs)),
-            ("reviews", pa.rev, pb.rev, str(pa.rev), str(pb.rev)),
-            ("stars given", pa.stars, pb.stars, str(pa.stars), str(pb.stars))]
+            ("reviews", pa.rev, pb.rev, str(pa.rev), str(pb.rev))]
 
 
 def cls_for(role, lv):
@@ -2997,10 +3001,10 @@ def scene_c5(v, pa=PA, pb=PB):
 def score_field(v, W, pa, pb):
     rows = rows_of(pa, pb)
     d = v == "d"
-    vw = 150 if d else 62
+    vw = 150 if d else 78
     N = 21 if d else 12
     pitch = (W / 2.0 - vw - 14) / N
-    pitch_y = 56 if d else 52
+    pitch_y = 66 if d else 70
     fv = 26 if d else 18
     fl = 15 if d else 13
     out = []
@@ -3015,7 +3019,7 @@ def score_field(v, W, pa, pb):
         else:
             txt += '<tspan class="%s" dx="10">More: @%s</tspan>' % (TXC[role], more.handle)
         out.append('<text x="%s" y="%s" text-anchor="middle" font-size="%d">%s</text>' % (g(cx), g(y + 14), fl, txt))
-        yb = y + 24 if d else y + 22
+        yb = y + 24 if d else y + 30
         mx = max(a, bb) or 1
         na = N if a == mx else max(1, int(N * a / float(mx) + 0.5)) if a else 0
         nb = N if bb == mx else max(1, int(N * bb / float(mx) + 0.5)) if bb else 0
@@ -3036,7 +3040,7 @@ def scene_c6(v, pa=PA, pb=PB):
     b.add("key", key_html(pa, pb), 20, P["gap_c"])
     cap, ch = cap_block("Each bar is scaled to the larger value in its row.")
     Hh, inner = score_field(v, P["stage"], pa, pb)
-    b.add("field", svg(P["stage"], Hh, inner, "Six rows, each with a bar of squares extending left for the first person and right for the second"), Hh, P["gap_c"])
+    b.add("field", svg(P["stage"], Hh, inner, "Five rows, each with a bar of squares extending left for the first person and right for the second"), Hh, P["gap_c"])
     b.add("caption", cap, ch)
     return b
 
@@ -3044,44 +3048,46 @@ def scene_c6(v, pa=PA, pb=PB):
 CSCENES = [
     ("01-face-off", "Compare 1: Face-off", scene_c1, 1,
      "The Face-off scene at rest: both names in a row on desktop and stacked on phone, each beside its colour square (the first person in ink, the second in the highlight colour), the lede 2026 on GitHub, and two sets of twelve month grids, one per person, side by side on desktop and stacked on phone, each labelled with its colour square and handle. "
-     "The progress bar has seven segments, the first full to 60%. Both people carry Sample data. "
-     "Design assumption: the phone sets use four columns by three rows (cells about 10 px) because the design record's two sets of twelve cannot be three by four on a 656 px body.",
+     "The progress bar has seven segments on desktop and six on phone (the phone story skips In depth), the first full to 60%. Both people carry Sample data. "
+     "Design assumption: the phone sets use four columns by three rows (cells about 10 px) so both sets of twelve fit stacked on a 656 px body.",
      "Cells assemble month by month in both sets at once with a wave spread of 900 ms, the second set starting 120 ms after the first. The names rise 18px over 420 ms with cubic-bezier(.16,1,.3,1), then 60 ms apart. Scene exit: the old text fades out over 200 ms. Dwell 6000 ms."),
     ("02-totals", "Compare 2: Totals", scene_c2, 2,
      "The Totals scene at rest: two figures side by side, each over its own name and colour square, then two calendars on one scale, the first person above the second (53 by 7 on desktop, two stacked half-years on phone), each labelled, with the active days under both. "
      "Recommendation: keep it; it is the quickest read of who did more.",
      "Both odometers roll each digit column over 1200 to 1500 ms, the second starting 120 ms after the first. Cells recolour over about 330 ms. Scene exit: text fades out over 200 ms. Dwell 6000 ms."),
     ("03-in-depth", "Compare 3: In depth", scene_c3, 3,
-     "The In depth scene at rest: two isometric years side by side on desktop and stacked on phone, at the default view, on one shared height scale (the busier day sets the scale, so the second year stands lower), each labelled. "
-     "The same drag turns both. "
-     "Recommendation: cut this scene on phone, or drop it; two years of 366 columns each fit in about 230 px of height, so the columns are two to three pixels wide and the height difference is the only thing that reads. Keep it on desktop only if the Lead wants the spectacle.",
-     "Columns rise on the field spring (stiffness 140, damping 22) in wave order with a spread of 520 ms in both years at once. It never rotates on its own; one drag turns both, and on release both spring to the nearest snap view (desktop -30, 0, 30; phone -55, -30, 0 degrees). Dwell 8000 ms on phone because the headline runs to two lines."),
+     "The In depth scene at rest, desktop only: two isometric years side by side, at the default view, on one shared height scale (the busier day sets the scale, so the second year stands lower), each labelled. "
+     "The same drag turns both. Desktop only: the phone story skips this scene because two 3D years do not read at 375 px (two years of 366 columns each fit in about 230 px of height, so the columns are two to three pixels wide and only the height difference reads). "
+     "The comparison is therefore seven segments on desktop and six on phone. Scene numbering stays stable and names the scenes, not the phone position: the phone runs 1, 2, 4, 5, 6, 7 as segments 1 to 6.",
+     "Columns rise on the field spring (stiffness 140, damping 22) in wave order with a spread of 520 ms in both years at once. It never rotates on its own; one drag turns both, and on release both spring to the nearest snap view (-30, 0, 30 degrees). Dwell 8000 ms."),
     ("04-rhythm", "Compare 4: Rhythm", scene_c4, 4,
      "The Rhythm scene at rest: paired weekday bars, the first person's bar then the second's, for each day, one square per 8 contributions on a shared scale, the busiest day of each person with its total above its bar, and a mono axis. "
-     "A key names both people beside their colours and the caption names each person's busiest weekday.",
+     "A key names both people beside their colours and the caption names each person's busiest weekday. On phone this is segment 3 of 6 (scene 4).",
      "Cells regroup into bars on the field spring with a wave spread of 520 ms. Each person's busiest total counts up over 900 to 1100 ms. The old columns lower first, then the cells regroup. Dwell 8000 ms on phone (two-line caption)."),
     ("05-languages", "Compare 5: Languages", scene_c5, 5,
      "The Languages scene at rest: labelled rows (swatch, name, a row of squares per person, share), the shared languages (TypeScript and Rust) first on the same row index in full language colour, then each person's own at 0.4 alpha with the tag Only @login, the other person's column showing that row as ghost squares. "
-     "The headline names a shared language. "
-     "Recommendation: keep the rows; the two waffles in design.md would put two year-long grids side by side on a phone, where 241 squares each fall below 10 px.",
+     "The headline names a shared language. Labelled rows keep every square above 10 px on phone, where two year-long grids side by side would not. On phone this is segment 4 of 6 (scene 5).",
      "Rows fill square by square with a wave spread of 700 ms, shared rows first. Shares count up over 900 to 1100 ms. Dwell 8000 ms on phone."),
     ("06-scorecard", "Compare 6: Scorecard", scene_c6, 6,
-     "The Scorecard scene at rest: six rows, contributions, active days, longest streak, pull requests, reviews and stars given, each with its name over a bar of squares extending to each side from a centre line, the first person leftwards in ink and the second rightwards in the highlight colour, the values at the outer ends and More: @login in the row label (Same when equal). "
-     "Recommendation: stars given is the thinnest row (GitHub exposes stars only as a count of what a person starred, not when), so cut it to five rows if the data is not there at launch.",
+     "The Scorecard scene at rest: five rows, contributions, active days, longest streak, pull requests and reviews, each with its name over a bar of squares extending to each side from a centre line, the first person leftwards in ink and the second rightwards in the highlight colour, the values at the outer ends and More: @login in the row label (Same when equal). "
+     "On phone this is segment 5 of 6 (scene 6).",
      "Bars grow square by square outwards from the centre with a wave spread of 520 ms, row by row 60 ms apart. Values count up over 900 to 1100 ms. Dwell 6000 ms."),
 ]
 
 
 def csc_section(sid, title, fn, k, cap, anim):
-    global N_SEG
-    saved, N_SEG = N_SEG, N_SEG_C
+    global SEGS
+    saved, SEGS = SEGS, dict(N_SEG_C)
     try:
         figs = ""
         for v, lab in (("d", DESK), ("p", PHON)):
-            html, _, _ = frame_story(v, k, fn(v))
-            figs += '<figure class="fr"><figcaption>%s</figcaption>%s</figure>' % (lab, html)
+            if v == "p" and k == 3:
+                continue  # In depth is desktop only
+            kk = k - 1 if (v == "p" and k > 3) else k
+            html, _, _ = frame_story(v, kk, fn(v))
+            figs += '<figure class="fr"><figcaption>%s</figcaption>%s</figure>' % (lab + ("" if v == "d" or k < 3 else ", segment %d of 6" % kk), html)
     finally:
-        N_SEG = saved
+        SEGS = saved
     return section("recap-compare-" + sid, title, cap, '<div class="pair">%s</div>%s' % (figs, animline(anim)))
 
 
@@ -3157,6 +3163,21 @@ def cnames_blk(Z, w, pa, pb, stacked):
     return Bk(nh, lambda x, y, ww, hh: c_name_parts(x, y, cw, pa, 0, nm) + c_name_parts(x + cw + 48, y, cw, pb, 1, nm))
 
 
+def flow3(top, mid, bot, x, y, w, h, gap):
+    """Top / middle / bottom rhythm: the first group is packed at the top, the last group sits on the bottom edge and the middle group is centred in the space between."""
+    def stack(g_):
+        return sum(b.h for b in g_) + gap * (len(g_) - 1)
+    ht, hm, hbot = stack(top), stack(mid), stack(bot)
+    assert ht + hm + hbot + 2 * gap <= h + 0.01, "flow3 overflow: %s %s %s > %s" % (ht, hm, hbot, h)
+    out = []
+    for grp, y0 in ((top, y), (mid, y + ht + (h - ht - hbot - hm) / 2.0), (bot, y + h - hbot)):
+        cy = y0
+        for b in grp:
+            out += b.fn(x, cy, w, b.h)
+            cy += b.h + gap
+    return out
+
+
 def cscore_draw(x, y, w, rows, pitch, N, pa, pb):
     out = []
     vw = 170
@@ -3182,43 +3203,52 @@ def cscore_draw(x, y, w, rows, pitch, N, pa, pb):
             for j in range(3):
                 out.append(cell(cx + 10 + j * pc, top, pc, "l0"))
         out.append(_t(x, y2 + 33, CVAL, ta if a else "None", "pft" if a else "pfm", 500, ls="-0.02em"))
-        out.append(_t(x + w, y2 + 33, CVAL, tb if bb else "None", "pfhl" if bb else "pfm", 500, anchor="end", ls="-0.02em"))
+        out.append(_t(x + w, y2 + 33, CVAL, tb if bb else "None", "pfhc" if bb else "pfm", 500, anchor="end", ls="-0.02em"))
     return out
 
 
-def cscore_blk(Z, w, pa, pb, wide):
+def cscore_blk(Z, w, pa, pb, wide, story=False):
     rows = rows_of(pa, pb)
     if wide:
         cw = (w - 48) / 2.0
         return Bk(3 * 86 - 4, lambda x, y, ww, hh: cscore_draw(x, y, cw, rows[:3], 86, 7, pa, pb) + cscore_draw(x + cw + 48, y, cw, rows[3:], 86, 7, pa, pb))
-    mn = 6 * 82 - 10
-    return Bk(mn, lambda x, y, ww, hh: cscore_draw(x, y, ww, rows, min(112, max(82, (hh + 10) / 6.0)), 16, pa, pb), flex=1, minh=mn)
+    if story:
+        return Bk(5 * 132 - 10, lambda x, y, ww, hh: cscore_draw(x, y, ww, rows, 132, 16, pa, pb))
+    mn = 5 * 82 - 10
+
+    def fn(x, y, ww, hh):
+        pitch = min(128, (hh + 10) / 5.0)
+        return cscore_draw(x, y + (hh - (5 * pitch - 10)) / 2.0, ww, rows, pitch, 16, pa, pb)
+    return Bk(mn, fn, flex=1, minh=mn)
 
 
-def cside_blk(Z, w, pa, pb, wide):
+def cside_blk(Z, w, pa, pb, wide, story=False):
     nm = 54 if not wide else Z["nm"]
     cw = (w - 48) / 2.0
     nh = c_name_h(nm)
     calh = 0 if wide else int(math.ceil(TWO_H * cw / TWO_W))
-    mn = nh + 24 + 6 * (50 if wide else 76) + (0 if wide else 24 + calh)
+    mn = nh + 48 + 5 * (50 if wide else 76) + (0 if wide else 24 + calh)
 
     def fn(x, y, ww, hh):
         out = []
-        pitch = min(120 if not wide else 62, (hh - nh - 24 - (0 if wide else 24 + calh)) / 6.0)
+        top = y + nh
+        bot = y + hh - (0 if wide else calh)
+        band = bot - top
+        pitch = min(150 if story else 130 if not wide else 76, (band - 48) / 5.0)
+        ys = top + (band - 5 * pitch) / 2.0  # the figures sit in the middle band, between the names and the calendars
         for role, per in ((0, pa), (1, pb)):
             x0 = x + role * (cw + 48)
             out += c_name_parts(x0, y, cw, per, role, nm)
-            ys = y + nh + 24
             vs = 44 if wide else 48
             for r, (lab, a, bb, ta, tb) in enumerate((rows_of(pa, pb))):
                 val = (ta, tb)[role]
                 zero = (a, bb)[role] == 0
                 txt = "None" if zero else val
-                out.append(_t(x0, ys + r * pitch + vs * 0.8, vs, txt, ("pfm" if zero else ("pft", "pfhl")[role]), 500, ls="-0.02em"))
+                out.append(_t(x0, ys + r * pitch + vs * 0.8, vs, txt, ("pfm" if zero else ("pft", "pfhc")[role]), 500, ls="-0.02em"))
                 out.append(_t(x0 + len(txt) * vs * 0.58 + 16, ys + r * pitch + vs * 0.8, MINT, lab, "pfm"))
             if not wide:
                 blk = ccal_blk(cw, per, role, True)
-                out += blk.fn(x0, ys + 6 * pitch + 24, cw, calh)
+                out += blk.fn(x0, y + hh - calh, cw, calh)
         return out
     return Bk(mn, fn, flex=1, minh=mn)
 
@@ -3246,11 +3276,15 @@ def cpost_svg(uid, tpl, fid, kind="sample", thumb=False, swap=False):
     inner_w = W - 2 * M
     wide = shape == "wide"
     hb = head_blk(Z)
+    story = fid == "story"
     if tpl == "scorecard":
-        blocks = [hb, cnames_blk(Z, inner_w, pa, pb, not wide), cscore_blk(Z, inner_w, pa, pb, wide), ccals_blk(inner_w, pa, pb, wide)]
+        nb, rb, cb = cnames_blk(Z, inner_w, pa, pb, not wide), cscore_blk(Z, inner_w, pa, pb, wide, story), ccals_blk(inner_w, pa, pb, wide)
+        if story:
+            parts = flow3([hb, nb], [rb], [cb], M, M, inner_w, H - 2 * M, 30)
+        else:
+            parts = flow([hb, nb, rb, cb], M, M, inner_w, H - 2 * M, 16 if wide else 30, None if wide else 70)
     else:
-        blocks = [hb, cside_blk(Z, inner_w, pa, pb, wide)]
-    parts = flow(blocks, M, M, inner_w, H - 2 * M, 16 if wide else 30, None if wide else 70)
+        parts = flow([hb, cside_blk(Z, inner_w, pa, pb, wide, story)], M, M, inner_w, H - 2 * M, 16 if wide else 30, None if wide else 70)
     tname = dict(CTEMPLATES)[tpl]
     alt = ("Compare poster for %s and %s, %d. Template %s, format %s, %d by %d." % (pa.name, pb.name, YEAR, tname, fname, W, H))
     if thumb:
@@ -3281,13 +3315,13 @@ def cform_el(name2="", first=HANDLE):
 
 
 def with_compare(fn, *a, **kw):
-    global TEMPLATES4, tpl_svg, links_el, N_SEG
-    saved = (TEMPLATES4, tpl_svg, links_el, N_SEG)
-    TEMPLATES4, tpl_svg, links_el, N_SEG = CTEMPLATES, cpost_svg, clinks_el, N_SEG_C
+    global TEMPLATES4, tpl_svg, links_el, SEGS
+    saved = (TEMPLATES4, tpl_svg, links_el, SEGS)
+    TEMPLATES4, tpl_svg, links_el, SEGS = CTEMPLATES, cpost_svg, clinks_el, dict(N_SEG_C)
     try:
         return fn(*a, **kw)
     finally:
-        TEMPLATES4, tpl_svg, links_el, N_SEG = saved
+        TEMPLATES4, tpl_svg, links_el, SEGS = saved
 
 
 def with_entry(name2, fn, *a, **kw):
@@ -3325,7 +3359,7 @@ def theme_css6():
 
 CSS6 = r"""
 /* ---- pass 6: compare ---- */
-.thl{fill:var(--hl)}
+.thl{fill:var(--hl-tx)}.pfhc{fill:var(--hl-tx)}
 .shb{fill:var(--hl)}
 .cnames{display:flex;white-space:nowrap}
 .cnames.d{gap:56px;align-items:center}
@@ -3342,7 +3376,7 @@ CSS6 = r"""
 .cfn .sw{width:12px;height:12px;border-radius:3px}
 .cfv{font-weight:500;line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums;margin-top:6px}
 .cfv.s0{color:var(--th-text-title)}
-.cfv.s1{color:var(--hl)}
+.cfv.s1{color:var(--hl-tx)}
 .cfl{font-size:18px;line-height:26px;color:var(--th-text-body)}
 .p .cfl{font-size:14px;line-height:20px}
 .cform{display:flex;flex-direction:column;gap:8px;width:100%}
@@ -3421,7 +3455,7 @@ def sec_compare_entry():
            "After Compare the two recaps load in parallel, drawn as two loader rows, the second in the highlight colour. An error names the login that failed (the second or the first), marks that field and keeps both names. "
            "On the final pages Compare with someone is a text link that is not offered for the sample, so it is drawn on a page for a person who is not the sample (design assumption: the same sample data stands in for a real login, so the poster still carries Sample data); "
            "pressing it turns the links line into an inline form with the current person's name filled and a second field. The route is /compare/{a}/{b}?year=. "
-           "Conflict with design.md: it says nothing about the button being disabled; the earlier compare landing frame showed it enabled with one name, and now shows it disabled.")
+           "The comparison story that follows is seven segments on desktop and six on phone, which skips In depth.")
     return section("recap-compare-entry", "Compare: entry", cap, sprite6() + "".join(rows)
                    + animline("the second field slides in over 200 ms with a 150 ms opacity fade, no shake; the two loader scans run 4200 ms, the second offset by 700 ms, and a cell shows its level when the band's centre passes it with a 330 ms cross-fade. An error fades in over 150 ms, linear."))
 
@@ -3434,11 +3468,10 @@ def sec_compare_final():
     p3 = compare_phone("c7-p3", "story", tpl="side")
     body = cpair([("Scorecard template, Post format. Desktop, 1280 by 800", d1), ("Phone, 375 by 740, top of the page", p1),
                   ("Phone, end of the page (scrolled)", p2)]) + cpair([("Side by side template. Desktop", d2), ("Side by side. Phone", p3)])
-    cap = ("The compare final page: seven of seven segments, the compare poster in the studio from the single-person pages (labelled thumbnails of the two templates, Format chips Post, Story and Wide, Share... as primary, Save image, Copy image, Copy link, Post to X, LinkedIn and Bluesky) "
-           "and the text links Swap, Compare others and Back to @sample-person-example. The Scorecard poster is 1080 by 1350 with both names beside their colour squares, the six rows with bars of squares to each side and both mini calendars; Side by side puts the two people in two columns with their six stats and a calendar each. Poster text is 34 px or more. "
+    cap = ("The compare final page: seven of seven segments on desktop and six of six on phone, the compare poster in the studio from the single-person pages (labelled thumbnails of the two templates, Format chips Post, Story and Wide, Share... as primary, Save image, Copy image, Copy link, Post to X, LinkedIn and Bluesky) "
+           "and the text links Swap, Compare others and Back to @sample-person-example. The Scorecard poster is 1080 by 1350 with both names beside their colour squares, the five rows (contributions, active days, longest streak, pull requests, reviews) with bars of squares to each side and both mini calendars; Side by side puts the two people in two columns with the same five figures and a calendar each. Poster text is 34 px or more. "
            "Design assumption: Swap trades the two people and their colours (the first is always ink), so the names stay beside their colour and the URL becomes /compare/{b}/{a}. "
-           "Conflict with design.md: it lists Save image, Copy link, Swap, Compare others and Back to @a for the final scene and the Sharing section adds Share... and Copy image and Post to; this frame shows the Sharing set plus the three links. "
-           "Recommendation: keep Scorecard as the default; Side by side repeats the Scorecard's numbers as a list and adds only the second calendar, so it is the first thing to cut if the Lead wants one template.")
+           "The links are the Sharing set plus Swap, Compare others and Back to @a. Scorecard is the default template.")
     return section("recap-compare-07-final", "Compare 7: Final", cap, body
                    + animline("the poster rises 10 px and fades in over 420 ms with cubic-bezier(.16,1,.3,1); both mini calendars' cells fly in from the Scorecard's positions on the field spring (stiffness 140, damping 22) with a wave spread of 520 ms. A template or format change cross-fades 300 ms. Swap cross-fades 330 ms and the colours trade places. Reduced motion: cells snap, text fades over 150 ms."))
 
@@ -3464,8 +3497,8 @@ def sec_compare_posters():
                       % (th, n, lab, _pv(cpost_svg("cp-%s-%s" % (t, th), t, "post"), 360, 450)))
     frame2 = '<div class="frame d board"><div class="tiles" style="flex-wrap:wrap;padding:24px 36px;height:auto">%s</div></div>' % tiles
     cap = ("Both compare templates in the three formats, Post 1080 by 1350, Story 1080 by 1920 and Wide 1200 by 630, at 22% scale with the size above each, then in Light, Dark and Dim at 1/3 scale. "
-           "Each cell is restacked for its shape, not scaled. The first person is ink and the second is the theme's --hl in every theme, with the name beside its colour square. "
-           "Design assumption: the Wide Scorecard shows all six rows in two columns of three with shorter bars (seven squares) and the two mini calendars side by side, and the Wide Side by side drops the calendars, because six rows and two calendars cannot be 34 px on 630 px. "
+           "Each cell is restacked for its shape, not scaled; the Story posters are laid out on purpose in three bands, the header and names at the top, the five rows in the middle and the calendars on the bottom edge, rather than packed at the top. The first person is ink and the second is the theme's --hl in every theme, with the name beside its colour square. "
+           "Design assumption: the Wide Scorecard shows the five rows in two columns (three and two) with shorter bars (seven squares) and the two mini calendars side by side, and the Wide Side by side drops the calendars, because five rows and two calendars cannot be 34 px on 630 px. "
            "Recommendation: the Wide formats are the first to cut for comparisons; the bars are short and a link preview is not built.")
     return section("recap-compare-posters", "Compare posters", cap,
                    fig("Formats, desktop width 1280 (taller than 800, scrolls with the page)", frame1) + fig("Themes, desktop width 1280", frame2)
@@ -3519,7 +3552,7 @@ def sec_compare_states():
     cap = ("The compare states: the share text, link and confirmation, a second person with no public activity (zero side with ghost squares and None, on both templates), long names, the same person twice, and Swap drawn at its start, middle and end. "
            "Decision for the same person twice: identical handles, compared without case, are blocked before any request with a message and both names kept; two logins that resolve to one account are blocked after the lookup with a message, both names kept. "
            "Swap trades the people so the first is always ink; the colours follow the position, not the person (design assumption). "
-           "Conflict with design.md: Feedback lists Copied and Saved while Copy confirmations lists Link copied, Image copied and Image saved for 2.4 s; the frames here follow the ruling (Link copied, Image copied, Saved, 2 s).")
+           "Confirmations read Link copied, Image copied and Saved for 2 s. The comparison story is seven segments on desktop and six on phone.")
     return section("recap-compare-states", "Compare states", cap, fig("Desktop, 1280 wide", board)
                    + animline("a confirmation fades in over 150 ms and out over 200 ms after 2 s. Swap cross-fades the poster over 330 ms and the colour of each person recolours over about 330 ms; the URL changes with no reload. An error fades in over 150 ms, linear."))
 
