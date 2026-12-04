@@ -578,6 +578,8 @@ WD_DAYS, WD_TOT = [0] * 7, [0] * 7
 MO_DAYS, MO_TOT = [0] * 12, [0] * 12
 WD_LV = [[] for _ in range(7)]
 MO_LV = [[] for _ in range(12)]
+WD_IT = [[] for _ in range(7)]  # (count, level) per active day, in date order
+MO_IT = [[] for _ in range(12)]
 for _i, _c in enumerate(COUNTS):
     if _c:
         _w, _m = dow(_i), date_of(_i).month - 1
@@ -587,9 +589,30 @@ for _i, _c in enumerate(COUNTS):
         MO_TOT[_m] += _c
         WD_LV[_w].append(LEVELS[_i])
         MO_LV[_m].append(LEVELS[_i])
+        WD_IT[_w].append((_c, LEVELS[_i]))
+        MO_IT[_m].append((_c, LEVELS[_i]))
 BUSY_I = (BUSIEST - START).days
-BUSY_WD = WD_DAYS.index(max(WD_DAYS))
-BUSY_MO = MO_DAYS.index(max(MO_DAYS))
+# "Busiest" means most contributions (the sum of the day counts); active days are the secondary line.
+BUSY_WD = WD_TOT.index(max(WD_TOT))
+BUSY_MO = MO_TOT.index(max(MO_TOT))
+# Bar scale shared by every bar of a chart: one square stands for BAR_UNIT contributions.
+# Rule: squares = floor(total / BAR_UNIT + 0.5), at least 1. The square at contribution position
+# (i + 0.5) * BAR_UNIT takes the ink of the active day that position falls in (days in date order),
+# so squares keep their quartile inks and the busiest day stays solid --hl where it falls in a bar.
+BAR_UNIT = 8
+
+
+def bar_cells(items):
+    total = sum(c for c, _ in items)
+    n = max(1, int(total / BAR_UNIT + 0.5)) if total else 0
+    out, k, acc = [], 0, items[0][0] if items else 0
+    for i in range(n):
+        pos = (i + 0.5) * BAR_UNIT
+        while k < len(items) - 1 and pos >= acc:
+            k += 1
+            acc += items[k][0]
+        out.append(items[k][1])
+    return out
 TOTAL = sum(COUNTS)
 COMMITS = round(TOTAL * 0.78)
 
@@ -963,11 +986,11 @@ def iso_field(v, W, H):
     return svg(int(W), int(H), inner, "Isometric view of the sample year, one column per day, height by square root of contributions"), int(H)
 
 
-def stack_field(v, W, H, groups, labels, hl, cols, gapf, unit):
+def stack_field(v, W, H, groups, labels, hl, cols, gapf, info):
     n = len(groups)
     maxn = max(len(x) for x in groups)
     rows_max = int(math.ceil(maxn / cols))
-    top, axis = 24, 28
+    top, axis = 52, 28
     p = min(W / (n * cols + (n - 1) * gapf), (H - top - axis) / rows_max)
     bw, gap = cols * p, gapf * p
     x0 = (W - (n * bw + (n - 1) * gap)) / 2
@@ -987,8 +1010,10 @@ def stack_field(v, W, H, groups, labels, hl, cols, gapf, unit):
                    % ("tt" if on else "tmu", g(bx + bw / 2), g(yb + 20), fs, labels[b]))
         if on:
             top_y = yb - int(math.ceil(len(grp) / cols)) * p
-            out.append('<text class="mn tt" x="%s" y="%s" text-anchor="middle" font-size="%d">%d %s</text>'
-                       % (g(bx + bw / 2), g(top_y - 8), fs, len(grp), unit))
+            out.append('<text class="mn tt" x="%s" y="%s" text-anchor="middle" font-size="%d">%s</text>'
+                       % (g(bx + bw / 2), g(top_y - 28), fs, info[0]))
+            out.append('<text class="mn tmu" x="%s" y="%s" text-anchor="middle" font-size="%d">%s</text>'
+                       % (g(bx + bw / 2), g(top_y - 8), fs - 1, info[1]))
     Hh = int(math.ceil(yb + axis))
     return Hh, out, p
 
@@ -1199,24 +1224,26 @@ def scene_depth(v):
     return b
 
 
-def stack_scene(v, eb, head, groups, labels, hl, cols, gapf, unit):
+def stack_scene(v, eb, head, items, tots, days, labels, hl, cols, gapf):
+    groups = [bar_cells(x) for x in items]
+    info = ("%d contributions" % tots[hl], "%d active days" % days[hl])
     P, b = VP[v], Body(v)
     b.add("eyebrow", text_block("t-eb", eb, 20), 20, P["eb_gap"])
     html, h = head_block(v, head)
     b.add("headline", html, h, P["gap_w"])
     H = rem(v, b)
-    Hh, inner, _ = stack_field(v, P["stage"], H, groups, labels, hl, cols, gapf, unit)
-    b.add("field", svg(P["stage"], Hh, "".join(inner), eb + " as bars stacked from days"), Hh)
+    Hh, inner, _ = stack_field(v, P["stage"], H, groups, labels, hl, cols, gapf, info)
+    b.add("field", svg(P["stage"], Hh, "".join(inner), eb + " as bars of squares, one square per %d contributions" % BAR_UNIT), Hh)
     return b
 
 
 def scene_weekdays(v):
     cols = 4 if v == "d" else 2
-    return stack_scene(v, "By weekday", "%ss were your busiest day." % WDF[BUSY_WD], WD_LV, WD, BUSY_WD, cols, 1.2 if v == "d" else 1, "days")
+    return stack_scene(v, "By weekday", "%ss were your busiest day." % WDF[BUSY_WD], WD_IT, WD_TOT, WD_DAYS, WD, BUSY_WD, cols, 1.2 if v == "d" else 1)
 
 
 def scene_months(v):
-    return stack_scene(v, "By month", "%s was your busiest month." % MONF[BUSY_MO], MO_LV, [m[0] for m in MON], BUSY_MO, 2 if v == "d" else 1, 1.0, "days")
+    return stack_scene(v, "By month", "%s was your busiest month." % MONF[BUSY_MO], MO_IT, MO_TOT, MO_DAYS, [m[0] for m in MON], BUSY_MO, 2 if v == "d" else 1, 1.0)
 
 
 def scene_streak(v):
@@ -1316,9 +1343,9 @@ SCENES = [
     ("03-depth", "Scene 3: In depth", scene_depth,
      "The in-depth scene at rest in its default view (yaw -30 degrees, pitch 45 degrees): one isometric column per day, height by the square root of the count, three shaded faces, the busiest day in the highlight colour with the hover readout and its leader. The desktop default is yaw -30 and pitch 45 degrees; the phone default is yaw -55 and pitch 50 degrees. The insets show the snap views: desktop -30, 0 and 30, phone -55, -30 and 0.", 3),
     ("04-weekdays", "Scene 4: Weekdays", scene_weekdays,
-     "The Weekdays scene at rest: seven bars stacked from the days of each weekday, the busiest bar in the highlight colour with its total above it, and a mono axis. The headline is computed from the same data. Design assumption: busiest by active days; the server may count contributions.", 4),
+     "The Weekdays scene at rest: seven bars of squares, one square per 8 contributions, the busiest bar in the highlight colour with its contribution total and active days above it, and a mono axis. The headline is computed from the same data. Busiest means most contributions; active days are shown beneath.", 4),
     ("05-months", "Scene 5: Months", scene_months,
-     "The Months scene at rest: twelve bars stacked from the days of each month, the busiest in the highlight colour with its total above, and a mono axis from J to D. The headline is computed from the same data. Design assumption: busiest by active days; the server may count contributions.", 5),
+     "The Months scene at rest: twelve bars of squares, one square per 8 contributions, the busiest in the highlight colour with its contribution total and active days above it, and a mono axis from J to D. The headline is computed from the same data. Busiest means most contributions; active days are shown beneath.", 5),
     ("06-streak", "Scene 6: Streak", scene_streak,
      "The Streak scene at rest: the longest streak at ink level 1 in the calendar, the busiest day in the highlight colour at 1.7 times size on top, every other day ghost, with the start and end dates under the first and last streak cells and a two-swatch key. Phones stack two half-years (January to June above July to December), and the dates and the busiest-day callout stay on their real cells.", 6),
     ("07-languages", "Scene 7: Languages", scene_languages,
@@ -1553,7 +1580,7 @@ def build():
             "<nav class=\"idx\" aria-label=\"Frames\">" + nav + "</nav>\n"
             + "\n".join(secs) + "\n"
             "<p class=\"note\">Sample data: the year %d is drawn from a seeded generator (%d active days, busiest day %s with %d contributions, a %d-day streak from %s). "
-            "The handle sample-person-example is a placeholder, not a GitHub account; every frame that shows the sample year carries a Sample data tag. Scene counts are computed from the same data as the headlines (busiest weekday and month by active days). Desktop frames are 1280 by 800 and phone frames 375 by 740.</p>\n"
+            "The handle sample-person-example is a placeholder, not a GitHub account; every frame that shows the sample year carries a Sample data tag. Scene counts are computed from the same data as the headlines (busiest weekday and month by contributions). Desktop frames are 1280 by 800 and phone frames 375 by 740.</p>\n"
             % (YEAR, ACTIVE, (START + datetime.timedelta(days=top)).strftime("%b %-d"), cal[top],
                (STREAK[1] - STREAK[0]).days + 1, STREAK[0].strftime("%b %-d"))
             + "</div>\n<script>" + SCRIPT + "</script>\n</body>\n</html>\n")
