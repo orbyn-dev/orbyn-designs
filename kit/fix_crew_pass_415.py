@@ -13,12 +13,13 @@ def rep(s,a,b):
 n=sec
 n=rep(n,'<h2>Flow: click a line to see what it carries</h2>','<h2>Flow: the diff the checks read</h2>')
 a=n[n.index('<p>')+3:n.index('The pull request parts')]
-b=('The Artifacts page of a task draws the diff the checks read as a card: “Diff · Build → Checks”, “Pinned to” the base commit and “Changed”, as “N files · +A −R” (web/src/features/crew/flow/live/TaskArtifacts.tsx DiffCard; from GET /api/crew/flow/tasks/{id}/artifacts). Author, Branch and Lease are Planned: the read carries none of them. Clicking the circle on a line to open the artifact is Planned: no popover opens from a line. Open the diff and Copy commit are Planned: the card has no buttons. The same card pattern is not drawn for the other artifacts here (see flow-artifacts). ')
+b=('The task’s Artifacts view (Task › Artifacts) draws the diff the checks read as a card: “Diff · Build → Checks”, “Pinned to” the base commit and “Changed”, as “N files · +A −R” (web/src/features/crew/flow/live/TaskArtifacts.tsx DiffCard; from GET /api/crew/flow/tasks/{id}/artifacts). Author, Branch and Lease are Planned rows: the read carries none of them. The card has no popover and no Open the diff or Copy commit button; those are Planned. The graph, Add reviewer and the timeline are on flow-task; the other cards of this view are on flow-artifacts. ')
 n=n.replace(a,b,1)
-i=n.index('<div style="position:absolute;left:280px;top:392px')
-card=('<div style="position:absolute;left:280px;top:392px;z-index:40"><div class="fpop" style="width:300px;"><h6><svg class="ic sm" aria-hidden="true"><use href="#i-diff"/></svg>Diff · Build → Checks</h6><div class="fkv"><span>Pinned to</span><b>0b1e5f0</b><span>Changed</span><b>2 files · +18 −4</b>'
+i=n.index('<div class="flcr">')
+crumb=('<div class="flcr"><span class="fil" style="display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:8px;background:var(--raise)">Task</span><b>Artifacts</b><span style="color:var(--t3)">Use next in the auth redirect</span></div>')
+card=('<div style="padding:20px 28px"><div class="fpop" style="width:320px;"><h6><svg class="ic sm" aria-hidden="true"><use href="#i-diff"/></svg>Diff · Build → Checks</h6><div class="fkv"><span>Pinned to</span><b>0b1e5f0</b><span>Changed</span><b>2 files · +18 −4</b>'
  '<span>Author</span><b><span class="cwpv" title="Planned: the artifacts read carries no author">Planned</span></b><span>Branch</span><b><span class="cwpv" title="Planned: the artifacts read carries no branch">Planned</span></b><span>Lease</span><b><span class="cwpv" title="Planned: the artifacts read carries no file lease">Planned</span></b></div></div></div>')
-n=n[:i]+card+n[n.index('</main>',i):]
+n=n[:i]+crumb+card+'</div>'+n[n.index('</main>',i):]
 n=n.rstrip()
 n=n.replace('Re-read at origin/main c19f895d9','Re-read at origin/main c19f895d9',1)
 n=n.replace('</p><div class="stage">',' '+PIN+'</p><div class="stage">',1)
