@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Pass 417b (app origin/main 292ae670c): pulls and x-chat-code flip to Beta, stages matched to the build.
+"""Pass 417b (app origin/main 292ae670c): pulls flips to Beta; x-chat-code stays Planned (Needs owner decision) with the build’s test cited as information, stages matched to the build.
 Idempotent; --dry-run; --page1 PATH / --page2 PATH (page 2 is only read, to check ids)."""
 import os, re, sys
 from html.parser import HTMLParser
@@ -78,19 +78,18 @@ old=s[i+len(OLD_H):j]
 assert old.startswith('Needs owner decision: Built in the app (web/src/features/content/code/CodeBlock.tsx): ') and old.endswith('Pass 355 (app origin/main e306c7492).')
 for frag in ('The only test that reads a code block is web/e2e/workspace.spec.ts','so this frame stays Planned.','Not for the beta: the file name in the header, the line count, Apply to file, line numbers, and the fold with Show 31 more lines (the app shows the whole block).'):
     assert old.count(frag)==1,frag
-new=('Beta (jsdom-tested; web/src/features/content/code/CodeBlock.frames.test.tsx, ‘'+TC+'’). '
+new=('Needs owner decision: not Beta until the owner decides. A jsdom test now reads this frame (web/src/features/content/code/CodeBlock.frames.test.tsx, ‘'+TC+'’), so the stage below is shown as built. '
  'Not asserted: pixels, colours, motion; the header buttons showing only on hover or focus; the real highlighter’s colours (the test stubs it); the chat and side panel around the block; the sample code on the stage (the test uses a shorter one). '
  'Built in the app (web/src/features/content/code/CodeBlock.tsx): a fenced code block has a header with the language as written in the fence, a line wrap toggle and a Copy code button, and the code below it with highlighted tokens and no line numbers. '
  'Copying turns the button into a check mark and its label into Copied for about a second and a half; there is no word Copied beside it. '
  'Not for the beta: the file name in the header, the line count, Apply to file, line numbers, and the fold with Show 31 more lines (the app shows the whole block). '+PIN)
-s=s[:i]+'<h2>Long code block with copy'+BETA+'</h2><p>'+new+s[j:]
+s=s[:i]+OLD_H+new+s[j:]
 t1=t1.replace(S.group(0),s)
 
 # ---- checks
 ids=re.findall(r'<section id="([^"]+)"',t1); assert len(ids)==len(set(ids))
 assert len(t1.encode())<16_600_000
-for i in ('pulls','x-chat-code'):
-    x=sec(t1,i).group(0); assert bal(x)==0 and x.count(PIN)==1 and 'Planned</span>' not in x.split('<div class="stage">')[0], i
-assert 'Needs owner decision' not in sec(t1,'x-chat-code').group(0)
+x=sec(t1,'pulls').group(0); assert bal(x)==0 and x.count(PIN)==1 and 'Planned</span>' not in x.split('<div class="stage">')[0]
+x=sec(t1,'x-chat-code').group(0); assert bal(x)==0 and x.count(PIN)==1 and 'Planned</span>' in x and 'Needs owner decision: ' in x and 'sbb-label">Beta' not in x
 if DRY: print('dry run ok'); sys.exit(0)
 open(P1,'w',encoding='utf-8',newline='').write(t1); print('Pass 417b applied')

@@ -34,7 +34,9 @@ T='x-chat-context: the composer ring names 86% used and offers /compact, beside 
 s=rep(s,'<p>Built in the app (web/src/features/thread/composer/ComposerExtras.tsx, ContextMeter and CompactOffer; composer/compactOffer.ts). ',
  '<p>Beta (jsdom-tested; web/src/features/thread/composer/ComposerExtras.frames.test.tsx, ‘'+T+'’). Not asserted: pixels, colours, motion; the ring’s arc length and stroke, the percent’s type size; the chip’s spacing and shape; the sidebar, title bar and side panel around the composer; the order of the chip and the ring on the page (the test renders them side by side). Built in the app (web/src/features/thread/composer/ComposerExtras.tsx, ContextMeter and CompactOffer; composer/compactOffer.ts). ')
 s=rep(s,'Pass 355 (app origin/main e306c7492).',PIN)
+s=rep(s,'<h2>Context nearly full<','<h2>Context ring and compact offer<')
 t1=t1.replace(S.group(0),s)
+t1=rep(t1,'<a href="#x-chat-context">Context nearly full</a>','<a href="#x-chat-context">Context ring and compact offer</a>')
 ids=re.findall(r'<section id="([^"]+)"',t1); assert len(ids)==len(set(ids))
 assert len(t1.encode())<16_600_000
 assert bal(sec(t1,'x-chat-context').group(0))==before==0
