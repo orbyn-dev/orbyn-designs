@@ -1795,7 +1795,7 @@ def sec_no_activity():
                fig("Card page, " + DESK, card_frame("d", "na-cd", "quiet")), fig("Card page, " + PHON, card_frame("p", "na-cp", "quiet"))))
     cap = ("A person with no public activity in the year, on the Summary and on the card page: the persona is Quiet year with the line A quiet year. Next year is yours., "
            "all 365 days are ghost squares, and the six stats read zero. There is no highlight cell, because no day is busiest, and the language bar is one empty ghost bar. "
-           "Design assumption: design.md does not draw this case; the busiest day reads None, the year shown is 2021, and the studio offers only the Calendar template, because the other five would draw empty art.")
+           "Design assumption: design.md does not draw this case; the busiest day reads None, the year shown is 2021, and the studio offers only the Calendar template, because the other two would draw empty art.")
     return section("recap-no-activity", "No activity", cap, body
                    + animline("with no active day there is nothing to rank, so the ghost cells appear together on a 330 ms colour cross-fade (design assumption) and the text rises 10 px and fades in over 420 ms with cubic-bezier(.16,1,.3,1)."))
 
@@ -1822,13 +1822,11 @@ PASS3_NAV = [("recap-scene-11-summary", "Summary"), ("recap-poster-png", "Poster
 
 # ================================================================ pass 4: the share studio
 FORMATS = [("post", "Post", 1080, 1350, "tall"), ("story", "Story", 1080, 1920, "tall"),
-           ("square", "Square", 1080, 1080, "square"), ("wide", "Wide", 1200, 630, "wide")]
+           ("wide", "Wide", 1200, 630, "wide")]
 FMT = {f[0]: f for f in FORMATS}
-TEMPLATES4 = [("calendar", "Calendar"), ("depth", "Depth"), ("sorted", "Sorted"),
-              ("portrait", "Portrait"), ("languages", "Languages"), ("rhythm", "Rhythm")]
+TEMPLATES4 = [("calendar", "Calendar"), ("portrait", "Portrait"), ("sorted", "Sorted")]
 ZS = {"tall": dict(M=72, av=112, name=84, ptitle=56, pline=36, stat=60, lab=34, hero=84),
-      "square": dict(M=72, av=96, name=72, ptitle=52, pline=36, stat=56, lab=34, hero=72),
-      "wide": dict(M=48, av=76, name=52, ptitle=44, pline=34, stat=46, lab=34, hero=56, sg=8)}
+      "wide": dict(M=48, av=64, ag=14, name=52, ptitle=44, pline=34, stat=46, lab=34, hero=56, sg=8)}
 MINT = 34  # no poster text is smaller than this at the 1080 export
 SHARE_TEXT = "My %d on GitHub: %s contributions, a %d-day streak, mostly %s." % (YEAR, num(TOTAL), STREAK_N, LANGS[0][0])
 SF05 = {"light": "rgba(0,0,0,0.05)", "dark": "rgba(255,255,255,0.05)", "dim": "rgba(255,255,255,0.05)"}
@@ -1854,8 +1852,11 @@ CSS4 = r"""
 .stu{display:flex;gap:48px;justify-content:center;align-items:flex-start}
 .pnl{width:320px;flex:none;display:flex;flex-direction:column;gap:16px}
 .pnl h4{margin:0 0 6px;height:20px;font-size:13px;line-height:20px;font-weight:400;color:var(--th-text-muted)}
-.tgrid{display:grid;grid-template-columns:repeat(3,102px);gap:8px 7px}
-.tb{width:102px;height:102px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:8px}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:0 10px}
+.tb{width:100%;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;border-radius:8px;color:var(--th-text-muted)}
+.tbb{display:flex;align-items:center;justify-content:center;width:100%;padding:3px 0}
+.tbl{font-size:13px;line-height:18px;height:18px}
+.tb.on .tbl{color:var(--th-text-title)}
 .tbi{display:block;background:var(--th-card-bg);border-radius:6px;overflow:hidden;flex:none}
 .tbi svg{display:block;width:100%;height:100%}
 .tb.on .tbi{outline:2px solid var(--th-text-title);outline-offset:2px}
@@ -1870,8 +1871,8 @@ CSS4 = r"""
 .shr.two{grid-template-columns:repeat(2,1fr)}
 .shr.one{grid-template-columns:1fr}
 .shr .ghost{width:100%;padding:0 6px;font-size:13.5px}
-.pto{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.pto .ghost,.ptr .ghost{height:36px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 10px;font-size:13.5px}
+.pto{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pto .ghost,.ptr .ghost{height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 6px;font-size:13.5px}
 .pto .ic,.ptr .ic{width:14px;height:14px}
 .tl{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
 .tl .lnk{font-size:14px}
@@ -1882,8 +1883,7 @@ CSS4 = r"""
 .phw{display:flex;flex-direction:column;height:100%}
 .phs{flex:1;overflow:hidden;min-height:0}
 .phin{display:flex;flex-direction:column}
-.tscr{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 4px;scrollbar-width:none}
-.tscr .tb{width:86px;height:86px;flex:none}
+.tscr{display:grid;grid-template-columns:repeat(3,1fr);gap:0 10px;padding:0}
 .ptr{display:flex;gap:6px}
 .ptr .ghost{flex:1;padding:0 4px;font-size:13px;gap:5px}
 .ptr .ic{width:13px;height:13px}
@@ -2042,10 +2042,8 @@ ISO_W, ISO_H = 1000, 430
 def sprite4():
     por = merged([(c * 10, r * 10, MONO[r][c]) for r in range(19) for c in range(19)])
     return ('<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>'
-            '<g id="cal-two">%s</g><g id="rh-wd">%s</g><g id="rh-mo">%s</g><g id="sort-t">%s</g><g id="sort-w">%s</g>'
-            '<g id="waf-t">%s</g><g id="waf-w">%s</g><g id="por">%s</g><g id="iso-def">%s</g></defs></svg>'
-            % (cal_two_cells(), WD_SVG, MO_SVG, SORT_T, SORT_W, waffle_def(20, 19), waffle_def(10, 37), por,
-               iso_view(ISO_W, ISO_H, -30, 45, hmax=9.0, top=0)))
+            '<g id="cal-two">%s</g><g id="sort-t">%s</g><g id="sort-w">%s</g><g id="por">%s</g></defs></svg>'
+            % (cal_two_cells(), SORT_T, SORT_W, por))
 
 
 # ---- poster blocks
@@ -2067,9 +2065,9 @@ def identity_blk(Z):
         av = Z["av"]
         cx, cy = x + av / 2.0, y + h / 2.0
         o = ['<circle class="avbg" cx="%s" cy="%s" r="%s"/>' % (g(cx), g(cy), g(av / 2.0)),
-             _t(cx, cy + av * 0.16, av * 0.46, "S", "pft", 500, anchor="middle"),
-             _t(x + av + 26, y + h / 2.0 - (Z["name"] * 0.78 + 48) / 2.0 + Z["name"] * 0.78, Z["name"], PERSON, "pfh", 500, ls="-0.035em"),
-             _t(x + av + 26, y + h / 2.0 - (Z["name"] * 0.78 + 48) / 2.0 + Z["name"] * 0.78 + 48, MINT, "@" + HANDLE, "pfm")]
+             _t(cx, cy + max(MINT, av * 0.46) * 0.35, max(MINT, av * 0.46), "S", "pft", 500, anchor="middle"),
+             _t(x + av + Z.get("ag", 26), y + h / 2.0 - (Z["name"] * 0.78 + 48) / 2.0 + Z["name"] * 0.78, Z["name"], PERSON, "pfh", 500, ls="-0.035em"),
+             _t(x + av + Z.get("ag", 26), y + h / 2.0 - (Z["name"] * 0.78 + 48) / 2.0 + Z["name"] * 0.78 + 48, MINT, "@" + HANDLE, "pfm")]
         return o
     return Bk(h, fn)
 
@@ -2116,7 +2114,7 @@ def cal_blk(w, two, quiet):
     return Bk(h, lambda x, y, ww, hh: ['<use href="#%s" %s/>' % (ref, tr(x, y, s))])
 
 
-def lang_blk(Z, w, cols, quiet, maxn=5):
+def lang_blk(Z, w, cols, quiet, maxn=5, inline=False):
     items = list(zip(LANGS, LANG_SHARE))[:maxn]
     n = len(items)
     rows = int(math.ceil(n / float(cols)))
@@ -2135,10 +2133,13 @@ def lang_blk(Z, w, cols, quiet, maxn=5):
             cx += sw + 4
         cw = ww / float(cols)
         for i, ((nm, colr, _), sh) in enumerate(items):
-            lx, ly = x + (i % cols) * cw, y + 26 + 12 + 30 + (i // cols) * 50
+            lx, ly = x + (i % cols) * (ww * 0.58 if inline else cw), y + 26 + 12 + 30 + (i // cols) * 50
             o.append('<rect x="%s" y="%s" width="24" height="24" rx="5" fill="%s"/>' % (g(lx), g(ly - 23), colr))
             o.append(_t(lx + 36, ly, MINT, nm, "pft"))
-            o.append(_t(lx + cw - 12, ly, MINT, "%d%%" % sh, "pfm", anchor="end", mono=True))
+            if inline:
+                o.append(_t(lx + 36 + len(nm) * MINT * 0.52 + 14, ly, MINT, "%d%%" % sh, "pfm", mono=True))
+            else:
+                o.append(_t(lx + cw - 12, ly, MINT, "%d%%" % sh, "pfm", anchor="end", mono=True))
         return o
     return Bk(h, fn)
 
@@ -2236,8 +2237,12 @@ def template_blocks(tpl, shape, Z, kind, w_col):
     idb = identity_blk(Z)
     if tpl == "calendar":
         if wide:
-            return ([idb, persona_blk(Z, lw, title, line), cal_blk(lw, False, q)],
-                    [stats_blk(Z, stats, 2), lang_blk(Z, rw, 2, q, 3)])
+            # the left column holds the identity, the persona and the two half-year calendar (cells about 12 px at the export);
+            # the handle is the widest line, so it must clear the 48 px gutter
+            assert Z["av"] + Z["ag"] + len("@" + HANDLE) * MINT * 0.55 <= lw, "handle too wide for the left column"
+            cal = cal_blk(lw, False, q) if q else cal_blk(330, True, q)
+            return ([idb, persona_blk(Z, lw, title, line), cal],
+                    [stats_blk(Z, stats, 2), lang_blk(Z, rw, 2, q, 3, inline=True)])
         two = False
         return ([idb, persona_blk(Z, lw, title, line), stats_blk(Z, stats, 3)],
                 [cal_blk(lw, shape == "tall" and Z.get("two"), q), lang_blk(Z, lw, 3, q)])
@@ -2278,7 +2283,7 @@ def tpl_svg(uid, tpl, fid, kind="sample", thumb=False):
     M = Z["M"]
     inner_w = W - 2 * M
     if shape == "wide":
-        lw = 470
+        lw = 496
         rw = inner_w - lw - 48
         lead, body = template_blocks(tpl, shape, Z, kind, (lw, rw))
         hb = head_blk(Z)
@@ -2309,7 +2314,7 @@ SCRIPT4 = """
 
 # ---- the studio panel, preview and frames
 ICON_OUT = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 3.5h-3v9h9v-3M9.5 3.5h3v3M12.5 3.5l-5 5"/></svg>'
-POST_TO = ["X", "LinkedIn", "Bluesky", "Threads"]
+POST_TO = ["X", "LinkedIn", "Bluesky"]
 
 
 def fit_box(W, H, bw, bh):
@@ -2324,13 +2329,13 @@ def preview_el(uid, tpl, fid, kind, bw, bh):
             % (w, h, tpl_svg(uid, tpl, fid, kind)))
 
 
-def thumb_btn(tpl, fid, kind, on, box):
+def thumb_btn(tpl, fid, kind, on, bw, bh):
     W, H = FMT[fid][2:4]
-    w, h = fit_box(W, H, box, box)
-    return ('<button type="button" class="tb%s" aria-pressed="%s" aria-label="%s template" title="%s">'
-            '<span class="tbi" style="width:%dpx;height:%dpx">%s</span></button>'
-            % (" on" if on else "", "true" if on else "false", dict(TEMPLATES4)[tpl], dict(TEMPLATES4)[tpl], w, h,
-               tpl_svg("", tpl, fid, kind, thumb=True)))
+    w, h = fit_box(W, H, bw, bh)
+    n = dict(TEMPLATES4)[tpl]
+    return ('<button type="button" class="tb%s" aria-pressed="%s" aria-label="%s template">'
+            '<span class="tbb" style="height:%dpx"><span class="tbi" style="width:%dpx;height:%dpx">%s</span></span><span class="tbl">%s</span></button>'
+            % (" on" if on else "", "true" if on else "false", n, bh + 6, w, h, tpl_svg("", tpl, fid, kind, thumb=True), n))
 
 
 def chips_el(fid):
@@ -2365,7 +2370,7 @@ def links_el(person=False, watch="Watch again"):
 
 def panel_el(fid, tpl="calendar", kind="sample", variant="full", watch="Watch again", person=False, status=None):
     tpls = TEMPLATES4 if kind != "quiet" else TEMPLATES4[:1]
-    thumbs = "".join(thumb_btn(t, fid, kind, t == tpl, 102) for t, _ in tpls)
+    thumbs = "".join(thumb_btn(t, fid, kind, t == tpl, 98, 128) for t, _ in tpls)
     pto = "".join('<button type="button" class="ghost">%s%s</button>' % (n, ICON_OUT) for n in POST_TO)
     return ('<div class="pnl"><div><h4>Template</h4><div class="tgrid" role="group" aria-label="Template">%s</div></div>'
             '<div><h4>Format</h4>%s</div>'
@@ -2397,11 +2402,11 @@ def phone_studio(uid, mode, kind="sample", end=False, tpl="calendar", fid="post"
     W, H = FMT[fid][2:4]
     pw, ph = fit_box(W, H, wcol, 460)
     tpls = TEMPLATES4 if kind != "quiet" else TEMPLATES4[:1]
-    thumbs = "".join(thumb_btn(t, fid, kind, t == tpl, 86) for t, _ in tpls)
+    thumbs = "".join(thumb_btn(t, fid, kind, t == tpl, 98, 122) for t, _ in tpls)
     pto = "".join('<button type="button" class="ghost">%s%s</button>' % (n, ICON_OUT) for n in POST_TO)
     blocks = [
         (ph, '<div class="pv" style="width:%dpx;height:%dpx;margin:0 auto"><div class="pst">%s</div></div>' % (pw, ph, tpl_svg(uid, tpl, fid, kind))),
-        (116, '<h4 class="ph4">Template</h4><div class="tscr" role="group" aria-label="Template">%s</div>' % thumbs),
+        (182, '<h4 class="ph4">Template</h4><div class="tscr" role="group" aria-label="Template">%s</div>' % thumbs),
         (58, '<h4 class="ph4">Format</h4>%s' % chips_el(fid)),
         (62, '<h4 class="ph4">Post to</h4><div class="ptr">%s</div>' % pto),
         (24, links_el(person, watch)),
@@ -2469,36 +2474,33 @@ def sec_studio():
     body = ('<div class="pair">%s</div><div class="pair">%s%s</div>'
             % (fig("Desktop, 1280 by 800", d), fig("Phone, 375 by 740, top of the page", p1), fig("Phone, 375 by 740, end of the page (scrolled)", p2)))
     body = body.replace('<div class="pair"><figure class="fr"><figcaption>Desktop', '<div class="pair"><figure class="fr"><figcaption>Desktop', 1)
-    cap = ("The share studio on its own, Calendar template and Post format. Desktop is two columns: the poster preview scaled to fit the height and a 320 px panel whose top lines up with the poster's top "
-           "(Template as a 3 by 2 grid of live thumbnails with the selected one ringed, Format chips, Share with Share... as the primary, Post to, then text links). "
-           "On phone the poster comes first, then a thumbnail scroller, the chips and the Post to row, with a sticky bottom bar holding Share... and Save image and the text links at the page end. "
+    cap = ("The share studio on its own, Calendar template and Post format. The final lists are Templates: Calendar, Portrait and Sorted; Formats: Post, Story and Wide; Post to: X, LinkedIn and Bluesky. "
+           "Desktop is two columns: the poster preview scaled to fit the height and a 320 px panel whose top lines up with the poster's top "
+           "(Template as one row of three live thumbnails, each with its name under it and the selected one ringed, Format chips, Share with Share... as the primary, Post to, then text links). "
+           "On phone the poster comes first, then the three thumbnails in one row (they fit, so nothing scrolls sideways), the chips and the Post to row, with a sticky bottom bar holding Share... and Save image and the text links at the page end. "
            "Compare with someone is not offered for the sample, so it is absent from the links. "
-           "Design assumption: thumbnails carry no visible label (aria-label and tooltip name them) to keep the panel in 640 px, and Post to uses one neutral open-in-new-tab arrow because the design record draws no network marks."
-           + rec("cut Square (1080 by 1080 sits 270 px from Post and adds a fourth chip for little), and cut Threads from Post to: X, LinkedIn and Bluesky cover the networks the Wide format is for."))
+           "Design assumption: each thumbnail carries its template name as a visible 13 px label and as its accessible name, and Post to uses one neutral open-in-new-tab arrow because the design record draws no network marks.")
     return section("recap-studio", "Share studio", cap, sprite4() + body + animline(STUDIO_IN))
 
 
 def sec_templates():
     cells = ""
-    notes = {"calendar": "Name, persona, six stats, the year calendar and the language bar.",
-             "depth": "The isometric year at its default view, name, persona and three stats.",
+    notes = {"calendar": "Name, persona, six stats, the year calendar and the language bar, at every format.",
              "sorted": "The busiest-first grid under the persona as the headline, the busiest day called out.",
-             "portrait": "The avatar as 19 by 19 day-cells, large, with the name and contributions.",
-             "languages": "The language waffle under the top language as the headline, shares labelled.",
-             "rhythm": "Weekday and month bars side by side, with the busiest day and month as the headline."}
+             "portrait": "The avatar as 19 by 19 day-cells, large, with the name and contributions."}
     for t, n in TEMPLATES4:
         cells += ('<div><div class="pv" style="width:380px;height:475px"><div class="pst">%s</div></div><div class="tpn">%s</div><div class="tpd">%s</div></div>'
                   % (tpl_svg("tp-" + t, t, "post", "sample"), n, notes[t]))
     frame = '<div class="frame d board"><div class="tpg">%s</div></div>' % cells
-    cap = ("The six templates at Post (1080 by 1350), each drawn from the sample data with the monogram S as the avatar (Geist 500, --th-text-title on --th-sf-05), so the sample never fetches a picture. "
-           "Poster text is never smaller than 34 px at the export; the Depth still is the default view (yaw -30, pitch 45) and the busiest day stays in the highlight colour."
-           + rec("keep Calendar, Portrait and Sorted. Rhythm and Languages redraw story scenes 4, 5 and 7 almost as they are, so on a poster they differ only by a headline; Depth is a thin diagonal strip in a tall format and reads weakest. If the Lead keeps six, fold Languages into Calendar's language bar."))
-    return section("recap-studio-templates", "Templates", cap, fig("Desktop, 1280 wide, three by two", frame)
+    cap = ("The three templates at Post (1080 by 1350): Calendar, Portrait and Sorted, each drawn from the sample data with the monogram S as the avatar (Geist 500, --th-text-title on --th-sf-05), so the sample never fetches a picture. "
+           "The language bar is part of Calendar at every format (Wide lists the top three). Rhythm, Languages and Depth are not templates; Depth stays only in the story, and the avatar is the monogram or photo element inside a template, not a template of its own. "
+           "Poster text is never smaller than 34 px at the export, and the busiest day stays in the highlight colour.")
+    return section("recap-studio-templates", "Templates", cap, fig("Desktop, 1280 wide, three at Post", frame)
                    + animline("each template is drawn once with no motion of its own; the live thumbnail cross-fades over 300 ms when the data or the format changes."))
 
 
 def sec_formats():
-    SC = 0.13
+    SC = 0.16
     cols = ""
     for fid, fname, W, H, shape in FORMATS:
         items = ""
@@ -2509,10 +2511,9 @@ def sec_formats():
     inset = ('<div class="mxc"><div class="mxh">Calendar in Story, larger</div><span class="tbi" style="width:324px;height:576px">%s</span></div>'
              % tpl_svg("fm-in", "calendar", "story", "sample", thumb=True))
     frame = '<div class="frame d board"><div class="mx">%s%s</div></div>' % (cols, inset)
-    cap = ("The six templates in each of the four formats at 13% scale, with the size above each column; every cell is restacked for its shape, not scaled: Story spreads the calendar into two half-years and gives art more height, "
-           "Square keeps one column, and Wide splits into a words column and an art column. The inset shows Calendar in Story at 30%. "
-           "Design assumption: in Wide the Calendar template lists the top three languages only and the Rhythm template labels only the busiest weekday and month, because the full lists cannot be 34 px on 630 px."
-           + rec("Square and Post differ by 270 px of height and the layouts are nearly the same; cut Square."))
+    cap = ("The three templates in each of the three formats, Post 1080 by 1350, Story 1080 by 1920 and Wide 1200 by 630, at 16% scale with the size above each column; every cell is restacked for its shape, not scaled: Story spreads the calendar into two half-years and gives art more height, "
+           "and Wide splits into a words column and an art column. The inset shows Calendar in Story at 30%. "
+           "Design assumption: in Wide the Calendar template lists the top three languages only, with the share after each name, because the full list cannot be 34 px on 630 px, and draws the year as two half-years under the persona (cells about 12 px at the export) because a 53 by 7 strip in a column that clears the stats by 48 px is under 10 px.")
     return section("recap-studio-formats", "Formats", cap, fig("Desktop, 1280 wide (the matrix is taller than 800 and scrolls with the page)", frame)
                    + animline("switching format cross-fades the preview over 300 ms while its frame springs to the new aspect; the cells do not fly."))
 
@@ -2624,6 +2625,7 @@ def sec_avatar():
             % (S % (88, 88, 40), month_grids("d", 400)[0]))
     cap = ("The Hello portrait-from-days: a 19 by 19 grid of 361 cells with luminance mapped to the four ink levels. For the sample the monogram S (Geist 500) is rasterised to the same grid, because the sample never fetches a picture. "
            "The frames show the portrait at rest in the field slot with the DOM avatar beside the name at 88 px on desktop and 64 px on phone; the strips below show the other sizes (40 px in the loader, 56 px in the poster header) and the hand-over to the month grids. "
+           "The avatar is an element, not a template: the Portrait template draws this same 19 by 19 grid large on the poster. "
            "Design assumption: the portrait uses the four ink levels only and never the highlight colour, and the 361 cells leave 4 of the year's 365 days as ghosts, as the design record says."
            + rec("the portrait stage adds about 900 ms before the story starts; skip it on repeat views, not only under reduced motion."))
     body = ('<div class="pair">%s%s</div>%s%s' % (fig(DESK, hello("d")), fig(PHON, hello("p")), grid, sizes))
@@ -2699,7 +2701,7 @@ def build():
             "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=JetBrains+Mono:wght@400&display=swap\">\n"
             "<style>\n" + token_css() + CSS + STORY_CSS + story_color_css() + theme_css3() + CSS3 + theme_css4() + CSS4 + "</style>\n</head>\n<body>\n" + sprite() + "\n"
             "<div class=\"wrap\">\n<header><div><h1>Orbyn Recap Designs</h1>"
-            "<p class=\"lede\">Design, passes 1 to 4: the landing page, the loader, the five error screens, the story chrome, the ten story scenes, the summary as a share studio with its poster, templates, formats, card page, states and avatar of a site being built. "
+            "<p class=\"lede\">Design, passes 1 to 5: the landing page, the loader, the five error screens, the story chrome, the ten story scenes, the summary as a share studio with its poster, templates, formats, card page, states and avatar of a site being built. "
             "Each frame is drawn at desktop and phone size with the Recap tokens; the switch changes every frame.</p></div>"
             "<div class=\"pg\"><span>Theme</span>" + switch("tsw", "Page theme") + "</div></header>\n"
             "<nav class=\"idx\" aria-label=\"Frames\">" + nav + "</nav>\n"
