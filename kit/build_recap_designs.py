@@ -309,16 +309,16 @@ def year_select(uid):
             % (uid, uid, opts, icon("chev", "ic chev")))
 
 
-def landing(p, v, name="", focus=False, compare=False, invalid=False, error=None, launch_focus=False):
+def landing(p, v, name="", focus=False, compare=False, invalid=False, error=None, launch_focus=False, name2="", invalid2=False):
     """One landing-page scene. p is a unique id prefix, v is 'd' or 'p'."""
     errid = "%s-err" % p
     fields = user_field("%s-u1" % p, "GitHub username" if not compare else "First GitHub username",
                         name, invalid=invalid, focus=focus, describedby=errid if error else None)
     if compare:
-        fields += user_field("%s-u2" % p, "Second GitHub username", "", ph="username")
+        fields += user_field("%s-u2" % p, "Second GitHub username", name2, invalid=invalid2, describedby=errid if (error and invalid2) else None, ph="username")
     fields += year_select("%s-y" % p)
     fields += '<button type="submit" class="launch%s"%s>%s</button>' % (
-        " f" if launch_focus else "", "" if name else " disabled", "Compare" if compare else "Launch")
+        " f" if launch_focus else "", "" if (name and (name2 or not compare)) else " disabled", "Compare" if compare else "Launch")
     form = '<form class="rf" onsubmit="return false" novalidate><div class="fields">%s</div></form>' % fields
 
     sub = ""
@@ -923,11 +923,13 @@ def total_calendar(v, W):
     return svg(int(W), H, inner, "Sample year as 53 columns by 7 rows of squares"), H
 
 
-def iso_view(W, H, yaw, pitch, hmax=9.0, top=0, leader=False):
+def iso_view(W, H, yaw, pitch, hmax=9.0, top=0, leader=False, counts=None, lvls=None, mx=None, pre="d"):
     psi, el = math.radians(yaw), math.radians(pitch)
     sp, cp = math.sin(el), math.cos(el)
     sy_, cy_ = math.sin(psi), math.cos(psi)
-    mx = max(COUNTS)
+    counts = COUNTS if counts is None else counts
+    lvls = LEVELS if lvls is None else lvls
+    mx = mx or max(counts)
 
     def pr(x, y, z):
         dx, dy = x - 26.5, y - 3.5
@@ -935,7 +937,7 @@ def iso_view(W, H, yaw, pitch, hmax=9.0, top=0, leader=False):
 
     items = []
     ins = 0.06
-    for i, c in enumerate(COUNTS):
+    for i, c in enumerate(counts):
         col, row = (i + OFFSET) // 7, (i + OFFSET) % 7
         depth = (col + 0.5 - 26.5) * sy_ + (row + 0.5 - 3.5) * cy_
         items.append((depth, i, col, row, hmax * math.sqrt(c / mx) if c else 0.0))
@@ -945,7 +947,7 @@ def iso_view(W, H, yaw, pitch, hmax=9.0, top=0, leader=False):
     topc = None
     for depth, i, col, row, h in items:
         x0, x1, y0, y1 = col + ins, col + 1 - ins, row + ins, row + 1 - ins
-        lv = LEVELS[i]
+        lv = lvls[i]
         k = {"l0": "0", "l1": "1", "l2": "2", "l3": "3", "l4": "4", "hl": "h"}[lv]
         quad = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
         sides = []
@@ -958,10 +960,10 @@ def iso_view(W, H, yaw, pitch, hmax=9.0, top=0, leader=False):
             sides.sort(key=lambda s: -s[0])
             for n, (yr, p0, p1) in enumerate(sides[:2]):
                 poly = [pr(p0[0], p0[1], 0), pr(p1[0], p1[1], 0), pr(p1[0], p1[1], h), pr(p0[0], p0[1], h)]
-                faces.append(("d%s%s" % (k, "ab"[n]), poly))
+                faces.append(("%s%s%s" % (pre, k, "ab"[n]), poly))
                 pts_all += poly
         tp = [pr(x, y, h) for x, y in quad]
-        faces.append(("d%st" % k, tp))
+        faces.append(("%s%st" % (pre, k), tp))
         pts_all += tp
         if i == BUSY_I:
             topc = (sum(p[0] for p in tp) / 4, sum(p[1] for p in tp) / 4)
@@ -2368,6 +2370,9 @@ def story_chrome(v):
             % (P["chrome"], P["bar_top"], N_SEG, N_SEG, segs, P["bar_btn"], theme_btn(), ico_pause(), ico_close()))
 
 
+LINKS_H = {"h": 24}
+
+
 def phone_studio(uid, mode, kind="sample", end=False, tpl="calendar", fid="post", watch="Watch again", person=False, variant="full"):
     """mode: story (summary scene), card (card page) or bare (the studio alone). end shows the end of the page."""
     pad = 19 if mode == "story" else 16
@@ -2382,7 +2387,7 @@ def phone_studio(uid, mode, kind="sample", end=False, tpl="calendar", fid="post"
         (182, '<h4 class="ph4">Template</h4><div class="tscr" role="group" aria-label="Template">%s</div>' % thumbs),
         (58, '<h4 class="ph4">Format</h4>%s' % chips_el(fid)),
         (62, '<h4 class="ph4">Post to</h4><div class="ptr">%s</div>' % pto),
-        (24, links_el(person, watch)),
+        (LINKS_H["h"], links_el(person, watch)),
     ]
     gaps = [14, 14, 14, 18]
     if kind == "quiet":
@@ -2622,6 +2627,915 @@ PASS4_NAV = [("recap-studio", "Studio"), ("recap-studio-templates", "Templates")
              ("recap-studio-states", "Studio states"), ("recap-studio-themes", "Studio themes"), ("recap-avatar", "Avatar")]
 
 
+# ================================================================ pass 6: compare
+HANDLE_B = "sample-friend-example"
+PERSON_B = "Sample Friend"
+N_SEG_C = 7  # the comparison keeps its own segment count: six scenes plus the final page
+
+
+class Per(object):
+    pass
+
+
+def make_per(name, handle, counts, prs, rev, stars, langs):
+    p = Per()
+    p.name, p.handle, p.counts = name, handle, counts
+    anyc = any(counts)
+    lv = levels2(counts) if anyc else ["l0"] * len(counts)
+    p.lv = ["l4" if x == "hl" else x for x in lv]  # in a comparison the busiest day is not the highlight
+    p.total = sum(counts)
+    p.active = sum(1 for c in counts if c)
+    best = cur = 0
+    for c in counts:
+        cur = cur + 1 if c else 0
+        best = max(best, cur)
+    p.streak = best
+    p.prs, p.rev, p.stars = prs, rev, stars
+    p.langs = langs
+    p.wd_it = [[] for _ in range(7)]
+    p.wd_tot, p.wd_days = [0] * 7, [0] * 7
+    for i, c in enumerate(counts):
+        if c:
+            w = dow(i)
+            p.wd_it[w].append((c, p.lv[i]))
+            p.wd_tot[w] += c
+            p.wd_days[w] += 1
+    p.busy_wd = p.wd_tot.index(max(p.wd_tot)) if anyc else 0
+    return p
+
+
+def sample_year_b():
+    r = LCG(20260317)
+    s0, s1 = datetime.date(YEAR, 8, 3), datetime.date(YEAR, 9, 6)  # a 35 day streak
+    busy = datetime.date(YEAR, 10, 29)
+    probs = [0.30, 0.46, 0.44, 0.58, 0.86, 0.80, 0.62]  # Sunday first: Thursday and Friday carry the year
+    counts = []
+    for i in range(NDAYS):
+        d = START + datetime.timedelta(days=i)
+        w = (d.weekday() + 1) % 7
+        active = (s0 <= d <= s1) or r.next() < probs[w]
+        v = r.next()
+        c = 0
+        if active:
+            c = 1 + int(v * v * 14)
+            if w in (4, 5):
+                c += int(r.next() * 5)
+            else:
+                r.next()
+        else:
+            r.next()
+        counts.append(c)
+    counts[(busy - START).days] = 47
+    a, b = (s0 - START).days, (s1 - START).days
+    counts[a - 1] = 0
+    counts[b + 1] = 0
+    run = 0  # break any other long run so the longest streak stays the forced 35 days
+    for i in range(NDAYS):
+        if a <= i <= b:
+            run = 0
+            continue
+        run = run + 1 if counts[i] else 0
+        if run >= 18 and i != (busy - START).days:
+            counts[i] = 0
+            run = 0
+    return counts
+
+
+COUNTS_B = sample_year_b()
+LANGS_B_SRC = [("TypeScript", "#3178c6", 4100), ("Swift", "#f05138", 3300), ("Rust", "#dea584", 2600)]
+_ACT_B = sum(1 for c in COUNTS_B if c)
+PA = make_per(PERSON, HANDLE, COUNTS, 130, 200, 74,
+              [(n, c, d) for (n, c, _), d in zip(LANGS, LANG_CELLS)])
+PB = make_per(PERSON_B, HANDLE_B, COUNTS_B, 88, 241, 121,
+              [(n, c, d) for (n, c, _), d in zip(LANGS_B_SRC, lr([w for _, _, w in LANGS_B_SRC], _ACT_B))])
+PE = make_per(PERSON_B, HANDLE_B, [0] * NDAYS, 0, 0, 0, [])  # a year with no public activity
+PL = make_per("Alexandria Montgomery-Featherstone", "sample-alexandria-montgomery-feather-ex", COUNTS, 130, 200, 74, PA.langs)
+assert PA.busy_wd != PB.busy_wd and PB.streak == 35 and PB.total != PA.total, (PA.busy_wd, PB.busy_wd, PB.streak, PB.total)
+
+
+def rows_of(pa, pb):
+    return [("contributions", pa.total, pb.total, num(pa.total), num(pb.total)),
+            ("active days", pa.active, pb.active, str(pa.active), str(pb.active)),
+            ("longest streak", pa.streak, pb.streak, "%d days" % pa.streak, "%d days" % pb.streak),
+            ("pull requests", pa.prs, pb.prs, str(pa.prs), str(pb.prs)),
+            ("reviews", pa.rev, pb.rev, str(pa.rev), str(pb.rev)),
+            ("stars given", pa.stars, pb.stars, str(pa.stars), str(pb.stars))]
+
+
+def cls_for(role, lv):
+    if role == 0 or lv == "l0":
+        return lv
+    return {"l1": "k1", "l2": "k2", "l3": "k3", "l4": "k4"}[lv]
+
+
+SWC = ["var(--cell-ink)", "var(--hl)"]
+TXC = ["tt", "thl"]
+
+
+def lgi(role, text):
+    return '<span class="lg"><i style="background:%s"></i>%s</span>' % (SWC[role], text)
+
+
+def key_html(pa, pb, a_extra="", b_extra=""):
+    return '<div class="key">%s%s</div>' % (lgi(0, pa.name + a_extra), lgi(1, pb.name + b_extra))
+
+
+def trunc(txt, size, maxw, k=0.52):
+    n = int(maxw / (size * k))
+    return txt if len(txt) <= n else txt[:max(1, n - 1)] + "…"
+
+
+def set_label(x, y, role, text, fs):
+    return ('<rect class="%s" x="%s" y="%s" width="12" height="12" rx="3"/><text class="mn %s" x="%s" y="%s" font-size="%d">%s</text>'
+            % ("l4" if role == 0 else "k4", g(x), g(y - 11), TXC[role], g(x + 20), g(y), fs, text))
+
+
+def lang_cells_n(days):
+    return max(1, int(days / 5.0 + 0.5))
+
+
+# ---------------------------------------------------------------- fields
+def months_set(W, cols, rows, per, role):
+    p = W / (cols * 7 + (cols - 1) * 2)
+    mh = 6 * p
+    out = []
+    for m in range(12):
+        c, r = m % cols, m // cols
+        ox, oy = c * (7 * p + 2 * p), r * (mh + 2 * p)
+        first = datetime.date(YEAR, m + 1, 1)
+        fi = (first - START).days
+        nd = (datetime.date(YEAR + (m == 11), (m + 1) % 12 + 1, 1) - first).days
+        for d in range(nd):
+            slot = (first.weekday() + 1) % 7 + d
+            out.append(cell(ox + (slot % 7) * p, oy + (slot // 7) * p, p, cls_for(role, per.lv[fi + d])))
+    return "".join(out), int(math.ceil(rows * mh + (rows - 1) * 2 * p))
+
+
+def year_cal(v, W, per, role):
+    out = []
+    if v == "p":
+        p = W / 26.84
+        hg, gap = 6.84 * p, 16
+        for i in range(NDAYS):
+            x, y = half_pos(i, p, hg, gap)
+            out.append(cell(x, y, p, cls_for(role, per.lv[i])))
+        return "".join(out), int(math.ceil(2 * hg + gap))
+    p = W / 52.84
+    for i in range(NDAYS):
+        out.append(cell(((i + OFFSET) // 7) * p, ((i + OFFSET) % 7) * p, p, cls_for(role, per.lv[i])))
+    return "".join(out), int(math.ceil(6.84 * p))
+
+
+def c_names_html(v, pa, pb):
+    fs = 70 if v == "d" else 36
+    h = int(fs * 1.06) if v == "d" else int(fs * 1.06) * 2
+    return ('<div class="cnames %s" style="font-size:%dpx;height:%dpx"><span class="cn"><i class="sw s0"></i>%s</span><span class="cn"><i class="sw s1"></i>%s</span></div>'
+            % (v, fs, h, pa.name, pb.name)), h
+
+
+def scene_c1(v, pa=PA, pb=PB):
+    P, b = VP[v], Body(v)
+    html, h = c_names_html(v, pa, pb)
+    b.add("names", html, h, 14 if v == "d" else 12)
+    html, h = lede_block("%d on GitHub" % YEAR)
+    b.add("lede", html, h, P["gap_w"])
+    cols, rows = 4, 3
+    if v == "d":
+        W = (P["stage"] - 48) // 2
+        ga, ha = months_set(W, cols, rows, pa, 0)
+        gb, hb = months_set(W, cols, rows, pb, 1)
+        inner = (set_label(0, 14, 0, "@" + pa.handle, 14) + set_label(W + 48, 14, 1, "@" + pb.handle, 14)
+                 + '<g transform="translate(0 30)">%s</g><g transform="translate(%d 30)">%s</g>' % (ga, W + 48, gb))
+        Hh = 30 + ha
+    else:
+        W = P["stage"]
+        ga, ha = months_set(W, cols, rows, pa, 0)
+        gb, hb = months_set(W, cols, rows, pb, 1)
+        inner = (set_label(0, 14, 0, "@" + pa.handle, 13) + '<g transform="translate(0 26)">%s</g>' % ga
+                 + set_label(0, 26 + ha + 14 + 14, 1, "@" + pb.handle, 13) + '<g transform="translate(0 %d)">%s</g>' % (26 + ha + 14 + 26, gb))
+        Hh = 26 + ha + 14 + 26 + hb
+    b.add("field", svg(P["stage"], Hh, inner, "Two sets of twelve month grids, one for each person, one square per day"), Hh)
+    return b
+
+
+def scene_c2(v, pa=PA, pb=PB):
+    P, b = VP[v], Body(v)
+    fs = 150 if v == "d" else 52
+    nh, lh = (24, 26) if v == "d" else (20, 20)
+    col = ('<div class="cf"><div class="cfn" style="height:%dpx;line-height:%dpx"><i class="sw s%d"></i>%s</div>'
+           '<div class="cfv s%d" style="font-size:%dpx;height:%dpx">%s</div><div class="cfl" style="height:%dpx">contributions in %d</div></div>')
+    h = nh + 6 + fs + lh
+    html = ('<div class="cfs">%s%s</div>' % (col % (nh, nh, 0, pa.name, 0, fs, fs, num(pa.total), lh, YEAR),
+                                          col % (nh, nh, 1, pb.name, 1, fs, fs, num(pb.total), lh, YEAR)))
+    b.add("figures", html.replace('class="cfs"', 'class="cfs" style="height:%dpx"' % h), h, P["gap_w"])
+    W = P["stage"]
+    ga, ha = year_cal(v, W, pa, 0)
+    gb, hb = year_cal(v, W, pb, 1)
+    lab = 22
+    inner = (set_label(0, 14, 0, "@" + pa.handle, 14 if v == "d" else 13) + '<g transform="translate(0 %d)">%s</g>' % (lab, ga)
+             + set_label(0, lab + ha + 14 + 14, 1, "@" + pb.handle, 14 if v == "d" else 13) + '<g transform="translate(0 %d)">%s</g>' % (lab + ha + 14 + lab, gb))
+    Hh = lab + ha + 14 + lab + hb
+    b.add("field", svg(W, Hh, inner, "Two calendars on one scale, the first person above the second"), Hh, P["gap_c"])
+    html, ch = cap_block("%d active days and %d active days" % (pa.active, pb.active))
+    b.add("caption", html, ch)
+    return b
+
+
+def scene_c3(v, pa=PA, pb=PB):
+    P, b = VP[v], Body(v)
+    html, h = head_block(v, "Side by side, day by day.")
+    b.add("headline", html, h, P["gap_w"])
+    cap, ch = cap_block("Drag to turn both. Both years use one height scale.")
+    H = rem(v, b) - P["gap_c"] - ch
+    mx = max(max(pa.counts), max(pb.counts))
+    out = ""
+    if v == "d":
+        pw = (P["stage"] - 24) // 2
+        ph = H - 30
+        ia = iso_view(pw, ph, -30, 45, hmax=9.0, counts=pa.counts, lvls=pa.lv, mx=mx, pre="d")
+        ib = iso_view(pw, ph, -30, 45, hmax=9.0, counts=pb.counts, lvls=pb.lv, mx=mx, pre="e")
+        out = (set_label(0, 14, 0, "@" + pa.handle, 14) + set_label(pw + 24, 14, 1, "@" + pb.handle, 14)
+               + '<g transform="translate(0 30)">%s</g><g transform="translate(%d 30)">%s</g>' % (ia, pw + 24, ib))
+    else:
+        ph = (H - 2 * 26 - 8) // 2
+        pw = P["stage"]
+        ia = iso_view(pw, ph, PHONE_VIEW[0], PHONE_VIEW[1], hmax=PHONE_HMAX, counts=pa.counts, lvls=pa.lv, mx=mx, pre="d")
+        ib = iso_view(pw, ph, PHONE_VIEW[0], PHONE_VIEW[1], hmax=PHONE_HMAX, counts=pb.counts, lvls=pb.lv, mx=mx, pre="e")
+        out = (set_label(0, 14, 0, "@" + pa.handle, 13) + '<g transform="translate(0 26)">%s</g>' % ia
+               + set_label(0, 26 + ph + 8 + 14, 1, "@" + pb.handle, 13) + '<g transform="translate(0 %d)">%s</g>' % (26 + ph + 8 + 26, ib))
+        H = 26 + ph + 8 + 26 + ph
+    b.add("field", svg(P["stage"], int(H), out, "Two isometric years on one shared height scale"), int(H), P["gap_c"])
+    b.add("caption", cap, ch)
+    return b
+
+
+def pair_bars(v, W, H, pa, pb):
+    c = 2
+    ga = [[x for x in bar_cells(pa.wd_it[w])] if pa.wd_it[w] else [] for w in range(7)]
+    gb = [[x for x in bar_cells(pb.wd_it[w])] if pb.wd_it[w] else [] for w in range(7)]
+    maxn = max(len(x) for x in ga + gb)
+    rows_max = int(math.ceil(maxn / float(c)))
+    top, axis = 22, 28
+    ig, bg = 0.5, 1.6
+    units = 7 * (2 * c + ig) + 6 * bg
+    p = min(W / units, (H - top - axis) / float(rows_max))
+    x0 = (W - units * p) / 2.0
+    yb = top + rows_max * p
+    fs = 14 if v == "d" else 12
+    out = []
+    for w in range(7):
+        gx = x0 + w * ((2 * c + ig + bg) * p)
+        for role, grp, bx in ((0, ga[w], gx), (1, gb[w], gx + (c + ig) * p)):
+            for j, lv in enumerate(grp):
+                out.append(cell(bx + (j % c) * p, yb - (j // c + 1) * p, p, cls_for(role, lv)))
+            per = (pa, pb)[role]
+            if w == per.busy_wd:
+                top_y = yb - int(math.ceil(len(grp) / float(c))) * p
+                out.append('<text class="mn %s" x="%s" y="%s" text-anchor="middle" font-size="%d">%d</text>'
+                           % (TXC[role], g(bx + c * p / 2.0), g(top_y - 6), fs - 1, per.wd_tot[w]))
+        out.append('<text class="mn tmu" x="%s" y="%s" text-anchor="middle" font-size="%d">%s</text>'
+                   % (g(gx + (2 * c + ig) * p / 2.0), g(yb + 20), fs, WD[w]))
+    return int(math.ceil(yb + axis)), "".join(out)
+
+
+def scene_c4(v, pa=PA, pb=PB):
+    P, b = VP[v], Body(v)
+    b.add("eyebrow", text_block("t-eb", "By weekday", 20), 20, P["eb_gap"])
+    html, h = head_block(v, "When you each work.")
+    b.add("headline", html, h, P["gap_w"])
+    b.add("key", key_html(pa, pb), 20, P["gap_c"])
+    cap, ch = cap_block("Busiest: %s on %ss, %s on %ss. One square is %d contributions." % (pa.name, WDF[pa.busy_wd], pb.name, WDF[pb.busy_wd], BAR_UNIT),
+                        1 if v == "d" else 2)
+    H = rem(v, b) - P["gap_c"] - ch
+    Hh, inner = pair_bars(v, P["stage"], H, pa, pb)
+    b.add("field", svg(P["stage"], Hh, inner, "Paired weekday bars of squares, the first person then the second, for each day"), Hh, P["gap_c"])
+    b.add("caption", cap, ch)
+    return b
+
+
+def lang_rows(pa, pb):
+    da, db = dict((n, d) for n, _, d in pa.langs), dict((n, d) for n, _, d in pb.langs)
+    col = dict((n, c) for n, c, _ in pa.langs + pb.langs)
+    sa, sb = lr([d for _, _, d in pa.langs], 100), lr([d for _, _, d in pb.langs], 100)
+    sha, shb = dict(zip([n for n, _, _ in pa.langs], sa)), dict(zip([n for n, _, _ in pb.langs], sb))
+    shared = [n for n, _, _ in pa.langs if n in db]
+    only_a = [n for n, _, _ in pa.langs if n not in db]
+    only_b = [n for n, _, _ in pb.langs if n not in da]
+    return [(n, col[n], da.get(n), db.get(n), sha.get(n), shb.get(n)) for n in shared + only_a + only_b]
+
+
+def lang_field(v, W, pa, pb):
+    rows = lang_rows(pa, pb)
+    out = []
+    ghostn = 10
+    if v == "d":
+        pitch, pitch_y = 15, 50
+        xa, xb = 246, 678
+        for r, (n, colr, ga_, gb_, sa_, sb_) in enumerate(rows):
+            y = 22 + r * pitch_y
+            out.append('<rect x="0" y="%s" width="14" height="14" rx="3" fill="%s"/><text class="tt" x="24" y="%s" font-size="17">%s</text>' % (g(y - 12), colr, g(y), n))
+            tag = ""
+            if ga_ is None:
+                tag = "Only @" + pb.handle
+            elif gb_ is None:
+                tag = "Only @" + pa.handle
+            if tag:
+                out.append('<text class="tmu" x="24" y="%s" font-size="13">%s</text>' % (g(y + 19), tag))
+            for role, days, share, bx in ((0, ga_, sa_, xa), (1, gb_, sb_, xb)):
+                out.append('<rect class="%s" x="%d" y="%s" width="10" height="10" rx="2.5"/>' % ("l4" if role == 0 else "k4", bx - 16, g(y - 10)))
+                shared = ga_ is not None and gb_ is not None
+                if days is None:
+                    for j in range(ghostn):
+                        out.append(cell(bx + j * pitch, y - 12, pitch, "l0"))
+                else:
+                    n_ = lang_cells_n(days)
+                    cells = "".join(cell(bx + j * pitch, y - 12, pitch, None, colr) for j, _ in enumerate(range(n_)))
+                    out.append('<g%s>%s</g>' % ("" if shared else ' opacity=".4"', cells))
+                    out.append('<text class="mn tmu" x="%s" y="%s" font-size="13">%d%%</text>' % (g(bx + n_ * pitch + 8), g(y), share))
+        Hh = 22 + len(rows) * pitch_y - 14
+    else:
+        pitch, pitch_y = 11.5, 60
+        for r, (n, colr, ga_, gb_, sa_, sb_) in enumerate(rows):
+            y = 16 + r * pitch_y
+            out.append('<rect x="0" y="%s" width="12" height="12" rx="3" fill="%s"/><text class="tt" x="20" y="%s" font-size="15">%s</text>' % (g(y - 11), colr, g(y), n))
+            tag = ""
+            if ga_ is None:
+                tag = "Only @" + pb.handle
+            elif gb_ is None:
+                tag = "Only @" + pa.handle
+            if tag:
+                out.append('<text class="tmu" x="%s" y="%s" font-size="12">%s</text>' % (g(24 + len(n) * 15 * 0.55 + 8), g(y), tag))
+            for k, (role, days, share) in enumerate(((0, ga_, sa_), (1, gb_, sb_))):
+                yy = y + 8 + k * 16
+                out.append('<rect class="%s" x="0" y="%s" width="8" height="8" rx="2"/>' % ("l4" if role == 0 else "k4", g(yy)))
+                shared = ga_ is not None and gb_ is not None
+                if days is None:
+                    for j in range(ghostn):
+                        out.append(cell(14 + j * pitch, yy - 2, pitch, "l0"))
+                else:
+                    n_ = lang_cells_n(days)
+                    cells = "".join(cell(14 + j * pitch, yy - 2, pitch, None, colr) for j in range(n_))
+                    out.append('<g%s>%s</g>' % ("" if shared else ' opacity=".4"', cells))
+                    out.append('<text class="mn tmu" x="%s" y="%s" font-size="12">%d%%</text>' % (g(14 + n_ * pitch + 6), g(yy + 8), share))
+        Hh = 16 + len(rows) * pitch_y - 10
+    return Hh, "".join(out)
+
+
+def scene_c5(v, pa=PA, pb=PB):
+    P, b = VP[v], Body(v)
+    b.add("eyebrow", text_block("t-eb", "Languages", 20), 20, P["eb_gap"])
+    html, h = head_block(v, "You both write TypeScript.")
+    b.add("headline", html, h, P["gap_w"])
+    b.add("key", key_html(pa, pb), 20, P["gap_c"])
+    cap, ch = cap_block("Each square is 5 active days. Shared languages are in full colour; a language only one of you writes is fainter.", 1 if v == "d" else 3)
+    Hh, inner = lang_field(v, P["stage"], pa, pb)
+    b.add("field", svg(P["stage"], Hh, inner, "Language rows: shared languages first, then each person's own, as rows of squares for each person"), Hh, P["gap_c"])
+    b.add("caption", cap, ch)
+    return b
+
+
+def score_field(v, W, pa, pb):
+    rows = rows_of(pa, pb)
+    d = v == "d"
+    vw = 150 if d else 62
+    N = 21 if d else 12
+    pitch = (W / 2.0 - vw - 14) / N
+    pitch_y = 56 if d else 52
+    fv = 26 if d else 18
+    fl = 15 if d else 13
+    out = []
+    cx = W / 2.0
+    for r, (lab, a, bb, ta, tb) in enumerate(rows):
+        y = r * pitch_y
+        more = pa if a > bb else pb if bb > a else None
+        role = 0 if a > bb else 1
+        txt = '<tspan class="tmu">%s</tspan>' % lab
+        if more is None:
+            txt += '<tspan class="tmu" dx="10">Same</tspan>'
+        else:
+            txt += '<tspan class="%s" dx="10">More: @%s</tspan>' % (TXC[role], more.handle)
+        out.append('<text x="%s" y="%s" text-anchor="middle" font-size="%d">%s</text>' % (g(cx), g(y + 14), fl, txt))
+        yb = y + 24 if d else y + 22
+        mx = max(a, bb) or 1
+        na = N if a == mx else max(1, int(N * a / float(mx) + 0.5)) if a else 0
+        nb = N if bb == mx else max(1, int(N * bb / float(mx) + 0.5)) if bb else 0
+        for j in range(na):
+            out.append(cell(cx - 6 - (j + 1) * pitch, yb, pitch, "l4"))
+        for j in range(nb):
+            out.append(cell(cx + 6 + j * pitch, yb, pitch, "k4"))
+        out.append('<text class="tt" x="0" y="%s" font-size="%d" font-weight="500" letter-spacing="-0.02em">%s</text>' % (g(yb + pitch * 0.84 + (3 if d else 1)), fv, ta if a else "None"))
+        out.append('<text class="thl" x="%s" y="%s" font-size="%d" font-weight="500" text-anchor="end" letter-spacing="-0.02em">%s</text>' % (g(W), g(yb + pitch * 0.84 + (3 if d else 1)), fv, tb if bb else "None"))
+    return len(rows) * pitch_y - (10 if d else 8), "".join(out)
+
+
+def scene_c6(v, pa=PA, pb=PB):
+    P, b = VP[v], Body(v)
+    b.add("eyebrow", text_block("t-eb", "Scorecard", 20), 20, P["eb_gap"])
+    html, h = head_block(v, "The year, row by row.")
+    b.add("headline", html, h, P["gap_w"])
+    b.add("key", key_html(pa, pb), 20, P["gap_c"])
+    cap, ch = cap_block("Each bar is scaled to the larger value in its row.")
+    Hh, inner = score_field(v, P["stage"], pa, pb)
+    b.add("field", svg(P["stage"], Hh, inner, "Six rows, each with a bar of squares extending left for the first person and right for the second"), Hh, P["gap_c"])
+    b.add("caption", cap, ch)
+    return b
+
+
+CSCENES = [
+    ("01-face-off", "Compare 1: Face-off", scene_c1, 1,
+     "The Face-off scene at rest: both names in a row on desktop and stacked on phone, each beside its colour square (the first person in ink, the second in the highlight colour), the lede 2026 on GitHub, and two sets of twelve month grids, one per person, side by side on desktop and stacked on phone, each labelled with its colour square and handle. "
+     "The progress bar has seven segments, the first full to 60%. Both people carry Sample data. "
+     "Design assumption: the phone sets use four columns by three rows (cells about 10 px) because the design record's two sets of twelve cannot be three by four on a 656 px body.",
+     "Cells assemble month by month in both sets at once with a wave spread of 900 ms, the second set starting 120 ms after the first. The names rise 18px over 420 ms with cubic-bezier(.16,1,.3,1), then 60 ms apart. Scene exit: the old text fades out over 200 ms. Dwell 6000 ms."),
+    ("02-totals", "Compare 2: Totals", scene_c2, 2,
+     "The Totals scene at rest: two figures side by side, each over its own name and colour square, then two calendars on one scale, the first person above the second (53 by 7 on desktop, two stacked half-years on phone), each labelled, with the active days under both. "
+     "Recommendation: keep it; it is the quickest read of who did more.",
+     "Both odometers roll each digit column over 1200 to 1500 ms, the second starting 120 ms after the first. Cells recolour over about 330 ms. Scene exit: text fades out over 200 ms. Dwell 6000 ms."),
+    ("03-in-depth", "Compare 3: In depth", scene_c3, 3,
+     "The In depth scene at rest: two isometric years side by side on desktop and stacked on phone, at the default view, on one shared height scale (the busier day sets the scale, so the second year stands lower), each labelled. "
+     "The same drag turns both. "
+     "Recommendation: cut this scene on phone, or drop it; two years of 366 columns each fit in about 230 px of height, so the columns are two to three pixels wide and the height difference is the only thing that reads. Keep it on desktop only if the Lead wants the spectacle.",
+     "Columns rise on the field spring (stiffness 140, damping 22) in wave order with a spread of 520 ms in both years at once. It never rotates on its own; one drag turns both, and on release both spring to the nearest snap view (desktop -30, 0, 30; phone -55, -30, 0 degrees). Dwell 8000 ms on phone because the headline runs to two lines."),
+    ("04-rhythm", "Compare 4: Rhythm", scene_c4, 4,
+     "The Rhythm scene at rest: paired weekday bars, the first person's bar then the second's, for each day, one square per 8 contributions on a shared scale, the busiest day of each person with its total above its bar, and a mono axis. "
+     "A key names both people beside their colours and the caption names each person's busiest weekday.",
+     "Cells regroup into bars on the field spring with a wave spread of 520 ms. Each person's busiest total counts up over 900 to 1100 ms. The old columns lower first, then the cells regroup. Dwell 8000 ms on phone (two-line caption)."),
+    ("05-languages", "Compare 5: Languages", scene_c5, 5,
+     "The Languages scene at rest: labelled rows (swatch, name, a row of squares per person, share), the shared languages (TypeScript and Rust) first on the same row index in full language colour, then each person's own at 0.4 alpha with the tag Only @login, the other person's column showing that row as ghost squares. "
+     "The headline names a shared language. "
+     "Recommendation: keep the rows; the two waffles in design.md would put two year-long grids side by side on a phone, where 241 squares each fall below 10 px.",
+     "Rows fill square by square with a wave spread of 700 ms, shared rows first. Shares count up over 900 to 1100 ms. Dwell 8000 ms on phone."),
+    ("06-scorecard", "Compare 6: Scorecard", scene_c6, 6,
+     "The Scorecard scene at rest: six rows, contributions, active days, longest streak, pull requests, reviews and stars given, each with its name over a bar of squares extending to each side from a centre line, the first person leftwards in ink and the second rightwards in the highlight colour, the values at the outer ends and More: @login in the row label (Same when equal). "
+     "Recommendation: stars given is the thinnest row (GitHub exposes stars only as a count of what a person starred, not when), so cut it to five rows if the data is not there at launch.",
+     "Bars grow square by square outwards from the centre with a wave spread of 520 ms, row by row 60 ms apart. Values count up over 900 to 1100 ms. Dwell 6000 ms."),
+]
+
+
+def csc_section(sid, title, fn, k, cap, anim):
+    global N_SEG
+    saved, N_SEG = N_SEG, N_SEG_C
+    try:
+        figs = ""
+        for v, lab in (("d", DESK), ("p", PHON)):
+            html, _, _ = frame_story(v, k, fn(v))
+            figs += '<figure class="fr"><figcaption>%s</figcaption>%s</figure>' % (lab, html)
+    finally:
+        N_SEG = saved
+    return section("recap-compare-" + sid, title, cap, '<div class="pair">%s</div>%s' % (figs, animline(anim)))
+
+
+# ---------------------------------------------------------------- compare posters
+ZC = {"tall": dict(M=72, nm=60), "wide": dict(M=48, nm=52)}
+CVAL = 40  # value size in the scorecard rows; every poster word stays 34 px or more
+
+
+def csprite_cells(per, role, two):
+    cells = []
+    for i in range(NDAYS):
+        cls = cls_for(role, per.lv[i])
+        if two:
+            x, y = half_pos(i, 10, 68.4, 14)
+        else:
+            x, y = ((i + OFFSET) // 7) * 10, ((i + OFFSET) % 7) * 10
+        cells.append((x, y, cls))
+    return merged(cells)
+
+
+def sprite6():
+    defs = ""
+    for key, per, role in (("a0", PA, 0), ("b1", PB, 1), ("b0", PB, 0), ("a1", PA, 1)):
+        defs += '<g id="ccal-%s">%s</g>' % (key, csprite_cells(per, role, False))
+    for key, per, role in (("a0", PA, 0), ("b1", PB, 1)):
+        defs += '<g id="ctwo-%s">%s</g>' % (key, csprite_cells(per, role, True))
+    defs += '<g id="ccal-g">%s</g><g id="ctwo-g">%s</g>' % (csprite_cells(PE, 0, False), csprite_cells(PE, 0, True))
+    # one row of the loader for the second person, in the highlight colour
+    rects = []
+    for c in range(NCOLS):
+        i = c * 7 + 2 - OFFSET
+        lv = PB.lv[i] if 0 <= i < NDAYS else "l0"
+        lv = cls_for(1, lv) if c < 33 else "l0"
+        rects.append('<rect class="%s" x="%d" y="0" width="%s" height="%s" rx="1.2"/>' % (lv, c * PITCH, CELL, CELL))
+    defs += '<g id="row-b">%s</g>' % "".join(rects)
+    return '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>%s</defs></svg>' % defs
+
+
+def per_key(per):
+    return "g" if per is PE else ("b" if per is PB else "a")
+
+
+def ccal_blk(w, per, role, two=False):
+    k = per_key(per)
+    ref = ("ctwo-" if two else "ccal-") + (k if k == "g" else "%s%d" % (k, role))
+    if two:
+        s = w / TWO_W
+        h = int(math.ceil(TWO_H * s))
+    else:
+        s = w / CAL_VB_W
+        h = int(math.ceil(68.4 * s))
+    return Bk(h, lambda x, y, ww, hh: ['<use href="#%s" %s/>' % (ref, tr(x, y, s))])
+
+
+def c_name_parts(x, y, w, per, role, nm):
+    sw = 38
+    o = ['<rect class="%s" x="%s" y="%s" width="%d" height="%d" rx="8"/>' % ("l4" if role == 0 else "k4", g(x), g(y + (nm * 0.78 - sw) / 2.0 + 2), sw, sw),
+         _t(x + sw + 18, y + nm * 0.78, nm, trunc(per.name, nm, w - sw - 18, 0.5), "pfh", 500, ls="-0.03em"),
+         _t(x, y + nm * 0.78 + 46, MINT, "@" + trunc(per.handle, MINT, w, 0.55), "pfm")]
+    return o
+
+
+def c_name_h(nm):
+    return int(nm * 0.78 + 46 + 10)
+
+
+def cnames_blk(Z, w, pa, pb, stacked):
+    nm = Z["nm"]
+    nh = c_name_h(nm)
+    if stacked:
+        return Bk(nh * 2 + 8, lambda x, y, ww, hh: c_name_parts(x, y, ww, pa, 0, nm) + c_name_parts(x, y + nh + 8, ww, pb, 1, nm))
+    cw = (w - 48) / 2.0
+    return Bk(nh, lambda x, y, ww, hh: c_name_parts(x, y, cw, pa, 0, nm) + c_name_parts(x + cw + 48, y, cw, pb, 1, nm))
+
+
+def cscore_draw(x, y, w, rows, pitch, N, pa, pb):
+    out = []
+    vw = 170
+    side = w / 2.0 - vw - 14
+    pc = side / N
+    cx = x + w / 2.0
+    for r, (lab, a, bb, ta, tb) in enumerate(rows):
+        yy = y + r * pitch
+        out.append(_t(cx, yy + 32, MINT, lab, "pfm", anchor="middle"))
+        y2 = yy + 46
+        mx = max(a, bb) or 1
+        na = N if a == mx else (max(1, int(N * a / float(mx) + 0.5)) if a else 0)
+        nb = N if bb == mx else (max(1, int(N * bb / float(mx) + 0.5)) if bb else 0)
+        top = y2 + (CVAL - pc * 0.84) / 2.0
+        for j in range(na):
+            out.append(cell(cx - 10 - (j + 1) * pc, top, pc, "l4"))
+        if a == 0:
+            for j in range(3):
+                out.append(cell(cx - 10 - (j + 1) * pc, top, pc, "l0"))
+        for j in range(nb):
+            out.append(cell(cx + 10 + j * pc, top, pc, "k4"))
+        if bb == 0:
+            for j in range(3):
+                out.append(cell(cx + 10 + j * pc, top, pc, "l0"))
+        out.append(_t(x, y2 + 33, CVAL, ta if a else "None", "pft" if a else "pfm", 500, ls="-0.02em"))
+        out.append(_t(x + w, y2 + 33, CVAL, tb if bb else "None", "pfhl" if bb else "pfm", 500, anchor="end", ls="-0.02em"))
+    return out
+
+
+def cscore_blk(Z, w, pa, pb, wide):
+    rows = rows_of(pa, pb)
+    if wide:
+        cw = (w - 48) / 2.0
+        return Bk(3 * 86 - 4, lambda x, y, ww, hh: cscore_draw(x, y, cw, rows[:3], 86, 7, pa, pb) + cscore_draw(x + cw + 48, y, cw, rows[3:], 86, 7, pa, pb))
+    mn = 6 * 82 - 10
+    return Bk(mn, lambda x, y, ww, hh: cscore_draw(x, y, ww, rows, min(112, max(82, (hh + 10) / 6.0)), 16, pa, pb), flex=1, minh=mn)
+
+
+def cside_blk(Z, w, pa, pb, wide):
+    nm = 54 if not wide else Z["nm"]
+    cw = (w - 48) / 2.0
+    nh = c_name_h(nm)
+    calh = 0 if wide else int(math.ceil(TWO_H * cw / TWO_W))
+    mn = nh + 24 + 6 * (50 if wide else 76) + (0 if wide else 24 + calh)
+
+    def fn(x, y, ww, hh):
+        out = []
+        pitch = min(120 if not wide else 62, (hh - nh - 24 - (0 if wide else 24 + calh)) / 6.0)
+        for role, per in ((0, pa), (1, pb)):
+            x0 = x + role * (cw + 48)
+            out += c_name_parts(x0, y, cw, per, role, nm)
+            ys = y + nh + 24
+            vs = 44 if wide else 48
+            for r, (lab, a, bb, ta, tb) in enumerate((rows_of(pa, pb))):
+                val = (ta, tb)[role]
+                zero = (a, bb)[role] == 0
+                txt = "None" if zero else val
+                out.append(_t(x0, ys + r * pitch + vs * 0.8, vs, txt, ("pfm" if zero else ("pft", "pfhl")[role]), 500, ls="-0.02em"))
+                out.append(_t(x0 + len(txt) * vs * 0.58 + 16, ys + r * pitch + vs * 0.8, MINT, lab, "pfm"))
+            if not wide:
+                blk = ccal_blk(cw, per, role, True)
+                out += blk.fn(x0, ys + 6 * pitch + 24, cw, calh)
+        return out
+    return Bk(mn, fn, flex=1, minh=mn)
+
+
+def ccals_blk(w, pa, pb, wide):
+    if wide:
+        cw = (w - 24) / 2.0
+        ba, bb_ = ccal_blk(cw, pa, 0), ccal_blk(cw, pb, 1)
+        return Bk(ba.h, lambda x, y, ww, hh: ba.fn(x, y, cw, hh) + bb_.fn(x + cw + 24, y, cw, hh))
+    ba, bb_ = ccal_blk(w, pa, 0), ccal_blk(w, pb, 1)
+    return Bk(ba.h * 2 + 14, lambda x, y, ww, hh: ba.fn(x, y, ww, ba.h) + bb_.fn(x, y + ba.h + 14, ww, bb_.h))
+
+
+def cpost_svg(uid, tpl, fid, kind="sample", thumb=False, swap=False):
+    _, fname, W, H, shape = FMT[fid]
+    pa, pb = PA, PB
+    if kind == "empty":
+        pb = PE
+    if kind == "long":
+        pa = PL
+    if swap:
+        pa, pb = pb, pa
+    Z = dict(ZC[shape], year=YEAR)
+    M = Z["M"]
+    inner_w = W - 2 * M
+    wide = shape == "wide"
+    hb = head_blk(Z)
+    if tpl == "scorecard":
+        blocks = [hb, cnames_blk(Z, inner_w, pa, pb, not wide), cscore_blk(Z, inner_w, pa, pb, wide), ccals_blk(inner_w, pa, pb, wide)]
+    else:
+        blocks = [hb, cside_blk(Z, inner_w, pa, pb, wide)]
+    parts = flow(blocks, M, M, inner_w, H - 2 * M, 16 if wide else 30, None if wide else 70)
+    tname = dict(CTEMPLATES)[tpl]
+    alt = ("Compare poster for %s and %s, %d. Template %s, format %s, %d by %d." % (pa.name, pb.name, YEAR, tname, fname, W, H))
+    if thumb:
+        return '<svg class="ps" viewBox="0 0 %d %d" aria-hidden="true" focusable="false">%s</svg>' % (W, H, "".join(parts))
+    return ('<svg class="ps" viewBox="0 0 %d %d" role="img" aria-labelledby="%s-t %s-d"><title id="%s-t">Orbyn Recap %d compare poster, %s and %s</title>'
+            '<desc id="%s-d">%s</desc>%s</svg>' % (W, H, uid, uid, uid, YEAR, pa.name, pb.name, uid, alt, "".join(parts)))
+
+
+CTEMPLATES = [("scorecard", "Scorecard"), ("side", "Side by side")]
+
+
+def clinks_el(person=False, watch="Watch again"):
+    out = "".join('<button type="button" class="lnk">%s</button>' % x for x in ("Swap", "Compare others", "Back to @" + HANDLE))
+    return '<div class="tl">%s</div>' % out
+
+
+_UID = {"n": 0}
+
+
+def cform_el(name2="", first=HANDLE):
+    _UID["n"] += 1
+    n = _UID["n"]
+    ok = bool(name2)
+    return ('<div class="cform"><div class="cfh">Compare with someone</div>%s%s<div class="crow"><button type="submit" class="launch"%s>Compare</button>'
+            '<button type="button" class="lnk">Cancel</button></div></div>'
+            % (user_field("cf%d-a" % n, "First GitHub username", first), user_field("cf%d-b" % n, "Second GitHub username", name2),
+               "" if ok else " disabled"))
+
+
+def with_compare(fn, *a, **kw):
+    global TEMPLATES4, tpl_svg, links_el, N_SEG
+    saved = (TEMPLATES4, tpl_svg, links_el, N_SEG)
+    TEMPLATES4, tpl_svg, links_el, N_SEG = CTEMPLATES, cpost_svg, clinks_el, N_SEG_C
+    try:
+        return fn(*a, **kw)
+    finally:
+        TEMPLATES4, tpl_svg, links_el, N_SEG = saved
+
+
+def with_entry(name2, fn, *a, **kw):
+    """The Summary or card page with Compare with someone opened: the links line becomes the second username field."""
+    global links_el, TEMPLATES4, tpl_svg
+    saved = (links_el, TEMPLATES4, tpl_svg)
+    links_el = lambda person=False, watch="Watch again": cform_el(name2)
+    LINKS_H["h"] = 196
+    try:
+        return fn(*a, **kw)
+    finally:
+        links_el, TEMPLATES4, tpl_svg = saved
+        LINKS_H["h"] = 24
+
+
+def compare_studio(mode, uid, **kw):
+    return with_compare(desktop_studio_frame, mode, uid, **kw)
+
+
+def compare_phone(uid, mode, **kw):
+    return with_compare(phone_studio, uid, mode, **kw)
+
+
+# ---------------------------------------------------------------- compare css
+def theme_css6():
+    rules = []
+    am = {"1": 0.30, "2": 0.52, "3": 0.76, "4": 1.0}
+    fm = {"t": 1.0, "a": 0.72, "b": 0.5}
+    for k, a in am.items():
+        for f, m in fm.items():
+            rules.append(".e%s%s{fill:color-mix(in srgb,var(--hl) %d%%,var(--th-bg-page))}" % (k, f, round(a * m * 100)))
+    rules.append(".e0t{fill:color-mix(in srgb,var(--cell-ink) calc(var(--cell-ghost-alpha)*100%),var(--th-bg-page))}")
+    return "\n".join(rules) + "\n"
+
+
+CSS6 = r"""
+/* ---- pass 6: compare ---- */
+.thl{fill:var(--hl)}
+.shb{fill:var(--hl)}
+.cnames{display:flex;white-space:nowrap}
+.cnames.d{gap:56px;align-items:center}
+.cnames.p{flex-direction:column}
+.cn{display:inline-flex;align-items:center;gap:.26em;font-weight:500;letter-spacing:-.03em;line-height:1.06;height:1.06em}
+.sw{width:.4em;height:.4em;border-radius:.07em;flex:none;display:inline-block}
+.sw.s0{background:var(--cell-ink)}
+.sw.s1{background:var(--hl)}
+.cfs{display:flex;gap:48px}
+.p .cfs{gap:16px}
+.cf{flex:1 1 0;min-width:0}
+.cfn{display:flex;align-items:center;gap:8px;font-size:18px;color:var(--th-text-body);white-space:nowrap}
+.p .cfn{font-size:14px}
+.cfn .sw{width:12px;height:12px;border-radius:3px}
+.cfv{font-weight:500;line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums;margin-top:6px}
+.cfv.s0{color:var(--th-text-title)}
+.cfv.s1{color:var(--hl)}
+.cfl{font-size:18px;line-height:26px;color:var(--th-text-body)}
+.p .cfl{font-size:14px;line-height:20px}
+.cform{display:flex;flex-direction:column;gap:8px;width:100%}
+.cform .uf{flex:none;width:100%}
+.cfh{font-size:13px;line-height:20px;color:var(--th-text-muted);margin-bottom:-2px}
+.crow{display:flex;align-items:center;gap:16px}
+.crow .launch{flex:none;min-width:112px}
+.p .crow .launch{flex:none}
+.cprow{display:flex;flex-direction:column;gap:12px}
+.cpost{display:flex;flex-direction:column;gap:28px;padding:36px 40px}
+.cpost .mx{padding:0}
+.cfrm{display:flex;flex-direction:column;gap:8px;width:380px}
+.cfrm .uf{flex:none;width:100%}
+.cfrm .launch{align-self:flex-start}
+"""
+
+
+def _dframe(html, cls="frame d"):
+    return '<div class="%s">%s</div>' % (cls, html)
+
+
+def landing_c(p, v, **kw):
+    return _dframe(landing(p, v, compare=True, **kw), "frame " + v)
+
+
+def row_svg_b():
+    return ('<svg class="cal" viewBox="0 0 %s %s" role="img" aria-label="Fifty-three squares in one row for the second person, a scan passing across">'
+            '<use href="#row-b"/><g>%s</g></svg>'
+            % (52 * PITCH + CELL, CELL, band(35, 1).replace('class="sh"', 'class="shb"')))
+
+
+def loading_c(v):
+    main = ('<div class="col rm mid"><div class="slot">%s</div><p class="ld" role="status">Reading %d for @%s</p>'
+            '<div class="slot">%s</div><p class="ld" role="status">Reading %d for @%s</p>'
+            '<button type="button" class="ghost">Cancel</button></div>' % (row_svg(), YEAR, HANDLE, row_svg_b(), YEAR, HANDLE_B))
+    return _dframe('<div class="rc">%s%s%s</div>' % (head(), main, foot()), "frame " + v)
+
+
+def cpair(items):
+    return '<div class="pair">%s</div>' % "".join(fig(l, h) for l, h in items)
+
+
+CE_ERR_B = ("not-found", "We couldn't find @sample-friend-exampl on GitHub. Both names are kept.", "x", None)
+CE_ERR_A = ("not-found", "We couldn't find @sample-person-exampl on GitHub. Both names are kept.", "x", None)
+
+
+def sec_compare_entry():
+    rows = []
+    rows.append(cpair([("Empty: both fields empty, Compare disabled. Desktop, 1280 by 800", landing_c("ce1-d", "d")),
+                       ("Empty. Phone, 375 by 740", landing_c("ce1-p", "p"))]))
+    rows.append(cpair([("One name typed, Compare still disabled. Desktop", landing_c("ce2-d", "d", name=HANDLE)),
+                       ("One name typed. Phone", landing_c("ce2-p", "p", name=HANDLE))]))
+    rows.append(cpair([("Both typed, Compare enabled. Desktop", landing_c("ce3-d", "d", name=HANDLE, name2=HANDLE_B)),
+                       ("Both typed. Phone", landing_c("ce3-p", "p", name=HANDLE, name2=HANDLE_B))]))
+    rows.append(cpair([("Loading: both recaps read in parallel, two rows. Desktop", loading_c("d")),
+                       ("Loading. Phone", loading_c("p"))]))
+    rows.append(cpair([("Error: the second login failed, the message names it, both names kept. Desktop",
+                        landing_c("ce5-d", "d", name=HANDLE, name2="sample-friend-exampl", error=CE_ERR_B, invalid2=True)),
+                       ("Error, second login. Phone",
+                        landing_c("ce5-p", "p", name=HANDLE, name2="sample-friend-exampl", error=CE_ERR_B, invalid2=True))]))
+    rows.append(cpair([("Error: the first login failed. Desktop",
+                        landing_c("ce6-d", "d", name="sample-person-exampl", name2=HANDLE_B, error=CE_ERR_A, invalid=True)),
+                       ("Error, first login. Phone",
+                        landing_c("ce6-p", "p", name="sample-person-exampl", name2=HANDLE_B, error=CE_ERR_A, invalid=True))]))
+    rows.append(cpair([("Card page for a person who is not the sample: Compare with someone is offered. Desktop",
+                        desktop_studio_frame("card", "ce7-d", person=True))]))
+    rows.append(cpair([("Card page after Compare with someone: the links line becomes the form, first name filled, second empty, Compare disabled. Desktop",
+                        with_entry("", desktop_studio_frame, "card", "ce8-d")),
+                       ("Same, end of the page (scrolled). Phone",
+                        with_entry("", phone_studio, "ce8-p", "card", end=True, watch="Watch the story"))]))
+    rows.append(cpair([("Summary after Compare with someone, both names typed, Compare enabled. Desktop",
+                        with_entry(HANDLE_B, desktop_studio_frame, "story", "ce9-d")),
+                       ("Same, end of the page (scrolled). Phone",
+                        with_entry(HANDLE_B, phone_studio, "ce9-p", "story", end=True))]))
+    cap = ("How a comparison starts. On the landing page Compare two people adds a second username field and the button reads Compare; it stays disabled until both names are typed (empty, one name, both). "
+           "After Compare the two recaps load in parallel, drawn as two loader rows, the second in the highlight colour. An error names the login that failed (the second or the first), marks that field and keeps both names. "
+           "On the final pages Compare with someone is a text link that is not offered for the sample, so it is drawn on a page for a person who is not the sample (design assumption: the same sample data stands in for a real login, so the poster still carries Sample data); "
+           "pressing it turns the links line into an inline form with the current person's name filled and a second field. The route is /compare/{a}/{b}?year=. "
+           "Conflict with design.md: it says nothing about the button being disabled; the earlier compare landing frame showed it enabled with one name, and now shows it disabled.")
+    return section("recap-compare-entry", "Compare: entry", cap, sprite6() + "".join(rows)
+                   + animline("the second field slides in over 200 ms with a 150 ms opacity fade, no shake; the two loader scans run 4200 ms, the second offset by 700 ms, and a cell shows its level when the band's centre passes it with a 330 ms cross-fade. An error fades in over 150 ms, linear."))
+
+
+def sec_compare_final():
+    d1 = compare_studio("story", "c7-d", tpl="scorecard")
+    p1 = compare_phone("c7-p", "story", tpl="scorecard")
+    p2 = compare_phone("c7-p2", "story", tpl="scorecard", end=True)
+    d2 = compare_studio("story", "c7-d2", tpl="side")
+    p3 = compare_phone("c7-p3", "story", tpl="side")
+    body = cpair([("Scorecard template, Post format. Desktop, 1280 by 800", d1), ("Phone, 375 by 740, top of the page", p1),
+                  ("Phone, end of the page (scrolled)", p2)]) + cpair([("Side by side template. Desktop", d2), ("Side by side. Phone", p3)])
+    cap = ("The compare final page: seven of seven segments, the compare poster in the studio from the single-person pages (labelled thumbnails of the two templates, Format chips Post, Story and Wide, Share... as primary, Save image, Copy image, Copy link, Post to X, LinkedIn and Bluesky) "
+           "and the text links Swap, Compare others and Back to @sample-person-example. The Scorecard poster is 1080 by 1350 with both names beside their colour squares, the six rows with bars of squares to each side and both mini calendars; Side by side puts the two people in two columns with their six stats and a calendar each. Poster text is 34 px or more. "
+           "Design assumption: Swap trades the two people and their colours (the first is always ink), so the names stay beside their colour and the URL becomes /compare/{b}/{a}. "
+           "Conflict with design.md: it lists Save image, Copy link, Swap, Compare others and Back to @a for the final scene and the Sharing section adds Share... and Copy image and Post to; this frame shows the Sharing set plus the three links. "
+           "Recommendation: keep Scorecard as the default; Side by side repeats the Scorecard's numbers as a list and adds only the second calendar, so it is the first thing to cut if the Lead wants one template.")
+    return section("recap-compare-07-final", "Compare 7: Final", cap, body
+                   + animline("the poster rises 10 px and fades in over 420 ms with cubic-bezier(.16,1,.3,1); both mini calendars' cells fly in from the Scorecard's positions on the field spring (stiffness 140, damping 22) with a wave spread of 520 ms. A template or format change cross-fades 300 ms. Swap cross-fades 330 ms and the colours trade places. Reduced motion: cells snap, text fades over 150 ms."))
+
+
+def _pv(svg_, w, h):
+    return '<div class="pv" style="width:%dpx;height:%dpx"><div class="pst">%s</div></div>' % (w, h, svg_)
+
+
+def sec_compare_posters():
+    SC = 0.22
+    rows = ""
+    for t, n in CTEMPLATES:
+        cols = ""
+        for fid, fname, W, H, shape in FORMATS:
+            cols += ('<div class="mxc"><div class="mxh">%s %d by %d</div>%s</div>'
+                     % (fname, W, H, _pv(cpost_svg("", t, fid, "sample", thumb=True), round(W * SC), round(H * SC))))
+        rows += '<div class="cprow"><div class="tpn">%s</div><div class="mx" style="padding:0">%s</div></div>' % (n, cols)
+    frame1 = '<div class="frame d board"><div class="cpost">%s</div></div>' % rows
+    tiles = ""
+    for t, n in CTEMPLATES:
+        for th, lab in (("light", "Light"), ("dark", "Dark"), ("dim", "Dim")):
+            tiles += ('<div class="tile th-%s"><div class="tn">%s, %s</div>%s</div>'
+                      % (th, n, lab, _pv(cpost_svg("cp-%s-%s" % (t, th), t, "post"), 360, 450)))
+    frame2 = '<div class="frame d board"><div class="tiles" style="flex-wrap:wrap;padding:24px 36px;height:auto">%s</div></div>' % tiles
+    cap = ("Both compare templates in the three formats, Post 1080 by 1350, Story 1080 by 1920 and Wide 1200 by 630, at 22% scale with the size above each, then in Light, Dark and Dim at 1/3 scale. "
+           "Each cell is restacked for its shape, not scaled. The first person is ink and the second is the theme's --hl in every theme, with the name beside its colour square. "
+           "Design assumption: the Wide Scorecard shows all six rows in two columns of three with shorter bars (seven squares) and the two mini calendars side by side, and the Wide Side by side drops the calendars, because six rows and two calendars cannot be 34 px on 630 px. "
+           "Recommendation: the Wide formats are the first to cut for comparisons; the bars are short and a link preview is not built.")
+    return section("recap-compare-posters", "Compare posters", cap,
+                   fig("Formats, desktop width 1280 (taller than 800, scrolls with the page)", frame1) + fig("Themes, desktop width 1280", frame2)
+                   + animline("nothing; the posters are stills. A theme change recolours cells over about 330 ms."))
+
+
+def sec_compare_states():
+    def item(inner, name, note):
+        return '<div class="st-item">%s<div class="st-name">%s</div><div class="st-note">%s</div></div>' % (inner, name, note)
+
+    share_c = ("My %d on GitHub next to Sample Friend: %s contributions to %s." % (YEAR, num(PA.total), num(PB.total)))
+    url = "/compare/%s/%s?year=%d&amp;template=scorecard&amp;format=post" % (HANDLE, HANDLE_B, YEAR)
+    r1 = "".join([
+        item('<p class="mono" style="margin:0;max-width:34ch;font-size:15px;line-height:1.5;color:var(--th-text-title)">%s</p>' % share_c,
+             "Share text", "Plain words from the data, neutral, no hashtags or emoji. Used by Share... and Post to."),
+        item('<p class="mono" style="margin:0;max-width:40ch;font-size:13px;line-height:1.5;color:var(--th-text-body);word-break:break-all">%s</p>' % url,
+             "Copy link", "Copies the compare URL with the template and format in it."),
+        item('<div class="srow"><button type="button" class="ghost">Copy link</button><span class="stt" role="status">Link copied</span></div>',
+             "Confirmation", "Image copied, Saved and Link copied work as on the single page: inline, muted, 2 s, no toast."),
+    ])
+    r2 = "".join([
+        item(_pv(cpost_svg("", "scorecard", "post", "empty", thumb=True), 190, 238), "Second person with no public activity",
+             "One side is zero: the bars show three ghost squares, the value reads None and the calendar is all ghost. The first person is unchanged."),
+        item(_pv(cpost_svg("", "side", "post", "empty", thumb=True), 190, 238), "Side by side, same case", "None in muted text, a ghost calendar, no highlight cell."),
+        item(_pv(cpost_svg("", "scorecard", "post", "long", thumb=True), 190, 238), "Long names",
+             "Names truncate with an ellipsis at the poster width and handles at 39 characters; the full name stays in the image alt text."),
+    ])
+    same_a = ('<div class="cfrm">%s%s<p class="err" role="alert">%s<span>Enter two different usernames.</span></p><button type="submit" class="launch" disabled>Compare</button></div>'
+              % (user_field("cs-a", "First GitHub username", HANDLE), user_field("cs-b", "Second GitHub username", HANDLE.upper(), invalid=True, describedby=None), icon("x", "ic err-ic")))
+    same_b = ('<div class="cfrm">%s%s<p class="err" role="alert">%s<span>Those two usernames are the same GitHub account. Try two different people.</span></p><button type="submit" class="launch">Compare</button></div>'
+              % (user_field("cs-c", "First GitHub username", HANDLE), user_field("cs-d", "Second GitHub username", "sample-person-old", invalid=True), icon("x", "ic err-ic")))
+    r3 = "".join([
+        item(same_a, "Identical handles (ignoring case)",
+             "Blocked before any request: the second field takes the danger border, the message sits under the form and Compare stays disabled. Both names are kept."),
+        item(same_b, "The same account under two names",
+             "Decision: the server finds one account behind both logins (a renamed login) and the page blocks it with a message; nothing is compared, both names are kept and Compare stays available."),
+    ])
+    a_ = _pv(cpost_svg("", "scorecard", "post", "sample", thumb=True), 190, 238)
+    b_ = _pv(cpost_svg("", "scorecard", "post", "sample", thumb=True, swap=True), 190, 238)
+    mid = ('<div style="position:relative;width:190px;height:238px"><div class="pv" style="position:absolute;left:0;top:0;width:190px;height:238px;opacity:.5"><div class="pst">%s</div></div>'
+           '<div class="pv" style="position:absolute;left:0;top:0;width:190px;height:238px;opacity:.5"><div class="pst">%s</div></div></div>'
+           % (cpost_svg("", "scorecard", "post", "sample", thumb=True), cpost_svg("", "scorecard", "post", "sample", thumb=True, swap=True)))
+    r4 = '<div class="st-item" style="flex-direction:row;gap:32px;align-items:flex-end">%s%s%s</div>' % (
+        '<div class="mxi">%s<span class="mxn">Before: Sample Person ink</span></div>' % a_,
+        '<div class="mxi">%s<span class="mxn">Mid: 330 ms cross-fade</span></div>' % mid,
+        '<div class="mxi">%s<span class="mxn">After Swap: Sample Friend ink</span></div>' % b_)
+    board = ('<div class="frame d board"><div class="bd"><div class="st-h">Copy</div><div class="st-row">%s</div>'
+             '<div class="st-h">Empty year and long names</div><div class="st-row">%s</div>'
+             '<div class="st-h">The same person twice</div><div class="st-row">%s<div class="st-item"></div></div>'
+             '<div class="st-h">Swap</div><div class="st-row">%s</div></div></div>' % (r1, r2, r3, r4))
+    cap = ("The compare states: the share text, link and confirmation, a second person with no public activity (zero side with ghost squares and None, on both templates), long names, the same person twice, and Swap drawn at its start, middle and end. "
+           "Decision for the same person twice: identical handles, compared without case, are blocked before any request with a message and both names kept; two logins that resolve to one account are blocked after the lookup with a message, both names kept. "
+           "Swap trades the people so the first is always ink; the colours follow the position, not the person (design assumption). "
+           "Conflict with design.md: Feedback lists Copied and Saved while Copy confirmations lists Link copied, Image copied and Image saved for 2.4 s; the frames here follow the ruling (Link copied, Image copied, Saved, 2 s).")
+    return section("recap-compare-states", "Compare states", cap, fig("Desktop, 1280 wide", board)
+                   + animline("a confirmation fades in over 150 ms and out over 200 ms after 2 s. Swap cross-fades the poster over 330 ms and the colour of each person recolours over about 330 ms; the URL changes with no reload. An error fades in over 150 ms, linear."))
+
+
+def pass6_sections():
+    secs = [sec_compare_entry()]
+    for sid, title, fn, k, cap, anim in CSCENES:
+        secs.append(csc_section(sid, title, fn, k, cap, anim))
+    secs += [sec_compare_final(), sec_compare_posters(), sec_compare_states()]
+    return secs
+
+
+PASS6_NAV = [("recap-compare-entry", "Compare entry")] + [("recap-compare-" + x[0], x[1].split(": ")[1]) for x in CSCENES] + [
+    ("recap-compare-07-final", "Compare final"), ("recap-compare-posters", "Compare posters"), ("recap-compare-states", "Compare states")]
+
+
 def build():
     cal = COUNTS
     top = max(range(NDAYS), key=lambda i: cal[i])
@@ -2641,7 +3555,7 @@ def build():
 
     secs.append(section(
         "recap-landing-compare", "Landing, compare two people",
-        "Compare two people is open: a second username field appears beside the first, the first name is typed so the button is enabled, and it reads Compare. The year select is shared by both people.",
+        "Compare two people is open: a second username field appears beside the first, only the first name is typed, so Compare stays disabled until both names are typed (the other compare states are on the Compare entry frame). The year select is shared by both people.",
         pair("recap-landing-compare", lambda v: landing("lc-" + v, v, name="sample-person-example", compare=True))))
 
     secs.append(section(
@@ -2668,21 +3582,22 @@ def build():
     secs.append(fit_section())
     secs.extend(pass3_sections())
     secs.extend(pass4_sections())
+    secs.extend(pass6_sections())
 
     nav = "".join('<a href="#%s">%s</a>' % (s[0], s[1]) for s in
                   [("recap-landing", "Landing"), ("recap-landing-focus", "Focus"), ("recap-landing-compare", "Compare"),
                    ("recap-loading", "Loading")] + [(e[0], e[1]) for e in ERRORS] + [("recap-states", "States"), ("recap-chrome", "Chrome")]
                   + [("recap-scene-" + x[0], x[1].split(": ")[1]) for x in SCENES]
-                  + [("recap-persona-set", "Persona set"), ("recap-scene-fit", "Scene fit")] + PASS3_NAV + PASS4_NAV)
+                  + [("recap-persona-set", "Persona set"), ("recap-scene-fit", "Scene fit")] + PASS3_NAV + PASS4_NAV + PASS6_NAV)
 
     html = ("<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
             "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n"
             "<title>Orbyn Recap Designs</title>\n"
             "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n"
             "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=JetBrains+Mono:wght@400&display=swap\">\n"
-            "<style>\n" + token_css() + CSS + STORY_CSS + story_color_css() + theme_css3() + CSS3 + theme_css4() + CSS4 + "</style>\n</head>\n<body>\n" + sprite() + "\n"
+            "<style>\n" + token_css() + CSS + STORY_CSS + story_color_css() + theme_css3() + CSS3 + theme_css4() + CSS4 + theme_css6() + CSS6 + "</style>\n</head>\n<body>\n" + sprite() + "\n"
             "<div class=\"wrap\">\n<header><div><h1>Orbyn Recap Designs</h1>"
-            "<p class=\"lede\">Design, passes 1 to 5: the landing page, the loader, the five error screens, the story chrome, the ten story scenes, the summary as a share studio with its poster, templates, formats, card page, states and avatar of a site being built. "
+            "<p class=\"lede\">Design, passes 1 to 6: the landing page, the loader, the five error screens, the story chrome, the ten story scenes, the summary as a share studio with its poster, templates, formats, card page, states and avatar of a site being built. "
             "Each frame is drawn at desktop and phone size with the Recap tokens; the switch changes every frame.</p></div>"
             "<div class=\"pg\"><span>Theme</span>" + switch("tsw", "Page theme") + "</div></header>\n"
             "<nav class=\"idx\" aria-label=\"Frames\">" + nav + "</nav>\n"
