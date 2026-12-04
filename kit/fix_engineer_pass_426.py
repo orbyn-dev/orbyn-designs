@@ -8,7 +8,13 @@ P1=os.path.join(ROOT,'artifacts','engineer-designs.html')
 PIN='Pass 426 (app origin/main cbbb10d99).'
 DRY='--dry-run' in sys.argv
 t=open(P1,encoding='utf-8',newline='').read()
-if PIN in t: print('Pass 426: already applied'); sys.exit(0)
+IDS=os.path.join(ROOT,'briefs','engineering-design-match','ids.txt')
+if PIN in t:
+    it=open(IDS,encoding='utf-8').read()
+    if 'x-browser-error-unknown' not in it.split() and not DRY:
+        open(IDS,'w',encoding='utf-8').write(it+('' if it.endswith('\n') else '\n')+'x-browser-error-unknown\n'); print('Pass 426: ids.txt line added')
+    else: print('Pass 426: already applied')
+    sys.exit(0)
 class Bal(HTMLParser):
     V={'area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr'}
     def __init__(s): super().__init__(convert_charrefs=False); s.st=[]; s.bad=0
@@ -56,4 +62,6 @@ t=rep(t,'<a href="#x-browser-error">Browser: page error</a>','<a href="#x-browse
 for i in ('x-browser-loading','x-browser-error','x-browser-error-unknown'): assert bal(sec(i))==0
 ids=re.findall(r'<section id="([^"]+)"',t); assert len(ids)==len(set(ids)); assert len(t.encode())<16_600_000
 if DRY: print('dry run ok'); sys.exit(0)
+it=open(IDS,encoding='utf-8').read()
+if 'x-browser-error-unknown' not in it.split(): open(IDS,'w',encoding='utf-8').write(it+('' if it.endswith('\n') else '\n')+'x-browser-error-unknown\n')
 open(P1,'w',encoding='utf-8',newline='').write(t); print('Pass 426 applied')
