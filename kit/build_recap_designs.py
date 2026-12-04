@@ -2709,6 +2709,55 @@ def sample_year_b():
 COUNTS_B = sample_year_b()
 LANGS_B_SRC = [("TypeScript", "#3178c6", 4100), ("Swift", "#f05138", 3300), ("Rust", "#dea584", 2600)]
 _ACT_B = sum(1 for c in COUNTS_B if c)
+
+
+def _rgb(v, bg=None):
+    """#rrggbb or rgba(r,g,b,a) as an RGB tuple, blended over bg when it has alpha."""
+    v = v.strip()
+    if v.startswith("#"):
+        return tuple(int(v[i:i + 2], 16) for i in (1, 3, 5))
+    r, g_, b_, a = [float(x) for x in v[v.index("(") + 1:v.index(")")].split(",")]
+    return tuple(a * c + (1 - a) * k for c, k in zip((r, g_, b_), bg or (255, 255, 255)))
+
+
+def _lum(c):
+    f = [(x / 255.0) / 12.92 if x / 255.0 <= 0.03928 else (((x / 255.0) + 0.055) / 1.055) ** 2.4 for x in c]
+    return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]
+
+
+def contrast(a, b):
+    la, lb = sorted((_lum(a), _lum(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def lang_slug(n):
+    return re.sub(r"[^a-z0-9]", "", n.lower())
+
+
+LANG_OUTLINE = {}  # (theme, slug, "s" shared at full alpha | "o" own at --own-alpha) -> contrast of the fill, filled below
+
+
+def add_outline_tokens():
+    """A language cell keeps its real colour. Where the fill, at its alpha, is under 3:1 against the page, the cell takes a 1 px inner outline in the ink token; checked per theme and language at build time."""
+    cols = {}
+    for n, c, _ in LANGS + LANGS_B_SRC:
+        cols[n] = c
+    for th, tk in THEMES.items():
+        bg = _rgb(tk["--th-bg-page"])
+        ink = _rgb(tk["--th-text-heading"], bg)
+        assert contrast(ink, bg) >= 3.0, (th, "ink token is under 3:1")
+        own = float(tk["--own-alpha"])
+        for n, c in cols.items():
+            f = _rgb(c)
+            for kind, al in (("s", 1.0), ("o", own)):
+                fill = tuple(al * x + (1 - al) * y for x, y in zip(f, bg))
+                cr = contrast(fill, bg)
+                LANG_OUTLINE[(th, lang_slug(n), kind)] = cr
+                tk["--ol-%s-%s" % (lang_slug(n), kind)] = "none" if cr >= 3.0 else "var(--cell-ink)"
+                assert cr >= 3.0 or contrast(ink, bg) >= 3.0
+
+
+add_outline_tokens()
 PA = make_per(PERSON, HANDLE, COUNTS, 130, 200,
               [(n, c, d) for (n, c, _), d in zip(LANGS, LANG_CELLS)])
 PB = make_per(PERSON_B, HANDLE_B, COUNTS_B, 88, 241,
@@ -2873,6 +2922,13 @@ def scene_c3(v, pa=PA, pb=PB):
     return b
 
 
+def lcell(x, y, p, colr, name, kind):
+    """A language cell: its real colour, inset by half a pixel so the 1 px outline (token, none when the fill passes 3:1) stays inside."""
+    s = round(p * 0.84, 2)
+    return ('<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="%s" style="stroke:var(--ol-%s-%s)" stroke-width="1"/>'
+            % (g(x + 0.5), g(y + 0.5), g2(s - 1), g2(s - 1), g2(p * 0.12), colr, lang_slug(name), kind))
+
+
 def pair_bars(v, W, H, pa, pb):
     c = 2
     ga = [[x for x in bar_cells(pa.wd_it[w])] if pa.wd_it[w] else [] for w in range(7)]
@@ -2937,7 +2993,7 @@ def lang_field(v, W, pa, pb):
         xa, xb = 246, 678
         for r, (n, colr, ga_, gb_, sa_, sb_) in enumerate(rows):
             y = 22 + r * pitch_y
-            out.append('<rect x="0" y="%s" width="14" height="14" rx="3" fill="%s"/><text class="tt" x="24" y="%s" font-size="17">%s</text>' % (g(y - 12), colr, g(y), n))
+            out.append('<rect x="0.5" y="%s" width="13" height="13" rx="3" fill="%s" style="stroke:var(--ol-%s-s)" stroke-width="1"/><text class="tt" x="24" y="%s" font-size="17">%s</text>' % (g(y - 11.5), colr, lang_slug(n), g(y), n))
             tag = ""
             if ga_ is None:
                 tag = "Only @" + pb.handle
@@ -2953,7 +3009,7 @@ def lang_field(v, W, pa, pb):
                         out.append(cell(bx + j * pitch, y - 12, pitch, "l0"))
                 else:
                     n_ = lang_cells_n(days)
-                    cells = "".join(cell(bx + j * pitch, y - 12, pitch, None, colr) for j, _ in enumerate(range(n_)))
+                    cells = "".join(lcell(bx + j * pitch, y - 12, pitch, colr, n, "s" if shared else "o") for j in range(n_))
                     out.append('<g%s>%s</g>' % ("" if shared else ' style="opacity:var(--own-alpha)"', cells))
                     out.append('<text class="mn tmu" x="%s" y="%s" font-size="13">%d%%</text>' % (g(bx + n_ * pitch + 8), g(y), share))
         Hh = 22 + len(rows) * pitch_y - 14
@@ -2961,7 +3017,7 @@ def lang_field(v, W, pa, pb):
         pitch, pitch_y = 11.5, 60
         for r, (n, colr, ga_, gb_, sa_, sb_) in enumerate(rows):
             y = 16 + r * pitch_y
-            out.append('<rect x="0" y="%s" width="12" height="12" rx="3" fill="%s"/><text class="tt" x="20" y="%s" font-size="15">%s</text>' % (g(y - 11), colr, g(y), n))
+            out.append('<rect x="0.5" y="%s" width="11" height="11" rx="3" fill="%s" style="stroke:var(--ol-%s-s)" stroke-width="1"/><text class="tt" x="20" y="%s" font-size="15">%s</text>' % (g(y - 10.5), colr, lang_slug(n), g(y), n))
             tag = ""
             if ga_ is None:
                 tag = "Only @" + pb.handle
@@ -2978,7 +3034,7 @@ def lang_field(v, W, pa, pb):
                         out.append(cell(14 + j * pitch, yy - 2, pitch, "l0"))
                 else:
                     n_ = lang_cells_n(days)
-                    cells = "".join(cell(14 + j * pitch, yy - 2, pitch, None, colr) for j in range(n_))
+                    cells = "".join(lcell(14 + j * pitch, yy - 2, pitch, colr, n, "s" if shared else "o") for j in range(n_))
                     out.append('<g%s>%s</g>' % ("" if shared else ' style="opacity:var(--own-alpha)"', cells))
                     out.append('<text class="mn tmu" x="%s" y="%s" font-size="12">%d%%</text>' % (g(14 + n_ * pitch + 6), g(yy + 8), share))
         Hh = 16 + len(rows) * pitch_y - 10
@@ -3065,7 +3121,7 @@ CSCENES = [
      "A key names both people beside their colours and the caption names each person's busiest weekday. On phone this is segment 3 of 6 (scene 4).",
      "Cells regroup into bars on the field spring with a wave spread of 520 ms. Each person's busiest total counts up over 900 to 1100 ms. The old columns lower first, then the cells regroup. Dwell 8000 ms on phone (two-line caption)."),
     ("05-languages", "Compare 5: Languages", scene_c5, 5,
-     "The Languages scene at rest: labelled rows (swatch, name, a row of squares per person, share), the shared languages (TypeScript and Rust) first on the same row index in full language colour, then each person's own at the token --own-alpha with the tag Only @login, the other person's column showing that row as ghost squares. The alpha is computed per theme as the lowest value at which the blended own-language colours (Python, Go, JavaScript, Swift) reach 3:1 against the page: Light 0.90, Dark 0.82, Dim 0.85 (0.4 gave 1.1 to 3.1:1). Colours that cannot reach 3:1 even at full alpha are the language's own limit, not the fade: on Light, Go is 2.5:1 and JavaScript 1.3:1, so the tag and the text carry those rows. "
+     "The Languages scene at rest: labelled rows (swatch, name, a row of squares per person, share), the shared languages (TypeScript and Rust) first on the same row index in full language colour, then each person's own at the token --own-alpha with the tag Only @login, the other person's column showing that row as ghost squares. The alpha is computed per theme as the lowest value at which the blended own-language colours (Python, Go, JavaScript, Swift) reach 3:1 against the page: Light 0.90, Dark 0.82, Dim 0.85 (0.4 gave 1.1 to 3.1:1). Colours that cannot reach 3:1 even at full alpha are the language's own limit, not the fade: on Light, Go is 2.5:1 and JavaScript 1.3:1, so they cannot pass by fill. Cells whose colour is under 3:1 against the page (Rust, Go and JavaScript on Light, shared or own; none on Dark or Dim) carry a 1 px ink inner outline so the shape still reads; the colour itself is not changed, and the build asserts every filled cell passes by fill or by outline. "
      "The headline names a shared language. Labelled rows keep every square above 10 px on phone, where two year-long grids side by side would not. On phone this is segment 4 of 6 (scene 5).",
      "Rows fill square by square with a wave spread of 700 ms, shared rows first. Shares count up over 900 to 1100 ms. Dwell 8000 ms on phone."),
     ("06-scorecard", "Compare 6: Scorecard", scene_c6, 6,
@@ -3534,7 +3590,7 @@ def sec_compare_posters():
     cap = ("Both compare templates in the three formats, Post 1080 by 1350, Story 1080 by 1920 and Wide 1200 by 630, at 22% scale with the size above each, then in Light, Dark and Dim at 1/3 scale. "
            "Each cell is restacked for its shape, not scaled; the Story posters are laid out on purpose in three bands, the header and names at the top, the five rows in the middle and the calendars on the bottom edge, rather than packed at the top. The first person is ink and the second is the theme's --hl in every theme, with the name beside its colour square. "
            "Design assumption: the Wide Scorecard drops the calendars and sets the five rows in one column, each on a single line with the label between the two bars of twelve squares, because five rows plus two calendars cannot be 34 px on 630 px; at full size the earlier three-and-two split with a thin calendar strip was cramped and uneven, and one column with longer bars reads better. The Wide Side by side also has no calendars, five stat lines per person at 44 px. "
-           "Recommendation: the Wide formats are the first to cut for comparisons, since each shows less than Post. A link preview is not built.")
+           "Recommendation: the Wide formats are the first to cut for comparisons, since each shows less than Post. Cells whose colour is under 3:1 carry a 1 px ink inner outline so the shape still reads (the language rows only; the posters draw no language cells). A link preview is not built.")
     return section("recap-compare-posters", "Compare posters", cap,
                    fig("Formats, desktop width 1280 (taller than 800, scrolls with the page)", frame1) + fig("Themes, desktop width 1280", frame2)
                    + animline("nothing; the posters are stills. A theme change recolours cells over about 330 ms."))
