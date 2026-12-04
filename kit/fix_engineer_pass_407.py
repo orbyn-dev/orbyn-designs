@@ -101,6 +101,8 @@ CUT = [('crates/core', 1920, 288), ('web/app', 1610, 190), ('web/auth', 1244, 17
        ('packages/ui', 760, 76), ('crates/api', 655, 74), ('web/settings', 548, 61), ('docs/guides', 431, 58), ('tests/e2e', 377, 40),
        ('web/feed', 290, 31), ('scripts/ci', 204, 22), ('infra/deploy', 133, 12), ('docs/api', 61, 6), ('tools/lint', 24, 2), ('web/legacy', 9, 1)]
 CUT_ROWS = [(k, m, c, round(c * 2.75), round(c * 0.4)) for k, m, c in CUT]
+CUT_TOT = (1412, 3602, 531)  # window totals count every area, cut or not; each escape is in one area, so the shown rows sum to at most these
+assert all(sum(r[i] for r in CUT_ROWS) <= CUT_TOT[i - 2] for i in (2, 3, 4)), 'cut-list rows exceed the window totals'
 assert len(CUT_ROWS) == 16 and [r[1] for r in CUT_ROWS] == sorted([r[1] for r in CUT_ROWS], reverse=True)
 
 COMMON_WHY = ('No web page reads GET /api/crew/escapes/report yet and no web test draws it; the service is built and tested '
@@ -144,7 +146,7 @@ def frames():
     F.append(('escape-dashboard-low-sample', 'Dashboard: a repo with few merges, no rate yet (Planned)', cap, body, 1270, 'orbyn-planner'))
     # 3. cut list
     body = (ASOF % 'As of Sat 7 Nov 2026, 17:00'
-            + '<div class="t10g t10one">' + tile('Escapes', big('1,204', 'confirmed'), '3,310 possible · 486 dismissed, counted apart and never added', 'of 9,870 merges · last 60 days. These totals count every area, cut or not') + '</div>'
+            + '<div class="t10g t10one">' + tile('Escapes', big('1,412', 'confirmed'), '3,602 possible · 531 dismissed, counted apart and never added', 'of 9,870 merges · last 60 days. These totals count every area, cut or not') + '</div>'
             + h5('By area') + table('Area', CUT_ROWS, 10)
             + banner('Showing the 16 busiest areas. More areas had merges in this window and are left out. Busiest first: most merges, then most escapes, then name.', icon='info'))
     cap = ('Planned. A list the report cut: by_area holds at most 16 rows (ESCAPE_REPORT_ROWS_MAX), busiest first by merges, then escapes, then key, and truncated is true when more groups existed. The line under the table says so in plain words. The report does not say how many groups were cut, so the line gives the 16 shown and never an “of N”. The totals above the table are the whole window’s, cut list or not. The same cap and the same truncated flag apply to by_engine (which also holds the model rows) and by_lane. The tail rows are low sample, since the cut keeps the busiest. ' + COMMON_WHY + SAMPLE)
