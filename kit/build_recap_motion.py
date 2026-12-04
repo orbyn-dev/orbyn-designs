@@ -241,9 +241,10 @@ demo("exit", "Scene exit: the timeline",
       ("New text", "starts at 200 ms, rises 10px (18px for the display title) over 420 ms, 90 ms stagger", DM + "; 200 ms and 90 ms INVENTION I4, I5"),
       ("Total length", "up to %d ms plus the 400 ms hold" % (520 + SETTLE + 400), "INVENTION I24"), ("Reduced motion", "old and new text each fade over 150 ms, cells already at their targets", DM)], h=330)
 demo("chrome", "Story chrome",
-     "The progress segments fill in order while a scene plays. Pause stops the fill; tap forward fills the segment and moves on; tap back moves to the previous scene and empties its segment. The timeline is a script of one pause, one forward and one back.",
-     [("Dwell per scene", "6000 ms, filled linearly", "INVENTION I20 (the design record gives no dwell)"),
+     "The progress segments fill in order while a scene plays. Pause stops the fill; tap forward fills the segment and moves on; tap back moves to the previous scene and empties its segment. Press and hold pauses the fill (the held segment dims to 40% while the finger is down) and releasing resumes it. The timeline is a script of one pause, one forward, one back and one press and hold.",
+     [("Dwell per scene", "6000 ms, filled linearly; 8000 ms for a scene whose text runs over two lines on a phone", "INVENTION I20, accepted by the Lead with the 8000 ms rule"),
       ("Pause and resume", "the fill stops and continues from where it stopped", "INVENTION I20"),
+      ("Press and hold", "pauses the fill while held, the segment dims to 40%, release resumes", "Lead ruling"),
       ("Tap forward", "the segment is filled at once and the next scene starts", "INVENTION I20"),
       ("Tap back", "the previous scene starts, its segment emptied", "INVENTION I20"),
       ("Tap zones", "back is the left 30%, forward the rest", "pass 2 stills"),
@@ -564,15 +565,15 @@ BUILD.chrome=function(svg,S){S.h=300;var DW=6000,g=el('g',null,svg),sg=[],ev=[];
  var zb=el('rect',{x:0,y:100,width:W*.3,height:150,'class':'fm'},svg),zf=el('rect',{x:W*.3,y:100,width:W*.7,height:150,'class':'fm'},svg);
  el('text',{x:W*.15,y:180,'font-size':14,'text-anchor':'middle','class':'tmu'},svg).textContent='Tap back';el('text',{x:W*.65,y:180,'font-size':14,'text-anchor':'middle','class':'tmu'},svg).textContent='Tap forward';
  var lb=el('text',{x:0,y:62,'font-size':15,'class':'tt'},svg),ac=el('text',{x:0,y:84,'font-size':13,'class':'tmu mn'},svg);
- /* script: play 0-2000, pause 2000-3000, play, forward at 4500, back at 6500, end 9000 (auto); reduced: taps only */
+ /* script: play 0-2000, pause 2000-3000, play, forward at 4500, back at 6500, press and hold 7500-8500, end 10000 (auto); reduced: taps only */
  function st(t,rm){var f=[0,0,0,0,0,0,0,0,0,0,0],idx=0,paused=false,act='playing',z=0;
   if(rm){var steps=[[1000,'fwd'],[2000,'fwd'],[3000,'back']];steps.forEach(function(s){if(t>=s[0]){if(s[1]==='fwd'){f[idx]=1;idx++;act='tap forward';z=1}else{idx=Math.max(0,idx-1);f[idx]=0;act='tap back';z=-1}}});return{f:f,idx:idx,paused:true,act:act,z:z}}
   var run=function(a,b){return Math.max(0,Math.min(t,b)-a)};
   var p0=run(0,2000)+run(3000,4500);f[0]=p0/DW;paused=t>=2000&&t<3000;if(paused)act='pause';
   if(t>=4500){f[0]=1;idx=1;f[1]=run(4500,6500)/DW;act=t<4800?'tap forward':'playing';z=t<4800?1:0}
-  if(t>=6500){f[1]=0;f[0]=run(6500,9000)/DW;idx=0;act=t<6800?'tap back':'playing';z=t<6800?-1:0}
-  if(paused)act='paused';return{f:f,idx:idx,paused:paused,act:act,z:z}}
- S.layers.push({end:9000,endrm:3300,draw:function(t,rm){var s=st(t,rm);sg.forEach(function(e,i){e.setAttribute('width',(clamp(s.f[i],0,1)*(W/11-4)).toFixed(2))});pa.setAttribute('display',s.paused?'none':'');pl.setAttribute('display',s.paused?'':'none');
+  var hold=false;if(t>=6500){f[1]=0;f[0]=(run(6500,7500)+run(8500,10000))/DW;idx=0;act=t<6800?'tap back':'playing';z=t<6800?-1:0;hold=t>=7500&&t<8500;if(hold)act='press and hold: paused'}
+  if(paused)act='paused';return{f:f,idx:idx,paused:paused,hold:hold,act:act,z:z}}
+ S.layers.push({end:10000,endrm:3300,draw:function(t,rm){var s=st(t,rm);sg.forEach(function(e,i){e.setAttribute('width',(clamp(s.f[i],0,1)*(W/11-4)).toFixed(2));e.style.opacity=(s.hold&&i===s.idx)?'.4':''});pa.setAttribute('display',s.paused?'none':'');pl.setAttribute('display',s.paused?'':'none');
   lb.textContent='Scene '+(s.idx+1)+' of 11';ac.textContent=s.act;zb.setAttribute('stroke-width',s.z<0?2:1);zf.setAttribute('stroke-width',s.z>0?2:1)}})};
 BUILD.twin=function(svg,S){BUILD.languages(svg,S)};
 /* ---------- controllers */
