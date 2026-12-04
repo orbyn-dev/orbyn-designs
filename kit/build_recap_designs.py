@@ -2246,11 +2246,6 @@ def template_blocks(tpl, shape, Z, kind, w_col):
         two = False
         return ([idb, persona_blk(Z, lw, title, line), stats_blk(Z, stats, 3)],
                 [cal_blk(lw, shape == "tall" and Z.get("two"), q), lang_blk(Z, lw, 3, q)])
-    if tpl == "depth":
-        s3 = stats_blk(Z, stats[:3], 2 if wide else 3)
-        if wide:
-            return [idb, persona_blk(Z, lw, title, line)], [s3, art_blk("depth", 1, 160)]
-        return [idb, persona_blk(Z, lw, title, line), s3], [art_blk("depth", 1, 300)]
     if tpl == "sorted":
         hs = Z["hero"] if not wide else 56
         note = ["Busiest day %s," % md(BUSY_I), "%d contributions" % COUNTS[BUSY_I]] if wide else ["Busiest day %s, %d contributions" % (md(BUSY_I), COUNTS[BUSY_I])]
@@ -2258,23 +2253,32 @@ def template_blocks(tpl, shape, Z, kind, w_col):
         return lead, [art_blk("sorted", 1, 200)]
     if tpl == "portrait":
         return [idb, stats_blk(Z, stats[:1], 1)], [art_blk("portrait", 1, 240)]
-    if tpl == "languages":
-        hs = Z["hero"]
-        lines = wrap_txt("Mostly %s." % LANGS[0][0], hs, lw, 0.52)
-        if wide:
-            return [idb, hero_blk(hs, lines)], [art_blk("waffle", 1, 150), legend_blk(Z, rw, 1)]
-        return [idb, hero_blk(hs, lines)], [art_blk("waffle", 1, 300), legend_blk(Z, lw, 3)]
-    # rhythm
-    hs = int(Z["hero"] * 0.76)
-    lines = ["Busiest on %ss," % WDF[BUSY_WD], "busiest in %s." % MONF[BUSY_MO]]
-    lines = [x_ for ln in lines for x_ in wrap_txt(ln, hs, lw, 0.52)]
-    return [idb, hero_blk(hs, lines)], [art_blk("rhythm", 1, 260, wide)]
+    raise ValueError("unknown template %r: the studio has Calendar, Portrait and Sorted" % tpl)
 
 
 def _line_blk(Z, w, line):
     lines = wrap_txt(line, Z["pline"], w)
     h = int(len(lines) * Z["pline"] * 1.3 + 4)
     return Bk(h, lambda x, y, ww, hh: [_t(x, y + Z["pline"] + i * Z["pline"] * 1.3 - 2, Z["pline"], ln, "pfb") for i, ln in enumerate(lines)])
+
+
+def tpl_alt(tpl, fid, kind):
+    """The text alternative says only what the chosen template draws."""
+    if kind == "quiet":
+        return poster_alt(kind)
+    head = "Orbyn Recap %d poster for %s, @%s. Sample data." % (YEAR, PERSON, HANDLE)
+    if tpl == "portrait":
+        return ("%s The monogram S drawn as a 19 by 19 grid of day squares in four ink levels, with %s contributions beside it. "
+                "No calendar and no language shares." % (head, num(TOTAL)))
+    if tpl == "sorted":
+        return ("%s Persona: %s. %s Busiest day %s, %d contributions. All 365 days of the year sorted from busiest to quietest in one square grid, "
+                "the busiest day in the highlight colour. No language shares." % (head, PERSONA_TITLE, PERSONA_LINE, md(BUSY_I), int(COUNTS[BUSY_I])))
+    shown = list(zip(LANGS, LANG_SHARE))[:3] if fid == "wide" else list(zip(LANGS, LANG_SHARE))
+    cal = "The year as two half-years of weekly squares" if fid in ("story", "wide") else "The year as 53 weeks of squares"
+    return ("%s Persona: %s. %s %s contributions, %d active days, a %d-day longest streak, %d pull requests, %d reviews, busiest day %s. %s, "
+            "the busiest day in the highlight colour. Languages%s: %s."
+            % (head, PERSONA_TITLE, PERSONA_LINE, num(TOTAL), ACTIVE, STREAK_N, PR_N, REV_N, md(BUSY_I), cal,
+               " (top three)" if fid == "wide" else "", ", ".join("%s %d%%" % (n, sh) for (n, _, _), sh in shown)))
 
 
 def tpl_svg(uid, tpl, fid, kind="sample", thumb=False):
@@ -2294,7 +2298,7 @@ def tpl_svg(uid, tpl, fid, kind="sample", thumb=False):
         parts = flow([head_blk(Z)] + lead + body, M, M, inner_w, H - 2 * M, 30, 56 if shape != "tall" else 70)
     q = kind == "quiet"
     tname = dict(TEMPLATES4)[tpl]
-    alt = poster_alt(kind) + " Template %s, format %s, %d by %d." % (tname, fname, W, H)
+    alt = tpl_alt(tpl, fid, kind) + " Template %s, format %s, %d by %d." % (tname, fname, W, H)
     if thumb:
         return '<svg class="ps" viewBox="0 0 %d %d" aria-hidden="true" focusable="false">%s</svg>' % (W, H, "".join(parts))
     return ('<svg class="ps" viewBox="0 0 %d %d" role="img" aria-labelledby="%s-t %s-d"><title id="%s-t">Orbyn Recap %d poster, %s, %s</title>'
@@ -2305,8 +2309,9 @@ SCRIPT4 = """
 (function(){
   var order=['light','dark','dim'],names={light:'Light',dark:'Dark',dim:'Dim'};
   function cur(){var t=document.documentElement.dataset.theme;return order.indexOf(t)<0?'light':t}
-  function sync(){var t=cur();document.querySelectorAll('.thb').forEach(function(b){b.setAttribute('aria-label','Theme: '+names[t])})}
-  document.addEventListener('click',function(e){var b=e.target.closest('.thb');if(!b)return;
+  function own(b){var f=b.closest('.th-light,.th-dark,.th-dim');if(!f)return null;return f.classList.contains('th-dark')?'dark':f.classList.contains('th-dim')?'dim':'light'}
+  function sync(){var t=cur();document.querySelectorAll('.thb').forEach(function(b){var o=own(b)||t;b.setAttribute('aria-label','Theme: '+names[o])})}
+  document.addEventListener('click',function(e){var b=e.target.closest('.thb');if(!b)return;if(own(b)){e.preventDefault();return}
     var n=order[(order.indexOf(cur())+1)%3],t=document.querySelector('header .tsw button[data-v="'+n+'"]');if(t)t.click();sync()});
   new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});sync();
 })();
@@ -2529,11 +2534,13 @@ def sec_states():
     def share_only(variant, status=None):
         return '<div style="width:320px">%s</div>' % share_sec(variant, status)
 
-    r1 = "".join([
+    r1 = ([
         item(share_only("full"), "Share... shown", "Where navigator.canShare with files is true: Share... is the primary."),
         item(share_only("noshare"), "Share... hidden", "Where canShare files is false: Save image becomes the primary and Share... is gone."),
+        item(share_only("noclip"), "Copy image hidden, sharing files works", "Where navigator.canShare with files is true but clipboard.write is unsupported: Share... stays the primary and Copy image is absent; Save image and Copy link remain."),
         item(share_only("bare"), "Copy image hidden too", "Where clipboard.write is unsupported, Copy image is also gone; Save image and Copy link remain."),
     ])
+    r1a, r1b = "".join(r1[:2]) + '<div class="st-item"></div>', "".join(r1[2:]) + '<div class="st-item"></div>'
     cf = lambda b, t: '<div class="srow">%s<span class="stt" role="status">%s</span></div>' % (b, t)
     r2 = "".join([
         item(cf('<button type="button" class="ghost">Save image</button>', "Saved"), "Saved", "Beside the button in --th-text-muted for 2 s, then gone. No toast."),
@@ -2563,13 +2570,13 @@ def sec_states():
           % (mid("post", "1", "Before: Calendar, Post"),
              '<div class="mxi"><div style="position:relative;width:110px;height:150px"><div class="pv" style="position:absolute;left:0;top:0;width:120px;height:150px;opacity:.5"><div class="pst">%s</div></div>'
              '<div class="pv" style="position:absolute;left:0;top:0;width:84px;height:150px;opacity:.5"><div class="pst">%s</div></div></div><span class="mxn">Mid: 300 ms cross-fade</span></div>'
-             % (tpl_svg("", "calendar", "story", "sample", thumb=True), tpl_svg("", "calendar", "post", "sample", thumb=True)),
+             % (tpl_svg("", "calendar", "post", "sample", thumb=True), tpl_svg("", "calendar", "story", "sample", thumb=True)),
              mid("story", "1", "After: Calendar, Story")))
-    board = ('<div class="frame d board"><div class="bd"><div class="st-h">Which buttons show</div><div class="st-row">%s</div>'
+    board = ('<div class="frame d board"><div class="bd"><div class="st-h">Which buttons show</div><div class="st-row">%s</div><div class="st-row">%s</div>'
              '<div class="st-h">Confirmations</div><div class="st-row">%s</div>'
              '<div class="st-h">Failures</div><div class="st-row">%s<div class="st-item"></div></div>'
              '<div class="st-h">Post to, share text and links</div><div class="st-row">%s</div>'
-             '<div class="st-h">Template and format switch</div><div class="st-row">%s</div></div></div>' % (r1, r2, r3, r4, r5))
+             '<div class="st-h">Template and format switch</div><div class="st-row">%s</div></div></div>' % (r1a, r1b, r2, r3, r4, r5))
     cap = ("The share actions in every state: which buttons show, the three confirmations, the failures, the Post to row with the share text, and the template and format switch drawn at its start, middle and end. "
            "Confirmations sit beside the button in muted text with no toast, and the pass 3 action states still show hover, pressed and busy. "
            "Design assumption: failure lines say Couldn't, matching 'We couldn't find that GitHub user.' (the older pass 3 frame now says it the same way), and the cross-fade is drawn as two flat half-opacity posters, with no gradient.")
