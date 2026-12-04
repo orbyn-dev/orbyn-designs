@@ -428,3 +428,4 @@ logo-about
 logo-settings-about
 logo-blank-state
 logo-cards
+palette-go-to-file
