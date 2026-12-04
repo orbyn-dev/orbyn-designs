@@ -38,6 +38,11 @@ t1=t1.replace(S.group(0),s)
 S=sec(t1,'banners'); s=S.group(0)
 s=rep(s,'‘banners: draws the limit in amber with its actions,','‘banners: draws the limit with its actions,')
 s=rep(s,'the word “amber” in the test’s own title, which this caption must quote as it is: the build and this frame draw the limit in neutral ink and the test asserts no colour for any banner (the test should be retitled, and this citation updated when it is);','any colour: the test asserts none for any banner, and the build and this frame draw the limit in neutral ink;')
+s=rep(s,'the failure card’s “Run failed” heading, its “ECONNRESET” detail line, its red styling and the dismiss icon’s look','the failure line’s red styling and the dismiss icon’s look')
+i=s.index('<div role="alert"'); j=s.index('<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:var(--red-bg)',i)
+assert 'ECONNRESET' in s[i:j] and s.count('role="alert"')==1
+s=s[:i]+s[j:]
+s=rep(s,'The failure card is a red notice with Retry and a dismiss icon.','The failure is one red line: the engine’s message, Retry and a dismiss icon. The build draws no “Run failed” heading and no detail line (ECONNRESET) on it.')
 s=s.replace('</p>',' '+PIN+'</p>',1)
 t1=t1.replace(S.group(0),s)
 # 3 flow-artifact-diff
