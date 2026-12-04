@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate artifacts/recap-designs.html: Orbyn Recap website designs, pass 1.
+"""Generate artifacts/recap-designs.html: Orbyn Recap website designs, passes 1 to 3.
 
 Landing, loading and error screens, plus a states board. Stdlib only and
 deterministic: rerun it and the output is byte-identical.
@@ -1391,10 +1391,15 @@ def chrome_section():
             % (ico_pause(), ico_play()))
     tap = ('<figure class="fr"><figcaption>Tap zones, drawn on a phone-shaped frame</figcaption><div class="tapbox">'
            '<div class="tz back"><span>Back, left 30%</span></div><div class="tz fwd"><span>Forward, right 70%</span></div></div></figure>')
+    def _bar(held):
+        sg = "".join('<span class="sg"%s><i style="width:%s"></i></span>' % (' style="opacity:.4"' if (held and n == 2) else "", "100%" if n < 2 else "60%" if n == 2 else "0") for n in range(1, N_SEG + 1))
+        return '<div class="seg" style="width:100%%">%s</div>' % sg
+    hold = ('<figure class="fr"><figcaption>Playing: the segment fills</figcaption>' + _bar(False) + '</figure>'
+            '<figure class="fr"><figcaption>Held: the pointer is down, the current segment dims to 40% and stops filling</figcaption>' + _bar(True) + '</figure>')
     keys = '<p class="note">Hold anywhere to pause. Keys: left arrow back, right arrow forward, Space pause or play, Escape close. The hint row shows on desktop only and the phone frame hides it.</p>'
-    ins = '<div class="insets"><div class="pair">%s%s</div>%s</div>' % (btns, tap, keys)
+    ins = '<div class="insets"><div class="pair">%s%s</div><div class="pair">%s</div>%s</div>' % (btns, tap, hold, keys)
     cap = ("Story chrome alone, on the Total scene: ten of eleven segments (the summary adds the last) with earlier segments full and the current one about 60%, "
-           "a pause button, a close button, a Sample data tag, and the desktop-only hint row. Insets show pause and play, and the tap zones.")
+           "a pause button, a close button, a Sample data tag, and the desktop-only hint row. Insets show pause and play, the tap zones, and the press-and-hold state (the held segment dims to 40%; a scene dwells 6000 ms, or 8000 ms when its phone text runs over two lines).")
     return section("recap-chrome", "Story chrome", cap,
                    pair_html + ins + '<p class="anim">Animates: the current segment fills linearly over the scene dwell; the hint row fades out after the first scene. Reduced motion shows no fill animation and the story waits for input.</p>')
 
@@ -1516,6 +1521,371 @@ def story_color_css():
     return "\n".join(rules) + "\n"
 
 
+# ================================================================ pass 3: summary, poster, card
+assert TOTAL == 1853 and ACTIVE == 241 and STREAK_N == 50 and md(BUSY_I) == "Nov 17"
+QUIET_YEAR = 2021  # the year drawn for a person with no public activity
+CARD_BG = {"light": "#ffffff", "dark": "rgba(255,255,255,0.05)", "dim": "rgba(255,255,255,0.032)"}
+SAMPLE_PATH = "/sample/card?year=%d" % YEAR
+PR_N, REV_N = TOGETHER[0][1], TOGETHER[1][1]
+SAMPLE_STATS = [(num(TOTAL), "contributions", False), (str(ACTIVE), "active days", False),
+                ("%d days" % STREAK_N, "longest streak", False), (str(PR_N), "pull requests", False),
+                (str(REV_N), "reviews", False), (md(BUSY_I), "busiest day", True)]
+QUIET_STATS = [("0", "contributions", False), ("0", "active days", False), ("0 days", "longest streak", False),
+               ("0", "pull requests", False), ("0", "reviews", False), ("None", "busiest day", False)]
+QUIET_LINE = dict(PERSONAS)["Quiet year"]
+
+
+def theme_css3():
+    out = ":root,:root[data-theme=\"light\"]{--th-card-bg:%s}\n" % CARD_BG["light"]
+    out += "@media (prefers-color-scheme:dark){:root:not([data-theme]){--th-card-bg:%s}}\n" % CARD_BG["dark"]
+    out += ":root[data-theme=\"dark\"]{--th-card-bg:%s}\n:root[data-theme=\"dim\"]{--th-card-bg:%s}\n" % (CARD_BG["dark"], CARD_BG["dim"])
+    for t in ("light", "dark", "dim"):
+        out += (".th-%s{%s%s--th-card-bg:%s;background:var(--th-bg-page);color:var(--th-text-title)}\n"
+                % (t, block(SHARED), block(THEMES[t]), CARD_BG[t]))
+    return out
+
+
+CSS3 = r"""
+/* ---- pass 3: summary, poster, card page ---- */
+.pstw{aspect-ratio:4/5;flex:none}
+.pst{width:100%;height:100%;background:var(--th-card-bg);border-radius:24px;overflow:hidden}
+.pst.img{background:var(--th-bg-page);border-radius:0}
+.pst svg{display:block;width:100%;height:100%}
+.ps text{font-family:var(--sans);font-synthesis:none;font-variant-numeric:tabular-nums}
+.ps .mn{font-family:var(--mono)}
+.pfh{fill:var(--th-text-heading)}.pft{fill:var(--th-text-title)}.pfb{fill:var(--th-text-body)}.pfm{fill:var(--th-text-muted)}.pfhl{fill:var(--hl)}
+.pill{fill:var(--th-on-08)}
+.pri{height:40px;padding:0 16px;border-radius:12px;border:0;background:var(--th-btn-bg);color:var(--th-btn-text);font-size:14px;font-weight:500;cursor:pointer;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:0}
+.pri:hover,.pri.h{background:var(--th-btn-bg-hover)}
+.pri:active,.pri.a{opacity:.72}
+.pri:focus-visible{outline:2px solid var(--th-text-title);outline-offset:2px}
+.pri.busy{pointer-events:none}
+.dots{display:inline-flex;gap:3px;margin-left:10px}
+.dots i{display:block;width:6px;height:6px;border-radius:1px;background:currentColor;opacity:.3}
+.dots i:nth-child(2){opacity:.52}.dots i:nth-child(3){opacity:1}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.p .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.p .acts button{width:100%;padding:0 8px}
+.p .acts .w2{grid-column:1/-1}
+.stt{font-size:14px;color:var(--th-text-muted)}
+.srow{display:flex;align-items:center;gap:12px;min-height:40px}
+.fb{display:flex;flex-direction:column;gap:8px;align-items:flex-start;width:100%}
+.fb .inp{font-family:var(--mono);font-size:14px}
+.fb label{font-size:14px;color:var(--th-text-body)}
+.inp.ro{cursor:text}
+.err.big{font-size:20px;line-height:1.35}
+.cerr{display:flex;flex-direction:column;align-items:flex-start;gap:20px}
+.cerr .errrow{margin-top:0}
+.scl{position:relative;flex:none}
+.scl>.frame{position:absolute;left:0;top:0;transform:scale(.5);transform-origin:0 0}
+.frame.sc{overflow:auto;background:var(--th-on-06)}
+.pngpad{padding:40px 100px;width:1280px}
+.pngimg{width:1080px;height:1350px;outline:1px dashed var(--th-text-muted);outline-offset:0}
+.tiles{display:flex;gap:16px;padding:0 36px;height:100%;align-items:center}
+.tile{width:392px;flex:none;padding:16px;outline:1px solid var(--th-bd-default);outline-offset:-1px;border-radius:12px;display:flex;flex-direction:column;gap:12px}
+.tile .tn{font-size:14px;color:var(--th-text-muted)}
+.shw{padding:40px;width:1280px}
+.shimg{width:1200px;height:630px;background:var(--th-bg-page);outline:1px dashed var(--th-text-muted)}
+.shimg svg{display:block;width:100%;height:100%}
+"""
+
+
+# ---- the poster, drawn once in a 1080 by 1350 box and scaled by its container
+def _t(x, y, size, txt, cls, weight=400, anchor=None, ls=None, mono=False):
+    a = ' text-anchor="%s"' % anchor if anchor else ""
+    l = ' letter-spacing="%s"' % ls if ls else ""
+    return ('<text class="%s%s" x="%s" y="%s" font-size="%s" font-weight="%d"%s%s>%s</text>'
+            % (cls, " mn" if mono else "", g(x), g(y), size, weight, a, l, txt))
+
+
+def sprite3():
+    year0 = datetime.date(QUIET_YEAR, 1, 1)
+    off = (year0.weekday() + 1) % 7
+    n = (datetime.date(QUIET_YEAR + 1, 1, 1) - year0).days
+    rects = "".join('<rect class="l0" x="%d" y="%d" width="%s" height="%s" rx="1.2"/>'
+                    % (((i + off) // 7) * PITCH, ((i + off) % 7) * PITCH, CELL, CELL) for i in range(n))
+    return ('<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">'
+            '<defs><g id="cal-ghost">%s</g></defs></svg>' % rects)
+
+
+CAL_VB_W = 52 * PITCH + CELL  # width of the 53 column calendar in cell units
+
+
+def poster_alt(kind):
+    if kind == "quiet":
+        return ("Orbyn Recap %d poster for %s, @%s. Sample data. Persona: Quiet year. %s No public activity: "
+                "0 contributions, 0 active days, a 0-day longest streak, 0 pull requests, 0 reviews, no busiest day. "
+                "All 365 days are empty squares." % (QUIET_YEAR, PERSON, HANDLE, QUIET_LINE))
+    return ("Orbyn Recap %d poster for %s, @%s. Sample data. Persona: %s. %s %s contributions, %d active days, "
+            "a %d-day longest streak, %d pull requests, %d reviews, busiest day %s. The year as 53 weeks of squares, "
+            "the busiest day in the highlight colour. Languages: %s."
+            % (YEAR, PERSON, HANDLE, PERSONA_TITLE, PERSONA_LINE, num(TOTAL), ACTIVE, STREAK_N, PR_N, REV_N, md(BUSY_I),
+               ", ".join("%s %d%%" % (n, s) for (n, _, _), s in zip(LANGS, LANG_SHARE))))
+
+
+def poster_svg(uid, kind="sample"):
+    q = kind == "quiet"
+    year = QUIET_YEAR if q else YEAR
+    stats = QUIET_STATS if q else SAMPLE_STATS
+    title, line = ("Quiet year", QUIET_LINE) if q else (PERSONA_TITLE, PERSONA_LINE)
+    M, W = 72, 1080
+    CW = W - 2 * M
+    p = [_t(M, 106, 34, "Orbyn Recap", "pft", 500, ls="-0.01em"),
+         _t(W - M, 106, 30, str(year), "pfm", anchor="end", mono=True),
+         '<rect class="pill" x="%d" y="146" width="196" height="40" rx="20"/>' % M,
+         _t(M + 24, 173, 24, "Sample data", "pfb"),
+         _t(M, 330, 96, PERSON, "pfh", 500, ls="-0.035em"),
+         _t(M, 384, 32, "@" + HANDLE, "pfm"),
+         _t(M, 500, 60, title, "pfh", 500, ls="-0.03em"),
+         _t(M, 552, 34, line, "pfb")]
+    colw = CW / 3.0
+    for i, (val, lab, hl) in enumerate(stats):
+        x, y = M + (i % 3) * colw, 700 + (i // 3) * 140
+        p.append(_t(x, y, 64, val, "pfhl" if hl else "pft", 500, ls="-0.03em"))
+        p.append(_t(x, y + 44, 28, lab, "pfm"))
+    s = CW / CAL_VB_W
+    p.append('<use href="#%s" transform="translate(%d 960) scale(%.4f)"/>' % ("cal-ghost" if q else "cal-cells", M, s))
+    # language bar: flat segments, then the labels on the data
+    by, bh = 1150, 28
+    if q:
+        p.append('<rect class="l0" x="%d" y="%d" width="%d" height="%d" rx="4"/>' % (M, by, CW, bh))
+        p.append(_t(M, by + 76, 28, "No languages this year", "pfm"))
+    else:
+        x, inner = M, CW - 4 * (len(LANGS) - 1)
+        for (n, colr, _), sh in zip(LANGS, LANG_SHARE):
+            w = inner * sh / 100.0
+            p.append('<rect x="%s" y="%d" width="%s" height="%d" rx="4" fill="%s"/>' % (g(x), by, g(w), bh, colr))
+            x += w + 4
+        for i, ((n, colr, _), sh) in enumerate(zip(LANGS, LANG_SHARE)):
+            cx, cy = M + (i % 3) * colw, by + 76 + (i // 3) * 50
+            p.append('<rect x="%s" y="%s" width="22" height="22" rx="5" fill="%s"/>' % (g(cx), g(cy - 19), colr))
+            p.append(_t(cx + 36, cy, 28, n, "pft"))
+            p.append(_t(cx + colw - 28, cy, 26, "%d%%" % sh, "pfm", anchor="end", mono=True))
+    return ('<svg class="ps" viewBox="0 0 1080 1350" role="img" aria-labelledby="%s-t %s-d">'
+            '<title id="%s-t">Orbyn Recap %d poster, %s</title><desc id="%s-d">%s</desc>%s</svg>'
+            % (uid, uid, uid, year, PERSON, uid, poster_alt(kind), "".join(p)))
+
+
+def preview_svg(uid):
+    """The 1200 by 630 link-preview image: wordmark, name, persona and the calendar."""
+    M, W = 52, 1200
+    s = (W - 2 * M) / CAL_VB_W
+    alt = ("Link preview, 1200 by 630: Orbyn Recap %d for %s, @%s, persona %s, with the year as 53 weeks of squares. Sample data."
+           % (YEAR, PERSON, HANDLE, PERSONA_TITLE))
+    p = [_t(M, 80, 28, "Orbyn Recap", "pft", 500, ls="-0.01em"),
+         _t(W - M, 80, 26, str(YEAR), "pfm", anchor="end", mono=True),
+         '<rect class="pill" x="%d" y="104" width="170" height="34" rx="17"/>' % M,
+         _t(M + 20, 128, 20, "Sample data", "pfb"),
+         _t(M, 232, 76, PERSON, "pfh", 500, ls="-0.035em"),
+         _t(M, 276, 28, "@" + HANDLE, "pfm"),
+         _t(M, 342, 44, PERSONA_TITLE, "pfh", 500, ls="-0.03em"),
+         _t(M, 384, 28, PERSONA_LINE, "pfb"),
+         '<use href="#cal-cells" transform="translate(%d 440) scale(%.4f)"/>' % (M, s)]
+    return ('<svg class="ps" viewBox="0 0 1200 630" role="img" aria-labelledby="%s-t %s-d">'
+            '<title id="%s-t">Link preview image for the card of %s</title><desc id="%s-d">%s</desc>%s</svg>'
+            % (uid, uid, uid, PERSON, uid, alt, "".join(p)))
+
+
+def poster_el(uid, kind="sample", style=""):
+    return '<div class="pstw" style="%s"><div class="pst">%s</div></div>' % (style, poster_svg(uid, kind))
+
+
+# ---- actions and page pieces
+def actions3(page):
+    watch = "Watch again" if page == "summary" else "Watch the story"
+    return ('<div class="acts" role="group" aria-label="Poster actions">'
+            '<button type="button" class="pri">Save image</button>'
+            '<button type="button" class="ghost">Copy link</button>'
+            '<button type="button" class="ghost w2">Compare with someone</button>'
+            '<button type="button" class="ghost">%s</button>'
+            '<button type="button" class="ghost">Try another name</button></div>' % watch)
+
+
+def summary_frame(v, uid, kind="sample"):
+    P = VP[v]
+    av = avail(v)
+    if v == "d":
+        pw, ph, gap, ah = 480, 600, 20, 40
+    else:
+        pw, ph, gap, ah = P["stage"], 422, 16, 136
+    tot = ph + gap + ah
+    assert tot <= av
+    pad = (av - tot) // 2
+    segs = "".join('<span class="sg"><i style="width:100%"></i></span>' for _ in range(N_SEG))
+    chrome = ('<div class="sch" style="height:%dpx;padding-top:%dpx">'
+              '<div class="seg" role="progressbar" aria-label="Story progress" aria-valuemin="1" aria-valuemax="%d" aria-valuenow="%d">%s</div>'
+              '<div class="sbt" style="margin-top:%dpx"><span class="sp"></span>%s'
+              '<button type="button" class="ib" aria-label="Pause">%s</button>'
+              '<button type="button" class="ib" aria-label="Close">%s</button></div></div>'
+              % (P["chrome"], P["bar_top"], N_SEG, N_SEG, segs, P["bar_btn"], switch("tsw rsw", "Theme"), ico_pause(), ico_close()))
+    items = ('<div class="bk" style="height:%dpx;margin-bottom:%dpx">%s</div><div class="bk" style="height:%dpx">%s</div>'
+             % (ph, gap, poster_el(uid, kind, "width:%dpx;height:%dpx;margin:0 auto" % (pw, ph)), ah, actions3("summary")))
+    return ('<div class="frame %s story"><div class="st" style="padding:0 %dpx"><div class="sin">%s'
+            '<div class="sb" style="height:%dpx;padding-top:%dpx">%s</div></div></div></div>' % (v, P["gut"], chrome, av, pad, items))
+
+
+def card_frame(v, uid, kind="sample"):
+    pw = "width:448px;margin:0 auto 20px" if v == "d" else "width:100%;margin:0 0 16px"
+    main = '<div class="col rm mid">%s%s</div>' % (poster_el(uid, kind, pw), actions3("card"))
+    return '<div class="frame %s"><div class="rc">%s%s%s</div></div>' % (v, head(), main, foot())
+
+
+def fig(label, html):
+    return '<figure class="fr"><figcaption>%s</figcaption>%s</figure>' % (label, html)
+
+
+def animline(text):
+    return '<p class="anim">Animates: %s</p>' % text
+
+
+DESK, PHON = "Desktop, 1280 by 800", "Phone, 375 by 740"
+POSTER_IN = ("The poster's calendar cells fly in from the Persona grid's last positions and settle in the poster slot on the field spring "
+             "(stiffness 140, damping 22) with a wave spread of 520 ms; the poster rises 10 px and fades in over 420 ms with cubic-bezier(.16,1,.3,1), "
+             "the six stats count up over 900 to 1100 ms, and the actions follow on a 60 to 120 ms stagger. Reduced motion: cells snap, text fades over 150 ms.")
+
+
+def sec_summary():
+    body = ('<div class="pair">%s%s</div>' % (fig(DESK, summary_frame("d", "sm-d")), fig(PHON, summary_frame("p", "sm-p"))))
+    cap = ("The Summary story scene at rest: 11 of 11 progress segments full, the theme switch in the header row beside Pause and Close, "
+           "and the poster in the field slot with Save image as the primary button and Copy link, Compare with someone, Watch again and Try another name as ghosts. "
+           "The poster holds the wordmark and year, the name and handle, the persona and its line, six stats, the 53 by 7 calendar with the busiest day in the highlight colour, and a flat language bar labelled on the data. "
+           "Design assumption: the Sample data tag sits on the poster, so the story chrome drops its own tag here to make room for the switch; the phone wraps the actions into a two-up grid with Compare with someone on its own row.")
+    return section("recap-scene-11-summary", "Scene 11: Summary", cap, sprite3() + body + animline(POSTER_IN))
+
+
+def sec_png():
+    img = ('<div class="pngpad"><div class="pngimg"><div class="pst img">%s</div></div></div>' % poster_svg("png", "sample"))
+    frame = ('<div class="frame d sc" tabindex="0" role="region" aria-label="Poster PNG, 1080 by 1350 pixels, scrollable">%s</div>' % img)
+    notes = ('<ul class="note" style="margin:0;padding-left:18px"><li>The current theme\'s page colour and ink: the PNG is the poster drawn on the plain page, with no card surface and no rounded corners.</li>'
+             '<li>Geist for words, JetBrains Mono for the year and the shares.</li>'
+             '<li>The calendar as 53 by 7 square cells, ink by quartile, the busiest day in the highlight colour.</li>'
+             '<li>A flat language bar in language colours with the labels on the data.</li>'
+             '<li>No stars, no gradients, no shadow. The dashed line marks the image edge and is not part of the PNG.</li></ul>')
+    cap = ("The saved PNG at exactly 1080 by 1350 pixels, drawn 1:1 inside a scrollable 1280 by 800 stage; the page switch changes it to Light, Dark or Dim. "
+           "It is the same composition as the on-screen poster, so the card page and the PNG match.")
+    return section("recap-poster-png", "Poster PNG", cap,
+                   fig("Desktop stage, 1280 by 800, scrolls to the full 1080 by 1350 image", frame) + notes
+                   + animline("nothing; the PNG is a still, drawn once on a canvas when Save image is pressed."))
+
+
+def sec_themes():
+    tiles = ""
+    for t, lab in (("light", "Light"), ("dark", "Dark"), ("dim", "Dim")):
+        tiles += ('<div class="tile th-%s"><div class="tn">%s</div>%s</div>'
+                  % (t, lab, poster_el("th-" + t, "sample", "width:360px;height:450px")))
+    frame = '<div class="frame d"><div class="tiles">%s</div></div>' % tiles
+    cap = ("The poster in Light, Dark and Dim side by side at 1/3 scale (360 by 450), each on its own page colour, so the three can be compared at once. "
+           "Only the tokens change: the surface is --th-card-bg, the ink is the theme's ink, and the highlight is that theme's --hl.")
+    return section("recap-poster-themes", "Poster in three themes", cap, fig("Desktop, 1280 by 800", frame)
+                   + animline("nothing in this comparison; switching theme in the real app recolours cells over about 330 ms."))
+
+
+def sec_card():
+    body = '<div class="pair">%s%s</div>' % (fig(DESK, card_frame("d", "cd-d")), fig(PHON, card_frame("p", "cd-p")))
+    cap = ("The card page at /{login}/card?year=: the poster on its own with no story chrome, a header with the wordmark and the theme switch, "
+           "and the actions Save image, Copy link, Compare with someone, Watch the story (in place of Watch again) and Try another name. "
+           "The footer reads Public GitHub data only. Nothing is stored.")
+    return section("recap-card-page", "Card page", cap, body + animline(
+        POSTER_IN.replace("fly in from the Persona grid's last positions", "assemble from nothing (design assumption: the card page has no story to carry them in)")))
+
+
+def sec_actions():
+    def item(inner, name, note):
+        return '<div class="st-item">%s<div class="st-name">%s</div><div class="st-note">%s</div></div>' % (inner, name, note)
+
+    save = '<button type="button" class="pri%s">Save image</button>'
+    r1 = "".join([
+        item(save % "", "Default", "Primary: --th-btn-bg fill, --th-btn-text, radius 12, 40px tall."),
+        item(save % " h", "Hover", "--th-btn-bg-hover, the house token."),
+        item(save % " a", "Pressed", "Opacity 0.72, no movement. Derived, like the Launch button."),
+        item('<button type="button" class="pri busy" aria-busy="true" aria-disabled="true">Saving...<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></button>',
+             "Busy", "The label reads Saving... with three square cells at alpha 0.30, 0.52 and 1, flat. Pointer off."),
+        item('<div class="srow"><button type="button" class="pri">Save image</button><span class="stt" role="status">Saved</span></div>',
+             "Done", "The button returns at once; Saved sits beside it in --th-text-muted."),
+    ])
+    copy = '<button type="button" class="ghost">Copy link</button>'
+    fb = ('<div class="fb"><label for="as-link">Select the link</label>'
+          '<input class="inp ro" id="as-link" type="text" readonly value="%s" aria-describedby="as-copy-err"></div>' % SAMPLE_PATH)
+    r2 = "".join([
+        item(copy, "Default", "Ghost, 40px tall."),
+        item('<div class="srow">%s<span class="stt" role="status">Link copied</span></div>' % copy,
+             "Copied", "Link copied sits beside the button for 2 s, then the row returns to Default."),
+        item('<p class="err" id="as-copy-err" role="alert">%s<span>Could not copy</span></p>%s' % (icon("x", "ic err-ic"), fb),
+             "Failed", "Could not copy in --st-danger-fg, and a read-only input holds the link, ready to select."),
+    ])
+    r3 = "".join([
+        item('<div class="fb"><button type="button" class="pri">Save image</button>'
+             '<p class="err" role="alert">%s<span>Could not save the image. Try again.</span></p></div>' % icon("x", "ic err-ic"),
+             "Save failed", "Danger text with an icon under the button. The button stays enabled so the person can try again."),
+    ])
+    board = ('<div class="frame d board"><div class="bd"><div class="st-h">Save image</div><div class="st-row">%s</div>'
+             '<div class="st-h">Copy link</div><div class="st-row">%s</div>'
+             '<div class="st-h">Save image failing</div><div class="st-row">%s<div class="st-item"></div><div class="st-item"></div><div class="st-item"></div><div class="st-item"></div></div></div></div>'
+             % (r1, r2, r3))
+    cap = ("The Save image and Copy link states, one row per action, and the failing save. Confirmations sit beside the button in --th-text-muted with no toast, as in the sharing rules; "
+           "Link copied is the brief's wording where the design record says Copied. Design assumption: Saved also shows for 2 s, like Link copied, and the read-only fallback shows the path of the card URL (the real value starts with the site origin).")
+    return section("recap-actions-states", "Action states", cap, fig("Desktop, 1280 wide", board)
+                   + animline("the status text fades in over 150 ms and out over 200 ms; the busy cells step through alpha 0.30, 0.52 and 1 with a 330 ms colour cross-fade each (design assumption); reduced motion holds them still."))
+
+
+CARD_ERRORS = [
+    ("not-found", "We couldn't find that GitHub user.", "x", ["Try another name"], "A login that does not exist."),
+    ("rate-limited", "GitHub is asking us to slow down. Try again in a few minutes.", "clock", ["Try another name"], "GitHub's rate limit is hit."),
+    ("no-token", "This server can't reach GitHub right now. Try the sample.", "lock", ["Watch the sample", "Try another name"],
+     "The server has no usable GitHub token. Design assumption: Watch the sample is added because the copy says Try the sample and the card page offers no other way to it."),
+]
+
+
+def card_error_frame(key, text, ic, btns):
+    b = "".join('<button type="button" class="ghost">%s</button>' % x for x in btns)
+    main = ('<div class="col rm"><div class="cerr"><p class="err big" id="ce-%s" role="alert">%s<span>%s</span></p>'
+            '<div class="errrow">%s</div></div></div>' % (key, icon(ic, "ic err-ic"), text, b))
+    return '<div class="frame d"><div class="rc">%s%s%s</div></div>' % (head(), main, foot())
+
+
+def sec_card_errors():
+    figs = ""
+    for key, text, ic, btns, what in CARD_ERRORS:
+        figs += fig("%s: %s Desktop at half size, 640 by 400 (the frame is 1280 by 800)" % (key.replace("-", " ").capitalize(), what),
+                    '<div class="scl" style="width:640px;height:400px">%s</div>' % card_error_frame(key, text, ic, btns))
+    cap = ("The card page for a login that cannot load, with the landing page's error copy word for word: not found, rate limited, and no token. "
+           "Each shows the message in the danger colour with an icon and a ghost Try another name button; there is no poster, and no Sample data tag because no sample year is shown. "
+           "Shown at half size, desktop only.")
+    return section("recap-card-errors", "Card page errors", cap, '<div class="pair">%s</div>' % figs
+                   + animline("the message rises 10 px and fades in over 420 ms with cubic-bezier(.16,1,.3,1); no shake. Reduced motion: it fades over 150 ms."))
+
+
+def sec_no_activity():
+    body = ('<div class="pair">%s%s</div><div class="pair">%s%s</div>'
+            % (fig("Summary, " + DESK, summary_frame("d", "na-sd", "quiet")), fig("Summary, " + PHON, summary_frame("p", "na-sp", "quiet")),
+               fig("Card page, " + DESK, card_frame("d", "na-cd", "quiet")), fig("Card page, " + PHON, card_frame("p", "na-cp", "quiet"))))
+    cap = ("A person with no public activity in the year, on the Summary and on the card page: the persona is Quiet year with the line “A quiet year. Next year is yours.” and "
+           "all 365 days are ghost squares, the six stats read zero. There is no highlight cell, because no day is busiest, and the language bar is one empty ghost bar. "
+           "Design assumption: design.md does not draw this case; the busiest day reads None, the year shown is 2021, and the same actions are offered.")
+    return section("recap-no-activity", "No activity", cap, body
+                   + animline("with no active day there is nothing to rank, so the ghost cells appear together on a 330 ms colour cross-fade (design assumption) and the text rises 10 px and fades in over 420 ms with cubic-bezier(.16,1,.3,1)."))
+
+
+def sec_share():
+    img = ('<div class="shw"><div class="shimg">%s</div></div>' % preview_svg("sh"))
+    frame = '<div class="frame d sc" tabindex="0" role="region" aria-label="Link preview image, 1200 by 630 pixels">%s</div>' % img
+    cap = ("What a shared link would show: a 1200 by 630 image of the poster composition with the wordmark, name, persona and the 53 by 7 calendar, flat, with no stars, drawn 1:1 in the stage. "
+           "Design assumption: design.md lists server-rendered link previews as planned and not built, so this frame is a design for later and is not a claim that previews exist. "
+           "It follows the Wide format (1200 by 630) with the stats left out.")
+    return section("recap-share-preview", "Link preview", cap,
+                   fig("Desktop stage, 1280 by 800, the image is 1200 by 630 at 1:1", frame)
+                   + animline("nothing; it is an image."))
+
+
+def pass3_sections():
+    return [sec_summary(), sec_png(), sec_themes(), sec_card(), sec_actions(), sec_card_errors(), sec_no_activity(), sec_share()]
+
+
+PASS3_NAV = [("recap-scene-11-summary", "Summary"), ("recap-poster-png", "Poster PNG"), ("recap-poster-themes", "Poster themes"),
+             ("recap-card-page", "Card page"), ("recap-actions-states", "Actions"), ("recap-card-errors", "Card errors"),
+             ("recap-no-activity", "No activity"), ("recap-share-preview", "Link preview")]
+
+
 def build():
     cal = COUNTS
     top = max(range(NDAYS), key=lambda i: cal[i])
@@ -1560,21 +1930,22 @@ def build():
         secs.append(scene_section(sid, title, fn, cap_, k))
     secs.append(persona_set_section())
     secs.append(fit_section())
+    secs.extend(pass3_sections())
 
     nav = "".join('<a href="#%s">%s</a>' % (s[0], s[1]) for s in
                   [("recap-landing", "Landing"), ("recap-landing-focus", "Focus"), ("recap-landing-compare", "Compare"),
                    ("recap-loading", "Loading")] + [(e[0], e[1]) for e in ERRORS] + [("recap-states", "States"), ("recap-chrome", "Chrome")]
                   + [("recap-scene-" + x[0], x[1].split(": ")[1]) for x in SCENES]
-                  + [("recap-persona-set", "Persona set"), ("recap-scene-fit", "Scene fit")])
+                  + [("recap-persona-set", "Persona set"), ("recap-scene-fit", "Scene fit")] + PASS3_NAV)
 
     html = ("<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
             "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n"
             "<title>Orbyn Recap Designs</title>\n"
             "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n"
             "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=JetBrains+Mono:wght@400&display=swap\">\n"
-            "<style>\n" + token_css() + CSS + STORY_CSS + story_color_css() + "</style>\n</head>\n<body>\n" + sprite() + "\n"
+            "<style>\n" + token_css() + CSS + STORY_CSS + story_color_css() + theme_css3() + CSS3 + "</style>\n</head>\n<body>\n" + sprite() + "\n"
             "<div class=\"wrap\">\n<header><div><h1>Orbyn Recap Designs</h1>"
-            "<p class=\"lede\">Design, passes 1 and 2: the landing page, the loader, the five error screens, the story chrome and the ten story scenes of a site being built. "
+            "<p class=\"lede\">Design, passes 1 to 3: the landing page, the loader, the five error screens, the story chrome, the ten story scenes, and the summary with its poster, card page and share states of a site being built. "
             "Each frame is drawn at desktop and phone size with the Recap tokens; the switch changes every frame.</p></div>"
             "<div class=\"pg\"><span>Theme</span>" + switch("tsw", "Page theme") + "</div></header>\n"
             "<nav class=\"idx\" aria-label=\"Frames\">" + nav + "</nav>\n"
