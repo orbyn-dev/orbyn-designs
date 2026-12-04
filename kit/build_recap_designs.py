@@ -144,6 +144,15 @@ def sample_year():
             r.next()
         counts.append(c)
     counts[(BUSIEST - START).days] = 61
+    # keep the longest streak at exactly the forced 50 days: the day after it is inactive,
+    # and one isolated empty day later in the year is made active so the active-day count holds
+    after = (STREAK[1] - START).days + 1
+    if counts[after]:
+        counts[after] = 0
+        for i in range((datetime.date(YEAR, 9, 1) - START).days, NDAYS - 1):
+            if counts[i - 1] == 0 and counts[i] == 0 and counts[i + 1] == 0:
+                counts[i] = 3
+                break
     return counts
 
 
@@ -254,6 +263,9 @@ def icon(name, cls="ic"):
 
 
 # ---------------------------------------------------------------- scene pieces
+TAG = '<span class="tag">Sample data</span>'
+
+
 def switch(cls="tsw", label="Theme"):
     return ('<div class="%s" role="group" aria-label="%s">%s</div>' % (
         cls, label,
@@ -296,8 +308,8 @@ def landing(p, v, name="", focus=False, compare=False, invalid=False, error=None
     if compare:
         fields += user_field("%s-u2" % p, "Second GitHub username", "", ph="username")
     fields += year_select("%s-y" % p)
-    fields += '<button type="submit" class="launch%s">%s</button>' % (
-        " f" if launch_focus else "", "Compare" if compare else "Launch")
+    fields += '<button type="submit" class="launch%s"%s>%s</button>' % (
+        " f" if launch_focus else "", "" if name else " disabled", "Compare" if compare else "Launch")
     form = '<form class="rf" onsubmit="return false" novalidate><div class="fields">%s</div></form>' % fields
 
     sub = ""
@@ -318,13 +330,13 @@ def landing(p, v, name="", focus=False, compare=False, invalid=False, error=None
                % (errid, icon(ic, "ic err-ic"), text, act))
 
     main = ('<div class="col rm"><h3 class="hd">Your year on GitHub, one day at a time.</h3>'
-            '<div class="slot">%s</div>%s%s%s</div>' % (cal_svg(), form, msg, sub))
+            '<div class="slot"><div class="tagrow">%s</div>%s</div>%s%s%s</div>' % (TAG, cal_svg(), form, msg, sub))
     return '<div class="rc">%s%s%s</div>' % (head(), main, foot())
 
 
 def loading(v):
     main = ('<div class="col rm mid"><div class="slot">%s</div>'
-            '<p class="ld" role="status">Reading %d for @maya-chen</p>'
+            '<p class="ld" role="status">Reading %d for @sample-person-example</p>'
             '<button type="button" class="ghost">Cancel</button></div>' % (row_svg(), YEAR))
     return '<div class="rc">%s%s%s</div>' % (head(), main, foot())
 
@@ -348,19 +360,19 @@ def section(sid, title, caption, body):
 # ---------------------------------------------------------------- sections
 ERRORS = [
     ("recap-error-not-found", "Error: user not found", "not-found",
-     "We couldn't find that GitHub user.", "x", None, "maya-chenn", False,
+     "We couldn't find that GitHub user.", "x", None, "sample-person-exampl", False,
      "The landing page after a lookup finds no such account. The typed name stays in the field and the message sits under the form in the danger colour with an icon. Nothing shakes."),
     ("recap-error-rate-limited", "Error: rate limited", "rate-limited",
-     "GitHub is asking us to slow down. Try again in a few minutes.", "clock", "Try again", "maya-chen", False,
+     "GitHub is asking us to slow down. Try again in a few minutes.", "clock", "Try again", "sample-person-example", False,
      "The landing page when GitHub's rate limit is hit. The name is kept, the message sits under the form, and a ghost Try again button repeats the same request."),
     ("recap-error-no-token", "Error: no token", "no-token",
-     "This server can't reach GitHub right now. Try the sample.", "lock", "Watch the sample", "maya-chen", False,
+     "This server can't reach GitHub right now. Try the sample.", "lock", "Watch the sample", "sample-person-example", False,
      "The landing page when the server has no usable GitHub token. A ghost Watch the sample button replaces the Or watch a sample line so the sample is offered once."),
     ("recap-error-invalid-name", "Error: invalid name", "invalid-name",
-     "Use a GitHub username: letters, numbers and single hyphens.", "x", None, "maya--chen", True,
+     "Use a GitHub username: letters, numbers and single hyphens.", "x", None, "sample--person", True,
      "The landing page when the typed name cannot be a GitHub username. The input takes the danger border and is marked invalid for assistive tech. Launch stays enabled, so the person can submit again after fixing it."),
     ("recap-error-network", "Error: network", "network",
-     "We couldn't reach the server. Check your connection.", "ban", "Try again", "maya-chen", False,
+     "We couldn't reach the server. Check your connection.", "ban", "Try again", "sample-person-example", False,
      "The landing page when the browser cannot reach the server. The name is kept, the message sits under the form, and a ghost Try again button repeats the request."),
 ]
 
@@ -388,8 +400,8 @@ def states_board():
     r2 = "".join([
         item(field("st-i1", "", "", ), "Empty", "Placeholder in --th-input-placeholder, border --th-input-bd."),
         item(field("st-i2", "f", ""), "Focus", "Border --th-input-bd-focus plus a 2px ring offset 2px in --th-text-title."),
-        item(field("st-i3", "", "maya-chen"), "Filled", "Text in --th-input-text. Launch becomes enabled."),
-        item(field("st-i4", "inv", "maya--chen", extra=' aria-invalid="true"'), "Invalid",
+        item(field("st-i3", "", "sample-person-example"), "Filled", "Text in --th-input-text. Launch becomes enabled."),
+        item(field("st-i4", "inv", "sample--person", extra=' aria-invalid="true"'), "Invalid",
              "Border --st-danger-fg. The message sits under the form, not in the field."),
     ])
     r3 = "".join([
@@ -454,6 +466,8 @@ svg.cal{display:block;width:100%;height:auto}
 .l0{fill-opacity:var(--cell-ghost-alpha)}
 .l1{fill-opacity:.30}.l2{fill-opacity:.52}.l3{fill-opacity:.76}.l4{fill-opacity:1}
 .hl{fill:var(--hl);fill-opacity:1}
+.tag{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;background:var(--th-on-08);color:var(--th-text-body);font-size:14px;line-height:1;white-space:nowrap}
+.tagrow{display:flex;height:24px;margin-bottom:8px}
 .rf{margin:0}
 .fields{display:flex;gap:12px;align-items:center}
 .p .fields{flex-wrap:wrap;gap:8px}
@@ -529,6 +543,952 @@ SCRIPT = """
 """
 
 
+# ================================================================ pass 2: the story
+import math
+
+HANDLE = "sample-person-example"
+PERSON = "Sample Person"
+N_SEG = 11  # ten scenes plus the summary that pass 3 adds
+
+WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+WDF = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+MONF = ["January", "February", "March", "April", "May", "June", "July", "August", "September",
+        "October", "November", "December"]
+
+
+def dow(i):
+    return (i + OFFSET) % 7
+
+
+def date_of(i):
+    return START + datetime.timedelta(days=i)
+
+
+def g(x):
+    return "%g" % round(x, 1)
+
+
+def g2(x):
+    return "%g" % round(x, 2)
+
+
+# ---- aggregates from the one sample year
+WD_DAYS, WD_TOT = [0] * 7, [0] * 7
+MO_DAYS, MO_TOT = [0] * 12, [0] * 12
+WD_LV = [[] for _ in range(7)]
+MO_LV = [[] for _ in range(12)]
+for _i, _c in enumerate(COUNTS):
+    if _c:
+        _w, _m = dow(_i), date_of(_i).month - 1
+        WD_DAYS[_w] += 1
+        WD_TOT[_w] += _c
+        MO_DAYS[_m] += 1
+        MO_TOT[_m] += _c
+        WD_LV[_w].append(LEVELS[_i])
+        MO_LV[_m].append(LEVELS[_i])
+BUSY_I = (BUSIEST - START).days
+BUSY_WD = WD_DAYS.index(max(WD_DAYS))
+BUSY_MO = MO_DAYS.index(max(MO_DAYS))
+TOTAL = sum(COUNTS)
+COMMITS = round(TOTAL * 0.78)
+
+
+def longest_streak():
+    best, cur, bs, s0 = 0, 0, 0, 0
+    for i, c in enumerate(COUNTS):
+        if c:
+            if cur == 0:
+                s0 = i
+            cur += 1
+            if cur > best:
+                best, bs = cur, s0
+        else:
+            cur = 0
+    return bs, best
+
+
+STREAK_I, STREAK_N = longest_streak()
+STREAK_SET = set(range(STREAK_I, STREAK_I + STREAK_N))
+
+
+def md(i):
+    d = date_of(i)
+    return "%s %d" % (MON[d.month - 1], d.day)
+
+
+def num(n):
+    return "{:,}".format(n)
+
+
+def lr(weights, total):
+    """Largest remainder allocation of total across weights."""
+    s = float(sum(weights))
+    raw = [w * total / s for w in weights]
+    out = [int(x) for x in raw]
+    rest = total - sum(out)
+    order = sorted(range(len(weights)), key=lambda k: (-(raw[k] - out[k]), k))
+    for k in order[:rest]:
+        out[k] += 1
+    return out
+
+
+LANGS = [("TypeScript", "#3178c6", 5230), ("Rust", "#dea584", 2410), ("Python", "#3572a5", 1560),
+         ("Go", "#00add8", 1120), ("JavaScript", "#f1e05a", 870)]
+LANG_CELLS = lr([w for _, _, w in LANGS], ACTIVE)
+LANG_SHARE = lr([w for _, _, w in LANGS], 100)
+REPOS = [("%s/atlas-ui" % HANDLE, "TypeScript", "#3178c6", 412), ("%s/tidepool" % HANDLE, "Rust", "#dea584", 268),
+         ("%s/notebook-sync" % HANDLE, "Python", "#3572a5", 171), ("%s/relay" % HANDLE, "Go", "#00add8", 96),
+         ("%s/site" % HANDLE, "JavaScript", "#f1e05a", 54)]
+TOGETHER = [("pull requests", 130), ("reviews", 200), ("issues", 40)]
+PERSONA_TITLE = "Long streak" if STREAK_N >= 40 else "Steady"
+PERSONAS = [("Steady", "You showed up almost every day."), ("Reviewer", "You reviewed more than you opened."),
+            ("Weekend builder", "You did your best work when the week went quiet."),
+            ("Long streak", "Once you started, you kept going for weeks."),
+            ("Big day", "One day outweighed the rest."),
+            ("Explorer", "You moved between projects and kept finding new ground."),
+            ("Quiet year", "A quiet year. Next year is yours.")]
+PERSONA_LINE = dict(PERSONAS)[PERSONA_TITLE]
+
+
+def levels2(counts):
+    """Quartile levels for any year; the busiest day is hl."""
+    top = counts.index(max(counts))
+    act = sorted(c for i, c in enumerate(counts) if c and i != top)
+    q = [act[int(len(act) * f)] for f in (0.25, 0.5, 0.75)] if act else [1, 1, 1]
+    out = []
+    for i, c in enumerate(counts):
+        if i == top:
+            out.append("hl")
+        elif c == 0:
+            out.append("l0")
+        else:
+            out.append("l1" if c <= q[0] else "l2" if c <= q[1] else "l3" if c <= q[2] else "l4")
+    return out
+
+
+def persona_counts(kind):
+    r = LCG({"Steady": 11, "Reviewer": 12, "Weekend builder": 13, "Long streak": 14, "Big day": 15,
+             "Explorer": 16, "Quiet year": 17}[kind])
+    if kind == "Long streak":
+        return list(COUNTS)
+    out = []
+    for i in range(NDAYS):
+        d = dow(i)
+        v, w = r.next(), r.next()
+        if kind == "Steady":
+            c = 1 + int(v * 9) if v < 0.92 else 0
+        elif kind == "Reviewer":
+            c = 1 + int(w * 7) if v < 0.58 else 0
+        elif kind == "Weekend builder":
+            c = (4 + int(w * 16)) if (d in (0, 6) and v < 0.85) else ((1 + int(w * 3)) if v < 0.22 else 0)
+        elif kind == "Big day":
+            c = 1 + int(w * 4) if v < 0.33 else 0
+        elif kind == "Explorer":
+            c = 1 + int(w * w * 30) if v < 0.5 else 0
+        else:
+            c = 1 + int(w * 3) if v < 0.11 else 0
+        out.append(c)
+    if kind == "Big day":
+        out[200] = 140
+    return out
+
+
+# ---- geometry per frame size
+VP = {
+    "d": dict(W=1280, H=800, gut=64, stage=1120, head=70, fig=220, disp=115, chrome=72, padb=28,
+              gap_w=32, gap_c=16, eb_gap=12, bar_top=20, bar_btn=10),
+    "p": dict(W=375, H=740, gut=19, stage=337, head=36, fig=96, disp=56, chrome=64, padb=20,
+              gap_w=20, gap_c=12, eb_gap=8, bar_top=16, bar_btn=6),
+}
+
+
+def cell(x, y, p, cls=None, fill=None):
+    s = round(p * 0.84, 2)
+    a = ' class="%s"' % cls if cls else ""
+    f = ' fill="%s"' % fill if fill else ""
+    return '<rect%s x="%s" y="%s" width="%s" height="%s" rx="%s"%s/>' % (a, g(x), g(y), g2(s), g2(s), g2(p * 0.12), f)
+
+
+def svg(w, h, inner, label, cls="fld"):
+    return ('<svg class="%s" width="%d" height="%d" viewBox="0 0 %d %d" role="img" aria-label="%s">%s</svg>'
+            % (cls, w, h, w, h, label, inner))
+
+
+def est_lines(text, size, width, k=0.47):
+    return max(1, int(math.ceil(len(text) * size * k / width)))
+
+
+class Body:
+    def __init__(self, v):
+        self.v = v
+        self.items = []
+
+    def add(self, name, html, h, gap=0):
+        self.items.append((name, html, h, gap))
+
+    def total(self):
+        return (sum(h for _, _, h, _ in self.items) + sum(gp for *_, gp in self.items[:-1]))
+
+    def fixed(self):
+        return self.total() + (self.items[-1][3] if False else 0)
+
+
+def rem(v, b):
+    """Height left after the blocks placed so far, including the gap after the last one."""
+    return avail(v) - b.total() - (b.items[-1][3] if b.items else 0)
+
+
+def avail(v):
+    P = VP[v]
+    return P["H"] - P["chrome"] - P["padb"]
+
+
+def eyebrow(v, text):
+    return text, 20, VP[v]["eb_gap"]
+
+
+def story_inner(v, k, body, hint=False, overlay=False):
+    P = VP[v]
+    av = avail(v)
+    tot = body.total()
+    assert tot <= av, "scene overflows: %s %s %d > %d" % (v, [i[0] for i in body.items], tot, av)
+    pad = (av - tot) // 2
+    segs = "".join('<span class="sg"><i style="width:%s"></i></span>' % ("100%" if n < k else "60%" if n == k else "0")
+                   for n in range(1, N_SEG + 1))
+    items, y = "", P["chrome"] + pad
+    boxes = []
+    for idx, (name, html, h, gp) in enumerate(body.items):
+        last = idx == len(body.items) - 1
+        items += '<div class="bk" style="height:%dpx;margin-bottom:%dpx">%s</div>' % (h, 0 if last else gp, html)
+        boxes.append((name, y, h))
+        y += h + gp
+    chrome = ('<div class="sch" style="height:%dpx;padding-top:%dpx">'
+              '<div class="seg" role="progressbar" aria-label="Story progress" aria-valuemin="1" aria-valuemax="%d" aria-valuenow="%d">%s</div>'
+              '<div class="sbt" style="margin-top:%dpx"><span class="tag">Sample data</span><span class="sp"></span>'
+              '<button type="button" class="ib" aria-label="Pause">%s</button>'
+              '<button type="button" class="ib" aria-label="Close">%s</button></div></div>'
+              % (P["chrome"], P["bar_top"], N_SEG, k, segs, P["bar_btn"], ico_pause(), ico_close()))
+    out = ('<div class="st" style="padding:0 %dpx"><div class="sin">%s<div class="sb" style="height:%dpx;padding-top:%dpx">%s</div></div>%s</div>'
+           % (P["gut"], chrome, av, pad, items,
+              '<div class="hint">Tap or press &rarr; to continue</div>' if hint else ""))
+    if overlay:
+        ov = ""
+        P_ = P
+        side = (P["W"] - P["stage"]) // 2
+        ov += '<div class="ov" style="top:0;height:%dpx;left:%dpx;right:%dpx"><b>chrome %d</b></div>' % (
+            P["chrome"], side, side, P["chrome"])
+        for name, yy, h in boxes:
+            ov += '<div class="ov" style="top:%dpx;height:%dpx;left:%dpx;right:%dpx"><b>%s %d</b></div>' % (
+                yy, h, side, side, name, h)
+        out += ov
+    return out, boxes, tot, pad
+
+
+def ico(path):
+    return '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true">%s</svg>' % path
+
+
+def ico_pause():
+    return ico('<path d="M5.5 3.5v9M10.5 3.5v9"/>')
+
+
+def ico_play():
+    return ico('<path d="M5 3.4l7 4.6-7 4.6z"/>')
+
+
+def ico_close():
+    return ico('<path d="M4 4l8 8M12 4l-8 8"/>')
+
+
+def frame_story(v, k, body, **kw):
+    inner, boxes, tot, pad = story_inner(v, k, body, **kw)
+    return '<div class="frame %s story">%s</div>' % (v, inner), boxes, tot
+
+
+def text_block(cls, text, h):
+    return '<p class="%s" style="height:%dpx">%s</p>' % (cls, h, text)
+
+
+def head_block(v, text, lines=None):
+    P = VP[v]
+    n = lines or est_lines(text, P["head"], P["stage"])
+    h = int(round(P["head"] * 1.05 * n))
+    return '<h3 class="t-head" style="height:%dpx">%s</h3>' % (h, text), h
+
+
+def fig_block(v, text):
+    P = VP[v]
+    return '<p class="t-fig" style="height:%dpx;font-size:%dpx">%s</p>' % (P["fig"], P["fig"], text), P["fig"]
+
+
+def disp_block(v, text, lines=1):
+    P = VP[v]
+    h = P["disp"] * lines
+    return '<h3 class="t-disp" style="height:%dpx;font-size:%dpx">%s</h3>' % (h, P["disp"], text), h
+
+
+def lede_block(text, lines=1):
+    return '<p class="t-lede" style="height:%dpx">%s</p>' % (26 * lines, text), 26 * lines
+
+
+def cap_block(text, lines=1, cls="t-cap"):
+    return '<p class="%s" style="height:%dpx">%s</p>' % (cls, 20 * lines, text), 20 * lines
+
+
+def budget(v, body, reserve_gap):
+    """Height left for a field once the other blocks and the gap before it are placed."""
+    used = body.total() + reserve_gap
+    return avail(v) - used
+
+
+# ---------------------------------------------------------------- fields
+def month_grids(v, W):
+    cols, rows = (6, 2) if v == "d" else (3, 4)
+    p = W / (cols * 7 + (cols - 1) * 2)
+    gx = 2 * p
+    mh = 6 * p
+    out = []
+    for m in range(12):
+        c, r = m % cols, m // cols
+        ox, oy = c * (7 * p + gx), r * (mh + 2 * p)
+        first = datetime.date(YEAR, m + 1, 1)
+        fi = (first - START).days
+        nd = (datetime.date(YEAR + (m == 11), (m + 1) % 12 + 1, 1) - first).days
+        for d in range(nd):
+            i = fi + d
+            slot = dow(i) + d  # offset by the month's first weekday
+            slot = (first.weekday() + 1) % 7 + d
+            out.append(cell(ox + (slot % 7) * p, oy + (slot // 7) * p, p, LEVELS[i]))
+    H = int(math.ceil(rows * mh + (rows - 1) * 2 * p))
+    return svg(int(W), H, "".join(out), "Twelve month grids of the sample year, one square per day"), H
+
+
+HALF = (datetime.date(YEAR, 7, 1) - START).days  # first day of the second half-year
+
+
+def half_pos(i, p, hgrid, gap):
+    """Cell position when the year is two stacked half-years of 27 columns."""
+    col, row = (i + OFFSET) // 7, (i + OFFSET) % 7
+    if i < HALF:
+        return col * p, row * p
+    return (col - 26) * p, hgrid + gap + row * p
+
+
+def total_calendar(v, W):
+    if v == "p":
+        p = W / 26.84
+        hg, gap = 6.84 * p, 16
+        out = []
+        for i, lv in enumerate(LEVELS):
+            x, y = half_pos(i, p, hg, gap)
+            out.append(cell(x, y, p, lv))
+        H = int(math.ceil(2 * hg + gap))
+        return svg(int(W), H, "".join(out), "Sample year as two stacked half-years, January to June above July to December, one square per day"), H
+    p = W / 52.84
+    H = int(math.ceil(6.84 * p))
+    inner = '<use href="#cal-cells" transform="scale(%.4f)"/>' % (p / 10)
+    return svg(int(W), H, inner, "Sample year as 53 columns by 7 rows of squares"), H
+
+
+def iso_view(W, H, yaw, pitch, hmax=9.0, top=0, leader=False):
+    psi, el = math.radians(yaw), math.radians(pitch)
+    sp, cp = math.sin(el), math.cos(el)
+    sy_, cy_ = math.sin(psi), math.cos(psi)
+    mx = max(COUNTS)
+
+    def pr(x, y, z):
+        dx, dy = x - 26.5, y - 3.5
+        return (dx * cy_ - dy * sy_, (dx * sy_ + dy * cy_) * sp - z * cp)
+
+    items = []
+    ins = 0.06
+    for i, c in enumerate(COUNTS):
+        col, row = (i + OFFSET) // 7, (i + OFFSET) % 7
+        depth = (col + 0.5 - 26.5) * sy_ + (row + 0.5 - 3.5) * cy_
+        items.append((depth, i, col, row, hmax * math.sqrt(c / mx) if c else 0.0))
+    items.sort(key=lambda t: (t[0], t[1]))
+    faces = []  # (cls, pts)
+    pts_all = []
+    topc = None
+    for depth, i, col, row, h in items:
+        x0, x1, y0, y1 = col + ins, col + 1 - ins, row + ins, row + 1 - ins
+        lv = LEVELS[i]
+        k = {"l0": "0", "l1": "1", "l2": "2", "l3": "3", "l4": "4", "hl": "h"}[lv]
+        quad = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+        sides = []
+        if h > 0:
+            for nx, ny, p0, p1 in ((1, 0, (x1, y0), (x1, y1)), (-1, 0, (x0, y0), (x0, y1)),
+                                   (0, 1, (x0, y1), (x1, y1)), (0, -1, (x0, y0), (x1, y0))):
+                yr = nx * sy_ + ny * cy_
+                if yr > 1e-6:
+                    sides.append((yr, p0, p1))
+            sides.sort(key=lambda s: -s[0])
+            for n, (yr, p0, p1) in enumerate(sides[:2]):
+                poly = [pr(p0[0], p0[1], 0), pr(p1[0], p1[1], 0), pr(p1[0], p1[1], h), pr(p0[0], p0[1], h)]
+                faces.append(("d%s%s" % (k, "ab"[n]), poly))
+                pts_all += poly
+        tp = [pr(x, y, h) for x, y in quad]
+        faces.append(("d%st" % k, tp))
+        pts_all += tp
+        if i == BUSY_I:
+            topc = (sum(p[0] for p in tp) / 4, sum(p[1] for p in tp) / 4)
+    minx, maxx = min(p[0] for p in pts_all), max(p[0] for p in pts_all)
+    miny, maxy = min(p[1] for p in pts_all), max(p[1] for p in pts_all)
+    m = 4
+    s = min((W - 2 * m) / (maxx - minx), (H - top - 2 * m) / (maxy - miny))
+    ox = (W - (maxx - minx) * s) / 2 - minx * s
+    oy = top + ((H - top) - (maxy - miny) * s) / 2 - miny * s
+    paths = []
+    for cls, poly in faces:
+        d = "M" + "L".join("%s %s" % (g(x * s + ox), g(y * s + oy)) for x, y in poly) + "Z"
+        paths.append('<path class="%s" d="%s"/>' % (cls, d))
+    inner = '<g class="iso">%s</g>' % "".join(paths)
+    if leader:
+        lx, ly = topc[0] * s + ox, topc[1] * s + oy
+        label = "%s, %s · %d" % (WD[dow(BUSY_I)], md(BUSY_I), COUNTS[BUSY_I])
+        tx = min(max(lx, 66), W - 66)
+        inner += ('<line class="ld-line" x1="%s" y1="%s" x2="%s" y2="%s"/><text class="tt" x="%s" y="14" text-anchor="middle" font-size="14">%s</text>'
+                  % (g(lx), 22, g(lx), g(ly - 3), g(tx), label))
+    return inner
+
+
+PHONE_VIEW = (-55, 50)
+PHONE_HMAX = 9.0
+
+
+def iso_field(v, W, H):
+    yaw, pit = (-30, 45) if v == "d" else PHONE_VIEW
+    inner = iso_view(W, H, yaw, pit, hmax=9.0 if v == "d" else PHONE_HMAX, top=36, leader=True)
+    return svg(int(W), int(H), inner, "Isometric view of the sample year, one column per day, height by square root of contributions"), int(H)
+
+
+def stack_field(v, W, H, groups, labels, hl, cols, gapf, unit):
+    n = len(groups)
+    maxn = max(len(x) for x in groups)
+    rows_max = int(math.ceil(maxn / cols))
+    top, axis = 24, 28
+    p = min(W / (n * cols + (n - 1) * gapf), (H - top - axis) / rows_max)
+    bw, gap = cols * p, gapf * p
+    x0 = (W - (n * bw + (n - 1) * gap)) / 2
+    yb = top + rows_max * p
+    out = []
+    fs = 14 if v == "d" else 12
+    for b, grp in enumerate(groups):
+        bx = x0 + b * (bw + gap)
+        for j, lv in enumerate(grp):
+            c, r = j % cols, j // cols
+            cls = ("k" + lv[1]) if (b == hl) else lv
+            if b == hl and lv == "hl":
+                cls = "k4"
+            out.append(cell(bx + c * p, yb - (r + 1) * p, p, cls))
+        on = b == hl
+        out.append('<text class="mn %s" x="%s" y="%s" text-anchor="middle" font-size="%d">%s</text>'
+                   % ("tt" if on else "tmu", g(bx + bw / 2), g(yb + 20), fs, labels[b]))
+        if on:
+            top_y = yb - int(math.ceil(len(grp) / cols)) * p
+            out.append('<text class="mn tt" x="%s" y="%s" text-anchor="middle" font-size="%d">%d %s</text>'
+                       % (g(bx + bw / 2), g(top_y - 8), fs, len(grp), unit))
+    Hh = int(math.ceil(yb + axis))
+    return Hh, out, p
+
+
+def streak_two(v, W):
+    p = W / 26.84
+    hg, gap = 6.84 * p, 36
+    out = []
+    for i in range(NDAYS):
+        if i == BUSY_I:
+            continue
+        x, y = half_pos(i, p, hg, gap)
+        out.append(cell(x, y, p, "l4" if i in STREAK_SET else "l0"))
+    x, y = half_pos(BUSY_I, p, hg, gap)
+    sz = p * 0.84 * 1.7
+    cx, cy = x + p * 0.42, y + p * 0.42
+    out.append('<rect class="hl" x="%s" y="%s" width="%s" height="%s" rx="%s"/>' % (g(cx - sz / 2), g(cy - sz / 2), g2(sz), g2(sz), g2(p * 0.2)))
+    fs = 11
+    end_pad = 0
+    for idx in (STREAK_I, STREAK_I + STREAK_N - 1):
+        x, y = half_pos(idx, p, hg, gap)
+        base = (hg if idx < HALF else 2 * hg + gap)
+        cx = x + p * 0.42
+        out.append('<line class="lead" x1="%s" y1="%s" x2="%s" y2="%s"/>' % (g(cx), g(base + 3), g(cx), g(base + 11)))
+        out.append('<text class="tt mn" x="%s" y="%s" text-anchor="middle" font-size="%d">%s</text>' % (g(cx), g(base + 11 + fs + 4), fs, md(idx)))
+        if idx >= HALF:
+            end_pad = 30
+    H = int(math.ceil(2 * hg + gap + end_pad))
+    return svg(int(W), H, "".join(out), "Sample year as two stacked half-years with the longest streak in ink and the busiest day in the highlight colour"), H
+
+
+def streak_calendar(v, W):
+    if v == "p":
+        return streak_two(v, W)
+    p = W / 52.84
+    out = []
+    for i, lv in enumerate(LEVELS):
+        col, row = (i + OFFSET) // 7, (i + OFFSET) % 7
+        if i == BUSY_I:
+            continue
+        out.append(cell(col * p, row * p, p, "l4" if i in STREAK_SET else "l0"))
+    # busiest day at 1.7x, on top, centred on its own cell
+    col, row = (BUSY_I + OFFSET) // 7, (BUSY_I + OFFSET) % 7
+    s = p * 0.84 * 1.7
+    cx, cy = col * p + p * 0.42, row * p + p * 0.42
+    out.append('<rect class="hl" x="%s" y="%s" width="%s" height="%s" rx="%s"/>' % (g(cx - s / 2), g(cy - s / 2), g2(s), g2(s), g2(p * 0.2)))
+    grid_h = 6.84 * p
+    fs = 14 if v == "d" else 11
+    lab = []
+    for idx, anchor in ((STREAK_I, "start"), (STREAK_I + STREAK_N - 1, "end")):
+        c = (idx + OFFSET) // 7
+        x = c * p + p * 0.42
+        lab.append('<line class="lead" x1="%s" y1="%s" x2="%s" y2="%s"/>' % (g(x), g(grid_h + 3), g(x), g(grid_h + 11)))
+        lab.append('<text class="tt mn" x="%s" y="%s" text-anchor="%s" font-size="%d">%s</text>'
+                   % (g(x + (0 if anchor == "start" else 0)), g(grid_h + 11 + fs + 4), "middle", fs, md(idx)))
+    H = int(math.ceil(grid_h + 11 + fs + 8))
+    return svg(int(W), H, "".join(out) + "".join(lab), "Sample year with the longest streak in ink and the busiest day in the highlight colour"), H
+
+
+def waffle(v, W, H):
+    cols, rows = (37, 10) if v == "d" else (19, 20)
+    p = min(W / cols, H / rows)
+    seq = []
+    for (name, colr, _), n in zip(LANGS, LANG_CELLS):
+        seq += [colr] * n
+    seq += [None] * (NDAYS - len(seq))
+    out = []
+    for i, colr in enumerate(seq):
+        c, r = i // rows, i % rows
+        out.append(cell(c * p, r * p, p, None if colr else "l0", colr))
+    w, h = cols * p, rows * p
+    return svg(int(W), int(math.ceil(h)), '<g transform="translate(%s 0)">%s</g>' % (g((W - w) / 2), "".join(out)),
+               "Waffle of the sample year, days grouped by language"), int(math.ceil(h))
+
+
+def legend(v):
+    items = "".join('<span class="lg"><i style="background:%s"></i>%s<b class="mn">%d%%</b></span>' % (c, n, sh)
+                    for (n, c, _), sh in zip(LANGS, LANG_SHARE))
+    return '<div class="legend">%s</div>' % items
+
+
+def together_field(v, W, H):
+    P = VP[v]
+    cols_n = 3
+    gx = 48 if v == "d" else 12
+    cw = (W - 2 * gx) / 3
+    unit = 10
+    cap = 21
+    gc, gr = 7, 3
+    p = cw / gc
+    fs = P["head"]
+    out = []
+    ytop = 0
+    for b, (name, n) in enumerate(TOGETHER):
+        x0 = b * (cw + gx)
+        out.append('<text class="tt" x="%s" y="%s" font-size="%d" font-weight="500" letter-spacing="-0.03em">%d</text>'
+                   % (g(x0), g(fs * 0.85), fs, n))
+        out.append('<text class="tmu" x="%s" y="%s" font-size="15">%s</text>' % (g(x0), g(fs + 22), name))
+        gy = fs + 22 + (28 if v == "d" else 20)
+        full = n // unit
+        for j in range(cap):
+            c, r = j % gc, j // gc
+            out.append(cell(x0 + c * p, gy + r * p, p, "l4" if j < full else "l0"))
+    Hh = int(math.ceil(fs + 22 + (28 if v == "d" else 20) + gr * p))
+    return svg(int(W), Hh, "".join(out), "Three grids of squares: pull requests, reviews and issues on one shared unit"), Hh
+
+
+def repos_field(v, W, H):
+    cap = 42 if v == "d" else 21
+    unit = 10 if v == "d" else 20
+    out = []
+    if v == "d":
+        left, right = 300, 90
+        p = (W - left - right) / cap
+        rh = min(84, (H) / 5)
+        for i, (name, lang, colr, n) in enumerate(REPOS):
+            y = i * rh
+            full = min(cap, int(round(n / float(unit))))
+            out.append('<text class="tt" x="0" y="%s" font-size="15" font-weight="500">%s</text>' % (g(y + 20), name))
+            out.append('<text class="tmu" x="0" y="%s" font-size="15">%s</text>' % (g(y + 42), lang))
+            for j in range(cap):
+                out.append(cell(left + j * p, y + 22 - p * 0.42, p, None if j < full else "l0", colr if j < full else None))
+            out.append('<text class="tt mn" x="%s" y="%s" text-anchor="end" font-size="15">%d</text>' % (g(W), g(y + 27), n))
+        Hh = int(rh * 5)
+    else:
+        right = 36
+        p = (W - right) / cap
+        rh = min(76, H / 5)
+        for i, (name, lang, colr, n) in enumerate(REPOS):
+            y = i * rh
+            full = min(cap, int(round(n / float(unit))))
+            out.append('<text class="tt" x="0" y="%s" font-size="15" font-weight="500">%s</text>' % (g(y + 16), name))
+            out.append('<text class="tmu" x="%s" y="%s" text-anchor="end" font-size="15">%s</text>' % (g(W), g(y + 16), lang))
+            for j in range(cap):
+                out.append(cell(j * p, y + 28, p, None if j < full else "l0", colr if j < full else None))
+            out.append('<text class="tt mn" x="%s" y="%s" text-anchor="end" font-size="15">%d</text>' % (g(W), g(y + 28 + p + 6) if False else g(y + 40), n))
+        Hh = int(rh * 5)
+    return svg(int(W), Hh, "".join(out), "Five repositories as runs of squares, one square per %d commits" % unit), Hh
+
+
+def sorted_grid(counts, cols, rows, p, ox=0, oy=0, merged=False):
+    lv = levels2(counts)
+    order = sorted(range(len(counts)), key=lambda i: (-counts[i], i))
+    cells = []
+    for n, i in enumerate(order):
+        c, r = n % cols, n // cols
+        cells.append((ox + c * p, oy + r * p, lv[i]))
+    if merged:
+        by = {}
+        s = p * 0.84
+        for x, y, cl in cells:
+            by.setdefault(cl, []).append("M%s %sh%svh-%sz" % (g(x), g(y), g(s), g(s)) if False else "M%s %sh%sv%sh-%sz" % (g(x), g(y), g(s), g(s), g(s)))
+        return "".join('<path class="%s" d="%s"/>' % (cl, "".join(d)) for cl, d in by.items())
+    return "".join(cell(x, y, p, cl) for x, y, cl in cells)
+
+
+# ---------------------------------------------------------------- scenes
+ANIM = {
+    "01": "Cells assemble month by month with a wave spread of 900 ms. The display title rises 18px over 420 ms.",
+    "02": "The odometer rolls each digit column over 1200 to 1500 ms. Cells recolour over about 330 ms.",
+    "03": "Columns rise on the field spring (stiffness 140, damping 22) in wave order. It never rotates on its own; on release it springs to the nearest snap view (desktop -30, 0, 30; phone -55, -30, 0 degrees).",
+    "04": "Cells regroup into bars on the field spring with a wave spread of 520 ms. The busiest total counts up over 900 to 1100 ms.",
+    "05": "Cells regroup into bars on the field spring with a wave spread of 520 ms. The busiest total counts up over 900 to 1100 ms.",
+    "06": "Streak cells take ink 1 in day order with a wave spread of 520 ms; the busiest day lifts to 1.7 times. The figure rolls over 1200 to 1500 ms.",
+    "07": "Days regroup into language blocks with a wave spread of 700 ms. Shares count up over 900 to 1100 ms.",
+    "08": "Stats count up over 900 to 1100 ms. Squares appear on the field spring, with spare squares fading in last.",
+    "09": "Bars grow square by square with a wave spread of 520 ms. Counts count up over 900 to 1100 ms.",
+    "10": "Days sort into place with a wave spread of 1100 ms. The display title rises 18px over 420 ms.",
+}
+
+
+def scene_hello(v):
+    P, b = VP[v], Body(v)
+    html, h = disp_block(v, PERSON, 1 if v == "d" else 2)
+    b.add("display", html, h, 8)
+    html, h = lede_block("@%s · 2026 on GitHub" % HANDLE, 1 if v == "d" else 2)
+    b.add("lede", html, h, P["gap_w"])
+    cap, ch = cap_block("Every square is one day of your year.")
+    fixed = ch + P["gap_c"]
+    f, fh = month_grids(v, P["stage"])
+    b.add("field", f, fh, P["gap_c"])
+    b.add("caption", cap, ch)
+    return b
+
+
+def scene_total(v):
+    P, b = VP[v], Body(v)
+    html, h = fig_block(v, num(TOTAL))
+    b.add("figure", html, h, 20 if v == "d" else 8)
+    html, h = lede_block("contributions in %d" % YEAR)
+    b.add("lede", html, h, P["gap_w"])
+    f, fh = total_calendar(v, P["stage"])
+    b.add("field", f, fh, P["gap_c"])
+    html, h = cap_block("%d active days · %s commits" % (ACTIVE, num(COMMITS)))
+    b.add("caption", html, h)
+    return b
+
+
+def scene_depth(v):
+    P, b = VP[v], Body(v)
+    html, h = head_block(v, "Your year in depth.")
+    b.add("headline", html, h, P["gap_w"])
+    cap, ch = cap_block("Drag to turn it. Each column is one day.")
+    H = rem(v, b) - P["gap_c"] - ch
+    f, fh = iso_field(v, P["stage"], H)
+    b.add("field", f, fh, P["gap_c"])
+    b.add("caption", cap, ch)
+    return b
+
+
+def stack_scene(v, eb, head, groups, labels, hl, cols, gapf, unit):
+    P, b = VP[v], Body(v)
+    b.add("eyebrow", text_block("t-eb", eb, 20), 20, P["eb_gap"])
+    html, h = head_block(v, head)
+    b.add("headline", html, h, P["gap_w"])
+    H = rem(v, b)
+    Hh, inner, _ = stack_field(v, P["stage"], H, groups, labels, hl, cols, gapf, unit)
+    b.add("field", svg(P["stage"], Hh, "".join(inner), eb + " as bars stacked from days"), Hh)
+    return b
+
+
+def scene_weekdays(v):
+    cols = 4 if v == "d" else 2
+    return stack_scene(v, "By weekday", "%ss were your busiest day." % WDF[BUSY_WD], WD_LV, WD, BUSY_WD, cols, 1.2 if v == "d" else 1, "days")
+
+
+def scene_months(v):
+    return stack_scene(v, "By month", "%s was your busiest month." % MONF[BUSY_MO], MO_LV, [m[0] for m in MON], BUSY_MO, 2 if v == "d" else 1, 1.0, "days")
+
+
+def scene_streak(v):
+    P, b = VP[v], Body(v)
+    b.add("eyebrow", text_block("t-eb", "Longest streak", 20), 20, P["eb_gap"])
+    html, h = fig_block(v, str(STREAK_N))
+    b.add("figure", html, h, 20 if v == "d" else 8)
+    html, h = lede_block("days in a row, %s to %s" % (md(STREAK_I), md(STREAK_I + STREAK_N - 1)))
+    b.add("lede", html, h, P["gap_w"])
+    f, fh = streak_calendar(v, P["stage"])
+    b.add("field", f, fh, P["gap_c"])
+    key = ('<div class="key"><span class="lg"><i style="background:var(--cell-ink)"></i>Streak day</span>'
+           '<span class="lg"><i style="background:var(--hl)"></i>Busiest day</span></div>')
+    b.add("key", key, 20)
+    return b
+
+
+def scene_languages(v):
+    P, b = VP[v], Body(v)
+    b.add("eyebrow", text_block("t-eb", "Languages", 20), 20, P["eb_gap"])
+    html, h = head_block(v, "Mostly %s." % LANGS[0][0])
+    b.add("headline", html, h, P["gap_w"])
+    lh = 24 if v == "d" else 5 * 22 // 2 + 6
+    lg = legend(v)
+    lh = 24 if v == "d" else 74
+    H = rem(v, b) - P["gap_c"] - lh
+    f, fh = waffle(v, P["stage"], H)
+    b.add("field", f, fh, P["gap_c"])
+    b.add("legend", lg, lh)
+    return b
+
+
+def scene_together(v):
+    P, b = VP[v], Body(v)
+    b.add("eyebrow", text_block("t-eb", "With others", 20), 20, P["eb_gap"])
+    html, h = head_block(v, "The work you shared.")
+    b.add("headline", html, h, P["gap_w"])
+    f, fh = together_field(v, P["stage"], 0)
+    b.add("field", f, fh, P["gap_c"])
+    html, h = cap_block("Each square is 10 pull requests, reviews or issues. 312 stars across 14 repositories, 58 followers.", 2 if v == "p" else 1)
+    b.add("caption", html, h)
+    return b
+
+
+def scene_repos(v):
+    P, b = VP[v], Body(v)
+    b.add("eyebrow", text_block("t-eb", "Repositories", 20), 20, P["eb_gap"])
+    html, h = head_block(v, "Where your commits went.")
+    b.add("headline", html, h, P["gap_w"])
+    cap, ch = cap_block("Each square is %d commits." % (10 if v == "d" else 20))
+    H = rem(v, b) - P["gap_c"] - ch
+    f, fh = repos_field(v, P["stage"], H)
+    b.add("field", f, fh, P["gap_c"])
+    b.add("caption", cap, ch)
+    return b
+
+
+def scene_persona(v):
+    P, b = VP[v], Body(v)
+    av = avail(v)
+    if v == "d":
+        gw = 612
+        cols, rows = 19, 20
+        capr, capg = 20, 16
+        p = min(gw / cols, (av - capr - capg) / rows)
+        gh = int(math.ceil(rows * p))
+        inner = sorted_grid(COUNTS, cols, rows, p, ox=(gw - cols * p) / 2)
+        grid = svg(gw, gh, inner, "All 365 days of the sample year sorted from busiest to quietest in one square grid")
+        left = ('<div class="pl" style="width:%dpx"><p class="t-eb" style="height:20px;margin:0 0 12px">2026 in one word</p>'
+                '<h3 class="t-disp" style="font-size:%dpx;margin:0 0 12px;height:%dpx">%s</h3>'
+                '<p class="t-lede" style="margin:0">%s</p></div>' % (460, P["disp"], P["disp"] * 2, PERSONA_TITLE.replace(" ", "<br>"), PERSONA_LINE))
+        right = '<div class="pr" style="width:%dpx">%s<p class="t-cap" style="height:20px;margin:%dpx 0 0">Your 365 days, busiest first.</p></div>' % (gw, grid, capg)
+        h = gh + capg + capr
+        b.add("persona", '<div class="prow">%s%s</div>' % (left, right), h)
+    else:
+        b.add("eyebrow", text_block("t-eb", "2026 in one word", 20), 20, 8)
+        html, h = disp_block(v, PERSONA_TITLE)
+        b.add("display", html, h, 8)
+        html, h = lede_block(PERSONA_LINE, 2)
+        b.add("lede", html, h, P["gap_w"])
+        cap, ch = cap_block("Your 365 days, busiest first.")
+        rows, cols = 20, 19
+        W = P["stage"]
+        p = min(W / cols, (rem(v, b) - P["gap_c"] - ch) / rows)
+        gh = int(math.ceil(rows * p))
+        inner = sorted_grid(COUNTS, cols, rows, p, ox=0)
+        b.add("field", svg(W, gh, inner, "All 365 days of the sample year sorted from busiest to quietest in one square grid"), gh, P["gap_c"])
+        b.add("caption", cap, ch)
+    return b
+
+
+SCENES = [
+    ("01-hello", "Scene 1: Hello", scene_hello,
+     "The Hello scene at rest: the display name, the lede and twelve month grids of the sample year (six by two on desktop, three by four on phone), shaded by level, with the caption.", 1),
+    ("02-total", "Scene 2: Total", scene_total,
+     "The Total scene at rest: the contributions figure as the odometer leaves it, its lede, the sample year as 53 columns by 7 rows shaded by quartile, and the caption with active days and commits. On desktop the calendar is 53 columns by 7 rows; phones stack two half-years (January to June above July to December, 27 columns each).", 2),
+    ("03-depth", "Scene 3: In depth", scene_depth,
+     "The in-depth scene at rest in its default view (yaw -30 degrees, pitch 45 degrees): one isometric column per day, height by the square root of the count, three shaded faces, the busiest day in the highlight colour with the hover readout and its leader. The desktop default is yaw -30 and pitch 45 degrees; the phone default is yaw -55 and pitch 50 degrees. The insets show the snap views: desktop -30, 0 and 30, phone -55, -30 and 0.", 3),
+    ("04-weekdays", "Scene 4: Weekdays", scene_weekdays,
+     "The Weekdays scene at rest: seven bars stacked from the days of each weekday, the busiest bar in the highlight colour with its total above it, and a mono axis. The headline is computed from the same data. Design assumption: busiest by active days; the server may count contributions.", 4),
+    ("05-months", "Scene 5: Months", scene_months,
+     "The Months scene at rest: twelve bars stacked from the days of each month, the busiest in the highlight colour with its total above, and a mono axis from J to D. The headline is computed from the same data. Design assumption: busiest by active days; the server may count contributions.", 5),
+    ("06-streak", "Scene 6: Streak", scene_streak,
+     "The Streak scene at rest: the longest streak at ink level 1 in the calendar, the busiest day in the highlight colour at 1.7 times size on top, every other day ghost, with the start and end dates under the first and last streak cells and a two-swatch key. Phones stack two half-years (January to June above July to December), and the dates and the busiest-day callout stay on their real cells.", 6),
+    ("07-languages", "Scene 7: Languages", scene_languages,
+     "The Languages scene at rest: the year's days regrouped into language blocks with largest-remainder rounding, language colours as the only colour, and a legend of swatch, name and share. Empty days end the grid as ghosts.", 7),
+    ("08-together", "Scene 8: Together", scene_together,
+     "The Together scene at rest: three stats in a row, each with a grid of squares under it on one shared unit, spare squares faded, and a caption that names the unit.", 8),
+    ("09-repositories", "Scene 9: Repositories", scene_repos,
+     "The Repositories scene at rest: five rows of repository name and language, a run of squares in the repository colour with spare squares faded, and the commit count at the end of each bar. A caption names the unit: each square is 10 commits on desktop and 20 on phone (21 squares per bar instead of 42).", 9),
+    ("10-persona", "Scene 10: Persona", scene_persona,
+     "The Persona scene at rest: the persona title and its line on the left, and all 365 days sorted from busiest to quietest in one square grid on the right, the busiest day in the highlight colour and the empty days last. On phone the grid stacks under the words.", 10),
+]
+
+
+def scene_section(sid, title, fn, cap, k):
+    figs = ""
+    for v, lab in (("d", "Desktop, 1280 by 800"), ("p", "Phone, 375 by 740")):
+        body = fn(v)
+        html, _, _ = frame_story(v, k, body)
+        figs += '<figure class="fr"><figcaption>%s</figcaption>%s</figure>' % (lab, html)
+    extra = '<p class="anim">Animates: %s</p>' % ANIM[sid[:2]]
+    if sid.startswith("03"):
+        ins = ""
+        for yaw, lab in ((-30, "Yaw -30 degrees, the default"), (0, "Yaw 0 degrees"), (30, "Yaw 30 degrees")):
+            ins += ('<figure class="fr"><figcaption>%s</figcaption>%s</figure>'
+                    % (lab, svg(360, 170, iso_view(360, 170, yaw, 45), "Snap view at yaw %d degrees" % yaw, "fld inset-svg")))
+        pins = ""
+        for yaw, lab in ((-55, "Phone: yaw -55 degrees, the default"), (-30, "Phone: yaw -30 degrees"), (0, "Phone: yaw 0 degrees")):
+            pins += ('<figure class="fr"><figcaption>%s</figcaption>%s</figure>'
+                     % (lab, svg(225, 190, iso_view(225, 190, yaw, 50, hmax=PHONE_HMAX), "Phone snap view at yaw %d degrees" % yaw, "fld inset-svg")))
+        extra = ('<div class="insets"><p class="note">Inset: the desktop snap views, at pitch 45 degrees.</p><div class="pair">%s</div>'
+                 '<p class="note">Inset: the phone snap views, at pitch 50 degrees.</p><div class="pair">%s</div></div>' % (ins, pins)) + extra
+    return section("recap-scene-" + sid, title, cap, '<div class="pair">%s</div>%s' % (figs, extra))
+
+
+def chrome_section():
+    body = scene_total("d")
+    d, _, _ = frame_story("d", 2, body, hint=True)
+    p, _, _ = frame_story("p", 2, scene_total("p"))
+    pair_html = ('<div class="pair"><figure class="fr"><figcaption>Desktop, 1280 by 800</figcaption>%s</figure>'
+                 '<figure class="fr"><figcaption>Phone, 375 by 740</figcaption>%s</figure></div>' % (d, p))
+    btns = ('<figure class="fr"><figcaption>Playing: the button shows pause</figcaption><button type="button" class="ib boxed" aria-label="Pause">%s</button></figure>'
+            '<figure class="fr"><figcaption>Paused: the button shows play</figcaption><button type="button" class="ib boxed" aria-label="Play">%s</button></figure>'
+            % (ico_pause(), ico_play()))
+    tap = ('<figure class="fr"><figcaption>Tap zones, drawn on a phone-shaped frame</figcaption><div class="tapbox">'
+           '<div class="tz back"><span>Back, left 30%</span></div><div class="tz fwd"><span>Forward, right 70%</span></div></div></figure>')
+    keys = '<p class="note">Hold anywhere to pause. Keys: left arrow back, right arrow forward, Space pause or play, Escape close. The hint row shows on desktop only and the phone frame hides it.</p>'
+    ins = '<div class="insets"><div class="pair">%s%s</div>%s</div>' % (btns, tap, keys)
+    cap = ("Story chrome alone, on the Total scene: ten of eleven segments (the summary adds the last) with earlier segments full and the current one about 60%, "
+           "a pause button, a close button, a Sample data tag, and the desktop-only hint row. Insets show pause and play, and the tap zones.")
+    return section("recap-chrome", "Story chrome", cap,
+                   pair_html + ins + '<p class="anim">Animates: the current segment fills linearly over the scene dwell; the hint row fades out after the first scene. Reduced motion shows no fill animation and the story waits for input.</p>')
+
+
+def persona_set_section():
+    cells = ""
+    for title, line in PERSONAS:
+        cnt = persona_counts(title)
+        cols, rows, p = 20, 19, 12
+        inner = sorted_grid(cnt, cols, rows, p, merged=True)
+        act = sum(1 for c in cnt if c)
+        cells += ('<div class="pset"><div class="pt">%s</div><div class="pl2">%s</div>%s<div class="pm">%d active days</div></div>'
+                  % (title, line, svg(cols * p, int(rows * p), inner, "%s: the year sorted busiest first" % title, "fld"), act))
+    board = '<div class="frame d board"><div class="bd pgrid">%s</div></div>' % cells
+    cap = ("The seven persona titles with their lines from the design record and the sorted-year miniature each would give, from seeded sample years. "
+           "Levels are quartiles of each year's own active days, so the miniatures differ in how many days are active and in the single highlight day, not in ink spread.")
+    return section("recap-persona-set", "Persona set", cap,
+                   '<figure class="fr"><figcaption>Desktop, 1280 wide</figcaption>%s</figure>' % board)
+
+
+def fit_section():
+    figs = ""
+    notes = ""
+    for v, lab in (("d", "Desktop, 1280 by 800"), ("p", "Phone, 375 by 740")):
+        body = scene_repos(v)
+        html, boxes, tot = frame_story(v, 9, body, overlay=True)
+        P = VP[v]
+        pad = (avail(v) - tot) // 2
+        figs += '<figure class="fr"><figcaption>%s</figcaption>%s</figure>' % (lab, html)
+        parts = [("chrome", P["chrome"]), ("spare above", pad)]
+        for idx, (n, _, h, gp) in enumerate(body.items):
+            parts.append((n, h))
+            if idx < len(body.items) - 1:
+                parts.append(("gap", gp))
+        parts += [("spare below", avail(v) - tot - pad), ("bottom margin", P["padb"])]
+        notes += '<p class="note">%s: %s = %d.</p>' % (lab.split(",")[0], " + ".join("%s %d" % x for x in parts), sum(h for _, h in parts))
+    heights = []
+    for v in ("d", "p"):
+        row = []
+        for sid, _, fn, _, _ in SCENES:
+            bd = fn(v)
+            row.append("%s %d" % (sid[:2], VP[v]["chrome"] + bd.total() + VP[v]["padb"]))
+        heights.append("%s: %s of %d" % ("Desktop" if v == "d" else "Phone", ", ".join(row), VP[v]["H"]))
+    cap = ("A check that nothing scrolls inside a scene. The Repositories scene is drawn at both sizes with its content boxes outlined and labelled with their heights in px; "
+           "every block has an explicit height, the sum is below the frame height, and the leftover is split above and below.")
+    return section("recap-scene-fit", "Scene fit", cap,
+                   '<div class="pair">%s</div>%s<p class="note">Used height (chrome + blocks + bottom margin) of every scene. %s.</p><p class="note">%s.</p>'
+                   % (figs, notes, heights[0], heights[1]))
+
+
+STORY_CSS = r"""
+/* ---- story ---- */
+.st{height:100%;position:relative}
+.sin{width:100%;max-width:1120px;margin:0 auto}
+.sch{display:flex;flex-direction:column}
+.seg{display:flex;gap:4px;height:2px}
+.sg{flex:1;height:2px;border-radius:1px;background:var(--th-on-12);overflow:hidden;display:block}
+.sg i{display:block;height:100%;background:var(--th-text-title)}
+.sbt{display:flex;align-items:center;gap:4px;height:36px}
+.sp{flex:1}
+.ib{width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:transparent;color:var(--th-text-body);cursor:pointer;padding:0}
+.ib:hover{background:var(--th-on-06);color:var(--th-text-title)}
+.ib:focus-visible{outline:2px solid var(--th-text-title);outline-offset:2px}
+.ib.boxed{border:1px solid var(--th-btn-ghost-bd)}
+.ib .ic{width:18px;height:18px}
+.sb{display:flex;flex-direction:column}
+.bk{flex:none;min-width:0}
+.bk>*{margin:0}
+.t-eb{font-size:15px;line-height:20px;color:var(--th-text-muted)}
+.t-head{font-size:70px;line-height:1.05;letter-spacing:-.03em;font-weight:500;text-wrap:balance}
+.p .t-head{font-size:36px}
+.t-fig{font-weight:500;line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.t-disp{font-weight:500;line-height:1;letter-spacing:-.035em}
+.t-lede{font-size:18px;line-height:26px;color:var(--th-text-body)}
+.t-cap{font-size:14px;line-height:20px;color:var(--th-text-muted)}
+.fld{display:block;overflow:visible}
+.fld text{font-family:var(--sans)}
+.fld .mn{font-family:var(--mono)}
+.tt{fill:var(--th-text-title)}.tmu{fill:var(--th-text-muted)}
+.ld-line,.lead{stroke:var(--hl);stroke-width:1}
+.lead{stroke:var(--th-text-muted)}
+.k1,.k2,.k3,.k4{fill:var(--hl)}
+.k1{fill-opacity:.3}.k2{fill-opacity:.52}.k3{fill-opacity:.76}.k4{fill-opacity:1}
+.iso path{stroke:var(--th-bg-page);stroke-width:.5;stroke-linejoin:round}
+.key,.legend{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px;line-height:20px;color:var(--th-text-body)}
+.lg{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.lg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.lg b{font-weight:400;color:var(--th-text-muted);font-size:13px}
+.hint{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:13px;color:var(--th-text-muted)}
+.prow{display:flex;gap:48px;align-items:center;height:100%}
+.pl{flex:none}
+.pr{flex:none}
+.anim{margin:0;font-size:12.5px;color:var(--th-text-muted);max-width:90ch}
+.insets{display:flex;flex-direction:column;gap:10px}
+.inset-svg{outline:1px solid var(--th-bd-default);outline-offset:-1px;border-radius:8px;background:var(--th-bg-page)}
+.ov{position:absolute;border:1px dashed var(--th-text-muted);pointer-events:none;z-index:2}
+.ov b{position:absolute;right:2px;top:1px;font:400 11px/1 var(--mono);color:var(--th-text-title);background:var(--th-bg-page);padding:1px 3px}
+.tapbox{position:relative;width:169px;height:333px;outline:1px solid var(--th-bd-default);outline-offset:-1px;border-radius:10px;background:var(--th-bg-page);overflow:hidden}
+.tz{position:absolute;top:0;bottom:0;border:1px dashed var(--th-text-muted);display:flex;align-items:flex-end;justify-content:center;padding:8px;font-size:12px;color:var(--th-text-body);text-align:center}
+.tz.back{left:0;width:30%}.tz.fwd{left:30%;right:0}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:40px 32px;padding:48px}
+.pset{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pt{font-size:20px;font-weight:500;letter-spacing:-.01em}
+.pl2{font-size:14px;color:var(--th-text-body);min-height:40px}
+.pm{font-size:13px;color:var(--th-text-muted);font-family:var(--mono)}
+"""
+
+
+def story_color_css():
+    rules = []
+    am = {"1": 0.30, "2": 0.52, "3": 0.76, "4": 1.0}
+    fm = {"t": 1.0, "a": 0.72, "b": 0.5}
+    for k, a in am.items():
+        for f, m in fm.items():
+            rules.append(".d%s%s{fill:color-mix(in srgb,var(--cell-ink) %d%%,var(--th-bg-page))}" % (k, f, round(a * m * 100)))
+    for f, m in fm.items():
+        rules.append(".dh%s{fill:color-mix(in srgb,var(--hl) %d%%,var(--th-bg-page))}" % (f, round(m * 100)))
+    rules.append(".d0t{fill:color-mix(in srgb,var(--cell-ink) calc(var(--cell-ghost-alpha)*100%),var(--th-bg-page))}")
+    return "\n".join(rules) + "\n"
+
+
 def build():
     cal = COUNTS
     top = max(range(NDAYS), key=lambda i: cal[i])
@@ -537,23 +1497,23 @@ def build():
     secs.append(section(
         "recap-landing", "Landing",
         "The first screen: wordmark and theme switch, the headline, the sample year as 53 columns by 7 rows of square cells with the idle shimmer drawn mid-sweep as flat alpha steps, the form (@ prefix, username, year, Launch), the sample and compare links, and the footer. "
-        "Launch is drawn in its default state to show the accent; it is disabled until a name is typed (see the states frame).",
+        "The sample year is tagged as sample data. Launch is disabled while the username field is empty.",
         pair("recap-landing", lambda v: landing("l-" + v, v))))
 
     secs.append(section(
         "recap-landing-focus", "Landing, input focused",
-        "The username input has keyboard focus, drawn as a 2px ring offset 2px, with maya-chen typed in. The inset shows the same ring on the Launch button when it takes keyboard focus.",
-        pair("recap-landing-focus", lambda v: landing("lf-" + v, v, name="maya-chen", focus=True))
+        "The username input has keyboard focus, drawn as a 2px ring offset 2px, with sample-person-example typed in. The inset shows the same ring on the Launch button when it takes keyboard focus.",
+        pair("recap-landing-focus", lambda v: landing("lf-" + v, v, name="sample-person-example", focus=True))
         + '<div class="inset"><span>Inset: Launch with keyboard focus</span><button type="button" class="launch f">Launch</button></div>'))
 
     secs.append(section(
         "recap-landing-compare", "Landing, compare two people",
-        "Compare two people is open: a second username field appears beside the first and the Launch button reads Compare. The year select is shared by both people.",
-        pair("recap-landing-compare", lambda v: landing("lc-" + v, v, name="maya-chen", compare=True))))
+        "Compare two people is open: a second username field appears beside the first, the first name is typed so the button is enabled, and it reads Compare. The year select is shared by both people.",
+        pair("recap-landing-compare", lambda v: landing("lc-" + v, v, name="sample-person-example", compare=True))))
 
     secs.append(section(
         "recap-loading", "Loading",
-        "After Launch, the cells line up in one row at mid-screen with a scan drawn mid-pass: cells behind it show their level, a band of flat alpha steps marks it, and cells ahead are still ghost; the line Reading 2026 for @maya-chen, and a ghost Cancel button.",
+        "After Launch, the cells line up in one row at mid-screen with a scan drawn mid-pass: cells behind it show their level, a band of flat alpha steps marks it, and cells ahead are still ghost; the line Reading 2026 for @sample-person-example, and a ghost Cancel button.",
         pair("recap-loading", loading)))
 
     for sid, title, key, text, ic, action, name, invalid, cap in ERRORS:
@@ -565,27 +1525,35 @@ def build():
     secs.append(section(
         "recap-states", "States",
         "Control states for engineers: the Launch button, the username input and the ghost button, each labelled with the token it uses. "
-        "The accent fill has no hover or pressed token, so hover and pressed are derived with opacity 0.88 and 0.72; the focus ring colour (--th-text-title) is also a choice made here.",
+        "Launch is 44px beside the 44px input; buttons elsewhere are 40px. The accent fill has no hover or pressed token, so hover and pressed are derived with opacity 0.88 and 0.72; the focus ring colour (--th-text-title) is also a choice made here.",
         states_board()))
+
+    secs.append(chrome_section())
+    for sid, title, fn, cap_, k in SCENES:
+        secs.append(scene_section(sid, title, fn, cap_, k))
+    secs.append(persona_set_section())
+    secs.append(fit_section())
 
     nav = "".join('<a href="#%s">%s</a>' % (s[0], s[1]) for s in
                   [("recap-landing", "Landing"), ("recap-landing-focus", "Focus"), ("recap-landing-compare", "Compare"),
-                   ("recap-loading", "Loading")] + [(e[0], e[1]) for e in ERRORS] + [("recap-states", "States")])
+                   ("recap-loading", "Loading")] + [(e[0], e[1]) for e in ERRORS] + [("recap-states", "States"), ("recap-chrome", "Chrome")]
+                  + [("recap-scene-" + x[0], x[1].split(": ")[1]) for x in SCENES]
+                  + [("recap-persona-set", "Persona set"), ("recap-scene-fit", "Scene fit")])
 
     html = ("<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
             "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n"
             "<title>Orbyn Recap Designs</title>\n"
             "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n"
             "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=JetBrains+Mono:wght@400&display=swap\">\n"
-            "<style>\n" + token_css() + CSS + "</style>\n</head>\n<body>\n" + sprite() + "\n"
+            "<style>\n" + token_css() + CSS + STORY_CSS + story_color_css() + "</style>\n</head>\n<body>\n" + sprite() + "\n"
             "<div class=\"wrap\">\n<header><div><h1>Orbyn Recap Designs</h1>"
-            "<p class=\"lede\">Design, pass 1: the landing page, the loader and the five error screens of a site being built. "
+            "<p class=\"lede\">Design, passes 1 and 2: the landing page, the loader, the five error screens, the story chrome and the ten story scenes of a site being built. "
             "Each frame is drawn at desktop and phone size with the Recap tokens; the switch changes every frame.</p></div>"
             "<div class=\"pg\"><span>Theme</span>" + switch("tsw", "Page theme") + "</div></header>\n"
             "<nav class=\"idx\" aria-label=\"Frames\">" + nav + "</nav>\n"
             + "\n".join(secs) + "\n"
             "<p class=\"note\">Sample data: the year %d is drawn from a seeded generator (%d active days, busiest day %s with %d contributions, a %d-day streak from %s). "
-            "The name maya-chen is invented. Numbers in the cells are not shown on these screens.</p>\n"
+            "The handle sample-person-example is a placeholder, not a GitHub account; every frame that shows the sample year carries a Sample data tag. Scene counts are computed from the same data as the headlines (busiest weekday and month by active days). Desktop frames are 1280 by 800 and phone frames 375 by 740.</p>\n"
             % (YEAR, ACTIVE, (START + datetime.timedelta(days=top)).strftime("%b %-d"), cal[top],
                (STREAK[1] - STREAK[0]).days + 1, STREAK[0].strftime("%b %-d"))
             + "</div>\n<script>" + SCRIPT + "</script>\n</body>\n</html>\n")
