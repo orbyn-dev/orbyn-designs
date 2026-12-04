@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Pass 418 (app origin/main 4d3704e93): comment-thread marks the agent reply Planned; logo-* and conn-defs/conn-compare say Design only. Idempotent; --dry-run."""
+"""Pass 418 (app origin/main 4d3704e93): comment-thread marks the agent reply Planned; x-browser-loading, x-browser-error and x-side-error Waits on an app PR; logo-* and conn-defs/conn-compare say Design only. Idempotent; --dry-run."""
 import os, re, sys
 from html.parser import HTMLParser
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -48,6 +48,16 @@ for i in ['logo-mark','logo-app-icon','logo-small-sizes','logo-mono-tray','logo-
         else: p2=p2.replace(s,n)
         done.append(i); break
 assert len(done)==11,done
+# Waits on an app PR (Lead ruling): x-browser-loading, x-browser-error, x-side-error
+CHIP='<span class="st planned" style="vertical-align:middle;margin-left:8px"><i class="sd"></i>Planned</span>'
+for i,h,lead in (('x-browser-loading','Browser: loading a page','Waits on an app PR (the service sends no page-load events and the Browser panel has no loading state: both are new work; Eng 4 takes it after a design check with the Lead). '),
+                 ('x-browser-error','Browser: page error','Waits on an app PR (the service sends no page-load events and the Browser panel has no error page: both are new work; Eng 4 takes it after a design check with the Lead). '),
+                 ('x-side-error','Side chat: error','Waits on an app PR (built on a branch, not merged yet; it flips when that pull request merges). The build says “Couldn’t answer” with the service’s own message and Retry, as drawn here. Other threads keep “Run failed” and “Resend”. ')):
+    M=sec(p1,i); s=M.group(0)
+    s=rep(s,'<h2>'+h+'</h2><p>','<h2>'+h+CHIP+'</h2><p>'+lead)
+    s=s.replace('</p><div class="stage">',' '+PIN+'</p><div class="stage">',1)
+    assert PIN in s and bal(s)==0
+    p1=p1.replace(M.group(0),s)
 ids=re.findall(r'<section id="([^"]+)"',p1); assert len(ids)==len(set(ids))
 assert len(p1.encode())<16_600_000
 if DRY: print('dry run ok'); sys.exit(0)
