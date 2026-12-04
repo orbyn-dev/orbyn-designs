@@ -7,6 +7,7 @@ Tokens are copied from the Recap app's web/src/tokens.css and style.css
 (the --th-* and --st-* values for Light, Dark and Dim, and --hl / --cell-*).
 """
 import datetime
+import re
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1790,12 +1791,13 @@ def sec_card_errors():
 
 
 def sec_no_activity():
-    body = ('<div class="pair">%s%s</div><div class="pair">%s%s</div>'
+    body = ('<div class="pair">%s%s</div><div class="pair">%s%s</div><div class="pair">%s</div>'
             % (fig("Summary, " + DESK, summary_frame("d", "na-sd", "quiet")), fig("Summary, " + PHON, summary_frame("p", "na-sp", "quiet")),
-               fig("Card page, " + DESK, card_frame("d", "na-cd", "quiet")), fig("Card page, " + PHON, card_frame("p", "na-cp", "quiet"))))
+               fig("Card page, " + DESK, card_frame("d", "na-cd", "quiet")), fig("Card page, " + PHON + ", top of the page", card_frame("p", "na-cp", "quiet")),
+               fig("Card page, " + PHON + ", end of the page (scrolled above the sticky bar)", phone_studio("na-cp2", "card", "quiet", end=True, watch="Watch the story"))))
     cap = ("A person with no public activity in the year, on the Summary and on the card page: the persona is Quiet year with the line “A quiet year. Next year is yours.” and "
            "all 365 days are ghost squares, the six stats read zero. There is no highlight cell, because no day is busiest, and the language bar is one empty ghost bar. "
-           "Design assumption: design.md does not draw this case; the busiest day reads None, the year shown is 2021, and the studio draws no Template row, because with one template there is nothing to choose; only Calendar applies, because the other two would draw empty art.")
+           "Design assumption: design.md does not draw this case; the busiest day reads None, the year shown is 2021, and the studio draws no Template row, because with one template there is nothing to choose; only Calendar applies, because the other two would draw empty art. On phone the page scrolls above the sticky Share... and Save image bar: the top frame is scrollable, and a second frame shows the end of the page with the links and footer.")
     return section("recap-no-activity", "No activity", cap, body
                    + animline("with no active day there is nothing to rank, so the ghost cells appear together on a 330 ms colour cross-fade (design assumption) and the text rises 10 px and fades in over 420 ms with cubic-bezier(.16,1,.3,1)."))
 
@@ -1848,6 +1850,7 @@ CSS4 = r"""
 .th-light .thb .ic{display:none!important}.th-dark .thb .ic{display:none!important}.th-dim .thb .ic{display:none!important}
 .th-light .thb .i-light,.th-dark .thb .i-dark,.th-dim .thb .i-dim{display:block!important}
 .ic path.f{fill:currentColor}
+.ib.ind{cursor:default;pointer-events:none}
 .avbg{fill:var(--th-sf-05)}
 .stu{display:flex;gap:48px;justify-content:center;align-items:flex-start}
 .pnl{width:320px;flex:none;display:flex;flex-direction:column;gap:16px}
@@ -1881,7 +1884,7 @@ CSS4 = r"""
 .sbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px;background:var(--th-bg-page);flex:none;height:64px}
 .sbar button{width:100%}
 .phw{display:flex;flex-direction:column;height:100%}
-.phs{flex:1;overflow:hidden;min-height:0}
+.phs{flex:1;overflow-y:auto;overflow-x:hidden;min-height:0;scrollbar-width:none}.phs::-webkit-scrollbar{display:none}
 .phin{display:flex;flex-direction:column}
 .tscr{display:grid;grid-template-columns:repeat(3,1fr);gap:0 10px;padding:0}
 .ptr{display:flex;gap:6px}
@@ -2172,9 +2175,6 @@ def note_blk(lines, cls="pfhl"):
 
 def art_blk(kind, flex=1, minh=200, wide=False):
     def fn(x, y, w, h):
-        if kind == "depth":
-            s, ox, oy = fit(ISO_W, ISO_H, x, y, w, h)
-            return ['<g %s><use href="#iso-def"/></g>' % tr(ox, oy, s)]
         if kind == "sorted":
             if w / h > 2.2:
                 s, ox, oy = fit(368.4, 98.4, x, y, w, h)
@@ -2184,42 +2184,7 @@ def art_blk(kind, flex=1, minh=200, wide=False):
         if kind == "portrait":
             s, ox, oy = fit(188.4, 188.4, x, y, w, h)
             return ['<g %s><use href="#por"/></g>' % tr(ox, oy, s)]
-        if kind == "waffle":
-            if w / h > 2.2:
-                s, ox, oy = fit(368.4, 98.4, x, y, w, h)
-                return ['<g %s><use href="#waf-w"/></g>' % tr(ox, oy, s)]
-            s, ox, oy = fit(188.4, 198.4, x, y, w, h)
-            return ['<g %s><use href="#waf-t"/></g>' % tr(ox, oy, s)]
-        # rhythm: weekday bars and month bars with letter labels on the data
-        o = []
-        lab_h = 46
-        if wide:
-            gapx = 36
-            s = min((w - gapx) / float(WD_W + MO_W), (h - lab_h) / float(max(WD_H, MO_H)))
-            tw = (WD_W + MO_W) * s + gapx
-            x0 = x + (w - tw) / 2.0
-            yb = y + (h - lab_h - max(WD_H, MO_H) * s) / 2.0 + max(WD_H, MO_H) * s
-            parts = [("rh-wd", x0, WD_H, WD_C, [d[0] if False else d for d in WD], BUSY_WD, WD_W),
-                     ("rh-mo", x0 + WD_W * s + gapx, MO_H, MO_C, [m_[0] for m_ in MON], BUSY_MO, MO_W)]
-        else:
-            gapy = 24
-            s = min(w / float(max(WD_W, MO_W)), (h - 2 * lab_h - gapy) / float(WD_H + MO_H))
-            hh = (WD_H + MO_H) * s + 2 * lab_h + gapy
-            y0 = y + (h - hh) / 2.0
-            parts = [("rh-wd", x + (w - WD_W * s) / 2.0, WD_H, WD_C, WD, BUSY_WD, WD_W, y0 + WD_H * s),
-                     ("rh-mo", x + (w - MO_W * s) / 2.0, MO_H, MO_C, [m_[0] for m_ in MON], BUSY_MO, MO_W, y0 + WD_H * s + lab_h + gapy + MO_H * s)]
-        for pt in parts:
-            ref, px, ph, cen, labs, bz, pw = pt[:7]
-            by = pt[7] if len(pt) > 7 else yb
-            o.append('<g %s><use href="#%s"/></g>' % (tr(px, by - ph * s, s), ref))
-            full = (s * 52 >= 66) and len(labs[0]) == 3
-            crowded = s * 30 < 40
-            for i, lb in enumerate(labs):
-                if crowded and i != bz:
-                    continue
-                txt = lb if (full or crowded) else lb[0]
-                o.append(_t(px + cen[i] * s, by + 36, MINT, txt, "pft" if i == bz else "pfm", anchor="middle", mono=True))
-        return o
+        raise ValueError("unknown art %r: the poster art is Sorted or Portrait" % kind)
     return Bk(minh, fn, flex, minh)
 
 
@@ -2281,7 +2246,7 @@ def tpl_alt(tpl, fid, kind):
                " (top three)" if fid == "wide" else "", ", ".join("%s %d%%" % (n, sh) for (n, _, _), sh in shown)))
 
 
-def tpl_svg(uid, tpl, fid, kind="sample", thumb=False):
+def tpl_svg(uid, tpl, fid, kind="sample", thumb=False, labelled=False):
     _, fname, W, H, shape = FMT[fid]
     Z = dict(ZS[shape], year=head_year(kind), two=(fid == "story"))
     M = Z["M"]
@@ -2299,6 +2264,8 @@ def tpl_svg(uid, tpl, fid, kind="sample", thumb=False):
     q = kind == "quiet"
     tname = dict(TEMPLATES4)[tpl]
     alt = tpl_alt(tpl, fid, kind) + " Template %s, format %s, %d by %d." % (tname, fname, W, H)
+    if thumb and labelled:
+        return '<svg class="ps" viewBox="0 0 %d %d" role="img" aria-label="%s" focusable="false">%s</svg>' % (W, H, alt.replace('"', '&quot;'), "".join(parts))
     if thumb:
         return '<svg class="ps" viewBox="0 0 %d %d" aria-hidden="true" focusable="false">%s</svg>' % (W, H, "".join(parts))
     return ('<svg class="ps" viewBox="0 0 %d %d" role="img" aria-labelledby="%s-t %s-d"><title id="%s-t">Orbyn Recap %d poster, %s, %s</title>'
@@ -2501,7 +2468,7 @@ def sec_templates():
         cells += ('<div><div class="pv" style="width:380px;height:475px"><div class="pst">%s</div></div><div class="tpn">%s</div><div class="tpd">%s</div></div>'
                   % (tpl_svg("tp-" + t, t, "post", "sample"), n, notes[t]))
     frame = '<div class="frame d board"><div class="tpg">%s</div></div>' % cells
-    cap = ("The three templates at Post (1080 by 1350): Calendar, Portrait and Sorted, each drawn from the sample data with the monogram S as the avatar (Geist 500, --th-text-title on --th-sf-05), so the sample never fetches a picture. "
+    cap = ("The three templates at Post (1080 by 1350): Calendar, Portrait and Sorted, each drawn from the sample data with the monogram S as the avatar (a Geist 500 letter in --th-text-title on --th-sf-05 in the header; the Portrait grid is a procedural approximation of the S), so the sample never fetches a picture. "
            "The language bar is part of Calendar at every format (Wide lists the top three). Rhythm, Languages and Depth are not templates; Depth stays only in the story, and the avatar is the monogram or photo element inside a template, not a template of its own. "
            "Poster text is never smaller than 34 px at the export, and the busiest day stays in the highlight colour.")
     return section("recap-studio-templates", "Templates", cap, fig("Desktop, 1280 wide, three at Post", frame)
@@ -2515,10 +2482,10 @@ def sec_formats():
         items = ""
         for t, n in TEMPLATES4:
             items += ('<div class="mxi"><span class="tbi" style="width:%dpx;height:%dpx">%s</span><span class="mxn">%s</span></div>'
-                      % (round(W * SC), round(H * SC), tpl_svg("", t, fid, "sample", thumb=True), n))
+                      % (round(W * SC), round(H * SC), tpl_svg("", t, fid, "sample", thumb=True, labelled=True), n))
         cols += '<div class="mxc"><div class="mxh">%s %d by %d</div>%s</div>' % (fname, W, H, items)
     inset = ('<div class="mxc"><div class="mxh">Calendar in Story, larger</div><span class="tbi" style="width:324px;height:576px">%s</span></div>'
-             % tpl_svg("fm-in", "calendar", "story", "sample", thumb=True))
+             % tpl_svg("fm-in", "calendar", "story", "sample", thumb=True, labelled=True))
     frame = '<div class="frame d board"><div class="mx">%s%s</div></div>' % (cols, inset)
     cap = ("The three templates in each of the three formats, Post 1080 by 1350, Story 1080 by 1920 and Wide 1200 by 630, at 16% scale with the size above each column; every cell is restacked for its shape, not scaled: Story spreads the calendar into two half-years and gives art more height, "
            "and Wide splits into a words column and an art column. The inset shows Calendar in Story at 30%. "
@@ -2587,8 +2554,11 @@ def sec_states():
 def sec_studio_themes():
     figs = ""
     for t, lab in (("light", "Light"), ("dark", "Dark"), ("dim", "Dim")):
+        fr = desktop_studio_frame("story", "tm-" + t)
+        fr = re.sub(r'<button type="button" class="ib thb" aria-label="Theme: Light">(.*?)</button>',
+                    lambda m: '<span class="ib thb ind" role="img" aria-label="Theme: %s">%s</span>' % (lab, m.group(1)), fr, flags=re.S)
         figs += fig("%s, shown at half size (640 by 400; the frame is 1280 by 800)" % lab,
-                    '<div class="scl th-%s" style="width:640px;height:400px">%s</div>' % (t, desktop_studio_frame("story", "tm-" + t)))
+                    '<div class="scl th-%s" style="width:640px;height:400px">%s</div>' % (t, fr))
     cap = ("The studio scene in Light, Dark and Dim at half size, each forced to its own theme so all three read at once; the 36 px theme icon button shows a sun, a moon or a half-disc for the theme it is in, "
            "and the page switch above still changes every other frame. The poster surface is --th-card-bg in each, the thumbnail ring and the selected chip use --th-text-title, and the highlight is that theme's --hl.")
     return section("recap-studio-themes", "Studio in three themes", cap, '<div class="sclw">%s</div>' % figs
@@ -2630,11 +2600,11 @@ def sec_avatar():
              '<figure class="fr"><figcaption>Poster header: 56 px</figcaption><div class="hrow" style="gap:12px">%s<span class="wm">Orbyn Recap</span></div></figure></div>'
              % (S % (88, 88, 40), S % (64, 64, 30), S % (40, 40, 18), YEAR, HANDLE, S % (56, 56, 26)))
     grid = ('<div class="avsz"><figure class="fr"><figcaption>The sample avatar: the monogram</figcaption><div class="hrow">%s</div></figure>'
-            '<figure class="fr"><figcaption>Rasterised to 19 by 19 (361 cells), luminance to four ink levels</figcaption>'
+            '<figure class="fr"><figcaption>Drawn on 19 by 19 (361 cells), a procedural approximation of the S, four ink levels</figcaption>'
             '<svg class="fld" width="190" height="190" viewBox="0 0 188.4 188.4" role="img" aria-label="Monogram S on a 19 by 19 grid"><use href="#por"/></svg></figure>'
             '<figure class="fr"><figcaption>Then the cells leave in day order into the twelve month grids</figcaption>%s</figure></div>'
             % (S % (88, 88, 40), month_grids("d", 400)[0]))
-    cap = ("The Hello portrait-from-days: a 19 by 19 grid of 361 cells with luminance mapped to the four ink levels. For the sample the monogram S (Geist 500) is rasterised to the same grid, because the sample never fetches a picture. "
+    cap = ("The Hello portrait-from-days: a 19 by 19 grid of 361 cells with luminance mapped to the four ink levels. For the sample a procedural approximation of the monogram S (two arcs, not the Geist glyph) is drawn on the same grid, because the sample never fetches a picture. "
            "The frames show the portrait at rest in the field slot with the DOM avatar beside the name at 88 px on desktop and 64 px on phone; the strips below show the other sizes (40 px in the loader, 56 px in the poster header) and the hand-over to the month grids. "
            "The avatar is an element, not a template: the Portrait template draws this same 19 by 19 grid large on the poster. "
            "Design assumption: the portrait uses the four ink levels only and never the highlight colour, and the 361 cells leave 4 of the year's 365 days as ghosts, as the design record says."
