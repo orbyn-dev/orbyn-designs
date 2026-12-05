@@ -246,6 +246,7 @@ s-x-instance-editor-args
 s-x-instance-editor-error
 s-x-provider-add
 s-x-history-import
+s-x-history-import-none
 s-x-acp-registry
 s-x-acp-states
 s-x-threads-settle
