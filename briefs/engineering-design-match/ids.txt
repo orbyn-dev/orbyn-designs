@@ -449,3 +449,4 @@ menubar-popover-empty
 quick-launcher
 quick-launcher-results
 quick-launcher-empty
+needs-one-source-inbox-manual-check
