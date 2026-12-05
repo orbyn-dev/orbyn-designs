@@ -450,6 +450,13 @@ quick-launcher
 quick-launcher-results
 quick-launcher-empty
 needs-one-source-inbox-manual-check
+pulls-repo-menu
+pulls-repo-one
+pulls-repo-many
+pulls-repo-loading
+pulls-repo-empty
+pulls-repo-read-failed
+pull-detail-repo
 enginehost-anyway-stop
 enginehost-anyway-restart
 enginehost-crashed-try-again
