@@ -485,3 +485,7 @@ phone-panel-button-dark
 phone-panel-button-tap
 phone-panel-sheet
 phone-panel-sheet-dark
+device-agent-panel-waiting
+device-agent-panel-waiting-several
+device-agent-panel-answered
+device-agent-panel-lead
