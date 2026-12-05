@@ -1005,7 +1005,7 @@ groups = [
   ("steps", "Agent step trail", "Each step appears when the agent starts it, and its spinner becomes a tick.", G(s_steps())),
   ("approval", "Approval card", "Amber while it needs you; neutral once you decide.", G(s_approval())),
   ("question", "Question card", "Pick an option and the card settles into your answer.", G(s_question())),
-  ("plan", "Plan proposed", "The plan arrives for approval and starts running when you approve.", G(s_plan())),
+  ("plan", "Plan proposed", "Not in Orbyn: plan mode is removed (B66; app web #900, and the box run in app #2656), so there is no plan approval to move. The demo below drew a plan arriving for approval, an Approve plan button and the work starting on approval; the app has none of that: a proposed plan is a timeline card of the engine’s plan steps (tc-plan in Engineer Designs) with no Plan ready bar. The frame is kept only so its id stays; do not build it. Pass 441 (B66).", G(s_plan())),
   ("subagents", "Subagent chips", "Chips appear together with a tiny stagger, then finish one by one.", G(s_subagents())),
   ("composer", "Composer grow", "The composer swaps to a taller shell and the thread moves up with it.", G(s_composer())),
   ("threadswitch", "Thread switch", "Switching threads is frequent, so it only fades.", G(s_threadswitch())),
