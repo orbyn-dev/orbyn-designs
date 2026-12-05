@@ -430,3 +430,11 @@ logo-blank-state
 logo-cards
 palette-go-to-file
 x-browser-error-unknown
+device-tools-accessibility-elements
+device-tools-accessibility-loading
+device-tools-accessibility-empty
+device-tools-accessibility-truncated
+device-tools-accessibility-error-refused
+device-tools-accessibility-error-adb
+device-tools-accessibility-error-not-ready
+device-tools-accessibility-ios
