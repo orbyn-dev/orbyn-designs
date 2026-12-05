@@ -450,3 +450,8 @@ quick-launcher
 quick-launcher-results
 quick-launcher-empty
 needs-one-source-inbox-manual-check
+enginehost-anyway-stop
+enginehost-anyway-restart
+enginehost-crashed-try-again
+enginehost-crashed-try-again-busy
+enginehost-crashed-try-again-failed
