@@ -457,3 +457,5 @@ pulls-repo-loading
 pulls-repo-empty
 pulls-repo-read-failed
 pull-detail-repo
+sidebar-pulls-count
+sidebar-pulls-count-zero
