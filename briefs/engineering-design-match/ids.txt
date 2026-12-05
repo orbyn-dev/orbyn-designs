@@ -443,6 +443,7 @@ device-float-stopped
 device-float-no-frame
 hunk-revert-partial
 menubar-icon-count
+quick-launcher-shortcut-failed
 menubar-popover
 menubar-popover-empty
 quick-launcher
