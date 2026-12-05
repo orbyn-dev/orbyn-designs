@@ -24,7 +24,7 @@ class Bal(HTMLParser):
         if s.st and s.st[-1]==tg: s.st.pop()
         else: s.bad+=1
 def bal(x): b=Bal(); b.feed(x); return b.bad+len(b.st)
-CAPT='Planned: waits on an app PR (P28 and P29 have no UI yet; both are native desktop-shell work: a tray icon and a global shortcut; desktop/src-tauri/src/activity.rs already feeds the tray count). Designer-worded where marked: the per-row fields, the click action and the default shortcut are not specified yet. '
+CAPT='Not for the beta (Lead ruling): after the beta it waits on an app PR (P28 and P29 have no UI yet; both are native desktop-shell work: a tray icon and a global shortcut; desktop/src-tauri/src/activity.rs already feeds the tray count). Designer-worded where marked: the per-row fields, the click action and the default shortcut are not specified yet. '
 IC=lambda n,st='':'<svg class="ic" aria-hidden="true" style="%s"><use href="#%s"/></svg>'%(st,n)
 MK='<svg class="mk" width="18" height="18" aria-hidden="true" style="color:var(--t1)"><use href="#m-eng-tray"/></svg>'
 def strip(inner='',w='100%'):
