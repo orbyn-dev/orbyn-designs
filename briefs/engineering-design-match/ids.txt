@@ -441,3 +441,4 @@ device-tools-accessibility-ios
 device-float-starting
 device-float-stopped
 device-float-no-frame
+hunk-revert-partial
