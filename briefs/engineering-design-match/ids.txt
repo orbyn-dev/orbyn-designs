@@ -442,3 +442,9 @@ device-float-starting
 device-float-stopped
 device-float-no-frame
 hunk-revert-partial
+menubar-icon-count
+menubar-popover
+menubar-popover-empty
+quick-launcher
+quick-launcher-results
+quick-launcher-empty
