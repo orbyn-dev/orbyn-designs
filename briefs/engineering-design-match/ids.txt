@@ -457,3 +457,5 @@ pulls-repo-loading
 pulls-repo-empty
 pulls-repo-read-failed
 pull-detail-repo
+attention-inbox
+attention-inbox-secret
