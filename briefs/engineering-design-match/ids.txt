@@ -438,3 +438,6 @@ device-tools-accessibility-error-refused
 device-tools-accessibility-error-adb
 device-tools-accessibility-error-not-ready
 device-tools-accessibility-ios
+device-float-starting
+device-float-stopped
+device-float-no-frame
