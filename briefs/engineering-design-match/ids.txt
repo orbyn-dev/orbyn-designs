@@ -480,3 +480,7 @@ worker-question-secret
 worker-question-answered
 worker-question-narrow
 worker-question-inbox-row
+device-agent-panel-waiting
+device-agent-panel-waiting-several
+device-agent-panel-answered
+device-agent-panel-lead
