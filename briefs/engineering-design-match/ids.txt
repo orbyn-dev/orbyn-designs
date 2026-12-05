@@ -457,6 +457,8 @@ pulls-repo-loading
 pulls-repo-empty
 pulls-repo-read-failed
 pull-detail-repo
+attention-inbox
+attention-inbox-secret
 enginehost-anyway-stop
 enginehost-anyway-restart
 enginehost-crashed-try-again
