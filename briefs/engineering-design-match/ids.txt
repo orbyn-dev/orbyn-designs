@@ -474,3 +474,9 @@ repo-choice-untrusted-write
 repo-choice-cap-200
 repo-choice-turn-one
 repo-choice-turn-many
+worker-question-pending
+worker-question-several
+worker-question-secret
+worker-question-answered
+worker-question-narrow
+worker-question-inbox-row
