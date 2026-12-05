@@ -466,3 +466,10 @@ enginehost-crashed-try-again-busy
 enginehost-crashed-try-again-failed
 sidebar-pulls-count
 sidebar-pulls-count-zero
+repo-choice-header
+repo-choice-header-menu
+repo-choice-explorer
+repo-choice-untrusted-write
+repo-choice-cap-200
+repo-choice-turn-one
+repo-choice-turn-many
