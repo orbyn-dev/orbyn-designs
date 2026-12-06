@@ -1,6 +1,6 @@
 from kit import *
 
-OUT = "/private/tmp/claude-501/-Users-anhdang-Documents-Github-orbyn-engineering/7f8989a2-8032-45bc-a45a-f3338b757961/scratchpad/out/notes.html"
+OUT = "/tmp/orbyn-designs-scratchpad/out/notes.html"
 
 EXTRA = """
 .ws{display:grid;grid-template-columns:minmax(0,1fr) auto;flex:1;min-height:0;position:relative}

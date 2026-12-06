@@ -1,33 +1,39 @@
-# Changing a design
+# Contributing to orbyn-designs
 
-Every design change goes through a pull request that the owner reviews. Nobody commits to `main`.
+Thank you for contributing to Orbyn's public design library. All changes go through pull requests reviewed by maintainers; nobody commits directly to `main`.
+
+For broader Orbyn documentation and project guides, see [orbyn-doc](https://github.com/orbyn-dev/orbyn-doc).
 
 ## When an app's UI changes
 
-1. The engineer asks the designer for the screen or state (the "ask a designer" rule). Nobody draws a new screen in the app first.
-2. The designer changes the artifact in `artifacts/` on a branch (`feat/`, `fix/` or `docs/` plus a purpose).
-3. The designer opens a pull request here using the template.
-4. The owner reviews and merges. A bot posts a **Design preview** comment on the pull request within a few minutes: screenshots of every changed frame, before and after, in Light, Dark and Dim, with the changed pages as a download. The owner reviews from that comment and the template's "Review in one minute" section; the designer does not paste HTML or screenshots by hand unless the comment is missing.
-5. After the merge, the designer publishes the same file path to its URL in `artifacts.json`, tells the requesting engineer the URL, version and frame ids, and sends Products Research the one-line version note.
-6. The app pull request links the design pull request. A UI change in the app with no design pull request here does not merge.
+1. Check `artifacts/` first. If the frames you need are already drawn, you do not need a design PR here—implement the frames in the target app repo and cite the artifact file and frame ids in your app PR.
+2. If the designs do not show a needed state, row, or layout, propose the design change here first:
+   - Fork or create a branch (`feat/`, `fix/`, or `docs/` plus a short purpose).
+   - Update the relevant file in `artifacts/` (or its generator in `kit/`).
+   - Open a pull request using `.github/pull_request_template.md`.
+3. For same-repository branches, GitHub Actions posts a **Design preview** comment within a few minutes with screenshots of every changed frame (before and after, in Light, Dark, and Dim) plus a downloadable bundle of changed pages. For external fork PRs (or if the preview comment is missing), attach before/after screenshots under **Preview** in the PR description.
+4. Once reviewed and merged, maintainers sync any published Artifact server URLs listed in `artifacts.json`.
+5. Link the merged design PR in the corresponding app pull request.
 
-## Building frames that are already drawn
+## Guidelines
 
-An app PR that only builds frames already in the published designs needs no design PR. It cites the artifact version and the frame ids it builds. Anything the designs do not show (a missing state, an undesigned row, a changed layout) is new design work: ask the designer and it goes through a design PR first.
-
-## Rules
-
-- `main` is the source of truth. Published versions follow `main`, not the other way round.
-- One design change per pull request, with the app change it serves named in the description.
-- Engineers read from a current clone (`git pull` first) and do not edit `artifacts/` themselves. Ask the designer.
-- Briefs in `briefs/` change the same way.
-- Never put secrets, tokens or personal data in this repo.
+- `main` is the source of truth for all Orbyn design specs.
+- Keep pull requests focused: one design change or closely related screen family per PR, noting which app change or issue it serves.
+- Pull `main` before inspecting or branching so you are working against current frames.
+- Test and verify Light, Dark, and Dim themes (and narrow/phone widths where applicable).
+- Update `briefs/` via pull requests using the same review process.
+- Never commit secrets, API tokens, credentials, local machine paths, or personal data. All example users, keys, and URLs in mockups must be clearly fictional placeholders.
+- Run `npm test` inside `tools/pr-preview/` when changing preview tooling or `artifacts/planner-designs.html` / `kit/build_planner.py`.
 
 ## Reviewing a design pull request
 
-1. Read **Decision needed** and **Look at first** at the top of the description.
-2. Open the **Design preview** comment. "After" is shown first and "Before" is folded under it; Dark and Dim are folded under each frame. Frames beyond the first twelve are listed by id and are in the download.
-3. For a click-through, download the workflow run's artifact from the link at the end of the comment, unzip it and open the page in a browser.
-4. Merge when the look is right. Publishing the artifact is the designer's next step.
+1. Read **Decision needed** and **Look at first** at the top of the PR description.
+2. Check the **Design preview** comment (or attached screenshots). "After" is shown first and "Before" is folded under it; Dark and Dim are folded under each frame. Frames beyond the first twelve are listed by id and included in the workflow artifact download.
+3. For interactive click-throughs, download the workflow run artifact from the link at the end of the comment, unzip it, and open the page in a browser.
+4. Confirm the checklist items (theme contrast, exact copy, placeholder hygiene) before approving and merging.
 
-The preview covers frames in `artifacts/` and pages in `previews/`. It needs no setup: it runs on every pull request that changes them (`.github/workflows/design-preview.yml`, `tools/pr-preview/`). Screenshots live on the `pr-previews` branch, one folder per open pull request, and are removed when it closes. If that branch ever grows large, delete it; the next run recreates it.
+The preview workflow covers frames in `artifacts/` and pages in `previews/` (`.github/workflows/design-preview.yml`, `tools/pr-preview/`). Screenshots for same-repository PRs are stored temporarily on the `pr-previews` branch and cleaned up when the PR closes (`.github/workflows/design-preview-cleanup.yml`).
+
+## License
+
+By contributing to this repository, you agree that your contributions will be licensed under the MIT License in [LICENSE](LICENSE) (subject to the Trademark Notice for Orbyn brand marks).

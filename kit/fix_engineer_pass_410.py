@@ -5,7 +5,7 @@ import os, re, subprocess, sys
 from html.parser import HTMLParser
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART = os.path.join(ROOT, 'artifacts')
-APP = '/Users/anhdang/Documents/Github/orbyn-engineering/repo/orbyn-engineering'
+APP = os.environ.get('ORBYN_ENGINEERING_REPO', '<path-to-orbyn-engineering>')
 def arg(n): return sys.argv[sys.argv.index(n) + 1] if n in sys.argv else None
 DRY = '--dry-run' in sys.argv
 P1 = os.path.abspath(arg('--out-page1') or os.path.join(ART, 'engineer-designs.html'))

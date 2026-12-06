@@ -1,7 +1,7 @@
 # Claims sweep 2: honest-copy rule across both pages
 
 Rule: no absolute promise (secure, safe, first, only, end-to-end, never, always, guaranteed, private, automatic(ally), instant, zero, 100%) unless the app code enforces it and a test proves it.
-App read-only: `/Users/anhdang/Documents/Github/orbyn-engineering/repo/orbyn-engineering` (main 7d9e33752). Search: every text node, `title` and `aria-label` of both pages (word-boundary, case-insensitive; `code`/`pre` excluded), plus `can’t read` (error labels). Test lookup: the sentence was searched verbatim in non-test app source and in test files; an evidence path:line means the string or rule was found there.
+App read-only: `<path-to-orbyn-engineering>` (main 7d9e33752). Search: every text node, `title` and `aria-label` of both pages (word-boundary, case-insensitive; `code`/`pre` excluded), plus `can’t read` (error labels). Test lookup: the sentence was searched verbatim in non-test app source and in test files; an evidence path:line means the string or rule was found there.
 
 ## Counts
 

@@ -169,7 +169,7 @@ groups = [("Tools", [
 body = "".join(f'<p class="group-h">{g}</p>' + "".join(section(*s) for s in secs) for g, secs in groups)
 toc = "".join(f'<a href="#{s[0]}">{s[1]}</a>' for g, secs in groups for s in secs)
 json.dump({"body": body, "toc": toc, "css": EXTRA_CSS, "icons": EXTRA_ICONS, "count": sum(len(s) for _, s in groups)},
-          open("/private/tmp/claude-501/-Users-anhdang-Documents-Github-orbyn-engineering/7f8989a2-8032-45bc-a45a-f3338b757961/scratchpad/out/eng_ext.json", "w"))
+          open("/tmp/orbyn-designs-scratchpad/out/eng_ext.json", "w"))
 # standalone preview
-open("/private/tmp/claude-501/-Users-anhdang-Documents-Github-orbyn-engineering/7f8989a2-8032-45bc-a45a-f3338b757961/scratchpad/out/eng_ext.html", "w").write(page("Engineering tools preview", "Preview of the new tools.", groups, "Preview only."))
+open("/tmp/orbyn-designs-scratchpad/out/eng_ext.html", "w").write(page("Engineering tools preview", "Preview of the new tools.", groups, "Preview only."))
 print("ok", sum(len(s) for _, s in groups))

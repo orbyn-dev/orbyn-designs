@@ -4,7 +4,7 @@ import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import ic, section
 
-ROOT = "/private/tmp/claude-501/-Users-anhdang-Documents-Github-orbyn-engineering/7f8989a2-8032-45bc-a45a-f3338b757961/scratchpad"
+ROOT = "/tmp/orbyn-designs-scratchpad"
 
 CSS = """
 /* Planner states: pieces the added screens need */

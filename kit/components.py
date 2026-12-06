@@ -106,7 +106,7 @@ groups = [
  ]),
 ]
 
-open("/private/tmp/claude-501/-Users-anhdang-Documents-Github-orbyn-engineering/7f8989a2-8032-45bc-a45a-f3338b757961/scratchpad/out/components.html","w").write(page(
+open("/tmp/orbyn-designs-scratchpad/out/components.html","w").write(page(
  "Orbyn Components",
  "The shared components every Orbyn app uses: Planner, Notes, Studio, Engineering, the account site and orbyn.dev. Same tokens, radii and type as the Planner and Engineer designs: Geist and JetBrains Mono, monochrome ink, amber when you must act, red when something failed, blue while work runs. Switch Light, Dark and Dim to check each one.",
  groups,

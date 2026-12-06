@@ -4,7 +4,7 @@ import json, re
 _src = open("eng_ext.py").read()
 exec(_src[_src.index("def eside"):_src.index("# ---------- Memory")])
 
-S = "/private/tmp/claude-501/-Users-anhdang-Documents-Github-orbyn-engineering/7f8989a2-8032-45bc-a45a-f3338b757961/scratchpad"
+S = "/tmp/orbyn-designs-scratchpad"
 
 ROWS = [
  ("Offline", "This device has no network.", "Threads, files, diff, terminal and localhost pages. Messages queue.", "Agent replies, GitHub, outside web pages, sync.", "“You’re offline”, neutral grey", "None needed: everything resumes when the network returns. Queued messages send then."),

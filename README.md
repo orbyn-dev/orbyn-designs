@@ -1,30 +1,71 @@
 # orbyn-designs
 
-Private home of the Orbyn design artifacts: the source files behind the pages published to the Artifact server.
+Public design library for the Orbyn product line: standalone HTML frame galleries, motion specs, shared design briefs, brand marks, and generator scripts.
 
-- `artifacts/` the published pages, one HTML file each (see `artifacts.json` for the URL of each).
-- `previews/` iframe previews used by the orbyn.dev Designs page.
-- `tools/pr-preview/` renders the frames a pull request changes (before and after, Light, Dark and Dim) for the owner's review; see [CONTRIBUTING.md](CONTRIBUTING.md).
-- `kit/` the Python generators that build these pages (`kit.py`, `fix_chrome.py`, `site.py`, `account.py`, `build_eng.py`, and the rest). Run a generator, then copy its output into `artifacts/`.
+## Repository layout
 
-## Always work from here
+- `artifacts/` — standalone HTML design pages for each product and surface (listed with their reference URLs in `artifacts.json`).
+- `previews/` — iframe previews used by the `orbyn.dev` Designs page (`artifacts/orbyn-dev-designs.html`).
+- `assets/` — Orbyn product marks and icon exports (`assets/README.md`).
+- `briefs/` — shared design-match rules and feature briefs (`briefs/engineering-design-match/BRIEF.md`).
+- `kit/` — Python generators and pass scripts that build or update pages in `artifacts/`.
+- `tools/pr-preview/` — Playwright-based renderer and test suite that screenshots changed frames in Light, Dark, and Dim for pull request review; see [CONTRIBUTING.md](CONTRIBUTING.md).
+- `audit/` — design parity and copy-audit notes.
 
-This repo is the one place for the design files and the briefs that go with them (`briefs/`). Never read designs or briefs from a temp or scratchpad folder: those copies go stale. Local clone: `/Users/anhdang/Documents/Github/orbyn-designs`. Pull before you read.
+## Quickstart & Orbyn Ecosystem
 
-## Edit and publish
+### Inspecting designs locally
 
-Changes go through a pull request the owner reviews; see [CONTRIBUTING.md](CONTRIBUTING.md). The steps below are what the designer does on that branch.
+Clone the repository and pull the latest `main` before reading or matching frames (avoid working from stale temporary copies):
 
-1. Edit the file in `artifacts/` (or regenerate it from `kit/`).
-2. Commit, push the branch and open a pull request.
-3. After the owner merges, publish the same file path to its URL in `artifacts.json`. Publishing the same path creates a new version at the same URL.
+```bash
+git clone https://github.com/orbyn-dev/orbyn-designs.git
+cd orbyn-designs
+```
 
-Keep both in step: this repo and the Artifact server should show the same version.
+- **Browse a design page:** open any file under `artifacts/` directly in your browser (for example, `open artifacts/engineer-designs.html` on macOS or `xdg-open artifacts/engineer-designs.html` on Linux). Use the frame switcher and theme controls (`Light`, `Dark`, `Dim`) inside the page.
+- **Extract a single screen's HTML (Orbyn Engineering):**
+  ```bash
+  python3 briefs/engineering-design-match/section.py <screen-id>
+  ```
+- **Run the PR preview tests:**
+  ```bash
+  cd tools/pr-preview
+  npm test
+  ```
 
-## Not here
+### Matching designs when contributing to Orbyn repos
 
-Three plan pages are Claude Docs documents, so their content lives in the Docs service, not in a file: Product Line Plan, Monetization Plan, Domains and Hosting Plan. They are listed under `not_here` in `artifacts.json`.
+When implementing or updating UI in an Orbyn product repository:
 
-## Briefs
+1. Locate the target frame id in `artifacts/<product>-designs.html` (for Engineering, also check `briefs/engineering-design-match/ids.txt` and `briefs/engineering-design-match/BRIEF.md`).
+2. Match the drawn layout, copy, tokens, and states across **Light**, **Dark**, and **Dim** themes (and both desktop and narrow/phone widths where shown).
+3. Reference the artifact file and frame id(s) in your app pull request description. If a needed state or screen is not yet drawn, open a design PR here first; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-- `briefs/engineering-design-match/BRIEF.md`: shared rules for every Orbyn Engineering design-match worker.
+### Orbyn Ecosystem
+
+- **Documentation:** [orbyn-doc](https://github.com/orbyn-dev/orbyn-doc)
+- **Product repositories:**
+  - [orbyn-engineering](https://github.com/orbyn-dev/orbyn-engineering)
+  - [orbyn-engine](https://github.com/orbyn-dev/orbyn-engine)
+  - [orbyn-compute](https://github.com/orbyn-dev/orbyn-compute)
+  - [orbyn-planner](https://github.com/orbyn-dev/orbyn-planner)
+  - [orbyn-notes](https://github.com/orbyn-dev/orbyn-notes)
+  - [orbyn-recap](https://github.com/orbyn-dev/orbyn-recap)
+
+## Edit and publish workflow
+
+Changes to `artifacts/`, `previews/`, `briefs/`, and `kit/` go through pull requests; see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+1. Edit the target page in `artifacts/` (or update/run the generator in `kit/` and write its output to `artifacts/`).
+2. Run checks (`npm test` in `tools/pr-preview/`, plus HTML balance / duplicate-id checks on edited artifact files).
+3. Commit on a branch, push, and open a pull request using the PR template.
+4. Maintainers review the **Design preview** screenshots and merge. Maintainers also keep published Artifact server URLs in `artifacts.json` in sync with `main`.
+
+## External planning documents
+
+Three high-level planning documents live in the Docs service rather than as files in this repository (Product Line Plan, Monetization Plan, and Domains and Hosting Plan). They are listed under `not_here` in `artifacts.json`.
+
+## License
+
+Code, design HTML/CSS galleries, briefs, and documentation in this repository are licensed under the **MIT License** with a **Trademark Notice** covering Orbyn names and brand/logo marks under `assets/*-logo/` and `assets/family-sheet.*`. See [LICENSE](LICENSE) for full terms.

@@ -1,7 +1,7 @@
 """Helpers for the Settings 'every option' frames: same shell as the s-general frame, a new right pane."""
 import re
 
-S = "/private/tmp/claude-501/-Users-anhdang-Documents-Github-orbyn-engineering/7f8989a2-8032-45bc-a45a-f3338b757961/scratchpad"
+S = "/tmp/orbyn-designs-scratchpad"
 SRC = open(S + "/pub/orbyn-engineer-designs.src.html").read()
 _TPL = re.search(r'<section id="s-general">.*?</section>', SRC, re.S).group(0)
 _HEAD = _TPL[:_TPL.index('<div class="r">')]
