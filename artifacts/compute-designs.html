@@ -46,8 +46,8 @@ section>p{margin:0;color:var(--ink2);max-width:80ch}
   --line:rgba(0,0,0,.07);--line2:rgba(0,0,0,.12);
   --t1:rgba(0,0,0,.92);--t2:rgba(0,0,0,.74);--t3:rgba(0,0,0,.56);--t4:rgba(0,0,0,.44);
   --btn:#111;--btnt:#fff;
-  --amber:#c2710a;--amber-text:#9a5705;--amber-bg:rgba(245,158,11,.07);--amber-line:rgba(217,119,6,.32);
-  --red:#d42a2a;--red-bg:rgba(239,68,68,.07);--danger-bg:#d42a2a;--on-red:#fff;
+  --amber:#c2710a;--amber-text:#8f5004;--amber-bg:rgba(245,158,11,.07);--amber-line:rgba(217,119,6,.32);
+  --red:#c22020;--red-bg:rgba(239,68,68,.07);--danger-bg:#d42a2a;--on-red:#fff;
   --green:#16a34a;--blue:#2563eb;
   --c1:#3b82f6;--c2:#16a34a;--c3:#a855f7;--c4:#f97316;
   --sh-pop:0 10px 30px rgba(0,0,0,.14),0 0 0 1px var(--line2);
@@ -88,7 +88,7 @@ section>p{margin:0;color:var(--ink2);max-width:80ch}
 
 .ic{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .ic.sm{width:13px;height:13px}
-.mono{font-family:var(--mono);font-size:11.5px;font-variant-numeric:tabular-nums}
+.mono{font-family:var(--mono);font-size:11.5px;font-variant-numeric:tabular-nums;font-variant-ligatures:none}
 .num{font-variant-numeric:tabular-nums}
 .t2{color:var(--t2)}.t3{color:var(--t3)}.t4{color:var(--t4)}
 .truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -241,7 +241,7 @@ section>p{margin:0;color:var(--ink2);max-width:80ch}
 .artifact-list{display:flex;flex-direction:column;gap:4px}
 .artifact-row{border:1px solid var(--line);background:var(--main);border-radius:8px;padding:7px 10px;display:flex;align-items:center;gap:8px;color:var(--t2);font-size:12px}
 .artifact-row.on{background:var(--sel);border-color:var(--line2);color:var(--t1)}
-.term{font-family:var(--mono);font-size:11.5px;line-height:1.6;color:var(--t2);background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:10px 12px;white-space:pre-wrap;margin:0}
+.term{font-family:var(--mono);font-size:11.5px;font-variant-ligatures:none;line-height:1.6;color:var(--t2);background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:10px 12px;white-space:pre-wrap;margin:0}
 
 /* Overlays inside frames */
 .cmdk-backdrop{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.32);display:flex;align-items:flex-start;justify-content:center;padding-top:90px}
@@ -265,7 +265,7 @@ section>p{margin:0;color:var(--ink2);max-width:80ch}
 .modal-head h4{margin:0;font-size:16px;font-weight:500;color:var(--t1)}
 .modal-head p{margin:2px 0 0;font-size:12px;color:var(--t3)}
 .term-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.term-output{margin:0;padding:12px;border-radius:8px;background:#0d1016;color:#e6edf3;border:1px solid rgba(255,255,255,.12);font-family:var(--mono);font-size:12px;line-height:1.5;white-space:pre-wrap}
+.term-output{margin:0;padding:12px;border-radius:8px;background:#0d1016;color:#e6edf3;border:1px solid rgba(255,255,255,.12);font-family:var(--mono);font-variant-ligatures:none;font-size:12px;line-height:1.5;white-space:pre-wrap}
 .term-input-row{display:flex;align-items:center;gap:8px}
 .preset-pills{display:flex;flex-wrap:wrap;gap:6px}
 .preset-pill{border:1px solid var(--line);background:var(--raise);color:var(--t2);border-radius:999px;padding:4px 10px;font-size:11.5px}
@@ -439,7 +439,7 @@ section>p{margin:0;color:var(--ink2);max-width:80ch}
           <div class="nav bottom"><svg class="ic"><use href="#i-gear"/></svg><span class="lbl">Settings</span></div>
         </aside>
         <main class="sheet">
-          <div class="ph"><h3>Fleet</h3><span class="sub">3 nodes registered · 2 ready</span><div class="acts"><span class="ghost"><svg class="ic sm"><use href="#i-refresh"/></svg>Refresh</span><span class="btn"><svg class="ic sm"><use href="#i-plus"/></svg>Run Encrypted Job</span></div></div>
+          <div class="ph"><h3>Fleet</h3><div class="acts"><span class="pillx on"><span class="dot on"></span>Live</span><span class="ghost"><svg class="ic sm"><use href="#i-refresh"/></svg>Refresh</span></div></div>
           <div class="pad">
             <div class="grid4">
               <div class="stat"><small>Registered Nodes</small><b>3</b></div>
@@ -488,7 +488,7 @@ section>p{margin:0;color:var(--ink2);max-width:80ch}
           <div class="nav bottom"><svg class="ic"><use href="#i-gear"/></svg><span class="lbl">Settings</span></div>
         </aside>
         <main class="sheet">
-          <div class="ph"><h3>Fleet</h3><span class="sub">3 nodes registered · 2 ready</span><div class="acts"><span class="ghost"><svg class="ic sm"><use href="#i-refresh"/></svg>Refresh</span><span class="btn"><svg class="ic sm"><use href="#i-plus"/></svg>Run Encrypted Job</span></div></div>
+          <div class="ph"><h3>Fleet</h3><div class="acts"><span class="pillx on"><span class="dot on"></span>Live</span><span class="ghost"><svg class="ic sm"><use href="#i-refresh"/></svg>Refresh</span></div></div>
           <div class="pad">
             <div class="grid4">
               <div class="stat"><small>Registered Nodes</small><b>3</b></div>
@@ -497,7 +497,7 @@ section>p{margin:0;color:var(--ink2);max-width:80ch}
               <div class="stat"><small>Free / Max RAM</small><b>76.0 / 112.0 GiB</b></div>
             </div>
             <div class="blk">
-              <div class="bh"><b>Registered Compute Nodes</b><span>Polled every 3 s · E2E attested</span></div>
+              <div class="bh"><b>Machines</b></div>
               <div class="table-wrap">
                 <table class="data-table fleet-table">
                   <colgroup><col><col style="width:80px"><col style="width:90px"><col style="width:102px"><col style="width:126px"><col style="width:274px"></colgroup>
@@ -551,7 +551,7 @@ section>p{margin:0;color:var(--ink2);max-width:80ch}
           <div class="nav bottom"><svg class="ic"><use href="#i-gear"/></svg><span class="lbl">Settings</span></div>
         </aside>
         <main class="sheet">
-          <div class="ph"><h3>Fleet</h3><span class="sub">Editing remote budget · linux-gpu-01</span></div>
+          <div class="ph"><h3>Fleet</h3><div class="acts"><span class="pillx on"><span class="dot on"></span>Live</span><span class="ghost"><svg class="ic sm"><use href="#i-refresh"/></svg>Refresh</span></div></div>
           <div class="pad">
             <div class="blk">
               <div class="table-wrap">
@@ -617,7 +617,7 @@ section>p{margin:0;color:var(--ink2);max-width:80ch}
     <div class="stage">
       <div class="app compact">
         <main class="sheet">
-          <div class="ph"><h3>Fleet</h3><span class="sub">3 nodes · 2 ready</span><div class="acts"><span class="ghost sm"><svg class="ic sm"><use href="#i-refresh"/></svg>Refresh</span><span class="btn sm"><svg class="ic sm"><use href="#i-plus"/></svg>Run Job</span></div></div>
+          <div class="ph"><h3>Fleet</h3><div class="acts"><span class="pillx on"><span class="dot on"></span>Live</span><span class="ghost sm"><svg class="ic sm"><use href="#i-refresh"/></svg>Refresh</span></div></div>
           <div class="pad">
             <div class="grid4">
               <div class="stat"><small>Registered Nodes</small><b>3</b></div>
@@ -708,7 +708,7 @@ test result: ok. 2 passed; 0 failed; 0 ignored</pre>
 
   <section id="compute-machine-telemetry">
     <h2>MachineView: Live Telemetry &amp; Resource Budget<span class="pill beta">Beta</span></h2>
-    <p>Inline machine rename, 4 live 2 s telemetry `.tele-card` tiles with SVG `&lt;Sparkline&gt;` (`accent`, `default`, `amber`), `Share local compute` + `Start daemon on login` toggles, and resource budget sliders capped by the local ceiling.</p>
+    <p>Header with `Ready` and `Quiet` pills beside the title and strictly &lt;= 3 right controls (`Pause`, `Drain`, `Resume`), 4 live 2 s telemetry `.tele-card` tiles with SVG `&lt;Sparkline&gt;` (`accent`, `default`, `amber`), `Share local compute` + `Start daemon on login` toggles, and resource budget sliders capped by the local ceiling.</p>
     <div class="stage">
       <div class="app">
         <div class="tb overlay"><div class="lights"><i></i><i></i><i></i></div><span class="tbi"><svg class="ic"><use href="#i-sidebar"/></svg></span></div>
@@ -720,8 +720,9 @@ test result: ok. 2 passed; 0 failed; 0 ignored</pre>
         <main class="sheet">
           <div class="ph">
             <h3>This Machine</h3>
-            <div class="rename-form"><span class="field">MacBook Pro (M4 Max)</span><span class="ghost sm">Rename</span></div>
-            <div class="acts"><span class="ghost"><svg class="ic sm"><use href="#i-pause"/></svg>Pause</span><span class="ghost">Drain</span></div>
+            <span class="pillx green">Ready</span>
+            <span class="pillx amber">Quiet</span>
+            <div class="acts"><span class="ghost"><svg class="ic sm"><use href="#i-pause"/></svg>Pause</span><span class="ghost">Drain</span><span class="btn"><svg class="ic sm"><use href="#i-play"/></svg>Resume</span></div>
           </div>
           <div class="pad">
             <div class="grid4">
@@ -756,13 +757,13 @@ test result: ok. 2 passed; 0 failed; 0 ignored</pre>
             </div>
             <div class="grid2">
               <div class="card">
-                <div class="card-h"><h4>Role &amp; Daemon Service</h4><span class="pillx green">launchd active</span></div>
-                <div class="srow"><div class="lab2"><b>Share local compute</b><small>Accept encrypted leases from your trusted devices</small></div><span class="tgl on"></span></div>
-                <div class="srow"><div class="lab2"><b>Start daemon on login</b><small>Registers user launchd / systemd / Windows Service</small></div><span class="tgl on"></span></div>
-                <div class="srow"><div class="lab2"><b>Execution sandbox</b><small>Container isolation preferred over host process</small></div><div class="segx"><span class="on">Container</span><span>Process</span></div></div>
+                <div class="card-h"><h4>Role &amp; Sharing</h4><span class="t3">Node &amp; Client</span></div>
+                <div class="srow"><div class="lab2"><b>Share local compute</b></div><span class="tgl on"></span></div>
+                <div class="srow"><div class="lab2"><b>Start daemon on login</b><small>launchd enabled</small></div><span class="tgl on"></span></div>
+                <div class="srow"><div class="lab2"><b>Sandbox Isolation</b></div><div class="segx"><span class="on">Container</span><span>Process</span></div></div>
               </div>
               <div class="card">
-                <div class="card-h"><h4>Active Resource Budget</h4><span class="t3 mono">ceiling 14c · 48 GiB</span></div>
+                <div class="card-h"><h4>Active Resource Budget</h4><span class="t3 mono">Max 14c · 48 GiB</span></div>
                 <div class="kv"><span>CPU cores</span><span class="slider-track"><i style="width:72%"></i></span><b class="mono">10 / 14</b></div>
                 <div class="kv"><span>CPU utilization cap</span><span class="slider-track"><i style="width:80%"></i></span><b class="mono">80%</b></div>
                 <div class="kv"><span>RAM cap</span><span class="slider-track"><i style="width:66%"></i></span><b class="mono">32 GiB</b></div>
@@ -788,7 +789,7 @@ test result: ok. 2 passed; 0 failed; 0 ignored</pre>
           <div class="nav bottom"><svg class="ic"><use href="#i-gear"/></svg><span class="lbl">Settings</span></div>
         </aside>
         <main class="sheet">
-          <div class="ph"><h3>This Machine · Schedule &amp; Storage</h3><span class="sub">MacBook Pro (M4 Max)</span></div>
+          <div class="ph"><h3>This Machine</h3><span class="pillx green">Ready</span><span class="pillx amber">Quiet</span><div class="acts"><span class="ghost"><svg class="ic sm"><use href="#i-pause"/></svg>Pause</span><span class="ghost">Drain</span><span class="btn"><svg class="ic sm"><use href="#i-play"/></svg>Resume</span></div></div>
           <div class="pad">
             <div class="grid2">
               <div class="card">
@@ -798,14 +799,14 @@ test result: ok. 2 passed; 0 failed; 0 ignored</pre>
                   <label>End Hour<span class="field mono">07:00<svg class="ic sm t3"><use href="#i-down"/></svg></span></label>
                   <label>Wake-on-LAN MAC<span class="field mono">A4:83:E7:19:4B:C2</span></label>
                 </div>
-                <div style="display:flex;align-items:center;gap:10px"><span class="btn sm">Save Schedule &amp; WoL</span><span class="t3" style="font-size:12px">Currently inside quiet hours · non-urgent jobs paused</span></div>
+                <div style="display:flex;align-items:center;gap:10px"><span class="btn sm">Save Schedule &amp; WoL</span><span class="t3" style="font-size:12px">Quiet hours active</span></div>
               </div>
               <div class="card">
                 <div class="card-h"><h4>Local CAS Cache</h4><span class="ghost sm"><svg class="ic sm"><use href="#i-trash"/></svg>Prune Cache</span></div>
                 <div class="kv"><span>BLAKE3 object store</span><b>4.8 / 20.0 GiB</b></div>
                 <div class="meter"><i style="width:24%"></i></div>
                 <div class="kv"><span>Min free disk guard</span><b class="mono">25.0 GiB</b></div>
-                <small class="t3">Last prune reclaimed 640 MiB across 148 expired blobs.</small>
+                <div class="kv"><span>Blobs</span><b class="mono">148</b></div>
               </div>
             </div>
             <div class="card">
@@ -838,7 +839,7 @@ test result: ok. 2 passed; 0 failed; 0 ignored</pre>
           <div class="nav bottom"><svg class="ic"><use href="#i-gear"/></svg><span class="lbl">Settings</span></div>
         </aside>
         <main class="sheet">
-          <div class="ph"><h3>Jobs &amp; Logs</h3><span class="sub">E2E encrypted payloads &amp; artifacts</span><div class="acts"><span class="ghost"><svg class="ic sm"><use href="#i-refresh"/></svg>Refresh</span><span class="btn"><svg class="ic sm"><use href="#i-plus"/></svg>Run Encrypted Job</span></div></div>
+          <div class="ph"><h3>Jobs &amp; Logs</h3><div class="acts"><span class="field mono" style="height:28px;width:110px">job_...</span><span class="ghost"><svg class="ic sm"><use href="#i-refresh"/></svg>Refresh</span><span class="btn"><svg class="ic sm"><use href="#i-plus"/></svg>Run Job</span></div></div>
           <div class="queue-bar">
             <div class="queue-bar-stats">
               <span class="pillx green"><i class="dot green"></i>Active</span>
@@ -915,7 +916,7 @@ test result: ok. 2 passed; 0 failed; 0 ignored</pre>
         <div class="modal-backdrop">
           <div class="modal-card" role="dialog" aria-label="Run Encrypted Job">
             <div class="modal-head">
-              <div><h4>Run Encrypted Job</h4><p>Envelope-encrypted locally before dispatch to Compute Hub.</p></div>
+              <div><h4>Run Encrypted Job</h4></div>
               <svg class="ic sm t3"><use href="#i-x"/></svg>
             </div>
             <div class="modal-field"><span>Workload preset</span>
@@ -957,7 +958,7 @@ test result: ok. 2 passed; 0 failed; 0 ignored</pre>
           <div class="nav bottom on"><svg class="ic"><use href="#i-gear"/></svg><span class="lbl">Settings</span></div>
         </aside>
         <main class="sheet">
-          <div class="ph"><h3>Settings</h3><span class="sub">Desktop engine · OS keychain keys</span></div>
+          <div class="ph"><h3>Account</h3></div>
           <div class="split">
             <div class="l">
               <div class="search"><svg class="ic sm"><use href="#i-search"/></svg>Find a setting</div>
@@ -1007,7 +1008,7 @@ test result: ok. 2 passed; 0 failed; 0 ignored</pre>
           <div class="nav bottom on"><svg class="ic"><use href="#i-gear"/></svg><span class="lbl">Settings</span></div>
         </aside>
         <main class="sheet">
-          <div class="ph"><h3>Settings</h3><span class="sub">Appearance &amp; MCP &amp; Agents</span></div>
+          <div class="ph"><h3>Appearance &amp; MCP</h3></div>
           <div class="split">
             <div class="l">
               <div class="search"><svg class="ic sm"><use href="#i-search"/></svg>Find a setting</div>
@@ -1054,7 +1055,7 @@ test result: ok. 2 passed; 0 failed; 0 ignored</pre>
           <div class="nav bottom"><svg class="ic"><use href="#i-gear"/></svg><span class="lbl">Settings</span></div>
         </aside>
         <main class="sheet">
-          <div class="ph"><h3>Fleet</h3><span class="sub">Web Dashboard · read &amp; node controls only</span><div class="acts"><span class="ghost"><svg class="ic sm"><use href="#i-refresh"/></svg>Refresh</span></div></div>
+          <div class="ph"><h3>Fleet</h3><div class="acts"><span class="pillx on"><span class="dot on"></span>Live</span><span class="ghost"><svg class="ic sm"><use href="#i-refresh"/></svg>Refresh</span></div></div>
           <div class="pad">
             <div class="card">
               <div class="card-h"><h4>Compute Hub Session (In-Memory Ephemeral Token)</h4><span class="pillx green">Connected</span></div>
@@ -1062,11 +1063,11 @@ test result: ok. 2 passed; 0 failed; 0 ignored</pre>
                 <div class="modal-field"><span>Hub URL</span><span class="field mono">https://hub.compute.orbyn.dev</span></div>
                 <div class="modal-field"><span>Ephemeral Bearer Token</span><span class="field mono">oc_web_••••••••••••••••9c4f</span></div>
               </div>
-              <small class="t3">Token lives in memory only and is cleared on disconnect or tab close.</small>
+              <small class="t3">Memory only · clears on tab close</small>
             </div>
             <div class="ask info">
               <span class="lab" style="color:var(--t1)"><svg class="ic sm"><use href="#i-lock"/></svg>End-to-End Encryption</span>
-              <span class="t2">Job payloads, logs, and artifacts never expose keys to the browser. Decrypt locally in the Desktop app or CLI.</span>
+              <span class="t2">Decrypts locally in Desktop or CLI.</span>
               <div class="acts"><span class="ghost sm">CLI snippet</span></div>
             </div>
           </div>
@@ -1078,8 +1079,8 @@ test result: ok. 2 passed; 0 failed; 0 ignored</pre>
   <p class="group-h">Responsive &amp; Mobile Matrix</p>
 
   <section id="compute-responsive-mobile">
-    <h2>Responsive · 768 to 390<span class="pill planned">Planned</span></h2>
-    <p>6-viewport responsive contracts for Orbyn Compute: &lt;= 767 px auto-collapsed slide-over drawer + scrim with 2 px focus clearance, &lt;= 820 px stacked <code>Jobs &amp; Logs</code> (<code>.jobs-grid</code> + wrapping <code>.ph .acts</code>), &lt;= 560 px stacked <code>This Machine</code> resource sliders, horizontal mobile <code>Settings</code> strip with <code>overflow-wrap: anywhere</code>, and 390×844 safe-area <code>TerminalDrawer</code> / <code>RunJobModal</code> sheets.</p>
+    <h2>Responsive · 768 to 390<span class="pill beta">Beta</span></h2>
+    <p>6-viewport responsive contracts shipped in <code>orbyn-compute#29</code>: &lt;= 767 px auto-collapsed slide-over drawer + scrim with 2 px focus clearance, &lt;= 860 px stacked <code>Jobs &amp; Logs</code> (<code>.split.jobs-split</code> + <code>@container (max-width: 640px)</code> <code>.shards-table</code>), &lt;= 640 px stacked <code>This Machine</code> sliders (<code>.srow:not(.srow-toggle)</code> + <code>.slider-row</code>), &lt;= 767 px wrapped <code>Settings</code> tabs (<code>.settings-nav-tabs</code>) + <code>.path-wrap</code>, <code>@container (max-width: 719px)</code> <code>FleetView</code> cards, and 390×844 safe-area sheets.</p>
     <div class="stage">
       <div class="app sheetonly">
         <div class="sheetpad">
@@ -1102,11 +1103,11 @@ test result: ok. 2 passed; 0 failed; 0 ignored</pre>
               </div>
             </div>
             <div class="c584-col">
-              <span class="c584-cap">&lt;= 820 px · Stacked Jobs &amp; Logs (.jobs-grid + wrapping .ph .acts)</span>
+              <span class="c584-cap">&lt;= 860 px · Stacked Jobs &amp; Logs (.split.jobs-split + @container 640 px shards)</span>
               <div class="c584-frame" style="height:404px">
                 <div class="ph" style="min-height:44px;padding:10px 16px;border-bottom:1px solid var(--line)">
                   <h3 style="font-size:17px">Jobs &amp; Logs</h3>
-                  <div class="acts"><span class="ghost sm"><svg class="ic sm"><use href="#i-refresh"/></svg>Refresh</span><span class="btn sm"><svg class="ic sm"><use href="#i-plus"/></svg>Run Encrypted Job</span></div>
+                  <div class="acts"><span class="ghost sm"><svg class="ic sm"><use href="#i-refresh"/></svg>Refresh</span><span class="btn sm"><svg class="ic sm"><use href="#i-plus"/></svg>Run Job</span></div>
                 </div>
                 <div class="queue-bar" style="padding:8px 16px"><div class="queue-bar-stats"><span class="pillx green"><i class="dot green"></i>Active</span><span class="mono t2">2 / 32 queued</span></div><span class="ghost sm">Pause Queue</span></div>
                 <div style="padding:12px 16px;display:flex;flex-direction:column;gap:10px;flex:1;overflow:hidden">
@@ -1127,7 +1128,7 @@ test result: ok. 2 passed; 0 failed; 0 ignored</pre>
           </div>
           <div class="c584-row2">
             <div class="c584-col">
-              <span class="c584-cap">&lt;= 560 px · Stacked This Machine resource sliders</span>
+              <span class="c584-cap">&lt;= 640 px · Stacked This Machine sliders (.srow + .slider-row)</span>
               <div class="c584-frame" style="height:360px;padding:14px 16px;gap:10px">
                 <div class="card-h"><h4>Active Resource Budget</h4><span class="pillx">max-width: 100%</span></div>
                 <div class="c584-stack-slider"><div class="c584-stack-top"><span>CPU cores</span><b>10 / 14</b></div><span class="slider-track" style="margin:4px 0"><i style="width:72%"></i></span></div>
@@ -1137,7 +1138,7 @@ test result: ok. 2 passed; 0 failed; 0 ignored</pre>
               </div>
             </div>
             <div class="c584-col">
-              <span class="c584-cap">&lt;= 767 px · Horizontal Settings strip + wrapped paths</span>
+              <span class="c584-cap">&lt;= 767 px · Wrapped Settings tabs (.settings-nav-tabs) + .path-wrap</span>
               <div class="c584-frame" style="height:360px">
                 <div class="c584-bar"><span class="c584-tap"><svg class="ic"><use href="#i-sidebar"/></svg></span><b style="font-size:15px">Settings</b></div>
                 <div class="c584-strip" role="tablist" aria-label="Mobile settings categories"><span class="c584-chip">Account</span><span class="c584-chip">Appearance</span><span class="c584-chip on">MCP &amp; Agents</span><span class="c584-chip">About</span></div>
@@ -1188,7 +1189,7 @@ Filesystem   Size  Avail
               <div class="sw-card"><b>Light</b>
                 <div class="sw-row"><span class="sw-chip" style="background:#f6f6f6"></span><span class="mono">--bg #f6f6f6 · --main #fff</span></div>
                 <div class="sw-row"><span class="sw-chip" style="background:#16a34a"></span><span class="mono">--green #16a34a (c2)</span></div>
-                <div class="sw-row"><span class="sw-chip" style="background:#c2710a"></span><span class="mono">--amber #c2710a · --red #d42a2a</span></div>
+                <div class="sw-row"><span class="sw-chip" style="background:#c22020"></span><span class="mono">--amber #c2710a · --amber-text #8f5004 · --red #c22020</span></div>
               </div>
               <div class="sw-card"><b>Dark</b>
                 <div class="sw-row"><span class="sw-chip" style="background:#000"></span><span class="mono">--bg #000 · --main #0a0a0a</span></div>
@@ -1265,7 +1266,7 @@ Filesystem   Size  Avail
     </div>
   </section>
 
-  <p class="note">Sample telemetry, fleet nodes, and job payloads. All 13 Orbyn Compute frames tagged Beta and synchronized with desktop/src/ and assets/compute-logo/.</p>
+  <p class="note">Sample telemetry, fleet nodes, and job payloads. All 14 Orbyn Compute frames tagged Beta and synchronized with desktop/src/ and assets/compute-logo/.</p>
 </div>
 
 <script>
