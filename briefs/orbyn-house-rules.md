@@ -41,3 +41,21 @@ Applies across all Orbyn product repositories: `orbyn-engineering`, `orbyn-plann
   - **Amber** (`#c2710a` Light / `#fbbf24` Dark; `#8f5004` for small Light text) strictly for action needed / waiting on user.
   - **Red** (`#c22020` Light / `#f05252` Dark) strictly for errors, failed runs, and destructive actions.
 - **Typography:** `Geist` (`13px` body, weights `400` and `500`, `600` only on compact headers/badges) and `JetBrains Mono` (code, counts, keycaps, branch names, `font-variant-ligatures: none`).
+
+## 6. Responsive Breakpoints & Viewport Matrix (`1440×900`, `1280×800`, `900×700`, `768×900`, `640×800`, `390×844`)
+
+Every Orbyn web and desktop shell is verified across six canonical viewports before release: `1440×900`, `1280×800`, `900×700`, `768×900`, `640×800`, and `390×844`.
+
+| Viewport | Left Rail | Settings Layout | Right Inspector | Tables / Keybindings / Forms |
+| --- | --- | --- | --- | --- |
+| `1440×900`, `1280×800` | Pinned `224px` rail | App rail + Settings rail side-by-side | Docked side-by-side (`>= 360px` main) | Multi-column tables & inline rows |
+| `900×700` | Collapsible `224px` rail (`>= 960px` pinned) | Auto-collapsed app rail (`<= 1080px`); single Settings rail + `← Back` | Overlay sheet flush at `top: var(--titlebar-h)` (`44px`) + scrim (`<= 960px`) | 3-col tables while container `> 720px` |
+| `768×900` | Collapsible rail (auto-collapses for Settings / right overlay) | Single Settings rail + `← Back` | Overlay sheet flush at `top: 44px` + scrim | 2-col stacked cards (`<= 720px` container) |
+| `640×800` | Auto-collapsed slide-over drawer + scrim | Compact horizontal scrollable category strip | Overlay sheet flush at `top: 44px` + scrim | 2-row Keybindings (`<= 720px`); stacked sliders (`<= 560px`) |
+| `390×844` | Slide-over drawer + scrim (`2px` focus clearance) | Horizontal scrollable category strip + `overflow-wrap: anywhere` | Full-width overlay sheet at `top: 44px` + scrim | Stacked cards, `>= 44px` tap targets, safe-area bars |
+
+- **Left sidebar:** `>= 960px` pinned `224px` rail; `768px–959px` collapsible rail (auto-collapsed when Settings or an overlay right panel opens); `<= 767px` (`640px`, `390px`) auto-collapsed slide-over drawer with backdrop scrim, `Escape` dismiss, close-on-navigation, focus return to the toggle trigger, and `2px` inner padding clearance so focus rings never clip.
+- **Settings (Zero Double-Sidebar Squeeze):** At `<= 1080px` (including `900×700`), NEVER show two pinned sidebars (`440px+` combined). Auto-collapse the app rail when Settings is open (or replace it with the Settings category rail + `← Back`), and at `<= 767px` switch to a compact horizontal scrollable category strip (`overflow-x: auto; scrollbar-width: none`) that auto-scrolls the active tab into view.
+- **Right Sidebar Tabs:** `>= 1024px` docked side-by-side (`>= 360px` minimum main chat width); `<= 1023px` overlay sheet flush at `top: var(--titlebar-h)` (`44px`, zero `14px` gap) with backdrop scrim (`<= 960px`). The tab strip uses `overflow-x: auto; scrollbar-width: none` with `flex-shrink: 0` on tabs so 1-word labels (`Changes`, `Memory`, `Details`, `Terminal`) never crush to `Cha…`, `Me…`, or `Det…`.
+- **Tables, Keybindings & Sliders:** Data tables collapse to stacked 2-column cards below `<= 720px` container width; Keybindings switch from a 3-column table to a 2-row list item (`Action` + full shortcut keycaps + `Edit` on row 1, muted `When` scope on row 2) below `<= 720px`; form and slider rows stack vertically below `<= 560px` container width (`min-width: 0; max-width: 100%`).
+- **Top Bar, Toasts, Sticky Bars & Mobile Touch Targets (`<= 640px` / `390×844`):** Single-row `44px` topbar (`0px` horizontal overflow; hide secondary project chip `< 420px` so it never clips); anchor toasts strictly bottom-right (`16px` inset); sticky bottom action bars use opaque `background` + `1px` top hairline + safe-area bottom clearance (`env(safe-area-inset-bottom)`) so they never slice across controls; mobile interactive controls maintain `>= 44px` tap targets (`8px` minimum spacing) per `mobile-web.md`.
