@@ -1,5 +1,5 @@
 import re, json, html
-ROOT = "/private/tmp/claude-501/-Users-anhdang-Documents-Github-orbyn-engineering/7f8989a2-8032-45bc-a45a-f3338b757961/scratchpad"
+ROOT = "/tmp/orbyn-designs-scratchpad"
 P = open(ROOT + "/out/planner_orig.html", encoding="utf-8").read()
 nbefore = len(re.findall(r'<section id="', P))
 ext = json.load(open(ROOT + "/out/planner_ext.json", encoding="utf-8"))

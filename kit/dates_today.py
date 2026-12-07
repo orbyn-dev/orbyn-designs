@@ -1,5 +1,5 @@
 import re
-ROOT = "/private/tmp/claude-501/-Users-anhdang-Documents-Github-orbyn-engineering/7f8989a2-8032-45bc-a45a-f3338b757961/scratchpad"
+ROOT = "/tmp/orbyn-designs-scratchpad"
 P = open(ROOT + "/out/planner_before_dates.html").read()
 WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 

@@ -254,11 +254,11 @@ _seg = '<button type="button" data-v="dim">Dim</button></div></div>'
 assert _seg in _html
 _html = _html.replace(_seg, _seg + PV.MOTION_SEG, 1)
 _html = '<meta charset="utf-8">\n' + _html + PV.JS
-open("/private/tmp/claude-501/-Users-anhdang-Documents-Github-orbyn-engineering/7f8989a2-8032-45bc-a45a-f3338b757961/scratchpad/out/site.html", "w", encoding="utf-8").write(_html)
+open("/tmp/orbyn-designs-scratchpad/out/site.html", "w", encoding="utf-8").write(_html)
 print("ok")
 
 # Review-page only: the home window repeats in several sections; keep the first hero eager, the rest lazy.
-_p = "/private/tmp/claude-501/-Users-anhdang-Documents-Github-orbyn-engineering/7f8989a2-8032-45bc-a45a-f3338b757961/scratchpad/out/site.html"
+_p = "/tmp/orbyn-designs-scratchpad/out/site.html"
 _h = open(_p).read()
 _i = _h.find('loading="eager"') + len('loading="eager"')
 _h = _h[:_i] + _h[_i:].replace('loading="eager"', 'loading="lazy"')

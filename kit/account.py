@@ -1478,7 +1478,7 @@ groups = [
  ]),
 ]
 
-open("/private/tmp/claude-501/-Users-anhdang-Documents-Github-orbyn-engineering/7f8989a2-8032-45bc-a45a-f3338b757961/scratchpad/out/account.html", "w").write(page(
+open("/tmp/orbyn-designs-scratchpad/out/account.html", "w").write(page(
  "Orbyn Account Designs",
  "The surfaces every Orbyn app shares: account.orbyn.dev (devices, protection, recovery, connected apps and billing), the connected-app consent screen and the Orbyn launcher. Same tokens and components as the Planner and Engineer designs.",
  groups,

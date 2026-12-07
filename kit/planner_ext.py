@@ -92,6 +92,6 @@ groups = [("Booking and links to Notes", [
 body = "".join(f'<p class="group-h">{g}</p>' + "".join(section(*s) for s in secs) for g, secs in groups)
 toc = "".join(f'<a href="#{s[0]}">{s[1]}</a>' for g, secs in groups for s in secs)
 json.dump({"body": body, "toc": toc, "count": sum(len(s) for _, s in groups)},
-          open("/private/tmp/claude-501/-Users-anhdang-Documents-Github-orbyn-engineering/7f8989a2-8032-45bc-a45a-f3338b757961/scratchpad/out/planner_ext.json", "w"))
-open("/private/tmp/claude-501/-Users-anhdang-Documents-Github-orbyn-engineering/7f8989a2-8032-45bc-a45a-f3338b757961/scratchpad/out/planner_ext.html", "w").write(page("Planner additions preview", "Preview.", groups, "Preview only."))
+          open("/tmp/orbyn-designs-scratchpad/out/planner_ext.json", "w"))
+open("/tmp/orbyn-designs-scratchpad/out/planner_ext.html", "w").write(page("Planner additions preview", "Preview.", groups, "Preview only."))
 print("ok")

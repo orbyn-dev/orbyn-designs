@@ -1,9 +1,9 @@
-> Moved into orbyn-designs. The design source is now `artifacts/engineer-designs.html` in this repo (local clone: /Users/anhdang/Documents/Github/orbyn-designs). `section.py` and `ids.txt` sit beside this file; `section.py` already reads it from there. Always work from the repo, never from a temp folder. Re-read the file after any new version is pushed.
+> Moved into orbyn-designs. The design source is now `artifacts/engineer-designs.html` in this repo (in your local clone of `orbyn-designs`). `section.py` and `ids.txt` sit beside this file; `section.py` already reads it from there. Always work from the repo, never from a temp folder. Re-read the file after any new version is pushed.
 
 # Shared rules for every Orbyn Engineering design-match worker
 
 ## Where things are
-- App repo worktree: /Users/anhdang/Documents/Github/orbyn-engineering/repo/orbyn-engineering-wt/design-shell (branch feat/design-shell). Web UI is in web/.
+- App repo worktree: `<path-to-orbyn-engineering-wt>/design-shell` (branch feat/design-shell). Web UI is in web/.
 - Design source (the current Engineer Designs page): engineer-designs.html in this folder.
   - Get one screen's exact HTML with `python3 section.py <screen-id>`.
   - The CSS classes the frames use are in the page's `<style>` blocks. Search engineer-designs.html for a class name to find its values.
@@ -34,7 +34,7 @@
 - Start the dev server on a free port, e.g. `npx vite --port 53xx --strictPort` from web/, using a port nobody else holds. Check with `lsof -nP -iTCP:<port> -sTCP:LISTEN`. Stop it when done.
 - The mock API in dev serves deterministic data. Use the app's existing dev fixtures and preview routes (grep web/src for "preview" and "fixture") to reach each state.
 - Capture each screen in Light, Dark and Dim at 1160x700, the design's frame size, with Playwright from web/node_modules.
-  - Use `PLAYWRIGHT_BROWSERS_PATH=/Users/anhdang/Documents/Github/orbyn-engineering/repo/orbyn-engineering-wt/preview-bridge/web/node_modules/playwright-core/.local-browsers` so nothing is downloaded.
+  - Use `PLAYWRIGHT_BROWSERS_PATH=<path-to-orbyn-engineering>/web/node_modules/playwright-core/.local-browsers` so nothing is downloaded.
   - Save the shots under the screenshot folder the brief names.
 - Compare each one side by side with the design frame. To render the frame, open engineer-designs.html in the same headless browser and screenshot the `#<id> .app` element. Its theme buttons set `data-th`.
 - List every remaining mismatch you couldn't fix, and say why.

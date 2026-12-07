@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from fix_chrome import fix
 from fix_panel import fix as fix_panel
 
-S = "/private/tmp/claude-501/-Users-anhdang-Documents-Github-orbyn-engineering/7f8989a2-8032-45bc-a45a-f3338b757961/scratchpad"
+S = "/tmp/orbyn-designs-scratchpad"
 src = S + "/pub/orbyn-engineer-designs.src.html"
 if not os.path.exists(src):
     os.rename(S + "/pub/orbyn-engineer-designs.html", src)
