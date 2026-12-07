@@ -11,6 +11,7 @@ All six are shown in Components › `logo-family`, and in `family-sheet.svg` / `
 | `notes-logo/` | Orbyn Notes (and Study) | 12 o'clock | ink, matching Planner | two lines of text, second shorter |
 | `studio-logo/` | Orbyn Studio | 7:30 | `c3` purple `#a855f7` / `#c084fc` | play triangle |
 | `account-logo/` | Orbyn Account | 10:30 | `c4` orange `#f97316` / `#fb923c` | person |
+| `compute-logo/` | Orbyn Compute | 4:30 | `c2` green `#16a34a` / `#4ade80` | 2×2 compute cores |
 | `orbyn-logo/` | Orbyn (umbrella: orbyn.dev, sign-in, account menu) | none | none | none (the ring alone) |
 
 Study has no mark of its own; it lives inside Notes.
@@ -18,7 +19,7 @@ Study has no mark of its own; it lives inside Notes.
 ## Files in every folder
 
 Same file set as `engineering-logo/` (its README describes each file in full). `<Name>` is `Orbyn-Planner`, `Orbyn-Notes`,
-`Orbyn-Studio`, `Orbyn-Account` or `Orbyn`.
+`Orbyn-Studio`, `Orbyn-Account`, `Orbyn-Compute` or `Orbyn`. `compute-logo/tauri/` also contains the ready-to-copy Tauri bundle files (`32x32.png`, `128x128.png`, `128x128@2x.png`, `icon.png`, `icon.icns`, `icon.ico`, `tray.png`).
 
 | File | Use |
 | --- | --- |
@@ -35,7 +36,7 @@ Same file set as `engineering-logo/` (its README describes each file in full). `
 
 - Clear space is the dot's diameter (12% of the mark) on every side. Smallest size is 16 px.
 - One app mark per place. The unified 44 px title bar carries no mark on any platform. No attribution line is added to pull requests.
-- Planner and Notes share the ink dot at 12 o'clock; Notes adds two text lines. Other apps use their own glyph, a free dot position (eight, 45° apart; four are taken) and an accent from `c1` to `c4`. Never grey, red or amber.
+- Planner and Notes share the ink dot at 12 o'clock; Notes adds two text lines. Other apps use their own glyph, a free dot position (eight, 45° apart; five are taken) and an accent from `c1` to `c4`. Never grey, red or amber.
 - Never recolour the dot, stretch the mark, or add a shadow, outline or gradient.
 - Copyright line in About panels: "© 2026 Anh Dang".
 
