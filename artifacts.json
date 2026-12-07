@@ -14,7 +14,8 @@
     {"file": "artifacts/platform-plan.html", "title": "Orbyn Platform Plan", "url": "https://claude.ai/artifact/BBhxZSmXRg1DawhLVRbsNc"},
     {"file": "artifacts/recap-designs.html", "title": "Orbyn Recap Designs", "url": "https://claude.ai/artifact/C3n35ErN6oVwLMTmVFSAZ4"},
     {"file": "artifacts/recap-motion.html", "title": "Orbyn Recap Motion", "url": "https://claude.ai/artifact/2Mdz6uEMSyYo4y2LjZbBqs"},
-    {"file": "artifacts/engineering-phase-0.html", "title": "Engineering Redesign Phase 0", "url": "https://claude.ai/artifact/3wm55rnLNQG4YQwCvQQDLq"}
+    {"file": "artifacts/engineering-phase-0.html", "title": "Engineering Redesign Phase 0", "url": "https://claude.ai/artifact/3wm55rnLNQG4YQwCvQQDLq"},
+    {"file": "artifacts/compute-designs.html", "title": "Orbyn Compute Designs"}
   ],
   "not_here": [
     {"title": "Orbyn Product Line Plan", "url": "https://claude.ai/artifact/ARvZq9n6jayX42VGaAcibJ", "why": "Claude Docs document; content lives in the Docs service"},

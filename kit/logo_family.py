@@ -16,9 +16,10 @@ PRODUCTS = {
     'notes':       ('Orbyn Notes',       'notes-logo',       'Orbyn-Notes',       0,   None,      None,      'lines'),
     'studio':      ('Orbyn Studio',      'studio-logo',      'Orbyn-Studio',      225, '#a855f7', '#c084fc', 'play'),
     'account':     ('Orbyn Account',     'account-logo',     'Orbyn-Account',     315, '#f97316', '#fb923c', 'person'),
+    'compute':     ('Orbyn Compute',     'compute-logo',     'Orbyn-Compute',     135, '#16a34a', '#4ade80', 'cores'),
     'orbyn':       ('Orbyn',             'orbyn-logo',       'Orbyn',             None, None,     None,      None),
 }
-BUILD = ['planner', 'notes', 'studio', 'account', 'orbyn']   # engineering is built by kit/logo_engineering.py
+BUILD = ['planner', 'notes', 'studio', 'account', 'compute', 'orbyn']   # engineering is built by kit/logo_engineering.py
 
 # glyphs on the 512 grid (ring centre 256,256). ('line', x1,y1,x2,y2) ('poly', pts) ('tri', pts) ('dotc', cx,cy,r) ('arc', x1,y1,x2,y2,r)
 GLYPH = {
@@ -26,6 +27,7 @@ GLYPH = {
     'lines':  [('line', 208, 226, 304, 226), ('line', 208, 286, 270, 286)],
     'play':   [('tri', [(228, 212), (228, 300), (304, 256)])],
     'person': [('dotc', 256, 216, 28), ('dome', 208, 322, 304, 322, 48)],
+    'cores':  [('dotc', 224, 224, 21), ('dotc', 288, 224, 21), ('dotc', 224, 288, 21), ('dotc', 288, 288, 21)],
 }
 
 def fmt(v):
@@ -85,22 +87,128 @@ def svg(w, h, vb, inner, title):
 
 
 def render_svg(source, destination, width, height=None):
-    """Use librsvg when available, or the portable resvg-py wheel."""
+    """Use librsvg when available, Playwright Chrome via PLAYWRIGHT_MODULE, or resvg-py."""
     if shutil.which('rsvg-convert'):
         args = ['rsvg-convert', '-w', str(width)]
         if height is not None:
             args += ['-h', str(height)]
         subprocess.run(args + [source, '-o', destination], check=True)
+    elif os.environ.get('PLAYWRIGHT_MODULE') and shutil.which('node'):
+        h = height if height is not None else width
+        js = (
+            "const fs=require('fs'),pw=require(process.env.PLAYWRIGHT_MODULE);"
+            "(async()=>{"
+            "const b=await pw.chromium.launch({channel:'chrome',headless:true});"
+            "const p=await b.newPage({viewport:{width:%d,height:%d},deviceScaleFactor:1});"
+            "const s=fs.readFileSync(process.argv[1],'utf8');"
+            "await p.setContent('<!doctype html><html><head><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden}svg{display:block;width:100vw;height:100vh}</style></head><body>'+s+'</body></html>');"
+            "await p.screenshot({path:process.argv[2],omitBackground:true});"
+            "await b.close();"
+            "})().catch(e=>{console.error(e);process.exit(1);});"
+        ) % (width, h)
+        subprocess.run(['node', '-e', js, source, destination], check=True)
     else:
         import resvg_py
         with open(destination, 'wb') as output:
             output.write(resvg_py.svg_to_bytes(svg_path=source, width=width, height=height))
 
 
+def _decode_png_rgba(path):
+    """Decode an 8-bit RGBA PNG into (width, height, raw_png_bytes, top_down_rgba_rows)."""
+    import struct, zlib
+    data = open(path, 'rb').read()
+    pos, idat = 8, []
+    w = h = bd = ct = 0
+    while pos < len(data):
+        length, ctype = struct.unpack('>I4s', data[pos:pos + 8])
+        chunk = data[pos + 8:pos + 8 + length]
+        pos += 12 + length
+        if ctype == b'IHDR':
+            w, h, bd, ct = struct.unpack('>IIBB', chunk[:10])
+        elif ctype == b'IDAT':
+            idat.append(chunk)
+        elif ctype == b'IEND':
+            break
+    if bd != 8 or ct != 6:
+        return w, h, data, None
+    raw = zlib.decompress(b''.join(idat))
+    stride = w * 4
+    rows = []
+    prev = bytes(stride)
+    idx = 0
+    for _ in range(h):
+        flt = raw[idx]
+        idx += 1
+        row = bytearray(raw[idx:idx + stride])
+        idx += stride
+        if flt == 1:
+            for i in range(4, stride):
+                row[i] = (row[i] + row[i - 4]) & 0xff
+        elif flt == 2:
+            for i in range(stride):
+                row[i] = (row[i] + prev[i]) & 0xff
+        elif flt == 3:
+            for i in range(stride):
+                a = row[i - 4] if i >= 4 else 0
+                row[i] = (row[i] + ((a + prev[i]) >> 1)) & 0xff
+        elif flt == 4:
+            for i in range(stride):
+                a = row[i - 4] if i >= 4 else 0
+                b = prev[i]
+                c = prev[i - 4] if i >= 4 else 0
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                pr = a if (pa <= pb and pa <= pc) else (b if pb <= pc else c)
+                row[i] = (row[i] + pr) & 0xff
+        rows.append(bytes(row))
+        prev = rows[-1]
+    return w, h, data, rows
+
+
+def _write_ico_pure(destination, frames):
+    """Write a standard Windows .ico (32-bpp DIB for <256, PNG for >=256) using Python stdlib."""
+    import struct
+    payloads = []
+    for path in frames:
+        w, h, raw_png, rows = _decode_png_rgba(path)
+        if w >= 256 or h >= 256 or rows is None:
+            payloads.append((w, h, raw_png))
+        else:
+            and_stride = ((w + 31) // 32) * 4
+            xor = bytearray()
+            and_mask = bytearray()
+            for y in range(h - 1, -1, -1):
+                r = rows[y]
+                row_and = bytearray(and_stride)
+                for x in range(w):
+                    off = x * 4
+                    red, green, blue, alpha = r[off], r[off + 1], r[off + 2], r[off + 3]
+                    xor.extend((blue, green, red, alpha))
+                    if alpha == 0:
+                        row_and[x >> 3] |= 0x80 >> (x & 7)
+                and_mask.extend(row_and)
+            bih = struct.pack('<IIIHHIIIIII', 40, w, h * 2, 1, 32, 0, len(xor) + len(and_mask), 0, 0, 0, 0)
+            payloads.append((w, h, bih + bytes(xor) + bytes(and_mask)))
+    header = struct.pack('<HHH', 0, 1, len(payloads))
+    offset = 6 + 16 * len(payloads)
+    entries = []
+    for w, h, blob in payloads:
+        entries.append(struct.pack('<BBBBHHII', 0 if w >= 256 else w, 0 if h >= 256 else h, 0, 0, 1, 32, len(blob), offset))
+        offset += len(blob)
+    with open(destination, 'wb') as out:
+        out.write(header + b''.join(entries) + b''.join(blob for _, _, blob in payloads))
+
+
 def icon_container(destination, frames, format_name):
-    """Pillow writes the same icon containers on Windows, macOS and Linux."""
-    from contextlib import ExitStack
-    from PIL import Image
+    """Pillow writes the same icon containers on Windows, macOS and Linux, with stdlib ICO fallback."""
+    try:
+        from contextlib import ExitStack
+        from PIL import Image
+    except ImportError:
+        if format_name == 'ICO':
+            _write_ico_pure(destination, frames)
+            return
+        raise
     with ExitStack() as stack:
         images = [stack.enter_context(Image.open(path)) for path in frames]
         largest = max(images, key=lambda image: image.width)
@@ -219,6 +327,8 @@ def build(pk):
     else:
         dotel = ''
     glyph_fav = glyph_svg(gk, 16, 16, 10.6 / 124.5, 2.4, '#000').replace('stroke="#000"', 'class="k"').replace('fill="#000"', 'class="f"')
+    if gk == 'cores':
+        glyph_fav = glyph_fav.replace('class="f"', 'class="f" stroke-width="0"')
     glyph_fav = glyph_fav.replace('<polygon ', '<polygon class="f" ').replace('class="f" points', 'points')
     fav = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img"><title>%s</title>'
            '<style>.t{fill:%s}.k{stroke:%s;fill:none}.f{fill:%s;stroke:%s}.d{fill:%s}'
@@ -234,15 +344,27 @@ def build(pk):
         subprocess.run(['magick'] + fav_frames + [P('favicon.ico')], check=True)
     else:
         icon_container(P('favicon.ico'), fav_frames, 'ICO')
+    if pk == 'compute':
+        tauri = P('tauri')
+        os.makedirs(tauri, exist_ok=True)
+        render('tile-32-light.svg', os.path.join(tauri, '32x32.png'), 32)
+        render('app-icon-1024-light.svg', os.path.join(tauri, '128x128.png'), 128)
+        render('app-icon-1024-light.svg', os.path.join(tauri, '128x128@2x.png'), 256)
+        render('app-icon-1024-light.svg', os.path.join(tauri, 'icon.png'), 512)
+        shutil.copyfile(P(fp + '.icns'), os.path.join(tauri, 'icon.icns'))
+        shutil.copyfile(P(fp + '.ico'), os.path.join(tauri, 'icon.ico'))
+        render('tray-template.svg', os.path.join(tauri, 'tray.png'), 32)
     shutil.rmtree(tmp)
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--product', action='append', choices=BUILD, help='Build only this product (repeatable).')
+    parser.add_argument('--no-sheet', action='store_true', help='Skip rebuilding assets/family-sheet.*.')
     args = parser.parse_args()
     for pk in args.product or BUILD:
         build(pk)
-    sheet()
+    if not args.no_sheet:
+        sheet()
 
 # family sheet: all six marks, light and dark, big and small
 def sheet():
