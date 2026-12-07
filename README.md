@@ -10,6 +10,7 @@ Public design library for the Orbyn product line (`designs.orbyn.dev`): standalo
 - `previews/` — iframe previews used by the `orbyn.dev` Designs page (`artifacts/orbyn-dev-designs.html`).
 - `assets/` — Orbyn product marks and icon exports (`assets/README.md`).
 - `briefs/` — shared design-match rules and feature briefs (`briefs/engineering-design-match/BRIEF.md`).
+- `briefs/orbyn-house-rules.md` — shared Orbyn UI/UX house rules across all product repositories.
 - `kit/` — Python generators and pass scripts that build or update pages in `artifacts/`.
 - `tools/pr-preview/` — Playwright-based renderer and test suite that screenshots changed frames in Light, Dark, and Dim for pull request review; see [CONTRIBUTING.md](CONTRIBUTING.md).
 - `audit/` — design parity and copy-audit notes.
