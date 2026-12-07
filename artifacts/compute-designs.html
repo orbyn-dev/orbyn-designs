@@ -291,6 +291,30 @@ section>p{margin:0;color:var(--ink2);max-width:80ch}
 .mk-row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
 .mkt{display:inline-grid;place-items:center;border:1px solid var(--line);flex:none}
 .pair-code-value{font-size:16px;font-weight:500;letter-spacing:.08em;color:var(--t1);background:var(--main);border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+/* Pass 584: Compute responsive & mobile matrix */
+.pill.planned{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;background:transparent;border:1px solid var(--rule);color:var(--ink3);font-size:11.5px;font-weight:500;letter-spacing:0;white-space:nowrap}
+.c584-row1{display:grid;grid-template-columns:390px minmax(0,1fr);gap:20px;align-items:start}
+.c584-row2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.c584-col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.c584-cap{font-size:12px;color:var(--t3)}
+.c584-frame{position:relative;border:1px solid var(--line2);border-radius:12px;background:var(--main);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.c584-bar{height:44px;padding:0 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;background:var(--main);flex:none}
+.c584-tap{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;color:var(--t2);flex:none}
+.c584-scrim{position:absolute;inset:0;background:rgba(0,0,0,.3);z-index:2}
+.c584-drawer{position:absolute;top:0;left:0;bottom:0;width:224px;background:var(--bg);border-right:1px solid var(--line2);z-index:3;padding:10px 8px;display:flex;flex-direction:column;gap:2px}
+.c584-focus{outline:2px solid var(--t1);outline-offset:-2px;background:var(--sel);color:var(--t1)}
+.c584-stack-slider{display:flex;flex-direction:column;gap:6px;padding:8px 0;border-top:1px solid var(--line);min-width:0}
+.c584-stack-slider:first-of-type{border-top:0}
+.c584-stack-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--t2)}
+.c584-stack-top b{font-family:var(--mono);color:var(--t1);font-weight:500}
+.c584-strip{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--bg);overflow-x:auto;scrollbar-width:none;flex:none}
+.c584-strip::-webkit-scrollbar{display:none}
+.c584-chip{flex-shrink:0;min-height:36px;padding:0 11px;border-radius:999px;border:1px solid var(--line);color:var(--t2);font-size:12px;display:inline-flex;align-items:center;white-space:nowrap}
+.c584-chip.on{background:var(--sel);border-color:var(--line2);color:var(--t1);font-weight:500}
+.c584-wrap-path{font-family:var(--mono);font-size:11px;color:var(--t3);overflow-wrap:anywhere;word-break:break-word}
+.c584-sheet{margin-top:auto;background:var(--main);border-top:1px solid var(--line2);border-radius:16px 16px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.22);display:flex;flex-direction:column;z-index:3}
+.c584-grab{width:36px;height:4px;border-radius:999px;background:var(--line2);margin:8px auto 4px}
+.c584-safe-bar{background:var(--main);border-top:1px solid var(--line);padding:10px 12px 18px;display:flex;align-items:center;gap:8px}
 </style>
 </head>
 <body>
@@ -387,6 +411,7 @@ section>p{margin:0;color:var(--ink2);max-width:80ch}
         <a href="#compute-settings-account">Settings: Account</a>
         <a href="#compute-settings-appearance-mcp">Settings: Appearance &amp; MCP</a>
         <a href="#compute-web-dashboard">Web Dashboard</a>
+        <a href="#compute-responsive-mobile">Responsive · 768 to 390</a>
         <a href="#compute-tokens-and-icons">Tokens, Icons &amp; Marks</a>
       </nav>
     </div>
@@ -1046,6 +1071,105 @@ test result: ok. 2 passed; 0 failed; 0 ignored</pre>
             </div>
           </div>
         </main>
+      </div>
+    </div>
+  </section>
+
+  <p class="group-h">Responsive &amp; Mobile Matrix</p>
+
+  <section id="compute-responsive-mobile">
+    <h2>Responsive · 768 to 390<span class="pill planned">Planned</span></h2>
+    <p>6-viewport responsive contracts for Orbyn Compute: &lt;= 767 px auto-collapsed slide-over drawer + scrim with 2 px focus clearance, &lt;= 820 px stacked <code>Jobs &amp; Logs</code> (<code>.jobs-grid</code> + wrapping <code>.ph .acts</code>), &lt;= 560 px stacked <code>This Machine</code> resource sliders, horizontal mobile <code>Settings</code> strip with <code>overflow-wrap: anywhere</code>, and 390×844 safe-area <code>TerminalDrawer</code> / <code>RunJobModal</code> sheets.</p>
+    <div class="stage">
+      <div class="app sheetonly">
+        <div class="sheetpad">
+          <div class="c584-row1">
+            <div class="c584-col">
+              <span class="c584-cap">&lt;= 767 px · Auto-collapsed slide-over drawer + scrim (2 px focus clearance)</span>
+              <div class="c584-frame" style="height:404px">
+                <div class="c584-bar" style="opacity:.45"><span class="c584-tap"><svg class="ic"><use href="#i-sidebar"/></svg></span><b style="font-size:15px">Fleet</b></div>
+                <div style="padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px;opacity:.4"><div class="stat"><small>Nodes</small><b>3</b></div><div class="stat"><small>Ready</small><b>2</b></div></div>
+                <div class="c584-scrim" aria-hidden="true"></div>
+                <aside class="c584-drawer" aria-label="Mobile compute drawer">
+                  <div style="padding:2px;display:flex;flex-direction:column;gap:2px;flex:1">
+                    <div class="search" style="min-height:44px"><svg class="ic sm"><use href="#i-search"/></svg>Quick jump<kbd>⌘K</kbd></div>
+                    <div class="nav c584-focus" style="min-height:44px"><svg class="ic"><use href="#i-cpu"/></svg><span class="lbl">Fleet</span><span class="n">3</span></div>
+                    <div class="nav" style="min-height:44px"><svg class="ic"><use href="#i-laptop"/></svg><span class="lbl">This Machine</span><span class="dot green" style="margin-left:auto"></span></div>
+                    <div class="nav" style="min-height:44px"><svg class="ic"><use href="#i-term"/></svg><span class="lbl">Jobs &amp; Logs</span><span class="n">4</span></div>
+                    <div class="nav bottom" style="min-height:44px;border-top:1px solid var(--line);border-radius:0;padding-top:6px"><svg class="ic"><use href="#i-gear"/></svg><span class="lbl">Settings</span></div>
+                  </div>
+                </aside>
+              </div>
+            </div>
+            <div class="c584-col">
+              <span class="c584-cap">&lt;= 820 px · Stacked Jobs &amp; Logs (.jobs-grid + wrapping .ph .acts)</span>
+              <div class="c584-frame" style="height:404px">
+                <div class="ph" style="min-height:44px;padding:10px 16px;border-bottom:1px solid var(--line)">
+                  <h3 style="font-size:17px">Jobs &amp; Logs</h3>
+                  <div class="acts"><span class="ghost sm"><svg class="ic sm"><use href="#i-refresh"/></svg>Refresh</span><span class="btn sm"><svg class="ic sm"><use href="#i-plus"/></svg>Run Encrypted Job</span></div>
+                </div>
+                <div class="queue-bar" style="padding:8px 16px"><div class="queue-bar-stats"><span class="pillx green"><i class="dot green"></i>Active</span><span class="mono t2">2 / 32 queued</span></div><span class="ghost sm">Pause Queue</span></div>
+                <div style="padding:12px 16px;display:flex;flex-direction:column;gap:10px;flex:1;overflow:hidden">
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                    <div class="job-item on" style="border:1px solid var(--line2)"><div class="job-item-top"><span class="mono">4a91f20c</span><span class="pillx green">Running</span></div><span class="t3" style="font-size:11.5px">rust:1.86-slim · 3/4</span></div>
+                    <div class="job-item" style="border:1px solid var(--line)"><div class="job-item-top"><span class="mono">9c20e11b</span><span class="pillx">Done</span></div><span class="t3" style="font-size:11.5px">python:3.12 · 1/1</span></div>
+                  </div>
+                  <div class="card" style="padding:10px 12px;gap:6px">
+                    <div class="card-h"><h4>Job 4a91f20c · Shards</h4><span class="btn sm"><svg class="ic sm"><use href="#i-download"/></svg>Download All</span></div>
+                    <div class="kv"><span>shard-0 · MacBook Pro</span><b class="mono">4.2 s</b></div>
+                    <div class="kv"><span>shard-2 · MacBook Pro</span><b class="mono" style="color:var(--green)">Running</b></div>
+                  </div>
+                  <pre class="term" style="font-size:11px">[shard-0] running 42 tests ... ok (4.21s)
+[shard-1] running 38 tests ... ok (3.84s)</pre>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="c584-row2">
+            <div class="c584-col">
+              <span class="c584-cap">&lt;= 560 px · Stacked This Machine resource sliders</span>
+              <div class="c584-frame" style="height:360px;padding:14px 16px;gap:10px">
+                <div class="card-h"><h4>Active Resource Budget</h4><span class="pillx">max-width: 100%</span></div>
+                <div class="c584-stack-slider"><div class="c584-stack-top"><span>CPU cores</span><b>10 / 14</b></div><span class="slider-track" style="margin:4px 0"><i style="width:72%"></i></span></div>
+                <div class="c584-stack-slider"><div class="c584-stack-top"><span>CPU utilization cap</span><b>80%</b></div><span class="slider-track" style="margin:4px 0"><i style="width:80%"></i></span></div>
+                <div class="c584-stack-slider"><div class="c584-stack-top"><span>RAM cap</span><b>32 GiB</b></div><span class="slider-track" style="margin:4px 0"><i style="width:66%"></i></span></div>
+                <div class="c584-stack-slider"><div class="c584-stack-top"><span>Politeness mode</span><b>shared</b></div><div class="segx" style="width:100%;justify-content:space-between"><span>dedicated</span><span class="on">shared</span><span>idle_only</span></div></div>
+              </div>
+            </div>
+            <div class="c584-col">
+              <span class="c584-cap">&lt;= 767 px · Horizontal Settings strip + wrapped paths</span>
+              <div class="c584-frame" style="height:360px">
+                <div class="c584-bar"><span class="c584-tap"><svg class="ic"><use href="#i-sidebar"/></svg></span><b style="font-size:15px">Settings</b></div>
+                <div class="c584-strip" role="tablist" aria-label="Mobile settings categories"><span class="c584-chip">Account</span><span class="c584-chip">Appearance</span><span class="c584-chip on">MCP &amp; Agents</span><span class="c584-chip">About</span></div>
+                <div style="padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+                  <div class="card" style="padding:10px 12px;gap:6px"><div class="card-h"><h4>Windsurf</h4><span class="pillx">Not configured</span></div><span class="c584-wrap-path">~/.codeium/windsurf/mcp_config.json</span><span class="btn" style="min-height:44px;justify-content:center">Configure</span></div>
+                  <div class="card" style="padding:10px 12px;gap:6px"><div class="card-h"><h4>Antigravity</h4><span class="pillx green">Configured</span></div><span class="c584-wrap-path">~/.gemini/antigravity/mcp_config.json</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="c584-col">
+              <span class="c584-cap">390×844 · Safe-area TerminalDrawer / RunJobModal sheet</span>
+              <div class="c584-frame" style="height:360px;background:var(--bg)">
+                <div class="c584-bar" style="opacity:.45"><span class="c584-tap"><svg class="ic"><use href="#i-sidebar"/></svg></span><b>Fleet</b></div>
+                <div class="c584-scrim" aria-hidden="true"></div>
+                <div class="c584-sheet" role="dialog" aria-label="Mobile TerminalDrawer">
+                  <span class="c584-grab" aria-hidden="true"></span>
+                  <div style="padding:4px 12px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line)">
+                    <div style="min-width:0"><b style="font-size:13px;display:block">Remote Shell · M4 Max</b><span class="pillx green" style="margin-top:3px"><svg class="ic sm"><use href="#i-lock"/></svg>X25519</span></div>
+                    <span class="c584-tap" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></span>
+                  </div>
+                  <pre class="term-output" style="margin:10px 12px;padding:8px 10px;font-size:11px;border-radius:8px">$ df -h /work
+Filesystem   Size  Avail
+/dev/disk3  460G   218G</pre>
+                  <div class="c584-safe-bar">
+                    <span class="field mono" style="flex:1;min-height:44px">$ cargo test</span>
+                    <span class="btn" style="min-height:44px;padding:0 14px">Send</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
