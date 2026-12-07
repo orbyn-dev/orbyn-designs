@@ -1,6 +1,8 @@
 # Contributing to orbyn-designs
 
-Thank you for contributing to Orbyn's public design library. All changes go through pull requests reviewed by maintainers; nobody commits directly to `main`.
+Thank you for contributing to Orbyn's public design library (`designs.orbyn.dev`). All changes go through pull requests reviewed by maintainers; nobody commits directly to `main`.
+
+> **Scope:** `orbyn-designs` and `designs.orbyn.dev` exist **for engineers and contributors working on Orbyn products only** — not for third-party or unrelated products. Pull requests must serve an Orbyn product repository or shared Orbyn design spec, and Orbyn brand/logo marks remain protected by the Trademark Notice in [LICENSE](LICENSE).
 
 For broader Orbyn documentation and project guides, see [orbyn-doc](https://github.com/orbyn-dev/orbyn-doc).
 

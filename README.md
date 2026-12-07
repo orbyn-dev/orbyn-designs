@@ -1,6 +1,8 @@
 # orbyn-designs
 
-Public design library for the Orbyn product line: standalone HTML frame galleries, motion specs, shared design briefs, brand marks, and generator scripts.
+Public design library for the Orbyn product line (`designs.orbyn.dev`): standalone HTML frame galleries, motion specs, shared design briefs, brand marks, and generator scripts.
+
+> **Scope & intended use:** `orbyn-designs` and `designs.orbyn.dev` are maintained **for engineers and contributors working on Orbyn products only** — not as a design system, UI kit, or brand package for third-party or unrelated products. Orbyn names, product identities, and brand/logo marks remain reserved under the Trademark Notice in [LICENSE](LICENSE).
 
 ## Repository layout
 
@@ -66,6 +68,6 @@ Changes to `artifacts/`, `previews/`, `briefs/`, and `kit/` go through pull requ
 
 Three high-level planning documents live in the Docs service rather than as files in this repository (Product Line Plan, Monetization Plan, and Domains and Hosting Plan). They are listed under `not_here` in `artifacts.json`.
 
-## License
+## License & Scope
 
-Code, design HTML/CSS galleries, briefs, and documentation in this repository are licensed under the **MIT License** with a **Trademark Notice** covering Orbyn names and brand/logo marks under `assets/*-logo/` and `assets/family-sheet.*`. See [LICENSE](LICENSE) for full terms.
+`orbyn-designs` (`designs.orbyn.dev`) is published for engineers and contributors building Orbyn products, not for third-party or unrelated products. Code, design HTML/CSS galleries, briefs, and documentation in this repository are licensed under the **MIT License** with a **Trademark Notice** covering Orbyn names and brand/logo marks under `assets/*-logo/` and `assets/family-sheet.*`. See [LICENSE](LICENSE) for full terms.
