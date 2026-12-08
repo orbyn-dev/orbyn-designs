@@ -50,6 +50,7 @@ section>p{margin:0;color:var(--ink2);max-width:80ch}
   --red:#c22020;--red-bg:rgba(239,68,68,.07);--danger-bg:#d42a2a;--on-red:#fff;
   --green:#16a34a;--blue:#2563eb;
   --c1:#3b82f6;--c2:#16a34a;--c3:#a855f7;--c4:#f97316;
+  --elev:#ffffff;--cmdk-ring:rgba(0,0,0,.22);
   --sh-pop:0 10px 30px rgba(0,0,0,.14),0 0 0 1px var(--line2);
   --mk-bg:#f4f3ee;--mk-ink:#1a1a1a;
   position:relative;width:1160px;height:720px;background:var(--bg);color:var(--t1);
@@ -57,7 +58,7 @@ section>p{margin:0;color:var(--ink2);max-width:80ch}
   border:1px solid var(--rule);display:grid;grid-template-columns:var(--side-w,224px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);
 }
 .app[data-th="dark"]{
-  --bg:#000;--main:#0a0a0a;--raise:rgba(255,255,255,.05);--sel:rgba(255,255,255,.085);
+  --bg:#000;--main:#0a0a0a;--elev:#141414;--cmdk-ring:rgba(255,255,255,.26);--raise:rgba(255,255,255,.05);--sel:rgba(255,255,255,.085);
   --line:rgba(255,255,255,.075);--line2:rgba(255,255,255,.14);
   --t1:rgba(255,255,255,.94);--t2:rgba(255,255,255,.74);--t3:rgba(255,255,255,.56);--t4:rgba(255,255,255,.42);
   --btn:#fff;--btnt:#000;
@@ -69,7 +70,7 @@ section>p{margin:0;color:var(--ink2);max-width:80ch}
   --mk-bg:#101010;--mk-ink:#f4f3ee;
 }
 .app[data-th="dim"]{
-  --bg:#101010;--main:#161616;--raise:rgba(255,255,255,.04);--sel:rgba(255,255,255,.08);
+  --bg:#101010;--main:#161616;--elev:#1c1c1c;--cmdk-ring:rgba(255,255,255,.26);--raise:rgba(255,255,255,.04);--sel:rgba(255,255,255,.08);
   --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);
   --t1:rgba(255,255,255,.92);--t2:rgba(255,255,255,.78);--t3:rgba(255,255,255,.62);--t4:rgba(255,255,255,.48);
   --btn:#f2f2f2;--btnt:#101010;
@@ -108,7 +109,7 @@ section>p{margin:0;color:var(--ink2);max-width:80ch}
 .sbrail::after{content:"";width:2px;height:100%;background:color-mix(in srgb,var(--t1) 50%,transparent);opacity:0}
 .sbrail.active::after{opacity:1}
 .search{display:flex;align-items:center;gap:8px;height:32px;margin-bottom:4px;padding:0 10px;border:0;border-radius:9px;background:var(--raise);color:var(--t3);font-size:13px;width:100%}
-.search kbd{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--t4)}
+.search kbd{margin-left:auto;border:0;background:transparent;padding:0;font-family:var(--mono);font-variant-ligatures:none;font-size:10.5px;color:var(--t4)}
 .side-nav{display:flex;flex-direction:column;gap:1px;flex:1;min-height:0}
 .nav{height:28px;padding:0 8px;border-radius:8px;border:0;background:transparent;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--t2);flex:none}
 .nav.on{background:var(--sel);color:var(--t1)}
@@ -244,13 +245,22 @@ section>p{margin:0;color:var(--ink2);max-width:80ch}
 .term{font-family:var(--mono);font-size:11.5px;font-variant-ligatures:none;line-height:1.6;color:var(--t2);background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:10px 12px;white-space:pre-wrap;margin:0}
 
 /* Overlays inside frames */
-.cmdk-backdrop{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.32);display:flex;align-items:flex-start;justify-content:center;padding-top:90px}
-.cmdk{width:480px;background:var(--main);border:1px solid var(--line2);border-radius:12px;box-shadow:var(--sh-pop);overflow:hidden;display:flex;flex-direction:column}
-.cmdk-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);color:var(--t3)}
-.cmdk-list{display:flex;flex-direction:column;padding:6px;gap:2px}
-.cmdk-item{border-radius:8px;padding:8px 10px;display:flex;align-items:center;gap:10px;color:var(--t2);font-size:13px}
+.cmdk-backdrop{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.34);backdrop-filter:blur(2px);display:flex;align-items:flex-start;justify-content:center;padding-top:46px}
+.cmdk{width:min(560px,calc(100vw - 32px));max-width:calc(100% - 32px);background:var(--elev);border:1px solid var(--line2);border-radius:14px;box-shadow:var(--sh-pop);overflow:hidden;display:flex;flex-direction:column}
+.cmdk-search-wrap{padding:12px 12px 8px;border-bottom:1px solid var(--line)}
+.cmdk-input{height:36px;padding:0 12px;border-radius:10px;background:var(--raise);box-shadow:inset 0 0 0 1.5px var(--cmdk-ring);display:flex;align-items:center;gap:9px;color:var(--t3);font-size:13px}
+.cmdk-input .ic{width:16px;height:16px;stroke-width:1.5;color:var(--t3)}
+.cmdk-list{display:flex;flex-direction:column;padding:6px 8px 8px;gap:1px}
+.cmdk-grp{font-size:11.5px;font-weight:500;color:var(--t3);padding:8px 10px 4px}
+.cmdk-grp:first-child{padding-top:4px}
+.cmdk-item{height:36px;border-radius:9px;padding:0 10px;display:flex;align-items:center;gap:10px;color:var(--t2);font-size:13px}
+.cmdk-item .ic{width:16px;height:16px;stroke-width:1.5;color:var(--t3)}
 .cmdk-item.on{background:var(--sel);color:var(--t1)}
-.cmdk-hint{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--t3)}
+.cmdk-item.on .ic{color:var(--t1)}
+.cmdk-hint{margin-left:auto;font-family:var(--mono);font-variant-ligatures:none;font-size:11px;color:var(--t3)}
+.cmdk-foot{height:42px;padding:0 14px;border-top:1px solid var(--line);background:var(--raise);display:flex;align-items:center;gap:12px;font-size:11.5px;color:var(--t3)}
+.cmdk-fpair{display:inline-flex;align-items:center;gap:5px}
+.cmdk-k{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border-radius:5px;background:var(--elev);border:1px solid var(--line2);font-family:var(--mono);font-variant-ligatures:none;font-size:10.5px;color:var(--t2)}
 .toast-stack{position:absolute;right:16px;bottom:16px;z-index:25;display:flex;flex-direction:column;gap:8px;width:320px}
 .toast-card{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;background:var(--raise);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.22);backdrop-filter:blur(8px)}
 .toast-card.warn{border-color:var(--amber)}
@@ -469,7 +479,7 @@ section>p{margin:0;color:var(--ink2);max-width:80ch}
 
   <section id="compute-shell">
     <h2>App shell, overlay titlebar &amp; Quick jump (⌘K)<span class="pill beta">Beta</span></h2>
-    <p>Unified 44 px macOS overlay titlebar clearing traffic lights at (16, 24), `.tbi` collapse toggle (⌘\), resizable 224 px sidebar (180–420 px via `.sbrail`), `Quick jump` (⌘K) command palette, sticky `Settings`, and bottom-right `.toast-stack`.</p>
+    <p>Unified 44 px macOS overlay titlebar clearing traffic lights at (16, 24), `.tbi` collapse toggle (⌘\), resizable 224 px sidebar (180–420 px via `.sbrail`), borderless `Quick jump ⌘K` trigger (32 px, 9 px radius), Pass 596 `⌘K` command palette (`min(560px, calc(100vw - 32px))`, 14 px elevated surface, inset 36 px search with 1.5 px focus ring, sentence-case groups, 36 px rows, 42 px keycap footer), sticky `Settings`, and bottom-right `.toast-stack`.</p>
     <div class="stage">
       <div class="app">
         <div class="tb overlay"><div class="lights"><i></i><i></i><i></i></div><span class="tbi" aria-label="Toggle sidebar"><svg class="ic"><use href="#i-sidebar"/></svg></span></div>
@@ -496,14 +506,25 @@ section>p{margin:0;color:var(--ink2);max-width:80ch}
         </main>
         <div class="cmdk-backdrop">
           <div class="cmdk" role="dialog" aria-label="Quick jump">
-            <div class="cmdk-head"><svg class="ic sm"><use href="#i-search"/></svg><span style="color:var(--t1)">Jump to view, node, or action…</span><span class="mono t4">ESC</span></div>
+            <div class="cmdk-search-wrap"><div class="cmdk-input"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span>Search or jump…</span></div></div>
             <div class="cmdk-list">
-              <div class="cmdk-item on"><svg class="ic sm"><use href="#i-cpu"/></svg><span>Go to Fleet</span><span class="cmdk-hint">G F</span></div>
-              <div class="cmdk-item"><svg class="ic sm"><use href="#i-laptop"/></svg><span>Go to This Machine</span><span class="cmdk-hint">G M</span></div>
-              <div class="cmdk-item"><svg class="ic sm"><use href="#i-term"/></svg><span>Go to Jobs &amp; Logs</span><span class="cmdk-hint">G J</span></div>
-              <div class="cmdk-item"><svg class="ic sm"><use href="#i-plus"/></svg><span>Run new encrypted job</span><span class="cmdk-hint">⌘N</span></div>
-              <div class="cmdk-item"><svg class="ic sm"><use href="#i-pause"/></svg><span>Pause MacBook Pro (M4 Max)</span><span class="cmdk-hint">Node</span></div>
-              <div class="cmdk-item"><svg class="ic sm"><use href="#i-refresh"/></svg><span>Refresh fleet</span><span class="cmdk-hint">⌘R</span></div>
+              <div class="cmdk-grp">Actions</div>
+              <div class="cmdk-item on"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg><span>Toggle theme</span></div>
+              <div class="cmdk-item"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span>Run encrypted job</span></div>
+              <div class="cmdk-item"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg><span>Pause sharing</span></div>
+              <div class="cmdk-item"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg><span>Refresh daemon status</span></div>
+              <div class="cmdk-item"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg><span>Hide sidebar</span><span class="cmdk-hint">⌘\</span></div>
+              <div class="cmdk-grp">Navigate</div>
+              <div class="cmdk-item"><svg class="ic" aria-hidden="true"><use href="#i-cpu"/></svg><span>Fleet</span></div>
+              <div class="cmdk-item"><svg class="ic" aria-hidden="true"><use href="#i-laptop"/></svg><span>This Machine</span></div>
+              <div class="cmdk-item"><svg class="ic" aria-hidden="true"><use href="#i-term"/></svg><span>Jobs &amp; Logs</span></div>
+              <div class="cmdk-grp">Settings</div>
+              <div class="cmdk-item"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span>Account</span></div>
+            </div>
+            <div class="cmdk-foot">
+              <span class="cmdk-fpair"><kbd class="cmdk-k">↑</kbd><kbd class="cmdk-k">↓</kbd><span>Navigate</span></span>
+              <span class="cmdk-fpair"><kbd class="cmdk-k">Enter</kbd><span>Select</span></span>
+              <span class="cmdk-fpair"><kbd class="cmdk-k">Esc</kbd><span>Close</span></span>
             </div>
           </div>
         </div>
