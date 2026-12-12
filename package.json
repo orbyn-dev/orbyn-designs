@@ -1,0 +1,16 @@
+{
+  "name": "orbyn-designs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "catalog:extract": "node tools/catalog/cli.mjs extract",
+    "catalog:build": "node tools/catalog/cli.mjs build",
+    "catalog:verify": "node tools/catalog/cli.mjs verify",
+    "catalog:query": "node tools/catalog/cli.mjs query",
+    "studio:dev": "node studio/scripts/dev.mjs",
+    "studio:build": "npm --prefix studio run build",
+    "studio:macos": "bash studio/scripts/build-macos-app.sh",
+    "studio:start": "node studio/server/index.mjs",
+    "test": "node --test tools/pr-preview/sections.test.mjs tools/catalog/catalog.test.mjs studio/server/server.test.mjs"
+  }
+}

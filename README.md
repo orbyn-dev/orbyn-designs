@@ -12,6 +12,8 @@ Public design library for the Orbyn product line (`designs.orbyn.dev`): standalo
 - `briefs/` — shared design-match rules and feature briefs (`briefs/engineering-design-match/BRIEF.md`).
 - `briefs/orbyn-house-rules.md` — shared Orbyn UI/UX house rules across all product repositories.
 - `kit/` — Python generators and pass scripts that build or update pages in `artifacts/`.
+- `studio/` — local Design Manager web app, Node server, and native macOS wrapper (`Orbyn Designs.app`).
+- `tools/catalog/` — frame catalog extractor, builder, and verifier (`catalog/`, generated locally and gitignored).
 - `tools/pr-preview/` — Playwright-based renderer and test suite that screenshots changed frames in Light, Dark, and Dim for pull request review; see [CONTRIBUTING.md](CONTRIBUTING.md).
 - `audit/` — design parity and copy-audit notes.
 
@@ -55,6 +57,28 @@ When implementing or updating UI in an Orbyn product repository:
   - [orbyn-planner](https://github.com/orbyn-dev/orbyn-planner)
   - [orbyn-notes](https://github.com/orbyn-dev/orbyn-notes)
   - [orbyn-recap](https://github.com/orbyn-dev/orbyn-recap)
+
+## Building Orbyn Designs.app
+
+`studio/` provides a local Design Manager UI and native macOS wrapper (`Orbyn Designs.app`) backed by `tools/catalog/`.
+
+1. **Install dependencies:**
+   ```bash
+   npm --prefix studio install
+   ```
+2. **Extract the local catalog** (generates the gitignored `catalog/` directory from `artifacts/*.html`):
+   ```bash
+   npm run catalog:extract
+   ```
+3. **Run in development mode** (Vite UI + local Node API server):
+   ```bash
+   npm run studio:dev
+   ```
+4. **Build and install `/Applications/Orbyn Designs.app` on macOS** (requires Node.js and Xcode Command Line Tools for `swiftc`):
+   ```bash
+   npm run studio:macos
+   ```
+   By default, the app maintains a shallow mirror of `main` under `~/Library/Application Support/Orbyn Designs/orbyn-designs-mirror/`. Use **File → Open Designs Folder…** to browse a local checkout after running `npm run catalog:extract`.
 
 ## Edit and publish workflow
 
