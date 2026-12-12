@@ -1,0 +1,7 @@
+/catalog/
+node_modules/
+/studio/dist/
+/studio/build/
+/studio/dist-macos/
+*.app
+.DS_Store
