@@ -1,3 +1,5 @@
+crew-goal-setup-narrow
+crew-goal-setup-wide
 crew-goal-stages-narrow
 crew-goal-stages-wide
 crew-goal-timeline-narrow
@@ -54,6 +56,8 @@ crew-step-watch-pending
 crew-step-watch-paused
 crew-step-watch-failed
 crew-step-watch-secondary
+crew-step-watch-blocked
+crew-step-watch-assigned
 crew-step-watch-handoff
 crew-step-watch-recovered
 crew-step-watch-stale
@@ -67,15 +71,22 @@ crew-step-watch-stopped
 crew-step-watch-activity
 crew-step-watch-narrow
 eng2-activity
+eng2-activity-outcome
 eng2-activity-failure
+eng2-plan-receipt
 eng2-skill-loaded
 eng2-run-gate
+eng2-quick-jump
+eng2-step-search
 eng2-project-overview
 eng2-session
 eng2-session-narrow
 eng2-plan-attach
 eng2-plan-active
+eng2-plan-continue
 eng2-plan-revise
+eng2-plan-dependencies
+eng2-plan-draft
 eng2-plan-detach
 eng2-plan-compare
 eng2-plan-conflict
@@ -91,6 +102,8 @@ eng2-issues
 eng2-investigation
 eng2-settings
 eng2-settings-search
+eng2-settings-reset
+eng2-settings-links
 eng2-crew
 eng2-bot-motion
 eng2-states
