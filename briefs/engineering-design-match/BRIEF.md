@@ -51,6 +51,19 @@ constraints and editable checklist. Above the form show “Future Solo turns in 
 Saving starts no work.” A failed load offers Retry.
 The latest revision must match when saving, detaching or handing off a step. Preserve a conflicting draft for comparison.
 
+**Read step details.** In [the saved checklist](../../artifacts/engineer-designs.html#eng2-plan-dependencies),
+expand **Step details** with Enter or Space. Name the disclosure “Step details for” followed by the step title.
+Show direct prerequisites and dependent steps by title and status. Wrap long text. Show only this step’s acceptance
+check and private evidence note when present. Opening the disclosure shares nothing and changes no progress.
+A note doesn’t prove verification. Reset disclosures on a new revision and keep search focus on the matched row.
+
+**Older Crew assignment.** If Crew still holds step 2 from revision 2, replace **No active Crew handoff** with
+**Assigned to Crew · Revision 2 (earlier revision)**, linked to the task in this project. Explain “This handoff used
+the earlier step details.” Match the plan and step IDs even as their
+titles change. Step 3 is blocked, so omit **Next step** in this variant. When checking ownership or when the
+read fails or is unavailable, use **First open step** for orientation and show **Checking Crew ownership…** or
+**Crew ownership unavailable** in the details. Only a fresh read can establish that no active task holds the step.
+
 **Follow the saved plan.** With no steps, show the title alone. With every step checked, end the line with
 **All steps checked**. On narrow screens keep the line as a single truncated label and show its full text in
 the Session menu entry. Hide the line when detached. Use **Plan unavailable** for a temporary read failure.

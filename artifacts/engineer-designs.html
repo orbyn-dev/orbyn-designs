@@ -4667,10 +4667,38 @@ The log is the source of truth. Every run event is stored in <code>thread_events
     <div>Next step · Resolve two failed date edits</div>
     <div class="sc-block sc-stack">
       <b>Checklist</b>
-      <label class="sc-step"><input type="checkbox" checked>Check column order</label>
-      <label class="sc-step"><input type="checkbox">Resolve two failed date edits</label>
-      <label class="sc-step"><input type="checkbox" disabled>Verify the download</label>
-      <div class="sc-note">Waiting for Resolve two failed date edits</div>
+      <div class="sc-field">
+        <div class="sc-step"><input type="checkbox" checked disabled aria-label="Complete">Check column order</div>
+        <details><summary aria-label="Step details for Check column order">Step details</summary>
+          <div class="sc-steps sc-block"><div class="e2-caption">No active Crew handoff</div>
+            <div><b>Prerequisites</b><div class="e2-caption">None</div></div>
+            <div><b>Dependent steps</b><div class="e2-caption">None</div></div>
+          </div>
+        </details>
+      </div>
+      <div class="sc-field">
+        <div class="sc-step"><input type="checkbox" disabled aria-label="Open">Resolve two failed date edits</div>
+        <details open><summary aria-label="Step details for Resolve two failed date edits">Step details</summary>
+          <div class="sc-steps sc-block">
+            <div class="e2-caption">No active Crew handoff</div>
+            <div><b>Prerequisites</b><div class="e2-caption">None</div></div>
+            <div><b>Dependent steps</b><div>Verify the download · Open</div></div>
+            <div><b>Acceptance check</b><div>Export includes both dates and preserves column order.</div></div>
+            <div><b>Evidence note</b><div>The end date is still missing from the CSV.</div></div>
+            <div class="e2-caption">Private to this session and its draft files. A note doesn’t prove verification.</div>
+          </div>
+        </details>
+      </div>
+      <div class="sc-field">
+        <div class="sc-step"><input type="checkbox" aria-label="Open" disabled>Verify the download</div>
+        <div class="sc-note">Waiting for Resolve two failed date edits</div>
+        <details><summary aria-label="Step details for Verify the download">Step details</summary>
+          <div class="sc-steps sc-block"><div class="e2-caption">No active Crew handoff</div>
+            <div><b>Prerequisites</b><div>Resolve two failed date edits · Open</div></div>
+            <div><b>Dependent steps</b><div class="e2-caption">None</div></div>
+          </div>
+        </details>
+      </div>
     </div>
     <div class="sc-field sc-rule"><b>Plan step</b><div class="e2-input">Verify the download<svg class="ic e2-end" aria-hidden="true"><use href="#i-down"/></svg></div></div>
     <div class="e2-caption">Complete the prerequisites before marking this step complete or handing it off.</div>
