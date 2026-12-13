@@ -77,6 +77,16 @@ appear separately in the Team timeline. All examples use fictional records.
 | `crew-futures-review` | Keep task completion and independent verification separate. Show warnings and decisions above the original reviewer output. |
 | `crew-futures-narrow` | Keep comparison tables inside the dialog at 390 px. Allow vertical scrolling in all three themes. |
 
+### Checking Futures frame IDs
+
+From the Designs root, `npm test` checks all 13 IDs in the gallery, its navigation, this table and `ids.txt`.
+To check the app inventory too, pass its path explicitly. The test accepts any row order and reports missing,
+unexpected or duplicate IDs. Only the first table column counts, so a link in the prose cannot replace a row.
+
+```sh
+ORBYN_FUTURES_INVENTORY="/path/to/orbyn-engineering/docs/design-inventory.md" npm test
+```
+
 ## Where things are
 - App repo worktree: `<path-to-orbyn-engineering-wt>/design-shell` (branch feat/design-shell). Web UI is in web/.
 - Design source (the current Engineer Designs page): engineer-designs.html in this folder.

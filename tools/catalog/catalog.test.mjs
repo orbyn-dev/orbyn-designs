@@ -7,6 +7,7 @@ import crypto from "node:crypto";
 import {
   PRODUCTS,
   parseArtifact,
+  extractSectionsWithBounds,
   extractAll,
   assembleArtifact,
   buildArtifacts,
@@ -301,5 +302,36 @@ test("extractAll falls back unlisted artifacts/*.html gracefully to shared produ
     assert.match(preview, /<section id="future-one">/);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("Crew Futures frame IDs match the gallery, navigation and design indexes", () => {
+  // Pin the contract independently so deleting a frame everywhere still fails.
+  const expected = [
+    "entry", "setup", "preview", "paradox", "recorded", "history", "skills",
+    "rehearse", "combine", "conflict", "stress", "review", "narrow",
+  ].map((name) => `crew-futures-${name}`);
+  const read = (file) => fs.readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
+  const check = (source, ids) => {
+    const actual = ids.filter((id) => id.startsWith("crew-futures-"));
+    const missing = expected.filter((id) => !actual.includes(id));
+    const unexpected = actual.filter((id) => !expected.includes(id));
+    const duplicates = actual.filter((id, i) => actual.indexOf(id) !== i);
+    assert.deepEqual({ missing, unexpected, duplicates }, { missing: [], unexpected: [], duplicates: [] }, source);
+  };
+  const tableIds = (text) => Array.from(text.matchAll(/^\s*\|[ \t]*`([^`]+)`[ \t]*\|/gm), (m) => m[1]);
+
+  const html = read("artifacts/engineer-designs.html");
+  const { sections } = extractSectionsWithBounds(html);
+  check("Engineer Designs sections", sections.map(({ id }) => id));
+  const toc = html.match(/<nav\b[^>]*\bclass="toc"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+  assert.ok(toc, "Engineer Designs navigation is missing");
+  check("Engineer Designs navigation", Array.from(toc.matchAll(/<a\b[^>]*\shref="#([^"]+)"/g), (m) => m[1]));
+  check("BRIEF.md interaction rows", tableIds(read("briefs/engineering-design-match/BRIEF.md")));
+  check("ids.txt", read("briefs/engineering-design-match/ids.txt").split(/\r?\n/).map((id) => id.trim()));
+
+  const inventory = process.env.ORBYN_FUTURES_INVENTORY;
+  if (inventory !== undefined) {
+    check("App inventory rows", tableIds(fs.readFileSync(inventory, "utf8")));
   }
 });
