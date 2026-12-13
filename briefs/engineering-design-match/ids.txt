@@ -64,6 +64,8 @@ eng2-issues
 eng2-investigation
 eng2-settings
 eng2-settings-search
+eng2-settings-reset
+eng2-settings-links
 eng2-crew
 eng2-bot-motion
 eng2-states
