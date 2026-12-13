@@ -126,19 +126,19 @@ appear separately in the Team timeline. All examples use fictional records.
 
 | Frame | Interaction contract |
 | --- | --- |
-| `crew-futures-entry` | Show setup and local history as soon as loading finishes. Hide the action in Solo, scratch, removed, archived and remote contexts. |
+| `crew-futures-entry` | Show the inline Team timeline callout (“An earlier decision may be affected”) with one matched saved rule, its source, stale/missing evidence (“The restart check passed on the previous revision. The new format has not been checked.”) and actions (“Compare approaches”, “View original decision”, “Revise rule”). Show setup and local history as soon as loading finishes. Hide the action in Solo, scratch, removed, archived and remote contexts. |
 | `crew-futures-setup` | Choose an example and experiment. Closing the optional setting model restores the example. |
 | `crew-futures-preview` | Show the saved assumptions and originating thread notice when applicable. Allow stopping during startup, retrying a failed read, replacing stale inputs and copying the brief manually if clipboard access fails. |
 | `crew-futures-paradox` | Toggle the company default with the keyboard. Keep saving disabled until the owner selects a choice. |
-| `crew-futures-recorded` | Keep the original comparison visible next to the outcome of the saved rule. Copying a brief sends nothing. |
-| `crew-futures-history` | Reopen saved results across threads. Keep the device notice visible and confirm deletion before removing a record. |
-| `crew-futures-skills` | Show the checks even when a skill is excluded or missing. Distinguish an unavailable library from skill selection. Selection alone cannot establish that a worker read the skill. |
+| `crew-futures-recorded` | Distinguish a binding **Project rule** (applies to later Team work) from an **Example** (stays informational only) when saving, and show the supersession chain indicator (“Supersedes v1”). Keep the original comparison visible next to the outcome of the saved rule. Copying a brief sends nothing. |
+| `crew-futures-history` | Show version history and supersession badges, side-by-side conflicting project rules without silently choosing one, and missing/stale `Unknown` evidence alongside permanent deletion confirmation. Reopen saved results across threads and keep the device notice visible. |
+| `crew-futures-skills` | Show observed skill read-proof states (`Verified read`, `Unobserved`, `Unavailable`) and linked verification check status (`Verified`, `Unknown`). Show checks even when a skill is excluded or missing, and distinguish an unavailable library from skill selection. |
 | `crew-futures-rehearse` | Compare the typed and patch replays. Mark disagreement or an excluded candidate as Unknown. |
 | `crew-futures-combine` | Require at least two behaviors and compare both original models with the combined candidate. |
 | `crew-futures-conflict` | Show the conflicting requirements and return focus to the first option on revision. Record a custom rule without replay. |
 | `crew-futures-stress` | Report the first missed update that reproduces the failure from fresh saved state. |
 | `crew-futures-review` | Keep task completion and independent verification separate. Show warnings and decisions above the original reviewer output. |
-| `crew-futures-narrow` | Keep comparison tables inside the dialog at 390 px. Allow vertical scrolling in all three themes. |
+| `crew-futures-narrow` | Include the stacked inline affected-decision callout, `Project rule` vs `Example` state, and `Supersedes v1` indicator at 390 px with zero horizontal overflow. Keep comparison tables inside the dialog and allow vertical scrolling in all three themes. |
 
 ### Checking Futures frame IDs
 
