@@ -52,12 +52,12 @@ separate from live turn progress, linked sources and estimates. Show only confir
 | [`eng2-session`](../../artifacts/engineer-designs.html#eng2-session) | One Session button opens the popover. Hide empty groups. Keep errors visible with Retry. Collapse merged work. |
 | [`eng2-session-narrow`](../../artifacts/engineer-designs.html#eng2-session-narrow) | At narrow widths use one sheet. Close returns to the originating message. Paths and values wrap. |
 | [`eng2-plan-attach`](../../artifacts/engineer-designs.html#eng2-plan-attach) | Use as session plan opens a proposal for review. Attach plan starts a new checklist. Saving does not start a run. |
-| [`eng2-plan-active`](../../artifacts/engineer-designs.html#eng2-plan-active) | Save completion explicitly. Running tests and passing them are separate facts. Preserve the accepted plan across turns. |
+| [`eng2-plan-active`](../../artifacts/engineer-designs.html#eng2-plan-active) | Show the saved plan title, checked fraction and first open step under the thread title. Open Session from that line on desktop. Keep the saved checklist separate from a turn’s progress. |
 | [`eng2-plan-revise`](../../artifacts/engineer-designs.html#eng2-plan-revise) | Keep stable step IDs when editing. Show validation beside the affected field and preserve the draft on failure. |
 | [`eng2-plan-detach`](../../artifacts/engineer-designs.html#eng2-plan-detach) | Detach only the displayed revision. Preserve the original message, revision history and work already in progress. |
 | [`eng2-plan-compare`](../../artifacts/engineer-designs.html#eng2-plan-compare) | Compare the selected revisions by stable step ID. Show added, changed and removed items in text. Stack the pair on narrow screens. |
 | [`eng2-plan-conflict`](../../artifacts/engineer-designs.html#eng2-plan-conflict) | On conflict, preserve the draft. Never overwrite, silently merge or auto-submit. Read the latest revision before saving again. |
-| [`eng2-crew-handoff`](../../artifacts/engineer-designs.html#eng2-crew-handoff) | Share only the selected step, constraints and evidence. Builder stays responsible until Reviewer accepts. Recheck the revision before delivery. |
+| [`eng2-crew-handoff`](../../artifacts/engineer-designs.html#eng2-crew-handoff) | Show Start a crew and the later Session view in sequence. Preview the goal and brief. Only the selected step and constraints go to the first worker. Refresh handoffs reads task status without dispatching work. |
 | [`eng2-crew-activity`](../../artifacts/engineer-designs.html#eng2-crew-activity) | Distinguish same-role workers on a shared assignment. Show their reported outcomes and individual evidence. Mark partial sources, retry and load older activity without losing earlier rows. |
 | [`eng2-run-diagram`](../../artifacts/engineer-designs.html#eng2-run-diagram) | Crew Activity → Diagram this run. Use loaded, explicit bot and task IDs only. Keep a source fallback, per-link evidence, edited labels on regeneration and a shapes-only SVG download. Verify Light, Dark and Dim. |
 | [`eng2-draft-missing`](../../artifacts/engineer-designs.html#eng2-draft-missing) | Choose a replacement explicitly. Keep the original draft and files until the person sends or discards them. |
@@ -76,7 +76,21 @@ and **Attach plan**. A saved plan shows the current revision and checklist, with
 from the second revision, **Detach plan** and **Revise plan**. The first attachment sets a title, Markdown,
 constraints and editable checklist. Above the form show “Future Solo turns in this thread use the saved plan as context.
 Saving starts no work.” A failed load offers Retry.
-The latest revision must match when saving or detaching. Show the conflict before changing the current owner or sending a handoff.
+The latest revision must match when saving, detaching or handing off a step. Preserve a conflicting draft for comparison.
+
+**Follow the saved plan.** With no steps, show the title alone. With every step checked, end the line with
+**All steps checked**. On narrow screens keep the line as a single truncated label and show its full text in
+the Session menu entry. Hide the line when detached. Use **Plan unavailable** for a temporary read failure.
+Keep **Fork plan…** and **Export Markdown** beside revision actions where supported. Restoring an earlier
+revision opens a draft for review. It never replaces a different active plan.
+
+**Reconcile handoffs.** Show **Crew handoffs** only for recorded assignments in this trusted project.
+Match an open step by plan and step IDs. An active task still reserves the same step across revisions.
+Use **Earlier handoff** for historical rows without borrowing a title from today’s checklist. Preserve these
+rows after detach. Label active and ended tasks separately from dispatch claims and engine starts. Neither
+confirms acceptance or changes the checklist. A stale active assignment without a start shows why dispatch
+is blocked. **View Crew task** opens that exact task. **Retry handoffs** retries a failed read only. Warn
+before detaching if work may continue. Never send another handoff while the assignment read is unresolved.
 
 ## Team setup in chat
 
