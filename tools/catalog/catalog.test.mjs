@@ -434,3 +434,28 @@ test("private plan drafts keep local file review separate from saving the sessio
   assert.match(draft, /discards unsaved edits[\s\S]*no work starts[\s\S]*Cancel[\s\S]*Replace editor contents/);
   assert.doesNotMatch(review, /Save revision|Use as session plan|Start run|plan-t-done-1/);
 });
+
+test("session plan prerequisites explain cycles and prevent premature completion and Crew handoff", () => {
+  const read = (file) => fs.readFileSync(new URL("../../" + file, import.meta.url), "utf8");
+  const id = "eng2-plan-dependencies";
+  const html = read("artifacts/engineer-designs.html");
+  const brief = "briefs/engineering-design-match/";
+  assert.equal(read(brief + "ids.txt").split(/\r?\n/).filter((line) => line === id).length, 1);
+  assert.ok(read(brief + "BRIEF.md").includes("engineer-designs.html#" + id));
+  assert.ok(html.includes('href="#' + id + '"'));
+  const start = html.indexOf('<section id="' + id + '">');
+  const end = html.indexOf("</section>", start);
+  assert.ok(start >= 0 && end > start);
+  const { frames } = parseArtifact(html.slice(start, end + "</section>".length), {
+    product: "engineer", artifact: "engineer-designs",
+  });
+  const [editor, summary] = frames.get(id).split("<strong>Session plan</strong>");
+  assert.deepEqual(editor.match(/Prerequisites for step \d/g), [1, 2, 3].map((n) => "Prerequisites for step " + n));
+  assert.match(editor, /Prerequisites for step 2[\s\S]*disabled>Verify the download[\s\S]*This would create a cycle/);
+  const options = editor.split("Prerequisites for step 3")[1].split("</details>")[0];
+  assert.match(options, /Select steps that must be complete first[\s\S]*checked>Resolve two failed date edits/);
+  assert.doesNotMatch(options, /Verify the download/);
+  assert.match(editor, /aria-label="Complete step 3" disabled/);
+  assert.match(summary, /Next step · Resolve two failed date edits[\s\S]*disabled>Verify the download/);
+  assert.match(summary, /Waiting for Resolve two failed date edits[\s\S]*disabled>Hand off to Crew/);
+});

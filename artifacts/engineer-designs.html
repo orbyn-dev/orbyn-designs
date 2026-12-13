@@ -3689,6 +3689,7 @@ button.cg-row {
 <a href="#eng2-plan-active">Session plan · Active checklist</a>
 <a href="#eng2-plan-continue">Session plan · Continue in new session</a>
 <a href="#eng2-plan-revise">Session plan · Save revision</a>
+<a href="#eng2-plan-dependencies">Session plan · Prerequisites</a>
 <a href="#eng2-plan-draft">Session plan · Review a private draft</a>
 <a href="#eng2-plan-detach">Session plan · Detach</a>
 <a href="#eng2-plan-compare">Session plan · Compare revisions</a>
@@ -4363,6 +4364,59 @@ The log is the source of truth. Every run event is stored in <code>thread_events
   <div class="e2-line" style="flex-wrap:wrap"><span class="ghost">Save draft file</span><span class="ghost">Open draft file</span></div>
   <div class="e2-caption">The JSON file contains plaintext and a session reference. Choose a private location. Drafts aren’t saved automatically.</div>
 </div><div class="sc-field"><b>Title</b><div class="e2-input">Improve invoice exports</div></div><div class="sc-field"><b>Markdown</b><div class="e2-input">Add date controls and verify both dates appear in the CSV download.</div></div><div class="sc-field"><b>Constraints</b><div class="e2-input">Keep the current CSV column order.</div></div><div class="e2-line"><b>Checklist</b><div class="e2-line e2-end"><span class="ghost">Add step</span></div></div><div class="sc-steps"><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow e2-input">Review the export flow</div><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow e2-input">Add date controls</div><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow e2-input">Validate the selected range</div><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow e2-input">Connect the CSV download</div><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow e2-input">Run export tests</div><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><div class="e2-grow e2-input">Update the CSV fixture and verify the download</div><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div></div><div class="sc-actions"><span class="ghost">Cancel</span><span class="btn">Save revision</span></div></div></div></div></div>
+</section>
+<section id="eng2-plan-dependencies">
+<h2>Session plan · Prerequisites <span class="sbb-label">Planned</span></h2>
+<p>Choose prerequisites in Revise plan. The saved checklist explains which steps are waiting and which can proceed.</p>
+<div class="stage"><div class="app e2"><div class="sc-layout">
+  <div class="sc-stack">
+    <div class="e2-line"><strong>Revise plan</strong><div class="e2-end e2-caption">Current revision 2</div></div>
+    <div class="sc-heading">Improve invoice exports</div>
+    <div class="e2-line sc-rule"><b>Checklist</b><span class="ghost e2-end">Add step</span></div>
+    <div class="sc-field">
+      <div class="sc-step"><input type="checkbox" aria-label="Complete step 1" checked><div class="e2-input e2-grow">Check column order</div></div>
+      <details><summary>Prerequisites for step 1</summary><div class="e2-caption">Select steps that must be complete first.</div></details>
+    </div>
+    <div class="sc-field">
+      <div class="sc-step"><input type="checkbox" aria-label="Complete step 2"><div class="e2-input e2-grow">Resolve two failed date edits</div></div>
+      <details open><summary>Prerequisites for step 2</summary>
+        <div class="sc-steps sc-block">
+          <label class="sc-step"><input type="checkbox">Check column order</label>
+          <label class="sc-step"><input type="checkbox" disabled>Verify the download</label>
+          <div class="e2-caption">This would create a cycle. Step 3 already waits for step 2.</div>
+        </div>
+      </details>
+    </div>
+    <div class="sc-field">
+      <div class="sc-step"><input type="checkbox" aria-label="Complete step 3" disabled><div class="e2-input e2-grow">Verify the download</div></div>
+      <details open><summary>Prerequisites for step 3</summary>
+        <div class="sc-steps sc-block">
+          <div class="e2-caption">Select steps that must be complete first.</div>
+          <label class="sc-step"><input type="checkbox">Check column order</label>
+          <label class="sc-step"><input type="checkbox" checked>Resolve two failed date edits</label>
+        </div>
+      </details>
+    </div>
+    <div class="sc-actions"><span class="ghost">Cancel</span><span class="btn">Save revision</span></div>
+  </div>
+  <div class="sc-stack">
+    <div class="e2-line"><strong>Session plan</strong><div class="e2-caption e2-end">Revision 3</div></div>
+    <div class="sc-heading">Improve invoice exports</div>
+    <div class="e2-caption">1 of 3 complete</div>
+    <progress value="1" max="3" aria-label="Completed steps" style="width:100%;margin:0"></progress>
+    <div>Next step · Resolve two failed date edits</div>
+    <div class="sc-block sc-stack">
+      <b>Checklist</b>
+      <label class="sc-step"><input type="checkbox" checked>Check column order</label>
+      <label class="sc-step"><input type="checkbox">Resolve two failed date edits</label>
+      <label class="sc-step"><input type="checkbox" disabled>Verify the download</label>
+      <div class="sc-note">Waiting for Resolve two failed date edits</div>
+    </div>
+    <div class="sc-field sc-rule"><b>Plan step</b><div class="e2-input">Verify the download<svg class="ic e2-end" aria-hidden="true"><use href="#i-down"/></svg></div></div>
+    <div class="e2-caption">Complete the prerequisites before marking this step complete or handing it off.</div>
+    <div class="e2-line"><button type="button" class="ghost" disabled>Hand off to Crew</button></div>
+  </div>
+</div></div></div>
 </section>
 <section id="eng2-plan-draft">
 <h2>Session plan · Review a private draft <span class="sbb-label">Planned</span></h2>
