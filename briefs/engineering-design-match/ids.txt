@@ -18,6 +18,10 @@ scm-access-custom-narrow
 scm-access-custom-wide
 scm-access-forgejo-narrow
 scm-access-forgejo-wide
+scm-work-items-narrow
+scm-work-items-wide
+scm-work-recovery-narrow
+scm-work-recovery-wide
 scm-pr-evidence-narrow
 scm-pr-evidence-wide
 scm-pr-discussion-narrow
