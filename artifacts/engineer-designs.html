@@ -3927,6 +3927,7 @@ button.cg-row {
 <a href="#eng2-plan-attach">Session plan · Attach</a>
 <a href="#eng2-plan-active">Session plan · Active checklist</a>
 <a href="#eng2-plan-continue">Session plan · Continue in new session</a>
+<a href="#eng2-save-memory">Chat · Save as memory</a>
 <a href="#eng2-plan-revise">Session plan · Save revision</a>
 <a href="#eng2-plan-dependencies">Session plan · Prerequisites</a>
 <a href="#eng2-plan-draft">Session plan · Review a private draft</a>
@@ -4753,6 +4754,44 @@ The log is the source of truth. Every run event is stored in <code>thread_events
       <progress value="1" max="3" aria-label="Completed steps" style="width:100%;margin:0"></progress>
       <div class="e2-caption">Next step · Resolve two failed date edits</div>
     </div>
+  </div>
+</div></div></div>
+</section>
+<section id="eng2-save-memory">
+<h2>Chat · Save as memory <span class="sbb-label">Planned</span></h2>
+<p>Open the bookmark on a finished message from you or the assistant. Review the text, remove one-off details and choose where the lesson applies. These examples use fictional text and save nothing.</p>
+<div class="stage"><div class="app e2"><div class="sc-layout">
+  <div class="sc-stack">
+    <div class="sc-bubble">Test date exports at midnight in the invoice time zone. I’ve attached a sample for reference.
+      <div class="e2-line"><svg class="ic" aria-hidden="true"><use href="#i-files"/></svg><span class="e2-caption">sample-invoices.csv</span></div>
+    </div>
+    <div class="e2-line" style="justify-content:flex-end">
+      <button type="button" class="e2-text" aria-label="Copy message"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg></button>
+      <button type="button" class="e2-text e2-focus" aria-label="Save as memory"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </div>
+    <div class="e2-dialog sc-stack" style="margin:0">
+      <strong>Save as memory</strong>
+      <div class="e2-caption">Review the message text before saving. Attachments are excluded.</div>
+      <label class="sc-field"><b>Title</b><input class="e2-input" style="box-sizing:border-box;width:100%" value="" placeholder="Short summary of the lesson" autocomplete="off"></label>
+      <label class="sc-field"><b>Lesson</b><textarea autocomplete="off" rows="3" style="min-height:0;box-sizing:border-box">Test date exports at midnight in the invoice time zone. I’ve attached a sample for reference.</textarea></label>
+      <label class="sc-field"><b>Why (optional)</b><textarea autocomplete="off" rows="2" style="min-height:0;box-sizing:border-box" placeholder="Context or consequence that makes this matter"></textarea></label>
+      <div class="sc-field"><b>Scope</b><div class="e2-switch" style="justify-self:start"><span class="e2-selected">This project</span><span>Personal</span></div><div class="e2-caption">Only available in Atlas.</div></div>
+      <div class="sc-actions"><span class="ghost">Cancel</span><button class="btn" type="button" disabled>Save memory</button></div>
+    </div>
+  </div>
+  <div class="sc-stack">
+    <div class="e2-rule">After editing the lesson and choosing Personal</div>
+    <div class="e2-dialog sc-stack" style="margin:0">
+      <strong>Save as memory</strong>
+      <div class="e2-caption">Review the message text before saving. Attachments are excluded.</div>
+      <label class="sc-field"><b>Title</b><input class="e2-input" style="box-sizing:border-box;width:100%" value="Invoice dates at midnight" placeholder="Short summary of the lesson" autocomplete="off"></label>
+      <label class="sc-field"><b>Lesson</b><textarea autocomplete="off" rows="3" style="min-height:0;box-sizing:border-box">Test date exports at midnight in the invoice time zone.</textarea></label>
+      <label class="sc-field"><b>Why (optional)</b><textarea autocomplete="off" rows="2" style="min-height:0;box-sizing:border-box" placeholder="Context or consequence that makes this matter"></textarea></label>
+      <div class="sc-field"><b>Scope</b><div class="e2-switch" style="justify-self:start"><span>This project</span><span class="e2-selected">Personal</span></div><div class="e2-caption">Personal memory is available across projects.</div></div>
+      <div class="sc-actions"><span class="ghost">Cancel</span><span class="btn">Save memory</span></div>
+    </div>
+    <div class="e2-rule">After a successful save</div>
+    <div class="e2-line" role="status"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Memory saved</div>
   </div>
 </div></div></div>
 </section>

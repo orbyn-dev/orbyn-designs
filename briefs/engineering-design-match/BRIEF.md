@@ -59,6 +59,15 @@ ambiguous calls. If the selected record disappears, show “This event is no lon
 Show only recorded evidence. Never send, retry or update the checkpoint on review. **Back to Session** and Escape
 restore focus, scroll position and expanded step details at both widths. If the button disappeared, focus **Since you left**.
 
+**Save as memory.** The bookmark on a completed user or assistant message opens the
+[editable preview](../../artifacts/engineer-designs.html#eng2-save-memory). Start with an empty title,
+the message text in **Lesson**, an empty **Why (optional)** and **This project** selected. Exclude attachments.
+Name the current project and explain the wider reach of **Personal** before saving. Keep the draft private.
+Keep **Save memory** disabled while the title or lesson is blank. Show long messages in full for editing.
+Above 2,000 characters show “Keep the lesson within 2,000 characters.” and disable saving until corrected.
+Only **Save memory** writes the reviewed fields. **Cancel** discards the draft. Leave the transcript unchanged.
+On success show only **Memory saved**. Stack the two examples at narrow widths.
+
 **Revise plan from message.** From the actions on your own message, open the
 [revision preview](../../artifacts/engineer-designs.html#eng2-plan-revise). Start with **Choose a step**.
 Preload only the message text. Exclude attached files and their contents. Choose **1. Check invoice dates**,
