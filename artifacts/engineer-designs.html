@@ -3727,6 +3727,15 @@ section[id^="scm-"][id$="-narrow"]{max-width:340px}
 .scm-demo .scm-group{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
 .scm-demo .scm-group strong{font-size:13px;font-weight:500}
 .scm-demo .scm-link{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:500;text-decoration:underline;text-underline-offset:3px;padding:5px 3px;color:var(--t2)}
+.scm-demo .scm-work{display:grid;gap:6px;padding:12px 14px;background:var(--raise);border-radius:12px;font-size:13px;min-width:0}
+.scm-demo .scm-work-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.scm-demo .scm-work-line>:first-child{flex:1;min-width:0}
+.scm-demo .scm-work-line strong{font-weight:500;display:flex;gap:6px;align-items:center}
+.scm-demo .scm-work-line .scm-value{margin:0;min-height:30px;background:var(--main)}
+.scm-demo .scm-work-line .scm-link{display:inline;padding:0}
+.scm-demo .scm-work-line .scm-help{margin-top:2px}
+.scm-demo .scm-work-context{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+.scm-demo.scm-phone .scm-work-context{grid-template-columns:minmax(0,1fr);gap:12px}
 .scm-demo.scm-phone .scm-surface{padding:14px}
 .scm-demo.scm-phone .scm-row{grid-template-columns:28px minmax(0,1fr) 20px;align-items:start;gap:8px;padding:12px}
 .scm-demo.scm-phone .scm-status{grid-column:2}
@@ -3886,6 +3895,10 @@ section[id^="scm-"][id$="-narrow"]{max-width:340px}
 <a href="#scm-access-custom-wide">Repository access · Custom host · 1440 px</a>
 <a href="#scm-access-forgejo-narrow">Repository access · Forgejo · 320 px</a>
 <a href="#scm-access-forgejo-wide">Repository access · Forgejo · 1440 px</a>
+<a href="#scm-work-items-narrow">Azure Boards · Linked work items · 320 px</a>
+<a href="#scm-work-items-wide">Azure Boards · Linked work items · 1440 px</a>
+<a href="#scm-work-recovery-narrow">Azure Boards · Unconfirmed change · 320 px</a>
+<a href="#scm-work-recovery-wide">Azure Boards · Unconfirmed change · 1440 px</a>
 <a href="#scm-pr-evidence-narrow">Pull request · Unavailable checks · 320 px</a>
 <a href="#scm-pr-evidence-wide">Pull request · Unavailable checks · 1440 px</a>
 <a href="#scm-pr-discussion-narrow">Pull request · Forgejo discussion · 320 px</a>
@@ -4268,6 +4281,80 @@ section[id^="scm-"][id$="-narrow"]{max-width:340px}
 <strong>Forgejo · ada</strong><span class="scm-label">https://git.example.org/team/ada/invoice</span><span>Read access verified</span>
 </div></div>
 <div class="scm-block scm-access-mapping"><div>Host for this origin<div class="scm-help">Forgejo · This machine only</div></div><span class="btn scm-secondary">Use automatic detection</span></div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="scm-work-items-narrow">
+<h2>Azure Boards · Linked work items · 320 px</h2>
+<p>Open Azure Boards beside the summary. Link by ID or unlink an item without changing its state.</p>
+<div class="stage"><div class="app scm-demo scm-phone">
+<div class="scm-surface">
+<div class="scm-kicker">Pull requests　/　Azure DevOps　/　#42</div>
+<div class="scm-title">Export invoices by date</div>
+<div class="scm-work-context">
+<div class="scm-group"><strong>Summary</strong><div>Filter invoices by date before exporting the report.</div></div>
+<div class="scm-work">
+<div class="scm-work-line"><strong><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Azure Boards · 2</strong><svg class="ic" aria-label="Refresh work items"><use href="#i-refresh"/></svg></div>
+<div class="scm-work-line"><div><span class="scm-link">#318 Fix rounding on export</span><div class="scm-help">Active</div></div><span class="ghost sm">Unlink</span></div>
+<div class="scm-work-line"><div><span class="scm-link">#364 Add a date filter</span><div class="scm-help">In review</div></div><span class="ghost sm">Unlink</span></div>
+<div class="scm-work-line"><span class="scm-value">402</span><span class="btn sm">Link</span></div>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="scm-work-items-wide">
+<h2>Azure Boards · Linked work items · 1440 px</h2>
+<p>Open Azure Boards beside the summary. Link by ID or unlink an item without changing its state.</p>
+<div class="stage"><div class="app scm-demo">
+<div class="scm-surface">
+<div class="scm-kicker">Pull requests　/　Azure DevOps　/　#42</div>
+<div class="scm-title">Export invoices by date</div>
+<div class="scm-work-context">
+<div class="scm-group"><strong>Summary</strong><div>Filter invoices by date before exporting the report.</div></div>
+<div class="scm-work">
+<div class="scm-work-line"><strong><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Azure Boards · 2</strong><svg class="ic" aria-label="Refresh work items"><use href="#i-refresh"/></svg></div>
+<div class="scm-work-line"><div><span class="scm-link">#318 Fix rounding on export</span><div class="scm-help">Active</div></div><span class="ghost sm">Unlink</span></div>
+<div class="scm-work-line"><div><span class="scm-link">#364 Add a date filter</span><div class="scm-help">In review</div></div><span class="ghost sm">Unlink</span></div>
+<div class="scm-work-line"><span class="scm-value">402</span><span class="btn sm">Link</span></div>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="scm-work-recovery-narrow">
+<h2>Azure Boards · Unconfirmed change · 320 px</h2>
+<p>Read the links again before offering another edit. Never repeat an uncertain write.</p>
+<div class="stage"><div class="app scm-demo scm-phone">
+<div class="scm-surface">
+<div class="scm-kicker">Pull requests　/　Azure DevOps　/　#42</div>
+<div class="scm-title">Export invoices by date</div>
+<div class="scm-work-context">
+<div class="scm-group"><strong>Summary</strong><div>Filter invoices by date before exporting the report.</div></div>
+<div class="scm-work">
+<div class="scm-work-line"><strong><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Azure Boards</strong></div>
+<div role="alert">Couldn’t confirm the change to #402. Refresh work items before trying again.</div>
+<div class="scm-actions"><span class="btn scm-secondary sm">Refresh work items</span></div>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="scm-work-recovery-wide">
+<h2>Azure Boards · Unconfirmed change · 1440 px</h2>
+<p>Read the links again before offering another edit. Never repeat an uncertain write.</p>
+<div class="stage"><div class="app scm-demo">
+<div class="scm-surface">
+<div class="scm-kicker">Pull requests　/　Azure DevOps　/　#42</div>
+<div class="scm-title">Export invoices by date</div>
+<div class="scm-work-context">
+<div class="scm-group"><strong>Summary</strong><div>Filter invoices by date before exporting the report.</div></div>
+<div class="scm-work">
+<div class="scm-work-line"><strong><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Azure Boards</strong></div>
+<div role="alert">Couldn’t confirm the change to #402. Refresh work items before trying again.</div>
+<div class="scm-actions"><span class="btn scm-secondary sm">Refresh work items</span></div>
+</div>
 </div>
 </div>
 </div></div>
