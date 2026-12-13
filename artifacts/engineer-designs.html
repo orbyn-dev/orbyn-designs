@@ -3749,9 +3749,19 @@ section[id^="scm-"][id$="-narrow"]{max-width:340px}
 .scm-demo .scm-status{justify-self:start;font-size:12px;border-radius:20px;background:var(--raise);padding:3px 9px;color:var(--t2)}
 .scm-demo .scm-block{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px}
 .scm-demo .scm-block>div:first-child{min-width:0;flex:1 1 265px}
+.scm-demo .scm-access-result,.scm-demo .scm-access-mapping{border-top:1px solid var(--line)}
 .scm-demo .scm-group{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
 .scm-demo .scm-group strong{font-size:13px;font-weight:500}
 .scm-demo .scm-link{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:500;text-decoration:underline;text-underline-offset:3px;padding:5px 3px;color:var(--t2)}
+.scm-demo .scm-work{display:grid;gap:6px;padding:12px 14px;background:var(--raise);border-radius:12px;font-size:13px;min-width:0}
+.scm-demo .scm-work-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.scm-demo .scm-work-line>:first-child{flex:1;min-width:0}
+.scm-demo .scm-work-line strong{font-weight:500;display:flex;gap:6px;align-items:center}
+.scm-demo .scm-work-line .scm-value{margin:0;min-height:30px;background:var(--main)}
+.scm-demo .scm-work-line .scm-link{display:inline;padding:0}
+.scm-demo .scm-work-line .scm-help{margin-top:2px}
+.scm-demo .scm-work-context{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+.scm-demo.scm-phone .scm-work-context{grid-template-columns:minmax(0,1fr);gap:12px}
 .scm-demo.scm-phone .scm-surface{padding:14px}
 .scm-demo.scm-phone .scm-row{grid-template-columns:28px minmax(0,1fr) 20px;align-items:start;gap:8px;padding:12px}
 .scm-demo.scm-phone .scm-status{grid-column:2}
@@ -3895,8 +3905,26 @@ section[id^="scm-"][id$="-narrow"]{max-width:340px}
 <a href="#scm-publish-azure-wide">Publish to Azure DevOps · 1440 px</a>
 <a href="#scm-publish-forgejo-narrow">Publish to Forgejo · 320 px</a>
 <a href="#scm-publish-forgejo-wide">Publish to Forgejo · 1440 px</a>
+<a href="#scm-linked-providers-narrow">Publish a linked repository · Choose a provider · 320 px</a>
+<a href="#scm-linked-providers-wide">Publish a linked repository · Choose a provider · 1440 px</a>
+<a href="#scm-linked-azure-narrow">Publish a linked repository · Azure DevOps · 320 px</a>
+<a href="#scm-linked-azure-wide">Publish a linked repository · Azure DevOps · 1440 px</a>
+<a href="#scm-linked-forgejo-narrow">Publish a linked repository · Forgejo · 320 px</a>
+<a href="#scm-linked-forgejo-wide">Publish a linked repository · Forgejo · 1440 px</a>
+<a href="#scm-linked-done-narrow">Publish a linked repository · Published · 320 px</a>
+<a href="#scm-linked-done-wide">Publish a linked repository · Published · 1440 px</a>
 <a href="#scm-hosts-narrow">Source control · Host setup · 320 px</a>
 <a href="#scm-hosts-wide">Source control · Host setup · 1440 px</a>
+<a href="#scm-access-azure-narrow">Repository access · Azure DevOps · 320 px</a>
+<a href="#scm-access-azure-wide">Repository access · Azure DevOps · 1440 px</a>
+<a href="#scm-access-custom-narrow">Repository access · Custom host · 320 px</a>
+<a href="#scm-access-custom-wide">Repository access · Custom host · 1440 px</a>
+<a href="#scm-access-forgejo-narrow">Repository access · Forgejo · 320 px</a>
+<a href="#scm-access-forgejo-wide">Repository access · Forgejo · 1440 px</a>
+<a href="#scm-work-items-narrow">Azure Boards · Linked work items · 320 px</a>
+<a href="#scm-work-items-wide">Azure Boards · Linked work items · 1440 px</a>
+<a href="#scm-work-recovery-narrow">Azure Boards · Unconfirmed change · 320 px</a>
+<a href="#scm-work-recovery-wide">Azure Boards · Unconfirmed change · 1440 px</a>
 <a href="#scm-pr-evidence-narrow">Pull request · Unavailable checks · 320 px</a>
 <a href="#scm-pr-evidence-wide">Pull request · Unavailable checks · 1440 px</a>
 <a href="#scm-pr-discussion-narrow">Pull request · Forgejo discussion · 320 px</a>
@@ -4023,6 +4051,118 @@ section[id^="scm-"][id$="-narrow"]{max-width:340px}
 </div>
 </div></div>
 </section>
+<section id="scm-linked-providers-narrow">
+<h2>Publish a linked repository · Choose a provider · 320 px</h2>
+<p>Use Publish repository… on a trusted linked folder without a remote. Choose a supported provider before continuing.</p>
+<div class="stage"><div class="app scm-demo scm-phone">
+<div class="scm-dialog">
+<div class="scm-title">Publish repository<svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div>
+<div class="scm-fields">
+<div class="scm-kicker">Step 1 of 3 · Provider</div>
+<div class="scm-check"><span aria-hidden="true">○</span><div>GitHub<div class="scm-help">Primary repository only</div></div></div><div class="scm-check"><span aria-hidden="true">○</span><div>GitLab<div class="scm-help">Primary repository only</div></div></div><div class="scm-check"><span aria-hidden="true">○</span><div>Azure DevOps<div class="scm-help">Repos in an organisation</div></div></div><div class="scm-check"><span aria-hidden="true">◉</span><div>Forgejo<div class="scm-help">Your own Forgejo or Codeberg</div></div></div>
+</div>
+<div class="scm-footer"><span class="btn scm-secondary">Cancel</span><span class="btn">Next</span></div>
+</div>
+</div></div>
+</section>
+<section id="scm-linked-providers-wide">
+<h2>Publish a linked repository · Choose a provider · 1440 px</h2>
+<p>Use Publish repository… on a trusted linked folder without a remote. Choose a supported provider before continuing.</p>
+<div class="stage"><div class="app scm-demo">
+<div class="scm-dialog">
+<div class="scm-title">Publish repository<svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div>
+<div class="scm-fields">
+<div class="scm-kicker">Step 1 of 3 · Provider</div>
+<div class="scm-check"><span aria-hidden="true">○</span><div>GitHub<div class="scm-help">Primary repository only</div></div></div><div class="scm-check"><span aria-hidden="true">○</span><div>GitLab<div class="scm-help">Primary repository only</div></div></div><div class="scm-check"><span aria-hidden="true">○</span><div>Azure DevOps<div class="scm-help">Repos in an organisation</div></div></div><div class="scm-check"><span aria-hidden="true">◉</span><div>Forgejo<div class="scm-help">Your own Forgejo or Codeberg</div></div></div>
+</div>
+<div class="scm-footer"><span class="btn scm-secondary">Cancel</span><span class="btn">Next</span></div>
+</div>
+</div></div>
+</section>
+<section id="scm-linked-azure-narrow">
+<h2>Publish a linked repository · Azure DevOps · 320 px</h2>
+<p>Verify the selected destination before publishing. Check the folder and branch, then publish only this repository.</p>
+<div class="stage"><div class="app scm-demo scm-phone">
+<div class="scm-dialog">
+<div class="scm-title">Publish repository<svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div>
+<div class="scm-fields">
+<div class="scm-kicker">Step 2 of 3 · Repository</div>
+<strong>Azure DevOps</strong><div class="scm-label">Organization URL<div class="scm-value">https://dev.azure.com/example</div></div><div class="scm-label">Project<div class="scm-value">Billing</div></div><div class="scm-label">Repository name<div class="scm-value">invoice</div><div class="scm-help">Visibility follows the Azure DevOps project.</div></div><div class="scm-check"><span class="scm-unchecked"></span>Allow publishing to a public project</div><div class="scm-help">Folder　~/Projects/invoice</div><div class="scm-help">Branch pushed　main</div>
+</div>
+<div class="scm-footer"><span class="btn scm-secondary">Back</span><span class="btn">Publish</span></div>
+</div>
+</div></div>
+</section>
+<section id="scm-linked-azure-wide">
+<h2>Publish a linked repository · Azure DevOps · 1440 px</h2>
+<p>Verify the selected destination before publishing. Check the folder and branch, then publish only this repository.</p>
+<div class="stage"><div class="app scm-demo">
+<div class="scm-dialog">
+<div class="scm-title">Publish repository<svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div>
+<div class="scm-fields">
+<div class="scm-kicker">Step 2 of 3 · Repository</div>
+<strong>Azure DevOps</strong><div class="scm-label">Organization URL<div class="scm-value">https://dev.azure.com/example</div></div><div class="scm-label">Project<div class="scm-value">Billing</div></div><div class="scm-label">Repository name<div class="scm-value">invoice</div><div class="scm-help">Visibility follows the Azure DevOps project.</div></div><div class="scm-check"><span class="scm-unchecked"></span>Allow publishing to a public project</div><div class="scm-help">Folder　~/Projects/invoice</div><div class="scm-help">Branch pushed　main</div>
+</div>
+<div class="scm-footer"><span class="btn scm-secondary">Back</span><span class="btn">Publish</span></div>
+</div>
+</div></div>
+</section>
+<section id="scm-linked-forgejo-narrow">
+<h2>Publish a linked repository · Forgejo · 320 px</h2>
+<p>Verify the selected destination before publishing. Check the folder and branch, then publish only this repository.</p>
+<div class="stage"><div class="app scm-demo scm-phone">
+<div class="scm-dialog">
+<div class="scm-title">Publish repository<svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div>
+<div class="scm-fields">
+<div class="scm-kicker">Step 2 of 3 · Repository</div>
+<strong>Forgejo</strong><div class="scm-label">Host URL<div class="scm-value">https://git.example.org/team</div><div class="scm-help">Publish as ada</div></div><div class="scm-label">Repository name<div class="scm-value">invoice</div></div><div class="scm-check"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Private</div><div class="scm-help">Folder　~/Projects/invoice</div><div class="scm-help">Branch pushed　main</div>
+</div>
+<div class="scm-footer"><span class="btn scm-secondary">Back</span><span class="btn">Publish</span></div>
+</div>
+</div></div>
+</section>
+<section id="scm-linked-forgejo-wide">
+<h2>Publish a linked repository · Forgejo · 1440 px</h2>
+<p>Verify the selected destination before publishing. Check the folder and branch, then publish only this repository.</p>
+<div class="stage"><div class="app scm-demo">
+<div class="scm-dialog">
+<div class="scm-title">Publish repository<svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div>
+<div class="scm-fields">
+<div class="scm-kicker">Step 2 of 3 · Repository</div>
+<strong>Forgejo</strong><div class="scm-label">Host URL<div class="scm-value">https://git.example.org/team</div><div class="scm-help">Publish as ada</div></div><div class="scm-label">Repository name<div class="scm-value">invoice</div></div><div class="scm-check"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Private</div><div class="scm-help">Folder　~/Projects/invoice</div><div class="scm-help">Branch pushed　main</div>
+</div>
+<div class="scm-footer"><span class="btn scm-secondary">Back</span><span class="btn">Publish</span></div>
+</div>
+</div></div>
+</section>
+<section id="scm-linked-done-narrow">
+<h2>Publish a linked repository · Published · 320 px</h2>
+<p>Show the branch and provider after a confirmed publish. The link opens the published repository on that provider.</p>
+<div class="stage"><div class="app scm-demo scm-phone">
+<div class="scm-dialog">
+<div class="scm-title">Publish repository<svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div>
+<div class="scm-fields">
+<div class="scm-kicker">Step 3 of 3 · Summary</div>
+<strong>Repository published</strong><div>main is now live on Forgejo.</div><div class="scm-help">Repository　ada/invoice</div><span class="btn scm-secondary">Open on Forgejo</span>
+</div>
+<div class="scm-footer"><span class="btn">Done</span></div>
+</div>
+</div></div>
+</section>
+<section id="scm-linked-done-wide">
+<h2>Publish a linked repository · Published · 1440 px</h2>
+<p>Show the branch and provider after a confirmed publish. The link opens the published repository on that provider.</p>
+<div class="stage"><div class="app scm-demo">
+<div class="scm-dialog">
+<div class="scm-title">Publish repository<svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div>
+<div class="scm-fields">
+<div class="scm-kicker">Step 3 of 3 · Summary</div>
+<strong>Repository published</strong><div>main is now live on Forgejo.</div><div class="scm-help">Repository　ada/invoice</div><span class="btn scm-secondary">Open on Forgejo</span>
+</div>
+<div class="scm-footer"><span class="btn">Done</span></div>
+</div>
+</div></div>
+</section>
 <section id="scm-hosts-narrow">
 <h2>Source control · Host setup · 320 px</h2>
 <p>Two rows from Hosts. Show the affected CLI and the next action in the same row. Rescan refreshes account information.</p>
@@ -4047,6 +4187,200 @@ section[id^="scm-"][id$="-narrow"]{max-width:340px}
 <div class="scm-box">
 <div class="scm-row"><span class="scm-mark">A</span><div>Azure DevOps<div class="scm-help">Install the Azure DevOps extension with az extension add --name azure-devops.</div></div><span class="scm-status">Setup required</span><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg></div>
 <div class="scm-row"><span class="scm-mark">F</span><div>Forgejo<div class="scm-help">river @ https://code.example.org</div></div><span class="scm-status"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Signed in</span><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg></div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="scm-access-azure-narrow">
+<h2>Repository access · Azure DevOps · 320 px</h2>
+<p>A repository read succeeds without a verified viewer. Do not infer a viewer from a device login.</p>
+<div class="stage"><div class="app scm-demo scm-phone">
+<div class="scm-surface">
+<div class="scm-kicker">Settings　/　Source control</div>
+<div class="scm-title">Repository access</div>
+<div class="scm-box">
+<div class="scm-block">
+<div class="scm-label">Repository<div class="scm-value">invoice<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></div></div>
+<span class="btn scm-secondary">Check access</span>
+</div>
+<div class="scm-block scm-access-result"><div class="scm-group">
+<strong>Azure DevOps · Account unavailable</strong><span class="scm-label">https://dev.azure.com/example/Engineering/invoice</span><span>Read access verified</span>
+</div></div>
+
+</div>
+</div>
+</div></div>
+</section>
+<section id="scm-access-azure-wide">
+<h2>Repository access · Azure DevOps · 1440 px</h2>
+<p>A repository read succeeds without a verified viewer. Do not infer a viewer from a device login.</p>
+<div class="stage"><div class="app scm-demo">
+<div class="scm-surface">
+<div class="scm-kicker">Settings　/　Source control</div>
+<div class="scm-title">Repository access</div>
+<div class="scm-box">
+<div class="scm-block">
+<div class="scm-label">Repository<div class="scm-value">invoice<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></div></div>
+<span class="btn scm-secondary">Check access</span>
+</div>
+<div class="scm-block scm-access-result"><div class="scm-group">
+<strong>Azure DevOps · Account unavailable</strong><span class="scm-label">https://dev.azure.com/example/Engineering/invoice</span><span>Read access verified</span>
+</div></div>
+
+</div>
+</div>
+</div></div>
+</section>
+<section id="scm-access-custom-narrow">
+<h2>Repository access · Custom host · 320 px</h2>
+<p>Detection has no matching Forgejo login. A person can associate this origin with Forgejo on this machine.</p>
+<div class="stage"><div class="app scm-demo scm-phone">
+<div class="scm-surface">
+<div class="scm-kicker">Settings　/　Source control</div>
+<div class="scm-title">Repository access</div>
+<div class="scm-box">
+<div class="scm-block">
+<div class="scm-label">Repository<div class="scm-value">invoice<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></div></div>
+<span class="btn scm-secondary">Check access</span>
+</div>
+<div class="scm-block scm-access-result"><div class="scm-group">
+<strong>Automatic detection</strong><span class="scm-label">https://git.example.org/team/ada/invoice</span><span>If this repository uses Forgejo, choose Forgejo for this origin.</span>
+</div></div>
+<div class="scm-block scm-access-mapping"><div>Host for this origin<div class="scm-help">Automatic · This machine only</div></div><span class="btn scm-secondary">Use Forgejo</span></div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="scm-access-custom-wide">
+<h2>Repository access · Custom host · 1440 px</h2>
+<p>Detection has no matching Forgejo login. A person can associate this origin with Forgejo on this machine.</p>
+<div class="stage"><div class="app scm-demo">
+<div class="scm-surface">
+<div class="scm-kicker">Settings　/　Source control</div>
+<div class="scm-title">Repository access</div>
+<div class="scm-box">
+<div class="scm-block">
+<div class="scm-label">Repository<div class="scm-value">invoice<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></div></div>
+<span class="btn scm-secondary">Check access</span>
+</div>
+<div class="scm-block scm-access-result"><div class="scm-group">
+<strong>Automatic detection</strong><span class="scm-label">https://git.example.org/team/ada/invoice</span><span>If this repository uses Forgejo, choose Forgejo for this origin.</span>
+</div></div>
+<div class="scm-block scm-access-mapping"><div>Host for this origin<div class="scm-help">Automatic · This machine only</div></div><span class="btn scm-secondary">Use Forgejo</span></div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="scm-access-forgejo-narrow">
+<h2>Repository access · Forgejo · 320 px</h2>
+<p>A saved association can be removed even if a later sign-in fails. Automatic detection may still recognize the active login.</p>
+<div class="stage"><div class="app scm-demo scm-phone">
+<div class="scm-surface">
+<div class="scm-kicker">Settings　/　Source control</div>
+<div class="scm-title">Repository access</div>
+<div class="scm-box">
+<div class="scm-block">
+<div class="scm-label">Repository<div class="scm-value">invoice<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></div></div>
+<span class="btn scm-secondary">Check access</span>
+</div>
+<div class="scm-block scm-access-result"><div class="scm-group">
+<strong>Forgejo · ada</strong><span class="scm-label">https://git.example.org/team/ada/invoice</span><span>Read access verified</span>
+</div></div>
+<div class="scm-block scm-access-mapping"><div>Host for this origin<div class="scm-help">Forgejo · This machine only</div></div><span class="btn scm-secondary">Use automatic detection</span></div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="scm-access-forgejo-wide">
+<h2>Repository access · Forgejo · 1440 px</h2>
+<p>A saved association can be removed even if a later sign-in fails. Automatic detection may still recognize the active login.</p>
+<div class="stage"><div class="app scm-demo">
+<div class="scm-surface">
+<div class="scm-kicker">Settings　/　Source control</div>
+<div class="scm-title">Repository access</div>
+<div class="scm-box">
+<div class="scm-block">
+<div class="scm-label">Repository<div class="scm-value">invoice<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></div></div>
+<span class="btn scm-secondary">Check access</span>
+</div>
+<div class="scm-block scm-access-result"><div class="scm-group">
+<strong>Forgejo · ada</strong><span class="scm-label">https://git.example.org/team/ada/invoice</span><span>Read access verified</span>
+</div></div>
+<div class="scm-block scm-access-mapping"><div>Host for this origin<div class="scm-help">Forgejo · This machine only</div></div><span class="btn scm-secondary">Use automatic detection</span></div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="scm-work-items-narrow">
+<h2>Azure Boards · Linked work items · 320 px</h2>
+<p>Open Azure Boards beside the summary. Link by ID or unlink an item without changing its state.</p>
+<div class="stage"><div class="app scm-demo scm-phone">
+<div class="scm-surface">
+<div class="scm-kicker">Pull requests　/　Azure DevOps　/　#42</div>
+<div class="scm-title">Export invoices by date</div>
+<div class="scm-work-context">
+<div class="scm-group"><strong>Summary</strong><div>Filter invoices by date before exporting the report.</div></div>
+<div class="scm-work">
+<div class="scm-work-line"><strong><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Azure Boards · 2</strong><svg class="ic" aria-label="Refresh work items"><use href="#i-refresh"/></svg></div>
+<div class="scm-work-line"><div><span class="scm-link">#318 Fix rounding on export</span><div class="scm-help">Active</div></div><span class="ghost sm">Unlink</span></div>
+<div class="scm-work-line"><div><span class="scm-link">#364 Add a date filter</span><div class="scm-help">In review</div></div><span class="ghost sm">Unlink</span></div>
+<div class="scm-work-line"><span class="scm-value">402</span><span class="btn sm">Link</span></div>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="scm-work-items-wide">
+<h2>Azure Boards · Linked work items · 1440 px</h2>
+<p>Open Azure Boards beside the summary. Link by ID or unlink an item without changing its state.</p>
+<div class="stage"><div class="app scm-demo">
+<div class="scm-surface">
+<div class="scm-kicker">Pull requests　/　Azure DevOps　/　#42</div>
+<div class="scm-title">Export invoices by date</div>
+<div class="scm-work-context">
+<div class="scm-group"><strong>Summary</strong><div>Filter invoices by date before exporting the report.</div></div>
+<div class="scm-work">
+<div class="scm-work-line"><strong><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Azure Boards · 2</strong><svg class="ic" aria-label="Refresh work items"><use href="#i-refresh"/></svg></div>
+<div class="scm-work-line"><div><span class="scm-link">#318 Fix rounding on export</span><div class="scm-help">Active</div></div><span class="ghost sm">Unlink</span></div>
+<div class="scm-work-line"><div><span class="scm-link">#364 Add a date filter</span><div class="scm-help">In review</div></div><span class="ghost sm">Unlink</span></div>
+<div class="scm-work-line"><span class="scm-value">402</span><span class="btn sm">Link</span></div>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="scm-work-recovery-narrow">
+<h2>Azure Boards · Unconfirmed change · 320 px</h2>
+<p>Read the links again before offering another edit. Never repeat an uncertain write.</p>
+<div class="stage"><div class="app scm-demo scm-phone">
+<div class="scm-surface">
+<div class="scm-kicker">Pull requests　/　Azure DevOps　/　#42</div>
+<div class="scm-title">Export invoices by date</div>
+<div class="scm-work-context">
+<div class="scm-group"><strong>Summary</strong><div>Filter invoices by date before exporting the report.</div></div>
+<div class="scm-work">
+<div class="scm-work-line"><strong><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Azure Boards</strong></div>
+<div role="alert">Couldn’t confirm the change to #402. Refresh work items before trying again.</div>
+<div class="scm-actions"><span class="btn scm-secondary sm">Refresh work items</span></div>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="scm-work-recovery-wide">
+<h2>Azure Boards · Unconfirmed change · 1440 px</h2>
+<p>Read the links again before offering another edit. Never repeat an uncertain write.</p>
+<div class="stage"><div class="app scm-demo">
+<div class="scm-surface">
+<div class="scm-kicker">Pull requests　/　Azure DevOps　/　#42</div>
+<div class="scm-title">Export invoices by date</div>
+<div class="scm-work-context">
+<div class="scm-group"><strong>Summary</strong><div>Filter invoices by date before exporting the report.</div></div>
+<div class="scm-work">
+<div class="scm-work-line"><strong><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Azure Boards</strong></div>
+<div role="alert">Couldn’t confirm the change to #402. Refresh work items before trying again.</div>
+<div class="scm-actions"><span class="btn scm-secondary sm">Refresh work items</span></div>
+</div>
 </div>
 </div>
 </div></div>
