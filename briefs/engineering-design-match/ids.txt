@@ -61,6 +61,7 @@ eng2-activity
 eng2-activity-outcome
 eng2-activity-failure
 eng2-plan-receipt
+eng2-turn-skills
 eng2-skill-loaded
 eng2-save-memory
 eng2-run-gate

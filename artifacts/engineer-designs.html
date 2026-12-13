@@ -3962,6 +3962,7 @@ section[id^="scm-"][id$="-narrow"]{max-width:340px}
 <a href="#eng2-activity-outcome">Activity · Run outcome</a>
 <a href="#eng2-activity-failure">Activity · Failed edits</a>
 <a href="#eng2-plan-receipt">Activity · Solo plan receipt</a>
+<a href="#eng2-turn-skills">Chat · Skills loaded</a>
 <a href="#eng2-skill-loaded">Activity · Loaded skill</a>
 <a href="#eng2-run-gate">Review gate · Worker checks</a>
 <a href="#eng2-quick-jump">Quick jump · Threads and attached plans</a>
@@ -4724,6 +4725,48 @@ The log is the source of truth. Every run event is stored in <code>thread_events
 <details><summary>Plan receipt</summary><div class="sc-note">The service prepared this revision. No adapter start is confirmed for this attempt in the loaded events.</div></details>
 </div>
 </div></div></div></div>
+</section>
+<section id="eng2-turn-skills">
+<h2>Chat · Skills loaded <span class="sbb-label">Planned</span></h2>
+<p>Open the disclosure below the message to see what loaded for this turn. Follow the link to the matching record in Activity. A load alone does not show whether the agent followed the skill.</p>
+<div class="stage"><div class="app e2">
+<div class="e2-title"><strong>Check invoice dates</strong><div class="e2-end"><span class="ghost">Session</span></div></div>
+<div class="sc-layout">
+  <div class="sc-stack">
+    <div class="sc-bubble">What does invoice-export cover?</div>
+    <div>It covers invoice dates and CSV output.</div>
+    <div class="sc-bubble">Check the invoice dates and verify the exported CSV.</div>
+    <div class="e2-line" style="justify-content:flex-end">
+      <button type="button" class="e2-text" aria-label="Edit from here"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg></button>
+      <button type="button" class="e2-text" aria-label="Copy message"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg></button>
+    </div>
+    <details open>
+      <summary class="e2-caption" style="cursor:pointer">Skills loaded · 1</summary>
+      <div class="e2-line" style="padding:8px 0 0 16px;flex-wrap:wrap">
+        <div style="min-width:0;overflow-wrap:anywhere">invoice-export<div class="e2-caption">Library · a41c9e2c0ffe</div></div>
+        <a class="e2-end e2-text" href="#eng2-turn-skill-evidence">See in Activity</a>
+      </div>
+    </details>
+    <div>The export contains two dates that need review.</div>
+    <div class="sc-bubble">Compare the local checks.</div>
+    <details>
+      <summary class="e2-caption" style="cursor:pointer">Skills loaded · 2</summary>
+      <div class="e2-line" style="padding:8px 0 0 16px;flex-wrap:wrap"><div>invoice-export<div class="e2-caption">Device</div></div><span class="e2-end e2-text">See in Activity</span></div>
+      <div class="e2-line" style="padding:8px 0 0 16px;flex-wrap:wrap"><div>csv-review<div class="e2-caption">Device</div></div><span class="e2-end e2-text">See in Activity</span></div>
+    </details>
+    <div>Both local checks flagged the date format.</div>
+  </div>
+  <div class="sc-stack" id="eng2-turn-skill-evidence">
+    <div class="sc-heading">Activity</div>
+    <div class="e2-line"><b>This run</b><div class="e2-switch e2-end"><span>Overview</span><span class="e2-selected">All events</span></div></div>
+<div class="e2-line"><b>Loaded · invoice-export</b><div class="e2-caption e2-end">13:30</div></div>
+<div class="e2-caption">Library · a41c9e2c0ffe</div>
+<div class="sc-stack sc-block"><b>Skill details</b><div>Source · Library</div>
+<div class="e2-caption">Library revision</div><div class="sc-code">a41c9e2c0ffee0123456789abcdef0123456789a</div>
+<div class="e2-caption">SHA-256</div><div class="sc-code">7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a</div>
+<div class="e2-line"><span class="ghost">Locate original event</span></div></div>
+  </div>
+</div></div></div>
 </section>
 <section id="eng2-skill-loaded">
 <h2>Activity · Loaded skill <span class="sbb-label">Planned</span></h2><p>Show only a recorded skill load. Include its source, content digest and known library revision.</p>

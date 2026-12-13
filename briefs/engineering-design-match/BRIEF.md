@@ -14,6 +14,7 @@ separate from live turn progress, linked sources and estimates. Show only confir
 | [`eng2-activity-outcome`](../../artifacts/engineer-designs.html#eng2-activity-outcome) | Open Activity in `invoice-outcome` at `#/threads/t-done` and expand the three reads. Keep live tools and tasks first when present. Show the latest confirmed run state independently of failures. A later read or a finished run cannot establish recovery. Count individual calls and include gaps in their elapsed range. Expand only consecutive matching reads within a run, preserving each record. **Review failures** keeps the scope and opens the original attempts. **Back to overview** restores the starting view. Stack the two states at narrow widths. |
 | [`eng2-activity-failure`](../../artifacts/engineer-designs.html#eng2-activity-failure) | Filter by recorded outcome. Keep both attempts, original order and timestamps. Never retry on open. |
 | [`eng2-plan-receipt`](../../artifacts/engineer-designs.html#eng2-plan-receipt) | In `invoice-receipt`, open `#/threads/t-done` and search Activity for **Plan revision**. Show the saved Solo revision and masking status per attempt, newest first. Prepared alone leaves inclusion unconfirmed. Included confirms adapter start only. Omit the plan title, contents, constraints and identifiers. |
+| [`eng2-turn-skills`](../../artifacts/engineer-designs.html#eng2-turn-skills) | Open `invoice-skills` at `#/threads/t-done`. Expand **Skills loaded · 1** below the message actions, independently of the work fold. **See in Activity** opens the recorded load for that same turn. |
 | [`eng2-skill-loaded`](../../artifacts/engineer-designs.html#eng2-skill-loaded) | Show only a recorded skill load. Include its source, content digest and known library revision. |
 | [`eng2-run-gate`](../../artifacts/engineer-designs.html#eng2-run-gate) | Use the exact worker attempt. Keep blocked, pending, stale, unknown and passed outcomes distinct from human approval. |
 | [`eng2-quick-jump`](../../artifacts/engineer-designs.html#eng2-quick-jump) | Distinguish same-title threads with project, known branch and compact age. Keep this context in the accessible name. From a trusted project thread, search attached plan titles after two characters within that project only. Show the owning thread and completed fraction. Selecting a plan opens its thread. Keep plan bodies and constraints out of results. Use the dedicated Search plan steps action for checklist text. |
@@ -58,6 +59,15 @@ that error. Match the thread, run and exact event. Count duplicate failure repor
 ambiguous calls. If the selected record disappears, show “This event is no longer available in the loaded history.”
 Show only recorded evidence. Never send, retry or update the checkpoint on review. **Back to Session** and Escape
 restore focus, scroll position and expanded step details at both widths. If the button disappeared, focus **Since you left**.
+
+**Skills loaded.** Start collapsed and omit the disclosure when the turn has no recorded loads.
+The first message mentions a skill without loading it. The second turn records the same library load twice
+and shows one entry. The last turn has two Device entries and stays collapsed. Opening the earlier library
+record must never jump to the newer Device load. Keep the skill name, source and first 12 characters of a known library
+revision together. Use **Library · Revision unknown** or **Device** where applicable. Wrap long names
+and keep the link reachable in the narrow layout. The link targets the original event in its thread and
+run, even when another turn has loaded the same skill. Leave full evidence in Activity. A skill mentioned
+in chat or present in the library is insufficient evidence of a load.
 
 **Save as memory.** The bookmark on a completed user or assistant message opens the
 [editable preview](../../artifacts/engineer-designs.html#eng2-save-memory). Start with an empty title,
