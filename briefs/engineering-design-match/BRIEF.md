@@ -2,6 +2,157 @@
 
 # Shared rules for every Orbyn Engineering design-match worker
 
+## Session continuity · Engineering 2
+
+[Start with the invoice example](../../artifacts/engineer-designs.html#eng2-activity).
+These proposed frames use fictional project data. The saved plan belongs to the thread. Keep its revision
+separate from live turn progress, linked sources and estimates. Show only confirmed owners and evidence.
+
+| Frame | Interaction contract |
+| --- | --- |
+| [`eng2-activity`](../../artifacts/engineer-designs.html#eng2-activity) | Keep the elapsed turn separate from the span of thread calls. Selected calls open their original records. |
+| [`eng2-activity-outcome`](../../artifacts/engineer-designs.html#eng2-activity-outcome) | Open Activity in `invoice-outcome` at `#/threads/t-done` and expand the three reads. Keep live tools and tasks first when present. Show the latest confirmed run state independently of failures. A later read or a finished run cannot establish recovery. Count individual calls and include gaps in their elapsed range. Expand only consecutive matching reads within a run, preserving each record. **Review failures** keeps the scope and opens the original attempts. **Back to overview** restores the starting view. Stack the two states at narrow widths. |
+| [`eng2-activity-failure`](../../artifacts/engineer-designs.html#eng2-activity-failure) | Filter by recorded outcome. Keep both attempts, original order and timestamps. Never retry on open. |
+| [`eng2-plan-receipt`](../../artifacts/engineer-designs.html#eng2-plan-receipt) | In `invoice-receipt`, open `#/threads/t-done` and search Activity for **Plan revision**. Show the saved Solo revision and masking status per attempt, newest first. Prepared alone leaves inclusion unconfirmed. Included confirms adapter start only. Omit the plan title, contents, constraints and identifiers. |
+| [`eng2-turn-skills`](../../artifacts/engineer-designs.html#eng2-turn-skills) | Open `invoice-skills` at `#/threads/t-done`. Expand **Skills loaded · 1** below the message actions, independently of the work fold. **See in Activity** opens the recorded load for that same turn. |
+| [`eng2-skill-loaded`](../../artifacts/engineer-designs.html#eng2-skill-loaded) | Show only a recorded skill load. Include its source, content digest and known library revision. |
+| [`eng2-run-gate`](../../artifacts/engineer-designs.html#eng2-run-gate) | Use the exact worker attempt. Keep blocked, pending, stale, unknown and passed outcomes distinct from human approval. |
+| [`eng2-quick-jump`](../../artifacts/engineer-designs.html#eng2-quick-jump) | Distinguish same-title threads with project, known branch and compact age. Keep this context in the accessible name. From a trusted project thread, search attached plan titles after two characters within that project only. Show the owning thread and completed fraction. Selecting a plan opens its thread. Keep plan bodies and constraints out of results. Use the dedicated Search plan steps action for checklist text. |
+| [`eng2-step-search`](../../artifacts/engineer-designs.html#eng2-step-search) | From the active trusted project, search only its attached plans. In the invoice-jump fixture, open `#/threads/t-tools`, choose **Search plan steps** after Project overview under Actions and type “failed date”. Back returns to Quick jump without passing the step query to message search. Below two characters show “Enter at least 2 characters to search this project.” For partial results show “Showing limited results. Refine your search.” The Plan steps group names the owning project and thread and shows the saved completion fraction. Enter opens the owning Session, expands Checklist and focuses the matching step without checking it or sending a message. |
+| [`eng2-project-overview`](../../artifacts/engineer-designs.html#eng2-project-overview) | Use project-scoped counts. Keep the filter on See all. In a quiet project offer Resume last session and New session. |
+| [`eng2-session`](../../artifacts/engineer-designs.html#eng2-session) | One Session button opens the popover. Hide empty groups. Keep errors visible with Retry. Collapse merged work. |
+| [`eng2-session-narrow`](../../artifacts/engineer-designs.html#eng2-session-narrow) | At narrow widths use one sheet. Close returns to the originating message. Paths and values wrap. |
+| [`eng2-plan-attach`](../../artifacts/engineer-designs.html#eng2-plan-attach) | Use as session plan opens a proposal for review. Attach plan starts a new checklist. Saving does not start a run. |
+| [`eng2-plan-active`](../../artifacts/engineer-designs.html#eng2-plan-active) | Show the saved plan title, checked fraction and first open step under the thread title. Open Session from that line on desktop. Keep the saved checklist separate from a turn’s progress. |
+| [`eng2-plan-continue`](../../artifacts/engineer-designs.html#eng2-plan-continue) | Preview the accepted revision and saved progress. Create an empty linked session and show the link in both sessions. |
+| [`eng2-plan-revise`](../../artifacts/engineer-designs.html#eng2-plan-revise) | Keep stable step IDs when editing. Show validation beside the affected field and preserve the draft on failure. |
+| [`eng2-plan-dependencies`](../../artifacts/engineer-designs.html#eng2-plan-dependencies) | In `invoice-plan` at `#/threads/t-done`, expand **Prerequisites for step 3** in revision 2 and select **Resolve two failed date edits**. Use stable step IDs. Omit the current step and disable choices that would create a cycle, explaining why. After saving revision 3, **Verify the download** waits for step 2. Keep blocked steps visible, disable completion and Crew handoff until their prerequisites are complete, and suggest the next available step. Stack editor and summary on narrow screens. |
+| [`eng2-plan-draft`](../../artifacts/engineer-designs.html#eng2-plan-draft) | In `invoice-plan` at `#/threads/t-done`, open the revision 1 draft in the revision 2 editor. **Save draft file** exports plaintext JSON with a session reference to the chosen location only. No automatic storage or upload. **Open draft file** rejects a different service, session or plan before displaying file contents. Compare the two checklists side by side, stacked on narrow screens. Preserve current completion states and newer steps. **Cancel** keeps unsaved edits. **Replace editor contents** changes only the local editor. Saving the revision remains a separate action. |
+| [`eng2-plan-detach`](../../artifacts/engineer-designs.html#eng2-plan-detach) | Detach only the displayed revision. Preserve the original message, revision history and work already in progress. |
+| [`eng2-plan-compare`](../../artifacts/engineer-designs.html#eng2-plan-compare) | Compare the selected revisions by stable step ID. Show added, changed and removed items in text. Stack the pair on narrow screens. |
+| [`eng2-plan-conflict`](../../artifacts/engineer-designs.html#eng2-plan-conflict) | On conflict, preserve the draft. Never overwrite, silently merge or auto-submit. Read the latest revision before saving again. |
+| [`eng2-crew-handoff`](../../artifacts/engineer-designs.html#eng2-crew-handoff) | Show Start a crew and the later Session view in sequence. Preview the goal and brief. The first worker receives the selected step, its acceptance check and plan constraints. Private evidence stays in the source session. After a revision conflict, review the same step with the existing draft before starting a crew. Refresh handoffs reads task status without dispatching work. |
+| [`eng2-crew-activity`](../../artifacts/engineer-designs.html#eng2-crew-activity) | Distinguish same-role workers on a shared assignment. Show their reported outcomes and individual evidence. Mark partial sources, retry and load older activity without losing earlier rows. |
+| [`eng2-run-diagram`](../../artifacts/engineer-designs.html#eng2-run-diagram) | Crew Activity → Diagram this run. Use loaded, explicit bot and task IDs only. Keep a source fallback, per-link evidence, edited labels on regeneration and a shapes-only SVG download. Verify Light, Dark and Dim. |
+| [`eng2-run-decisions`](../../artifacts/engineer-designs.html#eng2-run-decisions) | In `crew-decisions`, open `#/crew/activity?project=p-app` and choose **Diagram this run** for the workspace task **Check invoice dates**. Show the four recorded gate decisions. Preserve the assignment view for reported bot relationships. |
+| [`eng2-draft-missing`](../../artifacts/engineer-designs.html#eng2-draft-missing) | Choose a replacement explicitly. Keep the original draft and files until the person sends or discards them. |
+| [`eng2-draft-recovery`](../../artifacts/engineer-designs.html#eng2-draft-recovery) | After a thread is created, an interrupted response requires review. Do not repeat the write on reconnect. |
+| [`eng2-welcome-retry`](../../artifacts/engineer-designs.html#eng2-welcome-retry) | Offer independent retries for failed agent and project reads. Keep working entry points available. |
+
+Use the existing Light, Dark and Dim tokens. Check 375, 640 and 1160 px. At 640 px or less, the inspector replaces
+the conversation, paired revisions stack and Session becomes a sheet. Preserve the last message and scroll offset.
+Use a visible focus ring and named controls. Escape and Cancel restore focus. Never animate counts or announce each tick.
+Use the existing loading delay and motion rules below. Never show a missing read as an empty plan or a failed edit as a change.
+For the first local plan release, put **Session** first in Thread menu, before Details. Keep the toolbar slot free
+until the project and participant data are ready. Use the shared 540 px plan dialog for this release. **Plan actions**
+on a proposal offers **Use as session plan** only inside its thread. If an attached plan exists, let the person read
+it first and detach explicitly before attaching a different proposal. An empty session shows **No plan attached**
+and **Attach plan**. A saved plan shows the current revision and checklist, with **Read plan**, **Compare revisions**
+from the second revision, **Detach plan** and **Revise plan**. The first attachment sets a title, Markdown,
+constraints and editable checklist. Above the form show “Future Solo turns in this thread use the saved plan as context.
+Saving starts no work.” A failed load offers Retry.
+The latest revision must match when saving, detaching or handing off a step. Preserve a conflicting draft for comparison.
+
+**Review a checkpoint failure.** In [Session](../../artifacts/engineer-designs.html#eng2-session), **Since you left**
+shows two failed calls. **Review failed call · Event 16** opens **Activity evidence** for the original edit,
+even when it began before the checkpoint. Event 21 is a separate attempt. **Review run error · Event N** opens
+that error. Match the thread, run and exact event. Count duplicate failure reports once and omit links for
+ambiguous calls. If the selected record disappears, show “This event is no longer available in the loaded history.”
+Show only recorded evidence. Never send, retry or update the checkpoint on review. **Back to Session** and Escape
+restore focus, scroll position and expanded step details at both widths. If the button disappeared, focus **Since you left**.
+
+**Decision sequence.** Use the workspace task’s gate provenance. Show the recorded stage, outcome and
+category (Automated, Finding or Person). The 13:25 UTC check precedes the 13:29 reviews. Group both reviews
+under **Same time · order unknown** even when they stack at narrow widths. Keep the undated check outside
+the timeline under **Time unknown**. Do not infer a handoff, causal link or approval from the order.
+The frame shows **Review · Fail** selected. Each decision opens its own **Decision evidence** below the drawing.
+**Back to diagram** returns to the selected row. Keep the original fields independent from edits to diagram labels.
+Omit reasons from the drawing, evidence, source and export. Keep the existing assignment diagram separate.
+
+**Skills loaded.** Start collapsed and omit the disclosure when the turn has no recorded loads.
+The first message mentions a skill without loading it. The second turn records the same library load twice
+and shows one entry. The last turn has two Device entries and stays collapsed. Opening the earlier library
+record must never jump to the newer Device load. Keep the skill name, source and first 12 characters of a known library
+revision together. Use **Library · Revision unknown** or **Device** where applicable. Wrap long names
+and keep the link reachable in the narrow layout. The link targets the original event in its thread and
+run, even when another turn has loaded the same skill. Leave full evidence in Activity. A skill mentioned
+in chat or present in the library is insufficient evidence of a load.
+
+**Save as memory.** The bookmark on a completed user or assistant message opens the
+[editable preview](../../artifacts/engineer-designs.html#eng2-save-memory). Start with an empty title,
+the message text in **Lesson**, an empty **Why (optional)** and **This project** selected. Exclude attachments.
+Name the current project and explain the wider reach of **Personal** before saving. Keep the draft private.
+Keep **Save memory** disabled while the title or lesson is blank. Show long messages in full for editing.
+Above 2,000 characters show “Keep the lesson within 2,000 characters.” and disable saving until corrected.
+Only **Save memory** writes the reviewed fields. **Cancel** discards the draft. Leave the transcript unchanged.
+On success show only **Memory saved**. Stack the two examples at narrow widths.
+
+**Revise plan from message.** From the actions on your own message, open the
+[revision preview](../../artifacts/engineer-designs.html#eng2-plan-revise). Start with **Choose a step**.
+Preload only the message text. Exclude attached files and their contents. Choose **1. Check invoice dates**,
+compare its current acceptance check and edit the proposed replacement to remove the aside about the sample.
+Keep the Solo and Crew sharing notice visible before **Review revision**. That action opens the existing
+**Revise plan** editor with a draft change to the selected step. It saves nothing, starts no work and sends
+nothing to Crew. Review the affected steps before choosing **Save revision**.
+
+**Review changed requirements.** In [Revise plan](../../artifacts/engineer-designs.html#eng2-plan-revise),
+change the invoice date acceptance check on step 1. Compare the saved and proposed checks in **Affected steps**.
+Group direct changes separately from dependent steps. Step 2 depends on step 1 and step 3 depends on step 2.
+Count each affected step once, even when several paths reach it. Keep the independent column order check complete.
+**Reopen affected steps** changes only the draft. Disable it once all three steps are open. Saving an affected step
+open clears its unchanged note in the new revision. Earlier revisions retain their notes. Show no private note
+text in the impact summary. Reopening starts no work and leaves Crew tasks alone. Stack the comparison on narrow screens.
+
+**Read step details.** In [the saved checklist](../../artifacts/engineer-designs.html#eng2-plan-dependencies),
+expand **Step details** with Enter or Space. Name the disclosure “Step details for” followed by the step title.
+Show direct prerequisites and dependent steps by title and status. Wrap long text. Show only this step’s acceptance
+check and private evidence note when present. Opening the disclosure shares nothing and changes no progress.
+A note doesn’t prove verification. Reset disclosures on a new revision and keep search focus on the matched row.
+
+**Older Crew assignment.** If Crew still holds step 2 from revision 2, replace **No active Crew handoff** with
+**Assigned to Crew · Revision 2 (earlier revision)**, linked to the task in this project. Explain “This handoff used
+the earlier step details.” Match the plan and step IDs even as their
+titles change. Step 3 is blocked, so omit **Next step** in this variant. When checking ownership or when the
+read fails or is unavailable, use **First open step** for orientation and show **Checking Crew ownership…** or
+**Crew ownership unavailable** in the details. Only a fresh read can establish that no active task holds the step.
+
+**Follow the saved plan.** With no steps, show the title alone. With every step checked, end the line with
+**All steps checked**. On narrow screens keep the line as a single truncated label and show its full text in
+the Session menu entry. Hide the line when detached. Use **Plan unavailable** for a temporary read failure.
+Keep **Fork plan…** and **Export Markdown** beside revision actions where supported. Restoring an earlier
+revision opens a draft for review. It never replaces a different active plan.
+
+**Plan summary** opens independently of Checklist. Group saved step numbers and titles under **Marked complete**,
+**Blocked by prerequisites**, **Ready to start** and **Held by Crew**. Count each step once. An active task, including
+one on an earlier revision, takes precedence. Show its checklist status in the same row. Without a fresh ownership
+read, omit the Crew count, show the checking or unavailable state and say “Counts reflect the saved checklist only.”
+Add “Ready to start means prerequisites are met. Crew may already hold these steps.”
+The active invoice example has one marked complete, two ready to start and no blocked or assigned steps.
+Opening the summary changes no progress and makes no verification or skipped-work claim.
+
+**Continue in new session…** previews the saved checklist, plan and constraints before creation.
+Cancel leaves the original and any drafts untouched. If access or the accepted revision changes,
+require a fresh preview. Check for an existing receipt before retrying an uncertain creation.
+Create a Supervised Solo session at the same project root with the same engine. Only the accepted
+plan and eligible progress carry over. Private evidence notes stay in the source session. Reopen previously
+checked steps that have a note and every checked step that depends on them, including indirect dependents.
+Show the resulting complete and remaining totals, the number reopening, and the reason beside each reopened title.
+The continuation frame uses a separate revision 2 example with all three steps checked. Step 2 has a private note
+and step 3 depends on it, leaving only step 1 checked. Retain acceptance checks without exposing note text.
+Messages, drafts, worktrees, activity, assignments, approvals and verification stay with the original. Show the source revision on both links.
+Opening the new session starts no work. **Fork plan…** remains an independent draft.
+
+**Reconcile handoffs.** Show **Crew handoffs** only for recorded assignments in this trusted project.
+Match an open step by plan and step IDs. An active task still reserves the same step across revisions.
+Use **Earlier handoff** for historical rows without borrowing a title from today’s checklist. Preserve these
+rows after detach. Label active and ended tasks separately from dispatch claims and engine starts. Neither
+confirms acceptance or changes the checklist. In the step and its task row, show **Worker accepted revision 2**
+with the local time only for an explicit receipt on that assignment. Keep the original revision visible after edits.
+Missing receipts and older clients show **Worker acceptance unconfirmed**. Acceptance leaves completion and
+verification unchanged. A stale active assignment without a start shows why dispatch
+is blocked. **View Crew task** opens that exact task. **Retry handoffs** retries a failed read only. Warn
+before detaching if work may continue. Never send another handoff while the assignment read is unresolved.
+
 ## Azure DevOps and Forgejo
 
 [Source control frames](../../artifacts/engineer-designs.html#scm-publish-azure-narrow) · [Engineering #3308](https://github.com/orbyn-dev/orbyn-engineering/issues/3308). Each pair shows the affected part of the window at 320 and 1440 px. Keep existing navigation, typography and theme tokens. Use the shared dialog, fields, host table and PR actions. The frames use fictional accounts.
@@ -111,7 +262,7 @@ Keep keyboard focus distinct from selection. Escape closes the menu and returns 
 
 ## Engineering 2 · Returning to work
 
-The nine responsive `eng2-` sections in [Engineer Designs](../../artifacts/engineer-designs.html#eng2-pr-list)
+The queue, preferences and Crew sections in [Engineer Designs](../../artifacts/engineer-designs.html#eng2-pr-list)
 show content panes within the existing shell. Each links to the previous frame. Use the shared theme switch for
 Light, Dark and Dim. At narrow widths, keep the tracker visible, wrap status below the title and let the
 Settings strip scroll to the active destination. Preserve the shell, platform restrictions and saved preferences.
@@ -124,6 +275,8 @@ Settings strip scroll to the active destination. Preserve the shell, platform re
 | `eng2-investigation` | Offer existing work before creating a thread. Keep the draft editable. Use only the link, title and prompts for the optional brief. Only confirmation queues the message. |
 | `eng2-settings` | All 21 destinations keep their IDs. Apply availability gates equally to navigation, results and links. Preserve the fallback notice. |
 | `eng2-settings-search` | Show the full path. Focus and highlight the matching control without activating it. Keep failed edits for retry. Show inheritance only for stores that distinguish an override and support removing it. Exclude credentials. |
+| `eng2-settings-reset` | Show the exact affected checkouts and all four inherited fields before applying a grouped reset. When a project file cannot be read from this view, avoid promising a value. Cancel writes nothing. |
+| `eng2-settings-links` | Keep device and checkout on row links and breadcrumbs. Explain unknown rows, retired Crew paths and unsupported device links. Include bot and agent aliases only while Crew is enabled. |
 | `eng2-crew` | Link to existing request, thread, session and result views. Never infer verification from completion. Keep historical review and coordinator behavior intact. |
 | `eng2-bot-motion` | Replay uses synthetic events. In the app, react once to live confirmed events only. Skip hydration, retries of the same event, reconnects and history. A new blocking or failed state wins immediately. |
 | `eng2-states` | Apply the relevant recovery row to its pane. Keep actions within current permissions and suppress unavailable data. |
@@ -131,7 +284,11 @@ Settings strip scroll to the active destination. Preserve the shell, platform re
 The face reference uses the existing six states. Small 16 and 24 px icons stay quiet. At 32, 48 and 64 px,
 use staggered blinks, gaze and the existing compacting pulse. A fresh assignment focuses for 320 ms,
 a request looks up for 420 ms and holds, and a confirmed success smiles and nods for 560 ms.
-Only demonstrate a paired 640 ms handoff when both participants are visible and the handoff is explicit.
+In the thread’s Active bots strip, show two 28 px faces with status dots. Ada remains “Building” and Lee
+remains “Queued”. A live direct dispatch to one bot’s queue triggers a 360 ms glance, then a 360 ms nod
+starting at 280 ms. This confirms queueing only. Acceptance and completion require separate evidence.
+Match both visible participants by distinct bot IDs in the same thread. Never pair by role in the Team roster.
+Skip both reactions for missing, hidden, blocked or retired participants, snapshots and replayed task IDs.
 Suppress movement offscreen and under reduced motion. Keep the text visible in every state.
 
 ## Crew Futures · Planned · Pass 610

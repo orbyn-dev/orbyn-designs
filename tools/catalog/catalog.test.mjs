@@ -305,6 +305,187 @@ test("extractAll falls back unlisted artifacts/*.html gracefully to shared produ
   }
 });
 
+test("Session continuation pairs the accepted revision preview with both session links", () => {
+  const read = (file) => fs.readFileSync(new URL("../../" + file, import.meta.url), "utf8");
+  const html = read("artifacts/engineer-designs.html");
+  const id = "eng2-plan-continue";
+  const brief = "briefs/engineering-design-match/";
+  assert.ok(html.includes('href="#' + id + '"'));
+  assert.ok(read(brief + "BRIEF.md").includes("engineer-designs.html#" + id));
+  assert.equal(read(brief + "ids.txt").split(/\r?\n/).filter((line) => line === id).length, 1);
+
+  const start = html.indexOf('<section id="eng2-plan-active">');
+  const end = html.indexOf('<section id="eng2-plan-revise">', start);
+  assert.ok(start >= 0 && end > start);
+  const { frames } = parseArtifact(html.slice(start, end), {
+    product: "engineer",
+    artifact: "engineer-designs",
+  });
+  assert.match(frames.get("eng2-plan-active"), /Continue in new session…[\s\S]*Fork plan…/);
+  const text = frames.get(id).replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
+  for (const copy of [
+    "Crew assignments stay in the original thread",
+    "New Solo session · orbyn-engineering-app · claude · Supervised",
+    "Progress carries over without verifying results",
+    "Nothing runs until you send a message",
+    "Create linked session",
+    "Linked session created. No work started.",
+    "Continued in Plan continuation · Revision 2",
+    "Continued from Check invoice dates · Revision 2",
+  ]) assert.ok(text.includes(copy), copy);
+});
+
+test("Quick jump differentiates matching threads and shows attached plans only in the active project", () => {
+  const read = (file) => fs.readFileSync(new URL("../../" + file, import.meta.url), "utf8");
+  const id = "eng2-quick-jump";
+  const html = read("artifacts/engineer-designs.html");
+  const brief = "briefs/engineering-design-match/";
+  assert.equal(read(brief + "ids.txt").split(/\r?\n/).filter((line) => line === id).length, 1);
+  assert.ok(read(brief + "BRIEF.md").includes("engineer-designs.html#" + id));
+  assert.ok(html.includes('href="#' + id + '"'));
+  const start = html.indexOf('<section id="' + id + '">');
+  const end = html.indexOf("</section>", start);
+  assert.ok(start >= 0 && end > start);
+  const { frames } = parseArtifact(html.slice(start, end + "</section>".length), {
+    product: "engineer", artifact: "engineer-designs",
+  });
+  const dialog = frames.get(id).split('aria-label="Command palette"')[1];
+  const [threads, plans] = dialog.split('<div class="mh2">Attached plans</div>');
+  assert.equal(threads.match(/Check invoice dates/g)?.length, 2);
+  assert.match(threads, /orbyn-engineering-app · fix\/dates/);
+  assert.match(threads, /marketing-site · fix\/receipts/);
+  assert.match(plans, /Improve invoice exports[\s\S]*Open session · orbyn-engineering-app · Check invoice dates[\s\S]*1\/3/);
+  assert.doesNotMatch(plans, /marketing-site|fix\/receipts/);
+});
+
+test("Quick jump opens the matching plan step with focus and leaves progress intact", () => {
+  const read = (file) => fs.readFileSync(new URL("../../" + file, import.meta.url), "utf8");
+  const id = "eng2-step-search";
+  const html = read("artifacts/engineer-designs.html");
+  const brief = "briefs/engineering-design-match/";
+  assert.equal(read(brief + "ids.txt").split(/\r?\n/).filter((line) => line === id).length, 1);
+  assert.ok(read(brief + "BRIEF.md").includes("engineer-designs.html#" + id));
+  assert.ok(html.includes('href="#' + id + '"'));
+  const start = html.indexOf('<section id="' + id + '">');
+  const end = html.indexOf("</section>", start);
+  assert.ok(start >= 0 && end > start);
+  const { frames } = parseArtifact(html.slice(start, end + "</section>".length), {
+    product: "engineer", artifact: "engineer-designs",
+  });
+  const [palette, destination] = frames.get(id).split('<div class="e2-title">');
+  assert.match(palette, /Back[\s\S]*aria-label="Search plan steps"[\s\S]*failed date[\s\S]*Plan steps[\s\S]*class="mi on"[\s\S]*aria-label="Open"[\s\S]*Resolve two failed date edits/);
+  assert.match(palette, /Open session · orbyn-engineering-app · Check invoice dates[\s\S]*1\/3/);
+  assert.doesNotMatch(palette, /marketing-site|fix\/receipts|Search or jump…|>Messages</);
+  assert.match(destination, /Check invoice dates[\s\S]*Session plan[\s\S]*Improve invoice exports[\s\S]*1 of 3 complete/);
+  assert.match(destination, /Checklist[\s\S]*class="sc-step e2-focus" tabindex="-1"[^\n]*aria-label="Open"[^\n]*Resolve two failed date edits/);
+  assert.equal(destination.match(/class="sc-step e2-focus"/g)?.length, 1);
+});
+
+test("Solo plan receipts distinguish preparation from adapter start on each attempt", () => {
+  const read = (file) => fs.readFileSync(new URL("../../" + file, import.meta.url), "utf8");
+  const id = "eng2-plan-receipt";
+  const html = read("artifacts/engineer-designs.html");
+  const brief = "briefs/engineering-design-match/";
+  assert.equal(read(brief + "ids.txt").split(/\r?\n/).filter((line) => line === id).length, 1);
+  assert.ok(read(brief + "BRIEF.md").includes("engineer-designs.html#" + id));
+  assert.ok(html.includes('href="#' + id + '"'));
+  const start = html.indexOf('<section id="' + id + '">');
+  const end = html.indexOf("</section>", start);
+  assert.ok(start >= 0 && end > start);
+  const { frames } = parseArtifact(html.slice(start, end + "</section>".length), {
+    product: "engineer", artifact: "engineer-designs",
+  });
+  const receipt = frames.get(id).split('aria-label="Search activity">Plan revision')[1];
+  assert.deepEqual(receipt.match(/Plan revision 2 · \w+|Attempt \d · [^<]+/g), [
+    "Plan revision 2 · Included", "Attempt 2 · Constraints masked",
+    "Plan revision 2 · Prepared", "Attempt 1 · Inclusion unconfirmed",
+  ]);
+  assert.equal(receipt.match(/<summary>Plan receipt<\/summary>/g)?.length, 2);
+  assert.match(receipt, /<details open>[\s\S]*<details>/);
+  assert.match(receipt, /The adapter started with this plan revision\. This does not confirm model understanding or verification\./);
+  assert.doesNotMatch(receipt, /Improve invoice exports|plan_id|run_id|thread_id|Passed|Succeeded/);
+});
+
+test("private plan drafts keep local file review separate from saving the session plan", () => {
+  const read = (file) => fs.readFileSync(new URL("../../" + file, import.meta.url), "utf8");
+  const id = "eng2-plan-draft";
+  const html = read("artifacts/engineer-designs.html");
+  const brief = "briefs/engineering-design-match/";
+  assert.equal(read(brief + "ids.txt").split(/\r?\n/).filter((line) => line === id).length, 1);
+  assert.ok(read(brief + "BRIEF.md").includes("engineer-designs.html#" + id));
+  assert.ok(html.includes('href="#' + id + '"'));
+  const frame = (key) => {
+    const start = html.indexOf('<section id="' + key + '">');
+    const end = html.indexOf("</section>", start);
+    assert.ok(start >= 0 && end > start);
+    return parseArtifact(html.slice(start, end + "</section>".length), {
+      product: "engineer", artifact: "engineer-designs",
+    }).frames.get(key);
+  };
+  for (const key of ["eng2-plan-attach", "eng2-plan-revise"]) {
+    assert.match(frame(key), /Save draft file[\s\S]*Open draft file[\s\S]*plaintext and a session reference[\s\S]*Drafts aren’t saved automatically[\s\S]*<b>Title<\/b>/);
+  }
+  const review = frame(id);
+  assert.match(review, /Review draft file[\s\S]*based on revision 1[\s\S]*saved plan is at revision 2/);
+  assert.match(review, /Saved completed steps stay as-is. Open steps stay open. Steps missing from the draft will be kept/);
+  const [current, draft] = review.split("Draft · Revision 1");
+  assert.match(current, /Current revision 2[\s\S]*1 of 3 complete[\s\S]*Resolve two failed date edits[\s\S]*Verify the download/);
+  assert.match(draft, /0 of 2 complete[\s\S]*Check column order[\s\S]*Check invoice dates/);
+  assert.doesNotMatch(draft, /Verify the download/);
+  assert.match(draft, /discards unsaved edits[\s\S]*no work starts[\s\S]*Cancel[\s\S]*Replace editor contents/);
+  assert.doesNotMatch(review, /Save revision|Use as session plan|Start run|plan-t-done-1/);
+});
+
+test("session plan prerequisites explain cycles and prevent premature completion and Crew handoff", () => {
+  const read = (file) => fs.readFileSync(new URL("../../" + file, import.meta.url), "utf8");
+  const id = "eng2-plan-dependencies";
+  const html = read("artifacts/engineer-designs.html");
+  const brief = "briefs/engineering-design-match/";
+  assert.equal(read(brief + "ids.txt").split(/\r?\n/).filter((line) => line === id).length, 1);
+  assert.ok(read(brief + "BRIEF.md").includes("engineer-designs.html#" + id));
+  assert.ok(html.includes('href="#' + id + '"'));
+  const start = html.indexOf('<section id="' + id + '">');
+  const end = html.indexOf("</section>", start);
+  assert.ok(start >= 0 && end > start);
+  const { frames } = parseArtifact(html.slice(start, end + "</section>".length), {
+    product: "engineer", artifact: "engineer-designs",
+  });
+  const [editor, summary] = frames.get(id).split("<strong>Session plan</strong>");
+  assert.deepEqual(editor.match(/Prerequisites for step \d/g), [1, 2, 3].map((n) => "Prerequisites for step " + n));
+  assert.match(editor, /Prerequisites for step 2[\s\S]*disabled>Verify the download[\s\S]*This would create a cycle/);
+  const options = editor.split("Prerequisites for step 3")[1].split("</details>")[0];
+  assert.match(options, /Select steps that must be complete first[\s\S]*checked>Resolve two failed date edits/);
+  assert.doesNotMatch(options, /Verify the download/);
+  assert.match(editor, /aria-label="Complete step 3" disabled/);
+  assert.match(summary, /Next step · Resolve two failed date edits[\s\S]*disabled>Verify the download/);
+  assert.match(summary, /Waiting for Resolve two failed date edits[\s\S]*disabled>Hand off to Crew/);
+});
+
+test("Activity separates the last run state from failed calls and retains individual reads", () => {
+  const read = (file) => fs.readFileSync(new URL("../../" + file, import.meta.url), "utf8");
+  const id = "eng2-activity-outcome";
+  const html = read("artifacts/engineer-designs.html");
+  const brief = "briefs/engineering-design-match/";
+  assert.equal(read(brief + "ids.txt").split(/\r?\n/).filter((line) => line === id).length, 1);
+  assert.ok(read(brief + "BRIEF.md").includes("engineer-designs.html#" + id));
+  assert.ok(html.includes('href="#' + id + '"'));
+  const start = html.indexOf('<section id="' + id + '">');
+  const end = html.indexOf("</section>", start);
+  assert.ok(start >= 0 && end > start);
+  const { frames } = parseArtifact(html.slice(start, end + "</section>".length), {
+    product: "engineer", artifact: "engineer-designs",
+  });
+  const [overview, failures] = frames.get(id).split('aria-label="Review recorded failures"');
+  assert.match(overview, /Latest run · Finished[\s\S]*2 recorded failures · Recovery unknown[\s\S]*Review failures[\s\S]*Search activity/);
+  assert.match(overview, /534 tool calls · 09:00–13:31[\s\S]*4h 31m from first to last call, including gaps/);
+  assert.match(overview, /<details class="sc-rule" open>\s*<summary>Read · invoices.csv × 3<\/summary>/);
+  assert.equal(overview.match(/Read invoices\.csv/g)?.length, 3);
+  assert.match(failures, /Back to overview[\s\S]*Entire thread · Failures[\s\S]*2 recorded failures · Recovery unknown[\s\S]*Newest first/);
+  assert.equal(failures.match(/Edit failed · invoices\.csv/g)?.length, 2);
+  assert.match(failures, /13:29[\s\S]*13:28/);
+  assert.doesNotMatch(failures, /Retry|Recovered|Read invoices\.csv/);
+});
+
 test("Crew Futures frame IDs match the gallery, navigation and design indexes", () => {
   // Pin the contract independently so deleting a frame everywhere still fails.
   const expected = [
