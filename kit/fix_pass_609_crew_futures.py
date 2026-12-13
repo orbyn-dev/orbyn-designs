@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Register the local Crew Futures walkthrough in Engineer Designs.
+"""Pass 609. Register the local Crew Futures walkthrough in Engineer Designs.
 
 Run from any directory. Replace only this pass's three marked ranges so
 later changes to other frames, grouping and styling remain independent.
@@ -477,7 +477,7 @@ def generate(source):
         title = "Crew Futures &middot; " + escape(name)
         entries.append(f'<a href="#{sid}">{title}</a>')
         sections.append(f'<section id="{sid}"><h2>{title} <span class="sbb-label">Planned</span></h2>'
-                        f'<p>{escape(description)}</p><div class="stage"><div class="app ftr">{content}</div></div></section>')
+                        f'<p>Pass 609 &middot; {escape(description)}</p><div class="stage"><div class="app ftr">{content}</div></div></section>')
     updated = insert(source, "style", '</style>\n<svg width=', CSS)
     updated = insert(updated, "navigation", '<a href="#crew-project-setup">', "".join(entries))
     updated = insert(updated, "frames", '<section id="crew-project-setup">', "".join(sections))

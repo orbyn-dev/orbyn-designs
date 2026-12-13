@@ -2,6 +2,31 @@
 
 # Shared rules for every Orbyn Engineering design-match worker
 
+## Team setup in chat
+
+[Compare Team setup](../../artifacts/engineer-designs.html#layout-team-narrow) in Light, Dark and Dim.
+The `layout-team-narrow` frame shows a 320 px window. The `layout-team-wide` frame shows the 736 px composer and its gutters in a 1440 px window. The two `-before` companions document the original layout.
+
+Keep the explanation and both actions above the unsent draft. Use a wrapping row with 10 px between groups, 10 px vertical and 12 px horizontal padding. Give the explanation a flexible 24 em basis at the small text size. Use the meta size for its detail, with 2 px between lines of copy. Allow long provider names to break within the column. Set up team and Run Solo once stay in order, 6 px apart, wrapping together below the explanation when needed. If they cannot fit together, let the buttons wrap too. Use existing small controls, 36 px tall on phones and 28 px on desktop. Keep 8 px between banner and draft. Preserve the selected mode, keyboard order and draft.
+
+## Workspace layout · terminal, sidebar and conversation
+
+[Compare the workspace frames](../../artifacts/engineer-designs.html#layout-terminal-narrow) in Light, Dark and Dim.
+Each pair uses the same invoice export thread. The width in each heading belongs to the affected pane.
+The eight `-before` frames illustrate the previous layout for comparison only. Intentional clipping in those
+examples is not a target. Review the focused control, selected thread and visible reply at both widths.
+
+| Frame pair | Layout and keyboard behavior |
+| --- | --- |
+| `layout-terminal-narrow`, `layout-terminal-wide` | Give the terminal drawer one scrollable tab track. Keep the adjacent controls in view. At up to 440 px of toolbar content width, show 40 px inactive tabs and give the selected tab up to 150 px. Wider tabs use a 128 px basis and 112 px minimum when possible. Anchor the 7 px waiting dot to the terminal icon at every width, 2 px above and 3 px past its right edge. A waiting dot outside the track shows an 8 × 6 px amber arrow in the top padding at the corresponding edge. Clear it when the dot returns. Keyboard focus shows the full name and waiting state below the track. Escape dismisses the tooltip without moving focus. Bring selection and keyboard focus into view without scrolling the thread. |
+| `layout-sidebar-narrow`, `layout-sidebar-wide` | Align Projects and Working with 8 px inline padding. At 18 em or less of heading content width, give All and Active equal widths on the next line. Files, Filter and Add stay with Projects. For a marked thread at up to 240 px of row content width, place Woke, Unpin and the trailing buttons below the title. At 150 px or less, omit the decorative clock when both Woke and Unpin appear. Snooze and Settle occupy the 42 px minimum status slot on hover or focus. Leave enough room for both marks to respond independently. Hide the Quick jump shortcut at 15 em and its icon at 11 em, retaining the keyboard hint in the tooltip. Below the thread list, shorten multiple update sources to their total at 20 em. Hide the Engines label at 245 px and the provider icons at 15 em. Preserve Settings, the status dot, engine count and full accessible names. |
+| `layout-queue-narrow`, `layout-queue-wide` | Put Find below the header with 4 px vertical and 16 px side margins. The 180 px input shrinks before its counter and buttons. Keep the active match visible. Escape returns focus. Show one queue label, followed by 28 px minimum desktop rows. Reserve the smaller of 10 ch or 88 px for the prompt. Let the four actions wrap together below it when needed. At 520 px or less show up to two lines at 1.3 line height. Long queues scroll independently at `max(112px, 25dvh)`. While the queue is present, cap the draft and its highlight mirror at `clamp(64px, 50dvh - 280px, 30dvh)`. Preserve held and bot-result states, drafts, attachments and the distinction between steering the current turn and sending now. |
+| `layout-reading-narrow`, `layout-reading-wide` | Reserve the same slot for streaming and final actions. Share 12 px with the existing 16 px gap between turns. Keep 4 px above and below the 24 px action row, or 36 px controls on non-hover devices. The centered Jump to latest pill occupies its own row with 4 px vertical margins only while reading history. Keep the same visible reply when the composer grows or a side panel opens. Follow output again on activation. |
+
+The desktop frames show keyboard focus on Export tests, Unpin, Find and Cite respectively. Check the same
+flows with touch, larger text and reduced motion. Keep shell dimensions, tool availability and status wording
+unchanged. The terminal drawer is separate from the right panel tab strip.
+
 ## Right panel and conversation · panel-workflow v1
 
 [Compare the narrow, default and expanded strips](../../artifacts/engineer-designs.html#panel-workflow-320)
@@ -20,7 +45,7 @@ menu and two-action Changes menu. Preserve all availability rules, file permissi
 | `memory`, `details` | Separate the memory title from its lesson and adjacent detail rows with thin rules. Long values remain available at 320 px. Respect hidden rows and project access. |
 | `states` | Loading, empty, offline, unavailable service and failed reads are separate examples. Keep the existing delayed static skeleton and offer Try again only for a retryable read. |
 | `cite`, `draft` | A selection must belong to the cited reply. A complete excerpt says “Cited in your message”. A shortened one says “Cited the first 4,000 characters”. On a device without hover, keep message actions visible with 36 px targets. A successful send consumes only its own attachments. |
-| `reading` | Keep the viewport stable while reading history. Jump to latest follows new output again. Its opaque raised pill stays centered 12 px above the bottom, with 12 px horizontal padding and 32 px minimum height. Pressing does not shift the button. |
+| `reading` | Keep the viewport stable while reading history. Jump to latest follows new output again. The workspace reading frames above supersede the floating position. Keep the opaque raised pill centered with 12 px horizontal padding and 32 px minimum height. Pressing does not shift the button. |
 | `tool` | Keep the 12-line cap and fade. When expanded, Open full log shows the total line count. When collapsed it shows the number of hidden lines. Allow keyboard scrolling for unwrapped wide output. |
 
 ### Motion and focus
@@ -55,7 +80,7 @@ a request looks up for 420 ms and holds, and a confirmed success smiles and nods
 Only demonstrate a paired 640 ms handoff when both participants are visible and the handoff is explicit.
 Suppress movement offscreen and under reduced motion. Keep the text visible in every state.
 
-## Crew Futures · Planned · Pass 608
+## Crew Futures · Planned · Pass 609
 
 The [Futures frames](../../artifacts/engineer-designs.html#crew-futures-entry) show a local simulation in a trusted project.
 Open **Explore consequences** beside Team. The [review cards](../../artifacts/engineer-designs.html#crew-futures-review)
@@ -79,7 +104,8 @@ appear separately in the Team timeline. All examples use fictional records.
 
 ### Checking Futures frame IDs
 
-From the Designs root, `npm test` checks all 13 IDs in the gallery, its navigation, this table and `ids.txt`.
+Regenerate these frames with `python3 kit/fix_pass_609_crew_futures.py` from the Designs root.
+Run `npm test` to check all 13 IDs in the gallery, its navigation, this table and `ids.txt`.
 To check the app inventory too, pass its path explicitly. The test accepts any row order and reports missing,
 unexpected or duplicate IDs. Only the first table column counts, so a link in the prose cannot replace a row.
 

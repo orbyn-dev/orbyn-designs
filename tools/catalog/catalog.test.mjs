@@ -324,10 +324,15 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   const html = read("artifacts/engineer-designs.html");
   const { sections } = extractSectionsWithBounds(html);
   check("Engineer Designs sections", sections.map(({ id }) => id));
+  for (const { id, html: frame } of sections) {
+    if (expected.includes(id)) assert.match(frame, /<p>Pass 609\b/, id);
+  }
   const toc = html.match(/<nav\b[^>]*\bclass="toc"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   assert.ok(toc, "Engineer Designs navigation is missing");
   check("Engineer Designs navigation", Array.from(toc.matchAll(/<a\b[^>]*\shref="#([^"]+)"/g), (m) => m[1]));
-  check("BRIEF.md interaction rows", tableIds(read("briefs/engineering-design-match/BRIEF.md")));
+  const brief = read("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /^## Crew Futures .*Pass 609$/m);
+  check("BRIEF.md interaction rows", tableIds(brief));
   check("ids.txt", read("briefs/engineering-design-match/ids.txt").split(/\r?\n/).map((id) => id.trim()));
 
   const inventory = process.env.ORBYN_FUTURES_INVENTORY;
