@@ -3897,9 +3897,35 @@ The log is the source of truth. Every run event is stored in <code>thread_events
 </section>
 <section id="eng2-plan-active">
 <h2>Session plan · Active checklist <span class="sbb-label">Planned</span></h2>
-<p>Save completion explicitly. Running tests and passing them are separate facts. Preserve the accepted plan across turns.</p>
-<div class="stage"><div class="app e2"><div class="e2-title"><div class="e2-line"><strong>Improve invoice exports</strong></div><div class="e2-line e2-end"><span class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg> Session</span><span class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-activity"/></svg> Activity</span></div></div><div class="sc-layout"><div class="sc-stack sc-context"><div class="sc-bubble">Add a date range to invoice exports and check the CSV download.</div><div class="e2-line"><svg class="ic" aria-hidden="true"><use href="#i-agent"/></svg><b>Orbyn</b><div class="e2-line e2-end"><div class="e2-caption">12:23–13:31</div></div></div><div class="e2-line"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Worked for 1h 8m<div class="e2-line e2-end"><span class="e2-warn">Paused</span></div></div><div class="sc-block sc-stack"><div class="e2-line"><b>Active plan</b><div class="e2-line e2-end">5 of 6 complete</div></div><div class="sc-progress"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="sc-steps"><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow">Review the export flow</div></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow">Add date controls</div></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow">Validate the selected range</div></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow">Connect the CSV download</div></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow">Run export tests</div></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><div class="e2-grow">Update the CSV fixture and verify the download</div></div></div><div class="sc-note"><b class="e2-warn">Step 6 blocked</b><div class="e2-caption">Review both failed edits to invoices.csv before retrying.</div></div><div class="e2-line"><span class="ghost">See failed edits in Activity</span></div></div><div class="">The date range is connected. Tests caught a mismatch in the sample CSV. Both edits failed, so the download still needs verification.</div></div><div class="sc-stack"><div class="e2-line"><strong>Session plan</strong><div class="e2-line e2-end"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div></div><div class="sc-heading">Improve invoice exports</div><div class="e2-caption">Current revision 18 · Builder</div><div class="e2-line"><b>Active plan</b><div class="e2-line e2-end">5 of 6 complete</div></div><div class="sc-progress"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="sc-steps"><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow">Review the export flow</div></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow">Add date controls</div></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow">Validate the selected range</div></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow">Connect the CSV download</div></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow">Run export tests</div></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><div class="e2-grow">Update the CSV fixture and verify the download</div></div></div><div class="sc-note"><b class="e2-warn">Step 6 blocked</b><div class="e2-caption">Review both failed edits to invoices.csv before retrying.</div></div><div class="e2-line"><span class="ghost">See failed edits</span></div>
-<div class="sc-rule"><div class="e2-line"><span class="ghost">Read plan</span><span class="ghost">Compare revisions</span></div></div><div class="e2-line"><span class="ghost">Detach plan</span><div class="e2-line e2-end"><span class="btn">Revise plan</span></div></div></div></div></div></div>
+<p>Open the saved plan from the line under the thread title or choose Session in the thread menu. The first unchecked step stays visible between turns.</p>
+<div class="stage"><div class="app e2">
+<div class="e2-title">
+  <div class="e2-grow"><strong>Check invoice dates</strong>
+    <div class="e2-caption" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:18px;margin:0" title="Improve invoice exports · 1/3 · Resolve two failed date edits">Improve invoice exports · 1/3 · Resolve two failed date edits</div>
+  </div>
+  <svg class="ic" role="img" aria-label="Thread menu"><use href="#i-more"/></svg>
+</div>
+<div class="e2-pane" style="background:var(--bg)">
+  <div class="e2-dialog sc-stack">
+    <div class="e2-line"><strong>Session plan</strong><svg class="ic e2-end" role="img" aria-label="Close"><use href="#i-x"/></svg></div>
+    <div><b>Check invoice dates</b><div class="e2-caption">claude · Completed</div></div>
+    <div class="sc-rule"><div class="e2-caption">Current revision 2</div></div>
+    <div class="sc-heading">Improve invoice exports</div>
+    <div class="e2-line"><b>Active plan</b><span class="e2-end">1 of 3 complete</span></div>
+    <progress value="1" max="3" aria-label="Completed steps" style="width:100%;margin:0"></progress>
+    <div class="e2-caption">Next step · Resolve two failed date edits</div>
+    <div class="e2-line"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Checklist</div>
+    <div class="sc-steps">
+      <div class="sc-step"><svg class="ic" role="img" aria-label="Complete"><use href="#i-check"/></svg>Check column order</div>
+      <div class="sc-step"><svg class="ic" role="img" aria-label="Open" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg>Resolve two failed date edits</div>
+      <div class="sc-step"><svg class="ic" role="img" aria-label="Open" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg>Verify the download</div>
+    </div>
+    <div class="e2-line"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg>Read plan</div>
+    <div class="e2-line sc-rule"><div class="e2-input e2-grow">Resolve two failed date edits<svg class="ic e2-end" aria-hidden="true"><use href="#i-down"/></svg></div><span class="ghost">Hand off to Crew</span></div>
+    <div class="e2-line"><span class="ghost">Compare revisions</span><span class="ghost">Fork plan…</span><span class="ghost">Export Markdown</span></div>
+    <div class="e2-line"><span class="e2-text">Detach plan</span><span class="btn e2-end">Revise plan</span></div>
+  </div>
+</div></div></div>
 </section>
 <section id="eng2-plan-revise">
 <h2>Session plan · Save revision <span class="sbb-label">Planned</span></h2>
@@ -3924,8 +3950,54 @@ The log is the source of truth. Every run event is stored in <code>thread_events
 </section>
 <section id="eng2-crew-handoff">
 <h2>Crew · Review handoff <span class="sbb-label">Planned</span></h2>
-<p>Share only the selected step, constraints and evidence. Builder stays responsible until Reviewer accepts. Recheck the revision before delivery.</p>
-<div class="stage"><div class="app e2"><div class="e2-pane"><div class="e2-dialog sc-stack"><div class="e2-line"><strong>Review handoff</strong><div class="e2-line e2-end"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div></div><div class="sc-heading">Improve invoice exports</div><div class="e2-caption">Revision 19 · Step 6 of 6</div><div class="e2-line"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>Builder <svg class="ic" aria-hidden="true"><use href="#i-right"/></svg><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>Reviewer</div><div class="sc-block sc-stack"><b>Revision 19 · Current</b><div class="e2-caption">Step 6</div>Check the inclusive end date, update the CSV fixture and verify the download.<div class="e2-caption">Keep the current CSV column order.</div></div><div class="e2-line"><b>Shared evidence</b><div class="e2-line e2-end"><span class="ghost">See failed edits</span></div></div><div class="e2-line"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Two failed edits · invoices.csv</div><div class="e2-line"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>Private memory and unrelated messages stay out.</div><div class="sc-actions"><span class="ghost">Cancel</span><span class="btn">Send handoff</span></div></div></div></div></div>
+<p>Review one step before sending. Reopen Session to check current and earlier handoffs. These are successive views of the same thread.</p>
+<div class="stage"><div class="app e2">
+<div class="e2-title">
+  <div class="e2-grow"><strong>Check invoice dates</strong>
+    <div class="e2-caption" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:18px;margin:0" title="Improve invoice exports · 1/3 · Resolve two failed date edits">Improve invoice exports · 1/3 · Resolve two failed date edits</div>
+  </div>
+  <svg class="ic" role="img" aria-label="Thread menu"><use href="#i-more"/></svg>
+</div>
+<div class="e2-pane sc-pair" style="align-items:start;background:var(--bg)">
+  <div class="e2-dialog sc-stack" style="margin:0">
+    <div class="e2-line"><strong>Start a crew</strong><svg class="ic e2-end" role="img" aria-label="Close"><use href="#i-x"/></svg></div>
+    <div><b>orbyn-engineering-app</b> · Revision 2</div>
+    <div class="e2-caption">Crew receives the goal and brief below. Only this step and its constraints go to the first worker. The checklist stays unchanged.</div>
+    <div class="sc-block sc-stack">
+      <div><b>Step</b><div>Resolve two failed date edits</div></div>
+      <div><b>Constraints</b><div>Keep the current CSV column order.</div></div>
+    </div>
+    <div class="sc-field"><b>Goal</b><div class="e2-input">Complete the selected session plan step</div></div>
+    <div class="sc-field"><b>Brief</b><div class="e2-input" style="min-height:86px;align-items:start">Work on the selected step within the plan constraints. Report what you verified.</div></div>
+    <div class="sc-actions sc-rule"><span class="ghost">Cancel</span><span class="btn">Start crew</span></div>
+  </div>
+  <div class="e2-dialog sc-stack" style="margin:0">
+    <div class="e2-line"><strong>Session plan</strong><svg class="ic e2-end" role="img" aria-label="Close"><use href="#i-x"/></svg></div>
+    <div class="e2-caption">Current revision 2</div>
+    <div class="sc-heading">Improve invoice exports</div>
+    <div class="e2-line"><b>Active plan</b><span class="e2-end">1 of 3 complete</span></div>
+    <progress value="1" max="3" aria-label="Completed steps" style="width:100%;margin:0"></progress>
+    <div class="e2-caption">Next step · Resolve two failed date edits</div>
+    <div class="e2-line"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg>Checklist</div>
+    <div class="e2-line"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg>Read plan</div>
+    <div class="e2-line sc-rule"><strong>Crew handoffs</strong><span class="ghost e2-end">Refresh handoffs</span></div>
+    <div class="e2-caption">A dispatch claim or engine start doesn’t confirm worker acceptance or mark a step complete.</div>
+    <div><b>Resolve two failed date edits</b> · Revision 2 · running
+      <div class="e2-caption">Active task · Engine start reported</div>
+      <span class="e2-small" style="text-decoration:underline">View Crew task invoice-03</span>
+    </div>
+    <div class="sc-rule"><b>Earlier handoff</b> · Revision 1 · needs person
+      <div class="e2-caption">Active task · Dispatch claimed · engine start unconfirmed</div>
+      <div class="e2-caption e2-warn">The original revision is no longer current. New dispatch is blocked.</div>
+      <span class="e2-small" style="text-decoration:underline">View Crew task invoice-02</span>
+    </div>
+    <div class="sc-rule"><b>Earlier handoff</b> · Revision 1 · cancelled
+      <div class="e2-caption">Ended task · No dispatch claim reported</div>
+      <span class="e2-small" style="text-decoration:underline">View Crew task invoice-01</span>
+    </div>
+    <div class="e2-line sc-rule"><div class="e2-input e2-grow">Verify the download<svg class="ic e2-end" aria-hidden="true"><use href="#i-down"/></svg></div><span class="ghost">Hand off to Crew</span></div>
+  </div>
+</div></div></div>
 </section>
 <section id="eng2-crew-activity">
 <h2>Crew · Activity <span class="sbb-label">Planned</span></h2>
