@@ -3689,6 +3689,7 @@ button.cg-row {
 <a href="#eng2-plan-active">Session plan · Active checklist</a>
 <a href="#eng2-plan-continue">Session plan · Continue in new session</a>
 <a href="#eng2-plan-revise">Session plan · Save revision</a>
+<a href="#eng2-plan-draft">Session plan · Review a private draft</a>
 <a href="#eng2-plan-detach">Session plan · Detach</a>
 <a href="#eng2-plan-compare">Session plan · Compare revisions</a>
 <a href="#eng2-plan-conflict">Session plan · Newer revision</a>
@@ -4278,7 +4279,10 @@ The log is the source of truth. Every run event is stored in <code>thread_events
 <section id="eng2-plan-attach">
 <h2>Session plan · Attach <span class="sbb-label">Planned</span></h2>
 <p>Use as session plan opens a proposal for review. Attach plan starts a new checklist. Saving does not start a run.</p>
-<div class="stage"><div class="app e2"><div class="e2-pane"><div class="e2-dialog sc-stack"><div class="e2-line"><strong>Attach plan</strong><div class="e2-line e2-end"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div></div><div class="e2-caption">Improve invoice exports · No plan attached</div><div class="e2-caption">Future Solo turns in this thread use the saved plan as context. Saving starts no work.</div><div class="sc-field"><b>Title</b><div class="e2-input">Improve invoice exports</div></div><div class="sc-field"><b>Markdown</b><div class="e2-input">Add date controls and verify both dates appear in the CSV download.</div></div><div class="sc-field"><b>Constraints</b><div class="e2-input">Keep the current CSV column order.</div></div><div class="e2-line"><b>Checklist</b><div class="e2-line e2-end"><span class="ghost">Add step</span></div></div><div class="sc-field"><b>Step 1</b><div class="e2-input">Review the export flow</div></div><div class="sc-field"><b>Step 2</b><div class="e2-input">Add date controls</div></div><div class="sc-actions"><span class="ghost">Cancel</span><span class="btn">Use as session plan</span></div></div></div></div></div>
+<div class="stage"><div class="app e2"><div class="e2-pane"><div class="e2-dialog sc-stack"><div class="e2-line"><strong>Attach plan</strong><div class="e2-line e2-end"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div></div><div class="e2-caption">Improve invoice exports · No plan attached</div><div class="e2-caption">Future Solo turns in this thread use the saved plan as context. Saving starts no work.</div><div class="sc-block sc-stack">
+  <div class="e2-line" style="flex-wrap:wrap"><span class="ghost">Save draft file</span><span class="ghost">Open draft file</span></div>
+  <div class="e2-caption">The JSON file contains plaintext and a session reference. Choose a private location. Drafts aren’t saved automatically.</div>
+</div><div class="sc-field"><b>Title</b><div class="e2-input">Improve invoice exports</div></div><div class="sc-field"><b>Markdown</b><div class="e2-input">Add date controls and verify both dates appear in the CSV download.</div></div><div class="sc-field"><b>Constraints</b><div class="e2-input">Keep the current CSV column order.</div></div><div class="e2-line"><b>Checklist</b><div class="e2-line e2-end"><span class="ghost">Add step</span></div></div><div class="sc-field"><b>Step 1</b><div class="e2-input">Review the export flow</div></div><div class="sc-field"><b>Step 2</b><div class="e2-input">Add date controls</div></div><div class="sc-actions"><span class="ghost">Cancel</span><span class="btn">Use as session plan</span></div></div></div></div></div>
 </section>
 <section id="eng2-plan-active">
 <h2>Session plan · Active checklist <span class="sbb-label">Planned</span></h2>
@@ -4355,7 +4359,46 @@ The log is the source of truth. Every run event is stored in <code>thread_events
 <section id="eng2-plan-revise">
 <h2>Session plan · Save revision <span class="sbb-label">Planned</span></h2>
 <p>Keep stable step IDs when editing. Show validation beside the affected field and preserve the draft on failure.</p>
-<div class="stage"><div class="app e2"><div class="e2-pane"><div class="e2-dialog sc-stack"><div class="e2-line"><strong>Revise plan</strong><div class="e2-line e2-end"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div></div><div class="e2-caption">Current revision 18</div><div class="e2-caption">Future Solo turns in this thread use the saved plan as context. Saving starts no work.</div><div class="sc-field"><b>Title</b><div class="e2-input">Improve invoice exports</div></div><div class="sc-field"><b>Markdown</b><div class="e2-input">Add date controls and verify both dates appear in the CSV download.</div></div><div class="sc-field"><b>Constraints</b><div class="e2-input">Keep the current CSV column order.</div></div><div class="e2-line"><b>Checklist</b><div class="e2-line e2-end"><span class="ghost">Add step</span></div></div><div class="sc-steps"><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow e2-input">Review the export flow</div><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow e2-input">Add date controls</div><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow e2-input">Validate the selected range</div><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow e2-input">Connect the CSV download</div><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow e2-input">Run export tests</div><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><div class="e2-grow e2-input">Update the CSV fixture and verify the download</div><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div></div><div class="sc-actions"><span class="ghost">Cancel</span><span class="btn">Save revision</span></div></div></div></div></div>
+<div class="stage"><div class="app e2"><div class="e2-pane"><div class="e2-dialog sc-stack"><div class="e2-line"><strong>Revise plan</strong><div class="e2-line e2-end"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div></div><div class="e2-caption">Current revision 18</div><div class="e2-caption">Future Solo turns in this thread use the saved plan as context. Saving starts no work.</div><div class="sc-block sc-stack">
+  <div class="e2-line" style="flex-wrap:wrap"><span class="ghost">Save draft file</span><span class="ghost">Open draft file</span></div>
+  <div class="e2-caption">The JSON file contains plaintext and a session reference. Choose a private location. Drafts aren’t saved automatically.</div>
+</div><div class="sc-field"><b>Title</b><div class="e2-input">Improve invoice exports</div></div><div class="sc-field"><b>Markdown</b><div class="e2-input">Add date controls and verify both dates appear in the CSV download.</div></div><div class="sc-field"><b>Constraints</b><div class="e2-input">Keep the current CSV column order.</div></div><div class="e2-line"><b>Checklist</b><div class="e2-line e2-end"><span class="ghost">Add step</span></div></div><div class="sc-steps"><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow e2-input">Review the export flow</div><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow e2-input">Add date controls</div><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow e2-input">Validate the selected range</div><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow e2-input">Connect the CSV download</div><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow e2-input">Run export tests</div><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><div class="e2-grow e2-input">Update the CSV fixture and verify the download</div><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div></div><div class="sc-actions"><span class="ghost">Cancel</span><span class="btn">Save revision</span></div></div></div></div></div>
+</section>
+<section id="eng2-plan-draft">
+<h2>Session plan · Review a private draft <span class="sbb-label">Planned</span></h2>
+<p>Review a local JSON file before replacing the editor. Only a matching service, session and plan can use the draft.</p>
+<div class="stage"><div class="app e2"><div class="e2-pane"><div class="e2-dialog sc-stack" role="dialog" aria-label="Review draft file">
+  <div class="e2-line"><strong>Review draft file</strong><div class="e2-end e2-caption">Check invoice dates</div></div>
+  <div class="sc-note" role="status"><b>This draft is based on revision 1. The saved plan is at revision 2.</b>
+    <div class="e2-caption">Saved completed steps stay as-is. Open steps stay open. Steps missing from the draft will be kept.</div>
+  </div>
+  <div class="sc-stack">
+    <div class="sc-heading">Improve invoice exports</div>
+    <div class="sc-field"><b>Markdown</b><div>Check invoice dates and verify the exported CSV.</div></div>
+    <div class="sc-field"><b>Constraints</b><div>Keep the current CSV column order.</div></div>
+  </div>
+  <div class="sc-pair">
+    <div class="sc-block sc-stack">
+      <b>Current revision 2</b>
+      <div class="e2-caption">1 of 3 complete</div>
+      <div class="sc-steps">
+        <div class="sc-step"><svg class="ic" role="img" aria-label="Complete"><use href="#i-check"/></svg>Check column order</div>
+        <div class="sc-step"><svg class="ic" role="img" aria-label="Open" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg>Resolve two failed date edits</div>
+        <div class="sc-step"><svg class="ic" role="img" aria-label="Open" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg>Verify the download</div>
+      </div>
+    </div>
+    <div class="sc-block sc-stack">
+      <b>Draft · Revision 1</b>
+      <div class="e2-caption">0 of 2 complete</div>
+      <div class="sc-steps">
+        <div class="sc-step"><svg class="ic" role="img" aria-label="Open" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg>Check column order</div>
+        <div class="sc-step"><svg class="ic" role="img" aria-label="Open" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg>Check invoice dates</div>
+      </div>
+    </div>
+  </div>
+  <div class="sc-rule">Replacing the editor discards unsaved edits. The saved plan stays unchanged and no work starts.</div>
+  <div class="sc-actions"><span class="ghost">Cancel</span><span class="btn">Replace editor contents</span></div>
+</div></div></div></div>
 </section>
 <section id="eng2-plan-detach">
 <h2>Session plan · Detach <span class="sbb-label">Planned</span></h2>

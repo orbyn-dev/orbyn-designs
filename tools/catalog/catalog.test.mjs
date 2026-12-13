@@ -404,3 +404,33 @@ test("Solo plan receipts distinguish preparation from adapter start on each atte
   assert.match(receipt, /The adapter started with this plan revision\. This does not confirm model understanding or verification\./);
   assert.doesNotMatch(receipt, /Improve invoice exports|plan_id|run_id|thread_id|Passed|Succeeded/);
 });
+
+test("private plan drafts keep local file review separate from saving the session plan", () => {
+  const read = (file) => fs.readFileSync(new URL("../../" + file, import.meta.url), "utf8");
+  const id = "eng2-plan-draft";
+  const html = read("artifacts/engineer-designs.html");
+  const brief = "briefs/engineering-design-match/";
+  assert.equal(read(brief + "ids.txt").split(/\r?\n/).filter((line) => line === id).length, 1);
+  assert.ok(read(brief + "BRIEF.md").includes("engineer-designs.html#" + id));
+  assert.ok(html.includes('href="#' + id + '"'));
+  const frame = (key) => {
+    const start = html.indexOf('<section id="' + key + '">');
+    const end = html.indexOf("</section>", start);
+    assert.ok(start >= 0 && end > start);
+    return parseArtifact(html.slice(start, end + "</section>".length), {
+      product: "engineer", artifact: "engineer-designs",
+    }).frames.get(key);
+  };
+  for (const key of ["eng2-plan-attach", "eng2-plan-revise"]) {
+    assert.match(frame(key), /Save draft file[\s\S]*Open draft file[\s\S]*plaintext and a session reference[\s\S]*Drafts aren’t saved automatically[\s\S]*<b>Title<\/b>/);
+  }
+  const review = frame(id);
+  assert.match(review, /Review draft file[\s\S]*based on revision 1[\s\S]*saved plan is at revision 2/);
+  assert.match(review, /Saved completed steps stay as-is. Open steps stay open. Steps missing from the draft will be kept/);
+  const [current, draft] = review.split("Draft · Revision 1");
+  assert.match(current, /Current revision 2[\s\S]*1 of 3 complete[\s\S]*Resolve two failed date edits[\s\S]*Verify the download/);
+  assert.match(draft, /0 of 2 complete[\s\S]*Check column order[\s\S]*Check invoice dates/);
+  assert.doesNotMatch(draft, /Verify the download/);
+  assert.match(draft, /discards unsaved edits[\s\S]*no work starts[\s\S]*Cancel[\s\S]*Replace editor contents/);
+  assert.doesNotMatch(review, /Save revision|Use as session plan|Start run|plan-t-done-1/);
+});
