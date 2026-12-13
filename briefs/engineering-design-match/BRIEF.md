@@ -2,6 +2,24 @@
 
 # Shared rules for every Orbyn Engineering design-match worker
 
+## Azure DevOps and Forgejo
+
+[Source control frames](../../artifacts/engineer-designs.html#scm-publish-azure-narrow) · [Engineering #3308](https://github.com/orbyn-dev/orbyn-engineering/issues/3308). Each pair shows the affected part of the window at 320 and 1440 px. Keep existing navigation, typography and theme tokens. Use the shared dialog, fields, host table and PR actions. The frames use fictional accounts.
+
+| Frames | Behavior |
+|---|---|
+| `scm-publish-azure-narrow`, `scm-publish-azure-wide` | In the Git actions Publish repository dialog, put Host first. List GitHub (default), GitLab, Azure DevOps and Forgejo. GitHub and GitLab keep Repository name and Private. For Azure DevOps, require Organization URL, an existing Project and Repository name. Replace Private with “Visibility follows the Azure DevOps project.” Below this, “Allow publishing to a public project” starts unchecked. Reset it after changing the host, organization or project. An unchecked box permits only private projects. A checked box does not change project visibility. |
+| `scm-publish-forgejo-narrow`, `scm-publish-forgejo-wide` | Require the HTTPS Host URL. When the account matches, show “Publish as {owner}” below the URL. Use the active account on that host. Keep Private checked initially. Changing the host immediately clears the old identity. |
+| `scm-hosts-narrow`, `scm-hosts-wide` | Keep Hosts in Settings → Source control. Show the current identity and instance, or a specific setup step, below the provider name. Retain the More menu and existing Off behavior. Long account names, commands and hostnames wrap. |
+| `scm-pr-evidence-narrow`, `scm-pr-evidence-wide` | Keep a failed read in its own section. Show “Checks unavailable” when checks cannot load. Offer Retry for a recoverable failure and Open in Azure DevOps for the verified PR. Never turn unknown checks into a passing or empty result. |
+| `scm-pr-discussion-narrow`, `scm-pr-discussion-wide` | Preserve the comment and author. When the API cannot reply or resolve, replace those controls with “Open the discussion in Forgejo to reply or resolve this thread.” Open in Forgejo links to the verified discussion or its PR. Omit any host link without a trusted destination. |
+
+**Publish.** Preserve the edited repository name when changing Host. Only send fields belonging to that host. Require a verified destination before enabling Publish. With an unavailable account, explain the missing step and direct the person to Settings → Source control. While publishing, prevent duplicate submissions. On failure, keep values and announce the error beside the affected fields. A partial publish identifies the repository that already exists. On success, close the dialog and announce “Published”. Return focus to the opener on dismissal. At short heights scroll the body and keep Cancel and Publish reachable.
+
+**Hosts.** With the Azure CLI installed but its extension missing, show “Setup required” and “Install the Azure DevOps extension with az extension add --name azure-devops.” For a missing Azure login, offer `az login` or the organization’s `az devops login`. For Forgejo, distinguish an existing tea login from a gt login. Explain “Install gt 2 or later for code review.” when only tea is available. Direct a signed-out person to `gt auth login` for their instance. Rescan refreshes CLI availability and accounts. A working login alone cannot confirm access to a project.
+
+**Layout.** Keep the dialog at most 440 px wide with 16 px of room at each window edge. At 320 px, place the host status and menu below its identity and wrap PR actions below the message. Keyboard focus follows reading order. On retry, retain the open PR, current tab, draft and scroll position. Respect reduced motion.
+
 ## Crew goals
 
 [Compare the goal frames](../../artifacts/engineer-designs.html#crew-goal-stages-narrow) in Light, Dark and Dim. Each pair shows the same control at 320 and 1440 px. The activity frames extend vertically to show the evidence below the fold. Run times are illustrative.
