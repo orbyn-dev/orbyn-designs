@@ -66,7 +66,7 @@ separate from live turn progress, linked sources and estimates. Show only confir
 | [`eng2-plan-detach`](../../artifacts/engineer-designs.html#eng2-plan-detach) | Detach only the displayed revision. Preserve the original message, revision history and work already in progress. |
 | [`eng2-plan-compare`](../../artifacts/engineer-designs.html#eng2-plan-compare) | Compare the selected revisions by stable step ID. Show added, changed and removed items in text. Stack the pair on narrow screens. |
 | [`eng2-plan-conflict`](../../artifacts/engineer-designs.html#eng2-plan-conflict) | On conflict, preserve the draft. Never overwrite, silently merge or auto-submit. Read the latest revision before saving again. |
-| [`eng2-crew-handoff`](../../artifacts/engineer-designs.html#eng2-crew-handoff) | Show Start a crew and the later Session view in sequence. Preview the goal and brief. Only the selected step and constraints go to the first worker. Refresh handoffs reads task status without dispatching work. |
+| [`eng2-crew-handoff`](../../artifacts/engineer-designs.html#eng2-crew-handoff) | Show Start a crew and the later Session view in sequence. Preview the goal and brief. The first worker receives the selected step, its acceptance check and plan constraints. Private evidence stays in the source session. After a revision conflict, review the same step with the existing draft before starting a crew. Refresh handoffs reads task status without dispatching work. |
 | [`eng2-crew-activity`](../../artifacts/engineer-designs.html#eng2-crew-activity) | Distinguish same-role workers on a shared assignment. Show their reported outcomes and individual evidence. Mark partial sources, retry and load older activity without losing earlier rows. |
 | [`eng2-run-diagram`](../../artifacts/engineer-designs.html#eng2-run-diagram) | Crew Activity → Diagram this run. Use loaded, explicit bot and task IDs only. Keep a source fallback, per-link evidence, edited labels on regeneration and a shapes-only SVG download. Verify Light, Dark and Dim. |
 | [`eng2-draft-missing`](../../artifacts/engineer-designs.html#eng2-draft-missing) | Choose a replacement explicitly. Keep the original draft and files until the person sends or discards them. |
@@ -86,6 +86,27 @@ from the second revision, **Detach plan** and **Revise plan**. The first attachm
 constraints and editable checklist. Above the form show “Future Solo turns in this thread use the saved plan as context.
 Saving starts no work.” A failed load offers Retry.
 The latest revision must match when saving, detaching or handing off a step. Preserve a conflicting draft for comparison.
+
+**Review a checkpoint failure.** In [Session](../../artifacts/engineer-designs.html#eng2-session), **Since you left**
+shows two failed calls. **Review failed call · Event 16** opens **Activity evidence** for the original edit,
+even when it began before the checkpoint. Event 21 is a separate attempt. **Review run error · Event N** opens
+that error. Match the thread, run and exact event. Count duplicate failure reports once and omit links for
+ambiguous calls. If the selected record disappears, show “This event is no longer available in the loaded history.”
+Show only recorded evidence. Never send, retry or update the checkpoint on review. **Back to Session** and Escape
+restore focus, scroll position and expanded step details at both widths. If the button disappeared, focus **Since you left**.
+
+**Read step details.** In [the saved checklist](../../artifacts/engineer-designs.html#eng2-plan-dependencies),
+expand **Step details** with Enter or Space. Name the disclosure “Step details for” followed by the step title.
+Show direct prerequisites and dependent steps by title and status. Wrap long text. Show only this step’s acceptance
+check and private evidence note when present. Opening the disclosure shares nothing and changes no progress.
+A note doesn’t prove verification. Reset disclosures on a new revision and keep search focus on the matched row.
+
+**Older Crew assignment.** If Crew still holds step 2 from revision 2, replace **No active Crew handoff** with
+**Assigned to Crew · Revision 2 (earlier revision)**, linked to the task in this project. Explain “This handoff used
+the earlier step details.” Match the plan and step IDs even as their
+titles change. Step 3 is blocked, so omit **Next step** in this variant. When checking ownership or when the
+read fails or is unavailable, use **First open step** for orientation and show **Checking Crew ownership…** or
+**Crew ownership unavailable** in the details. Only a fresh read can establish that no active task holds the step.
 
 **Follow the saved plan.** With no steps, show the title alone. With every step checked, end the line with
 **All steps checked**. On narrow screens keep the line as a single truncated label and show its full text in
@@ -120,7 +141,9 @@ before detaching if work may continue. Never send another handoff while the assi
 | `crew-goal-stages-narrow`, `crew-goal-stages-wide` | See parallel runs opens the matching thread in Crew → Activity. Put the goal above the Reviewer ledger. Keep the objective, acceptance checks and delivery visible beside the controls. Stack controls when the title and actions cannot share a line. Use a single full-width decision below task and status when the container is at most 36 rem. Use text for every status. |
 | `crew-goal-timeline-narrow`, `crew-goal-timeline-wide` | Preserve the selected task when switching views. Map all attempts to a single time axis. Show the queue with a dashed outline and each execution as its own solid bar. Leave missing intervals unknown. Retain the prerequisite names for waiting steps. Selecting a task focuses its evidence, including superseded attempts. Up and Down move between tasks. Escape in the evidence returns focus to the selected row. |
 
-**Team setup.** Count enabled isolated Builders, Codex QA and Codex Reviewer in the current draft. Offer to add only the roles missing for two isolated Builders and one of each verifier. Keep existing bots, disabled rows, budgets and providers unchanged. Disable additions during scanning. If Codex is unavailable, explain “Connect Codex to add QA and Reviewer.” Never silently substitute a provider. After adding roles, focus the first new row and announce the additions, for example “Added Builder 2 and QA. Review the roles, then save team setup.” Remove the action once complete. Keep missing project checks and a parallel limit below two visible as separate guidance. Save failure preserves the draft. Cancel discards it.
+**Team setup.** Count enabled roles in the draft. Both modes need only one isolated Builder, one Codex QA and one Codex Reviewer for this setup. List just the missing roles, for example “Add Codex QA for Crew goals.” Add missing roles appends those rows once. Keep existing bots, disabled rows, limits and providers unchanged. Wait for fresh project settings before allowing edits. A failed read offers Retry. Disable additions during scanning. If Codex is unavailable, explain “Connect Codex to add QA and Reviewer.” Never silently substitute a provider. Focus the first new row and announce the additions, for example “Added QA. Review the roles, then save team setup.” Remove the action once complete. Show missing checks separately. Save failure preserves the draft. Cancel discards it.
+
+**Work mode.** In Parallel, say “The lead adds temporary Builders as needed, up to 4 bots total.” Use the project’s actual limit. A limit of one replaces this hint with “Set Max parallel bots to at least 2 to run Builders together.” In Isolated, say “Only configured bots run. Choose Parallel in Workspace rules for temporary Builders.” Keep the existing Work mode control and the Max parallel bots stepper. Changing either updates the hint in the draft. The limit covers all active roles. Temporary Builders never appear as new saved roles. The example shows only the first two rows of Workspace rules. Keep the existing checks below them.
 
 **Activity.** Between Acceptance and the view selector, show the count of distinct bots with a current running attempt and the count of queued tasks. Use “2 bots working in parallel · 1 task queued” only when those bots have actually started and neither has ended. A retry counts once. Exclude outdated attempts, omit zero counts and hide the summary when stale. The example has one running repair and one queued task. Earlier overlap remains in Timeline.
 
@@ -205,6 +228,39 @@ use staggered blinks, gaze and the existing compacting pulse. A fresh assignment
 a request looks up for 420 ms and holds, and a confirmed success smiles and nods for 560 ms.
 Only demonstrate a paired 640 ms handoff when both participants are visible and the handoff is explicit.
 Suppress movement offscreen and under reduced motion. Keep the text visible in every state.
+
+## Crew Futures · Planned · Pass 610
+
+The [Futures frames](../../artifacts/engineer-designs.html#crew-futures-entry) show a local simulation in a trusted project.
+Open **Explore consequences** beside Team. The [review cards](../../artifacts/engineer-designs.html#crew-futures-review)
+appear separately in the Team timeline. All examples use fictional records.
+
+| Frame | Interaction contract |
+| --- | --- |
+| `crew-futures-entry` | Show loading and project opt-in. Hide the action in Solo, scratch, removed, archived and remote contexts. |
+| `crew-futures-setup` | Choose an example and experiment. Closing the optional setting model restores the example. |
+| `crew-futures-preview` | Show the saved assumptions and originating thread notice when applicable. Allow stopping during startup, retrying a failed read, replacing stale inputs and copying the brief manually if clipboard access fails. |
+| `crew-futures-paradox` | Toggle the company default with the keyboard. Keep saving disabled until the owner selects a choice. |
+| `crew-futures-recorded` | Keep the original comparison visible next to the outcome of the saved rule. Copying a brief sends nothing. |
+| `crew-futures-history` | Reopen saved results across threads. Confirm disabling the project and deleting a record separately. |
+| `crew-futures-skills` | Show the checks even when a skill is excluded or missing. Distinguish an unavailable library from skill selection. Selection alone cannot establish that a worker read the skill. |
+| `crew-futures-rehearse` | Compare the typed and patch replays. Mark disagreement or an excluded candidate as Unknown. |
+| `crew-futures-combine` | Require at least two behaviors and compare both original models with the combined candidate. |
+| `crew-futures-conflict` | Show the conflicting requirements and return focus to the first option on revision. Record a custom rule without replay. |
+| `crew-futures-stress` | Report the first missed update that reproduces the failure from fresh saved state. |
+| `crew-futures-review` | Keep task completion and independent verification separate. Show warnings and decisions above the original reviewer output. |
+| `crew-futures-narrow` | Keep comparison tables inside the dialog at 390 px. Allow vertical scrolling in all three themes. |
+
+### Checking Futures frame IDs
+
+Regenerate these frames with `python3 kit/fix_pass_610_crew_futures.py` from the Designs root.
+Run `npm test` to check all 13 IDs in the gallery, its navigation, this table and `ids.txt`.
+To check the app inventory too, pass its path explicitly. The test accepts any row order and reports missing,
+unexpected or duplicate IDs. Only the first table column counts, so a link in the prose cannot replace a row.
+
+```sh
+ORBYN_FUTURES_INVENTORY="/path/to/orbyn-engineering/docs/design-inventory.md" npm test
+```
 
 ## Where things are
 - App repo worktree: `<path-to-orbyn-engineering-wt>/design-shell` (branch feat/design-shell). Web UI is in web/.
