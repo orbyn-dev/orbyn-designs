@@ -99,6 +99,39 @@ a request looks up for 420 ms and holds, and a confirmed success smiles and nods
 Only demonstrate a paired 640 ms handoff when both participants are visible and the handoff is explicit.
 Suppress movement offscreen and under reduced motion. Keep the text visible in every state.
 
+## Crew Futures · Planned · Pass 610
+
+The [Futures frames](../../artifacts/engineer-designs.html#crew-futures-entry) show a local simulation in a trusted project.
+Open **Explore consequences** beside Team. The [review cards](../../artifacts/engineer-designs.html#crew-futures-review)
+appear separately in the Team timeline. All examples use fictional records.
+
+| Frame | Interaction contract |
+| --- | --- |
+| `crew-futures-entry` | Show loading and project opt-in. Hide the action in Solo, scratch, removed, archived and remote contexts. |
+| `crew-futures-setup` | Choose an example and experiment. Closing the optional setting model restores the example. |
+| `crew-futures-preview` | Show the saved assumptions and originating thread notice when applicable. Allow stopping during startup, retrying a failed read, replacing stale inputs and copying the brief manually if clipboard access fails. |
+| `crew-futures-paradox` | Toggle the company default with the keyboard. Keep saving disabled until the owner selects a choice. |
+| `crew-futures-recorded` | Keep the original comparison visible next to the outcome of the saved rule. Copying a brief sends nothing. |
+| `crew-futures-history` | Reopen saved results across threads. Confirm disabling the project and deleting a record separately. |
+| `crew-futures-skills` | Show the checks even when a skill is excluded or missing. Distinguish an unavailable library from skill selection. Selection alone cannot establish that a worker read the skill. |
+| `crew-futures-rehearse` | Compare the typed and patch replays. Mark disagreement or an excluded candidate as Unknown. |
+| `crew-futures-combine` | Require at least two behaviors and compare both original models with the combined candidate. |
+| `crew-futures-conflict` | Show the conflicting requirements and return focus to the first option on revision. Record a custom rule without replay. |
+| `crew-futures-stress` | Report the first missed update that reproduces the failure from fresh saved state. |
+| `crew-futures-review` | Keep task completion and independent verification separate. Show warnings and decisions above the original reviewer output. |
+| `crew-futures-narrow` | Keep comparison tables inside the dialog at 390 px. Allow vertical scrolling in all three themes. |
+
+### Checking Futures frame IDs
+
+Regenerate these frames with `python3 kit/fix_pass_610_crew_futures.py` from the Designs root.
+Run `npm test` to check all 13 IDs in the gallery, its navigation, this table and `ids.txt`.
+To check the app inventory too, pass its path explicitly. The test accepts any row order and reports missing,
+unexpected or duplicate IDs. Only the first table column counts, so a link in the prose cannot replace a row.
+
+```sh
+ORBYN_FUTURES_INVENTORY="/path/to/orbyn-engineering/docs/design-inventory.md" npm test
+```
+
 ## Where things are
 - App repo worktree: `<path-to-orbyn-engineering-wt>/design-shell` (branch feat/design-shell). Web UI is in web/.
 - Design source (the current Engineer Designs page): engineer-designs.html in this folder.
