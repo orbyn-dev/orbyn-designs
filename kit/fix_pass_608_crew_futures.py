@@ -51,6 +51,9 @@ CSS = """
 .ftr :is(code,pre){font:11.5px/1.5 var(--mono);color:var(--t2)}
 .ftr pre{white-space:pre-wrap;padding:10px;border-radius:9px;background:var(--raise);margin:0}
 .ftr small{display:block;font-size:11.5px}
+.ftr .fx-properties{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:4px 12px;margin:0}
+.ftr .fx-properties dd{margin:0;color:var(--t1)}
+.ftr textarea{width:100%;min-width:0;resize:vertical;padding:8px 10px}
 .ftr .fx-list{display:grid;gap:9px;margin:0;padding-left:20px}
 .ftr .fx-item{padding:8px 0;border-bottom:1px solid var(--line)}
 .ftr .fx-tick{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--t2);min-height:30px}
@@ -145,10 +148,11 @@ LOCK = "Enforce policy immediately"
 ALERT = "Couldn&rsquo;t load this experiment. Refresh to check its status."
 
 
-def heading(status, mode=FIND, name=THEME, event=EVENT):
-    return line(button("&larr; Experiments"), tag(status)) + (
+def heading(status, mode=FIND, name=THEME, event=EVENT, *, another_thread=False, busy=False):
+    notice = "<small>Saved in a different thread. A new replay will use this thread&rsquo;s profile.</small>" if another_thread else ""
+    return line(button("&larr; Experiments", disabled=busy), tag(status)) + (
         f'<div><strong class="fx-lead">{name} &middot; {mode}</strong>'
-        f'<small>{event}</small><small>Revision <code>a64ec80c172b</code></small></div>'
+        f'<small>{event}</small>{notice}<small>Revision <code>a64ec80c172b</code></small></div>'
     )
 
 
@@ -166,14 +170,21 @@ def setup(mode=FIND):
 
 
 def note(*items):
-    return box(*items, kind="note")
+    return box(*(item if item.startswith("<") else f"<div>{item}</div>" for item in items), kind="note")
 
 
 def disclosure(name, sample):
     return details(name, f"<pre>{escape(sample)}</pre>")
 
 
-def guidance(expanded=False):
+def guidance(expanded=False, *, limited=False, available=True):
+    disclaimer = "Selection doesn&rsquo;t confirm that a worker read a skill."
+    if not available:
+        return details("Skills &middot; 0 selected", "Skill library unavailable. " + disclaimer, expanded)
+    gaps = {
+        "orbyn-ui-design": ("Explicit only", "Excluded by the active profile"),
+        "orbyn-webapp-testing": ("Unavailable", "Missing from the active library"),
+    } if limited else {}
     rows = []
     for name, check_text in [
         ("how", "Trace the saved state through restart"),
@@ -185,12 +196,30 @@ def guidance(expanded=False):
         ("orbyn-webapp-testing", "Check the changed default after reload"),
         ("tdd", "Replay the expected outcome"),
     ]:
+        if name in gaps:
+            state, reason = gaps[name]
+            rows.append(box(line(f"<strong>{name}</strong>", f"{state} &middot; Unavailable"),
+                            f"<div>{check_text}</div><div>{reason}</div>", kind="item"))
+            continue
         rows.append(box(line(f"<strong>{name}</strong>", "Selected &middot; Tool"),
                         check_text, f"<code>{sha256(name.encode()).hexdigest()[:12]}</code>", kind="item"))
-    return details("Skills &middot; 8 selected", (
-        "Profile &middot; default. Selection doesn&rsquo;t confirm that a worker read a skill."
+    return details(f"Skills &middot; {len(rows) - len(gaps)} selected", (
+        "Profile &middot; default. " + disclaimer
         + "".join(rows) + details("Other skills &middot; 42", "architect &middot; Outside this experiment")
     ), expanded)
+
+
+def manual_copy():
+    sample = (
+        "Futures &middot; Workspace theme &middot; Find a missing decision\n"
+        "Synthetic replay only. Verify these assumptions against the project before relying on them.\n"
+        f"{EVENT}\nRevision: a64ec80c172b\nInput digest: {sha256(b'example').hexdigest()}\n"
+        "Status: Inconclusive\nDecision: No decision recorded\nReplay input\n"
+        '{"operation":{"kind":"paradox","fixture":"theme"}}\nObserved evidence\n'
+        '{"outcome":"inconclusive","reason":"Service restarted during replay."}'
+    )
+    return box(line(button("Copy Crew brief"), "Copy the brief manually below."),
+               f'<textarea aria-label="Crew brief" rows="5" readonly>{sample}</textarea>')
 
 
 def footer(pending=False, copied=False):
@@ -261,6 +290,14 @@ def model(expanded=True):
         field("Agreed rule", "No rule yet", KEEP, "Enforce the current default"),
         "<small>If a rule is settled, Crew checks for a regression.</small>",
         check("Older records contain only the resolved value", True)), expanded)
+
+
+def model_summary():
+    return note("<strong>Assumptions for Project appearance</strong>",
+                '<dl class="fx-properties"><dt>Saved state</dt><dd>Resolved value only</dd>'
+                '<dt>After restart</dt><dd>Keep the saved value</dd>'
+                '<dt>Agreed rule</dt><dd>No rule yet</dd>'
+                '<dt>Older value-only rows</dt><dd>Included</dd></dl>')
 
 
 def requirements():
@@ -345,21 +382,24 @@ def reviews():
 
 def frames():
     yield "entry", "Team entry and opt-in", "The branch icon beside Team opens a local dialog. Solo, scratch, archived and remote threads have no action.", (
-        compose() + dialog(opt_in(), history()))
+        compose() + dialog('<span role="status">Loading experiments&hellip;</span>', size="fx-compact") + dialog(opt_in(), history()))
     yield "setup", "Setting assumptions", "Choose a built-in example or expand Model a project setting. Closing the disclosure restores the example.", dialog(
         setup(), note(f"<strong>{EVENT}</strong>", INTENT), model(),
         box(button("Preview experiment &rarr;", "primary"), kind="right"), history(),
         "<div>" + button("Disable for this project") + "</div>")
     yield "preview", "Preview, stop and recover", "Running experiments can be stopped. Refresh a failed read. Changed inputs need a fresh preview.", (
-        dialog(heading(READY), note(INTENT, "Up to 60 seconds. You can stop the replay."), guidance(),
+        dialog(heading(READY, name="Project appearance", another_thread=True), model_summary(), note(INTENT, "Up to 60 seconds. You can stop the replay."), guidance(),
                box(button("Run replay", "primary"), kind="right"),
                line(button("Delete"), button("Cancel experiment")), size="fx-compact") +
+        dialog(heading("Starting replay&hellip;", busy=True), guidance(),
+               box(button("Check status", "", True), button("Stop replay", ""), kind="right"), size="fx-compact") +
         dialog(heading("Replaying"), guidance(), box(button("Check status", ""), button("Stop replay", ""), kind="right"), size="fx-compact") +
         dialog(line(f'<span class="fx-danger">{ALERT}</span>', button("Refresh", "")),
                heading("Inputs changed"), "The original inputs changed. Create a new preview to continue.",
                guidance(), line(button("Delete"), button("New replay", "")), size="fx-compact") +
         dialog(heading("Inconclusive"), '<div class="fx-text">Service restarted during replay.</div>',
-               disclosure("Replay evidence", '{"outcome":"inconclusive"}'), footer(), size="fx-compact"))
+               disclosure("Replay evidence", '{"outcome":"inconclusive"}'), guidance(), manual_copy(),
+               line(button("Delete"), button("New replay", "")), size="fx-compact"))
     yield "paradox", "Two histories, one saved value", "Use Reset default and Change default to Light to compare the histories. A choice is required before saving.", paradox("wide")
     yield "recorded", "Saved decision and replay", "The owner kept personal choices. The second replay uses a separate override and retains the original comparison.", paradox("recorded", True)
     rows = [(THEME, FIND, "10:18 am", SAVED), ("Notifications", REHEARSE, "10:14 am", "Cancelled"),
@@ -373,9 +413,14 @@ def frames():
         dialog(heading("Cancelled", REHEARSE, "Notifications", "The team mutes notifications that used to be enabled."),
                guidance(), "Delete this experiment and its saved decision?",
                box(button("Keep", ""), button("Delete permanently", "danger"), kind="right"), size="fx-compact"))
-    yield "skills", "Skill selection and evidence", "Each relevant skill carries a reason, delivery route and content digest. A restricted or missing skill stays unavailable.", dialog(
-        heading(READY), note(INTENT, "Up to 60 seconds. You can stop the replay."), guidance(True),
-        box(button("Run replay", "primary"), kind="right"), line(button("Delete"), button("Cancel experiment")))
+    yield "skills", "Skill selection and evidence", (
+        "Selected skills show the delivery route and content digest. Excluded and missing skills retain their checks. "
+        "A separate example shows the unavailable library."
+    ), "".join(dialog(
+        heading(READY), note(INTENT, "Up to 60 seconds. You can stop the replay."),
+        guidance(True, limited=limited, available=available),
+        box(button("Run replay", "primary"), kind="right"), line(button("Delete"), button("Cancel experiment")),
+        size="fx-compact") for limited, available in [(False, True), (True, True), (False, False)])
     yield "rehearse", "Rehearse a future policy", "The same lock and unlock run against both storage designs. Disagreement leaves the result unknown.", dialog(
         heading(COMPLETE, REHEARSE),
         '<div class="fx-text">Both local replays agreed for each candidate. Inspect the restored value after removing the lock.</div>',
@@ -384,7 +429,15 @@ def frames():
               ("Separate override", "Dark", "Dark", "Yes"), ("Source flag", "Light", "Light", "No")),
         disclosure("Separate override &middot; model patch", '{"target":"synthetic settings row","storage":"resolvedAndOverride"}'),
         disclosure("Source flag &middot; model patch", '{"target":"synthetic settings row","storage":"resolvedAndSource"}'),
-        disclosure("Replay evidence", '{"outcome":"completed","consistent":true}'), footer())
+        disclosure("Replay evidence", '{"outcome":"completed","consistent":true}'), footer()) + dialog(
+        heading("Inconclusive", REHEARSE),
+        '<div class="fx-text">A candidate failed the baseline or the two local replays disagreed.</div>',
+        "Enforce the new default, restart and remove the lock.",
+        table(("Design", "Typed replay", "Patch replay", "Restored choice"),
+              ("Separate override", "Dark", "Light", "Unknown"), ("Source flag", "Excluded", "Excluded", "Unknown")),
+        disclosure("Separate override &middot; model patch", '{"target":"synthetic settings row","storage":"resolvedAndOverride"}'),
+        disclosure("Source flag &middot; model patch", '{"outcome":"inconclusive"}'),
+        disclosure("Replay evidence", '{"outcome":"inconclusive","consistent":false}'), footer())
     yield "combine", "Select and combine behaviors", "Compare the original two models with the combined candidate. The patch stays in the simulation.", requirements() + combinations(False)
     yield "conflict", "Incompatible requirements", "The offline example shows the conflicting requirements. Revising returns focus to the first selection. A custom rule is recorded without replay.", combinations(True)
     yield "stress", "Offline restart boundary", "Repeat each observation from fresh saved state. The first missed update exposes the stale value.", dialog(

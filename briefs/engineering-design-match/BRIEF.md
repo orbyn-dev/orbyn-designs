@@ -2,6 +2,28 @@
 
 # Shared rules for every Orbyn Engineering design-match worker
 
+## Crew Futures · Planned · Pass 608
+
+The [Futures frames](../../artifacts/engineer-designs.html#crew-futures-entry) show a local simulation in a trusted project.
+Open **Explore consequences** beside Team. The [review cards](../../artifacts/engineer-designs.html#crew-futures-review)
+appear separately in the Team timeline. All examples use fictional records.
+
+| Frame | Interaction contract |
+| --- | --- |
+| `crew-futures-entry` | Show loading and project opt-in. Hide the action in Solo, scratch, removed, archived and remote contexts. |
+| `crew-futures-setup` | Choose an example and experiment. Closing the optional setting model restores the example. |
+| `crew-futures-preview` | Show the saved assumptions and originating thread notice when applicable. Allow stopping during startup, retrying a failed read, replacing stale inputs and copying the brief manually if clipboard access fails. |
+| `crew-futures-paradox` | Toggle the company default with the keyboard. Keep saving disabled until the owner selects a choice. |
+| `crew-futures-recorded` | Keep the original comparison visible next to the outcome of the saved rule. Copying a brief sends nothing. |
+| `crew-futures-history` | Reopen saved results across threads. Confirm disabling the project and deleting a record separately. |
+| `crew-futures-skills` | Show the checks even when a skill is excluded or missing. Distinguish an unavailable library from skill selection. Selection alone cannot establish that a worker read the skill. |
+| `crew-futures-rehearse` | Compare the typed and patch replays. Mark disagreement or an excluded candidate as Unknown. |
+| `crew-futures-combine` | Require at least two behaviors and compare both original models with the combined candidate. |
+| `crew-futures-conflict` | Show the conflicting requirements and return focus to the first option on revision. Record a custom rule without replay. |
+| `crew-futures-stress` | Report the first missed update that reproduces the failure from fresh saved state. |
+| `crew-futures-review` | Keep task completion and independent verification separate. Show warnings and decisions above the original reviewer output. |
+| `crew-futures-narrow` | Keep comparison tables inside the dialog at 390 px. Allow vertical scrolling in all three themes. |
+
 ## Engineering 2 · Returning to work
 
 The nine responsive `eng2-` sections in [Engineer Designs](../../artifacts/engineer-designs.html#eng2-pr-list)

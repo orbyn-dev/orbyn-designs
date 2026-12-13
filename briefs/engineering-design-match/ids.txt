@@ -1,3 +1,16 @@
+crew-futures-entry
+crew-futures-setup
+crew-futures-preview
+crew-futures-paradox
+crew-futures-recorded
+crew-futures-history
+crew-futures-skills
+crew-futures-rehearse
+crew-futures-combine
+crew-futures-conflict
+crew-futures-stress
+crew-futures-review
+crew-futures-narrow
 eng2-pr-list
 eng2-pr-detail
 eng2-issues
