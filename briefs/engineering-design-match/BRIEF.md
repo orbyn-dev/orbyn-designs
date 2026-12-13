@@ -2,6 +2,34 @@
 
 # Shared rules for every Orbyn Engineering design-match worker
 
+## Right panel and conversation · panel-workflow v1
+
+[Compare the narrow, default and expanded strips](../../artifacts/engineer-designs.html#panel-workflow-320)
+in Light, Dark and Dim. Each frame links to the previous state. The paired strips show the same eight tabs.
+The “Before” and “After” captions are comparison labels only. This revision supersedes the names-only overflow
+menu and two-action Changes menu. Preserve all availability rules, file permissions and platform shortcuts.
+
+| Frame suffix after `panel-workflow-` | Interaction contract |
+| --- | --- |
+| `320`, `380`, `520`, `720` | Use the available strip width after platform controls. Keep the active tab visible, with a 2 px primary underline. Preserve 90 px minimum tabs, 2 px gaps and the 26 px add button. Reserve 44 px for More tabs when needed. Drag, keyboard reorder, resize, maximize and restore retain order, focus and the reading position. The phone sheet keeps its own close button. |
+| `more` | The chevron count reports hidden tabs. A 6 px warning dot flags a hidden unsaved file or waiting device request. Expose both count and attention to assistive technology. Show Unsaved or Waiting in the corresponding row, include the actual request count in its accessible name, and promote the selected item. |
+| `add` | A check marks the current tool. Open marks other tools in the strip or overflow. Keep shortcuts in a separate column. Activating an open tool selects it. Retain device, library, gate and Crew availability rules. |
+| `changes`, `changes-wide`, `file-menu`, `editor` | Keep a visible basename and quieter directory, tabular signed line counts and a leading selection rule. Preserve rename, binary and conflict labels. At 640 px the file list can sit beside the patch. Keep the file header fixed at the top of a scrolling patch with an opaque panel background. Open in tab uses the same repository as the chosen file. Omit it for deleted files. Disambiguate duplicate basenames by directory. Keep path tooltips, Unsaved and Save. Closing a dirty tab or a group keeps the existing save guard. |
+| `terminal`, `browser` | The selected session has the same underline as the panel tab. Keep running, finished, failed and waiting indicators distinct. Group history actions near the address. Below 380 px allow page actions to wrap. Switching panels preserves the session and current preview. |
+| `review`, `activity` | Distinguish open comments and failed calls with 2 px primary and danger rules respectively, 8 px start padding and status text. Keep draft actions, existing send confirmation and latest-first activity. |
+| `memory`, `details` | Separate the memory title from its lesson and adjacent detail rows with thin rules. Long values remain available at 320 px. Respect hidden rows and project access. |
+| `states` | Loading, empty, offline, unavailable service and failed reads are separate examples. Keep the existing delayed static skeleton and offer Try again only for a retryable read. |
+| `cite`, `draft` | A selection must belong to the cited reply. A complete excerpt says “Cited in your message”. A shortened one says “Cited the first 4,000 characters”. On a device without hover, keep message actions visible with 36 px targets. A successful send consumes only its own attachments. |
+| `reading` | Keep the viewport stable while reading history. Jump to latest follows new output again. Its opaque raised pill stays centered 12 px above the bottom, with 12 px horizontal padding and 32 px minimum height. Pressing does not shift the button. |
+| `tool` | Keep the 12-line cap and fade. When expanded, Open full log shows the total line count. When collapsed it shows the number of hidden lines. Allow keyboard scrolling for unwrapped wide output. |
+
+### Motion and focus
+
+Fade the active underline with `--m-fast` (150 ms at normal speed) and `--m-out`. Keep the existing panel
+entry, expansion and completion timing. Track pointer resizing directly. Fade Jump to latest in once on mount
+over 120 ms ease-out, without restarting on streamed text. Disable these new animations with reduced motion.
+Keep keyboard focus distinct from selection. Escape closes the menu and returns focus to its trigger.
+
 ## Engineering 2 · Returning to work
 
 The nine responsive `eng2-` sections in [Engineer Designs](../../artifacts/engineer-designs.html#eng2-pr-list)
