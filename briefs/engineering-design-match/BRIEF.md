@@ -59,6 +59,14 @@ ambiguous calls. If the selected record disappears, show “This event is no lon
 Show only recorded evidence. Never send, retry or update the checkpoint on review. **Back to Session** and Escape
 restore focus, scroll position and expanded step details at both widths. If the button disappeared, focus **Since you left**.
 
+**Revise plan from message.** From the actions on your own message, open the
+[revision preview](../../artifacts/engineer-designs.html#eng2-plan-revise). Start with **Choose a step**.
+Preload only the message text. Exclude attached files and their contents. Choose **1. Check invoice dates**,
+compare its current acceptance check and edit the proposed replacement to remove the aside about the sample.
+Keep the Solo and Crew sharing notice visible before **Review revision**. That action opens the existing
+**Revise plan** editor with a draft change to the selected step. It saves nothing, starts no work and sends
+nothing to Crew. Review the affected steps before choosing **Save revision**.
+
 **Review changed requirements.** In [Revise plan](../../artifacts/engineer-designs.html#eng2-plan-revise),
 change the invoice date acceptance check on step 1. Compare the saved and proposed checks in **Affected steps**.
 Group direct changes separately from dependent steps. Step 2 depends on step 1 and step 3 depends on step 2.
