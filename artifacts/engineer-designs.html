@@ -3717,6 +3717,7 @@ button.cg-row {
 <a href="#panel-workflow-reading">Conversation · Keep your place</a>
 <a href="#panel-workflow-tool">Tool output · Expanded log</a>
 <a href="#eng2-activity">Activity · Thread and turn</a>
+<a href="#eng2-activity-outcome">Activity · Run outcome</a>
 <a href="#eng2-activity-failure">Activity · Failed edits</a>
 <a href="#eng2-plan-receipt">Activity · Solo plan receipt</a>
 <a href="#eng2-skill-loaded">Activity · Loaded skill</a>
@@ -4180,6 +4181,62 @@ The log is the source of truth. Every run event is stored in <code>thread_events
 <h2>Activity · Thread and turn <span class="sbb-label">Planned</span></h2>
 <p>Keep the elapsed turn separate from the span of thread calls. Selected calls open their original records.</p>
 <div class="stage"><div class="app e2"><div class="e2-title"><div class="e2-line"><strong>Improve invoice exports</strong></div><div class="e2-line e2-end"><span class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg> Session</span><span class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-activity"/></svg> Activity</span></div></div><div class="sc-layout"><div class="sc-stack sc-context"><div class="sc-bubble">Add a date range to invoice exports and check the CSV download.</div><div class="e2-line"><svg class="ic" aria-hidden="true"><use href="#i-agent"/></svg><b>Orbyn</b><div class="e2-line e2-end"><div class="e2-caption">12:23–13:31</div></div></div><div class="e2-line"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Worked for 1h 8m<div class="e2-line e2-end"><span class="e2-warn">Paused</span></div></div><div class="sc-block sc-stack"><div class="e2-line"><b>Active plan</b><div class="e2-line e2-end">5 of 6 complete</div></div><div class="sc-progress"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="sc-steps"><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow">Review the export flow</div></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow">Add date controls</div></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow">Validate the selected range</div></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow">Connect the CSV download</div></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow">Run export tests</div></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><div class="e2-grow">Update the CSV fixture and verify the download</div></div></div><div class="sc-note"><b class="e2-warn">Step 6 blocked</b><div class="e2-caption">Review both failed edits to invoices.csv before retrying.</div></div><div class="e2-line"><span class="ghost">See failed edits in Activity</span></div></div><div class="">The date range is connected. Tests caught a mismatch in the sample CSV. Both edits failed, so the download still needs verification.</div></div><div class="sc-stack"><div class="e2-line"><strong>Activity</strong><div class="e2-line e2-end"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div></div><div class="e2-caption">Entire thread ▾ · 09:00–13:31</div><div class="e2-line"><span class="e2-text">Overview</span><span class="e2-text e2-selected">All events</span></div><div class="e2-input">Search activity</div><div class="sc-pair"><div class="sc-block sc-stack"><div class="sc-heading">534</div><div class="e2-caption">Tool calls</div></div><div class="sc-block sc-stack"><div class="sc-heading">4h 31m</div><div class="e2-caption">First to last call, including gaps</div></div></div><div class="e2-line"><span class="e2-mark">All</span><div class="e2-line e2-end">Commands · Edits · Failures</div></div><div class="e2-caption">Selected calls · Newest first</div><div class="sc-alert"><div class="e2-line"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><b>Edit failed · invoices.csv</b><div class="e2-line e2-end">13:31</div></div><div class="e2-error">Show details</div><div class="e2-caption">Attempt 2 · Edit</div></div><div class="sc-alert"><div class="e2-line"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><b>Edit failed · invoices.csv</b><div class="e2-line e2-end">13:29</div></div><div class="e2-error">Show details</div><div class="e2-caption">Attempt 1 · Edit</div></div><div class="e2-item"><div class=""><b>Run export tests</b><div class="e2-caption">Mismatch in sample CSV</div><div class="sc-code">Expected 30 Nov · Received 1 Dec</div><div class="e2-line"><span class="ghost">Copy visible log</span><span class="ghost">Draft follow-up</span></div></div>13:27</div><div class="e2-item"><div class=""><b>Read export.ts</b><div class="e2-caption">Read file · 24 lines</div><span class="ghost">Copy summary</span></div>13:12</div></div></div></div></div>
+</section>
+<section id="eng2-activity-outcome">
+<h2>Activity · Run outcome <span class="sbb-label">Planned</span></h2>
+<p>Show what finished and which calls failed. Review both failures without losing the thread scope or retrying an edit.</p>
+<div class="stage"><div class="app e2">
+<div class="e2-title"><strong>Check invoice dates</strong><span class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-activity"/></svg> Activity</span></div>
+<div class="sc-wrap sc-pair">
+  <div class="sc-block sc-stack" role="region" aria-label="Activity overview">
+    <div class="e2-line"><span class="ghost">Entire thread <svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></span>
+      <div class="e2-switch e2-end"><span class="e2-selected">Overview</span><span>All events</span></div>
+    </div>
+    <div class="sc-steps">
+      <strong>Latest run · Finished</strong>
+      <div class="e2-line"><svg class="ic e2-warn" aria-hidden="true"><use href="#i-alert"/></svg>2 recorded failures · Recovery unknown</div>
+      <div class="e2-line"><span class="ghost">Review failures</span></div>
+      <div class="e2-caption">534 tool calls · 09:00–13:31</div>
+      <div class="e2-caption">4h 31m from first to last call, including gaps</div>
+    </div>
+    <div class="e2-input e2-quiet"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Search activity</div>
+    <div class="e2-switch"><span class="e2-selected">All</span><span>Commands</span><span>Edits</span><span>Failures</span></div>
+    <div class="e2-caption">Selected events · Newest first</div>
+    <details class="sc-rule" open>
+      <summary>Read · invoices.csv × 3</summary>
+      <div class="sc-steps">
+        <div class="e2-item"><div>Read invoices.csv<div class="e2-caption">Show details</div></div><time class="e2-caption">13:31</time></div>
+        <div class="e2-item"><div>Read invoices.csv<div class="e2-caption">Show details</div></div><time class="e2-caption">13:30</time></div>
+        <div class="e2-item"><div>Read invoices.csv<div class="e2-caption">Show details</div></div><time class="e2-caption">13:30</time></div>
+      </div>
+    </details>
+    <div class="e2-item"><div>Edit failed · invoices.csv<div class="e2-caption">Show details</div></div><time class="e2-caption">13:29</time></div>
+    <div class="e2-item"><div>Edit failed · invoices.csv<div class="e2-caption">Show details</div></div><time class="e2-caption">13:28</time></div>
+  </div>
+  <div class="sc-block sc-stack" role="region" aria-label="Review recorded failures">
+    <div class="e2-line"><span class="ghost">Entire thread <svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></span>
+      <div class="e2-switch e2-end"><span>Overview</span><span class="e2-selected">All events</span></div>
+    </div>
+    <div class="e2-line"><span class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg> Back to overview</span></div>
+    <div class="e2-input e2-quiet"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Search activity</div>
+    <div class="e2-switch"><span>All</span><span>Commands</span><span>Edits</span><span class="e2-selected">Failures</span></div>
+    <div class="e2-line"><span class="e2-caption">2 matching calls · 534 in thread</span><span class="e2-text e2-end">Clear filter</span></div>
+    <div class="sc-steps sc-rule">
+      <div class="e2-line"><strong>Edit failed · invoices.csv</strong><time class="e2-end e2-caption">13:29</time></div>
+      <details open><summary>Show details</summary>
+        <div class="sc-steps sc-block">
+          <div class="e2-caption">Failed · Edit</div>
+          <div class="sc-code">The export changed after the file was read.</div>
+          <div class="e2-line"><span class="ghost">Copy visible log</span><span class="ghost">Draft follow-up</span></div>
+        </div>
+      </details>
+    </div>
+    <div class="sc-steps sc-rule">
+      <div class="e2-line"><strong>Edit failed · invoices.csv</strong><time class="e2-end e2-caption">13:28</time></div>
+      <details><summary>Show details</summary><div class="sc-code">The selected date occurs twice.</div></details>
+    </div>
+  </div>
+</div></div></div>
 </section>
 <section id="eng2-activity-failure">
 <h2>Activity · Failed edits <span class="sbb-label">Planned</span></h2>

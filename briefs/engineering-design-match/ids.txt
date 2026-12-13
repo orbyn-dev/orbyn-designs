@@ -46,6 +46,7 @@ panel-workflow-draft
 panel-workflow-reading
 panel-workflow-tool
 eng2-activity
+eng2-activity-outcome
 eng2-activity-failure
 eng2-plan-receipt
 eng2-skill-loaded

@@ -459,3 +459,28 @@ test("session plan prerequisites explain cycles and prevent premature completion
   assert.match(summary, /Next step · Resolve two failed date edits[\s\S]*disabled>Verify the download/);
   assert.match(summary, /Waiting for Resolve two failed date edits[\s\S]*disabled>Hand off to Crew/);
 });
+
+test("Activity separates the last run state from failed calls and retains individual reads", () => {
+  const read = (file) => fs.readFileSync(new URL("../../" + file, import.meta.url), "utf8");
+  const id = "eng2-activity-outcome";
+  const html = read("artifacts/engineer-designs.html");
+  const brief = "briefs/engineering-design-match/";
+  assert.equal(read(brief + "ids.txt").split(/\r?\n/).filter((line) => line === id).length, 1);
+  assert.ok(read(brief + "BRIEF.md").includes("engineer-designs.html#" + id));
+  assert.ok(html.includes('href="#' + id + '"'));
+  const start = html.indexOf('<section id="' + id + '">');
+  const end = html.indexOf("</section>", start);
+  assert.ok(start >= 0 && end > start);
+  const { frames } = parseArtifact(html.slice(start, end + "</section>".length), {
+    product: "engineer", artifact: "engineer-designs",
+  });
+  const [overview, failures] = frames.get(id).split('aria-label="Review recorded failures"');
+  assert.match(overview, /Latest run · Finished[\s\S]*2 recorded failures · Recovery unknown[\s\S]*Review failures[\s\S]*Search activity/);
+  assert.match(overview, /534 tool calls · 09:00–13:31[\s\S]*4h 31m from first to last call, including gaps/);
+  assert.match(overview, /<details class="sc-rule" open>\s*<summary>Read · invoices.csv × 3<\/summary>/);
+  assert.equal(overview.match(/Read invoices\.csv/g)?.length, 3);
+  assert.match(failures, /Entire thread[\s\S]*Back to overview[\s\S]*2 matching calls · 534 in thread/);
+  assert.equal(failures.match(/Edit failed · invoices\.csv/g)?.length, 2);
+  assert.match(failures, /13:29[\s\S]*13:28/);
+  assert.doesNotMatch(failures, /Retry|Recovered|Read invoices\.csv/);
+});
