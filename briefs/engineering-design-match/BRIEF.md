@@ -79,10 +79,11 @@ Keep **Fork plan…** and **Export Markdown** beside revision actions where supp
 revision opens a draft for review. It never replaces a different active plan.
 
 **Plan summary** opens independently of Checklist. Group saved step numbers and titles under **Marked complete**,
-**Blocked by prerequisites**, **Remaining** and **Held by Crew**. Count each step once. An active task, including
+**Blocked by prerequisites**, **Ready to start** and **Held by Crew**. Count each step once. An active task, including
 one on an earlier revision, takes precedence. Show its checklist status in the same row. Without a fresh ownership
 read, omit the Crew count, show the checking or unavailable state and say “Counts reflect the saved checklist only.”
-The active invoice example has one marked complete, two remaining and no blocked or assigned steps.
+Add “Ready to start means prerequisites are met. Crew may already hold these steps.”
+The active invoice example has one marked complete, two ready to start and no blocked or assigned steps.
 Opening the summary changes no progress and makes no verification or skipped-work claim.
 
 **Continue in new session…** previews the saved checklist, plan and constraints before creation.
