@@ -317,13 +317,13 @@ def combinations(conflict):
         return dialog(heading(QUESTION, COMBINE),
             '<div class="fx-text">The client is offline when the policy changes. Serve cached data or wait for the new policy?</div>',
             result, '<ol class="fx-list"><li>Save an explicit choice</li><li>Disconnect</li><li>Change the organization default</li><li>Read the setting</li></ol>',
-            f"{OFFLINE} &middot; Failed", f"{LOCK} &middot; Passed",
+            f"<div>{OFFLINE} &middot; Failed</div>", f"<div>{LOCK} &middot; Passed</div>",
             table(("Requirement", "Needs", "Model 1"), (OFFLINE, "Dark", "Unavailable"), (LOCK, "Unavailable", "Unavailable")),
             disclosure("Replay evidence", '{"outcome":"decision","patch":null}'),
             "<div>" + button("Revise requirements", "") + "</div>", decision(True), footer(True))
     return dialog(heading(COMPLETE, COMBINE),
                   '<div class="fx-text">The combined model satisfied all selected examples.</div>',
-                  result, f"{KEEP} &middot; Passed", f"{OFFLINE} &middot; Passed",
+                  result, f"<div>{KEEP} &middot; Passed</div>", f"<div>{OFFLINE} &middot; Passed</div>",
                   disclosure("Replay evidence", '{"outcome":"completed","checks":[{"passed":true},{"passed":true}]}'), footer())
 
 
