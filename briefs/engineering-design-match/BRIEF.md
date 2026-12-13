@@ -2,6 +2,18 @@
 
 # Shared rules for every Orbyn Engineering design-match worker
 
+## Crew goals
+
+[Compare the goal frames](../../artifacts/engineer-designs.html#crew-goal-stages-narrow) in Light, Dark and Dim. Each pair shows the same control at 320 and 1440 px. The activity frames extend vertically to show the evidence below the fold. Run times are illustrative.
+
+| Frames | What to match |
+| --- | --- |
+| `crew-goal-start-narrow`, `crew-goal-start-wide` | Team chat offers `/crew-goal` in the slash picker. Use the existing dialog with a 440 px maximum width and 16 px viewport margins. Focus Objective. Keep changes local by default. Preserve entries after a refusal. Cancel or Escape returns to the composer without starting work. |
+| `crew-goal-stages-narrow`, `crew-goal-stages-wide` | See parallel runs opens the matching thread in Crew → Activity. Put the goal above the Reviewer ledger. Keep the objective, acceptance checks and delivery visible beside the controls. Stack controls when the title and actions cannot share a line. Use a single full-width decision below task and status when the container is at most 36 rem. Use text for every status. |
+| `crew-goal-timeline-narrow`, `crew-goal-timeline-wide` | Preserve the selected task when switching views. Map all attempts to a single time axis. Show the queue with a dashed outline and each execution as its own solid bar. Leave missing intervals unknown. Retain the prerequisite names for waiting steps. Selecting a task focuses its evidence, including superseded attempts. Up and Down move between tasks. Escape in the evidence returns focus to the selected row. |
+
+Pause holds new assignments while admitted work may finish. Stop opens a confirmation naming the goal. Steer in chat returns to the same thread. Keep control failures visible and allow recovery without losing the current selection.
+
 ## Team setup in chat
 
 [Compare Team setup](../../artifacts/engineer-designs.html#layout-team-narrow) in Light, Dark and Dim.
@@ -80,7 +92,7 @@ a request looks up for 420 ms and holds, and a confirmed success smiles and nods
 Only demonstrate a paired 640 ms handoff when both participants are visible and the handoff is explicit.
 Suppress movement offscreen and under reduced motion. Keep the text visible in every state.
 
-## Crew Futures · Planned · Pass 609
+## Crew Futures · Planned · Pass 610
 
 The [Futures frames](../../artifacts/engineer-designs.html#crew-futures-entry) show a local simulation in a trusted project.
 Open **Explore consequences** beside Team. The [review cards](../../artifacts/engineer-designs.html#crew-futures-review)
@@ -104,7 +116,7 @@ appear separately in the Team timeline. All examples use fictional records.
 
 ### Checking Futures frame IDs
 
-Regenerate these frames with `python3 kit/fix_pass_609_crew_futures.py` from the Designs root.
+Regenerate these frames with `python3 kit/fix_pass_610_crew_futures.py` from the Designs root.
 Run `npm test` to check all 13 IDs in the gallery, its navigation, this table and `ids.txt`.
 To check the app inventory too, pass its path explicitly. The test accepts any row order and reports missing,
 unexpected or duplicate IDs. Only the first table column counts, so a link in the prose cannot replace a row.
