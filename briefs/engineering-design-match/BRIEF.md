@@ -2,27 +2,33 @@
 
 # Shared rules for every Orbyn Engineering design-match worker
 
-## Crew Futures · Planned · Pass 608
+## Right panel and conversation · panel-workflow v1
 
-The [Futures frames](../../artifacts/engineer-designs.html#crew-futures-entry) show a local simulation in a trusted project.
-Open **Explore consequences** beside Team. The [review cards](../../artifacts/engineer-designs.html#crew-futures-review)
-appear separately in the Team timeline. All examples use fictional records.
+[Compare the narrow, default and expanded strips](../../artifacts/engineer-designs.html#panel-workflow-320)
+in Light, Dark and Dim. Each frame links to the previous state. The paired strips show the same eight tabs.
+The “Before” and “After” captions are comparison labels only. This revision supersedes the names-only overflow
+menu and two-action Changes menu. Preserve all availability rules, file permissions and platform shortcuts.
 
-| Frame | Interaction contract |
+| Frame suffix after `panel-workflow-` | Interaction contract |
 | --- | --- |
-| `crew-futures-entry` | Show loading and project opt-in. Hide the action in Solo, scratch, removed, archived and remote contexts. |
-| `crew-futures-setup` | Choose an example and experiment. Closing the optional setting model restores the example. |
-| `crew-futures-preview` | Show the saved assumptions and originating thread notice when applicable. Allow stopping during startup, retrying a failed read, replacing stale inputs and copying the brief manually if clipboard access fails. |
-| `crew-futures-paradox` | Toggle the company default with the keyboard. Keep saving disabled until the owner selects a choice. |
-| `crew-futures-recorded` | Keep the original comparison visible next to the outcome of the saved rule. Copying a brief sends nothing. |
-| `crew-futures-history` | Reopen saved results across threads. Confirm disabling the project and deleting a record separately. |
-| `crew-futures-skills` | Show the checks even when a skill is excluded or missing. Distinguish an unavailable library from skill selection. Selection alone cannot establish that a worker read the skill. |
-| `crew-futures-rehearse` | Compare the typed and patch replays. Mark disagreement or an excluded candidate as Unknown. |
-| `crew-futures-combine` | Require at least two behaviors and compare both original models with the combined candidate. |
-| `crew-futures-conflict` | Show the conflicting requirements and return focus to the first option on revision. Record a custom rule without replay. |
-| `crew-futures-stress` | Report the first missed update that reproduces the failure from fresh saved state. |
-| `crew-futures-review` | Keep task completion and independent verification separate. Show warnings and decisions above the original reviewer output. |
-| `crew-futures-narrow` | Keep comparison tables inside the dialog at 390 px. Allow vertical scrolling in all three themes. |
+| `320`, `380`, `520`, `720` | Use the available strip width after platform controls. Keep the active tab visible, with a 2 px primary underline. Preserve 90 px minimum tabs, 2 px gaps and the 26 px add button. Reserve 44 px for More tabs when needed. Give each panel tab 7 px start and 4 px end padding, a 2 px gap before the 16 px close target and a 6 px icon-to-label gap. Below 94 px of tab content width, hide the leading icon to preserve the name. Drag, keyboard reorder, resize, maximize and restore retain order, focus and the reading position. The phone sheet keeps its own close button. |
+| `more` | The chevron count reports hidden tabs. A 6 px warning dot flags a hidden unsaved file or waiting device request. Expose both count and attention to assistive technology. Show Unsaved or Waiting in the corresponding row, include the actual request count in its accessible name, and promote the selected item. |
+| `add` | A check marks the current tool. Open marks other tools in the strip or overflow. Keep shortcuts in a separate column. Activating an open tool selects it. Retain device, library, gate and Crew availability rules. |
+| `changes`, `changes-wide`, `file-menu`, `editor` | Keep a visible basename and quieter directory, tabular signed line counts and a leading selection rule. Preserve rename, binary and conflict labels. At 640 px the file list can sit beside the patch. Keep the file header fixed at the top of a scrolling patch with an opaque panel background. Open in tab uses the same repository as the chosen file. Omit it for deleted files. For matching basenames, put the shortest unique parent suffix first in the tab and More tabs, as in “ui · index.ts” and “api · index.ts”. Expand a shared parent to “client/ui” and “server/ui” as needed. Keep the basename in the file header and expose the complete label to assistive technology. Keep path tooltips, Unsaved and Save. Closing a dirty tab or a group keeps the existing save guard. |
+| `terminal`, `browser` | The selected session has the same underline as the panel tab. Keep running, finished, failed and waiting indicators distinct. Group history actions near the address. Below 380 px allow page actions to wrap. Switching panels preserves the session and current preview. |
+| `review`, `activity` | Distinguish open comments and failed calls with 2 px primary and danger rules respectively, 8 px start padding and status text. Keep draft actions, existing send confirmation and latest-first activity. |
+| `memory`, `details` | Separate the memory title from its lesson and adjacent detail rows with thin rules. Long values remain available at 320 px. Respect hidden rows and project access. |
+| `states` | Loading, empty, offline, unavailable service and failed reads are separate examples. Keep the existing delayed static skeleton and offer Try again only for a retryable read. |
+| `cite`, `draft` | A selection must belong to the cited reply. A complete excerpt says “Cited in your message”. A shortened one says “Cited the first 4,000 characters”. On a device without hover, keep message actions visible with 36 px targets. A successful send consumes only its own attachments. |
+| `reading` | Keep the viewport stable while reading history. Jump to latest follows new output again. Its opaque raised pill stays centered 12 px above the bottom, with 12 px horizontal padding and 32 px minimum height. Pressing does not shift the button. |
+| `tool` | Keep the 12-line cap and fade. When expanded, Open full log shows the total line count. When collapsed it shows the number of hidden lines. Allow keyboard scrolling for unwrapped wide output. |
+
+### Motion and focus
+
+Fade the active underline with `--m-fast` (150 ms at normal speed) and `--m-out`. Keep the existing panel
+entry, expansion and completion timing. Track pointer resizing directly. Fade Jump to latest in once on mount
+over 120 ms ease-out, without restarting on streamed text. Disable these new animations with reduced motion.
+Keep keyboard focus distinct from selection. Escape closes the menu and returns focus to its trigger.
 
 ## Engineering 2 · Returning to work
 
@@ -48,6 +54,28 @@ use staggered blinks, gaze and the existing compacting pulse. A fresh assignment
 a request looks up for 420 ms and holds, and a confirmed success smiles and nods for 560 ms.
 Only demonstrate a paired 640 ms handoff when both participants are visible and the handoff is explicit.
 Suppress movement offscreen and under reduced motion. Keep the text visible in every state.
+
+## Crew Futures · Planned · Pass 608
+
+The [Futures frames](../../artifacts/engineer-designs.html#crew-futures-entry) show a local simulation in a trusted project.
+Open **Explore consequences** beside Team. The [review cards](../../artifacts/engineer-designs.html#crew-futures-review)
+appear separately in the Team timeline. All examples use fictional records.
+
+| Frame | Interaction contract |
+| --- | --- |
+| `crew-futures-entry` | Show loading and project opt-in. Hide the action in Solo, scratch, removed, archived and remote contexts. |
+| `crew-futures-setup` | Choose an example and experiment. Closing the optional setting model restores the example. |
+| `crew-futures-preview` | Show the saved assumptions and originating thread notice when applicable. Allow stopping during startup, retrying a failed read, replacing stale inputs and copying the brief manually if clipboard access fails. |
+| `crew-futures-paradox` | Toggle the company default with the keyboard. Keep saving disabled until the owner selects a choice. |
+| `crew-futures-recorded` | Keep the original comparison visible next to the outcome of the saved rule. Copying a brief sends nothing. |
+| `crew-futures-history` | Reopen saved results across threads. Confirm disabling the project and deleting a record separately. |
+| `crew-futures-skills` | Show the checks even when a skill is excluded or missing. Distinguish an unavailable library from skill selection. Selection alone cannot establish that a worker read the skill. |
+| `crew-futures-rehearse` | Compare the typed and patch replays. Mark disagreement or an excluded candidate as Unknown. |
+| `crew-futures-combine` | Require at least two behaviors and compare both original models with the combined candidate. |
+| `crew-futures-conflict` | Show the conflicting requirements and return focus to the first option on revision. Record a custom rule without replay. |
+| `crew-futures-stress` | Report the first missed update that reproduces the failure from fresh saved state. |
+| `crew-futures-review` | Keep task completion and independent verification separate. Show warnings and decisions above the original reviewer output. |
+| `crew-futures-narrow` | Keep comparison tables inside the dialog at 390 px. Allow vertical scrolling in all three themes. |
 
 ## Where things are
 - App repo worktree: `<path-to-orbyn-engineering-wt>/design-shell` (branch feat/design-shell). Web UI is in web/.
