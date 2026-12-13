@@ -3070,6 +3070,25 @@ section[id^="crew-goal-"][id$="-narrow"]{max-width:340px}
 .cg-demo .cgd-dialog input,.cg-demo .cgd-dialog textarea,.cg-demo .cgd-dialog select{width:100%;min-width:0;font:400 13px/1.5 var(--sans);border-radius:8px;border:1px solid var(--line2);background:var(--main);padding:7px 10px;color:var(--t1);resize:none;opacity:1}
 .cg-demo .cgd-dialog small{font-size:12px;font-weight:400}
 .cg-demo .cgd-foot{justify-content:flex-end;flex-wrap:wrap}
+.cg-demo .cgs-bar,.cg-demo .cgs-wrap,.cg-demo .cgs-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.cg-demo .cgs-bar{justify-content:space-between;padding:10px 28px;border-bottom:1px solid var(--line)}
+.cg-demo .cgs-wrap{padding:12px 16px;justify-content:space-between}
+.cg-demo .cgs-copy{min-width:0;flex:1 1 22rem;overflow-wrap:anywhere}
+.cg-demo .cgs-copy small{display:block;color:var(--t2);font-size:12px;line-height:1.5}
+.cg-demo .cgs-proposal{gap:14px;padding-block:14px;background:var(--amber-bg);border:1px solid var(--amber-line);border-radius:12px;margin-bottom:16px}
+.cg-demo .cgs-card{border:1px solid var(--line2);border-radius:12px;overflow:hidden}
+.cg-demo .cgs-title{background:var(--bg);border-bottom:1px solid var(--line);padding:10px 14px}
+.cg-demo .cgs-title strong{font-weight:500;font-size:14px}
+.cg-demo .cgs-quiet{border-color:transparent;padding-inline:4px}
+.cg-demo .cgs-table{overflow-x:auto}
+.cg-demo .cgs-table table{width:100%;min-width:720px;border-collapse:collapse;text-align:left;font-size:12px}
+.cg-demo .cgs-table th,.cg-demo .cgs-table td{padding:12px;border-top:1px solid var(--line);color:var(--t2);font-weight:400}
+.cg-demo .cgs-table th{background:var(--bg);padding-block:8px}
+.cg-demo .cgs-table td:first-child{color:var(--t1);font-weight:500;white-space:nowrap}
+.cg-demo .cgs-table :is(td,th):nth-last-child(-n+2){text-align:center;width:72px}
+.cg-demo .cgs-check{display:inline-block;width:16px;height:16px;font-size:12px;line-height:16px;border-radius:4px;background:var(--btn);color:var(--btnt)}
+.cg-demo.cg-phone .cgs-bar{padding:10px 16px}
+.cg-demo.cg-phone .cgs-copy{flex-basis:100%}
 .cg-demo .cgd-foot .cgd-primary{margin-left:0}
 .cg-demo .cgd-foot .cgd-button:first-child{border-color:transparent}
 .cg {
@@ -3635,7 +3654,9 @@ button.cg-row {
     <div>
       <h1>Orbyn Engineer Designs</h1>
       <p class="lede">Every screen of Orbyn Engineering on sample data, ready to hand over: the three layouts, getting started, threads and the composer, the side-panel tabs and the terminal, the Pull requests, Usage and Scheduled tasks pages, the Skills row in every sidebar, the other builder tools (Memory, Review gate, Diagrams, Security audit and Inspect) only in their own feature frames, every state of each side-panel tab, the thread, tool calls, the terminal and the Pull requests pages, in a unified title bar, all 15 settings sections with every option, updates, dialogs, toasts, and the Orbyn account, pairing and phone screens. It uses the same tokens, sidebar, settings pane, rows, dialogs and auth cards as Orbyn Planner, so every Orbyn product feels like one family. Ink carries the interface, amber means you need to act, and red means something failed.</p>
-      <nav class="toc" aria-label="Screens"><a href="engineer-designs-2.html">More screens: page 2</a><a href="#crew-goal-stages-narrow">Crew goal · Stages · 320 px</a>
+      <nav class="toc" aria-label="Screens"><a href="engineer-designs-2.html">More screens: page 2</a><a href="#crew-goal-setup-narrow">Team roles for parallel goals · 320 px</a>
+<a href="#crew-goal-setup-wide">Team roles for parallel goals · 1440 px</a>
+<a href="#crew-goal-stages-narrow">Crew goal · Stages · 320 px</a>
 <a href="#crew-goal-stages-wide">Crew goal · Stages · 1440 px</a>
 <a href="#crew-goal-timeline-narrow">Crew goal · Timeline · 320 px</a>
 <a href="#crew-goal-timeline-wide">Crew goal · Timeline · 1440 px</a>
@@ -3689,6 +3710,60 @@ button.cg-row {
       <button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button><button type="button" data-v="dim">Dim</button></div></div>
   </header>
   <p class="group-h">Crew goals</p>
+<section id="crew-goal-setup-narrow">
+<h2>Team roles for parallel goals · 320 px</h2>
+<p>Check the missing roles before editing the draft. Only Save team setup applies changes to this project.</p>
+<div class="stage"><div class="app cg-demo cg-phone">
+
+<div class="cg-main">
+<div class="cgd-chrome"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></div>
+<div class="cgs-bar"><span>Crew　/　Invoice export　/　Team setup</span><span class="cgd-button cgs-quiet">Cancel</span></div>
+<div class="cgd-body">
+<div class="cgs-wrap cgs-proposal">
+<div class="cgs-copy"><strong>Chief of Staff proposal</strong><small>Detected Codex on this device. Review the suggested roles for Invoice export.</small></div>
+<div class="cgs-actions"><span class="cgd-button">Re-scan</span><span class="cgd-button cgd-primary">Save team setup</span></div>
+</div>
+<div class="cgs-card">
+<div class="cgs-wrap cgs-title"><strong>Team roles</strong><div class="cgs-actions"><span class="cgd-button">Builder　⌄</span><span class="cgd-button cgs-quiet">+ Add role</span></div></div>
+<div class="cgs-wrap cgs-readiness"><div class="cgs-copy">1 isolated Builder · Codex Reviewer configured<small>Add 1 Builder and Codex QA for parallel goals.</small></div><span class="cgd-button">Add missing roles</span></div>
+<div class="cgs-table"><table><thead><tr><th>Role</th><th>Responsibility</th><th>Model</th><th>Effort</th><th>Isolated</th><th>Enabled</th></tr></thead>
+<tbody>
+<tr><td>Chief of Staff</td><td>Plans work, delegates tasks, summarizes results</td><td>Codex · Default ⌄</td><td>Default ⌄</td><td>—</td><td><span class="cgs-check">✓</span></td></tr>
+<tr><td>Builder</td><td>Edits code and runs tests in isolated worktrees</td><td>Codex · Default ⌄</td><td>Default ⌄</td><td><span class="cgs-check">✓</span></td><td><span class="cgs-check">✓</span></td></tr>
+<tr><td>Reviewer</td><td>Audits diffs and checks before merge</td><td>Codex · Default ⌄</td><td>Default ⌄</td><td>—</td><td><span class="cgs-check">✓</span></td></tr>
+<tr><td>Researcher</td><td>Reads codebases and traces edge cases</td><td>Codex · Default ⌄</td><td>Default ⌄</td><td>—</td><td><span class="cgs-check">✓</span></td></tr>
+</tbody></table></div>
+</div></div></div></div></div>
+</section>
+<section id="crew-goal-setup-wide">
+<h2>Team roles for parallel goals · 1440 px</h2>
+<p>Check the missing roles before editing the draft. Only Save team setup applies changes to this project.</p>
+<div class="stage"><div class="app cg-demo">
+<div class="cg-side" aria-hidden="true"><div><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></div><div class="cgd-search">Quick jump</div>
+<div class="cgd-picked">Crew</div><div>Pull requests</div><div>Workspace</div>
+<div class="cgd-space">Projects</div><div class="cgd-picked">All　 Active</div><div>Working</div>
+<div class="cgd-child">Tool calls, running</div><div class="cgd-child">Builder · Building app</div><div class="cgd-child">Reviewer · Queued</div>
+<div class="cgd-space">orbyn-engineering-app</div><div class="cgd-child">Add approval timeout</div><div class="cgd-child">Keep the checks running</div><div class="cgd-child">Fix login redirect</div></div>
+<div class="cg-main">
+
+<div class="cgs-bar"><span>Crew　/　Invoice export　/　Team setup</span><span class="cgd-button cgs-quiet">Cancel</span></div>
+<div class="cgd-body">
+<div class="cgs-wrap cgs-proposal">
+<div class="cgs-copy"><strong>Chief of Staff proposal</strong><small>Detected Codex on this device. Review the suggested roles for Invoice export.</small></div>
+<div class="cgs-actions"><span class="cgd-button">Re-scan</span><span class="cgd-button cgd-primary">Save team setup</span></div>
+</div>
+<div class="cgs-card">
+<div class="cgs-wrap cgs-title"><strong>Team roles</strong><div class="cgs-actions"><span class="cgd-button">Builder　⌄</span><span class="cgd-button cgs-quiet">+ Add role</span></div></div>
+<div class="cgs-wrap cgs-readiness"><div class="cgs-copy">1 isolated Builder · Codex Reviewer configured<small>Add 1 Builder and Codex QA for parallel goals.</small></div><span class="cgd-button">Add missing roles</span></div>
+<div class="cgs-table"><table><thead><tr><th>Role</th><th>Responsibility</th><th>Model</th><th>Effort</th><th>Isolated</th><th>Enabled</th></tr></thead>
+<tbody>
+<tr><td>Chief of Staff</td><td>Plans work, delegates tasks, summarizes results</td><td>Codex · Default ⌄</td><td>Default ⌄</td><td>—</td><td><span class="cgs-check">✓</span></td></tr>
+<tr><td>Builder</td><td>Edits code and runs tests in isolated worktrees</td><td>Codex · Default ⌄</td><td>Default ⌄</td><td><span class="cgs-check">✓</span></td><td><span class="cgs-check">✓</span></td></tr>
+<tr><td>Reviewer</td><td>Audits diffs and checks before merge</td><td>Codex · Default ⌄</td><td>Default ⌄</td><td>—</td><td><span class="cgs-check">✓</span></td></tr>
+<tr><td>Researcher</td><td>Reads codebases and traces edge cases</td><td>Codex · Default ⌄</td><td>Default ⌄</td><td>—</td><td><span class="cgs-check">✓</span></td></tr>
+</tbody></table></div>
+</div></div></div></div></div>
+</section>
 <section id="crew-goal-stages-narrow">
 <h2>Crew goal · Stages · 320 px</h2>
 <p>See the decision behind each assignment. A new repair makes the earlier CSV result outdated. Keep that evidence available.</p>
@@ -3703,6 +3778,7 @@ button.cg-row {
 <div class="cg-head"><div><small>Parallel runs · Active · Pull request</small><div class="cgd-objective">Improve invoice exports</div></div>
 <div class="cg-actions"><span class="cgd-button">Steer in chat</span><span class="cgd-button">Pause</span><span class="cgd-button">Stop</span></div></div>
 <p><strong>Acceptance</strong> · Export only rows in the account’s local date range and pass keyboard checks.</p>
+<small>1 bot working · 1 task queued</small>
 <div class="cg-options"><div class="cgd-seg"><span class="cgd-active">Stages</span><span class="">Timeline</span></div><small>Select a task for decisions and evidence.</small></div>
 <div class="cg-grid"><div class="cg-row cg-axis"><span>Task and owner</span><span class="cg-reason">Lead decision or prerequisite</span><span>Status</span></div>
 <button class="cg-row" type="button" aria-pressed="true" aria-disabled="true" tabindex="-1"><span><strong>Check CSV download</strong><small>Check · Mira</small></span><span class="cg-reason">Test the midnight cutoff in a second time zone.</span><span class="cg-state" data-state="superseded">Outdated</span></button>
@@ -3739,6 +3815,7 @@ Expected 12 rows, received 13.</pre></div><span class="cg-back">Back to task ↑
 <div class="cg-head"><div><small>Parallel runs · Active · Pull request</small><div class="cgd-objective">Improve invoice exports</div></div>
 <div class="cg-actions"><span class="cgd-button">Steer in chat</span><span class="cgd-button">Pause</span><span class="cgd-button">Stop</span></div></div>
 <p><strong>Acceptance</strong> · Export only rows in the account’s local date range and pass keyboard checks.</p>
+<small>1 bot working · 1 task queued</small>
 <div class="cg-options"><div class="cgd-seg"><span class="cgd-active">Stages</span><span class="">Timeline</span></div><small>Select a task for decisions and evidence.</small></div>
 <div class="cg-grid"><div class="cg-row cg-axis"><span>Task and owner</span><span class="cg-reason">Lead decision or prerequisite</span><span>Status</span></div>
 <button class="cg-row" type="button" aria-pressed="true" aria-disabled="true" tabindex="-1"><span><strong>Check CSV download</strong><small>Check · Mira</small></span><span class="cg-reason">Test the midnight cutoff in a second time zone.</span><span class="cg-state" data-state="superseded">Outdated</span></button>
@@ -3771,6 +3848,7 @@ Expected 12 rows, received 13.</pre></div><span class="cg-back">Back to task ↑
 <div class="cg-head"><div><small>Parallel runs · Active · Pull request</small><div class="cgd-objective">Improve invoice exports</div></div>
 <div class="cg-actions"><span class="cgd-button">Steer in chat</span><span class="cgd-button">Pause</span><span class="cgd-button">Stop</span></div></div>
 <p><strong>Acceptance</strong> · Export only rows in the account’s local date range and pass keyboard checks.</p>
+<small>1 bot working · 1 task queued</small>
 <div class="cg-options"><div class="cgd-seg"><span class="">Stages</span><span class="cgd-active">Timeline</span></div><small>Local time · Dashed bars show time in queue.</small></div>
 <div class="cg-grid"><div class="cg-row cg-axis"><span>Task and owner</span><span class="cg-times"><span>13:00:00</span><span>13:20:00</span></span><span>Status</span></div>
 <button class="cg-row" type="button" aria-pressed="true" aria-disabled="true" tabindex="-1"><span><strong>Check CSV download</strong><small>Check · Mira</small></span><span class="cg-track" aria-hidden="true"><i data-state="queued" style="left:40%;width:5%"></i><i data-state="failed" style="left:45%;width:25%"></i></span><span class="cg-state" data-state="superseded">Outdated</span></button>
@@ -3807,6 +3885,7 @@ Expected 12 rows, received 13.</pre></div><span class="cg-back">Back to task ↑
 <div class="cg-head"><div><small>Parallel runs · Active · Pull request</small><div class="cgd-objective">Improve invoice exports</div></div>
 <div class="cg-actions"><span class="cgd-button">Steer in chat</span><span class="cgd-button">Pause</span><span class="cgd-button">Stop</span></div></div>
 <p><strong>Acceptance</strong> · Export only rows in the account’s local date range and pass keyboard checks.</p>
+<small>1 bot working · 1 task queued</small>
 <div class="cg-options"><div class="cgd-seg"><span class="">Stages</span><span class="cgd-active">Timeline</span></div><small>Local time · Dashed bars show time in queue.</small></div>
 <div class="cg-grid"><div class="cg-row cg-axis"><span>Task and owner</span><span class="cg-times"><span>13:00:00</span><span>13:20:00</span></span><span>Status</span></div>
 <button class="cg-row" type="button" aria-pressed="true" aria-disabled="true" tabindex="-1"><span><strong>Check CSV download</strong><small>Check · Mira</small></span><span class="cg-track" aria-hidden="true"><i data-state="queued" style="left:40%;width:5%"></i><i data-state="failed" style="left:45%;width:25%"></i></span><span class="cg-state" data-state="superseded">Outdated</span></button>
