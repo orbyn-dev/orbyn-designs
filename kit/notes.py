@@ -709,5 +709,7 @@ html_out = page(
     groups,
     "Sample data: Sam, Maya and Priya, a Lisbon trip, an exam study plan and a spring launch. Desktop and web windows are drawn at 1160px wide (narrow web at 760px), phones at 390 by 780. Amber means the person must act, red means something failed, blue means work is running; every status also carries a word.",
     extra_css=EXTRA)
+from notes_icon_nav import apply as icon_nav
+html_out = icon_nav(html_out)
 open(OUT, "w").write(html_out)
 print("ok", sum(len(s) for _, s in groups), "sections")
