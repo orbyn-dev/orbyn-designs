@@ -2,6 +2,13 @@
 
 # Shared rules for every Orbyn Engineering design-match worker
 
+## Team setup in chat
+
+[Compare Team setup](../../artifacts/engineer-designs.html#layout-team-narrow) in Light, Dark and Dim.
+The `layout-team-narrow` frame shows a 320 px window. The `layout-team-wide` frame shows the 736 px composer and its gutters in a 1440 px window. The two `-before` companions document the original layout.
+
+Keep the explanation and both actions above the unsent draft. Use a wrapping row with 10 px between groups, 10 px vertical and 12 px horizontal padding. Give the explanation a flexible 24 em basis at the small text size. Use the meta size for its detail, with 2 px between lines of copy. Allow long provider names to break within the column. Set up team and Run Solo once stay in order, 6 px apart, wrapping together below the explanation when needed. If they cannot fit together, let the buttons wrap too. Use existing small controls, 36 px tall on phones and 28 px on desktop. Keep 8 px between banner and draft. Preserve the selected mode, keyboard order and draft.
+
 ## Workspace layout · terminal, sidebar and conversation
 
 [Compare the workspace frames](../../artifacts/engineer-designs.html#layout-terminal-narrow) in Light, Dark and Dim.

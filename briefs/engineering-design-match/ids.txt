@@ -14,6 +14,10 @@ layout-reading-narrow
 layout-reading-narrow-before
 layout-reading-wide
 layout-reading-wide-before
+layout-team-narrow
+layout-team-narrow-before
+layout-team-wide
+layout-team-wide-before
 panel-workflow-320
 panel-workflow-380
 panel-workflow-520
