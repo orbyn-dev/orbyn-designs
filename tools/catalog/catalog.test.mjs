@@ -333,3 +333,26 @@ test("Session continuation pairs the accepted revision preview with both session
     "Continued from Check invoice dates · Revision 2",
   ]) assert.ok(text.includes(copy), copy);
 });
+
+test("Quick jump differentiates matching threads and shows attached plans only in the active project", () => {
+  const read = (file) => fs.readFileSync(new URL("../../" + file, import.meta.url), "utf8");
+  const id = "eng2-quick-jump";
+  const html = read("artifacts/engineer-designs.html");
+  const brief = "briefs/engineering-design-match/";
+  assert.equal(read(brief + "ids.txt").split(/\r?\n/).filter((line) => line === id).length, 1);
+  assert.ok(read(brief + "BRIEF.md").includes("engineer-designs.html#" + id));
+  assert.ok(html.includes('href="#' + id + '"'));
+  const start = html.indexOf('<section id="' + id + '">');
+  const end = html.indexOf("</section>", start);
+  assert.ok(start >= 0 && end > start);
+  const { frames } = parseArtifact(html.slice(start, end + "</section>".length), {
+    product: "engineer", artifact: "engineer-designs",
+  });
+  const dialog = frames.get(id).split('aria-label="Command palette"')[1];
+  const [threads, plans] = dialog.split('<div class="mh2">Attached plans</div>');
+  assert.equal(threads.match(/Check invoice dates/g)?.length, 2);
+  assert.match(threads, /orbyn-engineering-app · fix\/dates/);
+  assert.match(threads, /marketing-site · fix\/receipts/);
+  assert.match(plans, /Improve invoice exports[\s\S]*orbyn-engineering-app · Check invoice dates[\s\S]*1\/3/);
+  assert.doesNotMatch(plans, /marketing-site|fix\/receipts/);
+});

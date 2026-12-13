@@ -43,6 +43,7 @@ eng2-activity
 eng2-activity-failure
 eng2-skill-loaded
 eng2-run-gate
+eng2-quick-jump
 eng2-project-overview
 eng2-session
 eng2-session-narrow
