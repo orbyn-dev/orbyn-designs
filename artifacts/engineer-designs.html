@@ -4689,9 +4689,10 @@ The log is the source of truth. Every run event is stored in <code>thread_events
   <div class="e2-dialog sc-stack" style="margin:0">
     <div class="e2-line"><strong>Start a crew</strong><svg class="ic e2-end" role="img" aria-label="Close"><use href="#i-x"/></svg></div>
     <div><b>orbyn-engineering-app</b> · Revision 2</div>
-    <div class="e2-caption">Crew receives the goal and brief below. Only this step and its constraints go to the first worker. The checklist stays unchanged.</div>
+    <div class="e2-caption">Crew receives the goal and brief below. The first worker receives the step, its acceptance check if provided, and constraints. Evidence notes stay private. The checklist stays unchanged.</div>
     <div class="sc-block sc-stack">
       <div><b>Step</b><div>Resolve two failed date edits</div></div>
+      <div><b>Acceptance check</b><div>The CSV includes both boundary dates.</div></div>
       <div><b>Constraints</b><div>Keep the current CSV column order.</div></div>
     </div>
     <div class="sc-field"><b>Goal</b><div class="e2-input">Complete the selected session plan step</div></div>
@@ -4725,6 +4726,38 @@ The log is the source of truth. Every run event is stored in <code>thread_events
     <div class="e2-line sc-rule"><div class="e2-input e2-grow">Verify the download<svg class="ic e2-end" aria-hidden="true"><use href="#i-down"/></svg></div><span class="ghost">Hand off to Crew</span></div>
   </div>
 </div></div></div>
+<div class="stage"><div class="app e2"><div class="e2-pane sc-pair" style="align-items:start;background:var(--bg)">
+  <div class="e2-dialog sc-stack" style="margin:0">
+    <strong>Start a crew</strong>
+    <div class="sc-field"><b>Goal</b><div class="e2-input">Check the invoice dates</div></div>
+    <div class="sc-field"><b>Brief</b><div class="e2-input">Compare the export against the February fixture.</div></div>
+    <div class="e2-notice">The plan changed. No Crew task was created. Your draft is still here.</div>
+    <div class="e2-line"><span class="ghost">Compare revisions</span><span class="btn">Review with my draft</span></div>
+    <div class="e2-caption">Using the latest revision discards this Crew draft.</div>
+    <div><span class="ghost">Use latest revision</span></div>
+  </div>
+  <div class="e2-dialog sc-stack" style="margin:0">
+    <strong>Start a crew</strong>
+    <div class="e2-caption">Review the latest step and your draft before starting Crew.</div>
+    <div><b>orbyn-engineering-app</b> · Revision 3</div>
+    <div class="sc-block sc-stack">
+      <div><b>Step</b><div>Verify both invoice date boundaries</div></div>
+      <div><b>Acceptance check</b><div>Include the first and last days of February.</div></div>
+      <div><b>Constraints</b><div>Use the sample data only.</div></div>
+    </div>
+    <div class="sc-field"><b>Goal</b><div class="e2-input">Check the invoice dates</div></div>
+    <div class="sc-field"><b>Brief</b><div class="e2-input">Compare the export against the February fixture.</div></div>
+    <div class="sc-actions sc-rule"><span class="ghost">Cancel</span><span class="btn">Start crew</span></div>
+  </div>
+</div></div></div>
+<div class="stage"><div class="app e2"><div class="e2-pane"><div class="e2-dialog sc-stack">
+  <strong>Start a crew</strong>
+  <div class="e2-notice">This step was busy. No Crew task was created. Your draft is still here.</div>
+  <div>This step already has an active Crew task.</div>
+  <div><span class="ghost">Refresh handoffs</span></div>
+  <div class="e2-caption">Using the latest revision discards this Crew draft.</div>
+  <div><span class="ghost">Use latest revision</span></div>
+</div></div></div></div>
 </section>
 <section id="eng2-crew-activity">
 <h2>Crew · Activity <span class="sbb-label">Planned</span></h2>
