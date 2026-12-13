@@ -325,7 +325,19 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   const { sections } = extractSectionsWithBounds(html);
   check("Engineer Designs sections", sections.map(({ id }) => id));
   for (const { id, html: frame } of sections) {
-    if (expected.includes(id)) assert.match(frame, /<p>Pass 610\b/, id);
+    if (!expected.includes(id)) continue;
+    assert.match(frame, /<p>Pass 610\b/, id);
+    assert.doesNotMatch(frame, /(?:Enable|Disable) for this project|Disable Futures|Keep enabled/i, id);
+    if (["crew-futures-entry", "crew-futures-setup", "crew-futures-combine", "crew-futures-history"].includes(id)) {
+      assert.match(frame, /Preview experiment/, id);
+      assert.match(frame, /Replays and decisions stay on this device\./, id);
+    }
+    if (id === "crew-futures-entry") {
+      assert.match(frame, /aria-label="Explore consequences"/);
+      assert.match(frame, /Example<select/);
+      assert.match(frame, /Experiment<select/);
+    }
+    if (id === "crew-futures-history") assert.match(frame, /Delete permanently/);
   }
   const toc = html.match(/<nav\b[^>]*\bclass="toc"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   assert.ok(toc, "Engineer Designs navigation is missing");

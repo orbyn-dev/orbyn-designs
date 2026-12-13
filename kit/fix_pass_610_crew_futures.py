@@ -160,7 +160,8 @@ def history(rows=()):
     title = line('<strong class="fx-lead">&#8634; Project history</strong>', button("Refresh"))
     records = [line(f"<span><strong>{name}</strong> &middot; {mode}<small>13 Dec 2026, {time}</small></span>",
                     f"<span>{status}</span>") for name, mode, time, status in rows]
-    return box(title, *(records or ["No saved experiments yet."]), kind="divider")
+    return box(title, "<p>Replays and decisions stay on this device.</p>",
+               *(records or ["No saved experiments yet."]), kind="divider")
 
 
 def setup(mode=FIND):
@@ -274,12 +275,6 @@ def compose():
                kind="compose")
 
 
-def opt_in():
-    return note("<strong>Try a future change before you build it.</strong>",
-                "Compare how two people experience the same setting after a policy change. This project&rsquo;s replays and decisions stay on this device.",
-                "<div>" + button("Enable for this project", "primary") + "</div>")
-
-
 def model(expanded=True):
     return details("Model a project setting", box(
         "Use the example&rsquo;s values with your own storage and restart rules. Closing this section restores the built-in example.",
@@ -305,7 +300,7 @@ def requirements():
         "Select at least two requirements. See which can coexist when the device goes offline.",
         "<strong>Requirements</strong>", check(KEEP, True), check(FOLLOW), check(OFFLINE, True), check(LOCK)),
         box(button("Preview experiment &rarr;", "primary"), kind="right"),
-        history(), "<div>" + button("Disable for this project") + "</div>", size="fx-compact")
+        history(), size="fx-compact")
 
 
 def combinations(conflict):
@@ -380,13 +375,19 @@ def reviews():
         kind="review p605-rstack")
 
 
+def setup_dialog(*, expanded=False, rows=(), size=""):
+    return dialog(setup(), note(f"<strong>{EVENT}</strong>", INTENT), model(expanded),
+                  box(button("Preview experiment &rarr;", "primary"), kind="right"), history(rows), size=size)
+
+
 def frames():
-    yield "entry", "Team entry and opt-in", "The branch icon beside Team opens a local dialog. Solo, scratch, archived and remote threads have no action.", (
-        compose() + dialog('<span role="status">Loading experiments&hellip;</span>', size="fx-compact") + dialog(opt_in(), history()))
-    yield "setup", "Setting assumptions", "Choose a built-in example or expand Model a project setting. Closing the disclosure restores the example.", dialog(
-        setup(), note(f"<strong>{EVENT}</strong>", INTENT), model(),
-        box(button("Preview experiment &rarr;", "primary"), kind="right"), history(),
-        "<div>" + button("Disable for this project") + "</div>")
+    yield "entry", "Team entry and setup", (
+        "Explore consequences opens directly to setup and project history. "
+        "Solo, scratch, removed, archived and remote threads have no action."
+    ), compose() + dialog('<span role="status">Loading experiments&hellip;</span>', size="fx-compact") + setup_dialog()
+    yield "setup", "Setting assumptions", (
+        "Choose a built-in example or expand Model a project setting. Closing the disclosure restores the example."
+    ), setup_dialog(expanded=True)
     yield "preview", "Preview, stop and recover", "Running experiments can be stopped. Refresh a failed read. Changed inputs need a fresh preview.", (
         dialog(heading(READY, name="Project appearance", another_thread=True), model_summary(), note(INTENT, "Up to 60 seconds. You can stop the replay."), guidance(),
                box(button("Run replay", "primary"), kind="right"),
@@ -404,12 +405,8 @@ def frames():
     yield "recorded", "Saved decision and replay", "The owner kept personal choices. The second replay uses a separate override and retains the original comparison.", paradox("recorded", True)
     rows = [(THEME, FIND, "10:18 am", SAVED), ("Notifications", REHEARSE, "10:14 am", "Cancelled"),
             ("Permissions", COMBINE, "10:12 am", "Deferred"), (THEME, STRESS, "10:08 am", "Inconclusive")]
-    yield "history", "Project history and recovery", "Turn off new replays without clearing saved results. Deleting a saved record requires a second action.", (
-        dialog(setup(), note(f"<strong>{EVENT}</strong>", INTENT), model(False),
-               box(button("Preview experiment &rarr;", "primary"), kind="right"), history(rows),
-               "Disable Futures and cancel pending previews and running experiments? Saved results stay here.",
-               box(button("Keep enabled", ""), button("Disable Futures", "danger"), kind="right"), size="fx-compact") +
-        dialog(opt_in(), history(rows), size="fx-compact") +
+    yield "history", "Project history and deletion", "Reopen a saved result across threads. Deleting a saved record requires a second action.", (
+        setup_dialog(rows=rows, size="fx-compact") +
         dialog(heading("Cancelled", REHEARSE, "Notifications", "The team mutes notifications that used to be enabled."),
                guidance(), "Delete this experiment and its saved decision?",
                box(button("Keep", ""), button("Delete permanently", "danger"), kind="right"), size="fx-compact"))

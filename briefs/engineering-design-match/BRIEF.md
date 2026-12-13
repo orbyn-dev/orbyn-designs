@@ -120,17 +120,18 @@ Suppress movement offscreen and under reduced motion. Keep the text visible in e
 ## Crew Futures · Planned · Pass 610
 
 The [Futures frames](../../artifacts/engineer-designs.html#crew-futures-entry) show a local simulation in a trusted project.
-Open **Explore consequences** beside Team. The [review cards](../../artifacts/engineer-designs.html#crew-futures-review)
+Open **Explore consequences** beside Team to read project history and set up an experiment.
+Opening the dialog starts no replay and saves no records. The [review cards](../../artifacts/engineer-designs.html#crew-futures-review)
 appear separately in the Team timeline. All examples use fictional records.
 
 | Frame | Interaction contract |
 | --- | --- |
-| `crew-futures-entry` | Show loading and project opt-in. Hide the action in Solo, scratch, removed, archived and remote contexts. |
+| `crew-futures-entry` | Show setup and local history as soon as loading finishes. Hide the action in Solo, scratch, removed, archived and remote contexts. |
 | `crew-futures-setup` | Choose an example and experiment. Closing the optional setting model restores the example. |
 | `crew-futures-preview` | Show the saved assumptions and originating thread notice when applicable. Allow stopping during startup, retrying a failed read, replacing stale inputs and copying the brief manually if clipboard access fails. |
 | `crew-futures-paradox` | Toggle the company default with the keyboard. Keep saving disabled until the owner selects a choice. |
 | `crew-futures-recorded` | Keep the original comparison visible next to the outcome of the saved rule. Copying a brief sends nothing. |
-| `crew-futures-history` | Reopen saved results across threads. Confirm disabling the project and deleting a record separately. |
+| `crew-futures-history` | Reopen saved results across threads. Keep the device notice visible and confirm deletion before removing a record. |
 | `crew-futures-skills` | Show the checks even when a skill is excluded or missing. Distinguish an unavailable library from skill selection. Selection alone cannot establish that a worker read the skill. |
 | `crew-futures-rehearse` | Compare the typed and patch replays. Mark disagreement or an excluded candidate as Unknown. |
 | `crew-futures-combine` | Require at least two behaviors and compare both original models with the combined candidate. |
@@ -143,6 +144,7 @@ appear separately in the Team timeline. All examples use fictional records.
 
 Regenerate these frames with `python3 kit/fix_pass_610_crew_futures.py` from the Designs root.
 Run `npm test` to check all 13 IDs in the gallery, its navigation, this table and `ids.txt`.
+The same check verifies direct setup, the local history notice and deletion confirmation.
 To check the app inventory too, pass its path explicitly. The test accepts any row order and reports missing,
 unexpected or duplicate IDs. Only the first table column counts, so a link in the prose cannot replace a row.
 
