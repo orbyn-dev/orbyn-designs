@@ -5,9 +5,12 @@ Run from any directory. Replace only this pass's three marked ranges so
 later changes to other frames, grouping and styling remain independent.
 """
 import argparse
+import json
 from hashlib import sha256
 from html import escape
 from pathlib import Path
+
+from fix_pass_605_crew_bot_results import bot_face
 
 PAGE = Path(__file__).resolve().parents[1] / "artifacts" / "engineer-designs.html"
 PREFIX = "crew-futures-"
@@ -65,6 +68,12 @@ CSS = """
 .ftr .fx-seg span{padding:0 7px;font-size:12px}
 .ftr .fx-fork{display:flex;align-items:center;justify-content:center}
 .ftr .fx-fork svg{height:16px;width:16px}
+.ftr .fx-review{width:min(100%,740px);padding:16px;min-width:0;background:var(--main);border-radius:14px}
+.ftr .fx-review .p605-racts{max-width:100%}
+.ftr .fx-review .p605-rdisc summary{padding:6px 10px}
+.ftr .fx-warning{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:8px;border-radius:10px;background:var(--amber-bg);border:1px solid var(--amber-line);color:var(--t1)}
+.ftr .fx-warning .ic{flex:none;color:var(--amber)}
+.ftr .fx-warning small{margin-top:2px;font-size:12px;color:var(--t3)}
 @media(max-width:560px){.app.ftr{padding:14px 6px}.ftr .fx-dialog{padding:18px 14px}.ftr :is(td,th){padding:6px 4px;font-size:11.5px}}
 """
 
@@ -281,6 +290,59 @@ def combinations(conflict):
                   disclosure("Replay evidence", '{"outcome":"completed","checks":[{"passed":true},{"passed":true}]}'), footer())
 
 
+def review_card(number, role, summary, warning=None, decision=None, failed=False):
+    name = "Builder" if role == "build" else "Reviewer"
+    status = "Failed" if failed else "Done"
+    badge = ('<span class="p597-fpill err"><i class="p597-sdot red p605-static"></i>Failed</span>' if failed else
+             '<span class="p597-fpill p605-ok"><svg class="ic xs" aria-hidden="true"><use href="#i-check"/></svg>Done</span>')
+    branch = '<span class="p605-wt">wt/appearance</span>' if role == "build" else ""
+    head = (
+        '<div class="p605-rhd"><div class="p605-rwho">'
+        f'<div class="p597-halo {"err" if failed else role} sz-28">{bot_face(role, "sz-24")}</div>'
+        f'<b class="p605-rname">{name}</b>{branch}<span class="p605-rtask">task-0a4e{number}</span></div>'
+        f'<div class="p605-racts">{badge}<span class="p605-open">&#8617; Reply</span>'
+        '<span class="p605-open">Open session<svg class="ic xs" aria-hidden="true"><use href="#i-right"/></svg></span></div></div>'
+    )
+    body = ""
+    if warning:
+        title, message = warning
+        body += (f'<div class="fx-warning" role="status" aria-label="{escape(title)}"><svg class="ic sm" aria-hidden="true"><use href="#i-alert"/></svg>'
+                 f'<div><b>{escape(title)}</b><small>{escape(message)}</small></div></div>')
+    if decision:
+        body += f'<div class="p605-rlead">{escape(decision)}</div>'
+    if role == "review":
+        body += ('<details class="p605-rdisc"><summary><svg class="ic xs p605-chv" aria-hidden="true"><use href="#i-right"/></svg>'
+                 f'Original summary</summary><div class="p605-rdisc-body">{escape(summary)}</div></details>')
+    else:
+        body += f'<div class="p605-rlead">{escape(summary)}</div>'
+    return (f'<article class="p605-rcard{" is-err" if failed else ""}" aria-label="{name} result: {status}">'
+            f'{head}<div class="p605-rbody">{body}</div></article>')
+
+
+def reviews():
+    task = "sha256:" + sha256(b"example appearance checks").hexdigest()
+    commit = sha256(b"example appearance revision").hexdigest()[:40]
+    findings = "Add a restart test for inherited settings."
+    outcome = "Both histories restore the expected theme after restart."
+    change = dict(verdict="request_changes", reviewId="review-1", summary=findings)
+    approved = dict(verdict="approve", reviewId="review-2", task=task, commit=commit, summary=outcome)
+    return box(
+        review_card(1, "build", "Stored personal appearance choices separately from the company default.",
+                    ("Review required", "Independent review by @review before closing.")),
+        review_card(2, "review", json.dumps(change), decision=f"Changes requested. {findings}"),
+        review_card(3, "review", json.dumps(approved),
+                    decision=f"Independent review approved. Crew task {task} passed all keyed checks at {commit}. {outcome}"),
+        review_card(4, "build", "Updated the settings migration.",
+                    ("Unverified", "No independent reviewer available. Work remains unverified.")),
+        review_card(5, "review", json.dumps(dict(verdict="approve", reviewId="review-3")),
+                    ("Unverified", "IndependentReviewGate: unverified. The checkout verification timed out."), failed=True),
+        review_card(6, "review", json.dumps(dict(verdict="approve")),
+                    ("Unverified", "No verified review decision was recorded.")),
+        review_card(7, "build", "Added the appearance selector.",
+                    ("Review required", "Independent review is required before closing.")),
+        kind="review p605-rstack")
+
+
 def frames():
     yield "entry", "Team entry and opt-in", "The branch icon beside Team opens a local dialog. Solo, scratch, archived and remote threads have no action.", (
         compose() + dialog(opt_in(), history()))
@@ -333,6 +395,10 @@ def frames():
         "First failure after 1 missed update.",
         '<ol class="fx-list"><li>Reset local data</li><li>Disconnect before the update</li><li>Change the policy</li><li>Restart from cache</li><li>Read the setting</li></ol>',
         disclosure("Replay evidence", '{"testedRange":[0,1],"firstFailure":1,"classification":"reproduced"}'), footer())
+    yield "review", "Independent review on bot results", (
+        "A completed task may still need review. These separate examples show a required review, requested changes, "
+        "approval, an unavailable reviewer, failed verification and missing review evidence. Expand Original summary to inspect the reviewer reply."
+    ), reviews()
     yield "narrow", "Narrow decision and replay", "Two 390 px viewport examples. The dialog body scrolls vertically and each comparison remains within its panel.", (
         paradox("narrow", narrow=True) + paradox("narrow-recorded", recorded=True, narrow=True))
 
