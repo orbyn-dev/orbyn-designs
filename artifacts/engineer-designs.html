@@ -3078,7 +3078,10 @@ section h2 .pill.planned{height:22px;padding:0 9px;font-size:11.5px;margin-left:
   .e2 .e2-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 12px}
   .e2 .e2-grid>:first-child,.e2 .e2-grid>:last-child{grid-column:1/-1}
   .e2 .e2-head{display:none}
-  .e2 .e2-settings,.e2 .e2-review{grid-template-columns:minmax(0,1fr)}
+  .e2 .e2-review{grid-template-columns:minmax(0,1fr)}
+}
+@container eng2 (max-width:640px){
+  .e2 .e2-settings{grid-template-columns:minmax(0,1fr)}
   .e2 .e2-rail{border:0;border-bottom:1px solid var(--line)}
   .e2 .e2-rail-list{display:flex;overflow:auto;gap:4px;padding:2px}
   .e2 .e2-rail .nav{white-space:nowrap;flex:none}
