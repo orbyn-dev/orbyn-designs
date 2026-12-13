@@ -3983,6 +3983,7 @@ section[id^="scm-"][id$="-narrow"]{max-width:340px}
 <a href="#eng2-crew-handoff">Crew · Review handoff</a>
 <a href="#eng2-crew-activity">Crew · Activity</a>
 <a href="#eng2-run-diagram">Crew · Run diagram</a>
+<a href="#eng2-run-decisions">Crew · Decision sequence</a>
 <a href="#eng2-draft-missing">Project unavailable</a>
 <a href="#eng2-draft-recovery">Review a first send</a>
 <a href="#eng2-welcome-retry">Welcome · Unavailable sources</a>
@@ -5414,6 +5415,44 @@ The log is the source of truth. Every run event is stored in <code>thread_events
 <strong>Relationship evidence</strong>
 <div class="e2-item"><div>Reviewer 1 · Done<div class="e2-caption">Reviewed date validation.</div></div><span class="ghost">Open evidence</span></div>
 <div class="e2-item"><div>Reviewer 2 · Failed<div class="e2-caption">CSV fixture mismatch.</div></div><span class="ghost">Open evidence</span></div>
+<div class="e2-line e2-end"><span class="ghost">Close</span><span class="btn">Export SVG</span></div>
+</div></div></div></div>
+</section>
+<section id="eng2-run-decisions">
+<h2>Crew · Decision sequence <span class="sbb-label">Planned</span></h2>
+<p>Open Diagram this run for the workspace task Check invoice dates. The two reviews share a timestamp. One check has no recorded time, so it sits outside the sequence. See the <a href="#eng2-run-diagram">assignment diagram</a> for bot relationships.</p>
+<div class="stage"><div class="app e2"><div class="e2-pane"><div class="e2-dialog sc-stack" style="width:min(100%,720px);overflow-wrap:anywhere">
+<strong>Run diagram</strong>
+<div><div class="sc-heading">Decision sequence</div><div class="e2-caption">Workspace task · Check invoice dates</div></div>
+<div class="sc-stack">
+  <div class="sc-stack" style="border-left:2px solid var(--line2);padding-inline-start:14px">
+    <div class="e2-caption">2026-11-07 13:25:00 UTC</div>
+    <div class="sc-block e2-line" style="flex-wrap:wrap"><b>Checks · Pass</b><span class="e2-caption">Automated</span></div>
+    <div><div class="e2-caption">2026-11-07 13:29:00 UTC</div><b>Same time · order unknown</b></div>
+    <div class="sc-pair">
+      <div class="sc-block"><b>Review · Pass</b><div class="e2-caption">Automated</div></div>
+      <a class="sc-block" id="eng2-decision-review-fail" href="#eng2-decision-evidence" style="color:inherit;text-decoration:none"><b>Review · Fail</b><div class="e2-caption">Finding</div></a>
+    </div>
+  </div>
+  <div class="sc-rule sc-stack"><b>Time unknown</b>
+    <div class="sc-block e2-line" style="flex-wrap:wrap"><b>Checks · Fail</b><span class="e2-caption">Person</span></div>
+  </div>
+</div>
+<div class="e2-line"><span>› Edit labels</span><span class="ghost e2-end">Regenerate</span></div>
+<div>› Mermaid source</div>
+<div class="sc-rule sc-stack" id="eng2-decision-evidence">
+  <strong>Decision evidence</strong>
+  <div class="sc-block sc-stack">
+    <div>Stage · review</div>
+    <div>Outcome · fail</div>
+    <div>Decider · finding</div>
+    <div>Rule · Review · Correctness</div>
+    <div>Lane · Correctness</div>
+    <div>Commit<div class="sc-code">a41c9e2c0ffee0123456789abcdef0123456789a</div></div>
+    <div>At<div class="sc-code">2026-11-07T13:29:00Z</div></div>
+  </div>
+  <div class="e2-line"><a class="ghost" href="#eng2-decision-review-fail">Back to diagram</a></div>
+</div>
 <div class="e2-line e2-end"><span class="ghost">Close</span><span class="btn">Export SVG</span></div>
 </div></div></div></div>
 </section>

@@ -34,6 +34,7 @@ separate from live turn progress, linked sources and estimates. Show only confir
 | [`eng2-crew-handoff`](../../artifacts/engineer-designs.html#eng2-crew-handoff) | Show Start a crew and the later Session view in sequence. Preview the goal and brief. The first worker receives the selected step, its acceptance check and plan constraints. Private evidence stays in the source session. After a revision conflict, review the same step with the existing draft before starting a crew. Refresh handoffs reads task status without dispatching work. |
 | [`eng2-crew-activity`](../../artifacts/engineer-designs.html#eng2-crew-activity) | Distinguish same-role workers on a shared assignment. Show their reported outcomes and individual evidence. Mark partial sources, retry and load older activity without losing earlier rows. |
 | [`eng2-run-diagram`](../../artifacts/engineer-designs.html#eng2-run-diagram) | Crew Activity → Diagram this run. Use loaded, explicit bot and task IDs only. Keep a source fallback, per-link evidence, edited labels on regeneration and a shapes-only SVG download. Verify Light, Dark and Dim. |
+| [`eng2-run-decisions`](../../artifacts/engineer-designs.html#eng2-run-decisions) | In `crew-decisions`, open `#/crew/activity?project=p-app` and choose **Diagram this run** for the workspace task **Check invoice dates**. Show the four recorded gate decisions. Preserve the assignment view for reported bot relationships. |
 | [`eng2-draft-missing`](../../artifacts/engineer-designs.html#eng2-draft-missing) | Choose a replacement explicitly. Keep the original draft and files until the person sends or discards them. |
 | [`eng2-draft-recovery`](../../artifacts/engineer-designs.html#eng2-draft-recovery) | After a thread is created, an interrupted response requires review. Do not repeat the write on reconnect. |
 | [`eng2-welcome-retry`](../../artifacts/engineer-designs.html#eng2-welcome-retry) | Offer independent retries for failed agent and project reads. Keep working entry points available. |
@@ -59,6 +60,14 @@ that error. Match the thread, run and exact event. Count duplicate failure repor
 ambiguous calls. If the selected record disappears, show “This event is no longer available in the loaded history.”
 Show only recorded evidence. Never send, retry or update the checkpoint on review. **Back to Session** and Escape
 restore focus, scroll position and expanded step details at both widths. If the button disappeared, focus **Since you left**.
+
+**Decision sequence.** Use the workspace task’s gate provenance. Show the recorded stage, outcome and
+category (Automated, Finding or Person). The 13:25 UTC check precedes the 13:29 reviews. Group both reviews
+under **Same time · order unknown** even when they stack at narrow widths. Keep the undated check outside
+the timeline under **Time unknown**. Do not infer a handoff, causal link or approval from the order.
+The frame shows **Review · Fail** selected. Each decision opens its own **Decision evidence** below the drawing.
+**Back to diagram** returns to the selected row. Keep the original fields independent from edits to diagram labels.
+Omit reasons from the drawing, evidence, source and export. Keep the existing assignment diagram separate.
 
 **Skills loaded.** Start collapsed and omit the disclosure when the turn has no recorded loads.
 The first message mentions a skill without loading it. The second turn records the same library load twice
