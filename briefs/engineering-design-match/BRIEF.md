@@ -90,7 +90,10 @@ Opening the new session starts no work. **Fork plan…** remains an independent 
 Match an open step by plan and step IDs. An active task still reserves the same step across revisions.
 Use **Earlier handoff** for historical rows without borrowing a title from today’s checklist. Preserve these
 rows after detach. Label active and ended tasks separately from dispatch claims and engine starts. Neither
-confirms acceptance or changes the checklist. A stale active assignment without a start shows why dispatch
+confirms acceptance or changes the checklist. In the step and its task row, show **Worker accepted revision 2**
+with the local time only for an explicit receipt on that assignment. Keep the original revision visible after edits.
+Missing receipts and older clients show **Worker acceptance unconfirmed**. Acceptance leaves completion and
+verification unchanged. A stale active assignment without a start shows why dispatch
 is blocked. **View Crew task** opens that exact task. **Retry handoffs** retries a failed read only. Warn
 before detaching if work may continue. Never send another handoff while the assignment read is unresolved.
 
