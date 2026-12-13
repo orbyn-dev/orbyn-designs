@@ -3540,6 +3540,7 @@ section h2 .pill.planned{height:22px;padding:0 9px;font-size:11.5px;margin-left:
 <a href="#eng2-session-narrow">Session · Narrow sheet</a>
 <a href="#eng2-plan-attach">Session plan · Attach</a>
 <a href="#eng2-plan-active">Session plan · Active checklist</a>
+<a href="#eng2-plan-continue">Session plan · Continue in new session</a>
 <a href="#eng2-plan-revise">Session plan · Save revision</a>
 <a href="#eng2-plan-detach">Session plan · Detach</a>
 <a href="#eng2-plan-compare">Session plan · Compare revisions</a>
@@ -3922,8 +3923,48 @@ The log is the source of truth. Every run event is stored in <code>thread_events
     </div>
     <div class="e2-line"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg>Read plan</div>
     <div class="e2-line sc-rule"><div class="e2-input e2-grow">Resolve two failed date edits<svg class="ic e2-end" aria-hidden="true"><use href="#i-down"/></svg></div><span class="ghost">Hand off to Crew</span></div>
-    <div class="e2-line"><span class="ghost">Compare revisions</span><span class="ghost">Fork plan…</span><span class="ghost">Export Markdown</span></div>
+    <div class="e2-line"><span class="ghost">Compare revisions</span><span class="ghost">Continue in new session…</span><span class="ghost">Fork plan…</span><span class="ghost">Export Markdown</span></div>
     <div class="e2-line"><span class="e2-text">Detach plan</span><span class="btn e2-end">Revise plan</span></div>
+  </div>
+</div></div></div>
+</section>
+<section id="eng2-plan-continue">
+<h2>Session plan · Continue in new session <span class="sbb-label">Planned</span></h2>
+<p>Preview the accepted plan, then open the new session from the original. Crew assignments stay in the original thread. Choose Fork plan… for an independent draft.</p>
+<div class="stage"><div class="app e2">
+<div class="e2-title"><strong>Check invoice dates</strong><span class="e2-end">Session plan</span></div>
+<div class="e2-pane sc-pair" style="align-items:start;background:var(--bg)">
+  <div class="e2-dialog sc-stack" style="margin:0">
+    <div class="e2-line"><strong>Continue in new session</strong><svg class="ic e2-end" role="img" aria-label="Close"><use href="#i-x"/></svg></div>
+    <div><b>Improve invoice exports · Revision 2</b><div class="e2-caption">From Check invoice dates</div></div>
+    <div class="sc-block sc-stack"><b>New Solo session · orbyn-engineering-app · claude · Supervised</b>
+      <div>Starts in the project folder. No messages, drafts, worktree, Crew assignments or approvals carry over.</div>
+    </div>
+    <div>1 of 3 steps marked complete. Progress carries over without verifying results.</div>
+    <div class="sc-steps">
+      <div class="sc-step"><svg class="ic" role="img" aria-label="Complete"><use href="#i-check"/></svg>Check column order</div>
+      <div class="sc-step"><svg class="ic" role="img" aria-label="Open" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg>Resolve two failed date edits</div>
+      <div class="sc-step"><svg class="ic" role="img" aria-label="Open" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg>Verify the download</div>
+    </div>
+    <details><summary>Plan text and constraints</summary><p>Check invoice dates and verify the exported CSV. Keep the current column order.</p></details>
+    <b>Nothing runs until you send a message.</b>
+    <div class="sc-actions sc-rule"><span class="ghost">Cancel</span><span class="btn">Create linked session</span></div>
+  </div>
+  <div class="sc-stack">
+    <div class="e2-dialog sc-stack" style="margin:0">
+      <div class="e2-caption">Original session · Check invoice dates</div>
+      <strong>Linked session created. No work started.</strong>
+      <div class="e2-line"><span class="btn">Open linked session</span></div>
+      <div class="sc-rule">Continued in <u>Plan continuation</u> · Revision 2</div>
+    </div>
+    <div class="e2-dialog sc-stack" style="margin:0">
+      <div class="e2-caption">New session · Plan continuation</div>
+      <div class="sc-heading">Improve invoice exports</div>
+      <div>Continued from <u>Check invoice dates</u> · Revision 2</div>
+      <div class="e2-line sc-rule"><b>Active plan</b><span class="e2-end">1 of 3 complete</span></div>
+      <progress value="1" max="3" aria-label="Completed steps" style="width:100%;margin:0"></progress>
+      <div class="e2-caption">Next step · Resolve two failed date edits</div>
+    </div>
   </div>
 </div></div></div>
 </section>

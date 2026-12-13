@@ -48,6 +48,7 @@ eng2-session
 eng2-session-narrow
 eng2-plan-attach
 eng2-plan-active
+eng2-plan-continue
 eng2-plan-revise
 eng2-plan-detach
 eng2-plan-compare

@@ -303,3 +303,33 @@ test("extractAll falls back unlisted artifacts/*.html gracefully to shared produ
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test("Session continuation pairs the accepted revision preview with both session links", () => {
+  const read = (file) => fs.readFileSync(new URL("../../" + file, import.meta.url), "utf8");
+  const html = read("artifacts/engineer-designs.html");
+  const id = "eng2-plan-continue";
+  const brief = "briefs/engineering-design-match/";
+  assert.ok(html.includes('href="#' + id + '"'));
+  assert.ok(read(brief + "BRIEF.md").includes("engineer-designs.html#" + id));
+  assert.equal(read(brief + "ids.txt").split(/\r?\n/).filter((line) => line === id).length, 1);
+
+  const start = html.indexOf('<section id="eng2-plan-active">');
+  const end = html.indexOf('<section id="eng2-plan-revise">', start);
+  assert.ok(start >= 0 && end > start);
+  const { frames } = parseArtifact(html.slice(start, end), {
+    product: "engineer",
+    artifact: "engineer-designs",
+  });
+  assert.match(frames.get("eng2-plan-active"), /Continue in new session…[\s\S]*Fork plan…/);
+  const text = frames.get(id).replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
+  for (const copy of [
+    "Crew assignments stay in the original thread",
+    "New Solo session · orbyn-engineering-app · claude · Supervised",
+    "Progress carries over without verifying results",
+    "Nothing runs until you send a message",
+    "Create linked session",
+    "Linked session created. No work started.",
+    "Continued in Plan continuation · Revision 2",
+    "Continued from Check invoice dates · Revision 2",
+  ]) assert.ok(text.includes(copy), copy);
+});

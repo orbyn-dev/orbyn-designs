@@ -19,6 +19,7 @@ separate from live turn progress, linked sources and estimates. Show only confir
 | [`eng2-session-narrow`](../../artifacts/engineer-designs.html#eng2-session-narrow) | At narrow widths use one sheet. Close returns to the originating message. Paths and values wrap. |
 | [`eng2-plan-attach`](../../artifacts/engineer-designs.html#eng2-plan-attach) | Use as session plan opens a proposal for review. Attach plan starts a new checklist. Saving does not start a run. |
 | [`eng2-plan-active`](../../artifacts/engineer-designs.html#eng2-plan-active) | Show the saved plan title, checked fraction and first open step under the thread title. Open Session from that line on desktop. Keep the saved checklist separate from a turn’s progress. |
+| [`eng2-plan-continue`](../../artifacts/engineer-designs.html#eng2-plan-continue) | Preview the accepted revision and saved progress. Create an empty linked session and show the link in both sessions. |
 | [`eng2-plan-revise`](../../artifacts/engineer-designs.html#eng2-plan-revise) | Keep stable step IDs when editing. Show validation beside the affected field and preserve the draft on failure. |
 | [`eng2-plan-detach`](../../artifacts/engineer-designs.html#eng2-plan-detach) | Detach only the displayed revision. Preserve the original message, revision history and work already in progress. |
 | [`eng2-plan-compare`](../../artifacts/engineer-designs.html#eng2-plan-compare) | Compare the selected revisions by stable step ID. Show added, changed and removed items in text. Stack the pair on narrow screens. |
@@ -49,6 +50,14 @@ The latest revision must match when saving, detaching or handing off a step. Pre
 the Session menu entry. Hide the line when detached. Use **Plan unavailable** for a temporary read failure.
 Keep **Fork plan…** and **Export Markdown** beside revision actions where supported. Restoring an earlier
 revision opens a draft for review. It never replaces a different active plan.
+
+**Continue in new session…** previews the saved checklist, plan and constraints before creation.
+Cancel leaves the original and any drafts untouched. If access or the accepted revision changes,
+require a fresh preview. Check for an existing receipt before retrying an uncertain creation.
+Create a Supervised Solo session at the same project root with the same engine. Only the accepted
+plan and its recorded progress carry over. Messages, drafts, worktrees, activity, assignments,
+approvals and verification stay with the original. Show the source revision on both links.
+Opening the new session starts no work. **Fork plan…** remains an independent draft.
 
 **Reconcile handoffs.** Show **Crew handoffs** only for recorded assignments in this trusted project.
 Match an open step by plan and step IDs. An active task still reserves the same step across revisions.
