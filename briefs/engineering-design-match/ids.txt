@@ -1,3 +1,13 @@
+scm-publish-azure-narrow
+scm-publish-azure-wide
+scm-publish-forgejo-narrow
+scm-publish-forgejo-wide
+scm-hosts-narrow
+scm-hosts-wide
+scm-pr-evidence-narrow
+scm-pr-evidence-wide
+scm-pr-discussion-narrow
+scm-pr-discussion-wide
 crew-goal-setup-narrow
 crew-goal-setup-wide
 crew-goal-stages-narrow

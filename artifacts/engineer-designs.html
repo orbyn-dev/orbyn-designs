@@ -3696,6 +3696,41 @@ button.cg-row {
 .p610-edge-ttl{font-size:13.5px;font-weight:600;color:var(--t1)}
 .p610-edge-card p{margin:0;font-size:12px;line-height:1.42;color:var(--t2);overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){.p610-tri{transition:none}}
+
+/* Source control destinations and provider evidence, Engineering #3308. */
+.app.scm-demo{display:flex;box-sizing:border-box;width:1440px;height:auto;min-height:420px;padding:32px;align-items:center;justify-content:center;overflow-wrap:anywhere}
+.app.scm-demo.scm-phone{width:320px;padding:24px 15px}
+section[id^="scm-"][id$="-wide"] .scm-demo{zoom:.82}
+section[id^="scm-"][id$="-narrow"]{max-width:340px}
+.scm-demo .scm-dialog{width:440px;max-width:100%;min-width:0;background:var(--main);border-radius:16px;box-shadow:0 16px 48px rgba(0,0,0,.12),0 0 0 1px var(--line2);padding:20px 22px}
+.scm-demo .scm-title,.scm-demo .scm-footer,.scm-demo .scm-value,.scm-demo .scm-actions,.scm-demo .scm-check,.scm-demo .scm-status{display:flex;align-items:center;gap:6px}
+.scm-demo .scm-title{justify-content:space-between;gap:12px;font-size:16px;font-weight:500}
+.scm-demo .scm-title>.ic,.scm-demo .scm-value>.ic,.scm-demo .scm-row>.ic{color:var(--t3)}
+.scm-demo .scm-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:12px 0}
+.scm-demo .scm-label,.scm-demo .scm-help,.scm-demo .scm-kicker{font-size:12px;color:var(--t3)}
+.scm-demo .scm-value{padding:6px 10px;min-height:34px;border:1px solid var(--line2);border-radius:8px;margin-top:5px;justify-content:space-between;color:var(--t1);font-size:13px}
+.scm-demo .scm-help{margin-top:5px}
+.scm-demo .scm-unchecked{width:15px;height:15px;flex:none;border:1px solid var(--t3);border-radius:4px}
+.scm-demo .scm-check .ic{background:var(--btn);color:var(--btnt);border-radius:4px;padding:1px;stroke-width:2}
+.scm-demo .scm-footer,.scm-demo .scm-actions{flex-wrap:wrap}
+.scm-demo .scm-footer{justify-content:flex-end}
+.scm-demo .scm-secondary{background:var(--bg);color:var(--t2)}
+.scm-demo .scm-surface{width:820px;max-width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:24px;background:var(--main);border-radius:14px;border:1px solid var(--line)}
+.scm-demo .scm-box{border-radius:10px;border:1px solid var(--line2)}
+.scm-demo .scm-row{display:grid;grid-template-columns:28px minmax(0,1fr) 150px 24px;align-items:center;gap:12px;padding:14px}
+.scm-demo .scm-row+.scm-row{border-top:1px solid var(--line)}
+.scm-demo .scm-mark{display:grid;place-items:center;background:var(--raise);width:28px;height:28px;border-radius:8px;font-weight:500}
+.scm-demo .scm-status{justify-self:start;font-size:12px;border-radius:20px;background:var(--raise);padding:3px 9px;color:var(--t2)}
+.scm-demo .scm-block{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px}
+.scm-demo .scm-block>div:first-child{min-width:0;flex:1 1 265px}
+.scm-demo .scm-group{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+.scm-demo .scm-group strong{font-size:13px;font-weight:500}
+.scm-demo .scm-link{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:500;text-decoration:underline;text-underline-offset:3px;padding:5px 3px;color:var(--t2)}
+.scm-demo.scm-phone .scm-surface{padding:14px}
+.scm-demo.scm-phone .scm-row{grid-template-columns:28px minmax(0,1fr) 20px;align-items:start;gap:8px;padding:12px}
+.scm-demo.scm-phone .scm-status{grid-column:2}
+.scm-demo.scm-phone .scm-row>.ic{grid-row:1;grid-column:3}
+.scm-demo.scm-phone .scm-actions{gap:8px}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="m-eng-tray" viewBox="-1 -1 18 18"><defs><mask id="engknock" maskUnits="userSpaceOnUse" x="-292" y="-292" width="600" height="600"><rect x="-292" y="-292" width="600" height="600" fill="#fff"/><circle cx="12.24" cy="3.76" r="3.3" fill="currentColor"/></mask></defs><g mask="url(#engknock)"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2"/></g><polyline points="5.6,5.6 7.9,7.8 5.6,10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="9.2" y1="10" x2="10.8" y2="10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="12.24" cy="3.76" r="2.4" fill="currentColor"/></symbol><symbol id="m-eng" viewBox="0 0 512 512"><circle cx="256" cy="256" r="124.5" fill="none" stroke="currentColor" stroke-width="29"/><polyline points="202,204 262,254 202,304" fill="none" stroke="currentColor" stroke-width="29" stroke-linecap="round" stroke-linejoin="round"/><line x1="286" y1="304" x2="322" y2="304" stroke="currentColor" stroke-width="29" stroke-linecap="round"/><circle cx="344.03" cy="167.97" r="31" fill="var(--logo-accent,#3b82f6)"/></symbol><symbol id="m-eng-16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2"/><polyline points="5.6,5.6 7.9,7.8 5.6,10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="9.2" y1="10" x2="10.8" y2="10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="12.24" cy="3.76" r="2.4" fill="var(--logo-accent,#3b82f6)"/></symbol><symbol id="m-eng-20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><polyline points="6.9,6.8 9.6,9.5 6.9,12.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><line x1="11.4" y1="12.2" x2="13.4" y2="12.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="15.66" cy="4.34" r="2.8" fill="var(--logo-accent,#3b82f6)"/></symbol><symbol id="m-eng-24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.75" fill="none" stroke="currentColor" stroke-width="2.5"/><polyline points="8.2,8.2 11.6,11.6 8.2,15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="13.6" y1="15" x2="16.2" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="18.89" cy="5.11" r="3.3" fill="var(--logo-accent,#3b82f6)"/></symbol>
@@ -3830,7 +3865,17 @@ button.cg-row {
     <div>
       <h1>Orbyn Engineer Designs</h1>
       <p class="lede">Every screen of Orbyn Engineering on sample data, ready to hand over: the three layouts, getting started, threads and the composer, the side-panel tabs and the terminal, the Pull requests, Usage and Scheduled tasks pages, the Skills row in every sidebar, the other builder tools (Memory, Review gate, Diagrams, Security audit and Inspect) only in their own feature frames, every state of each side-panel tab, the thread, tool calls, the terminal and the Pull requests pages, in a unified title bar, all 15 settings sections with every option, updates, dialogs, toasts, and the Orbyn account, pairing and phone screens. It uses the same tokens, sidebar, settings pane, rows, dialogs and auth cards as Orbyn Planner, so every Orbyn product feels like one family. Ink carries the interface, amber means you need to act, and red means something failed.</p>
-      <nav class="toc" aria-label="Screens"><a href="engineer-designs-2.html">More screens: page 2</a><a href="#crew-goal-setup-narrow">Team roles for parallel goals · 320 px</a>
+      <nav class="toc" aria-label="Screens"><a href="engineer-designs-2.html">More screens: page 2</a><a href="#scm-publish-azure-narrow">Publish to Azure DevOps · 320 px</a>
+<a href="#scm-publish-azure-wide">Publish to Azure DevOps · 1440 px</a>
+<a href="#scm-publish-forgejo-narrow">Publish to Forgejo · 320 px</a>
+<a href="#scm-publish-forgejo-wide">Publish to Forgejo · 1440 px</a>
+<a href="#scm-hosts-narrow">Source control · Host setup · 320 px</a>
+<a href="#scm-hosts-wide">Source control · Host setup · 1440 px</a>
+<a href="#scm-pr-evidence-narrow">Pull request · Unavailable checks · 320 px</a>
+<a href="#scm-pr-evidence-wide">Pull request · Unavailable checks · 1440 px</a>
+<a href="#scm-pr-discussion-narrow">Pull request · Forgejo discussion · 320 px</a>
+<a href="#scm-pr-discussion-wide">Pull request · Forgejo discussion · 1440 px</a>
+<a href="#crew-goal-setup-narrow">Team roles for parallel goals · 320 px</a>
 <a href="#crew-goal-setup-wide">Team roles for parallel goals · 1440 px</a>
 <a href="#crew-goal-stages-narrow">Crew goal · Stages · 320 px</a>
 <a href="#crew-goal-stages-wide">Crew goal · Stages · 1440 px</a>
@@ -3886,6 +3931,160 @@ button.cg-row {
       <button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button><button type="button" data-v="dim">Dim</button></div></div>
   </header>
   <p class="group-h">Crew goals</p>
+<section id="scm-publish-azure-narrow">
+<h2>Publish to Azure DevOps · 320 px</h2>
+<p>Choose an existing project. Its visibility applies to the new repository.</p>
+<div class="stage"><div class="app scm-demo scm-phone">
+<div class="scm-dialog">
+<div class="scm-title">Publish repository<svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div>
+<div class="scm-fields">
+<div class="scm-label">Host<div class="scm-value">Azure DevOps<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></div></div>
+<div class="scm-label">Organization URL<div class="scm-value">https://dev.azure.com/example</div></div>
+<div class="scm-label">Project<div class="scm-value">Billing</div></div>
+<div class="scm-label">Repository name<div class="scm-value">invoice-export</div><div class="scm-help">Visibility follows the Azure DevOps project.</div></div>
+<div class="scm-check"><span class="scm-unchecked"></span>Allow publishing to a public project</div>
+</div>
+<div class="scm-footer"><span class="btn scm-secondary">Cancel</span><span class="btn">Publish</span></div>
+</div>
+</div></div>
+</section>
+<section id="scm-publish-azure-wide">
+<h2>Publish to Azure DevOps · 1440 px</h2>
+<p>Choose an existing project. Its visibility applies to the new repository.</p>
+<div class="stage"><div class="app scm-demo">
+<div class="scm-dialog">
+<div class="scm-title">Publish repository<svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div>
+<div class="scm-fields">
+<div class="scm-label">Host<div class="scm-value">Azure DevOps<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></div></div>
+<div class="scm-label">Organization URL<div class="scm-value">https://dev.azure.com/example</div></div>
+<div class="scm-label">Project<div class="scm-value">Billing</div></div>
+<div class="scm-label">Repository name<div class="scm-value">invoice-export</div><div class="scm-help">Visibility follows the Azure DevOps project.</div></div>
+<div class="scm-check"><span class="scm-unchecked"></span>Allow publishing to a public project</div>
+</div>
+<div class="scm-footer"><span class="btn scm-secondary">Cancel</span><span class="btn">Publish</span></div>
+</div>
+</div></div>
+</section>
+<section id="scm-publish-forgejo-narrow">
+<h2>Publish to Forgejo · 320 px</h2>
+<p>Confirm the signed-in owner for this HTTPS host. New repositories start private.</p>
+<div class="stage"><div class="app scm-demo scm-phone">
+<div class="scm-dialog">
+<div class="scm-title">Publish repository<svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div>
+<div class="scm-fields">
+<div class="scm-label">Host<div class="scm-value">Forgejo<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></div></div>
+<div class="scm-label">Host URL<div class="scm-value">https://code.example.org</div><div class="scm-help">Publish as river</div></div>
+<div class="scm-label">Repository name<div class="scm-value">invoice-export</div></div>
+<div class="scm-check"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Private</div>
+</div>
+<div class="scm-footer"><span class="btn scm-secondary">Cancel</span><span class="btn">Publish</span></div>
+</div>
+</div></div>
+</section>
+<section id="scm-publish-forgejo-wide">
+<h2>Publish to Forgejo · 1440 px</h2>
+<p>Confirm the signed-in owner for this HTTPS host. New repositories start private.</p>
+<div class="stage"><div class="app scm-demo">
+<div class="scm-dialog">
+<div class="scm-title">Publish repository<svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div>
+<div class="scm-fields">
+<div class="scm-label">Host<div class="scm-value">Forgejo<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></div></div>
+<div class="scm-label">Host URL<div class="scm-value">https://code.example.org</div><div class="scm-help">Publish as river</div></div>
+<div class="scm-label">Repository name<div class="scm-value">invoice-export</div></div>
+<div class="scm-check"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Private</div>
+</div>
+<div class="scm-footer"><span class="btn scm-secondary">Cancel</span><span class="btn">Publish</span></div>
+</div>
+</div></div>
+</section>
+<section id="scm-hosts-narrow">
+<h2>Source control · Host setup · 320 px</h2>
+<p>Two rows from Hosts. Show the affected CLI and the next action in the same row. Rescan refreshes account information.</p>
+<div class="stage"><div class="app scm-demo scm-phone">
+<div class="scm-surface">
+<div class="scm-kicker">Settings　/　Source control</div>
+<div class="scm-title">Hosts<span class="btn scm-secondary"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Rescan</span></div>
+<div class="scm-box">
+<div class="scm-row"><span class="scm-mark">A</span><div>Azure DevOps<div class="scm-help">Install the Azure DevOps extension with az extension add --name azure-devops.</div></div><span class="scm-status">Setup required</span><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg></div>
+<div class="scm-row"><span class="scm-mark">F</span><div>Forgejo<div class="scm-help">river @ https://code.example.org</div></div><span class="scm-status"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Signed in</span><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg></div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="scm-hosts-wide">
+<h2>Source control · Host setup · 1440 px</h2>
+<p>Two rows from Hosts. Show the affected CLI and the next action in the same row. Rescan refreshes account information.</p>
+<div class="stage"><div class="app scm-demo">
+<div class="scm-surface">
+<div class="scm-kicker">Settings　/　Source control</div>
+<div class="scm-title">Hosts<span class="btn scm-secondary"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Rescan</span></div>
+<div class="scm-box">
+<div class="scm-row"><span class="scm-mark">A</span><div>Azure DevOps<div class="scm-help">Install the Azure DevOps extension with az extension add --name azure-devops.</div></div><span class="scm-status">Setup required</span><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg></div>
+<div class="scm-row"><span class="scm-mark">F</span><div>Forgejo<div class="scm-help">river @ https://code.example.org</div></div><span class="scm-status"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Signed in</span><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg></div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="scm-pr-evidence-narrow">
+<h2>Pull request · Unavailable checks · 320 px</h2>
+<p>Keep the rest of the pull request visible. An unavailable policy result cannot establish that checks passed.</p>
+<div class="stage"><div class="app scm-demo scm-phone">
+<div class="scm-surface">
+<div class="scm-kicker">Pull requests　/　Azure DevOps　/　#42</div>
+<div class="scm-title">Export invoices by date</div>
+<div class="scm-group"><strong>Checks</strong>
+<div class="scm-box scm-block">
+<div>Checks unavailable<div class="scm-help">Couldn’t load the branch policies. Try again or check the pull request in Azure DevOps.</div></div>
+<div class="scm-actions"><span class="btn scm-secondary">Retry</span><span class="scm-link">Open in Azure DevOps<svg class="ic" aria-hidden="true"><use href="#i-link"/></svg></span></div>
+</div></div>
+</div>
+</div></div>
+</section>
+<section id="scm-pr-evidence-wide">
+<h2>Pull request · Unavailable checks · 1440 px</h2>
+<p>Keep the rest of the pull request visible. An unavailable policy result cannot establish that checks passed.</p>
+<div class="stage"><div class="app scm-demo">
+<div class="scm-surface">
+<div class="scm-kicker">Pull requests　/　Azure DevOps　/　#42</div>
+<div class="scm-title">Export invoices by date</div>
+<div class="scm-group"><strong>Checks</strong>
+<div class="scm-box scm-block">
+<div>Checks unavailable<div class="scm-help">Couldn’t load the branch policies. Try again or check the pull request in Azure DevOps.</div></div>
+<div class="scm-actions"><span class="btn scm-secondary">Retry</span><span class="scm-link">Open in Azure DevOps<svg class="ic" aria-hidden="true"><use href="#i-link"/></svg></span></div>
+</div></div>
+</div>
+</div></div>
+</section>
+<section id="scm-pr-discussion-narrow">
+<h2>Pull request · Forgejo discussion · 320 px</h2>
+<p>When a thread action is unavailable in the API, link to the original discussion on its host.</p>
+<div class="stage"><div class="app scm-demo scm-phone">
+<div class="scm-surface">
+<div class="scm-kicker">Pull requests　/　Forgejo　/　#42</div>
+<div class="scm-title">Export invoices by date</div>
+<div class="scm-group"><strong>Discussion</strong>
+<div class="scm-box scm-block">
+<div>Review thread<div class="scm-help">Open the discussion in Forgejo to reply or resolve this thread.</div></div>
+<div class="scm-actions"><span class="scm-link">Open in Forgejo<svg class="ic" aria-hidden="true"><use href="#i-link"/></svg></span></div>
+</div></div>
+</div>
+</div></div>
+</section>
+<section id="scm-pr-discussion-wide">
+<h2>Pull request · Forgejo discussion · 1440 px</h2>
+<p>When a thread action is unavailable in the API, link to the original discussion on its host.</p>
+<div class="stage"><div class="app scm-demo">
+<div class="scm-surface">
+<div class="scm-kicker">Pull requests　/　Forgejo　/　#42</div>
+<div class="scm-title">Export invoices by date</div>
+<div class="scm-group"><strong>Discussion</strong>
+<div class="scm-box scm-block">
+<div>Review thread<div class="scm-help">Open the discussion in Forgejo to reply or resolve this thread.</div></div>
+<div class="scm-actions"><span class="scm-link">Open in Forgejo<svg class="ic" aria-hidden="true"><use href="#i-link"/></svg></span></div>
+</div></div>
+</div>
+</div></div>
+</section>
 <section id="crew-goal-setup-narrow">
 <h2>Team roles for parallel goals · 320 px</h2>
 <p>One isolated Builder can cover independent tasks in Parallel mode. Add the missing QA role, then save the draft.</p>
