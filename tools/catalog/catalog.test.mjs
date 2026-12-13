@@ -479,7 +479,7 @@ test("Activity separates the last run state from failed calls and retains indivi
   assert.match(overview, /534 tool calls · 09:00–13:31[\s\S]*4h 31m from first to last call, including gaps/);
   assert.match(overview, /<details class="sc-rule" open>\s*<summary>Read · invoices.csv × 3<\/summary>/);
   assert.equal(overview.match(/Read invoices\.csv/g)?.length, 3);
-  assert.match(failures, /Entire thread[\s\S]*Back to overview[\s\S]*2 matching calls · 534 in thread/);
+  assert.match(failures, /Back to overview[\s\S]*Entire thread · Failures[\s\S]*2 recorded failures · Recovery unknown[\s\S]*Newest first/);
   assert.equal(failures.match(/Edit failed · invoices\.csv/g)?.length, 2);
   assert.match(failures, /13:29[\s\S]*13:28/);
   assert.doesNotMatch(failures, /Retry|Recovered|Read invoices\.csv/);
