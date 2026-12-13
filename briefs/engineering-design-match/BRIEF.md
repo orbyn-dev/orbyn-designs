@@ -2,7 +2,7 @@
 
 # Shared rules for every Orbyn Engineering design-match worker
 
-## Watch this step · Pass 612
+## Watch this step · Pass 613
 
 These Planned frames follow a fictional Billing pull request through the linked pull list, Crew Inbox and Activity. Ordinary **Watch** can wake the thread with a prompt. **Watch this step** only records check results. Turn off the first before enabling the second, and stop observation before turning on ordinary Watch. Read-only observation never posts a message, calls an agent, edits code or merges. Opening a fix uses the existing [Start a crew dialog](../../artifacts/engineer-designs.html#crew-step-watch-handoff) and requires a fresh check of the commit and plan before dispatch.
 
