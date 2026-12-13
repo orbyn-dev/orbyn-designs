@@ -59,6 +59,14 @@ ambiguous calls. If the selected record disappears, show “This event is no lon
 Show only recorded evidence. Never send, retry or update the checkpoint on review. **Back to Session** and Escape
 restore focus, scroll position and expanded step details at both widths. If the button disappeared, focus **Since you left**.
 
+**Review changed requirements.** In [Revise plan](../../artifacts/engineer-designs.html#eng2-plan-revise),
+change the invoice date acceptance check on step 1. Compare the saved and proposed checks in **Affected steps**.
+Group direct changes separately from dependent steps. Step 2 depends on step 1 and step 3 depends on step 2.
+Count each affected step once, even when several paths reach it. Keep the independent column order check complete.
+**Reopen affected steps** changes only the draft. Disable it once all three steps are open. Saving an affected step
+open clears its unchanged note in the new revision. Earlier revisions retain their notes. Show no private note
+text in the impact summary. Reopening starts no work and leaves Crew tasks alone. Stack the comparison on narrow screens.
+
 **Read step details.** In [the saved checklist](../../artifacts/engineer-designs.html#eng2-plan-dependencies),
 expand **Step details** with Enter or Space. Name the disclosure “Step details for” followed by the step title.
 Show direct prerequisites and dependent steps by title and status. Wrap long text. Show only this step’s acceptance

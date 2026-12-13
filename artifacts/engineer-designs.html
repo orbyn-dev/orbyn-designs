@@ -4763,6 +4763,65 @@ The log is the source of truth. Every run event is stored in <code>thread_events
   <div class="e2-line" style="flex-wrap:wrap"><span class="ghost">Save draft file</span><span class="ghost">Open draft file</span></div>
   <div class="e2-caption">The JSON file contains plaintext and a session reference. Choose a private location. Drafts aren’t saved automatically.</div>
 </div><div class="sc-field"><b>Title</b><div class="e2-input">Improve invoice exports</div></div><div class="sc-field"><b>Markdown</b><div class="e2-input">Add date controls and verify both dates appear in the CSV download.</div></div><div class="sc-field"><b>Constraints</b><div class="e2-input">Keep the current CSV column order.</div></div><div class="e2-line"><b>Checklist</b><div class="e2-line e2-end"><span class="ghost">Add step</span></div></div><div class="sc-steps"><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow e2-input">Review the export flow</div><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow e2-input">Add date controls</div><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow e2-input">Validate the selected range</div><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow e2-input">Connect the CSV download</div><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow e2-input">Run export tests</div><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><div class="e2-grow e2-input">Update the CSV fixture and verify the download</div><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div></div><div class="sc-actions"><span class="ghost">Cancel</span><span class="btn">Save revision</span></div></div></div></div></div>
+<p>Change the date check in revision 18. The export depends on the dates, and the download test depends on the export. Reopening those three steps leaves the column order check intact.</p>
+<div class="stage"><div class="app e2"><div class="sc-layout">
+  <div class="sc-stack">
+    <div class="e2-line"><strong>Revise plan</strong><span class="e2-end e2-caption">Current revision 18</span></div>
+    <div class="sc-block sc-stack" role="region" aria-label="Affected steps">
+      <strong>Affected steps · 3</strong>
+      <div class="sc-field">
+        <b>Changed requirements</b>
+        <ul aria-label="Changed requirements" style="margin:4px 0;padding-inline-start:18px">
+          <li><div>Step 1 · Check invoice dates</div><div class="e2-caption">Marked complete</div>
+            <div class="sc-rule"><b>Previous acceptance check</b><br>Both dates appear in the export.<br>
+            <b>Proposed acceptance check</b><br>Both dates use the invoice time zone at midnight.</div>
+          </li>
+        </ul>
+      </div>
+      <div class="sc-field"><b>Dependent steps</b>
+        <ul class="sc-steps" aria-label="Dependent steps" style="margin:4px 0;padding-inline-start:18px">
+          <li><div>Step 2 · Export sample invoices</div><div class="e2-caption">Marked complete</div></li>
+          <li><div>Step 3 · Verify the download</div><div class="e2-caption">Marked complete</div></li>
+        </ul>
+      </div>
+      <div class="e2-caption">Reopening changes this draft only. Save revision to apply it. Crew tasks keep running.</div>
+      <div class="e2-caption">Saving an affected step as open clears its unchanged evidence note. Earlier revisions keep the note.</div>
+      <div class="e2-line"><button class="ghost" type="button">Reopen affected steps</button></div>
+    </div>
+    <div class="sc-actions"><span class="ghost">Cancel</span><button class="btn" type="button" disabled>Save revision</button></div>
+  </div>
+  <div class="sc-stack">
+    <div class="e2-line"><strong>Revise plan</strong><span class="e2-end e2-caption">Current revision 18</span></div>
+    <div class="sc-block sc-stack" role="region" aria-label="Affected steps">
+      <strong>Affected steps · 3</strong>
+      <div class="sc-field">
+        <b>Changed requirements</b>
+        <ul aria-label="Changed requirements" style="margin:4px 0;padding-inline-start:18px">
+          <li><div>Step 1 · Check invoice dates</div><div class="e2-caption">Open</div>
+            <div class="sc-rule"><b>Previous acceptance check</b><br>Both dates appear in the export.<br>
+            <b>Proposed acceptance check</b><br>Both dates use the invoice time zone at midnight.</div>
+          </li>
+        </ul>
+      </div>
+      <div class="sc-field"><b>Dependent steps</b>
+        <ul class="sc-steps" aria-label="Dependent steps" style="margin:4px 0;padding-inline-start:18px">
+          <li><div>Step 2 · Export sample invoices</div><div class="e2-caption">Open</div></li>
+          <li><div>Step 3 · Verify the download</div><div class="e2-caption">Open</div></li>
+        </ul>
+      </div>
+      <div class="e2-caption">Reopening changes this draft only. Save revision to apply it. Crew tasks keep running.</div>
+      <div class="e2-caption">Saving an affected step as open clears its unchanged evidence note. Earlier revisions keep the note.</div>
+      <div class="e2-line"><button class="ghost" type="button" disabled>Reopen affected steps</button></div>
+    </div>
+    <div class="sc-field"><b>Checklist</b>
+      <label class="sc-step"><input type="checkbox" aria-label="Complete step 1">Check invoice dates</label>
+      <label class="sc-step"><input type="checkbox" aria-label="Complete step 2" disabled>Export sample invoices</label>
+      <label class="sc-step"><input type="checkbox" aria-label="Complete step 3" disabled>Verify the download</label>
+      <label class="sc-step"><input type="checkbox" aria-label="Complete step 4" checked>Check column order</label>
+    </div>
+    <div class="sc-actions"><span class="ghost">Cancel</span><span class="btn">Save revision</span></div>
+  </div>
+</div></div></div>
 </section>
 <section id="eng2-plan-dependencies">
 <h2>Session plan · Prerequisites <span class="sbb-label">Planned</span></h2>
