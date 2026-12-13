@@ -3723,6 +3723,7 @@ section[id^="scm-"][id$="-narrow"]{max-width:340px}
 .scm-demo .scm-status{justify-self:start;font-size:12px;border-radius:20px;background:var(--raise);padding:3px 9px;color:var(--t2)}
 .scm-demo .scm-block{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px}
 .scm-demo .scm-block>div:first-child{min-width:0;flex:1 1 265px}
+.scm-demo .scm-access-result,.scm-demo .scm-access-mapping{border-top:1px solid var(--line)}
 .scm-demo .scm-group{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
 .scm-demo .scm-group strong{font-size:13px;font-weight:500}
 .scm-demo .scm-link{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:500;text-decoration:underline;text-underline-offset:3px;padding:5px 3px;color:var(--t2)}
@@ -3871,6 +3872,12 @@ section[id^="scm-"][id$="-narrow"]{max-width:340px}
 <a href="#scm-publish-forgejo-wide">Publish to Forgejo · 1440 px</a>
 <a href="#scm-hosts-narrow">Source control · Host setup · 320 px</a>
 <a href="#scm-hosts-wide">Source control · Host setup · 1440 px</a>
+<a href="#scm-access-azure-narrow">Repository access · Azure DevOps · 320 px</a>
+<a href="#scm-access-azure-wide">Repository access · Azure DevOps · 1440 px</a>
+<a href="#scm-access-custom-narrow">Repository access · Custom host · 320 px</a>
+<a href="#scm-access-custom-wide">Repository access · Custom host · 1440 px</a>
+<a href="#scm-access-forgejo-narrow">Repository access · Forgejo · 320 px</a>
+<a href="#scm-access-forgejo-wide">Repository access · Forgejo · 1440 px</a>
 <a href="#scm-pr-evidence-narrow">Pull request · Unavailable checks · 320 px</a>
 <a href="#scm-pr-evidence-wide">Pull request · Unavailable checks · 1440 px</a>
 <a href="#scm-pr-discussion-narrow">Pull request · Forgejo discussion · 320 px</a>
@@ -4021,6 +4028,126 @@ section[id^="scm-"][id$="-narrow"]{max-width:340px}
 <div class="scm-box">
 <div class="scm-row"><span class="scm-mark">A</span><div>Azure DevOps<div class="scm-help">Install the Azure DevOps extension with az extension add --name azure-devops.</div></div><span class="scm-status">Setup required</span><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg></div>
 <div class="scm-row"><span class="scm-mark">F</span><div>Forgejo<div class="scm-help">river @ https://code.example.org</div></div><span class="scm-status"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Signed in</span><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg></div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="scm-access-azure-narrow">
+<h2>Repository access · Azure DevOps · 320 px</h2>
+<p>A repository read succeeds without a verified viewer. Do not infer a viewer from a device login.</p>
+<div class="stage"><div class="app scm-demo scm-phone">
+<div class="scm-surface">
+<div class="scm-kicker">Settings　/　Source control</div>
+<div class="scm-title">Repository access</div>
+<div class="scm-box">
+<div class="scm-block">
+<div class="scm-label">Repository<div class="scm-value">invoice<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></div></div>
+<span class="btn scm-secondary">Check access</span>
+</div>
+<div class="scm-block scm-access-result"><div class="scm-group">
+<strong>Azure DevOps · Account unavailable</strong><span class="scm-label">https://dev.azure.com/example/Engineering/invoice</span><span>Read access verified</span>
+</div></div>
+
+</div>
+</div>
+</div></div>
+</section>
+<section id="scm-access-azure-wide">
+<h2>Repository access · Azure DevOps · 1440 px</h2>
+<p>A repository read succeeds without a verified viewer. Do not infer a viewer from a device login.</p>
+<div class="stage"><div class="app scm-demo">
+<div class="scm-surface">
+<div class="scm-kicker">Settings　/　Source control</div>
+<div class="scm-title">Repository access</div>
+<div class="scm-box">
+<div class="scm-block">
+<div class="scm-label">Repository<div class="scm-value">invoice<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></div></div>
+<span class="btn scm-secondary">Check access</span>
+</div>
+<div class="scm-block scm-access-result"><div class="scm-group">
+<strong>Azure DevOps · Account unavailable</strong><span class="scm-label">https://dev.azure.com/example/Engineering/invoice</span><span>Read access verified</span>
+</div></div>
+
+</div>
+</div>
+</div></div>
+</section>
+<section id="scm-access-custom-narrow">
+<h2>Repository access · Custom host · 320 px</h2>
+<p>Detection has no matching Forgejo login. A person can associate this origin with Forgejo on this machine.</p>
+<div class="stage"><div class="app scm-demo scm-phone">
+<div class="scm-surface">
+<div class="scm-kicker">Settings　/　Source control</div>
+<div class="scm-title">Repository access</div>
+<div class="scm-box">
+<div class="scm-block">
+<div class="scm-label">Repository<div class="scm-value">invoice<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></div></div>
+<span class="btn scm-secondary">Check access</span>
+</div>
+<div class="scm-block scm-access-result"><div class="scm-group">
+<strong>Automatic detection</strong><span class="scm-label">https://git.example.org/team/ada/invoice</span><span>If this repository uses Forgejo, choose Forgejo for this origin.</span>
+</div></div>
+<div class="scm-block scm-access-mapping"><div>Host for this origin<div class="scm-help">Automatic · This machine only</div></div><span class="btn scm-secondary">Use Forgejo</span></div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="scm-access-custom-wide">
+<h2>Repository access · Custom host · 1440 px</h2>
+<p>Detection has no matching Forgejo login. A person can associate this origin with Forgejo on this machine.</p>
+<div class="stage"><div class="app scm-demo">
+<div class="scm-surface">
+<div class="scm-kicker">Settings　/　Source control</div>
+<div class="scm-title">Repository access</div>
+<div class="scm-box">
+<div class="scm-block">
+<div class="scm-label">Repository<div class="scm-value">invoice<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></div></div>
+<span class="btn scm-secondary">Check access</span>
+</div>
+<div class="scm-block scm-access-result"><div class="scm-group">
+<strong>Automatic detection</strong><span class="scm-label">https://git.example.org/team/ada/invoice</span><span>If this repository uses Forgejo, choose Forgejo for this origin.</span>
+</div></div>
+<div class="scm-block scm-access-mapping"><div>Host for this origin<div class="scm-help">Automatic · This machine only</div></div><span class="btn scm-secondary">Use Forgejo</span></div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="scm-access-forgejo-narrow">
+<h2>Repository access · Forgejo · 320 px</h2>
+<p>A saved association can be removed even if a later sign-in fails. Automatic detection may still recognize the active login.</p>
+<div class="stage"><div class="app scm-demo scm-phone">
+<div class="scm-surface">
+<div class="scm-kicker">Settings　/　Source control</div>
+<div class="scm-title">Repository access</div>
+<div class="scm-box">
+<div class="scm-block">
+<div class="scm-label">Repository<div class="scm-value">invoice<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></div></div>
+<span class="btn scm-secondary">Check access</span>
+</div>
+<div class="scm-block scm-access-result"><div class="scm-group">
+<strong>Forgejo · ada</strong><span class="scm-label">https://git.example.org/team/ada/invoice</span><span>Read access verified</span>
+</div></div>
+<div class="scm-block scm-access-mapping"><div>Host for this origin<div class="scm-help">Forgejo · This machine only</div></div><span class="btn scm-secondary">Use automatic detection</span></div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="scm-access-forgejo-wide">
+<h2>Repository access · Forgejo · 1440 px</h2>
+<p>A saved association can be removed even if a later sign-in fails. Automatic detection may still recognize the active login.</p>
+<div class="stage"><div class="app scm-demo">
+<div class="scm-surface">
+<div class="scm-kicker">Settings　/　Source control</div>
+<div class="scm-title">Repository access</div>
+<div class="scm-box">
+<div class="scm-block">
+<div class="scm-label">Repository<div class="scm-value">invoice<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></div></div>
+<span class="btn scm-secondary">Check access</span>
+</div>
+<div class="scm-block scm-access-result"><div class="scm-group">
+<strong>Forgejo · ada</strong><span class="scm-label">https://git.example.org/team/ada/invoice</span><span>Read access verified</span>
+</div></div>
+<div class="scm-block scm-access-mapping"><div>Host for this origin<div class="scm-help">Forgejo · This machine only</div></div><span class="btn scm-secondary">Use automatic detection</span></div>
 </div>
 </div>
 </div></div>

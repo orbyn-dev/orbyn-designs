@@ -4,6 +4,12 @@ scm-publish-forgejo-narrow
 scm-publish-forgejo-wide
 scm-hosts-narrow
 scm-hosts-wide
+scm-access-azure-narrow
+scm-access-azure-wide
+scm-access-custom-narrow
+scm-access-custom-wide
+scm-access-forgejo-narrow
+scm-access-forgejo-wide
 scm-pr-evidence-narrow
 scm-pr-evidence-wide
 scm-pr-discussion-narrow
