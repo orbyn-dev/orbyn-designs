@@ -3080,6 +3080,12 @@ section[id^="crew-goal-"][id$="-narrow"]{max-width:340px}
 .cg-demo .cgs-title{background:var(--bg);border-bottom:1px solid var(--line);padding:10px 14px}
 .cg-demo .cgs-title strong{font-weight:500;font-size:14px}
 .cg-demo .cgs-quiet{border-color:transparent;padding-inline:4px}
+.cg-demo .cgs-rules{margin-top:16px}
+.cg-demo .cgs-rules .cgs-wrap{padding-block:14px;gap:12px 18px}
+.cg-demo .cgs-rules .cgs-wrap+.cgs-wrap{border-top:1px solid var(--line)}
+.cg-demo .cgs-rules strong{font-weight:500}
+.cg-demo .cgs-rules small{margin-top:2px}
+.cg-demo.cg-phone .cgs-rules .cgd-seg>span{min-height:32px;display:grid;place-items:center}
 .cg-demo .cgs-table{overflow-x:auto}
 .cg-demo .cgs-table table{width:100%;min-width:720px;border-collapse:collapse;text-align:left;font-size:12px}
 .cg-demo .cgs-table th,.cg-demo .cgs-table td{padding:12px;border-top:1px solid var(--line);color:var(--t2);font-weight:400}
@@ -3775,7 +3781,7 @@ button.cg-row {
   <p class="group-h">Crew goals</p>
 <section id="crew-goal-setup-narrow">
 <h2>Team roles for parallel goals · 320 px</h2>
-<p>Check the missing roles before editing the draft. Only Save team setup applies changes to this project.</p>
+<p>One isolated Builder can cover independent tasks in Parallel mode. Add the missing QA role, then save the draft.</p>
 <div class="stage"><div class="app cg-demo cg-phone">
 
 <div class="cg-main">
@@ -3788,7 +3794,7 @@ button.cg-row {
 </div>
 <div class="cgs-card">
 <div class="cgs-wrap cgs-title"><strong>Team roles</strong><div class="cgs-actions"><span class="cgd-button">Builder　⌄</span><span class="cgd-button cgs-quiet">+ Add role</span></div></div>
-<div class="cgs-wrap cgs-readiness"><div class="cgs-copy">1 isolated Builder · Codex Reviewer configured<small>Add 1 Builder and Codex QA for parallel goals.</small></div><span class="cgd-button">Add missing roles</span></div>
+<div class="cgs-wrap cgs-readiness"><div class="cgs-copy">1 isolated Builder · Codex Reviewer configured<small>Add Codex QA for Crew goals.</small><small>The lead adds temporary Builders as needed, up to 4 bots total.</small></div><span class="cgd-button">Add missing roles</span></div>
 <div class="cgs-table"><table><thead><tr><th>Role</th><th>Responsibility</th><th>Model</th><th>Effort</th><th>Isolated</th><th>Enabled</th></tr></thead>
 <tbody>
 <tr><td>Chief of Staff</td><td>Plans work, delegates tasks, summarizes results</td><td>Codex · Default ⌄</td><td>Default ⌄</td><td>—</td><td><span class="cgs-check">✓</span></td></tr>
@@ -3796,11 +3802,15 @@ button.cg-row {
 <tr><td>Reviewer</td><td>Audits diffs and checks before merge</td><td>Codex · Default ⌄</td><td>Default ⌄</td><td>—</td><td><span class="cgs-check">✓</span></td></tr>
 <tr><td>Researcher</td><td>Reads codebases and traces edge cases</td><td>Codex · Default ⌄</td><td>Default ⌄</td><td>—</td><td><span class="cgs-check">✓</span></td></tr>
 </tbody></table></div>
+</div>
+<div class="cgs-card cgs-rules" aria-label="Workspace rules">
+<div class="cgs-wrap"><div class="cgs-copy"><strong>Work mode</strong><small>Parallel lets the lead add temporary Builders for independent tasks.</small></div><div class="cgd-seg"><span>Isolated</span><span class="cgd-active">Parallel</span></div></div>
+<div class="cgs-wrap"><div class="cgs-copy"><strong>Max parallel bots</strong><small>Includes Builders, reviewers and other active bots.</small></div><div class="cgd-seg"><span>−</span><span>4</span><span>+</span></div></div>
 </div></div></div></div></div>
 </section>
 <section id="crew-goal-setup-wide">
 <h2>Team roles for parallel goals · 1440 px</h2>
-<p>Check the missing roles before editing the draft. Only Save team setup applies changes to this project.</p>
+<p>One isolated Builder can cover independent tasks in Parallel mode. Add the missing QA role, then save the draft.</p>
 <div class="stage"><div class="app cg-demo">
 <div class="cg-side" aria-hidden="true"><div><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></div><div class="cgd-search">Quick jump</div>
 <div class="cgd-picked">Crew</div><div>Pull requests</div><div>Workspace</div>
@@ -3817,7 +3827,7 @@ button.cg-row {
 </div>
 <div class="cgs-card">
 <div class="cgs-wrap cgs-title"><strong>Team roles</strong><div class="cgs-actions"><span class="cgd-button">Builder　⌄</span><span class="cgd-button cgs-quiet">+ Add role</span></div></div>
-<div class="cgs-wrap cgs-readiness"><div class="cgs-copy">1 isolated Builder · Codex Reviewer configured<small>Add 1 Builder and Codex QA for parallel goals.</small></div><span class="cgd-button">Add missing roles</span></div>
+<div class="cgs-wrap cgs-readiness"><div class="cgs-copy">1 isolated Builder · Codex Reviewer configured<small>Add Codex QA for Crew goals.</small><small>The lead adds temporary Builders as needed, up to 4 bots total.</small></div><span class="cgd-button">Add missing roles</span></div>
 <div class="cgs-table"><table><thead><tr><th>Role</th><th>Responsibility</th><th>Model</th><th>Effort</th><th>Isolated</th><th>Enabled</th></tr></thead>
 <tbody>
 <tr><td>Chief of Staff</td><td>Plans work, delegates tasks, summarizes results</td><td>Codex · Default ⌄</td><td>Default ⌄</td><td>—</td><td><span class="cgs-check">✓</span></td></tr>
@@ -3825,6 +3835,10 @@ button.cg-row {
 <tr><td>Reviewer</td><td>Audits diffs and checks before merge</td><td>Codex · Default ⌄</td><td>Default ⌄</td><td>—</td><td><span class="cgs-check">✓</span></td></tr>
 <tr><td>Researcher</td><td>Reads codebases and traces edge cases</td><td>Codex · Default ⌄</td><td>Default ⌄</td><td>—</td><td><span class="cgs-check">✓</span></td></tr>
 </tbody></table></div>
+</div>
+<div class="cgs-card cgs-rules" aria-label="Workspace rules">
+<div class="cgs-wrap"><div class="cgs-copy"><strong>Work mode</strong><small>Parallel lets the lead add temporary Builders for independent tasks.</small></div><div class="cgd-seg"><span>Isolated</span><span class="cgd-active">Parallel</span></div></div>
+<div class="cgs-wrap"><div class="cgs-copy"><strong>Max parallel bots</strong><small>Includes Builders, reviewers and other active bots.</small></div><div class="cgd-seg"><span>−</span><span>4</span><span>+</span></div></div>
 </div></div></div></div></div>
 </section>
 <section id="crew-goal-stages-narrow">
