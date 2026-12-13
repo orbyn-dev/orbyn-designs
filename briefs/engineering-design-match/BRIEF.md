@@ -2,6 +2,31 @@
 
 # Shared rules for every Orbyn Engineering design-match worker
 
+## Engineering 2 · Returning to work
+
+The nine responsive `eng2-` sections in [Engineer Designs](../../artifacts/engineer-designs.html#eng2-pr-list)
+show content panes within the existing shell. Each links to the previous frame. Use the shared theme switch for
+Light, Dark and Dim. At narrow widths, keep the tracker visible, wrap status below the title and let the
+Settings strip scroll to the active destination. Preserve the shell, platform restrictions and saved preferences.
+
+| Frame | Interaction contract |
+| --- | --- |
+| `eng2-pr-list` | Preserve lifecycle, personal filters, scroll and row focus separately. Only show personal filters for a known viewer. A failed check and requested review may coexist. |
+| `eng2-pr-detail` | Focus the first visible unviewed file without marking it. Reveal filtered files on request. Refresh marks after a change of head and withhold completion if data is incomplete. |
+| `eng2-issues` | Clear search separately from metadata. Preserve tracker, tab and saved views. Restore focus to the nearest surviving row. Expand counts with the keyboard. |
+| `eng2-investigation` | Offer existing work before creating a thread. Keep the draft editable. Use only the link, title and prompts for the optional brief. Only confirmation queues the message. |
+| `eng2-settings` | All 21 destinations keep their IDs. Apply availability gates equally to navigation, results and links. Preserve the fallback notice. |
+| `eng2-settings-search` | Show the full path. Focus and highlight the matching control without activating it. Keep failed edits for retry. Show inheritance only for stores that distinguish an override and support removing it. Exclude credentials. |
+| `eng2-crew` | Link to existing request, thread, session and result views. Never infer verification from completion. Keep historical review and coordinator behavior intact. |
+| `eng2-bot-motion` | Replay uses synthetic events. In the app, react once to live confirmed events only. Skip hydration, retries of the same event, reconnects and history. A new blocking or failed state wins immediately. |
+| `eng2-states` | Apply the relevant recovery row to its pane. Keep actions within current permissions and suppress unavailable data. |
+
+The face reference uses the existing six states. Small 16 and 24 px icons stay quiet. At 32, 48 and 64 px,
+use staggered blinks, gaze and the existing compacting pulse. A fresh assignment focuses for 320 ms,
+a request looks up for 420 ms and holds, and a confirmed success smiles and nods for 560 ms.
+Only demonstrate a paired 640 ms handoff when both participants are visible and the handoff is explicit.
+Suppress movement offscreen and under reduced motion. Keep the text visible in every state.
+
 ## Where things are
 - App repo worktree: `<path-to-orbyn-engineering-wt>/design-shell` (branch feat/design-shell). Web UI is in web/.
 - Design source (the current Engineer Designs page): engineer-designs.html in this folder.

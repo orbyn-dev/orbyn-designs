@@ -1,3 +1,12 @@
+eng2-pr-list
+eng2-pr-detail
+eng2-issues
+eng2-investigation
+eng2-settings
+eng2-settings-search
+eng2-crew
+eng2-bot-motion
+eng2-states
 shell-console
 shell-thread-row-actions
 shell-ledger
