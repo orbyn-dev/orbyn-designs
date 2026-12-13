@@ -51,6 +51,14 @@ constraints and editable checklist. Above the form show “Future Solo turns in 
 Saving starts no work.” A failed load offers Retry.
 The latest revision must match when saving, detaching or handing off a step. Preserve a conflicting draft for comparison.
 
+**Review a checkpoint failure.** In [Session](../../artifacts/engineer-designs.html#eng2-session), **Since you left**
+shows two failed calls. **Review failed call · Event 16** opens **Activity evidence** for the original edit,
+even when it began before the checkpoint. Event 21 is a separate attempt. **Review run error · Event N** opens
+that error. Match the thread, run and exact event. Count duplicate failure reports once and omit links for
+ambiguous calls. If the selected record disappears, show “This event is no longer available in the loaded history.”
+Show only recorded evidence. Never send, retry or update the checkpoint on review. **Back to Session** and Escape
+restore focus, scroll position and expanded step details at both widths. If the button disappeared, focus **Since you left**.
+
 **Read step details.** In [the saved checklist](../../artifacts/engineer-designs.html#eng2-plan-dependencies),
 expand **Step details** with Enter or Space. Name the disclosure “Step details for” followed by the step title.
 Show direct prerequisites and dependent steps by title and status. Wrap long text. Show only this step’s acceptance
