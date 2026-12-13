@@ -353,6 +353,29 @@ test("Quick jump differentiates matching threads and shows attached plans only i
   assert.equal(threads.match(/Check invoice dates/g)?.length, 2);
   assert.match(threads, /orbyn-engineering-app · fix\/dates/);
   assert.match(threads, /marketing-site · fix\/receipts/);
-  assert.match(plans, /Improve invoice exports[\s\S]*orbyn-engineering-app · Check invoice dates[\s\S]*1\/3/);
+  assert.match(plans, /Improve invoice exports[\s\S]*Open session · orbyn-engineering-app · Check invoice dates[\s\S]*1\/3/);
   assert.doesNotMatch(plans, /marketing-site|fix\/receipts/);
+});
+
+test("Quick jump opens the matching plan step with focus and leaves progress intact", () => {
+  const read = (file) => fs.readFileSync(new URL("../../" + file, import.meta.url), "utf8");
+  const id = "eng2-step-search";
+  const html = read("artifacts/engineer-designs.html");
+  const brief = "briefs/engineering-design-match/";
+  assert.equal(read(brief + "ids.txt").split(/\r?\n/).filter((line) => line === id).length, 1);
+  assert.ok(read(brief + "BRIEF.md").includes("engineer-designs.html#" + id));
+  assert.ok(html.includes('href="#' + id + '"'));
+  const start = html.indexOf('<section id="' + id + '">');
+  const end = html.indexOf("</section>", start);
+  assert.ok(start >= 0 && end > start);
+  const { frames } = parseArtifact(html.slice(start, end + "</section>".length), {
+    product: "engineer", artifact: "engineer-designs",
+  });
+  const [palette, destination] = frames.get(id).split('<div class="e2-title">');
+  assert.match(palette, /Back[\s\S]*aria-label="Search plan steps"[\s\S]*failed date[\s\S]*Plan steps[\s\S]*class="mi on"[\s\S]*aria-label="Open"[\s\S]*Resolve two failed date edits/);
+  assert.match(palette, /Open session · orbyn-engineering-app · Check invoice dates[\s\S]*1\/3/);
+  assert.doesNotMatch(palette, /marketing-site|fix\/receipts|Search or jump…|>Messages</);
+  assert.match(destination, /Check invoice dates[\s\S]*Session plan[\s\S]*Improve invoice exports[\s\S]*1 of 3 complete/);
+  assert.match(destination, /Checklist[\s\S]*class="sc-step e2-focus" tabindex="-1"[^\n]*aria-label="Open"[^\n]*Resolve two failed date edits/);
+  assert.equal(destination.match(/class="sc-step e2-focus"/g)?.length, 1);
 });
