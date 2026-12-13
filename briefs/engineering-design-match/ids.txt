@@ -2,6 +2,14 @@ scm-publish-azure-narrow
 scm-publish-azure-wide
 scm-publish-forgejo-narrow
 scm-publish-forgejo-wide
+scm-linked-providers-narrow
+scm-linked-providers-wide
+scm-linked-azure-narrow
+scm-linked-azure-wide
+scm-linked-forgejo-narrow
+scm-linked-forgejo-wide
+scm-linked-done-narrow
+scm-linked-done-wide
 scm-hosts-narrow
 scm-hosts-wide
 scm-access-azure-narrow
