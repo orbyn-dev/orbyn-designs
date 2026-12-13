@@ -78,12 +78,23 @@ the Session menu entry. Hide the line when detached. Use **Plan unavailable** fo
 Keep **Fork plan…** and **Export Markdown** beside revision actions where supported. Restoring an earlier
 revision opens a draft for review. It never replaces a different active plan.
 
+**Plan summary** opens independently of Checklist. Group saved step numbers and titles under **Marked complete**,
+**Blocked by prerequisites**, **Remaining** and **Held by Crew**. Count each step once. An active task, including
+one on an earlier revision, takes precedence. Show its checklist status in the same row. Without a fresh ownership
+read, omit the Crew count, show the checking or unavailable state and say “Counts reflect the saved checklist only.”
+The active invoice example has one marked complete, two remaining and no blocked or assigned steps.
+Opening the summary changes no progress and makes no verification or skipped-work claim.
+
 **Continue in new session…** previews the saved checklist, plan and constraints before creation.
 Cancel leaves the original and any drafts untouched. If access or the accepted revision changes,
 require a fresh preview. Check for an existing receipt before retrying an uncertain creation.
 Create a Supervised Solo session at the same project root with the same engine. Only the accepted
-plan and its recorded progress carry over. Messages, drafts, worktrees, activity, assignments,
-approvals and verification stay with the original. Show the source revision on both links.
+plan and eligible progress carry over. Private evidence notes stay in the source session. Reopen previously
+checked steps that have a note and every checked step that depends on them, including indirect dependents.
+Show the resulting complete and remaining totals, the number reopening, and the reason beside each reopened title.
+The continuation frame uses a separate revision 2 example with all three steps checked. Step 2 has a private note
+and step 3 depends on it, leaving only step 1 checked. Retain acceptance checks without exposing note text.
+Messages, drafts, worktrees, activity, assignments, approvals and verification stay with the original. Show the source revision on both links.
 Opening the new session starts no work. **Fork plan…** remains an independent draft.
 
 **Reconcile handoffs.** Show **Crew handoffs** only for recorded assignments in this trusted project.

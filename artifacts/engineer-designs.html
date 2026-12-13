@@ -4682,12 +4682,25 @@ The log is the source of truth. Every run event is stored in <code>thread_events
     <div class="e2-line"><b>Active plan</b><span class="e2-end">1 of 3 complete</span></div>
     <progress value="1" max="3" aria-label="Completed steps" style="width:100%;margin:0"></progress>
     <div class="e2-caption">Next step · Resolve two failed date edits</div>
-    <div class="e2-line"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Checklist</div>
+    <details open><summary>Plan summary</summary>
+      <div class="sc-block sc-steps">
+        <div role="region" aria-label="Marked complete"><b>Marked complete · 1</b>
+          <ul style="margin:4px 0 0;padding-inline-start:18px"><li>Step 1 · Check column order</li></ul>
+        </div>
+        <div role="region" aria-label="Blocked by prerequisites"><b>Blocked by prerequisites · 0</b></div>
+        <div role="region" aria-label="Remaining"><b>Remaining · 2</b>
+          <ul style="margin:4px 0 0;padding-inline-start:18px"><li>Step 2 · Resolve two failed date edits</li><li>Step 3 · Verify the download</li></ul>
+        </div>
+        <div role="region" aria-label="Held by Crew"><b>Held by Crew · 0</b></div>
+      </div>
+    </details>
+    <details><summary>Checklist</summary>
     <div class="sc-steps">
       <div class="sc-step"><svg class="ic" role="img" aria-label="Complete"><use href="#i-check"/></svg>Check column order</div>
       <div class="sc-step"><svg class="ic" role="img" aria-label="Open" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg>Resolve two failed date edits</div>
       <div class="sc-step"><svg class="ic" role="img" aria-label="Open" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg>Verify the download</div>
     </div>
+    </details>
     <div class="e2-line"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg>Read plan</div>
     <div class="e2-line sc-rule"><div class="e2-input e2-grow">Resolve two failed date edits<svg class="ic e2-end" aria-hidden="true"><use href="#i-down"/></svg></div><span class="ghost">Hand off to Crew</span></div>
     <div class="e2-line"><span class="ghost">Compare revisions</span><span class="ghost">Continue in new session…</span><span class="ghost">Fork plan…</span><span class="ghost">Export Markdown</span></div>
@@ -4697,7 +4710,7 @@ The log is the source of truth. Every run event is stored in <code>thread_events
 </section>
 <section id="eng2-plan-continue">
 <h2>Session plan · Continue in new session <span class="sbb-label">Planned</span></h2>
-<p>Preview the accepted plan, then open the new session from the original. Crew assignments stay in the original thread. Choose Fork plan… for an independent draft.</p>
+<p>In this separate example, all three steps are marked complete in the original session. Preview which steps reopen before creating a linked session. Crew assignments stay in the original thread. Choose Fork plan… for an independent draft.</p>
 <div class="stage"><div class="app e2">
 <div class="e2-title"><strong>Check invoice dates</strong><span class="e2-end">Session plan</span></div>
 <div class="e2-pane sc-pair" style="align-items:start;background:var(--bg)">
@@ -4707,14 +4720,22 @@ The log is the source of truth. Every run event is stored in <code>thread_events
     <div class="sc-block sc-stack"><b>New Solo session · orbyn-engineering-app · claude · Supervised</b>
       <div>Starts in the project folder. No messages, drafts, worktree, Crew assignments or approvals carry over.</div>
     </div>
-    <div>1 of 3 steps marked complete. Progress carries over without verifying results.</div>
-    <div class="sc-steps">
-      <div class="sc-step"><svg class="ic" role="img" aria-label="Complete"><use href="#i-check"/></svg>Check column order</div>
-      <div class="sc-step"><svg class="ic" role="img" aria-label="Open" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg>Resolve two failed date edits</div>
-      <div class="sc-step"><svg class="ic" role="img" aria-label="Open" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg>Verify the download</div>
-    </div>
+    <div class="e2-caption">Check Crew handoffs in the original session before repeating work. Active assignments stay there.</div>
+    <div>1 of 3 steps marked complete · 2 remaining · 2 reopen</div>
+    <div class="e2-caption">Progress carries over without verifying results. Evidence notes stay in this session.</div>
+    <ol style="margin:0;padding-inline-start:20px;overflow-wrap:anywhere">
+      <li>Check column order · Complete</li>
+      <li style="margin-block:10px">Resolve two failed date edits · Reopens
+        <div class="e2-caption">Its private evidence note stays in this session.</div>
+        <div class="sc-block" style="margin-top:6px"><b>Acceptance check</b><div>Export includes both dates and preserves column order.</div></div>
+      </li>
+      <li>Verify the download · Reopens
+        <div class="e2-caption">A prerequisite reopens.</div>
+        <div class="e2-caption">Waiting for Resolve two failed date edits</div>
+      </li>
+    </ol>
     <details><summary>Plan text and constraints</summary><p>Check invoice dates and verify the exported CSV. Keep the current column order.</p></details>
-    <b>Nothing runs until you send a message.</b>
+    <div class="e2-caption">Later edits stay separate. Nothing runs until you send a message.</div>
     <div class="sc-actions sc-rule"><span class="ghost">Cancel</span><span class="btn">Create linked session</span></div>
   </div>
   <div class="sc-stack">
