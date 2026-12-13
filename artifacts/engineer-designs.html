@@ -4564,7 +4564,15 @@ The log is the source of truth. Every run event is stored in <code>thread_events
 <section id="eng2-plan-conflict">
 <h2>Session plan · Newer revision <span class="sbb-label">Planned</span></h2>
 <p>On conflict, preserve the draft. Never overwrite, silently merge or auto-submit. Read the latest revision before saving again.</p>
-<div class="stage"><div class="app e2"><div class="e2-pane"><div class="e2-dialog sc-stack"><div class="e2-line"><strong>Plan changed</strong><div class="e2-line e2-end"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div></div><div class="e2-notice"><b>Revision 19 is available</b><div class="e2-caption">Your draft started from revision 18. Nothing was saved.</div></div><div class="sc-pair"><div class="sc-block sc-stack"><b>Your draft</b><div class="e2-caption">Step 6</div>Check the download in both browsers.</div><div class="sc-block sc-stack"><b>Revision 19 · Current</b><div class="e2-caption">Step 6</div>Check the inclusive end date, update the CSV fixture and verify the download.</div></div><div class="e2-line"><span class="ghost">Compare revisions</span></div><div class="sc-actions"><span class="ghost">Cancel</span><span class="btn">Use latest revision</span></div></div></div></div></div>
+<div class="stage"><div class="app e2"><div class="e2-pane"><div class="e2-dialog sc-stack"><div class="e2-line"><strong>Plan changed</strong><div class="e2-line e2-end"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div></div><div class="e2-notice"><b>Revision 19 is available</b><div class="e2-caption">Your draft started from revision 18. Nothing was saved.</div></div><div class="sc-pair"><div class="sc-block sc-stack"><b>Your draft</b><div class="e2-caption">Step 6</div>Check the download in both browsers.</div><div class="sc-block sc-stack"><b>Revision 19 · Current</b><div class="e2-caption">Step 6</div>Check the inclusive end date, update the CSV fixture and verify the download.</div></div><div class="e2-line"><span class="ghost">Compare revisions</span><span class="ghost">Review combined draft</span></div><div class="sc-actions"><span class="ghost">Cancel</span><span class="btn">Use latest revision</span></div></div></div></div></div>
+<div class="stage"><div class="app e2"><div class="e2-pane"><div class="e2-dialog sc-stack">
+<strong>Review combined draft</strong>
+<p>Independent changes are combined. Choose which version to keep for each conflict.</p>
+<div class="sc-block sc-stack"><b>Step 6</b>
+<label><input type="radio" name="e2-review-step" checked> Your draft</label><div class="sc-block">Check the download in both browsers.</div>
+<label><input type="radio" name="e2-review-step"> Revision 19</label><div class="sc-block">Check the inclusive end date, update the CSV fixture and verify the download.</div></div>
+<div class="sc-actions"><span class="ghost">Back</span><span class="btn">Use combined draft</span></div>
+</div></div></div></div>
 </section>
 <section id="eng2-crew-handoff">
 <h2>Crew · Review handoff <span class="sbb-label">Planned</span></h2>
