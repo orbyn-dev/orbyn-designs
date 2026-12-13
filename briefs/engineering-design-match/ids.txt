@@ -1,3 +1,13 @@
+scm-publish-azure-narrow
+scm-publish-azure-wide
+scm-publish-forgejo-narrow
+scm-publish-forgejo-wide
+scm-hosts-narrow
+scm-hosts-wide
+scm-pr-evidence-narrow
+scm-pr-evidence-wide
+scm-pr-discussion-narrow
+scm-pr-discussion-wide
 crew-goal-setup-narrow
 crew-goal-setup-wide
 crew-goal-stages-narrow
@@ -52,6 +62,7 @@ eng2-activity-outcome
 eng2-activity-failure
 eng2-plan-receipt
 eng2-skill-loaded
+eng2-save-memory
 eng2-run-gate
 eng2-quick-jump
 eng2-step-search
