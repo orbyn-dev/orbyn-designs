@@ -1,3 +1,5 @@
+crew-goal-setup-narrow
+crew-goal-setup-wide
 crew-goal-stages-narrow
 crew-goal-stages-wide
 crew-goal-timeline-narrow
