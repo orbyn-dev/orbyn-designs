@@ -3677,6 +3677,7 @@ button.cg-row {
 <a href="#panel-workflow-tool">Tool output · Expanded log</a>
 <a href="#eng2-activity">Activity · Thread and turn</a>
 <a href="#eng2-activity-failure">Activity · Failed edits</a>
+<a href="#eng2-plan-receipt">Activity · Solo plan receipt</a>
 <a href="#eng2-skill-loaded">Activity · Loaded skill</a>
 <a href="#eng2-run-gate">Review gate · Worker checks</a>
 <a href="#eng2-quick-jump">Quick jump · Threads and attached plans</a>
@@ -4140,6 +4141,28 @@ The log is the source of truth. Every run event is stored in <code>thread_events
 <h2>Activity · Failed edits <span class="sbb-label">Planned</span></h2>
 <p>Filter by recorded outcome. Keep both attempts, original order and timestamps. Never retry on open.</p>
 <div class="stage"><div class="app e2"><div class="e2-title"><div class="e2-line"><strong>Improve invoice exports</strong></div><div class="e2-line e2-end"><span class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg> Session</span><span class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-activity"/></svg> Activity</span></div></div><div class="sc-layout"><div class="sc-stack sc-context"><div class="sc-bubble">Add a date range to invoice exports and check the CSV download.</div><div class="e2-line"><svg class="ic" aria-hidden="true"><use href="#i-agent"/></svg><b>Orbyn</b><div class="e2-line e2-end"><div class="e2-caption">12:23–13:31</div></div></div><div class="e2-line"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Worked for 1h 8m<div class="e2-line e2-end"><span class="e2-warn">Paused</span></div></div><div class="sc-block sc-stack"><div class="e2-line"><b>Active plan</b><div class="e2-line e2-end">5 of 6 complete</div></div><div class="sc-progress"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="sc-steps"><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow">Review the export flow</div></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow">Add date controls</div></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow">Validate the selected range</div></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow">Connect the CSV download</div></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div class="e2-grow">Run export tests</div></div><div class="sc-step"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><div class="e2-grow">Update the CSV fixture and verify the download</div></div></div><div class="sc-note"><b class="e2-warn">Step 6 blocked</b><div class="e2-caption">Review both failed edits to invoices.csv before retrying.</div></div><div class="e2-line"><span class="ghost">See failed edits in Activity</span></div></div><div class="">The date range is connected. Tests caught a mismatch in the sample CSV. Both edits failed, so the download still needs verification.</div></div><div class="sc-stack"><div class="e2-line"><strong>Activity</strong><div class="e2-line e2-end"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></div></div><div class="e2-caption">Entire thread ▾ · 09:00–13:31</div><div class="e2-line"><span class="e2-text">Overview</span><span class="e2-text e2-selected">All events</span></div><div class="e2-input">Search activity</div><div class="sc-pair"><div class="sc-block sc-stack"><div class="sc-heading">534</div><div class="e2-caption">Tool calls</div></div><div class="sc-block sc-stack"><div class="sc-heading">4h 31m</div><div class="e2-caption">First to last call, including gaps</div></div></div><div class="e2-line"><b>Failures · 2 matching calls · 534 in thread</b><div class="e2-line e2-end"><span class="ghost">Clear filter</span></div></div><div class="sc-alert"><div class="e2-line"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><b>Edit failed · invoices.csv</b><div class="e2-line e2-end">13:31</div></div><div class="e2-error">Show details</div><div class="e2-caption">Attempt 2 · Edit</div></div><div class="sc-code">fixtures/invoices.csv</div><div class="">Output wasn’t kept for this call. Cause unknown.</div><div class="e2-line"><span class="ghost">Inspect stored item</span><span class="ghost">Locate original event</span></div><div class="sc-alert"><div class="e2-line"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><b>Edit failed · invoices.csv</b><div class="e2-line e2-end">13:29</div></div><div class="e2-error">Show details</div><div class="e2-caption">Attempt 1 · Edit</div></div><div class="sc-code">fixtures/invoices.csv</div><div class="">Output wasn’t kept for this call. Cause unknown.</div><div class="sc-actions"><span class="btn">Back to step 6</span></div></div></div></div></div>
+</section>
+<section id="eng2-plan-receipt">
+<h2>Activity · Solo plan receipt <span class="sbb-label">Planned</span></h2>
+<p>Check which revision reached the adapter at each start. A prepared prompt alone leaves inclusion unconfirmed.</p>
+<div class="stage"><div class="app e2">
+<div class="e2-title"><div class="e2-line"><strong>Check invoice dates</strong></div><div class="e2-line e2-end"><span class="ghost">Session</span></div></div>
+<div class="sc-layout"><div class="sc-stack sc-context"><div class="sc-bubble">Check the invoice dates and verify the exported CSV.</div>
+<div class="e2-line"><svg class="ic" aria-hidden="true"><use href="#i-agent"/></svg><b>Orbyn</b></div><div>Two edits failed. Review the invoice dates before changing the export.</div></div>
+<div class="sc-stack"><div class="sc-heading">Activity</div>
+<div class="e2-line"><b>Entire thread</b><div class="e2-end e2-caption">09:00–13:31</div></div>
+<div class="e2-input" aria-label="Search activity">Plan revision</div>
+<div class="e2-line"><span class="e2-mark">All</span><div class="e2-end">Commands · Edits · Failures</div></div>
+<div class="sc-block sc-stack"><div><b>Plan revision 2 · Included</b>
+<div class="e2-caption">Attempt 2 · Constraints masked</div></div>
+<details open><summary>Plan receipt</summary>
+<div class="sc-note">The adapter started with this plan revision. This does not confirm model understanding or verification.</div></details>
+</div>
+<div class="sc-block sc-stack"><div><b>Plan revision 2 · Prepared</b>
+<div class="e2-caption">Attempt 1 · Inclusion unconfirmed</div></div>
+<details><summary>Plan receipt</summary></details>
+</div>
+</div></div></div></div>
 </section>
 <section id="eng2-skill-loaded">
 <h2>Activity · Loaded skill <span class="sbb-label">Planned</span></h2><p>Show only a recorded skill load. Include its source, content digest and known library revision.</p>

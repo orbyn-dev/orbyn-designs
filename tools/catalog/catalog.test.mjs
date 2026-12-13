@@ -379,3 +379,28 @@ test("Quick jump opens the matching plan step with focus and leaves progress int
   assert.match(destination, /Checklist[\s\S]*class="sc-step e2-focus" tabindex="-1"[^\n]*aria-label="Open"[^\n]*Resolve two failed date edits/);
   assert.equal(destination.match(/class="sc-step e2-focus"/g)?.length, 1);
 });
+
+test("Solo plan receipts distinguish preparation from adapter start on each attempt", () => {
+  const read = (file) => fs.readFileSync(new URL("../../" + file, import.meta.url), "utf8");
+  const id = "eng2-plan-receipt";
+  const html = read("artifacts/engineer-designs.html");
+  const brief = "briefs/engineering-design-match/";
+  assert.equal(read(brief + "ids.txt").split(/\r?\n/).filter((line) => line === id).length, 1);
+  assert.ok(read(brief + "BRIEF.md").includes("engineer-designs.html#" + id));
+  assert.ok(html.includes('href="#' + id + '"'));
+  const start = html.indexOf('<section id="' + id + '">');
+  const end = html.indexOf("</section>", start);
+  assert.ok(start >= 0 && end > start);
+  const { frames } = parseArtifact(html.slice(start, end + "</section>".length), {
+    product: "engineer", artifact: "engineer-designs",
+  });
+  const receipt = frames.get(id).split('aria-label="Search activity">Plan revision')[1];
+  assert.deepEqual(receipt.match(/Plan revision 2 · \w+|Attempt \d · [^<]+/g), [
+    "Plan revision 2 · Included", "Attempt 2 · Constraints masked",
+    "Plan revision 2 · Prepared", "Attempt 1 · Inclusion unconfirmed",
+  ]);
+  assert.equal(receipt.match(/<summary>Plan receipt<\/summary>/g)?.length, 2);
+  assert.match(receipt, /<details open>[\s\S]*<details>/);
+  assert.match(receipt, /The adapter started with this plan revision\. This does not confirm model understanding or verification\./);
+  assert.doesNotMatch(receipt, /Improve invoice exports|plan_id|run_id|thread_id|Passed|Succeeded/);
+});
