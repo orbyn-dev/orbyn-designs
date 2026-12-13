@@ -3020,6 +3020,144 @@ section h2 .pill.planned{height:22px;padding:0 9px;font-size:11.5px;margin-left:
 .p606-sem-path{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--line);font-family:var(--mono);font-variant-ligatures:none;font-size:10.5px;color:var(--t3);flex-wrap:wrap}
 @media (max-width:980px){.p606-s23-grid{grid-template-columns:1fr}}
 /* Workspace layout comparisons. The old states are retained for review only. */
+
+/* Crew goals · snapshot of an interactive Team run, common clock for all task rows. */
+.app.cg-demo{--color-text:var(--t1);--color-textSoft:var(--t2);--color-muted:var(--t3);--color-selected:var(--sel);--color-border:var(--line);--color-borderStrong:var(--line2);--color-surface:var(--main);--color-sunken:var(--bg);--color-green:#046c4e;--color-blue:#1d4ed8;--color-warnText:#8f5004;--color-danger:var(--red);--color-focus:var(--color-blue);--color-hover:var(--raise);--text-small:13px;--text-lead:15px;--text-meta:12px;--font-mono:var(--mono);--radius-lg:12px;width:1440px;height:auto;display:flex;position:relative;background:var(--main);line-height:1.5}
+.app.cg-demo[data-th="dark"]{--color-green:#34d399;--color-blue:#60a5fa;--color-warnText:var(--amber)}
+.app.cg-demo[data-th="dim"]{--color-green:#6ee7b7;--color-blue:#93c5fd;--color-warnText:var(--amber)}
+.app.cg-demo.cg-phone{width:320px}
+/* The design gallery has a 1200px canvas. Keep the complete desktop frame in its preview. */
+section[id^="crew-goal-"][id$="-wide"] .cg-demo{zoom:.82}
+section[id^="crew-goal-"][id$="-narrow"]{max-width:340px}
+.cg-demo .cg-side{flex:0 0 224px;padding:12px 10px;background:var(--bg);border-right:1px solid var(--line);color:var(--t2);font-size:12px}
+.cg-side>div{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:7px;margin-bottom:3px}
+.cg-side .cgd-picked{background:var(--sel);color:var(--t1)}
+.cg-side .cgd-search{background:var(--main);margin-block:10px 8px}
+.cg-side .cgd-space{margin-top:22px}
+.cg-side .cgd-child{padding-left:25px}
+.cg-demo .cg-main{flex:1;min-width:0}
+.cg-demo .cgd-bar,.cg-demo .cgd-tabs,.cg-demo .cgd-filters,.cg-demo .cgd-button,.cg-demo .cgd-select,.cg-demo .cgd-seg,.cg-demo .cgd-foot{display:flex;align-items:center;gap:6px}
+.cg-demo .cgd-bar{padding:7px 28px;border-bottom:1px solid var(--line);gap:12px;flex-wrap:wrap}
+.cg-demo .cgd-name{font-size:22px;font-weight:500;line-height:1.25}
+.cg-demo .cgd-select{border:1px solid var(--line2);border-radius:8px;background:var(--bg);font-size:12px;padding:4px 10px;width:240px;max-width:100%;justify-content:space-between}
+.cg-demo .cgd-tabs>span{display:inline-flex;align-items:center;gap:6px;padding:0 11px;height:28px;border-radius:8px;font-size:12px;color:var(--t2)}
+.cg-demo .cgd-tabs .cgd-active,.cg-demo .cgd-filters .cgd-active{background:var(--sel);color:var(--t1)}
+.cgd-tabs b{font-size:11px;font-weight:500;padding:0 6px;background:var(--main);border-radius:20px}
+.cg-demo .cgd-button{font-size:13px;border:1px solid var(--line2);border-radius:9px;padding:0 10px;min-height:28px;justify-content:center;font-weight:500;white-space:nowrap}
+.cg-demo .cgd-primary{background:var(--btn);color:var(--btnt);margin-left:auto}
+.cg-demo .cgd-body{padding:24px 32px}
+.cg-demo .cgd-filters{margin-bottom:20px}
+.cg-demo .cgd-filters>span{font-size:12px;border:1px solid var(--line2);border-radius:20px;padding:0 11px;line-height:26px}
+.cg-demo .cgd-seg{padding:2px;border-radius:9px;background:var(--bg);font-size:12px;color:var(--t2);gap:0}
+.cg-demo .cgd-seg>span{padding:3px 10px;border-radius:7px}
+.cg-demo .cgd-seg .cgd-active{background:var(--main);box-shadow:0 0 0 1px var(--line2);color:var(--t1)}
+.cg-demo button{font-family:inherit}
+.cg-demo .cg-back{font:inherit}
+.cg-demo .cg-row{line-height:1.45}
+.cg-demo .cg-axis{font-size:12px}
+.cg-demo .cgd-chrome{display:flex;align-items:center;gap:20px;padding:0 22px;height:44px}
+.cg-demo.cg-phone .cgd-bar{gap:12px;display:block}
+.cg-demo.cg-phone .cgd-bar>*+*{margin-top:12px}
+.cg-demo.cg-phone .cgd-bar .cgd-primary{margin-top:0;width:fit-content}
+.cg-demo.cg-phone .cgd-body{padding:16px}
+.cg-demo.cg-phone .cgd-button{min-height:36px}
+.cg-demo.cg-phone .cgd-tabs>span,.cg-demo.cg-phone .cgd-filters>span{height:44px;display:flex;align-items:center}
+.cg-demo .cgd-shade{display:grid;place-items:center;min-height:600px;background:color-mix(in srgb,var(--btn) 19%,var(--bg));width:100%;padding:16px}
+.cg-demo .cgd-dialog{width:min(440px,100%);min-width:0;background:var(--main);box-shadow:0 16px 48px rgb(0 0 0 / 15%),0 0 0 1px var(--line2);border-radius:16px;padding:20px 22px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;overflow-wrap:anywhere}
+.cg-demo .cgd-dialog strong{font-size:16px;font-weight:500}
+.cg-demo .cgd-dialog p,.cg-demo .cgd-dialog small{margin:0;color:var(--t2)}
+.cg-demo .cgd-dialog label{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;font-weight:500}
+.cg-demo .cgd-dialog input,.cg-demo .cgd-dialog textarea,.cg-demo .cgd-dialog select{width:100%;min-width:0;font:400 13px/1.5 var(--sans);border-radius:8px;border:1px solid var(--line2);background:var(--main);padding:7px 10px;color:var(--t1);resize:none;opacity:1}
+.cg-demo .cgd-dialog small{font-size:12px;font-weight:400}
+.cg-demo .cgd-foot{justify-content:flex-end;flex-wrap:wrap}
+.cg-demo .cgd-foot .cgd-primary{margin-left:0}
+.cg-demo .cgd-foot .cgd-button:first-child{border-color:transparent}
+.cg {
+  flex: none;
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+  color: var(--color-text);
+  font-size: var(--text-small);
+}
+.cg p, .cg .cgd-objective { margin: 0; }
+.cg .cgd-objective { font-size: var(--text-lead); font-weight: 600; }
+.cg-head, .cg-actions, .cg-options {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.cg-head, .cg-options { justify-content: space-between; }
+.cg-head > div:first-child { min-width: 0; flex: 1 1 18rem; }
+.cg-options select { max-width: 100%; min-width: 0; }
+.cg small, .cg-axis, .cg-reason { color: var(--color-textSoft); font-size: var(--text-meta); }
+.cg small, .cg-row strong { display: block; }
+.cg-grid, .cg-detail {
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-borderStrong);
+}
+.cg-grid { overflow: hidden; }
+.cg-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr) 7.25em;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  padding: 12px 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+button.cg-row {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--color-border);
+  background: transparent;
+}
+.cg-row:hover { background: var(--color-hover); }
+.cg-row[aria-pressed="true"] {
+  background: var(--color-selected);
+  box-shadow: inset 3px 0 var(--color-blue);
+}
+.cg-row:focus-visible, .cg-detail:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.cg-row > span { min-width: 0; }
+.cg-axis { padding-block: 8px; background: var(--color-sunken); }
+.cg-state { font-weight: 600; }
+.cg [data-state="failed"], .cg [data-state="interrupted"] { color: var(--color-danger); }
+.cg [data-state="waiting"], .cg [data-state="superseded"], .cg [data-state="paused"] { color: var(--color-warnText); }
+.cg [data-state="running"], .cg [data-state="recovering"] { color: var(--color-blue); }
+.cg [data-state="succeeded"] { color: var(--color-green); }
+.cg-times { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; gap: 4px; }
+.cg-track {
+  position: relative;
+  height: 26px;
+  background: repeating-linear-gradient(90deg, var(--color-border) 0 1px, transparent 1px 25%);
+  border-right: 1px solid var(--color-border);
+}
+.cg-track i { position: absolute; top: 6px; height: 14px; background: currentColor; border-radius: 4px; }
+.cg-track [data-state="queued"] { background: transparent; border: 1px dashed var(--color-muted); }
+.cg-detail, .cg-attempt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.cg-detail { padding: 12px 14px; scroll-margin: 14px; }
+.cg-attempt { padding-block: 6px; }
+.cg-attempt pre { margin: 0; padding: 10px; max-height: 14rem; overflow: auto; background: var(--color-sunken); white-space: pre-wrap; overflow-wrap: anywhere; font: var(--text-meta)/1.5 var(--font-mono); }
+.cg-back { justify-self: start; color: var(--color-blue); padding-block: 6px; background: transparent; border: 0; cursor: pointer; }
+@container (max-width: 36rem) {
+  .cg-row { grid-template-columns: minmax(0, 1fr) minmax(0, 7em); gap: 6px; padding: 10px; }
+  .cg-row > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  .cg-state { text-align: right; }
+  .cg-axis > :first-child, .cg-axis > :last-child { display: none; }
+  .cg-axis > :nth-child(2) { grid-row: 1; }
+  .cg-axis:has(.cg-reason) { display: none; }
+}
+
 .app.wl{width:fit-content;height:auto;display:flex;align-items:stretch;line-height:1.5;background:var(--main);border-radius:12px}
 .wl .wl-side{width:var(--side-w);padding:0 10px 14px;background:var(--bg);font-size:12px;overflow:hidden;box-shadow:inset -1px 0 var(--line)}
 .wl .wl-pane{position:relative;width:var(--pane-w);overflow:hidden;display:flex;flex-direction:column}
@@ -3490,7 +3628,13 @@ section h2 .pill.planned{height:22px;padding:0 9px;font-size:11.5px;margin-left:
     <div>
       <h1>Orbyn Engineer Designs</h1>
       <p class="lede">Every screen of Orbyn Engineering on sample data, ready to hand over: the three layouts, getting started, threads and the composer, the side-panel tabs and the terminal, the Pull requests, Usage and Scheduled tasks pages, the Skills row in every sidebar, the other builder tools (Memory, Review gate, Diagrams, Security audit and Inspect) only in their own feature frames, every state of each side-panel tab, the thread, tool calls, the terminal and the Pull requests pages, in a unified title bar, all 15 settings sections with every option, updates, dialogs, toasts, and the Orbyn account, pairing and phone screens. It uses the same tokens, sidebar, settings pane, rows, dialogs and auth cards as Orbyn Planner, so every Orbyn product feels like one family. Ink carries the interface, amber means you need to act, and red means something failed.</p>
-      <nav class="toc" aria-label="Screens"><a href="engineer-designs-2.html">More screens: page 2</a><a href="#layout-terminal-narrow">Terminal tabs · 440 px</a>
+      <nav class="toc" aria-label="Screens"><a href="engineer-designs-2.html">More screens: page 2</a><a href="#crew-goal-stages-narrow">Crew goal · Stages · 320 px</a>
+<a href="#crew-goal-stages-wide">Crew goal · Stages · 1440 px</a>
+<a href="#crew-goal-timeline-narrow">Crew goal · Timeline · 320 px</a>
+<a href="#crew-goal-timeline-wide">Crew goal · Timeline · 1440 px</a>
+<a href="#crew-goal-start-narrow">Start a Crew goal · 320 px</a>
+<a href="#crew-goal-start-wide">Start a Crew goal · 1440 px</a>
+<a href="#layout-terminal-narrow">Terminal tabs · 440 px</a>
 <a href="#layout-terminal-narrow-before">Terminal tabs · 440 px · Before</a>
 <a href="#layout-terminal-wide">Terminal tabs · 900 px</a>
 <a href="#layout-terminal-wide-before">Terminal tabs · 900 px · Before</a>
@@ -3558,6 +3702,167 @@ section h2 .pill.planned{height:22px;padding:0 9px;font-size:11.5px;margin-left:
     <div class="seg"><span>Theme</span><div role="group" aria-label="Theme" id="th">
       <button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button><button type="button" data-v="dim">Dim</button></div></div>
   </header>
+  <p class="group-h">Crew goals</p>
+<section id="crew-goal-stages-narrow">
+<h2>Crew goal · Stages · 320 px</h2>
+<p>See the decision behind each assignment. A new repair makes the earlier CSV result outdated. Keep that evidence available.</p>
+<div class="stage"><div class="app cg-demo cg-phone">
+
+<div class="cg-main">
+<div class="cgd-chrome"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></div>
+<div class="cgd-bar"><span class="cgd-name">Crew</span><span class="cgd-select">orbyn-engineering-app <span aria-hidden="true">⌄</span></span>
+<div class="cgd-tabs"><span>Team</span><span class="cgd-active">Activity <b>31</b></span><span>Inbox <b>2</b></span></div>
+<span class="cgd-button cgd-primary">+ Add bot</span></div>
+<div class="cgd-body"><div class="cgd-filters"><span class="cgd-active">All</span><span>Reviewer</span></div><div class="cg" role="region" aria-label="Parallel runs">
+<div class="cg-head"><div><small>Parallel runs · Active · Pull request</small><div class="cgd-objective">Improve invoice exports</div></div>
+<div class="cg-actions"><span class="cgd-button">Steer in chat</span><span class="cgd-button">Pause</span><span class="cgd-button">Stop</span></div></div>
+<p><strong>Acceptance</strong> · Export only rows in the account’s local date range and pass keyboard checks.</p>
+<div class="cg-options"><div class="cgd-seg"><span class="cgd-active">Stages</span><span class="">Timeline</span></div><small>Select a task for decisions and evidence.</small></div>
+<div class="cg-grid"><div class="cg-row cg-axis"><span>Task and owner</span><span class="cg-reason">Lead decision or prerequisite</span><span>Status</span></div>
+<button class="cg-row" type="button" aria-pressed="true" aria-disabled="true" tabindex="-1"><span><strong>Check CSV download</strong><small>Check · Mira</small></span><span class="cg-reason">Test the midnight cutoff in a second time zone.</span><span class="cg-state" data-state="superseded">Outdated</span></button>
+<button class="cg-row" type="button" aria-pressed="false" aria-disabled="true" tabindex="-1"><span><strong>Review changes</strong><small>Review</small></span><span class="cg-reason">Waiting for Check CSV download, Check documentation examples</span><span class="cg-state" data-state="waiting">Waiting</span></button>
+<button class="cg-row" type="button" aria-pressed="false" aria-disabled="true" tabindex="-1"><span><strong>Fix date boundary</strong><small>Build · Kai</small></span><span class="cg-reason">Use the account time zone instead of UTC before computing the upper bound.</span><span class="cg-state" data-state="recovering">Recovering</span></button>
+<button class="cg-row" type="button" aria-pressed="false" aria-disabled="true" tabindex="-1"><span><strong>Document date ranges</strong><small>Build · Rue</small></span><span class="cg-reason">Waiting for a project worker slot.</span><span class="cg-state" data-state="queued">Queued</span></button>
+<button class="cg-row" type="button" aria-pressed="false" aria-disabled="true" tabindex="-1"><span><strong>Check documentation examples</strong><small>Check</small></span><span class="cg-reason">Waiting for Document date ranges</span><span class="cg-state" data-state="waiting">Waiting</span></button>
+<button class="cg-row" type="button" aria-pressed="false" aria-disabled="true" tabindex="-1"><span><strong>Add date controls</strong><small>Build · Bea</small></span><span class="cg-reason">Validate the selected range before export.</span><span class="cg-state" data-state="succeeded">Passed</span></button>
+<button class="cg-row" type="button" aria-pressed="false" aria-disabled="true" tabindex="-1"><span><strong>Open pull request</strong><small>Deliver</small></span><span class="cg-reason">Waiting for Check CSV download, Review changes</span><span class="cg-state" data-state="waiting">Waiting</span></button>
+</div>
+<div class="cg-detail" role="region" aria-label="Task evidence"><strong>Check CSV download · Outdated</strong>
+<p>Needs Fix date boundary</p><div class="cg-attempt"><b>Attempt 1 · Mira · Failed</b><small>Codex · GPT-6 · medium effort</small><span>Test the midnight cutoff in a second time zone.</span>
+<small>Queued 13:08:00 · Started 13:09:00 · Ended 13:14:00</small><span>Outdated after a later change. A fresh result is needed.</span>
+<pre>tests/export.spec.ts:84 · 17 of 18 passed
+Expected 12 rows, received 13.</pre></div><span class="cg-back">Back to task ↑</span></div>
+</div></div></div>
+</div></div>
+</section>
+<section id="crew-goal-stages-wide">
+<h2>Crew goal · Stages · 1440 px</h2>
+<p>See the decision behind each assignment. A new repair makes the earlier CSV result outdated. Keep that evidence available.</p>
+<div class="stage"><div class="app cg-demo">
+<div class="cg-side" aria-hidden="true"><div><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></div><div class="cgd-search">Quick jump</div>
+<div class="cgd-picked">Crew</div><div>Pull requests</div><div>Workspace</div>
+<div class="cgd-space">Projects</div><div class="cgd-picked">All　 Active</div><div>Working</div>
+<div class="cgd-child">Tool calls, running</div><div class="cgd-child">Builder · Building app</div><div class="cgd-child">Reviewer · Queued</div>
+<div class="cgd-space">orbyn-engineering-app</div><div class="cgd-child">Add approval timeout</div><div class="cgd-child">Keep the checks running</div><div class="cgd-child">Fix login redirect</div></div>
+<div class="cg-main">
+
+<div class="cgd-bar"><span class="cgd-name">Crew</span><span class="cgd-select">orbyn-engineering-app <span aria-hidden="true">⌄</span></span>
+<div class="cgd-tabs"><span>Team</span><span class="cgd-active">Activity <b>31</b></span><span>Inbox <b>2</b></span></div>
+<span class="cgd-button cgd-primary">+ Add bot</span></div>
+<div class="cgd-body"><div class="cgd-filters"><span class="cgd-active">All</span><span>Reviewer</span></div><div class="cg" role="region" aria-label="Parallel runs">
+<div class="cg-head"><div><small>Parallel runs · Active · Pull request</small><div class="cgd-objective">Improve invoice exports</div></div>
+<div class="cg-actions"><span class="cgd-button">Steer in chat</span><span class="cgd-button">Pause</span><span class="cgd-button">Stop</span></div></div>
+<p><strong>Acceptance</strong> · Export only rows in the account’s local date range and pass keyboard checks.</p>
+<div class="cg-options"><div class="cgd-seg"><span class="cgd-active">Stages</span><span class="">Timeline</span></div><small>Select a task for decisions and evidence.</small></div>
+<div class="cg-grid"><div class="cg-row cg-axis"><span>Task and owner</span><span class="cg-reason">Lead decision or prerequisite</span><span>Status</span></div>
+<button class="cg-row" type="button" aria-pressed="true" aria-disabled="true" tabindex="-1"><span><strong>Check CSV download</strong><small>Check · Mira</small></span><span class="cg-reason">Test the midnight cutoff in a second time zone.</span><span class="cg-state" data-state="superseded">Outdated</span></button>
+<button class="cg-row" type="button" aria-pressed="false" aria-disabled="true" tabindex="-1"><span><strong>Review changes</strong><small>Review</small></span><span class="cg-reason">Waiting for Check CSV download, Check documentation examples</span><span class="cg-state" data-state="waiting">Waiting</span></button>
+<button class="cg-row" type="button" aria-pressed="false" aria-disabled="true" tabindex="-1"><span><strong>Fix date boundary</strong><small>Build · Kai</small></span><span class="cg-reason">Use the account time zone instead of UTC before computing the upper bound.</span><span class="cg-state" data-state="recovering">Recovering</span></button>
+<button class="cg-row" type="button" aria-pressed="false" aria-disabled="true" tabindex="-1"><span><strong>Document date ranges</strong><small>Build · Rue</small></span><span class="cg-reason">Waiting for a project worker slot.</span><span class="cg-state" data-state="queued">Queued</span></button>
+<button class="cg-row" type="button" aria-pressed="false" aria-disabled="true" tabindex="-1"><span><strong>Check documentation examples</strong><small>Check</small></span><span class="cg-reason">Waiting for Document date ranges</span><span class="cg-state" data-state="waiting">Waiting</span></button>
+<button class="cg-row" type="button" aria-pressed="false" aria-disabled="true" tabindex="-1"><span><strong>Add date controls</strong><small>Build · Bea</small></span><span class="cg-reason">Validate the selected range before export.</span><span class="cg-state" data-state="succeeded">Passed</span></button>
+<button class="cg-row" type="button" aria-pressed="false" aria-disabled="true" tabindex="-1"><span><strong>Open pull request</strong><small>Deliver</small></span><span class="cg-reason">Waiting for Check CSV download, Review changes</span><span class="cg-state" data-state="waiting">Waiting</span></button>
+</div>
+<div class="cg-detail" role="region" aria-label="Task evidence"><strong>Check CSV download · Outdated</strong>
+<p>Needs Fix date boundary</p><div class="cg-attempt"><b>Attempt 1 · Mira · Failed</b><small>Codex · GPT-6 · medium effort</small><span>Test the midnight cutoff in a second time zone.</span>
+<small>Queued 13:08:00 · Started 13:09:00 · Ended 13:14:00</small><span>Outdated after a later change. A fresh result is needed.</span>
+<pre>tests/export.spec.ts:84 · 17 of 18 passed
+Expected 12 rows, received 13.</pre></div><span class="cg-back">Back to task ↑</span></div>
+</div></div></div>
+</div></div>
+</section>
+<section id="crew-goal-timeline-narrow">
+<h2>Crew goal · Timeline · 320 px</h2>
+<p>Show every attempt on the same local clock. The documentation task is queued. The reviewer still needs two checks.</p>
+<div class="stage"><div class="app cg-demo cg-phone">
+
+<div class="cg-main">
+<div class="cgd-chrome"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></div>
+<div class="cgd-bar"><span class="cgd-name">Crew</span><span class="cgd-select">orbyn-engineering-app <span aria-hidden="true">⌄</span></span>
+<div class="cgd-tabs"><span>Team</span><span class="cgd-active">Activity <b>31</b></span><span>Inbox <b>2</b></span></div>
+<span class="cgd-button cgd-primary">+ Add bot</span></div>
+<div class="cgd-body"><div class="cgd-filters"><span class="cgd-active">All</span><span>Reviewer</span></div><div class="cg" role="region" aria-label="Parallel runs">
+<div class="cg-head"><div><small>Parallel runs · Active · Pull request</small><div class="cgd-objective">Improve invoice exports</div></div>
+<div class="cg-actions"><span class="cgd-button">Steer in chat</span><span class="cgd-button">Pause</span><span class="cgd-button">Stop</span></div></div>
+<p><strong>Acceptance</strong> · Export only rows in the account’s local date range and pass keyboard checks.</p>
+<div class="cg-options"><div class="cgd-seg"><span class="">Stages</span><span class="cgd-active">Timeline</span></div><small>Local time · Dashed bars show time in queue.</small></div>
+<div class="cg-grid"><div class="cg-row cg-axis"><span>Task and owner</span><span class="cg-times"><span>13:00:00</span><span>13:20:00</span></span><span>Status</span></div>
+<button class="cg-row" type="button" aria-pressed="true" aria-disabled="true" tabindex="-1"><span><strong>Check CSV download</strong><small>Check · Mira</small></span><span class="cg-track" aria-hidden="true"><i data-state="queued" style="left:40%;width:5%"></i><i data-state="failed" style="left:45%;width:25%"></i></span><span class="cg-state" data-state="superseded">Outdated</span></button>
+<button class="cg-row" type="button" aria-pressed="false" aria-disabled="true" tabindex="-1"><span><strong>Review changes</strong><small>Review</small></span><span class="cg-reason">Waiting for Check CSV download, Check documentation examples</span><span class="cg-state" data-state="waiting">Waiting</span></button>
+<button class="cg-row" type="button" aria-pressed="false" aria-disabled="true" tabindex="-1"><span><strong>Fix date boundary</strong><small>Build · Kai</small></span><span class="cg-track" aria-hidden="true"><i data-state="queued" style="left:0%;width:10%"></i><i data-state="succeeded" style="left:10%;width:30%"></i><i data-state="queued" style="left:75%;width:5%"></i><i data-state="running" style="left:80%;width:20%"></i></span><span class="cg-state" data-state="recovering">Recovering</span></button>
+<button class="cg-row" type="button" aria-pressed="false" aria-disabled="true" tabindex="-1"><span><strong>Document date ranges</strong><small>Build · Rue</small></span><span class="cg-track" aria-hidden="true"><i data-state="queued" style="left:90%;width:10%"></i></span><span class="cg-state" data-state="queued">Queued</span></button>
+<button class="cg-row" type="button" aria-pressed="false" aria-disabled="true" tabindex="-1"><span><strong>Check documentation examples</strong><small>Check</small></span><span class="cg-reason">Waiting for Document date ranges</span><span class="cg-state" data-state="waiting">Waiting</span></button>
+<button class="cg-row" type="button" aria-pressed="false" aria-disabled="true" tabindex="-1"><span><strong>Add date controls</strong><small>Build · Bea</small></span><span class="cg-track" aria-hidden="true"><i data-state="queued" style="left:0%;width:5%"></i><i data-state="succeeded" style="left:5%;width:30%"></i></span><span class="cg-state" data-state="succeeded">Passed</span></button>
+<button class="cg-row" type="button" aria-pressed="false" aria-disabled="true" tabindex="-1"><span><strong>Open pull request</strong><small>Deliver</small></span><span class="cg-reason">Waiting for Check CSV download, Review changes</span><span class="cg-state" data-state="waiting">Waiting</span></button>
+</div>
+<div class="cg-detail" role="region" aria-label="Task evidence"><strong>Check CSV download · Outdated</strong>
+<p>Needs Fix date boundary</p><div class="cg-attempt"><b>Attempt 1 · Mira · Failed</b><small>Codex · GPT-6 · medium effort</small><span>Test the midnight cutoff in a second time zone.</span>
+<small>Queued 13:08:00 · Started 13:09:00 · Ended 13:14:00</small><span>Outdated after a later change. A fresh result is needed.</span>
+<pre>tests/export.spec.ts:84 · 17 of 18 passed
+Expected 12 rows, received 13.</pre></div><span class="cg-back">Back to task ↑</span></div>
+</div></div></div>
+</div></div>
+</section>
+<section id="crew-goal-timeline-wide">
+<h2>Crew goal · Timeline · 1440 px</h2>
+<p>Show every attempt on the same local clock. The documentation task is queued. The reviewer still needs two checks.</p>
+<div class="stage"><div class="app cg-demo">
+<div class="cg-side" aria-hidden="true"><div><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></div><div class="cgd-search">Quick jump</div>
+<div class="cgd-picked">Crew</div><div>Pull requests</div><div>Workspace</div>
+<div class="cgd-space">Projects</div><div class="cgd-picked">All　 Active</div><div>Working</div>
+<div class="cgd-child">Tool calls, running</div><div class="cgd-child">Builder · Building app</div><div class="cgd-child">Reviewer · Queued</div>
+<div class="cgd-space">orbyn-engineering-app</div><div class="cgd-child">Add approval timeout</div><div class="cgd-child">Keep the checks running</div><div class="cgd-child">Fix login redirect</div></div>
+<div class="cg-main">
+
+<div class="cgd-bar"><span class="cgd-name">Crew</span><span class="cgd-select">orbyn-engineering-app <span aria-hidden="true">⌄</span></span>
+<div class="cgd-tabs"><span>Team</span><span class="cgd-active">Activity <b>31</b></span><span>Inbox <b>2</b></span></div>
+<span class="cgd-button cgd-primary">+ Add bot</span></div>
+<div class="cgd-body"><div class="cgd-filters"><span class="cgd-active">All</span><span>Reviewer</span></div><div class="cg" role="region" aria-label="Parallel runs">
+<div class="cg-head"><div><small>Parallel runs · Active · Pull request</small><div class="cgd-objective">Improve invoice exports</div></div>
+<div class="cg-actions"><span class="cgd-button">Steer in chat</span><span class="cgd-button">Pause</span><span class="cgd-button">Stop</span></div></div>
+<p><strong>Acceptance</strong> · Export only rows in the account’s local date range and pass keyboard checks.</p>
+<div class="cg-options"><div class="cgd-seg"><span class="">Stages</span><span class="cgd-active">Timeline</span></div><small>Local time · Dashed bars show time in queue.</small></div>
+<div class="cg-grid"><div class="cg-row cg-axis"><span>Task and owner</span><span class="cg-times"><span>13:00:00</span><span>13:20:00</span></span><span>Status</span></div>
+<button class="cg-row" type="button" aria-pressed="true" aria-disabled="true" tabindex="-1"><span><strong>Check CSV download</strong><small>Check · Mira</small></span><span class="cg-track" aria-hidden="true"><i data-state="queued" style="left:40%;width:5%"></i><i data-state="failed" style="left:45%;width:25%"></i></span><span class="cg-state" data-state="superseded">Outdated</span></button>
+<button class="cg-row" type="button" aria-pressed="false" aria-disabled="true" tabindex="-1"><span><strong>Review changes</strong><small>Review</small></span><span class="cg-reason">Waiting for Check CSV download, Check documentation examples</span><span class="cg-state" data-state="waiting">Waiting</span></button>
+<button class="cg-row" type="button" aria-pressed="false" aria-disabled="true" tabindex="-1"><span><strong>Fix date boundary</strong><small>Build · Kai</small></span><span class="cg-track" aria-hidden="true"><i data-state="queued" style="left:0%;width:10%"></i><i data-state="succeeded" style="left:10%;width:30%"></i><i data-state="queued" style="left:75%;width:5%"></i><i data-state="running" style="left:80%;width:20%"></i></span><span class="cg-state" data-state="recovering">Recovering</span></button>
+<button class="cg-row" type="button" aria-pressed="false" aria-disabled="true" tabindex="-1"><span><strong>Document date ranges</strong><small>Build · Rue</small></span><span class="cg-track" aria-hidden="true"><i data-state="queued" style="left:90%;width:10%"></i></span><span class="cg-state" data-state="queued">Queued</span></button>
+<button class="cg-row" type="button" aria-pressed="false" aria-disabled="true" tabindex="-1"><span><strong>Check documentation examples</strong><small>Check</small></span><span class="cg-reason">Waiting for Document date ranges</span><span class="cg-state" data-state="waiting">Waiting</span></button>
+<button class="cg-row" type="button" aria-pressed="false" aria-disabled="true" tabindex="-1"><span><strong>Add date controls</strong><small>Build · Bea</small></span><span class="cg-track" aria-hidden="true"><i data-state="queued" style="left:0%;width:5%"></i><i data-state="succeeded" style="left:5%;width:30%"></i></span><span class="cg-state" data-state="succeeded">Passed</span></button>
+<button class="cg-row" type="button" aria-pressed="false" aria-disabled="true" tabindex="-1"><span><strong>Open pull request</strong><small>Deliver</small></span><span class="cg-reason">Waiting for Check CSV download, Review changes</span><span class="cg-state" data-state="waiting">Waiting</span></button>
+</div>
+<div class="cg-detail" role="region" aria-label="Task evidence"><strong>Check CSV download · Outdated</strong>
+<p>Needs Fix date boundary</p><div class="cg-attempt"><b>Attempt 1 · Mira · Failed</b><small>Codex · GPT-6 · medium effort</small><span>Test the midnight cutoff in a second time zone.</span>
+<small>Queued 13:08:00 · Started 13:09:00 · Ended 13:14:00</small><span>Outdated after a later change. A fresh result is needed.</span>
+<pre>tests/export.spec.ts:84 · 17 of 18 passed
+Expected 12 rows, received 13.</pre></div><span class="cg-back">Back to task ↑</span></div>
+</div></div></div>
+</div></div>
+</section>
+<section id="crew-goal-start-narrow">
+<h2>Start a Crew goal · 320 px</h2>
+<p>Choose /crew-goal from Team chat. Keep changes local by default. Only Start goal sends the request.</p>
+<div class="stage"><div class="app cg-demo cg-phone">
+<div class="cgd-shade"><div class="cgd-dialog" role="dialog" aria-label="Run a Crew goal">
+<strong>Run a Crew goal</strong><p>Full Autopilot assigns work, checks results and requests an independent review. Project limits and approvals still apply.</p>
+<label>Objective<input value="Improve invoice exports" readonly></label>
+<label>Acceptance checks<textarea rows="3" readonly>Pass CSV and date tests</textarea><small>What must be true before the work is done?</small></label>
+<label>Delivery<select disabled><option>Keep changes local</option><option>Open a pull request</option><option>Merge after required checks and approvals</option></select></label>
+<div class="cgd-foot"><span class="cgd-button">Cancel</span><span class="cgd-button cgd-primary">Start goal</span></div></div></div>
+</div></div>
+</section>
+<section id="crew-goal-start-wide">
+<h2>Start a Crew goal · 1440 px</h2>
+<p>Choose /crew-goal from Team chat. Keep changes local by default. Only Start goal sends the request.</p>
+<div class="stage"><div class="app cg-demo">
+<div class="cgd-shade"><div class="cgd-dialog" role="dialog" aria-label="Run a Crew goal">
+<strong>Run a Crew goal</strong><p>Full Autopilot assigns work, checks results and requests an independent review. Project limits and approvals still apply.</p>
+<label>Objective<input value="Improve invoice exports" readonly></label>
+<label>Acceptance checks<textarea rows="3" readonly>Pass CSV and date tests</textarea><small>What must be true before the work is done?</small></label>
+<label>Delivery<select disabled><option>Keep changes local</option><option>Open a pull request</option><option>Merge after required checks and approvals</option></select></label>
+<div class="cgd-foot"><span class="cgd-button">Cancel</span><span class="cgd-button cgd-primary">Start goal</span></div></div></div>
+</div></div>
+</section>
   <p class="group-h">Workspace layout</p>
 <section id="layout-terminal-narrow">
 <h2>Terminal tabs · 440 px <span class="sbb-label">After</span></h2>

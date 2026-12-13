@@ -68,6 +68,18 @@ confirms acceptance or changes the checklist. A stale active assignment without 
 is blocked. **View Crew task** opens that exact task. **Retry handoffs** retries a failed read only. Warn
 before detaching if work may continue. Never send another handoff while the assignment read is unresolved.
 
+## Crew goals
+
+[Compare the goal frames](../../artifacts/engineer-designs.html#crew-goal-stages-narrow) in Light, Dark and Dim. Each pair shows the same control at 320 and 1440 px. The activity frames extend vertically to show the evidence below the fold. Run times are illustrative.
+
+| Frames | What to match |
+| --- | --- |
+| `crew-goal-start-narrow`, `crew-goal-start-wide` | Team chat offers `/crew-goal` in the slash picker. Use the existing dialog with a 440 px maximum width and 16 px viewport margins. Focus Objective. Keep changes local by default. Preserve entries after a refusal. Cancel or Escape returns to the composer without starting work. |
+| `crew-goal-stages-narrow`, `crew-goal-stages-wide` | See parallel runs opens the matching thread in Crew → Activity. Put the goal above the Reviewer ledger. Keep the objective, acceptance checks and delivery visible beside the controls. Stack controls when the title and actions cannot share a line. Use a single full-width decision below task and status when the container is at most 36 rem. Use text for every status. |
+| `crew-goal-timeline-narrow`, `crew-goal-timeline-wide` | Preserve the selected task when switching views. Map all attempts to a single time axis. Show the queue with a dashed outline and each execution as its own solid bar. Leave missing intervals unknown. Retain the prerequisite names for waiting steps. Selecting a task focuses its evidence, including superseded attempts. Up and Down move between tasks. Escape in the evidence returns focus to the selected row. |
+
+Pause holds new assignments while admitted work may finish. Stop opens a confirmation naming the goal. Steer in chat returns to the same thread. Keep control failures visible and allow recovery without losing the current selection.
+
 ## Team setup in chat
 
 [Compare Team setup](../../artifacts/engineer-designs.html#layout-team-narrow) in Light, Dark and Dim.
