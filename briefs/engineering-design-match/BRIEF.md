@@ -221,7 +221,11 @@ Settings strip scroll to the active destination. Preserve the shell, platform re
 The face reference uses the existing six states. Small 16 and 24 px icons stay quiet. At 32, 48 and 64 px,
 use staggered blinks, gaze and the existing compacting pulse. A fresh assignment focuses for 320 ms,
 a request looks up for 420 ms and holds, and a confirmed success smiles and nods for 560 ms.
-Only demonstrate a paired 640 ms handoff when both participants are visible and the handoff is explicit.
+In the thread’s Active bots strip, show two 28 px faces with status dots. Ada remains “Building” and Lee
+remains “Queued”. A live direct dispatch to one bot’s queue triggers a 360 ms glance, then a 360 ms nod
+starting at 280 ms. This confirms queueing only. Acceptance and completion require separate evidence.
+Match both visible participants by distinct bot IDs in the same thread. Never pair by role in the Team roster.
+Skip both reactions for missing, hidden, blocked or retired participants, snapshots and replayed task IDs.
 Suppress movement offscreen and under reduced motion. Keep the text visible in every state.
 
 ## Crew Futures · Planned · Pass 610
