@@ -647,3 +647,41 @@ test("Crew Next-Gen Harness Pass 614 frame IDs match the gallery, navigation and
   check("BRIEF.md interaction rows", tableIds(brief));
   check("ids.txt", read("briefs/engineering-design-match/ids.txt").split(/\r?\n/).map((id) => id.trim()));
 });
+
+test("Right sidebar streamlined pill tabs frame registers 8-tab launcher and empty state", () => {
+  const read = (file) => fs.readFileSync(new URL("../../" + file, import.meta.url), "utf8");
+  const id = "eng2-right-sidebar";
+  const html = read("artifacts/engineer-designs.html");
+  const brief = "briefs/engineering-design-match/";
+  assert.equal(read(brief + "ids.txt").split(/\r?\n/).filter((line) => line === id).length, 1);
+  assert.ok(read(brief + "BRIEF.md").includes("engineer-designs.html#" + id));
+  assert.ok(html.includes('href="#' + id + '"'));
+
+  const start = html.indexOf('<section id="' + id + '">');
+  const end = html.indexOf("</section>", start);
+  assert.ok(start >= 0 && end > start);
+  const { frames } = parseArtifact(html.slice(start, end + "</section>".length), {
+    product: "engineer",
+    artifact: "engineer-designs",
+  });
+  const frame = frames.get(id);
+  assert.ok(frame);
+
+  // 3 panels present
+  assert.match(frame, /520 px · Pill tab strip &amp; Changes/);
+  assert.match(frame, /320 px · Narrow overflow &amp; launcher/);
+  assert.match(frame, /380 px · Empty state/);
+
+  // Launcher menu has 2 sections with the 8 streamlined built-in tabs + Open file… and none of the 6 removed tabs
+  const launcher = frame.split('aria-label="Open a workspace tab"')[1].split("</div>\n      </div>")[0];
+  for (const label of ["Primary", "Changes", "Open file…", "Terminal", "Browser", "Review", "Secondary", "Activity", "Tools", "Crew", "Devices"]) {
+    assert.ok(launcher.includes(label), `launcher missing ${label}`);
+  }
+  for (const removed of ["Details", "Memory", "Side chat", "Linked threads", "Library", "Review gate"]) {
+    assert.doesNotMatch(launcher, new RegExp(`>${removed}<`));
+  }
+
+  // Empty state has calm heading and 4 quick-open buttons
+  const empty = frame.split('aria-label="Empty right sidebar"')[1];
+  assert.match(empty, /Open a workspace tool[\s\S]*Changes[\s\S]*Terminal[\s\S]*Browser[\s\S]*Activity/);
+});
