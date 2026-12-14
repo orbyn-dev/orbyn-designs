@@ -76,6 +76,8 @@ def validate_tokens(tokens):
 
     meta = tokens["meta"]
     assert meta["branch"] == "native-gpui-redesign", meta["branch"]
+    assert meta["pillStyle"] == "borderless-soft-fill", meta.get("pillStyle")
+    assert meta["iconContract"] == {"strokeWidthPx": 1, "style": "crisp-hairline"}, meta.get("iconContract")
     fonts = meta["fonts"]
     assert fonts["ui"] == "Geist", fonts["ui"]
     assert fonts["mono"] == "JetBrains Mono", fonts["mono"]
@@ -89,12 +91,14 @@ def validate_tokens(tokens):
         assert set(th["text"].keys()) >= {"t1", "t2", "t3", "t4"}
         assert set(th["button"].keys()) >= {"btn", "btnt"}
         assert set(th["semantic"].keys()) >= {
-            "accent", "accentBg", "accentBorder",
-            "green", "greenBg", "greenBorder",
-            "amber", "amberBg", "amberBorder",
-            "red", "redBg", "redBorder",
+            "accent", "accentBg",
+            "green", "greenBg",
+            "amber", "amberBg",
+            "red", "redBg",
             "purple", "purpleBg",
         }
+        forbidden_borders = {"accentBorder", "greenBorder", "amberBorder", "redBorder"} & set(th["semantic"].keys())
+        assert not forbidden_borders, f"{th_name}: forbidden colored-border pill tokens: {sorted(forbidden_borders)}"
         assert set(th["roles"].keys()) >= {"chief", "builder", "reviewer", "researcher"}
         assert set(th["shadows"].keys()) >= {"popover", "sheet", "card"}
 
@@ -109,7 +113,9 @@ def validate_tokens(tokens):
     assert plat["windows"]["shortcutGlyph"] == "Ctrl"
 
     lay = tokens["layout"]
-    assert lay["radii"] == [4, 6, 8, 10, 12, 14, 999]
+    assert lay["radii"] == [4, 6, 8, 10, 12, 14, 20, 999]
+    assert lay["composerRadius"] == 20
+    assert lay["menuRadius"] == 14
     assert lay["spacing"]["base"] == 4
     assert lay["paneSizes"] == {
         "sidebarWidth": 244,
@@ -139,6 +145,9 @@ def check_html_output(label, out, expected_sids):
     assert "/Users/" not in out, f"{label}: personal path detected"
     assert all(ord(ch) < 128 for ch in out), f"{label}: non-ASCII character detected in HTML"
     assert "prefers-reduced-motion:reduce" in out or "prefers-reduced-motion: reduce" in out
+    for bad_bd in ("--accent-bd", "--green-bd", "--amber-bd", "--red-bd"):
+        assert bad_bd not in out, f"{label}: colored pill border token {bad_bd} must not appear"
+    assert ".ng-pill{" in out and "border:none" in out.split(".ng-pill{", 1)[1].split("}", 1)[0]
 
     # Verify every CSS rule using font-family:var(--mono) disables ligatures
     for m in re.finditer(r"\{[^}]*font-family\s*:\s*var\(--mono\)[^}]*\}", out):
@@ -265,6 +274,9 @@ SVG_DEFS = """<svg class="defs" width="0" height="0" style="position:absolute" a
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 15.5H3z"/><path d="M12 10v4M12 17h.01"/></symbol>
   <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 4l8.5 4.5L12 13 3.5 8.5z"/><path d="M3.5 12.5L12 17l8.5-4.5M3.5 16.5L12 21l8.5-4.5"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M15.5 4.5l4 4L8 20H4v-4z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M14.5 4.5l5 5-2 2-1.5-.5-4 4 .5 3-2 2-3.5-3.5-3.5 3.5-.5-.5 3.5-3.5L3 13.5l2-2 3 .5 4-4-.5-1.5z"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="4" rx="1"/><path d="M5 8.5v9.5a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 18V8.5M10 12.5h4"/></symbol>
 </svg>"""
 
 
@@ -282,10 +294,10 @@ def build_theme_css(tokens):
             f"--sel:{s['sel']};--hover:{s['hover']};--line:{b['line']};--line2:{b['line2']};"
             f"--t1:{t['t1']};--t2:{t['t2']};--t3:{t['t3']};--t4:{t['t4']};"
             f"--btn:{bt['btn']};--btnt:{bt['btnt']};"
-            f"--accent:{sem['accent']};--accent-bg:{sem['accentBg']};--accent-bd:{sem['accentBorder']};"
-            f"--green:{sem['green']};--green-bg:{sem['greenBg']};--green-bd:{sem['greenBorder']};"
-            f"--amber:{sem['amber']};--amber-bg:{sem['amberBg']};--amber-bd:{sem['amberBorder']};"
-            f"--red:{sem['red']};--red-bg:{sem['redBg']};--red-bd:{sem['redBorder']};"
+            f"--accent:{sem['accent']};--accent-bg:{sem['accentBg']};"
+            f"--green:{sem['green']};--green-bg:{sem['greenBg']};"
+            f"--amber:{sem['amber']};--amber-bg:{sem['amberBg']};"
+            f"--red:{sem['red']};--red-bg:{sem['redBg']};"
             f"--purple:{sem['purple']};--purple-bg:{sem['purpleBg']};"
             f"--role-chief:{r['chief']};--role-builder:{r['builder']};--role-reviewer:{r['reviewer']};--role-researcher:{r['researcher']};"
             f"--sh-pop:{sh['popover']};--sh-sheet:{sh['sheet']};--sh-card:{sh['card']}"
@@ -329,39 +341,39 @@ section>p{margin:0;color:var(--ink2);max-width:86ch}
 .app{width:1200px;background:var(--bg);color:var(--t1);font-family:var(--sans);font-size:13px;line-height:1.45;border-radius:16px;overflow:hidden;border:1px solid var(--line2);display:flex;flex-direction:column}
 .ng-pad{padding:18px;display:flex;flex-direction:column;gap:16px}
 .mono,code,kbd{font-family:var(--mono);font-variant-ligatures:none}
-.ic{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.ic.sm{width:13px;height:13px}
+.ic{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.sm{width:13px;height:13px;stroke-width:1.55}
 .ng-pl{flex:none;color:var(--t2)}
 .ng-face{display:block;flex:none;position:relative;z-index:1}
 .ng-eyes{transform-box:fill-box;transform-origin:center}
 
 /* Shared orbyn-native-ui primitives */
-.ng-card{background:var(--main);border:1px solid var(--line2);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--sh-card);min-width:0}
+.ng-card{background:var(--main);border:1px solid var(--line);border-radius:14px;padding:15px;display:flex;flex-direction:column;gap:11px;min-width:0}
 .ng-card-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
 .ng-card-hd b{font-size:12.5px;font-weight:600;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ng-kicker{font-family:var(--mono);font-variant-ligatures:none;font-size:10.5px;color:var(--t3);white-space:nowrap}
-.ng-btn{height:28px;padding:0 11px;border-radius:7px;font:inherit;font-size:12px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;border:1px solid transparent;line-height:1;flex:none}
-.ng-btn.sm{height:24px;padding:0 9px;font-size:11.5px;border-radius:6px}
+.ng-btn{height:28px;padding:0 12px;border-radius:999px;font:inherit;font-size:12px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;border:1px solid transparent;line-height:1;flex:none}
+.ng-btn.sm{height:25px;padding:0 10px;font-size:11.5px;border-radius:999px}
 .ng-btn.pri{background:var(--btn);color:var(--btnt);border-color:var(--btn)}
-.ng-btn.sec{background:var(--main);color:var(--t1);border-color:var(--line2)}
+.ng-btn.sec{background:var(--main);color:var(--t1);border-color:var(--line)}
 .ng-btn.gho{background:transparent;color:var(--t2)}
 .ng-btn.gho.hov{background:var(--hover);color:var(--t1)}
-.ng-btn.dan{background:var(--red-bg);color:var(--red);border-color:var(--red-bd)}
-.ng-ibtn{width:26px;height:26px;border-radius:6px;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;color:var(--t3);flex:none}
-.ng-ibtn.on{background:var(--raise);color:var(--t1);border-color:var(--line)}
-.ng-seg{height:28px;padding:2px;border-radius:8px;background:var(--raise);border:1px solid var(--line);display:inline-flex;align-items:center;gap:2px;flex:none}
-.ng-seg-i{height:22px;padding:0 9px;border-radius:6px;font-size:11.5px;font-weight:500;color:var(--t3);display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
-.ng-seg-i.on{background:var(--main);color:var(--t1);border:1px solid var(--line);box-shadow:var(--sh-card)}
-.ng-pill{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:500;white-space:nowrap;flex:none;border:1px solid var(--line)}
-.ng-pill.work{background:var(--accent-bg);border-color:var(--accent-bd);color:var(--accent)}
-.ng-pill.done{background:var(--green-bg);border-color:var(--green-bd);color:var(--green)}
-.ng-pill.wait{background:var(--amber-bg);border-color:var(--amber-bd);color:var(--amber)}
-.ng-pill.fail{background:var(--red-bg);border-color:var(--red-bd);color:var(--red)}
-.ng-pill.think{background:var(--purple-bg);border-color:rgba(124,58,237,.28);color:var(--purple)}
-.ng-pill.prev{background:var(--raise);border-color:var(--line2);color:var(--t2)}
+.ng-btn.dan{background:var(--red-bg);color:var(--red);border-color:transparent}
+.ng-ibtn{width:26px;height:26px;border-radius:999px;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;color:var(--t3);flex:none}
+.ng-ibtn.on{background:var(--raise);color:var(--t1)}
+.ng-seg{height:28px;padding:2px;border-radius:999px;background:var(--raise);border:1px solid var(--line);display:inline-flex;align-items:center;gap:2px;flex:none}
+.ng-seg-i{height:22px;padding:0 10px;border-radius:999px;font-size:11.5px;font-weight:500;color:var(--t3);display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.ng-seg-i.on{background:var(--main);color:var(--t1);box-shadow:var(--sh-card)}
+.ng-pill{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:500;white-space:nowrap;flex:none;border:none}
+.ng-pill.work{background:var(--accent-bg);color:var(--accent)}
+.ng-pill.done{background:var(--green-bg);color:var(--green)}
+.ng-pill.wait{background:var(--amber-bg);color:var(--amber)}
+.ng-pill.fail{background:var(--red-bg);color:var(--red)}
+.ng-pill.think{background:var(--purple-bg);color:var(--purple)}
+.ng-pill.prev{background:var(--raise);color:var(--t2)}
 .ng-dot{width:6px;height:6px;border-radius:50%;flex:none;background:currentColor}
-.ng-badge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:999px;background:var(--raise);border:1px solid var(--line);font-size:11px;font-weight:500;color:var(--t2);white-space:nowrap;flex:none}
-.ng-cnt{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--raise);border:1px solid var(--line);font-family:var(--mono);font-variant-ligatures:none;font-size:10.5px;color:var(--t2);flex:none}
+.ng-badge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;background:var(--raise);border:none;font-size:11px;font-weight:500;color:var(--t2);white-space:nowrap;flex:none}
+.ng-cnt{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--raise);border:none;font-family:var(--mono);font-variant-ligatures:none;font-size:10.5px;color:var(--t2);flex:none}
 .ng-meter{height:6px;width:100%;border-radius:999px;background:var(--sel);overflow:hidden}
 .ng-meter-fill{height:100%;border-radius:999px;background:var(--accent)}
 .ng-meter-fill.ok{background:var(--green)}
@@ -370,13 +382,13 @@ section>p{margin:0;color:var(--ink2);max-width:86ch}
 /* GPU-only BotFace animations (transform & opacity only) */
 .ng-halo{position:relative;border-radius:50%;display:grid;place-items:center;flex:none}
 .ng-halo::before{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:0}
-.ng-halo.chief::before{background:rgba(245,158,11,.16)}
-.ng-halo.build::before{background:rgba(37,99,235,.15)}
-.ng-halo.review::before{background:rgba(5,150,105,.15)}
-.ng-halo.research::before{background:rgba(124,58,237,.15)}
-.ng-halo.wait::before{background:var(--amber-bg);box-shadow:inset 0 0 0 1.5px var(--amber-bd)}
-.ng-halo.fail::before{background:var(--red-bg);box-shadow:inset 0 0 0 1.5px var(--red-bd)}
-.ng-halo.done::before{background:var(--green-bg);box-shadow:inset 0 0 0 1.5px var(--green-bd)}
+.ng-halo.chief::before{background:rgba(245,158,11,.14)}
+.ng-halo.build::before{background:rgba(37,99,235,.13)}
+.ng-halo.review::before{background:rgba(5,150,105,.13)}
+.ng-halo.research::before{background:rgba(124,58,237,.13)}
+.ng-halo.wait::before{background:var(--amber-bg)}
+.ng-halo.fail::before{background:var(--red-bg)}
+.ng-halo.done::before{background:var(--green-bg)}
 @keyframes ng-blink{0%,44%,48%,94%,100%{transform:scaleY(1)}46%{transform:scaleY(.12)}}
 @keyframes ng-breathe{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.06);opacity:1}}
 @keyframes ng-glance{0%,15%,85%,100%{transform:translateX(0)}30%,45%{transform:translateX(-1.6px)}60%,75%{transform:translateX(1.6px)}}
@@ -400,35 +412,41 @@ section>p{margin:0;color:var(--ink2);max-width:86ch}
 
 /* Frame 1: Tokens & Motion */
 .ng-th-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.ng-th-card{background:var(--bg);color:var(--t1);border:1px solid var(--line2);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.ng-th-card{background:var(--bg);color:var(--t1);border:1px solid var(--line);border-radius:14px;padding:15px;display:flex;flex-direction:column;gap:11px;min-width:0}
 .ng-sw-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.ng-sw{border:1px solid var(--line2);border-radius:8px;padding:7px 8px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ng-sw{border:1px solid var(--line);border-radius:9px;padding:7px 8px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .ng-sw b{font-family:var(--mono);font-variant-ligatures:none;font-size:10.5px;color:var(--t1)}
 .ng-sw span{font-family:var(--mono);font-variant-ligatures:none;font-size:10px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ng-role-dots{display:flex;gap:6px;flex-wrap:wrap}
-.ng-role-chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:999px;background:var(--main);border:1px solid var(--line);font-size:11px;color:var(--t2)}
+.ng-role-chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;background:var(--main);border:none;font-size:11px;color:var(--t2)}
 .ng-spec3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.ng-kv-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:12px;color:var(--t2)}
+.ng-kv-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:12px;color:var(--t2)}
 .ng-kv-row:first-child{border-top:0}
 .ng-kv-row b{color:var(--t1);font-weight:500}
-.ng-curve-box{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.ng-curve-box{background:var(--bg);border:none;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
 
 /* Frame 2: Components & BotFaces */
 .ng-face-sheet{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
-.ng-face-tile{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;min-width:0}
+.ng-face-tile{background:var(--bg);border:none;border-radius:12px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;min-width:0}
 .ng-face-tile b{font-size:12px;font-weight:600;color:var(--t1)}
 .ng-face-tile small{font-family:var(--mono);font-variant-ligatures:none;font-size:10px;color:var(--t3)}
 .ng-comp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.ng-sel-trig{height:30px;padding:0 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line2);display:flex;align-items:center;gap:7px;font-size:12px;color:var(--t1)}
-.ng-pop{border-radius:10px;background:var(--popover);border:1px solid var(--line2);box-shadow:var(--sh-pop);padding:4px;display:flex;flex-direction:column;gap:2px}
-.ng-pop-i{height:28px;padding:0 8px;border-radius:7px;display:flex;align-items:center;gap:7px;font-size:12px;color:var(--t2)}
+.ng-sel-trig{height:30px;padding:0 11px;border-radius:999px;background:var(--main);border:1px solid var(--line);display:flex;align-items:center;gap:7px;font-size:12px;color:var(--t1)}
+.ng-pop{border-radius:14px;background:var(--popover);border:1px solid var(--line);box-shadow:var(--sh-pop);padding:5px;display:flex;flex-direction:column;gap:2px}
+.ng-pop-i{height:28px;padding:0 9px;border-radius:9px;display:flex;align-items:center;gap:7px;font-size:12px;color:var(--t2)}
 .ng-pop-i.on{background:var(--sel);color:var(--t1);font-weight:500}
-.ng-disc{border:1px solid var(--line2);border-radius:9px;background:var(--bg);overflow:hidden}
-.ng-disc-hd{height:34px;padding:0 10px;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--t1)}
-.ng-disc-hd.open{background:var(--main);border-bottom:1px solid var(--line)}
-.ng-disc-body{background:var(--main);padding:8px;display:flex;flex-direction:column;gap:6px}
-.ng-bot-row{height:34px;padding:0 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);display:flex;align-items:center;gap:8px}
-.ng-split-box{border:1px solid var(--line2);border-radius:9px;background:var(--bg);overflow:hidden}
+.ng-menu{border-radius:14px;background:var(--popover);border:1px solid var(--line);box-shadow:var(--sh-pop);padding:5px;display:flex;flex-direction:column;gap:2px}
+.ng-menu-i{height:29px;padding:0 9px;border-radius:9px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--t1)}
+.ng-menu-i.hov{background:var(--hover)}
+.ng-menu-i.dan{color:var(--red)}
+.ng-menu-sep{height:1px;background:var(--line);margin:3px 6px}
+.ng-kbd{margin-left:auto;font-family:var(--mono);font-variant-ligatures:none;font-size:10.5px;color:var(--t3)}
+.ng-disc{border-top:1px solid var(--line);padding-top:6px}
+.ng-disc:first-of-type{border-top:0;padding-top:0}
+.ng-disc-hd{height:30px;padding:0 4px;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--t1)}
+.ng-disc-body{padding:4px 0 2px;display:flex;flex-direction:column;gap:2px}
+.ng-bot-row{height:32px;padding:0 8px;border-radius:9px;border:none;background:var(--bg);display:flex;align-items:center;gap:8px}
+.ng-split-box{border:1px solid var(--line);border-radius:11px;background:var(--bg);overflow:hidden}
 .ng-split-pane{padding:8px 10px;font-size:11.5px;color:var(--t2);display:flex;justify-content:space-between}
 .ng-split-zone{height:5px;position:relative;display:flex;align-items:center;justify-content:center}
 .ng-split-zone::before{content:"";position:absolute;left:0;right:0;height:1px;background:var(--line2)}
@@ -437,7 +455,7 @@ section>p{margin:0;color:var(--ink2);max-width:86ch}
 .ng-grab{width:32px;height:3px;border-radius:999px;background:var(--t4);position:relative;z-index:1}
 .ng-split-zone.act .ng-grab{background:var(--accent)}
 .ng-logo-strip{display:flex;flex-wrap:wrap;gap:6px}
-.ng-logo-pill{height:26px;padding:0 8px;border-radius:7px;background:var(--bg);border:1px solid var(--line);display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--t2);white-space:nowrap}
+.ng-logo-pill{height:26px;padding:0 10px;border-radius:999px;background:var(--bg);border:none;display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--t2);white-space:nowrap}
 
 /* Frame 3: Main Workspace */
 .ng-tb{height:38px;padding:0 14px;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
@@ -446,71 +464,80 @@ section>p{margin:0;color:var(--ink2);max-width:86ch}
 .ng-lights i.r{background:#ff5f57}.ng-lights i.y{background:#febc2e}.ng-lights i.g{background:#28c840}
 .ng-ws-grid{display:grid;grid-template-columns:244px minmax(0,1fr) 380px;min-height:660px}
 .ng-side{background:var(--bg);border-right:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:2px;min-width:0}
-.ng-qjump{height:30px;padding:0 9px;border-radius:8px;background:var(--raise);border:1px solid var(--line);display:flex;align-items:center;gap:7px;color:var(--t3);font-size:12px;margin-bottom:6px}
-.ng-snav{height:28px;padding:0 8px;border-radius:7px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--t2)}
+.ng-qjump{height:30px;padding:0 10px;border-radius:999px;background:var(--main);border:1px solid var(--line);display:flex;align-items:center;gap:7px;color:var(--t3);font-size:12px;margin-bottom:6px}
+.ng-snav{height:28px;padding:0 9px;border-radius:8px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--t2)}
 .ng-snav.on{background:var(--sel);color:var(--t1);font-weight:500}
-.ng-sgrp{font-size:11px;font-weight:500;color:var(--t3);padding:10px 8px 4px;display:flex;align-items:center;justify-content:space-between}
-.ng-thr{height:27px;padding:0 8px 0 18px;border-radius:7px;display:flex;align-items:center;gap:7px;font-size:12px;color:var(--t2);min-width:0}
+.ng-sgrp{font-size:11px;font-weight:500;color:var(--t3);padding:10px 9px 4px;display:flex;align-items:center;justify-content:space-between}
+.ng-thr{height:27px;padding:0 9px 0 18px;border-radius:8px;display:flex;align-items:center;gap:7px;font-size:12px;color:var(--t2);min-width:0}
 .ng-thr.on{background:var(--sel);color:var(--t1);font-weight:500}
 .ng-thr .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ng-center{background:var(--main);display:flex;flex-direction:column;min-width:0}
-.ng-th-hdr{height:44px;padding:0 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
-.ng-collab-strip{margin:10px 16px 0;padding:7px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line2);display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
-.ng-collab-node{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 8px 0 4px;border-radius:999px;background:var(--main);border:1px solid var(--line);font-size:11.5px;color:var(--t2);white-space:nowrap;flex:none}
-.ng-collab-node.act{border-color:var(--accent-bd);background:var(--accent-bg);color:var(--t1);font-weight:500}
-.ng-collab-arc{display:inline-flex;align-items:center;gap:3px;color:var(--t3);font-family:var(--mono);font-variant-ligatures:none;font-size:10px}
-.ng-thread-body{flex:1;padding:14px 18px;display:flex;flex-direction:column;gap:12px}
-.ng-user-msg{align-self:flex-end;max-width:82%;background:var(--raise);border:1px solid var(--line);border-radius:14px 14px 4px 14px;padding:9px 13px;font-size:12.5px;color:var(--t1)}
-.ng-code-card{border:1px solid var(--line2);border-radius:9px;background:var(--bg);overflow:hidden}
-.ng-code-hd{height:28px;padding:0 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-variant-ligatures:none;font-size:11px;color:var(--t3)}
-.ng-code-pre{padding:9px 11px;font-family:var(--mono);font-variant-ligatures:none;font-size:11px;line-height:1.55;color:var(--t2);white-space:pre;overflow:hidden}
-.ng-ask-card{border:1px solid var(--amber-bd);background:var(--amber-bg);border-radius:11px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.ng-comp{margin:0 16px 14px;border:1px solid var(--line2);border-radius:12px;background:var(--bg);padding:10px 12px;display:flex;flex-direction:column;gap:9px}
-.ng-insp{background:var(--main);border-left:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
-.ng-insp-tabs{height:44px;padding:0 10px;border-bottom:1px solid var(--line);background:var(--bg);display:flex;align-items:flex-end;gap:4px}
-.ng-rtab{height:31px;padding:0 10px;border-radius:8px 8px 0 0;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--t3)}
-.ng-rtab.on{background:var(--main);color:var(--t1);font-weight:500;border:1px solid var(--line2);border-bottom-color:var(--main);margin-bottom:-1px}
+.ng-th-hdr{height:44px;padding:0 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.ng-collab-strip{margin:12px 18px 0;padding:5px 8px;border-radius:999px;background:var(--bg);border:none;display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.ng-collab-node{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px 0 4px;border-radius:999px;background:transparent;border:none;font-size:11.5px;color:var(--t2);white-space:nowrap;flex:none}
+.ng-collab-node.act{background:var(--accent-bg);color:var(--t1);font-weight:500}
+.ng-collab-arc{display:inline-flex;align-items:center;color:var(--t4);font-size:11px}
+.ng-thread-body{flex:1;padding:16px 20px;display:flex;flex-direction:column;gap:14px}
+.ng-user-msg{align-self:flex-end;max-width:82%;background:var(--bg);border:none;border-radius:18px 18px 4px 18px;padding:10px 14px;font-size:12.5px;color:var(--t1)}
+.ng-code-card{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+.ng-code-hd{height:29px;padding:0 12px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-variant-ligatures:none;font-size:11px;color:var(--t3)}
+.ng-code-pre{padding:10px 12px;font-family:var(--mono);font-variant-ligatures:none;font-size:11px;line-height:1.55;color:var(--t2);white-space:pre;overflow:hidden}
+.ng-ask-card{border:none;background:var(--amber-bg);border-radius:14px;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ng-comp{margin:2px 18px 16px;border:1px solid var(--line);border-radius:20px;background:var(--main);box-shadow:var(--sh-pop);padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.ng-insp{background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+.ng-insp-tabs{height:44px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--bg);display:flex;align-items:center;gap:4px}
+.ng-rtab{height:28px;padding:0 10px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--t3)}
+.ng-rtab.on{background:var(--main);color:var(--t1);font-weight:500;box-shadow:var(--sh-card)}
+.ng-insp-float{background:var(--main);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh-pop);padding:13px;display:flex;flex-direction:column;gap:11px}
+.ng-trace-row{height:30px;padding:0 2px;border-top:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.ng-trace-row:first-child{border-top:0}
 .ng-win-bar{height:40px;padding:0 14px;background:var(--bg);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--t2)}
 
 /* Frame 4: Living Crew Hub */
 .ng-crew4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.ng-crew-card{background:var(--main);border:1px solid var(--line2);border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:9px;min-width:0}
-.ng-crew-clamp{margin:0;font-size:11.5px;line-height:1.45;color:var(--t2);min-height:34px}
-.ng-crew-foot{margin-top:auto;padding-top:9px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:6px}
-.ng-handoff-rail{background:var(--main);border:1px solid var(--line2);border-radius:12px;padding:13px 16px;display:flex;flex-direction:column;gap:10px}
+.ng-crew-card{background:var(--main);border:1px solid var(--line);border-radius:14px;padding:15px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.ng-crew-clamp{margin:0;font-size:11.5px;line-height:1.48;color:var(--t2);min-height:34px}
+.ng-crew-foot{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ng-handoff-rail{background:var(--main);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 .ng-rail-flow{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr) 44px minmax(0,1fr) 44px minmax(0,1fr);align-items:center;gap:4px}
-.ng-rail-step{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;display:flex;align-items:center;gap:8px;min-width:0}
-.ng-rail-step.act{border-color:var(--accent-bd);background:var(--accent-bg)}
+.ng-rail-step{background:var(--bg);border:none;border-radius:12px;padding:9px 11px;display:flex;align-items:center;gap:8px;min-width:0}
+.ng-rail-step.act{background:var(--accent-bg)}
 .ng-rail-arrow{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--t3)}
 .ng-hub-split{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;align-items:stretch}
+.ng-peek-card{background:var(--main);border:1px solid var(--line);border-radius:14px;padding:15px;display:flex;flex-direction:column;gap:11px;box-shadow:var(--sh-pop);min-width:0}
 
 /* Frame 5: Native GPU Workbench */
 .ng-wb-grid{display:grid;grid-template-columns:244px minmax(0,1fr);min-height:540px}
 .ng-tree{padding:8px;display:flex;flex-direction:column;gap:2px}
-.ng-tree-row{height:25px;padding-right:8px;border-radius:6px;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--t2);white-space:nowrap}
+.ng-tree-row{height:25px;padding-right:8px;border-radius:7px;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--t2);white-space:nowrap}
 .ng-tree-row.on{background:var(--sel);color:var(--t1);font-weight:500}
 .ng-diff-row{display:grid;grid-template-columns:42px 18px minmax(0,1fr);font-family:var(--mono);font-variant-ligatures:none;font-size:11.5px;line-height:1.62;padding:0 12px 0 0}
 .ng-diff-row.add{background:var(--green-bg);color:var(--t1)}
 .ng-diff-row.del{background:var(--red-bg);color:var(--red)}
 .ng-diff-ln{text-align:right;padding-right:10px;color:var(--t3);user-select:none}
-.ng-term-out{background:var(--bg);padding:12px 14px;font-family:var(--mono);font-variant-ligatures:none;font-size:11.5px;line-height:1.65;color:var(--t2);display:flex;flex-direction:column;gap:3px;flex:1}
+.ng-term-out{background:var(--main);padding:13px 16px;font-family:var(--mono);font-variant-ligatures:none;font-size:11.5px;line-height:1.65;color:var(--t2);display:flex;flex-direction:column;gap:3px;flex:1}
+.ng-term-tab{height:26px;padding:0 10px;border-radius:999px;background:var(--main);border:1px solid var(--line);display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--t1);font-weight:500}
 
 /* Frame 6: Tray Popover */
 .ng-tray-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
-.ng-os-col{background:var(--main);border:1px solid var(--line2);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px;align-items:center}
-.ng-os-bar{width:100%;height:28px;padding:0 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--t2)}
-.ng-tray{width:336px;border-radius:12px;background:var(--popover);border:1px solid var(--line2);box-shadow:var(--sh-sheet);overflow:hidden;display:flex;flex-direction:column}
+.ng-os-col{background:var(--main);border:1px solid var(--line);border-radius:14px;padding:15px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.ng-os-bar{width:100%;height:28px;padding:0 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--t2)}
+.ng-tray{width:336px;border-radius:14px;background:var(--popover);border:1px solid var(--line);box-shadow:var(--sh-sheet);overflow:hidden;display:flex;flex-direction:column}
 .ng-tray-hd{padding:11px 12px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
-.ng-tray-sec{padding:8px 10px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
-.ng-tray-row{height:28px;padding:0 7px;border-radius:7px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--t1)}
+.ng-tray-sec{padding:8px 10px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px}
+.ng-tray-row{height:28px;padding:0 8px;border-radius:8px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--t1)}
 .ng-tray-row.hov{background:var(--hover)}
-.ng-tray-mitem{height:28px;padding:0 8px;border-radius:6px;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--t1)}
+.ng-tray-mitem{height:28px;padding:0 8px;border-radius:8px;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--t1)}
 .ng-tray-mitem.on{background:var(--sel)}
 
 /* Frame 7: Secondary & Mobile */
 .ng-sec-mob{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:20px;align-items:start}
 .ng-sec-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.phone{width:390px;border-radius:36px;border:1px solid var(--line2);background:var(--bg);color:var(--t1);font-family:var(--sans);overflow:hidden;box-shadow:var(--sh-sheet);display:flex;flex-direction:column}
+.ng-th-thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ng-th-thumb{border-radius:10px;border:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.ng-th-thumb.on{box-shadow:0 0 0 1.5px var(--t1)}
+.ng-th-mini{height:34px;border-radius:6px;display:grid;grid-template-columns:18px 1fr;overflow:hidden;border:1px solid rgba(128,128,128,.18)}
+.phone{width:390px;border-radius:36px;border:1px solid var(--line);background:var(--bg);color:var(--t1);font-family:var(--sans);overflow:hidden;box-shadow:var(--sh-sheet);display:flex;flex-direction:column}
 .phone-top{height:38px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600}
 .phone-body{padding:10px 14px 12px;display:flex;flex-direction:column;gap:10px;background:var(--main);flex:1}
 .phone-tabbar{height:58px;border-top:1px solid var(--line);background:var(--bg);display:grid;grid-template-columns:repeat(4,1fr);align-items:center;padding:4px 8px 8px}
@@ -542,13 +569,13 @@ def build_frame_1_tokens(tokens):
             f'<div class="ng-sw" style="background:{s["raise"]}"><b>raise</b><span>surface</span></div>'
             f'<div class="ng-sw" style="background:{s["popover"]}"><b>popover</b><span>blur</span></div>'
             f'<div class="ng-sw" style="background:{s["sel"]}"><b>sel</b><span>active</span></div>'
-            f'<div class="ng-sw" style="background:{s["main"]};border-color:{b["line2"]}"><b>line2</b><span>border</span></div>'
+            f'<div class="ng-sw" style="background:{s["main"]};border-color:{b["line2"]}"><b>line</b><span>hairline</span></div>'
             '</div>'
             '<div style="display:flex;gap:5px;flex-wrap:wrap">'
-            f'<span class="ng-pill" style="background:{sem["accentBg"]};border-color:{sem["accentBorder"]};color:{sem["accent"]}">Accent</span>'
-            f'<span class="ng-pill" style="background:{sem["greenBg"]};border-color:{sem["greenBorder"]};color:{sem["green"]}">Done</span>'
-            f'<span class="ng-pill" style="background:{sem["amberBg"]};border-color:{sem["amberBorder"]};color:{sem["amber"]}">Waiting</span>'
-            f'<span class="ng-pill" style="background:{sem["redBg"]};border-color:{sem["redBorder"]};color:{sem["red"]}">Failed</span>'
+            f'<span class="ng-pill" style="background:{sem["accentBg"]};color:{sem["accent"]}">Accent</span>'
+            f'<span class="ng-pill" style="background:{sem["greenBg"]};color:{sem["green"]}">Done</span>'
+            f'<span class="ng-pill" style="background:{sem["amberBg"]};color:{sem["amber"]}">Waiting</span>'
+            f'<span class="ng-pill" style="background:{sem["redBg"]};color:{sem["red"]}">Failed</span>'
             '</div>'
             '<div class="ng-role-dots">'
             f'<span class="ng-role-chip"><i class="ng-dot" style="background:{r["chief"]}"></i>Chief</span>'
@@ -577,17 +604,19 @@ def build_frame_1_tokens(tokens):
 
     plat = tokens["platform"]
     lay = tokens["layout"]
+    pill_style = tokens["meta"]["pillStyle"]
+    icon_stroke = tokens["meta"]["iconContract"]["strokeWidthPx"]
     shell_card = (
         '<div class="ng-card">'
-        '<div class="ng-card-hd"><b>OS Shell Hooks &amp; Layout</b><span class="ng-kicker">macOS vs Windows</span></div>'
+        '<div class="ng-card-hd"><b>OS Shell Hooks &amp; Craft Contract</b><span class="ng-kicker">macOS vs Windows</span></div>'
         '<div>'
-        f'<div class="ng-kv-row"><span>Titlebar Height</span><b>{plat["macos"]["titlebarHeight"]}px macOS &middot; {plat["windows"]["titlebarHeight"]}px Win</b></div>'
-        f'<div class="ng-kv-row"><span>Window Controls</span><b>{plat["macos"]["trafficLightsInset"]}px lights &middot; {plat["windows"]["captionButtonsWidth"]}px caption</b></div>'
+        f'<div class="ng-kv-row"><span>Titlebar &amp; Inset</span><b>{plat["macos"]["titlebarHeight"]}px / {plat["macos"]["trafficLightsInset"]}px mac &middot; {plat["windows"]["titlebarHeight"]}px Win</b></div>'
         f'<div class="ng-kv-row"><span>OS Backdrop</span><b>{plat["macos"]["vibrancy"]} &middot; {plat["windows"]["backdrop"]}</b></div>'
-        f'<div class="ng-kv-row"><span>Shortcut Glyph</span><b>{plat["macos"]["shortcutGlyph"]} (&#8984;) &middot; {plat["windows"]["shortcutGlyph"]}</b></div>'
+        f'<div class="ng-kv-row"><span>pillStyle</span><b class="mono">{pill_style}</b></div>'
+        f'<div class="ng-kv-row"><span>Floating Radii</span><b>composer {lay["composerRadius"]}px &middot; menu {lay["menuRadius"]}px</b></div>'
+        f'<div class="ng-kv-row"><span>Icon Contract</span><b>{icon_stroke}px crisp stroke &middot; 999px action pills</b></div>'
         f'<div class="ng-kv-row"><span>Pane Widths</span><b>{lay["paneSizes"]["sidebarWidth"]} / {lay["paneSizes"]["inspectorWidth"]} / {lay["paneSizes"]["trayWidth"]} / {lay["paneSizes"]["mobileMaxWidth"]}px</b></div>'
         '</div>'
-        '<div class="ng-kicker">Radii: 4, 6, 8, 10, 12, 14, 999px &middot; Grid: 4px</div>'
         '</div>'
     )
 
@@ -662,7 +691,7 @@ def build_frame_2_components():
 
     c1 = (
         '<div class="ng-card">'
-        '<div class="ng-card-hd"><b>NativeSelect &amp; Model Popover</b><span class="ng-kicker">30px / r=10</span></div>'
+        '<div class="ng-card-hd"><b>NativeSelect &amp; Model Popover</b><span class="ng-kicker">r=14 &middot; shadow</span></div>'
         '<div class="ng-sel-trig">' + provider_logo("claude") + '<span>Claude &middot; Opus 4.6</span>'
         '<span style="margin-left:auto;color:var(--t3)">' + icon("down") + '</span></div>'
         '<div class="ng-pop" role="listbox" aria-label="Model picker">'
@@ -676,9 +705,22 @@ def build_frame_2_components():
         '</div>'
     )
 
+    c_menu = (
+        '<div class="ng-card">'
+        '<div class="ng-card-hd"><b>Native Context Menu</b><span class="ng-kicker">r=14 &middot; 1px icons</span></div>'
+        '<div class="ng-menu" role="menu" aria-label="Thread context menu">'
+        '<div class="ng-menu-i hov">' + icon("edit") + '<span>Rename</span><kbd class="ng-kbd">R</kbd></div>'
+        '<div class="ng-menu-i">' + icon("pin") + '<span>Pin to sidebar</span><kbd class="ng-kbd">P</kbd></div>'
+        '<div class="ng-menu-sep"></div>'
+        '<div class="ng-menu-i">' + icon("archive") + '<span>Archive thread</span><kbd class="ng-kbd">A</kbd></div>'
+        '<div class="ng-menu-i dan">' + icon("trash") + '<span>Delete thread</span></div>'
+        '</div>'
+        '</div>'
+    )
+
     c2 = (
         '<div class="ng-card">'
-        '<div class="ng-card-hd"><b>DisclosureRow</b><span class="ng-kicker">No raw &lt;details&gt;</span></div>'
+        '<div class="ng-card-hd"><b>DisclosureRow</b><span class="ng-kicker">Unboxed hairlines</span></div>'
         '<div class="ng-disc"><div class="ng-disc-hd">' + icon("right") + '<span>Linked work</span>'
         '<span class="ng-cnt">1</span><span class="ng-kicker" style="margin-left:auto">PR #3390</span></div></div>'
         '<div class="ng-disc"><div class="ng-disc-hd open">' + icon("down") + '<span>Bots</span>'
@@ -694,12 +736,15 @@ def build_frame_2_components():
 
     c3 = (
         '<div class="ng-card">'
-        '<div class="ng-card-hd"><b>Buttons &amp; Segmented Control</b><span class="ng-kicker">28px / r=7</span></div>'
+        '<div class="ng-card-hd"><b>Hairline Action Pills &amp; Segmented</b><span class="ng-kicker">r=999px</span></div>'
         '<div style="display:flex;gap:6px;flex-wrap:wrap">'
-        '<span class="ng-btn pri">Primary</span><span class="ng-btn sec">Secondary</span>'
-        '<span class="ng-btn gho hov">Ghost</span><span class="ng-btn dan">Danger</span>'
+        '<span class="ng-btn pri sm">Approve</span>'
+        '<span class="ng-btn sec sm">Edit</span>'
+        '<span class="ng-btn sec sm">Peek</span>'
+        '<span class="ng-btn gho hov sm">Review</span>'
+        '<span class="ng-btn dan sm">Delete</span>'
         '</div>'
-        '<div style="display:flex;align-items:center;justify-content:space-between;padding-top:6px;border-top:1px solid var(--line)">'
+        '<div style="display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px solid var(--line)">'
         '<span class="ng-kicker">Composer Mode</span>'
         '<div class="ng-seg"><span class="ng-seg-i on">Team</span><span class="ng-seg-i">Solo</span></div>'
         '</div>'
@@ -712,7 +757,7 @@ def build_frame_2_components():
 
     c4 = (
         '<div class="ng-card">'
-        '<div class="ng-card-hd"><b>StatusPill &amp; UsageMeter</b><span class="ng-kicker">6px track</span></div>'
+        '<div class="ng-card-hd"><b>Borderless StatusPills &amp; Meter</b><span class="ng-kicker">Zero borders</span></div>'
         '<div style="display:flex;gap:5px;flex-wrap:wrap">'
         '<span class="ng-pill work"><i class="ng-dot"></i>Working</span>'
         '<span class="ng-pill done">' + icon("check2") + 'Done</span>'
@@ -720,7 +765,7 @@ def build_frame_2_components():
         '<span class="ng-pill fail">Failed</span>'
         '<span class="ng-pill prev">Preview</span>'
         '</div>'
-        '<div style="background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 10px;display:flex;flex-direction:column;gap:7px">'
+        '<div style="background:var(--bg);border-radius:10px;padding:10px 11px;display:flex;flex-direction:column;gap:7px">'
         '<div style="display:flex;justify-content:space-between;font-size:11.5px"><span>Weekly plan usage</span><b>74%</b></div>'
         '<div class="ng-meter"><div class="ng-meter-fill" style="width:74%"></div></div>'
         '<div style="display:flex;justify-content:space-between;font-size:11.5px"><span>Session limit</span><b>100%</b></div>'
@@ -752,21 +797,25 @@ def build_frame_2_components():
     logo_html = "".join(f'<div class="ng-logo-pill">{provider_logo(s, 13)}<span>{n}</span></div>' for s, n in logos)
     c6 = (
         '<div class="ng-card">'
-        '<div class="ng-card-hd"><b>CommandPalette &amp; 10 ProviderLogos</b><span class="ng-kicker">&#8984;K / Ctrl+K</span></div>'
-        '<div class="ng-qjump" style="margin-bottom:0">' + icon("search") + '<span>Jump to thread, file, or bot...</span>'
+        '<div class="ng-card-hd"><b>CommandPalette &amp; 10 ProviderLogos</b><span class="ng-kicker">&#8984;K / Ctrl+K &middot; All 10 providers</span></div>'
+        '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">'
+        '<div class="ng-qjump" style="margin-bottom:0;min-width:260px">' + icon("search") + '<span>Jump to thread, file, or bot...</span>'
         '<kbd style="margin-left:auto;font-size:10.5px">&#8984;K</kbd></div>'
-        '<div class="ng-logo-strip">' + logo_html + '</div>'
+        '<div class="ng-logo-strip" style="flex:1">' + logo_html + '</div>'
+        '</div>'
         '</div>'
     )
 
     return (
         '<section id="ng-components-botfaces">'
         '<h2>2. orbyn-native-ui Component Kit &amp; Animated BotFace Sheet <span class="sbb-label">10 ProviderLogos + 7 States</span></h2>'
-        '<p>Unified native primitives shared across GPUI, Web/PWA, iOS, and Android, paired with the GPU-composited '
-        '7-state vector <code>BotFace</code> expression sheet and all 10 provider marks including <code>DeepSeek</code>.</p>'
+        '<p>Unified native primitives shared across GPUI, Web/PWA, iOS, and Android: borderless soft status pills, '
+        'rounded-full hairline action pills, <code>14px</code> floating context menus with <code>1px</code> stroke icons, '
+        'and the GPU-composited 7-state <code>BotFace</code> sheet.</p>'
         '<div class="stage"><div class="app ng-pad">'
         + bot_sheet +
-        '<div class="ng-comp-grid">' + c1 + c2 + c3 + c4 + c5 + c6 + '</div>'
+        '<div class="ng-comp-grid">' + c1 + c_menu + c2 + c3 + c4 + c5 + '</div>'
+        + c6 +
         '</div></div>'
         '</section>'
     )
@@ -821,22 +870,22 @@ def build_frame_3_workspace():
         '<b style="font-size:13.5px;font-weight:600;color:var(--t1)">GPUI titlebar &amp; vibrancy</b>'
         '<span class="ng-badge">' + provider_logo("claude", 12) + 'Chief of Staff</span>'
         '<span class="ng-btn sec sm" style="margin-left:auto">Plan &middot; 60%</span>'
-        '<span class="ng-btn gho hov sm">' + icon("diff") + 'Changes (3)</span>'
+        '<span class="ng-btn sec sm">' + icon("diff") + 'Changes (3)</span>'
         '</div>'
         '<div class="ng-collab-strip" aria-label="Living Team Collaboration Strip">'
         '<div class="ng-collab-node"><div class="ng-halo chief" style="width:20px;height:20px">' + bot_face("chief", 16) + '</div>'
         '<span>Chief</span><span class="ng-kicker">0:14</span></div>'
-        '<span class="ng-collab-arc">--&gt;</span>'
+        '<span class="ng-collab-arc">&rarr;</span>'
         '<div class="ng-collab-node act"><div class="ng-halo build ng-st-coding" style="width:20px;height:20px">' + bot_face("build", 16) + '</div>'
         '<span>Builder</span><span class="ng-kicker" style="color:var(--accent)">1:42</span></div>'
-        '<span class="ng-collab-arc">--&gt;</span>'
+        '<span class="ng-collab-arc">&rarr;</span>'
         '<div class="ng-collab-node"><div class="ng-halo review" style="width:20px;height:20px">' + bot_face("review", 16) + '</div>'
         '<span>Reviewer</span><span class="ng-kicker">Next</span></div>'
         '<span class="ng-pill wait" style="margin-left:auto"><i class="ng-dot"></i>Needs you (1)</span>'
         '</div>'
         '<div class="ng-thread-body">'
         '<div class="ng-user-msg">Wire the GPUI titlebar vibrancy on macOS and Mica backdrop on Windows, then verify focus rings.</div>'
-        '<div style="font-size:12.5px;color:var(--t2);line-height:1.55">'
+        '<div style="font-size:12.5px;color:var(--t2);line-height:1.58">'
         'Chief of Staff assigned the OS shell bridge to <b style="color:var(--t1)">Builder</b>. Updated '
         '<code style="font-size:11.5px;background:var(--raise);padding:1px 5px;border-radius:4px">orbyn-native-platform/src/macos.rs</code> '
         'and matched Windows Mica caption metrics.'
@@ -877,7 +926,7 @@ def build_frame_3_workspace():
         '<span class="ng-badge">' + provider_logo("claude", 12) + 'Opus 4.6 ' + icon("down") + '</span>'
         '<span class="ng-badge">' + icon("sparkle") + 'High</span>'
         '<span class="ng-badge">' + icon("shield") + 'Supervised</span>'
-        '<span class="ng-ibtn" style="margin-left:auto;background:var(--btn);color:var(--btnt);border-radius:8px">' + icon("up") + '</span>'
+        '<span class="ng-ibtn" style="margin-left:auto;background:var(--btn);color:var(--btnt)">' + icon("up") + '</span>'
         '</div>'
         '</div>'
         '</main>'
@@ -891,7 +940,8 @@ def build_frame_3_workspace():
         '<div class="ng-rtab">' + icon("layers") + '<span>Plan</span></div>'
         '<span class="ng-ibtn" style="margin-left:auto">' + icon("plus") + '</span>'
         '</div>'
-        '<div style="padding:12px 14px;display:flex;flex-direction:column;gap:10px">'
+        '<div style="padding:14px;display:flex;flex-direction:column;gap:12px">'
+        '<div class="ng-insp-float">'
         '<div style="display:flex;align-items:center;justify-content:space-between">'
         '<div style="display:flex;align-items:center;gap:8px">'
         '<div class="ng-halo build ng-st-coding" style="width:30px;height:30px">' + bot_face("build", 22) + '</div>'
@@ -899,14 +949,15 @@ def build_frame_3_workspace():
         '<span class="ng-kicker">Codex &middot; GPT-5.2</span></div></div>'
         '<span class="ng-pill work"><i class="ng-dot"></i>Coding &middot; 1:42</span>'
         '</div>'
-        '<div class="ng-disc"><div class="ng-disc-hd open">' + icon("down") + '<span>Live Tool Trace</span>'
+        '<div class="ng-disc"><div class="ng-disc-hd">' + icon("down") + '<span>Live Tool Trace</span>'
         '<span class="ng-cnt">3</span></div>'
         '<div class="ng-disc-body">'
-        '<div class="ng-bot-row">' + icon("check2") + '<span class="mono" style="font-size:11px">read platform/mod.rs</span><span class="ng-kicker" style="margin-left:auto">0.1s</span></div>'
-        '<div class="ng-bot-row">' + icon("check2") + '<span class="mono" style="font-size:11px">edit macos.rs (+48 -12)</span><span class="ng-kicker" style="margin-left:auto">0.4s</span></div>'
-        '<div class="ng-bot-row"><span class="ng-dot" style="color:var(--amber)"></span><span class="mono" style="font-size:11px">cargo check (awaiting)</span><span class="ng-kicker" style="margin-left:auto;color:var(--amber)">waiting</span></div>'
+        '<div class="ng-trace-row">' + icon("check2") + '<span class="mono" style="font-size:11px">read platform/mod.rs</span><span class="ng-kicker" style="margin-left:auto">0.1s</span></div>'
+        '<div class="ng-trace-row">' + icon("check2") + '<span class="mono" style="font-size:11px">edit macos.rs (+48 -12)</span><span class="ng-kicker" style="margin-left:auto">0.4s</span></div>'
+        '<div class="ng-trace-row"><span class="ng-dot" style="color:var(--amber)"></span><span class="mono" style="font-size:11px">cargo check (awaiting)</span><span class="ng-kicker" style="margin-left:auto;color:var(--amber)">waiting</span></div>'
         '</div></div>'
-        '<div class="ng-code-card">'
+        '</div>'
+        '<div class="ng-code-card" style="background:var(--main)">'
         '<div class="ng-code-hd"><span>windows.rs diff preview</span><span>+19 -4</span></div>'
         '<div class="ng-diff-row"><span class="ng-diff-ln">86</span><span> </span><span>DwmSetWindowAttribute(hwnd,</span></div>'
         '<div class="ng-diff-row add"><span class="ng-diff-ln">87</span><span>+</span><span>  DWMWA_SYSTEMBACKDROP_TYPE,</span></div>'
@@ -955,10 +1006,10 @@ def build_frame_4_crew_hub():
         st_cls = {"Ready": "idle", "Coding": "coding", "Reviewing": "reviewing", "Thinking": "thinking"}[pill_txt]
         cards.append(
             '<div class="ng-crew-card">'
-            '<div style="display:flex;align-items:center;gap:9px;min-width:0">'
-            f'<div class="ng-halo {role} ng-st-{st_cls}" style="width:36px;height:36px">{bot_face(role, 24)}</div>'
+            '<div style="display:flex;align-items:center;gap:7px;min-width:0">'
+            f'<div class="ng-halo {role} ng-st-{st_cls}" style="width:32px;height:32px">{bot_face(role, 22)}</div>'
             f'<div style="min-width:0;flex:1"><b style="font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{name}</b>'
-            f'<span style="font-size:11px;color:var(--t3);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{sub}</span></div>'
+            f'<span style="font-size:10.5px;color:var(--t3);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{sub}</span></div>'
             f'<span class="ng-pill {pill_cls}"><i class="ng-dot"></i>{pill_txt}</span>'
             '</div>'
             f'<span class="ng-badge" style="align-self:flex-start">{provider_logo(prov, 12)}<span class="mono">{mod}</span></span>'
@@ -1006,10 +1057,10 @@ def build_frame_4_crew_hub():
     for st, ttl, own in steps:
         ic = icon("check2") if st == "done" else ('<i class="ng-dot"></i>' if st == "work" else "")
         col = "var(--green)" if st == "done" else ("var(--accent)" if st == "work" else "var(--t4)")
-        bg = "var(--green-bg)" if st == "done" else ("var(--accent-bg)" if st == "work" else "var(--main)")
+        bg = "var(--green-bg)" if st == "done" else ("var(--accent-bg)" if st == "work" else "var(--bg)")
         step_html.append(
-            '<div style="padding:7px 10px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);font-size:12px">'
-            f'<span style="width:16px;height:16px;border-radius:50%;display:inline-grid;place-items:center;background:{bg};color:{col};border:1px solid var(--line2);flex:none">{ic}</span>'
+            '<div style="padding:8px 2px;display:flex;align-items:center;gap:9px;border-top:1px solid var(--line);font-size:12px">'
+            f'<span style="width:17px;height:17px;border-radius:50%;display:inline-grid;place-items:center;background:{bg};color:{col};flex:none">{ic}</span>'
             f'<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{ttl}</span>'
             f'<span class="ng-badge">{own}</span>'
             '</div>'
@@ -1022,8 +1073,8 @@ def build_frame_4_crew_hub():
         '<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--t2)"><span>Checklist progress</span><b>3 of 5 steps &middot; 60%</b></div>'
         '<div class="ng-meter"><div class="ng-meter-fill" style="width:60%"></div></div>'
         '</div>'
-        '<div style="border:1px solid var(--line);border-radius:9px;background:var(--bg);overflow:hidden">' + "".join(step_html) + '</div>'
-        '<div style="padding:8px 10px;border-radius:8px;background:var(--raise);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px">'
+        '<div>' + "".join(step_html) + '</div>'
+        '<div style="margin-top:auto;padding:9px 11px;border-radius:11px;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:8px">'
         '<div style="display:flex;align-items:center;gap:7px;font-size:11.5px">' + icon("clock") + '<b>Since you left</b><span style="color:var(--t3)">3 updates since 14:22</span></div>'
         '<span class="ng-btn sec sm">Set checkpoint</span>'
         '</div>'
@@ -1031,7 +1082,7 @@ def build_frame_4_crew_hub():
     )
 
     peek_panel = (
-        '<div class="ng-card">'
+        '<div class="ng-peek-card">'
         '<div class="ng-card-hd">'
         '<div style="display:flex;align-items:center;gap:8px">'
         '<div class="ng-halo build ng-st-coding" style="width:26px;height:26px">' + bot_face("build", 18) + '</div>'
@@ -1039,16 +1090,16 @@ def build_frame_4_crew_hub():
         '</div>'
         '<div style="display:flex;gap:5px"><span class="ng-btn sec sm">' + icon("pause") + 'Pause</span><span class="ng-btn pri sm">Steer</span></div>'
         '</div>'
-        '<div style="padding:9px 11px;border-radius:9px;background:var(--bg);border:1px solid var(--line);font-size:12px;color:var(--t2);line-height:1.5">'
+        '<div style="padding:10px 12px;border-radius:11px;background:var(--bg);font-size:12px;color:var(--t2);line-height:1.5">'
         '<span class="ng-kicker" style="display:block;margin-bottom:3px">Streaming thought</span>'
         'Binding pointer drag delta on <code>PaneSplitter</code> to <code>splitter_offset_px</code> with 8.3ms frame clamping and ArrowUp/ArrowDown 16px steps.'
         '</div>'
-        '<div class="ng-disc"><div class="ng-disc-hd open">' + icon("down") + '<span>Active Calls</span><span class="ng-cnt">2</span></div>'
+        '<div class="ng-disc"><div class="ng-disc-hd">' + icon("down") + '<span>Active Calls</span><span class="ng-cnt">2</span></div>'
         '<div class="ng-disc-body">'
-        '<div class="ng-bot-row">' + icon("check2") + '<span class="mono" style="font-size:11px">apply_patch splitter.rs</span><span class="ng-kicker" style="margin-left:auto">+64 -11</span></div>'
-        '<div class="ng-bot-row"><span class="ng-dot" style="color:var(--accent)"></span><span class="mono" style="font-size:11px">cargo nextest run splitter</span><span class="ng-kicker" style="margin-left:auto;color:var(--accent)">14 passed</span></div>'
+        '<div class="ng-trace-row">' + icon("check2") + '<span class="mono" style="font-size:11px">apply_patch splitter.rs</span><span class="ng-kicker" style="margin-left:auto">+64 -11</span></div>'
+        '<div class="ng-trace-row"><span class="ng-dot" style="color:var(--accent)"></span><span class="mono" style="font-size:11px">cargo nextest run splitter</span><span class="ng-kicker" style="margin-left:auto;color:var(--accent)">14 passed</span></div>'
         '</div></div>'
-        '<div style="margin-top:auto;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--bg);font-size:12px;color:var(--t3)">'
+        '<div style="margin-top:auto;display:flex;align-items:center;gap:8px;padding:7px 8px 7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--main);box-shadow:var(--sh-card);font-size:12px;color:var(--t3)">'
         '<span>Steer Builder directly without leaving Chief thread...</span>'
         '<span class="ng-ibtn" style="margin-left:auto;background:var(--btn);color:var(--btnt)">' + icon("up") + '</span>'
         '</div>'
@@ -1124,7 +1175,7 @@ def build_frame_5_workbench():
 
     diff_pane = (
         '<div style="display:flex;flex-direction:column;background:var(--main)">'
-        '<div style="height:40px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--bg);display:flex;align-items:center;gap:10px">'
+        '<div style="height:42px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--main);display:flex;align-items:center;gap:10px">'
         '<span class="mono" style="font-size:12px;font-weight:500;color:var(--t1)">crates/orbyn-native-theme/src/tokens.rs</span>'
         '<span class="ng-pill done">+3 -1</span>'
         '<div class="ng-seg" style="margin-left:auto;height:26px">'
@@ -1133,9 +1184,9 @@ def build_frame_5_workbench():
         '</div>'
         '<span class="ng-btn sec sm">Open in editor</span>'
         '</div>'
-        '<div style="padding:10px 14px 30px;display:flex;flex-direction:column;gap:8px">'
-        '<div style="border:1px solid var(--line2);border-radius:10px;overflow:hidden;background:var(--bg)">'
-        '<div style="padding:5px 12px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--t3)">'
+        '<div style="padding:12px 16px 28px;display:flex;flex-direction:column;gap:8px">'
+        '<div style="border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)">'
+        '<div style="padding:6px 12px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--t3)">'
         '<span>@@ -38,6 +38,8 @@ impl ThemeTokens</span><span class="ng-kicker">Click line # to comment</span></div>'
         + diff_html +
         '</div>'
@@ -1146,25 +1197,21 @@ def build_frame_5_workbench():
     splitter = (
         '<div style="height:5px;position:relative;display:flex;align-items:center;justify-content:center;background:var(--accent-bg);border-top:1px solid var(--accent);border-bottom:1px solid var(--accent)">'
         '<span class="ng-grab" style="background:var(--accent)"></span>'
-        '<span style="position:absolute;right:14px;top:-26px;height:20px;padding:0 8px;border-radius:6px;background:var(--popover);border:1px solid var(--line2);box-shadow:var(--sh-pop);font-family:var(--mono);font-variant-ligatures:none;font-size:10px;color:var(--t2);display:inline-flex;align-items:center">'
+        '<span style="position:absolute;right:16px;top:-26px;height:20px;padding:0 9px;border-radius:999px;background:var(--popover);border:1px solid var(--line);box-shadow:var(--sh-pop);font-family:var(--mono);font-variant-ligatures:none;font-size:10px;color:var(--t2);display:inline-flex;align-items:center">'
         '240px &middot; Drag or Up/Down to resize</span>'
         '</div>'
     )
 
     terminal = (
         '<div style="display:flex;flex-direction:column;background:var(--main);flex:1">'
-        '<div style="height:36px;padding:0 10px;border-bottom:1px solid var(--line);background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:8px">'
-        '<div style="display:flex;align-items:center;gap:4px">'
-        '<span class="ng-rtab on" style="height:26px;border-radius:6px;margin-bottom:0;border-bottom-color:var(--line2)">' + icon("term") + '<span class="mono">zsh &middot; main</span>' + icon("x") + '</span>'
-        '<span class="ng-rtab" style="height:26px"><span class="mono">cargo nextest</span></span>'
-        '<span class="ng-ibtn">' + icon("plus") + '</span>'
-        '</div>'
+        '<div style="height:38px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:8px">'
         '<div style="display:flex;align-items:center;gap:6px">'
-        '<span class="ng-pill done"><i class="ng-dot"></i>PTY Connected</span>'
-        '<span class="ng-btn sec sm">Add selection</span>'
-        '<span class="ng-ibtn">' + icon("trash") + '</span>'
-        '<span class="ng-ibtn">' + icon("max") + '</span>'
-        '<span class="ng-ibtn">' + icon("x") + '</span>'
+        '<span class="ng-term-tab"><span class="ng-dot" style="color:var(--green)"></span>' + icon("term") + '<span class="mono">orbyn-engineering</span>' + icon("x") + '</span>'
+        '<span class="ng-ibtn" aria-label="New shell tab">' + icon("plus") + '</span>'
+        '</div>'
+        '<div style="display:flex;align-items:center;gap:4px">'
+        '<span class="ng-ibtn" aria-label="Expand terminal">' + icon("max") + '</span>'
+        '<span class="ng-ibtn" aria-label="Close terminal">' + icon("x") + '</span>'
         '</div>'
         '</div>'
         '<div class="ng-term-out">'
@@ -1174,9 +1221,9 @@ def build_frame_5_workbench():
         '<div style="color:var(--t1);font-weight:500">$ gpui-bench --fps 120 --scroll-rows 5000</div>'
         '<div style="color:var(--t3)">p99 frame time: 4.1ms (&lt;= 8.3ms budget) &middot; alacritty_terminal GPU canvas</div>'
         '</div>'
-        '<div style="padding:10px 12px;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px">'
+        '<div style="padding:10px 14px;border-top:1px solid var(--line);background:var(--main);display:flex;align-items:center;gap:10px">'
         '<div class="ng-seg"><span class="ng-seg-i">Suggest</span><span class="ng-seg-i on">Shell</span><span class="ng-seg-i">Engine</span></div>'
-        '<div style="flex:1;height:28px;padding:0 10px;border-radius:7px;border:1px solid var(--line2);background:var(--bg);display:flex;align-items:center;font-family:var(--mono);font-variant-ligatures:none;font-size:11.5px;color:var(--t2)">'
+        '<div style="flex:1;height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);display:flex;align-items:center;font-family:var(--mono);font-variant-ligatures:none;font-size:11.5px;color:var(--t2)">'
         'cargo clippy --workspace --all-targets</div>'
         '<span class="ng-kicker">&crarr; Run &middot; &#8984;K Clear</span>'
         '</div>'
@@ -1218,7 +1265,7 @@ def build_tray_interior(shortcut_prefix):
         '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Terminal PTY resize</span>'
         '<span class="ng-kicker">18m</span></div>'
         '</div>'
-        '<div style="margin:8px 10px;padding:9px 10px;border-radius:9px;background:var(--bg);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px">'
+        '<div style="margin:8px 10px;padding:9px 11px;border-radius:10px;background:var(--bg);display:flex;flex-direction:column;gap:6px">'
         '<div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px"><b>Plan usage</b><span class="ng-badge">Pro</span></div>'
         '<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--t2)"><span>74% of weekly limit</span><span class="ng-kicker">Resets Thu 09:00</span></div>'
         '<div class="ng-meter"><div class="ng-meter-fill" style="width:74%"></div></div>'
@@ -1281,13 +1328,13 @@ def build_frame_6_tray():
 def build_frame_7_secondary_mobile():
     sec_prs = (
         '<div class="ng-card">'
-        '<div class="ng-card-hd"><b>Pull Requests &amp; Issues</b><span class="ng-kicker">Phase 5 parity</span></div>'
+        '<div class="ng-card-hd"><b>Pull Requests &amp; Code Review</b><span class="ng-kicker">3 active</span></div>'
         '<div class="ng-kv-row"><div style="min-width:0"><b>#3390 Living Crew Hub</b><div class="ng-kicker">+412 -96 &middot; feat/crew-hub</div></div>'
-        '<span class="ng-pill done">Approved</span></div>'
+        '<div style="display:flex;align-items:center;gap:6px"><span class="ng-pill done">Approved</span><span class="ng-btn sec sm">Merge</span></div></div>'
         '<div class="ng-kv-row"><div style="min-width:0"><b>#3388 GPUI Shell + Tray</b><div class="ng-kicker">+280 -44 &middot; feat/gpui-shell</div></div>'
-        '<span class="ng-pill work">Checks pass</span></div>'
+        '<div style="display:flex;align-items:center;gap:6px"><span class="ng-pill work">Open</span><span class="ng-btn sec sm">Review</span></div></div>'
         '<div class="ng-kv-row"><div style="min-width:0"><b>#3391 PTY Resize &amp; Splitter</b><div class="ng-kicker">Assigned: Builder</div></div>'
-        '<span class="ng-pill wait">In progress</span></div>'
+        '<div style="display:flex;align-items:center;gap:6px"><span class="ng-pill wait">Waiting</span><span class="ng-btn sec sm">Approve</span></div></div>'
         '</div>'
     )
 
@@ -1310,20 +1357,44 @@ def build_frame_7_secondary_mobile():
         '<span class="ng-badge">' + icon("book") + 'rust-gpui</span>'
         '<span class="ng-badge">' + icon("book") + 'tdd</span>'
         '</div>'
-        '<div style="padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:11.5px;color:var(--t2)">'
+        '<div style="padding:9px 11px;border-radius:10px;background:var(--bg);font-size:11.5px;color:var(--t2)">'
         '<span class="ng-kicker" style="display:block;margin-bottom:2px">Pinned Memory</span>'
         '<code>tokens/native-tokens.json</code> drives GPUI, Web/PWA, iOS SwiftUI, and Android Compose.'
         '</div>'
         '</div>'
     )
 
+    thumbs = (
+        '<div class="ng-th-thumbs">'
+        '<div class="ng-th-thumb on">'
+        '<div class="ng-th-mini"><div style="background:#f9f9fa;border-right:1px solid rgba(0,0,0,.06)"></div>'
+        '<div style="background:#ffffff;padding:5px;display:flex;flex-direction:column;justify-content:space-between">'
+        '<span style="height:4px;width:72%;border-radius:99px;background:rgba(0,0,0,.18);display:block"></span>'
+        '<span style="height:7px;width:90%;border-radius:99px;background:rgba(37,99,235,.18);display:block"></span>'
+        '</div></div><span style="font-size:11px;font-weight:500">Light</span></div>'
+        '<div class="ng-th-thumb">'
+        '<div class="ng-th-mini"><div style="background:#000000;border-right:1px solid rgba(255,255,255,.08)"></div>'
+        '<div style="background:#0a0a0a;padding:5px;display:flex;flex-direction:column;justify-content:space-between">'
+        '<span style="height:4px;width:72%;border-radius:99px;background:rgba(255,255,255,.22);display:block"></span>'
+        '<span style="height:7px;width:90%;border-radius:99px;background:rgba(59,130,246,.30);display:block"></span>'
+        '</div></div><span style="font-size:11px;color:var(--t2)">Dark</span></div>'
+        '<div class="ng-th-thumb">'
+        '<div class="ng-th-mini"><div style="background:#101010;border-right:1px solid rgba(255,255,255,.08)"></div>'
+        '<div style="background:#161616;padding:5px;display:flex;flex-direction:column;justify-content:space-between">'
+        '<span style="height:4px;width:72%;border-radius:99px;background:rgba(255,255,255,.22);display:block"></span>'
+        '<span style="height:7px;width:90%;border-radius:99px;background:rgba(147,197,253,.28);display:block"></span>'
+        '</div></div><span style="font-size:11px;color:var(--t2)">Dim</span></div>'
+        '</div>'
+    )
     sec_settings = (
         '<div class="ng-card">'
-        '<div class="ng-card-hd"><b>Calm Settings &amp; Onboarding</b><span class="ng-kicker">4 engines</span></div>'
-        '<div class="ng-kv-row"><span>Appearance</span><b>Light / Dark / Dim</b></div>'
-        '<div class="ng-kv-row"><span>Spring Physics</span><b>120fps (Follow OS Reduce Motion)</b></div>'
-        '<div class="ng-kv-row"><span>Keychain Auth</span><b>Person token verified</b></div>'
-        '<div class="ng-kv-row"><span>Onboarding</span><span class="ng-pill done">4/4 steps ready</span></div>'
+        '<div class="ng-card-hd"><b>Calm Settings &amp; Appearance</b><span class="ng-kicker">4 engines</span></div>'
+        + thumbs +
+        '<div>'
+        '<div class="ng-kv-row"><span>Spring Physics</span><b>120fps (Reduce Motion aware)</b></div>'
+        '<div class="ng-kv-row"><span>Keychain Auth</span><b>Personal token verified</b></div>'
+        '<div class="ng-kv-row"><span>Onboarding</span><span class="ng-pill done">4/4 ready</span></div>'
+        '</div>'
         '</div>'
     )
 
@@ -1336,18 +1407,18 @@ def build_frame_7_secondary_mobile():
         '<b style="font-size:15px">Orbyn Crew</b></div>'
         '<span class="ng-badge">' + icon("branch") + '<span class="mono">feat/gpui-shell</span></span>'
         '</div>'
-        '<div style="padding:7px 9px;border-radius:10px;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:4px">'
+        '<div style="padding:5px 8px;border-radius:999px;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:4px">'
         '<span class="ng-collab-node" style="height:24px;padding:0 6px 0 4px">' + bot_face("chief", 14) + '<span>Chief</span></span>'
-        '<span class="ng-kicker">--&gt;</span>'
+        '<span class="ng-kicker">&rarr;</span>'
         '<span class="ng-collab-node act" style="height:24px;padding:0 6px 0 4px">' + bot_face("build", 14) + '<span>Builder 1:42</span></span>'
-        '<span class="ng-kicker">--&gt;</span>'
+        '<span class="ng-kicker">&rarr;</span>'
         '<span class="ng-collab-node" style="height:24px;padding:0 6px 0 4px">' + bot_face("review", 14) + '<span>Rev</span></span>'
         '</div>'
-        '<div style="padding:9px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px">'
+        '<div style="padding:10px 11px;border-radius:12px;background:var(--bg);display:flex;flex-direction:column;gap:6px">'
         '<div style="display:flex;justify-content:space-between;font-size:11.5px"><b>SessionPlan Rev 3</b><span class="ng-kicker">3/5 &middot; 60%</span></div>'
         '<div class="ng-meter"><div class="ng-meter-fill" style="width:60%"></div></div>'
         '</div>'
-        '<div style="padding:11px;border-radius:12px;background:var(--amber-bg);border:1px solid var(--amber-bd);display:flex;flex-direction:column;gap:9px">'
+        '<div style="padding:11px 12px;border-radius:14px;background:var(--amber-bg);display:flex;flex-direction:column;gap:9px">'
         '<div style="display:flex;align-items:center;gap:8px">'
         '<div class="ng-halo wait ng-st-waiting" style="width:28px;height:28px">' + bot_face("build", 20) + '</div>'
         '<div><b style="font-size:12.5px;color:var(--amber);display:block">Needs You &middot; 1-Tap Approval</b>'
@@ -1357,14 +1428,14 @@ def build_frame_7_secondary_mobile():
         '<span class="ng-btn sec" style="width:100%">Deny</span><span class="ng-btn pri" style="width:100%">Allow</span>'
         '</div>'
         '</div>'
-        '<div style="padding:9px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:12px;color:var(--t2)">'
+        '<div style="padding:10px 11px;border-radius:12px;background:var(--bg);font-size:12px;color:var(--t2)">'
         '<b style="font-size:11.5px;color:var(--t1);display:block;margin-bottom:2px">Latest Handoff</b>'
         'Builder updated <code>splitter.rs</code> (+64 -11) and verified 14 unit checks.'
         '</div>'
-        '<div style="margin-top:auto;padding:8px 10px;border-radius:12px;border:1px solid var(--line2);background:var(--bg);display:flex;align-items:center;gap:7px">'
+        '<div style="margin-top:auto;padding:8px 10px 8px 12px;border-radius:20px;border:1px solid var(--line);background:var(--main);box-shadow:var(--sh-pop);display:flex;align-items:center;gap:7px">'
         + provider_logo("claude", 13) +
         '<span style="font-size:12px;color:var(--t3);flex:1">Reply to Chief of Staff...</span>'
-        '<span class="ng-ibtn" style="background:var(--btn);color:var(--btnt);border-radius:8px">' + icon("up") + '</span>'
+        '<span class="ng-ibtn" style="background:var(--btn);color:var(--btnt)">' + icon("up") + '</span>'
         '</div>'
         '</div>'
         '<div class="phone-tabbar">'
