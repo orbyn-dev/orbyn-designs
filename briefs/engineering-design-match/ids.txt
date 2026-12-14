@@ -2,6 +2,8 @@ ide-mode-switch-wide
 ide-mode-switch-narrow
 ide-mode-docked-thread-wide
 ide-mode-unavailable-narrow
+ide-integrated-workspace-wide
+ide-integrated-workspace-narrow
 scm-publish-azure-narrow
 scm-publish-azure-wide
 scm-publish-forgejo-narrow
