@@ -3887,7 +3887,7 @@ section[id^="scm-"][id$="-narrow"]{max-width:340px}
 /* IDE mode and ADE switch, Engineering #3335. */
 .app.ide-demo{width:1160px;height:700px;display:flex;flex-direction:column;overflow:hidden;overflow-wrap:anywhere}
 .app.ide-demo.ide-narrow{width:320px;height:auto;min-height:460px}
-section[id^="ide-mode-"][id$="-narrow"]{max-width:340px}
+section[id^="ide-mode-"][id$="-narrow"],section[id^="ide-integrated-"][id$="-narrow"]{max-width:340px}
 .ide-demo .ide-tb{height:40px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12px;color:var(--t2);min-width:0}
 .ide-demo .ide-seg{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:8px;background:var(--raise);border:1px solid var(--line);flex:none}
 .ide-demo .ide-seg-btn{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:6px;font-size:11.5px;color:var(--t3);white-space:nowrap}
@@ -3966,6 +3966,21 @@ section[id^="ide-mode-"][id$="-narrow"]{max-width:340px}
 .ide-demo .ide-unavail-acts{display:flex;flex-wrap:wrap;gap:8px;padding-top:2px}
 .ide-demo.ide-narrow .ide-tb{padding:0 10px;gap:6px}
 .ide-demo.ide-narrow .ide-dock{border-left:0;flex:1}
+/* Integrated built-in IDE workspace, Engineering #3350. */
+.ide-demo .ide-toggles{margin-left:auto;display:inline-flex;align-items:center;gap:4px;flex:none}
+.ide-demo .ide-wb-int{display:grid;grid-template-columns:212px minmax(0,1fr) 340px;flex:1;min-height:0;min-width:0;background:var(--bg)}
+.ide-demo .ide-add{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--green);flex:none}
+.ide-demo .ide-live-pill{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:999px;background:var(--green-bg);color:var(--green);font-size:11px;font-weight:500;white-space:nowrap;flex:none}
+.ide-demo .ide-term-collapse{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;color:var(--t3);flex:none}
+.ide-demo .ide-narrow-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:6px 8px;background:var(--bg);border-bottom:1px solid var(--line);flex:none;min-width:0}
+.ide-demo .ide-narrow-tab{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 4px;border-radius:6px;font-size:11px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ide-demo .ide-narrow-tab.on{background:var(--main);color:var(--t1);font-weight:500;border:1px solid var(--line2)}
+.ide-demo.ide-narrow .ide-tabs{height:32px}
+.ide-demo.ide-narrow .ide-tab{padding:0 9px;font-size:11px;min-width:0}
+.ide-demo.ide-narrow .ide-code{font-size:10.5px;line-height:1.62;padding:8px 0;flex:1;min-width:0}
+.ide-demo.ide-narrow .ide-ln{grid-template-columns:24px minmax(0,1fr);gap:8px;padding:0 10px}
+.ide-demo .ide-narrow-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-top:1px solid var(--line);background:var(--bg);font-size:11px;color:var(--t3);min-width:0}
+.ide-demo .ide-narrow-foot span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* NextGen style begin */
 .app.ng{display:flex;align-items:flex-start;justify-content:center;gap:20px;flex-wrap:wrap;width:100%;height:auto;padding:28px 16px;min-height:460px;background:var(--bg);font-size:13px;line-height:1.5;color:var(--t2)}
 .ng .ng-shell{width:min(100%,820px);min-width:0;display:flex;flex-direction:column;gap:14px;padding:18px 20px;background:var(--main);border-radius:16px;border:1px solid var(--line2);box-shadow:0 8px 24px var(--line);overflow-wrap:anywhere}
@@ -4167,6 +4182,8 @@ section[id^="ide-mode-"][id$="-narrow"]{max-width:340px}
 <a href="#ide-mode-switch-narrow">IDE mode · Docked thread drawer · 320 px</a>
 <a href="#ide-mode-docked-thread-wide">IDE mode · Selection &amp; docked thread · Wide</a>
 <a href="#ide-mode-unavailable-narrow">IDE mode · Unavailable fallback · 320 px</a>
+<a href="#ide-integrated-workspace-wide">IDE mode · Integrated workspace · Wide</a>
+<a href="#ide-integrated-workspace-narrow">IDE mode · Integrated workspace · 320 px</a>
 <a href="#scm-publish-azure-narrow">Publish to Azure DevOps · 320 px</a>
 <a href="#scm-publish-azure-wide">Publish to Azure DevOps · 1440 px</a>
 <a href="#scm-publish-forgejo-narrow">Publish to Forgejo · 320 px</a>
@@ -4553,6 +4570,138 @@ section[id^="ide-mode-"][id$="-narrow"]{max-width:340px}
       <span class="btn ide-sm">Return to ADE</span>
     </div>
   </div>
+</div>
+</div></div>
+</section>
+<section id="ide-integrated-workspace-wide">
+<h2>IDE mode · Integrated workspace · Wide</h2>
+<p>Built-in Orbyn IDE workspace with no external installs required: unified ADE | IDE top bar, Explorer file tree with git status letters, multi-tab code editor with collapsible bottom Terminal, and docked live ThreadView sharing the same live session as ADE with zero reload.</p>
+<div class="stage"><div class="app ide-demo">
+<div class="ide-tb">
+  <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+  <svg class="ic" aria-hidden="true"><use href="#m-eng-16"/></svg>
+  <div class="ide-seg" role="group" aria-label="Workspace mode">
+    <span class="ide-seg-btn">ADE</span>
+    <span class="ide-seg-btn on" aria-current="true">IDE</span>
+  </div>
+  <span class="ide-pill"><svg class="ic sm" aria-hidden="true"><use href="#i-branch"/></svg><span>billing · main</span></span>
+  <div class="ide-toggles" role="group" aria-label="Workspace panes">
+    <span class="ide-dock-btn" aria-label="Toggle Explorer" aria-pressed="true" title="Toggle Explorer"><svg class="ic sm" aria-hidden="true"><use href="#i-sidebar"/></svg></span>
+    <span class="ide-dock-btn" aria-label="Toggle Terminal" aria-pressed="true" title="Toggle Terminal"><svg class="ic sm" aria-hidden="true"><use href="#i-term"/></svg></span>
+    <span class="ide-dock-btn" aria-label="Toggle Thread drawer" aria-pressed="true" title="Toggle Thread drawer"><svg class="ic sm" aria-hidden="true"><use href="#i-panel"/></svg></span>
+  </div>
+</div>
+<div class="ide-wb-int">
+  <div class="ide-exp" aria-label="Explorer">
+    <div class="ide-exp-hd"><span>Explorer</span><span>billing</span></div>
+    <div class="ide-tree"><svg class="ic sm" aria-hidden="true"><use href="#i-down"/></svg><svg class="ic sm" aria-hidden="true"><use href="#i-folder"/></svg><span>src</span></div>
+    <div class="ide-tree ind on"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg><span>rounding.rs</span><span class="ide-mod">M</span></div>
+    <div class="ide-tree ind"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg><span>invoice.rs</span><span class="ide-mod">M</span></div>
+    <div class="ide-tree ind"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg><span>export.rs</span></div>
+    <div class="ide-tree ind"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg><span>lib.rs</span></div>
+    <div class="ide-tree"><svg class="ic sm" aria-hidden="true"><use href="#i-down"/></svg><svg class="ic sm" aria-hidden="true"><use href="#i-folder"/></svg><span>tests</span></div>
+    <div class="ide-tree ind"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg><span>rounding_test.rs</span><span class="ide-add">A</span></div>
+    <div class="ide-tree"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg><span>Cargo.toml</span></div>
+  </div>
+  <div class="ide-center">
+    <div class="ide-tabs">
+      <div class="ide-tab on"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg>src/rounding.rs<span class="ide-mod">●</span></div>
+      <div class="ide-tab"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg>src/invoice.rs<span class="ide-mod">●</span></div>
+      <div class="ide-tab-meta"><span>Rust</span><span>UTF-8</span></div>
+    </div>
+    <div class="ide-code" aria-label="Code editor">
+      <div class="ide-ln"><span class="ide-num">38</span><span><span class="ide-cm">/// Round fractional cents using half-even ties.</span></span></div>
+      <div class="ide-ln"><span class="ide-num">39</span><span><span class="ide-kw">pub fn</span> round_half_even(micros: <span class="ide-ty">i64</span>) -&gt; <span class="ide-ty">i64</span> {</span></div>
+      <div class="ide-ln"><span class="ide-num">40</span><span>    <span class="ide-kw">let</span> sign = micros.signum();</span></div>
+      <div class="ide-ln"><span class="ide-num">41</span><span>    <span class="ide-kw">let</span> abs = micros.unsigned_abs();</span></div>
+      <div class="ide-ln"><span class="ide-num">42</span><span>    <span class="ide-kw">let</span> whole = abs / <span class="ide-lit">10_000</span>;</span></div>
+      <div class="ide-ln"><span class="ide-num">43</span><span>    <span class="ide-kw">let</span> rem = abs % <span class="ide-lit">10_000</span>;</span></div>
+      <div class="ide-ln"><span class="ide-num">44</span><span>    <span class="ide-kw">let</span> rounded = <span class="ide-kw">match</span> rem.cmp(&amp;<span class="ide-lit">5_000</span>) {</span></div>
+      <div class="ide-ln"><span class="ide-num">45</span><span>        Ordering::Less =&gt; whole,</span></div>
+      <div class="ide-ln"><span class="ide-num">46</span><span>        Ordering::Greater =&gt; whole + <span class="ide-lit">1</span>,</span></div>
+      <div class="ide-ln"><span class="ide-num">47</span><span>        Ordering::Equal =&gt; <span class="ide-kw">if</span> whole % <span class="ide-lit">2</span> == <span class="ide-lit">0</span> { whole } <span class="ide-kw">else</span> { whole + <span class="ide-lit">1</span> },</span></div>
+      <div class="ide-ln"><span class="ide-num">48</span><span>    };</span></div>
+      <div class="ide-ln"><span class="ide-num">49</span><span>    sign * (rounded <span class="ide-kw">as</span> <span class="ide-ty">i64</span>)</span></div>
+      <div class="ide-ln"><span class="ide-num">50</span><span>}</span></div>
+    </div>
+    <div class="ide-term" aria-label="Collapsible bottom terminal">
+      <div class="ide-term-hd">
+        <span class="on">Terminal</span>
+        <span class="ide-term-r">zsh · billing</span>
+        <span class="ide-term-collapse" aria-label="Collapse terminal"><svg class="ic sm" aria-hidden="true"><use href="#i-down"/></svg></span>
+      </div>
+      <div class="ide-term-body">
+        <div>$ cargo test</div>
+        <div>running 6 tests</div>
+        <div>test rounding::tests::half_even_cents ... <span class="ide-ok">ok</span></div>
+        <div>test rounding::tests::negative_credit_note ... <span class="ide-ok">ok</span></div>
+        <div>test invoice::tests::total_with_credit_line ... <span class="ide-ok">ok</span></div>
+        <div>test result: <span class="ide-ok">ok</span>. 6 passed; 0 failed; finished in 0.11s</div>
+      </div>
+    </div>
+  </div>
+  <div class="ide-dock" aria-label="Docked live Orbyn thread">
+    <div class="ide-dock-hd">
+      <div class="ide-switcher"><svg class="ic sm" aria-hidden="true"><use href="#i-chat"/></svg><span>Fix invoice rounding</span><svg class="ic sm" aria-hidden="true"><use href="#i-down"/></svg></div>
+      <span class="ide-live-pill"><span class="ide-crew-dot" aria-hidden="true"></span>Live</span>
+    </div>
+    <div class="ide-dock-body">
+      <div class="ide-msg-u">Update <code>round_half_even</code> to preserve the sign on negative credit notes and run <code>cargo test</code>.</div>
+      <div class="ide-msg-a">
+        <p>Updated <span class="ide-file-link"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg>src/rounding.rs:40</span> and synced the credit-note caller in <span class="ide-file-link"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg>src/invoice.rs:112</span>.</p>
+        <p>All 6 tests pass in the integrated terminal. Switching between ADE and IDE keeps this same thread live with zero reload.</p>
+      </div>
+    </div>
+    <div class="ide-comp">
+      <div class="ide-comp-in">Message live thread…</div>
+      <div class="ide-comp-row">
+        <span>Solo · Same session</span>
+        <svg class="ic sm" aria-hidden="true"><use href="#i-clip"/></svg>
+        <span class="ide-send" aria-label="Send"><svg class="ic sm" aria-hidden="true"><use href="#i-up"/></svg></span>
+      </div>
+    </div>
+  </div>
+</div>
+</div></div>
+</section>
+<section id="ide-integrated-workspace-narrow">
+<h2>IDE mode · Integrated workspace · 320 px</h2>
+<p>At 320 px keep the clean ADE | IDE top chrome and switch cleanly between Explorer, Editor, Terminal, and Thread panes with zero horizontal overflow.</p>
+<div class="stage"><div class="app ide-demo ide-narrow">
+<div class="ide-tb">
+  <div class="ide-seg" role="group" aria-label="Workspace mode">
+    <span class="ide-seg-btn">ADE</span>
+    <span class="ide-seg-btn on" aria-current="true">IDE</span>
+  </div>
+  <span class="ide-pill"><svg class="ic sm" aria-hidden="true"><use href="#i-branch"/></svg><span>billing · main</span></span>
+</div>
+<div class="ide-narrow-tabs" role="tablist" aria-label="IDE panes">
+  <span class="ide-narrow-tab" role="tab" aria-selected="false">Explorer</span>
+  <span class="ide-narrow-tab on" role="tab" aria-selected="true">Editor</span>
+  <span class="ide-narrow-tab" role="tab" aria-selected="false">Terminal</span>
+  <span class="ide-narrow-tab" role="tab" aria-selected="false">Thread</span>
+</div>
+<div class="ide-tabs">
+  <div class="ide-tab on"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg>rounding.rs<span class="ide-mod">●</span></div>
+  <div class="ide-tab"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg>invoice.rs</div>
+</div>
+<div class="ide-code" aria-label="Code editor">
+  <div class="ide-ln"><span class="ide-num">39</span><span><span class="ide-kw">pub fn</span> round_half_even(m: <span class="ide-ty">i64</span>) -&gt; <span class="ide-ty">i64</span> {</span></div>
+  <div class="ide-ln"><span class="ide-num">40</span><span>  <span class="ide-kw">let</span> sign = m.signum();</span></div>
+  <div class="ide-ln"><span class="ide-num">41</span><span>  <span class="ide-kw">let</span> abs = m.unsigned_abs();</span></div>
+  <div class="ide-ln"><span class="ide-num">42</span><span>  <span class="ide-kw">let</span> whole = abs / <span class="ide-lit">10_000</span>;</span></div>
+  <div class="ide-ln"><span class="ide-num">43</span><span>  <span class="ide-kw">let</span> rem = abs % <span class="ide-lit">10_000</span>;</span></div>
+  <div class="ide-ln"><span class="ide-num">44</span><span>  <span class="ide-kw">let</span> r = <span class="ide-kw">match</span> rem.cmp(&amp;<span class="ide-lit">5_000</span>) {</span></div>
+  <div class="ide-ln"><span class="ide-num">45</span><span>    Ordering::Less =&gt; whole,</span></div>
+  <div class="ide-ln"><span class="ide-num">46</span><span>    Ordering::Greater =&gt; whole + <span class="ide-lit">1</span>,</span></div>
+  <div class="ide-ln"><span class="ide-num">47</span><span>    Ordering::Equal =&gt; even(whole),</span></div>
+  <div class="ide-ln"><span class="ide-num">48</span><span>  };</span></div>
+  <div class="ide-ln"><span class="ide-num">49</span><span>  sign * (r <span class="ide-kw">as</span> <span class="ide-ty">i64</span>)</span></div>
+  <div class="ide-ln"><span class="ide-num">50</span><span>}</span></div>
+</div>
+<div class="ide-narrow-foot">
+  <span>cargo test · <strong class="ide-ok">6 passed</strong></span>
+  <span class="ide-live-pill"><span class="ide-crew-dot" aria-hidden="true"></span>Live thread</span>
 </div>
 </div></div>
 </section>
