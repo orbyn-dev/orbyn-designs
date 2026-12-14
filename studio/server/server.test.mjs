@@ -10,7 +10,7 @@ import { execFileSync } from "node:child_process";
 import { PRODUCTS, extractAll } from "../../tools/catalog/lib.mjs";
 import { createServer } from "./index.mjs";
 
-const SAMPLE_ENGINEER_HTML = `<!doctype html>
+const SAMPLE_CREW_HTML = `<!doctype html>
 <html>
 <head>
 <meta charset="utf-8">
@@ -22,13 +22,13 @@ const SAMPLE_ENGINEER_HTML = `<!doctype html>
 </svg>
 <header id="page-toc"><nav>TOC</nav></header>
 <p class="group-h">Core Flow</p>
-<section id="eng-alpha">
+<section id="crew-alpha">
   <h2>Alpha Screen<span class="sbb-label">Beta</span></h2>
   <p>Built in Pass 210 for #1234.</p>
   <div class="app" data-th="light">Alpha content</div>
 </section>
 <p class="group-h">Planning Lane</p>
-<section id="eng-beta">
+<section id="crew-beta">
   <h2>Beta Screen (Planned)</h2>
   <p>Planned state in Pass 211.</p>
   <div class="app" data-th="light">Beta content</div>
@@ -44,8 +44,8 @@ function makeTempRepo() {
   for (const product of PRODUCTS) {
     for (const artifactId of product.artifacts) {
       const html =
-        artifactId === "native-gpui-designs"
-          ? SAMPLE_ENGINEER_HTML
+        artifactId === "crew-designs"
+          ? SAMPLE_CREW_HTML
           : `<!doctype html><html><body><section id="${artifactId}-one"><h2>${artifactId}</h2><p>Beta</p></section></body></html>`;
       fs.writeFileSync(path.join(dir, "artifacts", `${artifactId}.html`), html, "utf8");
       jsonArtifacts.push({
@@ -82,37 +82,37 @@ test("GET /api/products, /api/search, /api/artifacts, /api/frames, and /api/prev
     const prodRes = await fetch(`${srv.baseUrl}/api/products`);
     assert.equal(prodRes.status, 200);
     const prodData = await prodRes.json();
-    assert.equal(prodData.totalProducts, 9);
-    assert.equal(prodData.totalArtifacts, 13);
-    assert.equal(prodData.totalFrames, 14);
+    assert.equal(prodData.totalProducts, 10);
+    assert.equal(prodData.totalArtifacts, 17);
+    assert.equal(prodData.totalFrames, 18);
 
-    const searchRes = await fetch(`${srv.baseUrl}/api/search?product=engineer&q=1234&limit=5`);
+    const searchRes = await fetch(`${srv.baseUrl}/api/search?product=crew&q=1234&limit=5`);
     assert.equal(searchRes.status, 200);
     const searchData = await searchRes.json();
     assert.equal(searchData.total, 1);
-    assert.equal(searchData.items[0].id, "eng-alpha");
+    assert.equal(searchData.items[0].id, "crew-alpha");
 
-    const groupSearch = await fetch(`${srv.baseUrl}/api/search?product=engineer&status=planned&group=planning`);
+    const groupSearch = await fetch(`${srv.baseUrl}/api/search?product=crew&status=planned&group=planning`);
     assert.equal(groupSearch.status, 200);
     const groupData = await groupSearch.json();
     assert.equal(groupData.total, 1);
-    assert.equal(groupData.items[0].id, "eng-beta");
+    assert.equal(groupData.items[0].id, "crew-beta");
 
-    const artRes = await fetch(`${srv.baseUrl}/api/artifacts/engineer/native-gpui-designs`);
+    const artRes = await fetch(`${srv.baseUrl}/api/artifacts/crew/crew-designs`);
     assert.equal(artRes.status, 200);
     const artData = await artRes.json();
-    assert.equal(artData.artifact, "native-gpui-designs");
+    assert.equal(artData.artifact, "crew-designs");
     assert.equal(artData.frames.length, 2);
 
-    const frameRes = await fetch(`${srv.baseUrl}/api/frames/engineer/native-gpui-designs/eng-alpha`);
+    const frameRes = await fetch(`${srv.baseUrl}/api/frames/crew/crew-designs/crew-alpha`);
     assert.equal(frameRes.status, 200);
     const frameData = await frameRes.json();
-    assert.equal(frameData.frame.id, "eng-alpha");
-    assert.equal(frameData.relativePath, "catalog/engineer/native-gpui-designs/frames/eng-alpha.html");
-    assert.equal(frameData.productName, "Orbyn Engineer");
-    assert.match(frameData.html, /<section id="eng-alpha">/);
+    assert.equal(frameData.frame.id, "crew-alpha");
+    assert.equal(frameData.relativePath, "catalog/crew/crew-designs/frames/crew-alpha.html");
+    assert.equal(frameData.productName, "Orbyn Crew");
+    assert.match(frameData.html, /<section id="crew-alpha">/);
 
-    const prevRes = await fetch(`${srv.baseUrl}/api/preview/engineer/native-gpui-designs/eng-alpha?theme=dim&viewport=640`);
+    const prevRes = await fetch(`${srv.baseUrl}/api/preview/crew/crew-designs/crew-alpha?theme=dim&viewport=640`);
     assert.equal(prevRes.status, 200);
     assert.match(prevRes.headers.get("content-type") || "", /text\/html/);
     const prevHtml = await prevRes.text();
@@ -121,9 +121,9 @@ test("GET /api/products, /api/search, /api/artifacts, /api/frames, and /api/prev
     assert.match(prevHtml, /orbyn-theme/);
     assert.match(prevHtml, /orbyn-preview-opts/);
     assert.match(prevHtml, /class="hide-notes"/);
-    assert.doesNotMatch(prevHtml, /<section id="eng-beta">/);
+    assert.doesNotMatch(prevHtml, /<section id="crew-beta">/);
 
-    const prevNotesRes = await fetch(`${srv.baseUrl}/api/preview/engineer/native-gpui-designs/eng-alpha?fit=false&showNotes=true`);
+    const prevNotesRes = await fetch(`${srv.baseUrl}/api/preview/crew/crew-designs/crew-alpha?fit=false&showNotes=true`);
     assert.equal(prevNotesRes.status, 200);
     const prevNotesHtml = await prevNotesRes.text();
     assert.doesNotMatch(prevNotesHtml, /<body[^>]*hide-notes/);
@@ -159,11 +159,11 @@ test("rejects path traversal with 400", async () => {
   const srv = await startTestServer(repoRoot);
   try {
     const rawPaths = [
-      "/api/artifacts/..%2Fetc/native-gpui-designs",
-      "/api/artifacts/engineer/%2e%2e",
-      "/api/frames/engineer/native-gpui-designs/..%2Fsecret",
-      "/api/preview/engineer/native-gpui-designs/%2e%2e%2fetc",
-      "/api/artifacts/../engineer/native-gpui-designs",
+      "/api/artifacts/..%2Fetc/crew-designs",
+      "/api/artifacts/crew/%2e%2e",
+      "/api/frames/crew/crew-designs/..%2Fsecret",
+      "/api/preview/crew/crew-designs/%2e%2e%2fetc",
+      "/api/artifacts/../crew/crew-designs",
     ];
     for (const p of rawPaths) {
       const status = await rawGetStatus(srv.baseUrl, p);
@@ -179,7 +179,7 @@ test("PATCH frame metadata, POST create frame, and POST build artifact", async (
   const repoRoot = makeTempRepo();
   const srv = await startTestServer(repoRoot);
   try {
-    const patchRes = await fetch(`${srv.baseUrl}/api/frames/engineer/native-gpui-designs/eng-beta`, {
+    const patchRes = await fetch(`${srv.baseUrl}/api/frames/crew/crew-designs/crew-beta`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -199,21 +199,21 @@ test("PATCH frame metadata, POST create frame, and POST build artifact", async (
     assert.equal(patchData.frame.group, "Core Flow");
     assert.deepEqual(patchData.frame.tags, ["ready", "v2"]);
     assert.deepEqual(patchData.frame.linkedPrs, ["#4321"]);
-    assert.equal(patchData.productSummary.statusBreakdown.beta, 2);
+    assert.equal(patchData.productSummary.statusBreakdown.beta, 3);
     assert.equal(patchData.productSummary.statusBreakdown.planned, 0);
 
     const updatedHtml = fs.readFileSync(
-      path.join(repoRoot, "catalog/engineer/native-gpui-designs/frames/eng-beta.html"),
+      path.join(repoRoot, "catalog/crew/crew-designs/frames/crew-beta.html"),
       "utf8",
     );
     assert.match(updatedHtml, /Beta Updated<span class="sbb-label">Beta<\/span>/);
     assert.match(updatedHtml, /Promoted to beta in Pass 220\./);
 
-    const createRes = await fetch(`${srv.baseUrl}/api/frames/engineer/native-gpui-designs`, {
+    const createRes = await fetch(`${srv.baseUrl}/api/frames/crew/crew-designs`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        id: "eng-gamma-new",
+        id: "crew-gamma-new",
         title: "Gamma New",
         group: "Core Flow",
         status: "preview",
@@ -222,16 +222,16 @@ test("PATCH frame metadata, POST create frame, and POST build artifact", async (
     });
     assert.equal(createRes.status, 201);
     const createData = await createRes.json();
-    assert.equal(createData.frame.id, "eng-gamma-new");
+    assert.equal(createData.frame.id, "crew-gamma-new");
     assert.equal(createData.frame.status, "preview");
-    assert.equal(createData.productSummary.totalFrames, 3);
+    assert.equal(createData.productSummary.totalFrames, 4);
 
     // Duplicate ID returns 409
-    const dupRes = await fetch(`${srv.baseUrl}/api/frames/engineer/native-gpui-designs`, {
+    const dupRes = await fetch(`${srv.baseUrl}/api/frames/crew/crew-designs`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        id: "eng-gamma-new",
+        id: "crew-gamma-new",
         title: "Dup",
         group: "Core Flow",
         status: "preview",
@@ -240,18 +240,18 @@ test("PATCH frame metadata, POST create frame, and POST build artifact", async (
     assert.equal(dupRes.status, 409);
 
     // Build artifact
-    const buildRes = await fetch(`${srv.baseUrl}/api/artifacts/engineer/native-gpui-designs/build`, {
+    const buildRes = await fetch(`${srv.baseUrl}/api/artifacts/crew/crew-designs/build`, {
       method: "POST",
     });
     assert.equal(buildRes.status, 200);
     const buildData = await buildRes.json();
     assert.equal(buildData.ok, true);
-    assert.equal(buildData.artifact, "native-gpui-designs");
-    assert.equal(buildData.sourceFile, "artifacts/native-gpui-designs.html");
+    assert.equal(buildData.artifact, "crew-designs");
+    assert.equal(buildData.sourceFile, "artifacts/crew-designs.html");
     const builtContent = fs.readFileSync(path.join(repoRoot, buildData.sourceFile), "utf8");
     const expectedSha = crypto.createHash("sha256").update(builtContent, "utf8").digest("hex");
     assert.equal(buildData.sha256, expectedSha);
-    assert.match(builtContent, /<section id="eng-gamma-new">/);
+    assert.match(builtContent, /<section id="crew-gamma-new">/);
   } finally {
     await srv.close();
     fs.rmSync(repoRoot, { recursive: true, force: true });
@@ -271,7 +271,7 @@ test("serves static distDir assets and index.html fallback when distDir exists",
     assert.equal(indexRes.status, 200);
     assert.match(await indexRes.text(), /Studio SPA/);
 
-    const spaRes = await fetch(`${srv.baseUrl}/engineer/native-gpui-designs`);
+    const spaRes = await fetch(`${srv.baseUrl}/crew/crew-designs`);
     assert.equal(spaRes.status, 200);
     assert.match(await spaRes.text(), /Studio SPA/);
 
