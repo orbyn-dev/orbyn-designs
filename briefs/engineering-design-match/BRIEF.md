@@ -4,13 +4,13 @@
 
 ## IDE mode & ADE switch
 
-[IDE mode frames](../../artifacts/engineer-designs.html#ide-mode-switch-wide) · [Engineering #3335](https://github.com/orbyn-dev/orbyn-engineering/issues/3335). Keep the unified Orbyn top bar, shared Geist UI and JetBrains Mono typography, and Light, Dark and Dim theme tokens across ADE and IDE modes. The frames use fictional `billing` repository data.
+[IDE mode frames](../../artifacts/engineer-designs.html#ide-mode-switch-wide) · [Engineering #3335](https://github.com/orbyn-dev/orbyn-engineering/issues/3335). Keep the unified Orbyn top bar, shared Geist UI and JetBrains Mono typography, and Light, Dark and Dim theme tokens across ADE and IDE modes. The frames use fictional `billing` repository data. Keyboard shortcuts (`⌘⇧E`, `⌘L`, `⌘K`) are keyboard-only (or tooltips only) and are not rendered inside buttons or headers—keep buttons clean with plain labels or icons only.
 
 | Frame | Interaction contract |
 | --- | --- |
-| [`ide-mode-switch-wide`](../../artifacts/engineer-designs.html#ide-mode-switch-wide) | Show the unified top bar (`ADE \| IDE` segmented toggle with `⌘⇧E` hint, `billing · main` project/worktree pill, `⌘K` Quick Jump, and active Crew/agent status) with IDE mode active: Orbyn-themed RSCode workbench (activity bar, explorer, `src/rounding.rs` editor tab, bottom terminal) beside the docked Orbyn right sidebar with live thread and composer. |
+| [`ide-mode-switch-wide`](../../artifacts/engineer-designs.html#ide-mode-switch-wide) | Show the unified top bar (clean `ADE \| IDE` segmented toggle, `billing · main` project/worktree pill, Quick Jump button, active Crew/agent status, and sidebar toggle icon) with IDE mode active: Orbyn-themed RSCode workbench (activity bar, explorer, `src/rounding.rs` editor tab, bottom terminal) beside the docked Orbyn right sidebar with live thread and composer. |
 | [`ide-mode-switch-narrow`](../../artifacts/engineer-designs.html#ide-mode-switch-narrow) | At 320 px keep the unified `ADE \| IDE` top bar and show the compact docked thread drawer with an attached IDE selection context chip (`src/rounding.rs:42-58`), active streaming reply, composer, and an **Expand to ADE** action. |
-| [`ide-mode-docked-thread-wide`](../../artifacts/engineer-designs.html#ide-mode-docked-thread-wide) | Highlight the active editor selection (`src/rounding.rs:42-58`) and sync it to the docked Orbyn right sidebar (`⌘L`) with thread switcher, live selection chip, **Fix with Orbyn** diagnostic action, and clickable file links that open directly in IDE. |
+| [`ide-mode-docked-thread-wide`](../../artifacts/engineer-designs.html#ide-mode-docked-thread-wide) | Highlight the active editor selection (`src/rounding.rs:42-58`) and sync it to the docked Orbyn right sidebar (toggled via keyboard-only `⌘L`) with thread switcher, live selection chip, **Fix with Orbyn** diagnostic action, and clickable file links that open directly in IDE. |
 | [`ide-mode-unavailable-narrow`](../../artifacts/engineer-designs.html#ide-mode-unavailable-narrow) | In a browser-only session or non-IDE desktop build, show “IDE mode needs the Orbyn desktop IDE shell. Your ADE workspace stays ready here.” with a clean **Return to ADE** action, no broken controls, and zero horizontal overflow. |
 
 ## Watch this step · Pass 613
