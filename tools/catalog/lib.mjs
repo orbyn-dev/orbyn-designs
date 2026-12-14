@@ -6,8 +6,14 @@ export const PRODUCTS = [
   {
     id: "engineer",
     name: "Orbyn Engineer",
-    description: "Pure Rust GPUI native desktop & unified web/mobile coding workspace, living Crew hub, workbench, tray, companion",
-    artifacts: ["native-gpui-designs"],
+    description: "Core desktop & web coding workspace, threads, diffs, gates, terminals, settings",
+    artifacts: ["engineer-designs", "engineer-designs-2", "engineering-phase-0"],
+  },
+  {
+    id: "crew",
+    name: "Orbyn Crew",
+    description: "Multi-agent orchestration, flow, taskboard, review queue, capacity, oracle",
+    artifacts: ["crew-designs", "crew-motion"],
   },
   {
     id: "planner",

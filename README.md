@@ -6,13 +6,12 @@ Public design library for the Orbyn product line (`designs.orbyn.dev`): standalo
 
 ## Repository layout
 
-- `tokens/` — single source of truth design tokens (`tokens/native-tokens.json`) driving the Pure Rust GPUI desktop app, Web/PWA, iOS SwiftUI, and Android Compose.
-- `artifacts/` — standalone HTML design pages for each product and surface (listed with their reference URLs in `artifacts.json`). Primary Orbyn Engineering spec: `artifacts/native-gpui-designs.html`.
+- `artifacts/` — standalone HTML design pages for each product and surface (listed with their reference URLs in `artifacts.json`).
 - `previews/` — iframe previews used by the `orbyn.dev` Designs page (`artifacts/orbyn-dev-designs.html`).
 - `assets/` — Orbyn product marks and icon exports (`assets/README.md`).
-- `briefs/` — shared design-match rules and feature briefs (`briefs/orbyn-house-rules.md`).
+- `briefs/` — shared design-match rules and feature briefs (`briefs/engineering-design-match/BRIEF.md`).
 - `briefs/orbyn-house-rules.md` — shared Orbyn UI/UX house rules across all product repositories.
-- `kit/` — Python generators and pass scripts that build or update pages in `artifacts/` (primary Orbyn Engineering generator: `kit/build_native_gpui_designs.py`).
+- `kit/` — Python generators and pass scripts that build or update pages in `artifacts/`.
 - `studio/` — local Design Manager web app, Node server, and native macOS wrapper (`Orbyn Designs.app`).
 - `tools/catalog/` — frame catalog extractor, builder, and verifier (`catalog/`, generated locally and gitignored).
 - `tools/pr-preview/` — Playwright-based renderer and test suite that screenshots changed frames in Light, Dark, and Dim for pull request review; see [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -29,10 +28,10 @@ git clone https://github.com/orbyn-dev/orbyn-designs.git
 cd orbyn-designs
 ```
 
-- **Browse a design page:** open any file under `artifacts/` directly in your browser (for example, `open artifacts/native-gpui-designs.html` on macOS or `xdg-open artifacts/native-gpui-designs.html` on Linux). Use the frame switcher and theme controls (`Light`, `Dark`, `Dim`) inside the page.
-- **Regenerate / verify the Orbyn Engineering GPUI & Unified Web/Mobile gallery:**
+- **Browse a design page:** open any file under `artifacts/` directly in your browser (for example, `open artifacts/engineer-designs.html` on macOS or `xdg-open artifacts/engineer-designs.html` on Linux). Use the frame switcher and theme controls (`Light`, `Dark`, `Dim`) inside the page.
+- **Extract a single screen's HTML (Orbyn Engineering):**
   ```bash
-  python3 kit/build_native_gpui_designs.py --dry-run
+  python3 briefs/engineering-design-match/section.py <screen-id>
   ```
 - **Run the PR preview tests:**
   ```bash
@@ -44,7 +43,7 @@ cd orbyn-designs
 
 When implementing or updating UI in an Orbyn product repository:
 
-1. Locate the target frame id in `artifacts/<product>-designs.html` (for Orbyn Engineering, use `artifacts/native-gpui-designs.html` and `tokens/native-tokens.json`).
+1. Locate the target frame id in `artifacts/<product>-designs.html` (for Engineering, also check `briefs/engineering-design-match/ids.txt` and `briefs/engineering-design-match/BRIEF.md`).
 2. Match the drawn layout, copy, tokens, and states across **Light**, **Dark**, and **Dim** themes (and both desktop and narrow/phone widths where shown).
 3. Reference the artifact file and frame id(s) in your app pull request description. If a needed state or screen is not yet drawn, open a design PR here first; see [CONTRIBUTING.md](CONTRIBUTING.md).
 

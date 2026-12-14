@@ -22,7 +22,11 @@ const FILTER_OPTIONS: Array<{ value: StatusFilter; label: string }> = [
 ];
 
 const ARTIFACT_LABELS: Record<string, string> = {
-  "native-gpui-designs": "Native GPUI",
+  "engineer-designs": "Designs",
+  "engineer-designs-2": "Designs 2",
+  "engineering-phase-0": "Phase 0",
+  "crew-designs": "Designs",
+  "crew-motion": "Motion",
   "planner-designs": "Designs",
   "planner-desktop-shell": "Desktop",
   "recap-designs": "Designs",
