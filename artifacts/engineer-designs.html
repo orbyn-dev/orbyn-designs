@@ -3883,6 +3883,90 @@ section[id^="scm-"][id$="-narrow"]{max-width:340px}
 .scm-demo.scm-phone .scm-status{grid-column:2}
 .scm-demo.scm-phone .scm-row>.ic{grid-row:1;grid-column:3}
 .scm-demo.scm-phone .scm-actions{gap:8px}
+
+/* IDE mode and ADE switch, Engineering #3335. */
+.app.ide-demo{width:1160px;height:700px;display:flex;flex-direction:column;overflow:hidden;overflow-wrap:anywhere}
+.app.ide-demo.ide-narrow{width:320px;height:auto;min-height:460px}
+section[id^="ide-mode-"][id$="-narrow"]{max-width:340px}
+.ide-demo .ide-tb{height:40px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12px;color:var(--t2);min-width:0}
+.ide-demo .ide-seg{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:8px;background:var(--raise);border:1px solid var(--line);flex:none}
+.ide-demo .ide-seg-btn{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:6px;font-size:11.5px;color:var(--t3);white-space:nowrap}
+.ide-demo .ide-seg-btn.on{background:var(--main);color:var(--t1);font-weight:500;border:1px solid var(--line2)}
+.ide-demo .ide-kbd{font-family:var(--mono);font-variant-ligatures:none;font-size:10.5px;color:var(--t3);padding:1px 5px;border-radius:5px;background:var(--raise);border:1px solid var(--line);white-space:nowrap;flex:none}
+.ide-demo .ide-pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;background:var(--raise);border:1px solid var(--line);color:var(--t2);font-size:11.5px;min-width:0;max-width:100%}
+.ide-demo .ide-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ide-demo .ide-jump{margin-left:auto;display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 9px;border-radius:8px;background:var(--raise);border:1px solid var(--line);color:var(--t3);font-size:11.5px;white-space:nowrap;flex:none}
+.ide-demo .ide-crew{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:999px;background:var(--green-bg);color:var(--green);font-size:11.5px;font-weight:500;white-space:nowrap;flex:none}
+.ide-demo .ide-crew-dot{width:6px;height:6px;border-radius:50%;background:var(--green);flex:none}
+.ide-demo .ide-dock-btn{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 8px;border-radius:7px;background:var(--sel);border:1px solid var(--line2);color:var(--t1);font-size:11.5px;white-space:nowrap;flex:none}
+.ide-demo .ide-wb{display:grid;grid-template-columns:40px 184px minmax(0,1fr) 336px;flex:1;min-height:0;min-width:0;background:var(--bg)}
+.ide-demo .ide-act{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;border-right:1px solid var(--line);background:var(--bg)}
+.ide-demo .ide-act-i{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:var(--t3)}
+.ide-demo .ide-act-i.on{background:var(--sel);color:var(--t1)}
+.ide-demo .ide-act-end{margin-top:auto}
+.ide-demo .ide-exp{display:flex;flex-direction:column;gap:2px;padding:8px 6px;border-right:1px solid var(--line);background:var(--bg);min-width:0;overflow:hidden}
+.ide-demo .ide-exp-hd{display:flex;align-items:center;justify-content:space-between;padding:2px 6px 6px;font-size:10.5px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--t3)}
+.ide-demo .ide-tree{display:flex;align-items:center;gap:6px;height:25px;padding:0 6px;border-radius:6px;font-size:12px;color:var(--t2);min-width:0}
+.ide-demo .ide-tree.ind{padding-left:20px}
+.ide-demo .ide-tree.on{background:var(--sel);color:var(--t1);font-weight:500}
+.ide-demo .ide-tree span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ide-demo .ide-mod{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--amber-text);flex:none}
+.ide-demo .ide-center{display:grid;grid-template-rows:34px minmax(0,1fr) 156px;min-width:0;min-height:0;background:var(--main)}
+.ide-demo .ide-tabs{display:flex;align-items:stretch;background:var(--bg);border-bottom:1px solid var(--line);min-width:0;overflow:hidden}
+.ide-demo .ide-tab{display:inline-flex;align-items:center;gap:6px;padding:0 12px;font-family:var(--mono);font-size:11.5px;color:var(--t3);border-right:1px solid var(--line);white-space:nowrap}
+.ide-demo .ide-tab.on{background:var(--main);color:var(--t1);box-shadow:inset 0 2px 0 var(--t1)}
+.ide-demo .ide-tab-meta{margin-left:auto;display:inline-flex;align-items:center;gap:8px;padding:0 10px;font-family:var(--mono);font-size:10.5px;color:var(--t3);white-space:nowrap}
+.ide-demo .ide-code{font-family:var(--mono);font-variant-ligatures:none;font-size:11.5px;line-height:1.68;padding:8px 0;background:var(--main);color:var(--t1);overflow:hidden;display:flex;flex-direction:column}
+.ide-demo .ide-ln{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;padding:0 12px;white-space:pre;overflow:hidden}
+.ide-demo .ide-ln.is-sel{background:var(--blue-bg);box-shadow:inset 2px 0 0 var(--blue)}
+.ide-demo .ide-ln.is-warn{background:var(--amber-bg);box-shadow:inset 2px 0 0 var(--amber)}
+.ide-demo .ide-num{text-align:right;color:var(--t4);user-select:none}
+.ide-demo .ide-kw{color:var(--blue)}
+.ide-demo .ide-ty{color:var(--amber-text)}
+.ide-demo .ide-cm{color:var(--t3)}
+.ide-demo .ide-lit{color:var(--green)}
+.ide-demo .ide-sel-bar{margin:6px 12px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 9px;border-radius:7px;background:var(--blue-bg);color:var(--blue);font-family:var(--sans);font-size:11.5px;font-weight:500}
+.ide-demo .ide-term{border-top:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.ide-demo .ide-term-hd{display:flex;align-items:center;gap:12px;height:30px;padding:0 12px;border-bottom:1px solid var(--line);font-size:11.5px;color:var(--t3)}
+.ide-demo .ide-term-hd .on{color:var(--t1);font-weight:500}
+.ide-demo .ide-term-hd .ide-warn-ct{display:inline-flex;align-items:center;gap:4px;color:var(--amber-text);font-weight:500}
+.ide-demo .ide-term-hd .ide-term-r{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--t3)}
+.ide-demo .ide-term-body{font-family:var(--mono);font-variant-ligatures:none;font-size:11px;line-height:1.58;padding:8px 12px;color:var(--t2);overflow:hidden}
+.ide-demo .ide-ok{color:var(--green)}
+.ide-demo .ide-err{color:var(--red)}
+.ide-demo .ide-dock{border-left:1px solid var(--line);background:var(--main);display:flex;flex-direction:column;min-width:0;min-height:0}
+.ide-demo .ide-dock-hd{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--bg);min-width:0}
+.ide-demo .ide-switcher{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 8px;border-radius:7px;background:var(--main);border:1px solid var(--line2);color:var(--t1);font-size:12px;font-weight:500;min-width:0;flex:1}
+.ide-demo .ide-switcher span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ide-demo .ide-switcher .ic{color:var(--t3);margin-left:auto}
+.ide-demo .ide-dock-body{flex:1;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;overflow:hidden}
+.ide-demo .ide-chip{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:4px 8px;border-radius:7px;background:var(--blue-bg);color:var(--blue);font-family:var(--mono);font-variant-ligatures:none;font-size:11px;font-weight:500}
+.ide-demo .ide-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ide-demo .ide-diag{border:1px solid var(--amber-line);background:var(--amber-bg);border-radius:10px;padding:9px 10px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.ide-demo .ide-diag-top{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:500;color:var(--amber-text)}
+.ide-demo .ide-diag p{margin:0;font-size:12px;line-height:1.42;color:var(--t1)}
+.ide-demo .ide-diag-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ide-demo .ide-msg-u{align-self:flex-end;max-width:90%;background:var(--raise);border-radius:12px 12px 4px 12px;padding:8px 11px;font-size:12.5px;color:var(--t1)}
+.ide-demo .ide-msg-a{display:flex;flex-direction:column;gap:6px;font-size:12.5px;line-height:1.5;color:var(--t2);min-width:0}
+.ide-demo .ide-msg-a p{margin:0}
+.ide-demo .ide-stream{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--t3)}
+.ide-demo .ide-file-link{display:inline-flex;align-items:center;gap:4px;padding:1px 6px;border-radius:6px;background:var(--blue-bg);color:var(--blue);font-family:var(--mono);font-variant-ligatures:none;font-size:11px;text-decoration:underline;text-underline-offset:2px;max-width:100%}
+.ide-demo .ide-comp{margin:0 10px 10px;border:1px solid var(--line2);border-radius:12px;background:var(--bg);padding:9px 10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.ide-demo .ide-comp-in{font-size:12.5px;color:var(--t3)}
+.ide-demo .ide-comp-row{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--t3);min-width:0}
+.ide-demo .ide-send{margin-left:auto;width:26px;height:26px;border-radius:8px;background:var(--btn);color:var(--btnt);display:grid;place-items:center;flex:none}
+.ide-demo .ide-sm{height:26px;padding:0 10px;border-radius:7px;font-size:11.5px;white-space:nowrap}
+.ide-demo .ide-drawer-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--main);min-width:0}
+.ide-demo .ide-drawer-ttl{font-size:12.5px;font-weight:500;color:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ide-demo .ide-unavail-wrap{flex:1;padding:18px 14px;display:flex;align-items:center;justify-content:center;background:var(--bg)}
+.ide-demo .ide-unavail{width:100%;background:var(--main);border:1px solid var(--line2);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.ide-demo .ide-unavail-ic{width:32px;height:32px;border-radius:9px;background:var(--raise);border:1px solid var(--line);display:grid;place-items:center;color:var(--t2)}
+.ide-demo .ide-unavail h3{margin:0;font-size:14.5px;font-weight:500;color:var(--t1);line-height:1.3}
+.ide-demo .ide-unavail p{margin:0;font-size:12.5px;line-height:1.48;color:var(--t2)}
+.ide-demo .ide-unavail .ide-unavail-sub{font-size:12px;color:var(--t3)}
+.ide-demo .ide-unavail-acts{display:flex;flex-wrap:wrap;gap:8px;padding-top:2px}
+.ide-demo.ide-narrow .ide-tb{padding:0 10px;gap:6px}
+.ide-demo.ide-narrow .ide-dock{border-left:0;flex:1}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="m-eng-tray" viewBox="-1 -1 18 18"><defs><mask id="engknock" maskUnits="userSpaceOnUse" x="-292" y="-292" width="600" height="600"><rect x="-292" y="-292" width="600" height="600" fill="#fff"/><circle cx="12.24" cy="3.76" r="3.3" fill="currentColor"/></mask></defs><g mask="url(#engknock)"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2"/></g><polyline points="5.6,5.6 7.9,7.8 5.6,10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="9.2" y1="10" x2="10.8" y2="10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="12.24" cy="3.76" r="2.4" fill="currentColor"/></symbol><symbol id="m-eng" viewBox="0 0 512 512"><circle cx="256" cy="256" r="124.5" fill="none" stroke="currentColor" stroke-width="29"/><polyline points="202,204 262,254 202,304" fill="none" stroke="currentColor" stroke-width="29" stroke-linecap="round" stroke-linejoin="round"/><line x1="286" y1="304" x2="322" y2="304" stroke="currentColor" stroke-width="29" stroke-linecap="round"/><circle cx="344.03" cy="167.97" r="31" fill="var(--logo-accent,#3b82f6)"/></symbol><symbol id="m-eng-16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2"/><polyline points="5.6,5.6 7.9,7.8 5.6,10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="9.2" y1="10" x2="10.8" y2="10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="12.24" cy="3.76" r="2.4" fill="var(--logo-accent,#3b82f6)"/></symbol><symbol id="m-eng-20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><polyline points="6.9,6.8 9.6,9.5 6.9,12.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><line x1="11.4" y1="12.2" x2="13.4" y2="12.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="15.66" cy="4.34" r="2.8" fill="var(--logo-accent,#3b82f6)"/></symbol><symbol id="m-eng-24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.75" fill="none" stroke="currentColor" stroke-width="2.5"/><polyline points="8.2,8.2 11.6,11.6 8.2,15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="13.6" y1="15" x2="16.2" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="18.89" cy="5.11" r="3.3" fill="var(--logo-accent,#3b82f6)"/></symbol>
@@ -4017,7 +4101,11 @@ section[id^="scm-"][id$="-narrow"]{max-width:340px}
     <div>
       <h1>Orbyn Engineer Designs</h1>
       <p class="lede">Every screen of Orbyn Engineering on sample data, ready to hand over: the three layouts, getting started, threads and the composer, the side-panel tabs and the terminal, the Pull requests, Usage and Scheduled tasks pages, the Skills row in every sidebar, the other builder tools (Memory, Review gate, Diagrams, Security audit and Inspect) only in their own feature frames, every state of each side-panel tab, the thread, tool calls, the terminal and the Pull requests pages, in a unified title bar, all 15 settings sections with every option, updates, dialogs, toasts, and the Orbyn account, pairing and phone screens. It uses the same tokens, sidebar, settings pane, rows, dialogs and auth cards as Orbyn Planner, so every Orbyn product feels like one family. Ink carries the interface, amber means you need to act, and red means something failed.</p>
-      <nav class="toc" aria-label="Screens"><a href="engineer-designs-2.html">More screens: page 2</a><a href="#scm-publish-azure-narrow">Publish to Azure DevOps · 320 px</a>
+      <nav class="toc" aria-label="Screens"><a href="engineer-designs-2.html">More screens: page 2</a><a href="#ide-mode-switch-wide">IDE mode · Unified top bar &amp; workbench · Wide</a>
+<a href="#ide-mode-switch-narrow">IDE mode · Docked thread drawer · 320 px</a>
+<a href="#ide-mode-docked-thread-wide">IDE mode · Selection &amp; docked thread · Wide</a>
+<a href="#ide-mode-unavailable-narrow">IDE mode · Unavailable fallback · 320 px</a>
+<a href="#scm-publish-azure-narrow">Publish to Azure DevOps · 320 px</a>
 <a href="#scm-publish-azure-wide">Publish to Azure DevOps · 1440 px</a>
 <a href="#scm-publish-forgejo-narrow">Publish to Forgejo · 320 px</a>
 <a href="#scm-publish-forgejo-wide">Publish to Forgejo · 1440 px</a>
@@ -4154,6 +4242,261 @@ section[id^="scm-"][id$="-narrow"]{max-width:340px}
     <div class="seg"><span>Theme</span><div role="group" aria-label="Theme" id="th">
       <button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button><button type="button" data-v="dim">Dim</button></div></div>
   </header>
+  <p class="group-h">IDE mode &amp; ADE switch</p>
+<section id="ide-mode-switch-wide">
+<h2>IDE mode · Unified top bar &amp; workbench · Wide</h2>
+<p>Switch between ADE and IDE from the unified top bar with ⌘⇧E. IDE mode opens the Orbyn-themed RSCode workbench beside the docked Orbyn thread sidebar.</p>
+<div class="stage"><div class="app ide-demo">
+<div class="ide-tb">
+  <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+  <svg class="ic" aria-hidden="true"><use href="#m-eng-16"/></svg>
+  <div class="ide-seg" role="group" aria-label="Workspace mode">
+    <span class="ide-seg-btn">ADE</span>
+    <span class="ide-seg-btn on" aria-current="true">IDE</span>
+  </div>
+  <span class="ide-kbd">⌘⇧E</span>
+  <span class="ide-pill"><svg class="ic sm" aria-hidden="true"><use href="#i-branch"/></svg><span>billing · main</span></span>
+  <span class="ide-jump"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg>Quick jump<span class="ide-kbd">⌘K</span></span>
+  <span class="ide-crew"><span class="ide-crew-dot" aria-hidden="true"></span>Builder · active</span>
+  <span class="ide-dock-btn"><svg class="ic sm" aria-hidden="true"><use href="#i-panel"/></svg><span class="mono">⌘L</span></span>
+</div>
+<div class="ide-wb">
+  <div class="ide-act" aria-label="Activity bar">
+    <span class="ide-act-i on"><svg class="ic" aria-hidden="true"><use href="#i-files"/></svg></span>
+    <span class="ide-act-i"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span>
+    <span class="ide-act-i"><svg class="ic" aria-hidden="true"><use href="#i-branch"/></svg></span>
+    <span class="ide-act-i"><svg class="ic" aria-hidden="true"><use href="#i-bug"/></svg></span>
+    <span class="ide-act-i"><svg class="ic" aria-hidden="true"><use href="#i-term"/></svg></span>
+    <span class="ide-act-i ide-act-end"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></span>
+  </div>
+  <div class="ide-exp" aria-label="Explorer">
+    <div class="ide-exp-hd"><span>Explorer</span><span>billing</span></div>
+    <div class="ide-tree"><svg class="ic sm" aria-hidden="true"><use href="#i-down"/></svg><svg class="ic sm" aria-hidden="true"><use href="#i-folder"/></svg><span>src</span></div>
+    <div class="ide-tree ind on"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg><span>rounding.rs</span><span class="ide-mod">M</span></div>
+    <div class="ide-tree ind"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg><span>invoice.rs</span></div>
+    <div class="ide-tree ind"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg><span>export.rs</span></div>
+    <div class="ide-tree ind"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg><span>lib.rs</span></div>
+    <div class="ide-tree"><svg class="ic sm" aria-hidden="true"><use href="#i-down"/></svg><svg class="ic sm" aria-hidden="true"><use href="#i-folder"/></svg><span>tests</span></div>
+    <div class="ide-tree ind"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg><span>rounding_test.rs</span></div>
+    <div class="ide-tree"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg><span>Cargo.toml</span></div>
+  </div>
+  <div class="ide-center">
+    <div class="ide-tabs">
+      <div class="ide-tab on"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg>src/rounding.rs<span class="ide-mod">●</span></div>
+      <div class="ide-tab"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg>src/invoice.rs</div>
+      <div class="ide-tab-meta"><span>Rust</span><span>UTF-8</span></div>
+    </div>
+    <div class="ide-code" aria-label="Code editor">
+      <div class="ide-ln"><span class="ide-num">38</span><span><span class="ide-cm">/// Round fractional cents using half-even ties.</span></span></div>
+      <div class="ide-ln"><span class="ide-num">39</span><span><span class="ide-kw">pub fn</span> round_half_even(micros: <span class="ide-ty">i64</span>) -&gt; <span class="ide-ty">i64</span> {</span></div>
+      <div class="ide-ln"><span class="ide-num">40</span><span>    <span class="ide-kw">let</span> sign = micros.signum();</span></div>
+      <div class="ide-ln"><span class="ide-num">41</span><span>    <span class="ide-kw">let</span> abs = micros.unsigned_abs();</span></div>
+      <div class="ide-ln"><span class="ide-num">42</span><span>    <span class="ide-kw">let</span> whole = abs / <span class="ide-lit">10_000</span>;</span></div>
+      <div class="ide-ln"><span class="ide-num">43</span><span>    <span class="ide-kw">let</span> rem = abs % <span class="ide-lit">10_000</span>;</span></div>
+      <div class="ide-ln"><span class="ide-num">44</span><span>    <span class="ide-kw">let</span> rounded = <span class="ide-kw">match</span> rem.cmp(&amp;<span class="ide-lit">5_000</span>) {</span></div>
+      <div class="ide-ln"><span class="ide-num">45</span><span>        Ordering::Less =&gt; whole,</span></div>
+      <div class="ide-ln"><span class="ide-num">46</span><span>        Ordering::Greater =&gt; whole + <span class="ide-lit">1</span>,</span></div>
+      <div class="ide-ln"><span class="ide-num">47</span><span>        Ordering::Equal =&gt; <span class="ide-kw">if</span> whole % <span class="ide-lit">2</span> == <span class="ide-lit">0</span> { whole } <span class="ide-kw">else</span> { whole + <span class="ide-lit">1</span> },</span></div>
+      <div class="ide-ln"><span class="ide-num">48</span><span>    };</span></div>
+      <div class="ide-ln"><span class="ide-num">49</span><span>    sign * (rounded <span class="ide-kw">as</span> <span class="ide-ty">i64</span>)</span></div>
+      <div class="ide-ln"><span class="ide-num">50</span><span>}</span></div>
+    </div>
+    <div class="ide-term" aria-label="Bottom terminal">
+      <div class="ide-term-hd">
+        <span class="on">Terminal</span>
+        <span>Problems · 0</span>
+        <span>Output</span>
+        <span class="ide-term-r">zsh · billing</span>
+      </div>
+      <div class="ide-term-body">
+        <div>$ cargo test rounding</div>
+        <div>running 4 tests</div>
+        <div>test rounding::tests::half_even_cents ... <span class="ide-ok">ok</span></div>
+        <div>test rounding::tests::negative_credit_note ... <span class="ide-ok">ok</span></div>
+        <div>test result: <span class="ide-ok">ok</span>. 4 passed; 0 failed; finished in 0.08s</div>
+      </div>
+    </div>
+  </div>
+  <div class="ide-dock" aria-label="Docked Orbyn thread">
+    <div class="ide-dock-hd">
+      <div class="ide-switcher"><svg class="ic sm" aria-hidden="true"><use href="#i-chat"/></svg><span>Fix invoice rounding</span><svg class="ic sm" aria-hidden="true"><use href="#i-down"/></svg></div>
+      <span class="ghost ide-sm"><svg class="ic sm" aria-hidden="true"><use href="#i-max"/></svg>ADE</span>
+    </div>
+    <div class="ide-dock-body">
+      <div class="ide-msg-u">Switch `round_half_even` to preserve the sign on negative credit notes and run `cargo test rounding`.</div>
+      <div class="ide-msg-a">
+        <p>Updated <code>round_half_even</code> in <span class="ide-file-link"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg>src/rounding.rs:40</span> to apply half-even rounding on the unsigned magnitude before restoring <code>sign</code>.</p>
+        <p>All 4 rounding tests pass in the workspace terminal, including negative credit notes.</p>
+      </div>
+    </div>
+    <div class="ide-comp">
+      <div class="ide-comp-in">Ask Orbyn about billing · main…</div>
+      <div class="ide-comp-row">
+        <span>Builder · Solo</span>
+        <svg class="ic sm" aria-hidden="true"><use href="#i-clip"/></svg>
+        <span class="ide-send" aria-label="Send"><svg class="ic sm" aria-hidden="true"><use href="#i-up"/></svg></span>
+      </div>
+    </div>
+  </div>
+</div>
+</div></div>
+</section>
+<section id="ide-mode-switch-narrow">
+<h2>IDE mode · Docked thread drawer · 320 px</h2>
+<p>At 320 px keep the unified ADE | IDE toggle reachable and show the compact docked thread drawer with selection context, active streaming reply, composer, and Expand to ADE.</p>
+<div class="stage"><div class="app ide-demo ide-narrow">
+<div class="ide-tb">
+  <div class="ide-seg" role="group" aria-label="Workspace mode">
+    <span class="ide-seg-btn">ADE</span>
+    <span class="ide-seg-btn on" aria-current="true">IDE</span>
+  </div>
+  <span class="ide-pill"><svg class="ic sm" aria-hidden="true"><use href="#i-branch"/></svg><span>billing · main</span></span>
+</div>
+<div class="ide-dock" aria-label="Compact docked thread drawer">
+  <div class="ide-drawer-hd">
+    <span class="ide-drawer-ttl">Fix invoice rounding</span>
+    <span class="ghost ide-sm">Expand to ADE</span>
+  </div>
+  <div class="ide-dock-body">
+    <span class="ide-chip"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg><span>src/rounding.rs:42-58</span></span>
+    <div class="ide-msg-u">Keep half-even ties consistent for negative credit notes.</div>
+    <div class="ide-msg-a">
+      <div class="ide-stream"><span class="spin" aria-hidden="true"></span><span>Streaming reply…</span></div>
+      <p>Checking the tie branch on lines 42–58. Rounding the unsigned magnitude first keeps negative half-even ties symmetric with positive invoices…</p>
+    </div>
+  </div>
+  <div class="ide-comp">
+    <span class="ide-chip"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg><span>src/rounding.rs:42-58</span></span>
+    <div class="ide-comp-in">Steer or queue a follow-up…</div>
+    <div class="ide-comp-row">
+      <span>Builder · Solo</span>
+      <span class="ide-send" aria-label="Stop"><svg class="ic sm" aria-hidden="true"><use href="#i-stop"/></svg></span>
+    </div>
+  </div>
+</div>
+</div></div>
+</section>
+<section id="ide-mode-docked-thread-wide">
+<h2>IDE mode · Selection &amp; docked thread · Wide</h2>
+<p>Highlight an editor range in IDE mode and sync it live to the docked Orbyn sidebar (⌘L) with thread switching, a Fix with Orbyn diagnostic action, and file links that open directly in the editor.</p>
+<div class="stage"><div class="app ide-demo">
+<div class="ide-tb">
+  <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+  <svg class="ic" aria-hidden="true"><use href="#m-eng-16"/></svg>
+  <div class="ide-seg" role="group" aria-label="Workspace mode">
+    <span class="ide-seg-btn">ADE</span>
+    <span class="ide-seg-btn on" aria-current="true">IDE</span>
+  </div>
+  <span class="ide-kbd">⌘⇧E</span>
+  <span class="ide-pill"><svg class="ic sm" aria-hidden="true"><use href="#i-branch"/></svg><span>billing · main</span></span>
+  <span class="ide-jump"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg>Quick jump<span class="ide-kbd">⌘K</span></span>
+  <span class="ide-crew"><span class="ide-crew-dot" aria-hidden="true"></span>Reviewer · ready</span>
+  <span class="ide-dock-btn"><svg class="ic sm" aria-hidden="true"><use href="#i-panel"/></svg><span class="mono">⌘L</span></span>
+</div>
+<div class="ide-wb">
+  <div class="ide-act" aria-label="Activity bar">
+    <span class="ide-act-i on"><svg class="ic" aria-hidden="true"><use href="#i-files"/></svg></span>
+    <span class="ide-act-i"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span>
+    <span class="ide-act-i"><svg class="ic" aria-hidden="true"><use href="#i-branch"/></svg></span>
+    <span class="ide-act-i"><svg class="ic" aria-hidden="true"><use href="#i-bug"/></svg></span>
+    <span class="ide-act-i"><svg class="ic" aria-hidden="true"><use href="#i-term"/></svg></span>
+    <span class="ide-act-i ide-act-end"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></span>
+  </div>
+  <div class="ide-exp" aria-label="Explorer">
+    <div class="ide-exp-hd"><span>Explorer</span><span>billing</span></div>
+    <div class="ide-tree"><svg class="ic sm" aria-hidden="true"><use href="#i-down"/></svg><svg class="ic sm" aria-hidden="true"><use href="#i-folder"/></svg><span>src</span></div>
+    <div class="ide-tree ind on"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg><span>rounding.rs</span><span class="ide-mod">M</span></div>
+    <div class="ide-tree ind"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg><span>invoice.rs</span></div>
+    <div class="ide-tree ind"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg><span>export.rs</span></div>
+    <div class="ide-tree"><svg class="ic sm" aria-hidden="true"><use href="#i-down"/></svg><svg class="ic sm" aria-hidden="true"><use href="#i-folder"/></svg><span>tests</span></div>
+    <div class="ide-tree ind"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg><span>rounding_test.rs</span></div>
+    <div class="ide-tree"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg><span>Cargo.toml</span></div>
+  </div>
+  <div class="ide-center">
+    <div class="ide-tabs">
+      <div class="ide-tab on"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg>src/rounding.rs<span class="ide-mod">●</span></div>
+      <div class="ide-tab"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg>src/invoice.rs</div>
+      <div class="ide-tab-meta"><span>Ln 42–58 selected</span></div>
+    </div>
+    <div class="ide-code" aria-label="Code editor with selection">
+      <div class="ide-ln"><span class="ide-num">41</span><span><span class="ide-kw">pub fn</span> round_credit_line(micros: <span class="ide-ty">i64</span>) -&gt; <span class="ide-ty">i64</span> {</span></div>
+      <div class="ide-ln is-sel"><span class="ide-num">42</span><span>    <span class="ide-kw">let</span> whole = micros / <span class="ide-lit">10_000</span>;</span></div>
+      <div class="ide-ln is-sel"><span class="ide-num">43</span><span>    <span class="ide-kw">let</span> rem = (micros % <span class="ide-lit">10_000</span>).abs();</span></div>
+      <div class="ide-ln is-sel"><span class="ide-num">44</span><span>    <span class="ide-kw">if</span> rem &lt; <span class="ide-lit">5_000</span> {</span></div>
+      <div class="ide-ln is-sel"><span class="ide-num">45</span><span>        <span class="ide-kw">return</span> whole;</span></div>
+      <div class="ide-ln is-sel"><span class="ide-num">46</span><span>    }</span></div>
+      <div class="ide-ln is-sel"><span class="ide-num">47</span><span>    <span class="ide-kw">if</span> rem == <span class="ide-lit">5_000</span> &amp;&amp; whole % <span class="ide-lit">2</span> == <span class="ide-lit">0</span> {</span></div>
+      <div class="ide-ln is-warn"><span class="ide-num">48</span><span>        <span class="ide-kw">return</span> whole.abs(); <span class="ide-cm">// warning: drops negative sign</span></span></div>
+      <div class="ide-ln is-sel"><span class="ide-num">49</span><span>    }</span></div>
+      <div class="ide-ln is-sel"><span class="ide-num">50</span><span>    <span class="ide-kw">if</span> micros &lt; <span class="ide-lit">0</span> { whole - <span class="ide-lit">1</span> } <span class="ide-kw">else</span> { whole + <span class="ide-lit">1</span> }</span></div>
+      <div class="ide-ln is-sel"><span class="ide-num">58</span><span>}</span></div>
+      <div class="ide-sel-bar"><span>Selection synced to Orbyn · src/rounding.rs:42-58</span><span class="mono">⌘L</span></div>
+    </div>
+    <div class="ide-term" aria-label="Problems and terminal">
+      <div class="ide-term-hd">
+        <span>Terminal</span>
+        <span class="ide-warn-ct on">Problems · 1</span>
+        <span>Output</span>
+        <span class="ide-term-r">rust-analyzer · billing</span>
+      </div>
+      <div class="ide-term-body">
+        <div>src/rounding.rs:48:16  <span class="ide-err">warning</span>  unsigned cast drops negative sign on credit-note ties</div>
+        <div>$ cargo test negative_credit_note  <span class="ide-err">FAILED</span> (expected -12, got 12)</div>
+      </div>
+    </div>
+  </div>
+  <div class="ide-dock" aria-label="Docked Orbyn sidebar">
+    <div class="ide-dock-hd">
+      <div class="ide-switcher"><svg class="ic sm" aria-hidden="true"><use href="#i-chat"/></svg><span>Fix invoice rounding</span><svg class="ic sm" aria-hidden="true"><use href="#i-down"/></svg></div>
+      <span class="ide-kbd">⌘L</span>
+    </div>
+    <div class="ide-dock-body">
+      <span class="ide-chip"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg><span>src/rounding.rs:42-58</span></span>
+      <div class="ide-diag">
+        <div class="ide-diag-top"><svg class="ic sm" aria-hidden="true"><use href="#i-alert"/></svg><span>Diagnostic · src/rounding.rs:48</span></div>
+        <p>Half-even tie branch calls <code>whole.abs()</code> and drops the negative sign on credit notes.</p>
+        <div class="ide-diag-acts"><span class="btn ide-sm">Fix with Orbyn</span></div>
+      </div>
+      <div class="ide-msg-a">
+        <p>The failing assertion originates at <span class="ide-file-link"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg>src/rounding.rs:48</span> and is called from <span class="ide-file-link"><svg class="ic sm" aria-hidden="true"><use href="#i-doc"/></svg>src/invoice.rs:112</span>. Click either link to jump straight to that line in IDE.</p>
+      </div>
+    </div>
+    <div class="ide-comp">
+      <div class="ide-comp-in">Ask Orbyn about selection…</div>
+      <div class="ide-comp-row">
+        <span>Builder · Solo</span>
+        <svg class="ic sm" aria-hidden="true"><use href="#i-clip"/></svg>
+        <span class="ide-send" aria-label="Send"><svg class="ic sm" aria-hidden="true"><use href="#i-up"/></svg></span>
+      </div>
+    </div>
+  </div>
+</div>
+</div></div>
+</section>
+<section id="ide-mode-unavailable-narrow">
+<h2>IDE mode · Unavailable fallback · 320 px</h2>
+<p>When IDE mode is opened in a browser-only session or non-IDE desktop build, show a calm notice with no broken workbench controls and a direct return to ADE.</p>
+<div class="stage"><div class="app ide-demo ide-narrow">
+<div class="ide-tb">
+  <div class="ide-seg" role="group" aria-label="Workspace mode">
+    <span class="ide-seg-btn">ADE</span>
+    <span class="ide-seg-btn on" aria-current="true">IDE</span>
+  </div>
+  <span class="ide-pill"><svg class="ic sm" aria-hidden="true"><use href="#i-branch"/></svg><span>billing · main</span></span>
+</div>
+<div class="ide-unavail-wrap">
+  <div class="ide-unavail" role="status">
+    <span class="ide-unavail-ic" aria-hidden="true"><svg class="ic"><use href="#i-laptop"/></svg></span>
+    <h3>IDE mode is unavailable here</h3>
+    <p>IDE mode needs the Orbyn desktop IDE shell. Your ADE workspace stays ready here.</p>
+    <p class="ide-unavail-sub">Browser sessions and standard builds keep full thread, terminal, and diff tools in ADE.</p>
+    <div class="ide-unavail-acts">
+      <span class="btn ide-sm">Return to ADE</span>
+    </div>
+  </div>
+</div>
+</div></div>
+</section>
   <p class="group-h">Crew goals</p>
 <section id="scm-publish-azure-narrow">
 <h2>Publish to Azure DevOps · 320 px</h2>
