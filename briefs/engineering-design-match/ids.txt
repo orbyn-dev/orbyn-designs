@@ -155,6 +155,11 @@ crew-futures-conflict
 crew-futures-stress
 crew-futures-review
 crew-futures-narrow
+crew-continuity-fallback
+crew-workspaces-takeover
+crew-reality-compare
+crew-return-briefing
+crew-feature-health
 shell-console
 shell-thread-row-actions
 shell-ledger
