@@ -330,29 +330,31 @@ Suppress movement offscreen and under reduced motion. Keep the text visible in e
 ## Crew Futures · Planned · Pass 610
 
 The [Futures frames](../../artifacts/engineer-designs.html#crew-futures-entry) show a local simulation in a trusted project.
-Open **Explore consequences** beside Team. The [review cards](../../artifacts/engineer-designs.html#crew-futures-review)
+Open **Explore consequences** beside Team to read project history and set up an experiment.
+Opening the dialog starts no replay and saves no records. The [review cards](../../artifacts/engineer-designs.html#crew-futures-review)
 appear separately in the Team timeline. All examples use fictional records.
 
 | Frame | Interaction contract |
 | --- | --- |
-| `crew-futures-entry` | Show loading and project opt-in. Hide the action in Solo, scratch, removed, archived and remote contexts. |
+| `crew-futures-entry` | Show the inline Team timeline callout (“An earlier decision may be affected”) with one matched saved rule, its source, stale/missing evidence (“The restart check passed on the previous revision. The new format has not been checked.”) and actions (“Compare approaches”, “View original decision”, “Revise rule”). Show setup and local history as soon as loading finishes. Hide the action in Solo, scratch, removed, archived and remote contexts. |
 | `crew-futures-setup` | Choose an example and experiment. Closing the optional setting model restores the example. |
 | `crew-futures-preview` | Show the saved assumptions and originating thread notice when applicable. Allow stopping during startup, retrying a failed read, replacing stale inputs and copying the brief manually if clipboard access fails. |
 | `crew-futures-paradox` | Toggle the company default with the keyboard. Keep saving disabled until the owner selects a choice. |
-| `crew-futures-recorded` | Keep the original comparison visible next to the outcome of the saved rule. Copying a brief sends nothing. |
-| `crew-futures-history` | Reopen saved results across threads. Confirm disabling the project and deleting a record separately. |
-| `crew-futures-skills` | Show the checks even when a skill is excluded or missing. Distinguish an unavailable library from skill selection. Selection alone cannot establish that a worker read the skill. |
+| `crew-futures-recorded` | Distinguish a binding **Project rule** (applies to later Team work) from an **Example** (stays informational only) when saving, and show the supersession chain indicator (“Supersedes v1”). Keep the original comparison visible next to the outcome of the saved rule. Copying a brief sends nothing. |
+| `crew-futures-history` | Show version history and supersession badges, side-by-side conflicting project rules without silently choosing one, and missing/stale `Unknown` evidence alongside permanent deletion confirmation. Reopen saved results across threads and keep the device notice visible. |
+| `crew-futures-skills` | Show observed skill read-proof states (`Verified read`, `Unobserved`, `Unavailable`) and linked verification check status (`Verified`, `Unknown`). Show checks even when a skill is excluded or missing, and distinguish an unavailable library from skill selection. |
 | `crew-futures-rehearse` | Compare the typed and patch replays. Mark disagreement or an excluded candidate as Unknown. |
 | `crew-futures-combine` | Require at least two behaviors and compare both original models with the combined candidate. |
 | `crew-futures-conflict` | Show the conflicting requirements and return focus to the first option on revision. Record a custom rule without replay. |
 | `crew-futures-stress` | Report the first missed update that reproduces the failure from fresh saved state. |
 | `crew-futures-review` | Keep task completion and independent verification separate. Show warnings and decisions above the original reviewer output. |
-| `crew-futures-narrow` | Keep comparison tables inside the dialog at 390 px. Allow vertical scrolling in all three themes. |
+| `crew-futures-narrow` | Include the stacked inline affected-decision callout, `Project rule` vs `Example` state, and `Supersedes v1` indicator at 390 px with zero horizontal overflow. Keep comparison tables inside the dialog and allow vertical scrolling in all three themes. |
 
 ### Checking Futures frame IDs
 
 Regenerate these frames with `python3 kit/fix_pass_610_crew_futures.py` from the Designs root.
 Run `npm test` to check all 13 IDs in the gallery, its navigation, this table and `ids.txt`.
+The same check verifies direct setup, the local history notice and deletion confirmation.
 To check the app inventory too, pass its path explicitly. The test accepts any row order and reports missing,
 unexpected or duplicate IDs. Only the first table column counts, so a link in the prose cannot replace a row.
 

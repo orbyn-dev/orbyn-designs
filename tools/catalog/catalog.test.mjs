@@ -506,7 +506,47 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   const { sections } = extractSectionsWithBounds(html);
   check("Engineer Designs sections", sections.map(({ id }) => id));
   for (const { id, html: frame } of sections) {
-    if (expected.includes(id)) assert.match(frame, /<p>Pass 610\b/, id);
+    if (!expected.includes(id)) continue;
+    assert.match(frame, /<p>Pass 610\b/, id);
+    assert.doesNotMatch(frame, /(?:Enable|Disable) for this project|Disable Futures|Keep enabled/i, id);
+    if (["crew-futures-entry", "crew-futures-setup", "crew-futures-combine", "crew-futures-history"].includes(id)) {
+      assert.match(frame, /Preview experiment/, id);
+      assert.match(frame, /Replays and decisions stay on this device\./, id);
+    }
+    if (id === "crew-futures-entry") {
+      assert.match(frame, /aria-label="Explore consequences"/);
+      assert.match(frame, /Example<select/);
+      assert.match(frame, /Experiment<select/);
+      assert.match(frame, /An earlier decision may be affected/);
+      assert.match(frame, /The restart check passed on the previous revision\. The new format has not been checked\./);
+      assert.match(frame, /Compare approaches/);
+      assert.match(frame, /View original decision/);
+      assert.match(frame, /Revise rule/);
+    }
+    if (id === "crew-futures-recorded") {
+      assert.match(frame, /Project rule/);
+      assert.match(frame, /Example/);
+      assert.match(frame, /Supersedes v1/);
+    }
+    if (id === "crew-futures-history") {
+      assert.match(frame, /Delete permanently/);
+      assert.match(frame, /Supersedes/);
+      assert.match(frame, /Conflicting project rules/);
+      assert.match(frame, /Unknown/);
+    }
+    if (id === "crew-futures-skills") {
+      assert.match(frame, /Verified read/);
+      assert.match(frame, /Unobserved/);
+      assert.match(frame, /Unavailable/);
+      assert.match(frame, /Check: Verified/);
+      assert.match(frame, /Check: Unknown/);
+    }
+    if (id === "crew-futures-narrow") {
+      assert.match(frame, /An earlier decision may be affected/);
+      assert.match(frame, /Project rule/);
+      assert.match(frame, /Example/);
+      assert.match(frame, /Supersedes/);
+    }
   }
   const toc = html.match(/<nav\b[^>]*\bclass="toc"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   assert.ok(toc, "Engineer Designs navigation is missing");
