@@ -2,6 +2,42 @@
 
 # Shared rules for every Orbyn Engineering design-match worker
 
+## Watch this step · Pass 613
+
+These Planned frames follow a fictional Billing pull request through the linked pull list, Crew Inbox and Activity. Ordinary **Watch** can wake the thread with a prompt. **Watch this step** only records check results. Turn off the first before enabling the second, and stop observation before turning on ordinary Watch. Read-only observation never posts a message, calls an agent, edits code or merges. Opening a fix uses the existing [Start a crew dialog](../../artifacts/engineer-designs.html#crew-step-watch-handoff) and requires a fresh check of the commit and plan before dispatch.
+
+| Frame | Interaction contract |
+| --- | --- |
+| [`crew-step-watch-setup`](../../artifacts/engineer-designs.html#crew-step-watch-setup) | Expand Watch this step under a linked pull request. Select an open step in the accepted plan. Cancel preserves the existing Watch switch. |
+| [`crew-step-watch-checks-only`](../../artifacts/engineer-designs.html#crew-step-watch-checks-only) | Default to Checks only. Keep this option available without an attached plan. Starting a watch never sends a prompt. |
+| [`crew-step-watch-conflict`](../../artifacts/engineer-designs.html#crew-step-watch-conflict) | Keep prompt-based Watch explicit. Never change it when opening or cancelling a read-only watch. |
+| [`crew-step-watch-error`](../../artifacts/engineer-designs.html#crew-step-watch-error) | Keep the selection on a failed save. Reload plan reads the latest revision without starting a watch. |
+| [`crew-step-watch-waiting`](../../artifacts/engineer-designs.html#crew-step-watch-waiting) | Show the watching device. Do not invent a check time, head or successful result before the first read. |
+| [`crew-step-watch-pending`](../../artifacts/engineer-designs.html#crew-step-watch-pending) | Keep pending separate from failure and recovery. Never resolve a previous failure from an incomplete read. |
+| [`crew-step-watch-paused`](../../artifacts/engineer-designs.html#crew-step-watch-paused) | Keep the watching device visible while polling is off. Never imply that closing the window has the same effect as quitting. |
+| [`crew-step-watch-failed`](../../artifacts/engineer-designs.html#crew-step-watch-failed) | Group checks for this revision in one card. Include only verified evidence. Review opens the existing handoff preview and starts no work. |
+| [`crew-step-watch-secondary`](../../artifacts/engineer-designs.html#crew-step-watch-secondary) | Name the repository that owns the failure. Opening a session is safe. A fix requires the watched repository as the primary project. |
+| [`crew-step-watch-blocked`](../../artifacts/engineer-designs.html#crew-step-watch-blocked) | Identify the unfinished prerequisite after Review fix with Crew. Keep watching and leave the session link available. |
+| [`crew-step-watch-assigned`](../../artifacts/engineer-designs.html#crew-step-watch-assigned) | Keep the watch active. An earlier assignment still reserves the step even when the plan revision advances. |
+| [`crew-step-watch-handoff`](../../artifacts/engineer-designs.html#crew-step-watch-handoff) | Open the prefilled goal and brief for this exact revision. Show the saved acceptance check when present. Keep private evidence out of the preview and task. If prerequisites are incomplete or a Crew task still owns the step, explain why handoff is blocked on the watch card and keep observing. If the saved plan changes or another task takes the step during submission, keep the draft visible and disable Start crew. Close the dialog to rebind manually. Cancel starts nothing. Check the current head, accepted revision, prerequisites and assignments again before starting Crew. |
+| [`crew-step-watch-recovered`](../../artifacts/engineer-designs.html#crew-step-watch-recovered) | Update the existing card and clear the interruption. Keep the result in Activity. Only positive evidence counts as recovery. |
+| [`crew-step-watch-stale`](../../artifacts/engineer-designs.html#crew-step-watch-stale) | Pause the binding when the saved plan changes. Rebind step reopens the selector. Do not transfer the step automatically. |
+| [`crew-step-watch-limited`](../../artifacts/engineer-designs.html#crew-step-watch-limited) | Omit the commit and fix action when the check cannot be tied to the current head. Keep an unavailable result distinct from a pass. |
+| [`crew-step-watch-offline`](../../artifacts/engineer-designs.html#crew-step-watch-offline) | Distinguish a saved failure from a current reading. On reconnect, read the current revision before offering a handoff. |
+| [`crew-step-watch-degraded`](../../artifacts/engineer-designs.html#crew-step-watch-degraded) | Show when the reader last succeeded. A failed request must never clear an outstanding failure. |
+| [`crew-step-watch-revoked`](../../artifacts/engineer-designs.html#crew-step-watch-revoked) | End the watch when access changes. Keep the affected repository in Activity without check details, a stop action or a Needs you alert. |
+| [`crew-step-watch-superseded`](../../artifacts/engineer-designs.html#crew-step-watch-superseded) | Move the earlier observation to history after a commit or step changes. Never offer a fix for the previous binding. |
+| [`crew-step-watch-closed`](../../artifacts/engineer-designs.html#crew-step-watch-closed) | Resolve the interruption and end the watch. Keep the last observation in Activity without reporting a pass. |
+| [`crew-step-watch-stopped`](../../artifacts/engineer-designs.html#crew-step-watch-stopped) | Remove the interruption and leave a history entry. Starting a new watch requires an explicit choice. |
+| [`crew-step-watch-activity`](../../artifacts/engineer-designs.html#crew-step-watch-activity) | Show current and prior observations for the same pull request in chronological context. Collapse repeat reads of the same result. |
+| [`crew-step-watch-narrow`](../../artifacts/engineer-designs.html#crew-step-watch-narrow) | At 320 px keep the complete check name, repository and next action visible. Wrap actions in reading order. |
+
+Use the linked pull list’s 392 px popover and the existing phone sheet. **Unlink** sits below the ordinary **Watch** switch. Disable that switch while read-only observation is active. Show the check link next to its result, then use **Review fix with Crew** as the primary action only for a current, confirmed failure in the primary repository. **Stop watching** stays quiet. A review opens the existing 440 px dialog, capped at the viewport width minus 32 px. Keep the selected step and constraints above Goal and Brief. The goal receives focus. **Cancel** returns to the watch without starting a run.
+
+Use a 12 px inset and a 10 px radius on the compact check card. Keep the repository and pull number together. Use one card per watched revision, update it in place and keep a newer commit separate. Never infer a review dependency or ownership from a failed check. Only show a check link when a verified destination exists. Keep the watching device and last successful read distinct from the time the pull list refreshed. A stopped watch has no next check.
+
+Use the shared Light, Dark and Dim tokens. Let names wrap, then wrap buttons in reading order. At 320 px wrap controls together without clipping text. Keep the existing sheet on phones. Preserve the selected step and focus on errors. Cancel or Escape returns focus to the originating control. Announce a changed outcome once, never each poll. No auto-dismiss or motion is required.
+
 ## Session continuity · Engineering 2
 
 [Start with the invoice example](../../artifacts/engineer-designs.html#eng2-activity).

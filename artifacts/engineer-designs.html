@@ -3463,6 +3463,88 @@ button.cg-row {
   .e2 .e2-dialog{padding:14px}
   .e2 .e2-modal{padding:12px}
 }
+/* Pass 613 · Watch this step. Reuse the Session and Crew controls. */
+.app.e2.sw-pull{max-width:392px}
+.app.e2.sw-crew{max-width:1160px}
+.app.e2.sw-modal{max-width:660px}
+.app.e2.sw-narrow{max-width:320px}
+.sw .sw-body,.sw .sw-card{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:12px}
+.sw .sw-card{gap:8px;border:1px solid var(--line);border-radius:10px;background:var(--main)}
+.sw .sw-pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.sw .sw-repo{font:11px/1.5 var(--mono)}
+.sw .sw-summary{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;font-size:11px;margin-top:3px;color:var(--t3)}
+.sw .sw-open{display:inline-block;border-radius:12px;padding:3px 9px;background:var(--raise);color:var(--t2)}
+.sw .sw-switch{display:grid;justify-items:end;gap:3px}
+.sw .sw-unlink{text-decoration:underline;text-underline-offset:2px;font-size:12px;color:var(--t3)}
+.sw .sw-pr .e2-line{font-size:11px}
+.sw .sw-pr b{font-size:12.5px}
+.sw .sw-pr .sc-code{color:var(--t3)}
+.sw .sw-body>.e2-line:last-child{justify-content:space-between;border-top:1px solid var(--line);padding-top:6px}
+.sw .sw-body>.e2-line:last-child .ghost{min-height:28px;border:1px solid var(--line2);background:var(--main);padding:4px 10px}
+.sw .sw-body>.sc-rule{padding-top:8px}
+.sw .sw-body>.sw-card b{font-weight:600}
+.sw .sw-body>.sw-card .sw-meta{color:var(--t3)}
+.sw .sw-body>.sw-card .e2-input{font-size:12px;min-height:36px;padding:6px}
+.sw .sw-body>.sw-card .sc-field{gap:4px}
+.sw .sw-body>.sw-card .e2-input.e2-focus{outline:0}
+.sw .sw-card .e2-text{font-size:12.5px;color:var(--t1);font-weight:500}
+.sw .sw-body>.sw-card>div:first-child{gap:6px 10px}
+.sw .sw-pr+.sw-conflict{font-size:12px;color:var(--t3)}
+.sw .sw-pr+.sw-conflict .e2-text{display:inline-flex;align-items:center;min-height:28px;padding:4px 10px}
+.sw .sw-card .sw-actions{gap:6px 10px;align-items:center}
+.sw .sw-meta{font-size:12px;color:var(--t2)}
+.sw .sw-grow{flex:1;min-width:0}
+.sw .sw-pass{color:var(--green)}
+.sw .sw-card :is(.ghost,.btn,.e2-text){min-height:28px;padding:4px 10px}
+.sw .sw-card .ghost{border:1px solid var(--line2);background:var(--main)}
+.sw .sw-card .e2-input{min-height:34px}
+.sw .sw-between{justify-content:space-between}
+.sw .sw-checks{display:grid;gap:4px}
+.sw .sw-checks .sw-between{justify-content:flex-start;gap:12px}
+.sw .sw-link{color:var(--blue);text-decoration:underline;text-underline-offset:2px}
+.sw .sw-card{font-size:12px;line-height:1.5}
+.sw .sw-card .sw-link{display:inline-flex;align-items:center}
+.sw .sw-card .e2-line{flex-wrap:wrap}
+.sw .sw-disabled{opacity:.55}
+.sw .sw-control{display:inline-flex;align-items:center;padding:3px;width:28px;height:17px;border-radius:10px;background:var(--sel);box-shadow:inset 0 0 0 1px var(--line2)}
+.sw .sw-control::after{content:"";width:11px;height:11px;background:var(--t2);border-radius:50%}
+.sw .sw-enabled{justify-content:flex-end;background:var(--btn)}
+.sw .sw-enabled::after{background:var(--btnt)}
+.sw .sc-field .e2-input{display:flex}
+.sw .sw-card .e2-line>*{min-width:0}
+.sw .sw-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 16px;border-bottom:1px solid var(--line)}
+.sw .sw-head strong{font-size:20px;margin-right:6px}
+.sw .sw-head .sw-project{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--raise);width:min(240px,100%);font-size:12px}
+.sw .sw-tabs{display:flex;flex-wrap:wrap;align-items:center;gap:2px;font-size:12px;color:var(--t3)}
+.sw .sw-tabs>span{padding:5px 10px;border-radius:7px}
+.sw .sw-tabs .sw-active{background:var(--sel);color:var(--t1)}
+.sw .sw-tabs i{display:inline-block;font:500 11px var(--sans);padding:1px 6px;margin-left:4px;border-radius:10px;background:var(--main);color:var(--t1)}
+.sw .sw-head .btn{min-height:28px;margin-inline-start:auto}
+.sw.sw-crew .sw-body{gap:8px;padding:16px 32px}
+.sw .sw-modal-bg{padding:32px 15px;background:var(--sel)}
+.sw .sw-dialog{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:440px;margin:auto;padding:20px 22px;color:var(--t3);font-size:12px;line-height:1.5;border-radius:16px;background:var(--main);box-shadow:0 16px 48px var(--line2),0 0 0 1px var(--line2)}
+.sw .sw-dialog>strong{font-size:16px;color:var(--t1)}
+.sw .sw-dialog .sc-field{gap:4px}
+.sw .sw-dialog b{font-weight:600}
+.sw .sw-dialog .sw-hint{font-size:13px}
+.sw .sw-dialog .e2-input{min-height:36px;padding:6px 12px;line-height:1.4}
+.sw .sw-dialog .e2-focus{outline:2px solid var(--t1);outline-offset:1px}
+.sw .sw-dialog .sw-brief{align-items:flex-start;min-height:135px;border-radius:6px;font-size:14px;padding:8px 10px}
+.sw .sw-dialog .sc-actions{gap:6px;margin-top:4px}
+.sw .sw-dialog .e2-mark{border-radius:12px;font-size:11px;font-weight:500}
+@container eng2 (max-width:560px){
+  .sw .sw-head{padding:10px 26px;gap:10px}
+  .sw .sw-tabs>span{padding:12px 10px}
+  .sw .sw-head .btn{min-height:36px}
+  .sw .sw-dialog .sc-actions>*{min-height:30px}
+  .sw .sw-body{padding:12px 9px}
+  .sw.sw-crew .sw-body{padding:12px 10px}
+  .sw.sw-pull .sw-body{padding:12px 13px 8px}
+}
+@container eng2 (max-width:340px){
+  .sw .sw-card .sw-actions .btn{min-height:36px;padding-inline:12px;font-size:14px}
+  .sw .sw-card .sw-actions .e2-text{min-height:36px;font-size:14px}
+}
 /* Engineering 2 · Session continuity. Use the available panel width. */
 .e2 .sc-wrap{max-width:780px;margin:auto;padding:24px;min-width:0}
 .e2 .sc-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,39%)}
@@ -4012,6 +4094,29 @@ section[id^="scm-"][id$="-narrow"]{max-width:340px}
 <a href="#panel-workflow-draft">Conversation · Keep the next draft</a>
 <a href="#panel-workflow-reading">Conversation · Keep your place</a>
 <a href="#panel-workflow-tool">Tool output · Expanded log</a>
+<a href="#crew-step-watch-setup">Watch this step · Choose a plan step</a>
+<a href="#crew-step-watch-checks-only">Watch this step · Watch checks without a step</a>
+<a href="#crew-step-watch-conflict">Watch this step · Existing Watch is on</a>
+<a href="#crew-step-watch-error">Watch this step · Couldn’t start watching</a>
+<a href="#crew-step-watch-waiting">Watch this step · First read</a>
+<a href="#crew-step-watch-pending">Watch this step · Checks in progress</a>
+<a href="#crew-step-watch-paused">Watch this step · Polling disabled</a>
+<a href="#crew-step-watch-failed">Watch this step · One failure needs you</a>
+<a href="#crew-step-watch-secondary">Watch this step · Another repository</a>
+<a href="#crew-step-watch-blocked">Watch this step · Prerequisite still open</a>
+<a href="#crew-step-watch-assigned">Watch this step · Crew task already active</a>
+<a href="#crew-step-watch-handoff">Watch this step · Review a fix with Crew</a>
+<a href="#crew-step-watch-recovered">Watch this step · Recovered on the same commit</a>
+<a href="#crew-step-watch-stale">Watch this step · Plan changed</a>
+<a href="#crew-step-watch-limited">Watch this step · Unconfirmed revision</a>
+<a href="#crew-step-watch-offline">Watch this step · Offline with saved evidence</a>
+<a href="#crew-step-watch-degraded">Watch this step · Repeated read failures</a>
+<a href="#crew-step-watch-revoked">Watch this step · Access changed</a>
+<a href="#crew-step-watch-superseded">Watch this step · A newer commit arrived</a>
+<a href="#crew-step-watch-closed">Watch this step · Pull request closed</a>
+<a href="#crew-step-watch-stopped">Watch this step · Stopped by the owner</a>
+<a href="#crew-step-watch-activity">Watch this step · Revision history</a>
+<a href="#crew-step-watch-narrow">Watch this step · Needs you on a phone</a>
 <a href="#eng2-activity">Activity · Thread and turn</a>
 <a href="#eng2-activity-outcome">Activity · Run outcome</a>
 <a href="#eng2-activity-failure">Activity · Failed edits</a>
@@ -5001,6 +5106,211 @@ The log is the source of truth. Every run event is stored in <code>thread_events
 ✓ navigation/openFile.test.ts   22   preserves the selected file when returning to the panel
 ✓ navigation/closeTab.test.ts   23   preserves the selected file when returning to the panel
 ✓ navigation/restoreScroll.test.ts   24   preserves the selected file when returning to the panel</div><div class="pw-row"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg>Show less<span class="pw-end"><span class="pw-muted">24 lines · scrolls here</span></span></div><div class="pw-row"><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg>Open full log<span class="pw-end"><span class="pw-muted">24 lines</span></span></div><div class="pw-row"><svg class="ic" aria-hidden="true"><use href="#i-text"/></svg>Wrap lines<span class="pw-end"><span class="pw-muted">Scrolls sideways</span></span></div></div></div></div>
+</section>
+  <p class="group-h">Watch this step · Pass 613</p>
+<section id="crew-step-watch-setup">
+<h2>Pull requests · Choose a plan step <span class="sbb-label">Planned</span></h2>
+<p>Expand Watch this step under a linked pull request. Select an open step in the accepted plan. Cancel preserves the existing Watch switch.</p>
+<div class="stage"><div class="app e2 sw sw-pull">
+<div class="sw-body"><div class="sw-pr"><div><span class="sc-code">#184</span>　<b>Export invoices</b><div class="sw-summary"><span class="sw-open">Open</span>No checks<span class="sw-repo">Billing · export-csv</span></div></div><div class="sw-switch"><span class="e2-line sw-meta">Watch <i class="sw-control"></i></span><span class="sw-unlink">Unlink</span></div></div>
+<div class="sw-card"><b>Watch this step</b><div class="sw-meta">Read-only. No agent starts. Checks pause when this device sleeps or Orbyn quits.</div><div class="sc-field"><span>Plan step</span><div class="e2-input e2-focus"><span class="sw-grow">Verify CSV</span><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></div></div><span class="sw-meta">Export invoices · Revision 3</span><div class="e2-line"><span class="btn">Watch this step</span><span class="ghost">Cancel</span></div></div><div class="sc-rule"><div class="e2-line sw-meta"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Link a pull request…</div></div><div class="e2-line"><span class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Refresh</span><span class="sw-meta e2-end">Updated just now</span></div></div>
+</div></div>
+</section>
+<section id="crew-step-watch-checks-only">
+<h2>Pull requests · Watch checks without a step <span class="sbb-label">Planned</span></h2>
+<p>Default to Checks only. Keep this option available without an attached plan. Starting a watch never sends a prompt.</p>
+<div class="stage"><div class="app e2 sw sw-pull">
+<div class="sw-body"><div class="sw-pr"><div><span class="sc-code">#184</span>　<b>Export invoices</b><div class="sw-summary"><span class="sw-open">Open</span>No checks<span class="sw-repo">Billing · export-csv</span></div></div><div class="sw-switch"><span class="e2-line sw-meta">Watch <i class="sw-control"></i></span><span class="sw-unlink">Unlink</span></div></div>
+<div class="sw-card"><b>Watch this step</b><div class="sw-meta">Read-only. No agent starts. Checks pause when this device sleeps or Orbyn quits.</div><div class="sc-field"><span>Plan step</span><div class="e2-input"><span class="sw-grow">Checks only</span><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></div></div><span class="sw-meta">Export invoices · Revision 3</span><div class="e2-line"><span class="btn">Watch checks</span><span class="ghost">Cancel</span></div></div><div class="sc-rule"><div class="e2-line sw-meta"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Link a pull request…</div></div><div class="e2-line"><span class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Refresh</span><span class="sw-meta e2-end">Updated just now</span></div></div>
+</div></div>
+</section>
+<section id="crew-step-watch-conflict">
+<h2>Pull requests · Existing Watch is on <span class="sbb-label">Planned</span></h2>
+<p>Keep prompt-based Watch explicit. Never change it when opening or cancelling a read-only watch.</p>
+<div class="stage"><div class="app e2 sw sw-pull">
+<div class="sw-body"><div class="sw-pr"><div><span class="sc-code">#184</span>　<b>Export invoices</b><div class="sw-summary"><span class="sw-open">Open</span>No checks<span class="sw-repo">Billing · export-csv</span></div></div><div class="sw-switch"><span class="e2-line sw-meta">Watch <i class="sw-control sw-enabled"></i></span><span class="sw-unlink">Unlink</span></div></div><div class="sw-conflict"><span class="e2-text sw-disabled">Watch this step</span> Turn off Watch before watching checks only.</div><div class="sc-rule"><div class="e2-line sw-meta"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Link a pull request…</div></div><div class="e2-line"><span class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Refresh</span><span class="sw-meta e2-end">Updated just now</span></div></div>
+</div></div>
+</section>
+<section id="crew-step-watch-error">
+<h2>Pull requests · Couldn’t start watching <span class="sbb-label">Planned</span></h2>
+<p>Keep the selection on a failed save. Reload plan reads the latest revision without starting a watch.</p>
+<div class="stage"><div class="app e2 sw sw-pull">
+<div class="sw-body"><div class="sw-pr"><div><span class="sc-code">#184</span>　<b>Export invoices</b><div class="sw-summary"><span class="sw-open">Open</span>No checks<span class="sw-repo">Billing · export-csv</span></div></div><div class="sw-switch"><span class="e2-line sw-meta">Watch <i class="sw-control"></i></span><span class="sw-unlink">Unlink</span></div></div>
+<div class="sw-card"><b>Watch this step</b><div class="sw-meta">Read-only. No agent starts. Checks pause when this device sleeps or Orbyn quits.</div><div class="sc-field"><span>Plan step</span><div class="e2-input"><span class="sw-grow">Verify CSV</span><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></div></div><span class="sw-meta">Export invoices · Revision 3</span><div class="e2-line e2-error">Couldn’t start watching.<span class="ghost">Reload plan</span></div><div class="e2-line"><span class="btn">Watch this step</span><span class="ghost">Cancel</span></div></div><div class="sc-rule"><div class="e2-line sw-meta"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Link a pull request…</div></div><div class="e2-line"><span class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Refresh</span><span class="sw-meta e2-end">Updated just now</span></div></div>
+</div></div>
+</section>
+<section id="crew-step-watch-waiting">
+<h2>Pull requests · First read <span class="sbb-label">Planned</span></h2>
+<p>Show the watching device. Do not invent a check time, head or successful result before the first read.</p>
+<div class="stage"><div class="app e2 sw sw-pull">
+<div class="sw-body"><div class="sw-pr"><div><span class="sc-code">#184</span>　<b>Export invoices</b><div class="sw-summary"><span class="sw-open">Open</span>No checks<span class="sw-repo">Billing · export-csv</span></div></div><div class="sw-switch"><span class="e2-line sw-meta sw-disabled">Watch <i class="sw-control"></i></span><span class="sw-unlink">Unlink</span></div></div>
+<div class="sw-card"><div class="e2-line sw-between"><b>Waiting for checks</b><span class="sw-meta">Billing · PR #184</span></div><b>Verify CSV · Revision 3</b><div class="sw-meta">Studio Mac · No successful check yet</div>
+<div class="e2-line sw-actions"><span class="e2-text">Stop watching</span></div></div><div class="sc-rule"><div class="e2-line sw-meta"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Link a pull request…</div></div><div class="e2-line"><span class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Refresh</span><span class="sw-meta e2-end">Updated just now</span></div></div>
+</div></div>
+</section>
+<section id="crew-step-watch-pending">
+<h2>Pull requests · Checks in progress <span class="sbb-label">Planned</span></h2>
+<p>Keep pending separate from failure and recovery. Never resolve a previous failure from an incomplete read.</p>
+<div class="stage"><div class="app e2 sw sw-pull">
+<div class="sw-body"><div class="sw-pr"><div><span class="sc-code">#184</span>　<b>Export invoices</b><div class="sw-summary"><span class="sw-open">Open</span>0 of 2 checks done<span class="sw-repo">Billing · export-csv</span></div></div><div class="sw-switch"><span class="e2-line sw-meta sw-disabled">Watch <i class="sw-control"></i></span><span class="sw-unlink">Unlink</span></div></div>
+<div class="sw-card"><div class="e2-line sw-between"><b>Checks running</b><span class="sw-meta">Billing · PR #184 · <span class="sc-code">8eac531</span></span></div><b>Verify CSV · Revision 3</b><div class="sw-checks"><div>Export totals · Running</div><div>Invoice dates · Running</div></div><div class="sw-meta">Studio Mac · Last checked 8:12 PM</div>
+<div class="e2-line sw-actions"><span class="e2-text">Stop watching</span></div></div><div class="sc-rule"><div class="e2-line sw-meta"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Link a pull request…</div></div><div class="e2-line"><span class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Refresh</span><span class="sw-meta e2-end">Updated just now</span></div></div>
+</div></div>
+</section>
+<section id="crew-step-watch-paused">
+<h2>Pull requests · Polling disabled <span class="sbb-label">Planned</span></h2>
+<p>Keep the watching device visible while polling is off. Never imply that closing the window has the same effect as quitting.</p>
+<div class="stage"><div class="app e2 sw sw-pull">
+<div class="sw-body"><div class="sw-pr"><div><span class="sc-code">#184</span>　<b>Export invoices</b><div class="sw-summary"><span class="sw-open">Open</span>No checks<span class="sw-repo">Billing · export-csv</span></div></div><div class="sw-switch"><span class="e2-line sw-meta sw-disabled">Watch <i class="sw-control"></i></span><span class="sw-unlink">Unlink</span></div></div>
+<div class="sw-card"><div class="e2-line sw-between"><b>Checking paused. Pull request polling is off.</b><span class="sw-meta">Billing · PR #184</span></div><b>Verify CSV · Revision 3</b><div class="sw-meta">Studio Mac · No successful check yet</div>
+<div class="e2-line sw-actions"><span class="e2-text">Stop watching</span></div></div><div class="sc-rule"><div class="e2-line sw-meta"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Link a pull request…</div></div><div class="e2-line"><span class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Refresh</span><span class="sw-meta e2-end">Updated just now</span></div></div>
+</div></div>
+</section>
+<section id="crew-step-watch-failed">
+<h2>Inbox · One failure needs you <span class="sbb-label">Planned</span></h2>
+<p>Group checks for this revision in one card. Include only verified evidence. Review opens the existing handoff preview and starts no work.</p>
+<div class="stage"><div class="app e2 sw sw-crew">
+<div class="sw-head"><strong>Crew</strong><span class="sw-project">Billing<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></span><div class="sw-tabs"><span>Team</span><span>Activity<i>16</i></span><span class="sw-active">Inbox<i>1</i></span></div><span class="btn">+ Add bot</span></div><div class="sw-body"><div class="sw-tabs"><span class="sw-active">Needs you 1</span><span>Background 1</span></div>
+<div class="sw-card"><div class="e2-line sw-between"><b class="e2-error">Checks failed</b><span class="sw-meta">Billing · PR #184 · <span class="sc-code">8eac531</span></span></div><b>Verify CSV · Revision 3</b><div class="sw-checks"><div class="e2-line sw-between"><span>CSV round trip · Failed</span><span class="sw-link">View check</span></div><div>Export totals · Running</div><div>Invoice dates · Running</div></div><div class="sw-meta">Studio Mac · Last checked 8:12 PM</div><div class="sw-meta">Failed 7:51 PM</div>
+<div class="e2-line sw-actions"><span class="btn">Review fix with Crew</span><span class="e2-text">Stop watching</span><span class="sw-link">Open session</span></div></div></div>
+</div></div>
+</section>
+<section id="crew-step-watch-secondary">
+<h2>Inbox · Another repository <span class="sbb-label">Planned</span></h2>
+<p>Name the repository that owns the failure. Opening a session is safe. A fix requires the watched repository as the primary project.</p>
+<div class="stage"><div class="app e2 sw sw-crew">
+<div class="sw-head"><strong>Crew</strong><span class="sw-project">Billing<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></span><div class="sw-tabs"><span>Team</span><span>Activity<i>16</i></span><span class="sw-active">Inbox<i>1</i></span></div><span class="btn">+ Add bot</span></div><div class="sw-body"><div class="sw-tabs"><span class="sw-active">Needs you 1</span><span>Background 1</span></div>
+<div class="sw-card"><div class="e2-line sw-between"><b class="e2-error">Checks failed</b><span class="sw-meta">marketing-site · PR #184 · <span class="sc-code">8eac531</span></span></div><b>Verify CSV · Revision 3</b><div class="sw-checks"><div class="e2-line sw-between"><span>CSV round trip · Failed</span><span class="sw-link">View check</span></div><div>Export totals · Running</div><div>Invoice dates · Running</div></div><div class="sw-meta">Studio Mac · Last checked 8:12 PM</div><div class="sw-meta">Failed 7:51 PM</div><div class="sw-meta">Open this repository as the primary project to review a fix with Crew.</div>
+<div class="e2-line sw-actions"><span class="e2-text">Stop watching</span><span class="sw-link">Open session</span></div></div></div>
+</div></div>
+</section>
+<section id="crew-step-watch-blocked">
+<h2>Inbox · Prerequisite still open <span class="sbb-label">Planned</span></h2>
+<p>Identify the unfinished prerequisite after Review fix with Crew. Keep watching and leave the session link available.</p>
+<div class="stage"><div class="app e2 sw sw-crew">
+<div class="sw-head"><strong>Crew</strong><span class="sw-project">Billing<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></span><div class="sw-tabs"><span>Team</span><span>Activity<i>16</i></span><span class="sw-active">Inbox<i>1</i></span></div><span class="btn">+ Add bot</span></div><div class="sw-body"><div class="sw-tabs"><span class="sw-active">Needs you 1</span><span>Background 1</span></div>
+<div class="sw-card"><div class="e2-line sw-between"><b class="e2-error">Checks failed</b><span class="sw-meta">Billing · PR #184 · <span class="sc-code">8eac531</span></span></div><b>Verify CSV · Revision 3</b><div class="sw-checks"><div class="e2-line sw-between"><span>CSV round trip · Failed</span><span class="sw-link">View check</span></div><div>Export totals · Running</div><div>Invoice dates · Running</div></div><div class="sw-meta">Studio Mac · Last checked 8:12 PM</div><div class="sw-meta">Failed 7:51 PM</div>
+<div class="e2-error" role="alert">Waiting for Export a sample. Complete the prerequisites before marking this step complete or handing it off.</div>
+<div class="e2-line sw-actions"><span class="btn">Review fix with Crew</span><span class="e2-text">Stop watching</span><span class="sw-link">Open session</span></div></div></div>
+</div></div>
+</section>
+<section id="crew-step-watch-assigned">
+<h2>Inbox · Crew task already active <span class="sbb-label">Planned</span></h2>
+<p>Keep the watch active. An earlier assignment still reserves the step even when the plan revision advances.</p>
+<div class="stage"><div class="app e2 sw sw-crew">
+<div class="sw-head"><strong>Crew</strong><span class="sw-project">Billing<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></span><div class="sw-tabs"><span>Team</span><span>Activity<i>16</i></span><span class="sw-active">Inbox<i>1</i></span></div><span class="btn">+ Add bot</span></div><div class="sw-body"><div class="sw-tabs"><span class="sw-active">Needs you 1</span><span>Background 1</span></div>
+<div class="sw-card"><div class="e2-line sw-between"><b class="e2-error">Checks failed</b><span class="sw-meta">Billing · PR #184 · <span class="sc-code">8eac531</span></span></div><b>Verify CSV · Revision 3</b><div class="sw-checks"><div class="e2-line sw-between"><span>CSV round trip · Failed</span><span class="sw-link">View check</span></div><div>Export totals · Running</div><div>Invoice dates · Running</div></div><div class="sw-meta">Studio Mac · Last checked 8:12 PM</div><div class="sw-meta">Failed 7:51 PM</div>
+<div class="e2-error" role="alert">This step already has an active Crew task. Open the session to view it.</div>
+<div class="e2-line sw-actions"><span class="btn">Review fix with Crew</span><span class="e2-text">Stop watching</span><span class="sw-link">Open session</span></div></div></div>
+</div></div>
+</section>
+<section id="crew-step-watch-handoff">
+<h2>Crew · Review a fix with Crew <span class="sbb-label">Planned</span></h2>
+<p>Open the prefilled goal and brief for this exact revision. Show the saved acceptance check and keep evidence private. Cancel starts nothing. Check the current head, accepted revision, prerequisites and assignments again before starting Crew.</p>
+<div class="stage"><div class="app e2 sw sw-modal">
+<div class="sw-modal-bg"><div class="sw-dialog"><strong>Start a crew</strong><div><b>Billing</b> · Revision 3</div><div class="sw-hint">Crew receives the goal and brief below. The first worker receives the step, its acceptance check if provided, and constraints. Evidence notes stay private. The checklist stays unchanged.</div><div class="sc-field"><b>Step</b>Verify CSV</div><div class="sc-field"><b>Acceptance check</b>The exported CSV preserves every invoice total.</div><div class="sc-field"><b>Constraints</b>Keep column order.</div><div class="sc-field">Goal<div class="e2-input e2-focus">Investigate failing checks on PR #184</div></div><div class="sc-field">Brief<div class="e2-input sw-brief">Inspect the checks for PR #184 at 8eac531a023ebb8f03af271a200f311ee80b7405. Verify the affected revision before making changes. Report what you verified.</div></div><div class="sw-hint"><span class="e2-mark">Preview</span>　Workers run as you, with your machine's permissions.</div><div class="sc-actions"><span class="ghost">Cancel</span><span class="btn">Start crew</span></div></div></div>
+</div></div>
+</section>
+<section id="crew-step-watch-recovered">
+<h2>Activity · Recovered on the same commit <span class="sbb-label">Planned</span></h2>
+<p>Update the existing card and clear the interruption. Keep the result in Activity. Only positive evidence counts as recovery.</p>
+<div class="stage"><div class="app e2 sw sw-crew">
+<div class="sw-head"><strong>Crew</strong><span class="sw-project">Billing<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></span><div class="sw-tabs"><span>Team</span><span class="sw-active">Activity<i>16</i></span><span>Inbox</span></div><span class="btn">+ Add bot</span></div><div class="sw-body"><b>Watched checks</b>
+<div class="sw-card"><div class="e2-line sw-between"><b class="sw-pass">Checks passed</b><span class="sw-meta">Billing · PR #184 · <span class="sc-code">8eac531</span></span></div><b>Verify CSV · Revision 3</b><div class="sw-checks"><div class="e2-line sw-between"><span>CSV round trip · Passed</span><span class="sw-link">View check</span></div></div><div class="sw-meta">Studio Mac · Last checked 8:17 PM</div><div class="sw-meta">Failed 7:51 PM · Recovered 8:17 PM</div>
+<div class="e2-line sw-actions"><span class="e2-text">Stop watching</span><span class="sw-link">Open session</span></div></div></div>
+</div></div>
+</section>
+<section id="crew-step-watch-stale">
+<h2>Pull requests · Plan changed <span class="sbb-label">Planned</span></h2>
+<p>Pause the binding when the saved plan changes. Rebind step reopens the selector. Do not transfer the step automatically.</p>
+<div class="stage"><div class="app e2 sw sw-pull">
+<div class="sw-body"><div class="sw-pr"><div><span class="sc-code">#184</span>　<b>Export invoices</b><div class="sw-summary"><span class="sw-open">Open</span><span class="e2-error">×　1 of 1 checks failed</span><span class="sw-repo">Billing · export-csv</span></div></div><div class="sw-switch"><span class="e2-line sw-meta sw-disabled">Watch <i class="sw-control"></i></span><span class="sw-unlink">Unlink</span></div></div>
+<div class="sw-card"><div class="e2-line sw-between"><b>Plan changed</b><span class="sw-meta">Billing · PR #184 · <span class="sc-code">8eac531</span></span></div><b>Verify CSV · Revision 3</b><div class="sw-meta">Last known result · Checks failed</div><div class="sw-checks"><div class="e2-line sw-between"><span>CSV round trip · Failed</span><span class="sw-link">View check</span></div></div><div class="sw-meta">Studio Mac · Last checked 7:51 PM</div>
+<div class="e2-line sw-actions"><span class="ghost">Rebind step</span><span class="e2-text">Stop watching</span></div></div><div class="sc-rule"><div class="e2-line sw-meta"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Link a pull request…</div></div><div class="e2-line"><span class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Refresh</span><span class="sw-meta e2-end">Updated just now</span></div></div>
+</div></div>
+</section>
+<section id="crew-step-watch-limited">
+<h2>Pull requests · Unconfirmed revision <span class="sbb-label">Planned</span></h2>
+<p>Omit the commit and fix action when the check cannot be tied to the current head. Keep an unavailable result distinct from a pass.</p>
+<div class="stage"><div class="app e2 sw sw-pull">
+<div class="sw-body"><div class="sw-pr"><div><span class="sc-code">#184</span>　<b>Export invoices</b><div class="sw-summary"><span class="sw-open">Open</span>No checks<span class="sw-repo">Billing · export-csv</span></div></div><div class="sw-switch"><span class="e2-line sw-meta sw-disabled">Watch <i class="sw-control"></i></span><span class="sw-unlink">Unlink</span></div></div>
+<div class="sw-card"><div class="e2-line sw-between"><b>Check details unavailable</b><span class="sw-meta">Billing · PR #184</span></div><b>Verify CSV · Revision 3</b><div class="sw-meta">Studio Mac · No successful check yet</div>
+<div class="e2-line sw-actions"><span class="e2-text">Stop watching</span></div></div><div class="sc-rule"><div class="e2-line sw-meta"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Link a pull request…</div></div><div class="e2-line"><span class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Refresh</span><span class="sw-meta e2-end">Updated just now</span></div></div>
+</div></div>
+</section>
+<section id="crew-step-watch-offline">
+<h2>Pull requests · Offline with saved evidence <span class="sbb-label">Planned</span></h2>
+<p>Distinguish a saved failure from a current reading. On reconnect, read the current revision before offering a handoff.</p>
+<div class="stage"><div class="app e2 sw sw-pull">
+<div class="sw-body"><div class="sw-pr"><div><span class="sc-code">#184</span>　<b>Export invoices</b><div class="sw-summary"><span class="sw-open">Open</span><span class="e2-error">×　1 of 1 checks failed</span><span class="sw-repo">Billing · export-csv</span></div></div><div class="sw-switch"><span class="e2-line sw-meta sw-disabled">Watch <i class="sw-control"></i></span><span class="sw-unlink">Unlink</span></div></div>
+<div class="sw-card"><div class="e2-line sw-between"><b>Unable to reach the host</b><span class="sw-meta">Billing · PR #184 · <span class="sc-code">8eac531</span></span></div><b>Verify CSV · Revision 3</b><div class="sw-meta">Last known result · Checks failed</div><div class="sw-checks"><div class="e2-line sw-between"><span>CSV round trip · Failed</span><span class="sw-link">View check</span></div></div><div class="sw-meta">Studio Mac · Last checked 7:51 PM</div>
+<div class="e2-line sw-actions"><span class="e2-text">Stop watching</span></div></div><div class="sc-rule"><div class="e2-line sw-meta"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Link a pull request…</div></div><div class="e2-line"><span class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Refresh</span><span class="sw-meta e2-end">Updated just now</span></div></div>
+</div></div>
+</section>
+<section id="crew-step-watch-degraded">
+<h2>Pull requests · Repeated read failures <span class="sbb-label">Planned</span></h2>
+<p>Show when the reader last succeeded. A failed request must never clear an outstanding failure.</p>
+<div class="stage"><div class="app e2 sw sw-pull">
+<div class="sw-body"><div class="sw-pr"><div><span class="sc-code">#184</span>　<b>Export invoices</b><div class="sw-summary"><span class="sw-open">Open</span><span class="e2-error">×　1 of 1 checks failed</span><span class="sw-repo">Billing · export-csv</span></div></div><div class="sw-switch"><span class="e2-line sw-meta sw-disabled">Watch <i class="sw-control"></i></span><span class="sw-unlink">Unlink</span></div></div>
+<div class="sw-card"><div class="e2-line sw-between"><b>Repeated checks failed to load</b><span class="sw-meta">Billing · PR #184 · <span class="sc-code">8eac531</span></span></div><b>Verify CSV · Revision 3</b><div class="sw-meta">Last known result · Checks failed</div><div class="sw-checks"><div class="e2-line sw-between"><span>CSV round trip · Failed</span><span class="sw-link">View check</span></div></div><div class="sw-meta">Studio Mac · Last checked 7:51 PM</div>
+<div class="e2-line sw-actions"><span class="e2-text">Stop watching</span></div></div><div class="sc-rule"><div class="e2-line sw-meta"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Link a pull request…</div></div><div class="e2-line"><span class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Refresh</span><span class="sw-meta e2-end">Updated just now</span></div></div>
+</div></div>
+</section>
+<section id="crew-step-watch-revoked">
+<h2>Activity · Access changed <span class="sbb-label">Planned</span></h2>
+<p>End the watch when access changes. Keep the affected repository in Activity without check details, a stop action or a Needs you alert.</p>
+<div class="stage"><div class="app e2 sw sw-crew">
+<div class="sw-head"><strong>Crew</strong><span class="sw-project">Billing<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></span><div class="sw-tabs"><span>Team</span><span class="sw-active">Activity<i>16</i></span><span>Inbox</span></div><span class="btn">+ Add bot</span></div><div class="sw-body"><b>Watched checks</b>
+<div class="sw-card"><div class="e2-line sw-between"><b>Access revoked</b><span class="sw-meta">Billing · PR #184</span></div><b>Verify CSV · Revision 3</b><div class="sw-meta">Studio Mac · No successful check yet</div>
+<div class="e2-line sw-actions"><span class="sw-link">Open session</span></div></div></div>
+</div></div>
+</section>
+<section id="crew-step-watch-superseded">
+<h2>Activity · A newer commit arrived <span class="sbb-label">Planned</span></h2>
+<p>Move the earlier observation to history after a commit or step changes. Never offer a fix for the previous binding.</p>
+<div class="stage"><div class="app e2 sw sw-crew">
+<div class="sw-head"><strong>Crew</strong><span class="sw-project">Billing<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></span><div class="sw-tabs"><span>Team</span><span class="sw-active">Activity<i>16</i></span><span>Inbox</span></div><span class="btn">+ Add bot</span></div><div class="sw-body"><b>Watched checks</b>
+<div class="sw-card"><div class="e2-line sw-between"><b>Watch superseded</b><span class="sw-meta">Billing · PR #184 · <span class="sc-code">7a3fe42</span></span></div><b>Verify CSV · Revision 3</b><div class="sw-checks"><div class="e2-line sw-between"><span>CSV round trip · Failed</span><span class="sw-link">View check</span></div></div><div class="sw-meta">Studio Mac · Last checked 7:40 PM</div><div class="sw-meta">Failed 7:40 PM</div>
+<div class="e2-line sw-actions"><span class="sw-link">Open session</span></div></div></div>
+</div></div>
+</section>
+<section id="crew-step-watch-closed">
+<h2>Activity · Pull request closed <span class="sbb-label">Planned</span></h2>
+<p>Resolve the interruption and end the watch. Keep the last observation in Activity without reporting a pass.</p>
+<div class="stage"><div class="app e2 sw sw-crew">
+<div class="sw-head"><strong>Crew</strong><span class="sw-project">Billing<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></span><div class="sw-tabs"><span>Team</span><span class="sw-active">Activity<i>16</i></span><span>Inbox</span></div><span class="btn">+ Add bot</span></div><div class="sw-body"><b>Watched checks</b>
+<div class="sw-card"><div class="e2-line sw-between"><b>PR closed</b><span class="sw-meta">Billing · PR #184 · <span class="sc-code">8eac531</span></span></div><b>Verify CSV · Revision 3</b><div class="sw-meta">Studio Mac · Last checked 8:12 PM</div><div class="sw-meta">Failed 7:51 PM</div>
+<div class="e2-line sw-actions"><span class="sw-link">Open session</span></div></div></div>
+</div></div>
+</section>
+<section id="crew-step-watch-stopped">
+<h2>Activity · Stopped by the owner <span class="sbb-label">Planned</span></h2>
+<p>Remove the interruption and leave a history entry. Starting a new watch requires an explicit choice.</p>
+<div class="stage"><div class="app e2 sw sw-crew">
+<div class="sw-head"><strong>Crew</strong><span class="sw-project">Billing<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></span><div class="sw-tabs"><span>Team</span><span class="sw-active">Activity<i>16</i></span><span>Inbox</span></div><span class="btn">+ Add bot</span></div><div class="sw-body"><b>Watched checks</b>
+<div class="sw-card"><div class="e2-line sw-between"><b>Watch stopped</b><span class="sw-meta">Billing · PR #184 · <span class="sc-code">8eac531</span></span></div><b>Verify CSV · Revision 3</b><div class="sw-meta">Studio Mac · Last checked 8:12 PM</div><div class="sw-meta">Failed 7:51 PM</div>
+<div class="e2-line sw-actions"><span class="sw-link">Open session</span></div></div></div>
+</div></div>
+</section>
+<section id="crew-step-watch-activity">
+<h2>Activity · Revision history <span class="sbb-label">Planned</span></h2>
+<p>Show current and prior observations for the same pull request in chronological context. Collapse repeat reads of the same result.</p>
+<div class="stage"><div class="app e2 sw sw-crew">
+<div class="sw-head"><strong>Crew</strong><span class="sw-project">Billing<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></span><div class="sw-tabs"><span>Team</span><span class="sw-active">Activity<i>16</i></span><span>Inbox</span></div><span class="btn">+ Add bot</span></div><div class="sw-body"><b>Watched checks</b>
+<div class="sw-card"><div class="e2-line sw-between"><b class="sw-pass">Checks passed</b><span class="sw-meta">Billing · PR #184 · <span class="sc-code">8eac531</span></span></div><b>Verify CSV · Revision 3</b><div class="sw-checks"><div class="e2-line sw-between"><span>CSV round trip · Passed</span><span class="sw-link">View check</span></div></div><div class="sw-meta">Studio Mac · Last checked 8:17 PM</div><div class="sw-meta">Failed 7:51 PM · Recovered 8:17 PM</div>
+<div class="e2-line sw-actions"><span class="e2-text">Stop watching</span><span class="sw-link">Open session</span></div></div>
+<div class="sw-card"><div class="e2-line sw-between"><b>Watch superseded</b><span class="sw-meta">Billing · PR #184 · <span class="sc-code">7a3fe42</span></span></div><b>Verify CSV · Revision 3</b><div class="sw-checks"><div class="e2-line sw-between"><span>CSV round trip · Failed</span><span class="sw-link">View check</span></div></div><div class="sw-meta">Studio Mac · Last checked 7:40 PM</div><div class="sw-meta">Failed 7:40 PM</div>
+<div class="e2-line sw-actions"><span class="sw-link">Open session</span></div></div></div>
+</div></div>
+</section>
+<section id="crew-step-watch-narrow">
+<h2>Inbox · Needs you on a phone <span class="sbb-label">Planned</span></h2>
+<p>At 320 px keep the complete check name, repository and next action visible. Wrap actions in reading order.</p>
+<div class="stage"><div class="app e2 sw sw-narrow">
+<div class="sw-head"><strong>Crew</strong><span class="sw-project">Billing<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></span><div class="sw-tabs"><span>Team</span><span>Activity<i>16</i></span><span class="sw-active">Inbox<i>1</i></span></div><span class="btn">+ Add bot</span></div><div class="sw-body"><div class="sw-tabs"><span class="sw-active">Needs you 1</span><span>Background 1</span></div>
+<div class="sw-card"><div class="e2-line sw-between"><b class="e2-error">Checks failed</b><span class="sw-meta">Billing · PR #184 · <span class="sc-code">8eac531</span></span></div><b>Verify CSV · Revision 3</b><div class="sw-checks"><div class="e2-line sw-between"><span>CSV round trip · Failed</span><span class="sw-link">View check</span></div><div>Export totals · Running</div><div>Invoice dates · Running</div></div><div class="sw-meta">Studio Mac · Last checked 8:12 PM</div><div class="sw-meta">Failed 7:51 PM</div>
+<div class="e2-line sw-actions"><span class="btn">Review fix with Crew</span><span class="e2-text">Stop watching</span><span class="sw-link">Open session</span></div></div></div>
+</div></div>
 </section>
   <p class="group-h">Engineering 2 · Session continuity</p>
 <section id="eng2-activity">
