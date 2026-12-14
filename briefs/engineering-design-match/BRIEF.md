@@ -373,6 +373,23 @@ unexpected or duplicate IDs. Only the first table column counts, so a link in th
 ORBYN_FUTURES_INVENTORY="/path/to/orbyn-engineering/docs/design-inventory.md" npm test
 ```
 
+## Crew Next-Gen Harness Surfaces · Planned · Pass 614
+
+The [Next-Gen Crew frames](../../artifacts/engineer-designs.html#crew-continuity-fallback) cover Phases 2–7 inside the existing 3-tab Crew home (**Team | Activity | Inbox**) with zero new dashboards or toggles. Every frame pairs wide (1440 px) and narrow (390 px) parity across Light (`#ffffff`), Dark (`#0a0a0a`), and Dim (`#161616`) using only Ink, Amber, and Red semantic tokens.
+
+| Frame | Interaction contract |
+| --- | --- |
+| `crew-continuity-fallback` | Show the continuity pause card inside Crew Activity/Inbox with `Strict (NoSilentModelSwap)` selected as default vs opt-in ordered `Authorized fallback` targets, `PauseForOwner` after external action, `Persisted hold reset` badge, and `Resume` / `Abandon` actions. |
+| `crew-workspaces-takeover` | Show the role-scoped workspace strip, expiring role grants (`Read`, `Write`, `Deploy preview`, expiry TTL, `Revoke`), and epoch-gated live browser `Take control` / `Release control` bar with `SecretGuard active` redaction notice. |
+| `crew-reality-compare` | Show side-by-side Parallel Reality Testing candidate comparison with shared base revision, shared fixture digest, hard-gate pass/fail results, p95 latency, memory, migration/offline/accessibility/security matrix, trade-off summary, and explicit `No winner` / `Inconclusive` state with zero AI-preference badges. |
+| `crew-return-briefing` | Show the deterministic, LLM-free `Return Briefing` card at the top of Crew Activity/Inbox listing verified outcomes, unresolved blockers, challenged decisions, paused checkpoints, discovered regressions, and the conditional routine chain approval pause. |
+| `crew-feature-health` | Show Continuous Feature Maintenance status badges (`Verified`, `At risk`, `Invalidated`, `Restored`) with bound decisions and checks, a bounded repair proposal button, and a reversible `Pause watcher` toggle preserving evidence. |
+
+### Checking Next-Gen Crew frame IDs
+
+Regenerate these frames with `python3 kit/fix_pass_614_crew_next_gen.py` from the Designs root.
+Run `npm test` to verify all 5 IDs in `artifacts/engineer-designs.html`, its navigation, this table, and `ids.txt`.
+
 ## Where things are
 - App repo worktree: `<path-to-orbyn-engineering-wt>/design-shell` (branch feat/design-shell). Web UI is in web/.
 - Design source (the current Engineer Designs page): engineer-designs.html in this folder.

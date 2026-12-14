@@ -561,3 +561,89 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
     check("App inventory rows", tableIds(fs.readFileSync(inventory, "utf8")));
   }
 });
+
+test("Crew Next-Gen Harness Pass 614 frame IDs match the gallery, navigation and design indexes", () => {
+  const expected = [
+    "crew-continuity-fallback",
+    "crew-workspaces-takeover",
+    "crew-reality-compare",
+    "crew-return-briefing",
+    "crew-feature-health",
+  ];
+  const read = (file) => fs.readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
+  const check = (source, ids) => {
+    const actual = ids.filter((id) => expected.includes(id));
+    const missing = expected.filter((id) => !actual.includes(id));
+    const duplicates = actual.filter((id, i) => actual.indexOf(id) !== i);
+    assert.deepEqual({ missing, duplicates }, { missing: [], duplicates: [] }, source);
+  };
+  const tableIds = (text) => Array.from(text.matchAll(/^\s*\|[ \t]*`([^`]+)`[ \t]*\|/gm), (m) => m[1]);
+
+  const html = read("artifacts/engineer-designs.html");
+  const { sections } = extractSectionsWithBounds(html);
+  check("Engineer Designs sections", sections.map(({ id }) => id));
+  for (const { id, html: frame } of sections) {
+    if (!expected.includes(id)) continue;
+    assert.match(frame, /<p>Pass 614\b/, id);
+    assert.match(frame, />Team</, id);
+    assert.match(frame, />Activity</, id);
+    assert.match(frame, />Inbox</, id);
+    assert.match(frame, /ng-narrow/, id);
+    if (id === "crew-continuity-fallback") {
+      assert.match(frame, /Strict \(NoSilentModelSwap\)/);
+      assert.match(frame, /Authorized fallback/);
+      assert.match(frame, /PauseForOwner/);
+      assert.match(frame, /Persisted hold reset/);
+      assert.match(frame, />Resume</);
+      assert.match(frame, />Abandon</);
+    }
+    if (id === "crew-workspaces-takeover") {
+      assert.match(frame, />Read</);
+      assert.match(frame, />Write</);
+      assert.match(frame, />Deploy preview</);
+      assert.match(frame, />Revoke</);
+      assert.match(frame, />Take control</);
+      assert.match(frame, />Release control</);
+      assert.match(frame, /SecretGuard active/);
+    }
+    if (id === "crew-reality-compare") {
+      assert.match(frame, /Base rev/);
+      assert.match(frame, /Fixture/);
+      assert.match(frame, /Hard gates/);
+      assert.match(frame, /p95 latency/);
+      assert.match(frame, /Peak memory/);
+      assert.match(frame, /Migration/);
+      assert.match(frame, /Offline/);
+      assert.match(frame, /Accessibility/);
+      assert.match(frame, /Security/);
+      assert.match(frame, /No winner &middot; Inconclusive/);
+      assert.doesNotMatch(frame, /AI recommended|Best pick|Auto-selected winner|AI preference/i);
+    }
+    if (id === "crew-return-briefing") {
+      assert.match(frame, /Return Briefing/);
+      assert.match(frame, /LLM-free/);
+      assert.match(frame, /Verified outcomes/);
+      assert.match(frame, /Unresolved blockers/);
+      assert.match(frame, /Challenged decisions/);
+      assert.match(frame, /Paused checkpoints/);
+      assert.match(frame, /Discovered regressions/);
+      assert.match(frame, /Routine chain paused/);
+    }
+    if (id === "crew-feature-health") {
+      assert.match(frame, />Verified</);
+      assert.match(frame, />At risk</);
+      assert.match(frame, />Invalidated</);
+      assert.match(frame, />Restored</);
+      assert.match(frame, /Propose bounded repair/);
+      assert.match(frame, /Pause watcher/);
+      assert.match(frame, /Evidence preserved/);
+    }
+  }
+  const toc = html.match(/<nav\b[^>]*\bclass="toc"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+  assert.ok(toc, "Engineer Designs navigation is missing");
+  check("Engineer Designs navigation", Array.from(toc.matchAll(/<a\b[^>]*\shref="#([^"]+)"/g), (m) => m[1]));
+  const brief = read("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /^## Crew Next-Gen Harness Surfaces .*Pass 614$/m);
+  check("BRIEF.md interaction rows", tableIds(brief));
+  check("ids.txt", read("briefs/engineering-design-match/ids.txt").split(/\r?\n/).map((id) => id.trim()));
+});
