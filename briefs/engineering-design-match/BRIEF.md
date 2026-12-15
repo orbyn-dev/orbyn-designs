@@ -63,7 +63,7 @@ Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Sta
 | Frame | View | Interaction |
 |---|---|---|
 | `code-empty` | [No folder](../../artifacts/engineer-designs.html#code-empty) | Open or clone a folder without creating a conversation. |
-| `code-editor` | [Editor](../../artifacts/engineer-designs.html#code-editor) | The checkout owns tabs, dirty buffers, selection and scroll. Drag types.ts to tests or Checkout root to move it directly. Rename or move is the keyboard alternative. Refuse outside drags and unsaved files. Use the activity rail to change tools. |
+| `code-editor` | [Editor](../../artifacts/engineer-designs.html#code-editor) | The checkout owns tabs, dirty buffers, selection and scroll. Drag types.ts to tests or Checkout root, or use Rename or move. Refuse outside drags and moves with unsaved edits. Right-click a file for Open in an outside editor or Add to Chat. Both actions need an open chat on this checkout. Dropping on Chat also adds a removable path without sending unsaved text or the draft. The status bar and checkout picker follow external branch changes. |
 | `code-search` | [Search and replace](../../artifacts/engineer-designs.html#code-search) | Inspect matches and the replacement diff before writing. |
 | `code-git` | [Source Control](../../artifacts/engineer-designs.html#code-git) | Review the selected diff and stage or unstage a file. Keep pending edits in the tree. |
 | `code-terminal` | [Terminal](../../artifacts/engineer-designs.html#code-terminal) | Open the checkout shell only on demand. It stays independent of conversations. |

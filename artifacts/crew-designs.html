@@ -97,6 +97,10 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
  .review-layout>div+div{padding:16px 0 0;border-left:0;border-top:1px solid var(--line)}
 }
 
+.app .file-actions{position:fixed;inset:auto;margin:0;padding:4px;max-width:calc(100vw - 16px);background:var(--main);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:var(--composer)}
+.file-actions button{width:100%}
+.composer-box>button{max-width:100%;overflow-wrap:anywhere;background:var(--side);margin-bottom:6px}
+
 .app[data-th="light"]{--reading:760px;--size:16px;--sidebar:248px;--rail:44px;--pane:252px;--leading:1.6;--delay:400ms;--launch:140ms;--response:120ms;--transfer:360ms;--settle:180ms;--dock:200ms;--coding:2400ms;--thinking:3200ms;--reviewing:2600ms;--side:#f9f9fa;--main:#ffffff;--ink:rgba(0, 0, 0, 0.90);--sub:rgba(0, 0, 0, 0.68);--sel:rgba(0, 0, 0, 0.06);--line:rgba(0, 0, 0, 0.065);--border:rgba(0, 0, 0, 0.08);--bubble:rgba(0, 0, 0, 0.048);--button:#111111;--composer:0 6px 20px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);--blue:#1d4ed8;--wait:#b45309;--bad:#c22020;--good:#046c4e;--addition:rgba(16, 185, 129, 0.10);--removal:rgba(239, 68, 68, 0.09);--designer:#db5e99;--qa:#eab308;--raise:rgba(0, 0, 0, 0.032);--button-ink:#ffffff;--chief:#f59e0b;--builder:#2563eb;--reviewer:#059669;--researcher:#7c3aed;}
 
 .app[data-th="dark"]{--reading:760px;--size:16px;--sidebar:248px;--rail:44px;--pane:252px;--leading:1.6;--delay:400ms;--launch:140ms;--response:120ms;--transfer:360ms;--settle:180ms;--dock:200ms;--coding:2400ms;--thinking:3200ms;--reviewing:2600ms;--side:#000000;--main:#0a0a0a;--ink:rgba(255, 255, 255, 0.94);--sub:rgba(255, 255, 255, 0.72);--sel:rgba(255, 255, 255, 0.085);--line:rgba(255, 255, 255, 0.075);--border:rgba(255, 255, 255, 0.10);--bubble:rgba(255, 255, 255, 0.07);--button:#ffffff;--composer:0 10px 28px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);--blue:#60a5fa;--wait:#fbbf24;--bad:#f87171;--good:#34d399;--addition:rgba(16, 185, 129, 0.14);--removal:rgba(239, 68, 68, 0.15);--designer:#db5e99;--qa:#eab308;--raise:rgba(255, 255, 255, 0.05);--button-ink:#000000;--chief:#fbbf24;--builder:#3b82f6;--reviewer:#10b981;--researcher:#8b5cf6;}
@@ -310,11 +314,63 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
     const dialog = tree.querySelector("dialog");
     const input = dialog.querySelector("input");
     const status = tree.querySelector("[role=status]");
+    const editor = tree.closest(".app");
+    const chat = editor.querySelector('.title a[href="#chat-live"]');
+    const draft = document.querySelector("#chat-live .composer-box");
+    const matches = () => draft && draft.closest(".app").dataset.checkout === editor.dataset.checkout;
+    const actions = tree.querySelector(".file-actions");
+    let selected;
     let source;
-    let path = "src/types.ts";
+    let path = file.dataset.path;
+    function attach(row) {
+      if (!matches()) return;
+      const name = row.dataset.path;
+      const chip = document.createElement("button");
+      chip.textContent = name + " ×";
+      chip.setAttribute("aria-label", "Remove " + name);
+      chip.onclick = () => { chip.remove(); draft.querySelector("textarea").focus(); };
+      draft.querySelector("textarea").before(chip);
+      location.hash = chat.hash;
+      requestAnimationFrame(() => draft.querySelector("textarea").focus());
+    }
+    tree.oncontextmenu = event => {
+      const row = event.target.closest("[data-path]");
+      if (!row) return;
+      event.preventDefault();
+      selected = row;
+      for (const action of actions.querySelectorAll("button")) action.disabled = !matches();
+      actions.showPopover();
+      const bounds = row.getBoundingClientRect();
+      actions.style.left = Math.min(event.clientX || bounds.left, innerWidth - actions.offsetWidth - 8) + "px";
+      actions.style.top = Math.min(event.clientY || bounds.bottom, innerHeight - actions.offsetHeight - 8) + "px";
+      actions.querySelector("button").focus();
+    };
+    actions.querySelector("[data-outside]").onclick = () => {
+      actions.hidePopover();
+      status.textContent = "Preview · Open " + selected.dataset.path + " in the preferred editor";
+      selected.focus();
+    };
+    actions.querySelector("[data-add-chat]").onclick = () => {
+      actions.hidePopover();
+      attach(selected);
+    };
+    chat.ondragover = event => {
+      if (!source || !matches() || event.dataTransfer.types.includes("Files")) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "copy";
+      chat.classList.add("active");
+    };
+    chat.ondragleave = () => chat.classList.remove("active");
+    chat.ondrop = event => {
+      event.preventDefault();
+      chat.classList.remove("active");
+      if (source && !event.dataTransfer.types.includes("Files")) attach(source);
+      source = null;
+    };
     function move(folder, name) {
       if (!folder || !name) return;
       path = folder.dataset.folder + name;
+      file.dataset.path = path;
       file.textContent = name;
       file.classList.toggle("file", !!folder.dataset.folder);
       if (folder.dataset.folder === "tests/") folder.textContent = "⌄　tests";
@@ -328,11 +384,11 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
       dialog.showModal();
     };
     tree.ondragstart = event => {
-      source = event.target === file ? file : null;
-      status.textContent = event.target.hasAttribute("data-dirty") ? "Save or close the edited files first." : "";
+      source = event.target.closest("[data-path]");
+      status.textContent = "";
       if (!source) event.preventDefault();
     };
-    tree.ondragend = () => { source = null; };
+    tree.ondragend = () => { source = null; chat.classList.remove("active"); };
     for (const folder of tree.querySelectorAll("[data-folder]")) {
       folder.ondragover = event => {
         event.preventDefault();
@@ -343,7 +399,8 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
       folder.ondrop = event => {
         event.preventDefault();
         folder.classList.remove("active");
-        if (source && !event.dataTransfer.types.includes("Files") && folder.dataset.folder + file.textContent !== path) {
+        if (source?.hasAttribute("data-dirty")) status.textContent = "Save or close the edited files first.";
+        if (source === file && !event.dataTransfer.types.includes("Files") && folder.dataset.folder + file.textContent !== path) {
           move(folder, file.textContent);
         }
         source = null;
@@ -370,7 +427,7 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
     }
   });
   document.addEventListener("keydown", event => {
-    if (event.key === "Escape") current.querySelector(".drawer-open [data-drawer]")?.click();
+    if (event.key === "Escape" && !current.querySelector(":popover-open, dialog[open]")) current.querySelector(".drawer-open [data-drawer]")?.click();
   });
   window.addEventListener("hashchange", display);
   display();

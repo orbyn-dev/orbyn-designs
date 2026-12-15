@@ -419,6 +419,20 @@ test("Checkout owns Code, including terminal, search, split and recovery", () =>
   assert.match(frames.get("project-picker"), /#skills[\s\S]*#memory/);
 });
 
+test("Code file actions target an open Chat on the same checkout and keep the draft unsent", () => {
+  const code = frames.get("code-editor");
+  const chat = frames.get("chat-live");
+  const checkout = code.match(/data-checkout="([^"]+)"/)?.[1];
+  assert.ok(checkout);
+  assert.ok(chat.includes(`data-checkout="${checkout}"`));
+  assert.match(code, /href="#chat-live">Chat<\/a>/);
+  assert.match(code, /data-outside>Open in an outside editor<\/button><button data-add-chat>Add to Chat/);
+  assert.match(code, /data-path="src\/settings.ts" data-dirty/);
+  assert.match(code, /removable path without sending/);
+  assert.match(code, /status bar and checkout picker follow external branch changes/);
+  assert.match(chat, /aria-label="Message"[^>]*>Check dark mode too<\/textarea>/);
+});
+
 test("Chat keeps decisions, delivery state and interruption controls in scope", () => {
   assert.match(frames.get("chat-live"), />Stop<.*>Queue</s);
   assert.match(frames.get("chat-approval"), /2 working · 1 needs you[\s\S]*npm test[\s\S]*Deny[\s\S]*Allow once/);

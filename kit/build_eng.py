@@ -99,7 +99,8 @@ def add(group, key, title, note, body, *, narrow=False, code=False, plain=False,
         chrome += glyph("focus", "Exit Focus view" if key == "chat-focus" else "Focus view", "chat-history" if key == "chat-focus" else "chat-focus", "focus-control wide")
     if windows:
         chrome += '<span aria-label="Window controls">—　　 □　　 ×</span>'
-    app = f'<div class="app{" narrow" if narrow else ""}" data-th="light"><div class="title">{chrome}</div><div class="body">{body}</div></div>'
+    checkout = ' data-checkout="atlas-main"' if key in {"chat-live", "code-editor"} else ""
+    app = f'<div class="app{" narrow" if narrow else ""}" data-th="light"{checkout}><div class="title">{chrome}</div><div class="body">{body}</div></div>'
     FRAMES[key] = title, note, app
 
 
@@ -310,11 +311,14 @@ def code(key):
         pane = (
             '<b class="over">EXPLORER</b><a href="#code-editor" data-folder="">Checkout root</a>'
             '<a href="#code-editor" class="nested" data-folder="src/">⌄　src</a>'
-            '<a href="#code-editor" class="nested file active" draggable="true" data-dirty>settings.ts　　　 M</a>'
-            '<a href="#code-split" class="nested file" draggable="true" data-movable>types.ts</a>'
+            '<a href="#code-editor" class="nested file active" draggable="true" data-path="src/settings.ts" data-dirty>settings.ts　　　 M</a>'
+            '<a href="#code-split" class="nested file" draggable="true" data-path="src/types.ts" data-movable>types.ts</a>'
             '<a href="#code-search" class="nested" data-folder="tests/">›　tests</a>'
-            + link("package.json", "code-search", "nested") + link("README.md", "code-split", "nested")
-            + '<button data-move>Rename or move</button><p role="status" class="sub"></p>'
+            '<a href="#code-search" class="nested" data-path="package.json">package.json</a>'
+            '<a href="#code-split" class="nested" data-path="README.md">README.md</a>'
+            '<div popover class="file-actions" role="group" aria-label="File actions">'
+            '<button data-outside>Open in an outside editor</button><button data-add-chat>Add to Chat</button></div>'
+            '<button data-move>Rename or move</button><p role="status" class="sub"></p>'
             '<dialog aria-label="Rename or move"><h3>Rename or move</h3><form method="dialog">'
             '<label>Path from checkout root<input autofocus required class="field"></label>'
             '<div class="controls"><button formnovalidate>Cancel</button>'
@@ -427,7 +431,7 @@ def screens():
         chat("chat-history") + '<div class="project-popup">' + picker + '</div>')
     for key, title, note in [
         ("code-empty", "No folder", "Open or clone a folder without creating a conversation."),
-        ("code-editor", "Editor", "The checkout owns tabs, dirty buffers, selection and scroll. Drag types.ts to tests or Checkout root to move it directly. Rename or move is the keyboard alternative. Refuse outside drags and unsaved files. Use the activity rail to change tools."),
+        ("code-editor", "Editor", "The checkout owns tabs, dirty buffers, selection and scroll. Drag types.ts to tests or Checkout root, or use Rename or move. Refuse outside drags and moves with unsaved edits. Right-click a file for Open in an outside editor or Add to Chat. Both actions need an open chat on this checkout. Dropping on Chat also adds a removable path without sending unsaved text or the draft. The status bar and checkout picker follow external branch changes."),
         ("code-search", "Search and replace", "Inspect matches and the replacement diff before writing."),
         ("code-git", "Source Control", "Review the selected diff and stage or unstage a file. Keep pending edits in the tree."),
         ("code-terminal", "Terminal", "Open the checkout shell only on demand. It stays independent of conversations."),

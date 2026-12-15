@@ -93,3 +93,7 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
  .review-layout{grid-template-columns:minmax(0,1fr)}
  .review-layout>div+div{padding:16px 0 0;border-left:0;border-top:1px solid var(--line)}
 }
+
+.app .file-actions{position:fixed;inset:auto;margin:0;padding:4px;max-width:calc(100vw - 16px);background:var(--main);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:var(--composer)}
+.file-actions button{width:100%}
+.composer-box>button{max-width:100%;overflow-wrap:anywhere;background:var(--side);margin-bottom:6px}

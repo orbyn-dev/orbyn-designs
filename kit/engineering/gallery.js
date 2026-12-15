@@ -165,11 +165,63 @@
     const dialog = tree.querySelector("dialog");
     const input = dialog.querySelector("input");
     const status = tree.querySelector("[role=status]");
+    const editor = tree.closest(".app");
+    const chat = editor.querySelector('.title a[href="#chat-live"]');
+    const draft = document.querySelector("#chat-live .composer-box");
+    const matches = () => draft && draft.closest(".app").dataset.checkout === editor.dataset.checkout;
+    const actions = tree.querySelector(".file-actions");
+    let selected;
     let source;
-    let path = "src/types.ts";
+    let path = file.dataset.path;
+    function attach(row) {
+      if (!matches()) return;
+      const name = row.dataset.path;
+      const chip = document.createElement("button");
+      chip.textContent = name + " ×";
+      chip.setAttribute("aria-label", "Remove " + name);
+      chip.onclick = () => { chip.remove(); draft.querySelector("textarea").focus(); };
+      draft.querySelector("textarea").before(chip);
+      location.hash = chat.hash;
+      requestAnimationFrame(() => draft.querySelector("textarea").focus());
+    }
+    tree.oncontextmenu = event => {
+      const row = event.target.closest("[data-path]");
+      if (!row) return;
+      event.preventDefault();
+      selected = row;
+      for (const action of actions.querySelectorAll("button")) action.disabled = !matches();
+      actions.showPopover();
+      const bounds = row.getBoundingClientRect();
+      actions.style.left = Math.min(event.clientX || bounds.left, innerWidth - actions.offsetWidth - 8) + "px";
+      actions.style.top = Math.min(event.clientY || bounds.bottom, innerHeight - actions.offsetHeight - 8) + "px";
+      actions.querySelector("button").focus();
+    };
+    actions.querySelector("[data-outside]").onclick = () => {
+      actions.hidePopover();
+      status.textContent = "Preview · Open " + selected.dataset.path + " in the preferred editor";
+      selected.focus();
+    };
+    actions.querySelector("[data-add-chat]").onclick = () => {
+      actions.hidePopover();
+      attach(selected);
+    };
+    chat.ondragover = event => {
+      if (!source || !matches() || event.dataTransfer.types.includes("Files")) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "copy";
+      chat.classList.add("active");
+    };
+    chat.ondragleave = () => chat.classList.remove("active");
+    chat.ondrop = event => {
+      event.preventDefault();
+      chat.classList.remove("active");
+      if (source && !event.dataTransfer.types.includes("Files")) attach(source);
+      source = null;
+    };
     function move(folder, name) {
       if (!folder || !name) return;
       path = folder.dataset.folder + name;
+      file.dataset.path = path;
       file.textContent = name;
       file.classList.toggle("file", !!folder.dataset.folder);
       if (folder.dataset.folder === "tests/") folder.textContent = "⌄　tests";
@@ -183,11 +235,11 @@
       dialog.showModal();
     };
     tree.ondragstart = event => {
-      source = event.target === file ? file : null;
-      status.textContent = event.target.hasAttribute("data-dirty") ? "Save or close the edited files first." : "";
+      source = event.target.closest("[data-path]");
+      status.textContent = "";
       if (!source) event.preventDefault();
     };
-    tree.ondragend = () => { source = null; };
+    tree.ondragend = () => { source = null; chat.classList.remove("active"); };
     for (const folder of tree.querySelectorAll("[data-folder]")) {
       folder.ondragover = event => {
         event.preventDefault();
@@ -198,7 +250,8 @@
       folder.ondrop = event => {
         event.preventDefault();
         folder.classList.remove("active");
-        if (source && !event.dataTransfer.types.includes("Files") && folder.dataset.folder + file.textContent !== path) {
+        if (source?.hasAttribute("data-dirty")) status.textContent = "Save or close the edited files first.";
+        if (source === file && !event.dataTransfer.types.includes("Files") && folder.dataset.folder + file.textContent !== path) {
           move(folder, file.textContent);
         }
         source = null;
@@ -225,7 +278,7 @@
     }
   });
   document.addEventListener("keydown", event => {
-    if (event.key === "Escape") current.querySelector(".drawer-open [data-drawer]")?.click();
+    if (event.key === "Escape" && !current.querySelector(":popover-open, dialog[open]")) current.querySelector(".drawer-open [data-drawer]")?.click();
   });
   window.addEventListener("hashchange", display);
   display();
