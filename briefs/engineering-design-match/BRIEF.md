@@ -131,7 +131,7 @@ Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Sta
 | `preferences` | [General](../../artifacts/engineer-designs.html#preferences) | Search across six groups. Preserve edits and focus on return. |
 | `preferences-chat` | [Chat & Code](../../artifacts/engineer-designs.html#preferences-chat) | Search across six groups. Preserve edits and focus on return. |
 | `preferences-projects` | [Projects](../../artifacts/engineer-designs.html#preferences-projects) | Search across six groups. Preserve edits and focus on return. |
-| `preferences-crew` | [Crew & automation](../../artifacts/engineer-designs.html#preferences-crew) | Search across six groups. Preserve edits and focus on return. |
+| `preferences-crew` | [Crew & automation](../../artifacts/engineer-designs.html#preferences-crew) | Device notifications apply across projects. Turning them off keeps the five trigger choices. Only General requests permission. Recheck system access on return. |
 | `preferences-access` | [Connections & access](../../artifacts/engineer-designs.html#preferences-access) | Search across six groups. Preserve edits and focus on return. |
 | `preferences-account` | [Account & usage](../../artifacts/engineer-designs.html#preferences-account) | Search across six groups. Preserve edits and focus on return. |
 | `preferences-unsaved` | [Save your changes?](../../artifacts/engineer-designs.html#preferences-unsaved) | Keep the current section open after a failed save or cancellation. |

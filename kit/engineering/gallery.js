@@ -39,6 +39,17 @@
   document.addEventListener("visibilitychange", () => {
     root.classList.toggle("paused", document.hidden);
   });
+  const alerts = document.querySelector(".device-alerts");
+  if (alerts) {
+    const master = alerts.querySelector("label input");
+    const [blocked, off] = alerts.querySelectorAll('[role="status"] span');
+    master.onchange = () => {
+      alerts.querySelector("label span").textContent = master.checked ? "On" : "Off";
+      blocked.hidden = !master.checked;
+      off.hidden = master.checked;
+      for (const trigger of alerts.querySelectorAll("li input")) trigger.disabled = !master.checked;
+    };
+  }
   const menu = document.querySelector(".thread-menu");
   const activity = document.querySelector(".thread-activity");
   const tools = document.querySelector(".thread-tools");

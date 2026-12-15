@@ -372,10 +372,33 @@ PREFERENCES = [
     ("preferences", "General", [("Appearance", "System"), ("Motion", "Follow system"), ("Language", "English"), ("Launch at login", "Off")]),
     ("preferences-chat", "Chat & Code", [("Reading width", "760 px"), ("Text size", "16 px"), ("Editor font", "JetBrains Mono"), ("Save on focus change", "Off")]),
     ("preferences-projects", "Projects", [("Default checkout", "Local"), ("Open last project", "On"), ("Project access", "Ask each time")]),
-    ("preferences-crew", "Crew & automation", [("Default mode", "Solo"), ("Background work", "Ask first"), ("Decision notifications", "On"), ("Run limit", "3 at once")]),
+    ("preferences-crew", "Crew & automation", [("Default mode", "Solo"), ("Background work", "Ask first"), ("Run limit", "3 at once")]),
     ("preferences-access", "Connections & access", [("Local provider", "Connected"), ("Remote devices", "1 paired"), ("Project permissions", "Ask before changes")]),
     ("preferences-account", "Account & usage", [("Current account", "Personal"), ("Usage", "68% remaining"), ("Diagnostics", "Off")]),
 ]
+
+
+def device_notifications():
+    triggers = [
+        ("Questions", "A worker needs your answer."),
+        ("Approvals", "A command or tool needs your approval."),
+        ("Blocked merges", "A merge is waiting for your decision."),
+        ("Failing watch", "A watch failed or could not run."),
+        ("Daily digest", "A summary at your scheduled digest time."),
+    ]
+    rows = "".join(
+        f'<li><div><b>{label}</b><small>{description}</small></div>'
+        f'<input type="checkbox" role="switch" aria-label="{label}" checked></li>'
+        for label, description in triggers)
+    return (
+        '<div class="device-alerts" role="region" aria-label="Device notifications">'
+        '<div><b>Device notifications</b><small>Choose which Crew updates to receive on this device across all projects.</small></div>'
+        '<label><span>On</span><input type="checkbox" role="switch" aria-label="Device notifications" checked></label>'
+        '<p role="status"><span>Notifications are blocked by your computer. Allow Orbyn in System Settings › Notifications on macOS '
+        'or Settings › System › Notifications on Windows.</span>'
+        '<span hidden>Crew notifications are off. Items still appear in Inbox.</span></p>'
+        f'<ul aria-label="Notification triggers">{rows}</ul></div>'
+    )
 
 
 def panel(key, title, content, nav="work", selected=""):
@@ -509,8 +532,13 @@ def screens():
          line("1　 Read existing preferences","Complete") + line("2　 Update settings.ts","In progress · Builder") + line("3　 Verify the migration","Waiting for step 2") + controls(("Compare approaches","crew-futures-entry"),("Return to run","chat-live","primary")),"session")
 
     for key, label, rows in PREFERENCES:
-        view("Settings",key,label,"Search across six groups. Preserve edits and focus on return.",
-             "".join(line(name, value, "Change", "preferences-unsaved") for name, value in rows),"settings")
+        content = "".join(line(name, value, "Change", "preferences-unsaved") for name, value in rows)
+        note = "Search across six groups. Preserve edits and focus on return."
+        if key == "preferences-crew":
+            content += device_notifications()
+            note = ("Device notifications apply across projects. Turning them off keeps the five trigger choices. "
+                    "Only General requests permission. Recheck system access on return.")
+        view("Settings", key, label, note, content, "settings")
     view("Settings","preferences-unsaved","Save your changes?","Keep the current section open after a failed save or cancellation.",
          line("Reading width","760 px → 800 px") + controls(("Keep editing","preferences-chat"),("Discard","preferences"),("Save changes","preferences-chat","primary")),"settings")
     view("Settings","project-settings","Atlas","Manage the active checkout separately from account defaults.",

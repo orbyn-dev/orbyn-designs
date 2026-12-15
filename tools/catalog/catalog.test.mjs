@@ -462,3 +462,12 @@ test("Crew retains continuity, scoped control, comparable evidence and return pa
   assert.match(frames.get("crew-return-briefing"), /Verified outcomes[\s\S]*Unresolved blockers[\s\S]*Routine chain paused/);
   assert.match(frames.get("crew-feature-health"), /At risk[\s\S]*Evidence preserved[\s\S]*Pause watcher/);
 });
+
+test("Crew preferences distinguish device permission from the five alert choices", () => {
+  const crew = frames.get("preferences-crew");
+  const switches = [...crew.matchAll(/role="switch" aria-label="([^"]+)" checked/g)].map(match => match[1]);
+  assert.deepEqual(switches, ["Device notifications", "Questions", "Approvals", "Blocked merges", "Failing watch", "Daily digest"]);
+  assert.match(crew, /role="status".*Notifications are blocked by your computer/);
+  assert.match(crew, /Crew notifications are off. Items still appear in Inbox/);
+  assert.doesNotMatch(crew, /Decision notifications/);
+});
