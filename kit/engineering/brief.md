@@ -70,3 +70,5 @@ For more than 80 entries, replace individual prompt ticks with one vertical rang
 In Search, align project names and paths with chat titles after the icon column. In a narrow new chat, show the model and effort on separate rows. An unset effort reads “Effort: Default”.
 
 The Git menu opens immediately with disabled actions and “Checking branches…”. Focus stays on the menu until the first enabled action is available, then moves there. Arrows skip disabled items. Escape returns to the trigger and Tab closes the menu. A failed check shows “Git isn't available in this repository.”
+
+Below 320 CSS px at high zoom, let the whole conversation scroll vertically in Chat and Reading. Reserve at least 192 px or 45% of the visible window height, whichever is greater, for the transcript area including its controls. Keep the full header, message links, file names and composer reachable by touch and keyboard. At the ends of the transcript, scrolling continues to the header or composer.
