@@ -588,3 +588,28 @@ test("The Chief face and configuration stay beside the composer before and after
   }
   assert.match(frames.get("chat-chief-unavailable"), /Configuration unavailable.*Retry/s);
 });
+
+test("Work keeps the queue while detail loads, with a one-pane return path", () => {
+  for (const [id, label] of [["work-issues", "Filter issues"], ["work-reviews", "Filter pull requests"]]) {
+    const first = frames.get(id);
+    assert.match(first, /class="triage-list".*aria-current="true".*triage-detail.*class="triage-info"/s);
+    assert.ok(first.includes(label));
+    const loading = frames.get(id + "-loading").split('class="workarea triage-detail"')[1];
+    assert.match(loading, /role="status">Loading #/);
+    assert.doesNotMatch(loading, /Start a thread|Open on GitHub|Assignee/);
+    assert.match(frames.get(id + "-next"), /aria-current="false".*aria-current="true"/s);
+    assert.match(frames.get(id + "-narrow"), /triage-back.*Back to/s);
+    assert.doesNotMatch(frames.get(id + "-list"), /triage-detail/);
+  }
+});
+
+test("The workspace keeps one Crew shortcut, a quiet failure and aligned destinations", () => {
+  assert.match(frames.get("chat-live"), /Archived chats.*Updates.*Account.*Settings.*href="#panel-crew">Crew/s);
+  assert.match(frames.get("panel-crew"), /role="tablist" aria-label="Crew views".*Background.*Merge queue.*Dashboard.*Capacity.*Coverage.*role="tabpanel"/s);
+  assert.match(frames.get("inbox-empty"), /View activity/);
+  assert.doesNotMatch(frames.get("inbox-empty"), /<h3>Paused/);
+  const paused = frames.get("crew-quota");
+  assert.match(paused, /Builder paused.*Sonnet 4.6 · Usage limit reached.*Change model/s);
+  assert.equal((paused.match(/role="img" aria-label="Builder"/g) ?? []).length, 1);
+  assert.match(frames.get("code-editor"), /role="tablist" aria-label="Open files".*role="tab" aria-selected="false" tabindex="-1"/s);
+});

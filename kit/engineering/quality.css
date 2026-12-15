@@ -68,3 +68,37 @@
 .setup-role input:checked{background:var(--blue)}
 .setup-role input:before{content:"";display:block;width:14px;height:14px;border-radius:50%;background:white;transition:transform .14s}
 .setup-role input:checked:before{transform:translateX(14px)}
+
+.body>aside>details{margin-top:8px}
+.body>aside>details>a{padding-left:32px}
+.app .title>*{max-height:40px}
+.app .crew-panel [role=tablist],.triage-head{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.crew-panel [aria-selected=true],.triage-list [aria-pressed=true],.triage-list [aria-current=true]{background:var(--sel)}
+.triage-list{flex:0 0 clamp(228px,23cqw,292px);padding:14px 12px;display:flex;flex-direction:column;gap:10px;min-width:0;border-right:1px solid var(--line)}
+.triage-list .row{gap:2px;flex-wrap:wrap}
+.triage-rows{overflow:auto}
+.triage-rows a{align-items:flex-start;flex-direction:column;gap:4px;padding:11px 12px;overflow-wrap:anywhere}
+.app .triage-rows a[hidden]{display:none}
+.app .triage-detail{container-type:inline-size}
+.triage-detail>.scroll{padding:24px;overflow-wrap:anywhere}
+.triage-head h1{flex:1 1 230px;margin:0}
+.triage-info{display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:24px;border-top:1px solid var(--line);margin-top:16px;padding-top:18px}
+.triage-info>div+div{border-left:1px solid var(--line);padding-left:18px}
+.app .triage-back{display:none}
+@container(max-width:1159px){
+ .app .triage-list:has(+.triage-detail){display:none}
+ .app .triage-list{flex:1}
+ .app .triage-back{display:inline-flex;margin-bottom:12px}
+}
+@container(max-width:669px){
+ .triage-detail>.scroll{padding:16px}
+ .triage-info{grid-template-columns:minmax(0,1fr)}
+ .triage-info>div+div{border:0;border-top:1px solid var(--line);padding:16px 0 0}
+}
+.app .filetabs [role=tablist]{gap:0;flex:none}
+.app .title .tabs a,.app .title button{max-height:44px}
+.app .title>.tabs{max-height:44px}
+@container(max-width:899px){
+ .app:not(.drawer-open) .body>.tree{display:none}
+ .app:not(.drawer-open) .code-rail a.active{background:transparent}
+}

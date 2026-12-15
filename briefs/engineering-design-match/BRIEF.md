@@ -55,6 +55,12 @@ Closing the main desktop window hides it. Quitting checks edited tabs in every c
 
 Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Staff, Builder, Designer, Reviewer, QA and Researcher. Motion is additional information. A visible selected face at 28 px or larger can scan, type or inspect after 400 ms. A handoff lasts 360 ms once per new event. Waiting, hidden, historical and reduced-motion states stay still. Keep compact faces at 16 or 24 px legible with static expressions and text. A successful result settles for 180 ms. Failure stays actionable without shaking or looping.
 
+Reviews and Issues open the first matching record alongside a persistent 228–292 px queue from 1160 px. Preserve the query, filters, selection and scroll. Clear earlier controls as soon as a selection changes. Accept only the current host, tracker, project, item and request. Below 1160 px, Back restores the queue.
+
+Keep 8 px between Inbox and Work. Highlight only the current destination. Align Archived chats, Updates, Account and Settings in one footer. The Crew shortcut opens one panel with keyboard-accessible tabs. A paused worker holds one still expression beside its status. Show the model before the limit and offer a safe recovery action.
+
+In Code, select only the visible tool at 600 and 900 px transitions. Arrow keys move between open tabs. Home and End reach the ends. Keep distinguishing folder path endings visible. Source Control handles malformed or unavailable diffs locally with Retry and keeps the editor mounted.
+
 ## Chat · Pass 617
 
 | Frame | View | Interaction |
@@ -91,9 +97,22 @@ Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Sta
 |---|---|---|
 | `crew-handoff` | [Handoff](../../artifacts/engineer-designs.html#crew-handoff) | Builder glances toward Reviewer, who acknowledges once. Replay demonstrates a new transfer. |
 | `crew-waiting` | [Waiting for you](../../artifacts/engineer-designs.html#crew-waiting) | No worker is running. Resolve the first of two scoped decisions. |
+| `crew-quota` | [Model limit reached](../../artifacts/engineer-designs.html#crew-quota) | Keep one still face and no active typing. Name the model and show the next safe action. |
 | `crew-stop` | [Stop failed](../../artifacts/engineer-designs.html#crew-stop) | State the remaining work and keep the failed stop visible until resolved. |
 | `crew-cancelled` | [Stopped](../../artifacts/engineer-designs.html#crew-cancelled) | Keep partial changes available for review. Do not mark them verified. |
 | `crew-verified` | [Verified](../../artifacts/engineer-designs.html#crew-verified) | Present actual successful checks separately from the result. |
+
+## Panels · Pass 617
+
+| Frame | View | Interaction |
+|---|---|---|
+| `panel-crew` | [Crew panel](../../artifacts/engineer-designs.html#panel-crew) | The Crew shortcut opens one panel. Switch sections with arrow keys or Home and End. |
+| `panel-resize` | [Resize files](../../artifacts/engineer-designs.html#panel-resize) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
+| `panel-maximized` | [Files · maximized](../../artifacts/engineer-designs.html#panel-maximized) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
+| `panel-overlay` | [Files · overlay](../../artifacts/engineer-designs.html#panel-overlay) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
+| `panel-recovery` | [Files · retry](../../artifacts/engineer-designs.html#panel-recovery) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
+| `panel-closed` | [Files closed](../../artifacts/engineer-designs.html#panel-closed) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
+| `panel-mismatch` | [Pinned preview](../../artifacts/engineer-designs.html#panel-mismatch) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
 
 ## Code · Pass 617
 
@@ -172,8 +191,17 @@ Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Sta
 | `work-reviews` | [Keep notification preferences](../../artifacts/engineer-designs.html#work-reviews) | Inspect the change, checks and unresolved comments. Below 900 px, stack supporting details under the change with a divider and 16 px gutters. |
 | `work-diff` | [Review changes](../../artifacts/engineer-designs.html#work-diff) | Inspect the file at reading width and keep feedback beside the relevant lines. |
 | `work-review-failed` | [Checks unavailable](../../artifacts/engineer-designs.html#work-review-failed) | Retain the selected change while its status is unknown. |
-| `work-issues` | [Reset on restart](../../artifacts/engineer-designs.html#work-issues) | Keep the issue description, discussion and next action together. |
+| `work-issues` | [Reset on restart](../../artifacts/engineer-designs.html#work-issues) | At 1160 px and up, show the first matching issue beside the queue. Preserve filter and scroll on selection. |
 | `work-issue-comment` | [Add a comment](../../artifacts/engineer-designs.html#work-issue-comment) | Keep the draft if posting fails. |
+| `work-reviews-next` | [Retry sync](../../artifacts/engineer-designs.html#work-reviews-next) | Replace the selected record in place. Ignore late responses from earlier selections. |
+| `work-reviews-loading` | [Reviews · Loading](../../artifacts/engineer-designs.html#work-reviews-loading) | Remove old content and actions immediately when selecting another row. |
+| `work-reviews-list` | [Reviews · List](../../artifacts/engineer-designs.html#work-reviews-list) | Below 1160 px, keep one pane open. Back restores the query and scroll. |
+| `work-reviews-narrow` | [Reviews · Detail](../../artifacts/engineer-designs.html#work-reviews-narrow) | Return to the same selection with Back. |
+| `work-issues-next` | [Missing icon](../../artifacts/engineer-designs.html#work-issues-next) | Replace the selected record in place. Ignore late responses from earlier selections. |
+| `work-issues-loading` | [Issues · Loading](../../artifacts/engineer-designs.html#work-issues-loading) | Remove old content and actions immediately when selecting another row. |
+| `work-issues-list` | [Issues · List](../../artifacts/engineer-designs.html#work-issues-list) | Below 1160 px, keep one pane open. Back restores the query and scroll. |
+| `work-issues-narrow` | [Issues · Detail](../../artifacts/engineer-designs.html#work-issues-narrow) | Return to the same selection with Back. |
+| `updates` | [Updates](../../artifacts/engineer-designs.html#updates) | Keep unread updates separate from approval counts. |
 | `work-scheduled` | [Morning checks](../../artifacts/engineer-designs.html#work-scheduled) | Show the checkout, cadence and authority before allowing edits. |
 | `work-schedule-edit` | [Edit schedule](../../artifacts/engineer-designs.html#work-schedule-edit) | Confirm the local time zone and permissions for unattended work. |
 | `archive` | [Archived chats](../../artifacts/engineer-designs.html#archive) | Archive belongs to Chat. Restore a session without changing the current project. |
@@ -234,14 +262,3 @@ Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Sta
 | `memory-denied` | [Memory · Atlas](../../artifacts/engineer-designs.html#memory-denied) | Keep proposed edits when write permission is denied. |
 | `usage-narrow` | [Usage · Atlas](../../artifacts/engineer-designs.html#usage-narrow) | Long model labels wrap before the value. |
 | `update-failed` | [Update interrupted](../../artifacts/engineer-designs.html#update-failed) | Keep a safe retry and an exit when offline. |
-
-## Panels · Pass 617
-
-| Frame | View | Interaction |
-|---|---|---|
-| `panel-resize` | [Resize files](../../artifacts/engineer-designs.html#panel-resize) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
-| `panel-maximized` | [Files · maximized](../../artifacts/engineer-designs.html#panel-maximized) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
-| `panel-overlay` | [Files · overlay](../../artifacts/engineer-designs.html#panel-overlay) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
-| `panel-recovery` | [Files · retry](../../artifacts/engineer-designs.html#panel-recovery) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
-| `panel-closed` | [Files closed](../../artifacts/engineer-designs.html#panel-closed) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
-| `panel-mismatch` | [Pinned preview](../../artifacts/engineer-designs.html#panel-mismatch) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |

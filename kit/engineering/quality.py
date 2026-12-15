@@ -24,7 +24,7 @@ def quality_frames(add, chat, chat_nav, panel, link, glyph, face, line, box, con
         if state == "checking":
             items += '<p role="status">Checking for requests…</p>'
         elif state == "empty":
-            items += '<p role="status">No decisions waiting in this project</p>' + link("View all projects", "inbox")
+            items += '<p role="status">No decisions waiting in this project</p>' + controls(("View activity", "crew-activity"), ("View all projects", "inbox"))
         elif state == "failed":
             items += box("Couldn’t refresh Atlas docs", "Last checked at 10:32. Showing the last known requests.", ("Retry", "inbox-checking")) + qa
         elif state == "resolved":
@@ -35,7 +35,7 @@ def quality_frames(add, chat, chat_nav, panel, link, glyph, face, line, box, con
             items += ("" if state == "docs" else qa) + ("" if scoped else docs)
             if state == "ready":
                 items += '<h3>Without a project</h3>' + line("Account sync is paused", "Service · Sign in to refresh sync", "Account", "account")
-        if state not in ("checking", "docs", "failed"):
+        if state not in ("checking", "docs", "failed", "empty"):
             items += '<h3>Paused</h3>' + line("Review checkout changes", "Atlas · Reviewer · " + ("Limit reset at 10:40" if state == "paused" else "Rate limit resets at 10:40"),
                     "Resume" if state == "paused" else "", "chat-restored", face("reviewer"))
         count = {"ready":"2","filtered":"2","docs":"2","resolved":"1","empty":"1","paused":""}.get(state, "…")
@@ -140,7 +140,7 @@ def quality_frames(add, chat, chat_nav, panel, link, glyph, face, line, box, con
     ]:
         workspace(key, title, note, body, narrow=True)
     for key, title, body in [
-        ("code-recent", "Recent folders", line("Atlas", "…/team/atlas · main", "Open", "code-editor") + line("Atlas", "…/docs/atlas · draft", "Open", "switch-project")),
+        ("code-recent", "Recent folders", line("Atlas", "…/services/notifications/team/atlas · main", "Open", "code-editor") + line("Atlas", "…/services/notifications/docs/atlas · draft", "Open", "switch-project")),
         ("code-diff-error", "Source Control", line("settings.ts", "Working tree · modified") + box("Couldn’t read the diff", "Your editor and unsaved changes are still available.", ("Retry", "code-git"))),
         ("code-diff-states", "Changes", ''.join(line(path, state, "Inspect", "code-git") for path,state in [
             ("settings.ts","Conflict"),("events.ts","Untracked"),("old.ts → new.ts","Renamed"),("icon.png","Binary"),("test.ts","Staged")]))

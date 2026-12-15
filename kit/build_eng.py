@@ -4,6 +4,7 @@ from pathlib import Path
 import json
 import re
 from engineering.quality import quality_frames
+from engineering.triage import triage
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "kit/engineering"
@@ -128,7 +129,8 @@ def chat_nav(current, *, destination="", selected="", extra="", count="2", proje
             + work + '<summary>' + icon("work") + 'Work</summary>' + work_links(selected or destination) + extra + '</details>'
             + ('<div class="over">Pinned</div>' + link("Checkout states", "chat-history") + '<div class="over">Recent</div>' + link("Review notes", "chat-complete") if current else "")
             + link("Projects　⌄", "project-picker", "over") + project
-            + SPACER + link("Archived chats", "archive", "", "files") + link("Profile &amp; settings", "preferences", "", "account") + '</aside>')
+            + SPACER + link("Archived chats", "archive", "", "files") + link("Updates" + SPACER + "<small>1</small>", "updates", "", "refresh")
+            + link("Account", "account", "", "account") + link("Settings", "preferences", "", "settings") + '</aside>')
 
 
 def work_links(active):
@@ -168,6 +170,7 @@ def run(key):
         "chat-approval": ("2 working · 1 needs you", "builder", "type"),
         "crew-waiting": ("2 need you", "reviewer", ""),
         "crew-handoff": ("Passing changes to Reviewer", "chief", ""),
+        "crew-quota": ("Builder paused", "builder", ""),
         "crew-stop": ("Stop failed · 1 still working", "builder", "type"),
         "chat-recovery": ("Connection lost · Status unknown", "builder", ""),
         "chat-restored": ("Reconnected · 1 working", "reviewer", "inspect"),
@@ -187,6 +190,8 @@ def run(key):
         rows = line("settings.ts · settings.test.ts", "2 files changed", "Review diff", "work-diff")
     elif waiting:
         rows = person("reviewer", "Needs permission to read the fixture") + person("qa", "Needs permission to run tests")
+    elif key == "crew-quota":
+        rows = line("Editing settings.ts", "Saved before the limit was reached")
     elif key == "chat-recovery":
         rows = person("builder", "Last seen editing settings.ts")
     elif key == "chat-solo":
@@ -292,13 +297,13 @@ def chat(key):
     bar = f'<div class="bar"><span class="sub wide">Atlas　 /</span><strong>{title}</strong>{SPACER}' + link("main", "code-git", "wide", "branch") + '</div>'
     if key == "chat-live":
         bar = bar.removesuffix("</div>") + (
-            '<button data-tools>Tools</button><details class="thread-menu"><summary aria-label="Thread menu" title="Thread menu">•••</summary>'
+            link("Crew", "panel-crew") + '<button data-tools>Tools</button><details class="thread-menu"><summary aria-label="Thread menu" title="Thread menu">•••</summary>'
             '<button data-thread-details>Details</button></details></div>')
     if empty:
         return chat_nav(False) + f'<div class="workarea">{bar}<div class="empty">{LOGO}<h1>What are we working on?</h1>{composer(key, False)}</div></div>'
     content = '<p class="user">Keep my notification choices when the team changes its defaults.</p>'
     end = key in {"chat-complete", "crew-verified", "crew-cancelled"}
-    live = not end and key not in {"chat-history", "chat-attachments", "chat-recovery"}
+    live = not end and key not in {"crew-quota", "chat-history", "chat-attachments", "chat-recovery"}
     if key == "chat-history":
         content += ('<p>The app stores your preference alongside the team default. The next sync replaces both values, even when you changed yours explicitly.</p>'
                     '<h3>Keep an explicit choice</h3><p>Read the local value first. <mark>Only use the team default when there’s no saved choice.</mark> That preserves a deliberate “Off” setting.</p>'
@@ -312,6 +317,8 @@ def chat(key):
         content += (box("Allow the test run?" if not key == "crew-waiting" else "Read the fixture? · 1 of 2",
                         "QA wants to run <code>npm test</code> in Atlas. Project scripts can write files." if key == "chat-approval" else "Reviewer wants to read fixtures/settings.json in Atlas.",
                         ("Deny", "crew-cancelled"), ("Allow once", "chat-restored" if key == "chat-approval" else "chat-approval", "primary")))
+    if key == "crew-quota":
+        content += box("Sonnet 4.6 · Usage limit reached", "Try again at 10:40 or choose another model.", ("Change model", "chief-settings"), ("Usage", "preferences-account"))
     if key == "crew-stop":
         content += box("Couldn’t stop Builder", "The project service didn’t respond. Your draft is saved.", ("Retry stop", "crew-cancelled", "primary"), ("Review all runs", "crew-activity"))
     if key == "chat-recovery":
@@ -346,7 +353,8 @@ DIFF = ["  const choice = local.enabled", "- const enabled = team.enabled", "+ c
 
 
 def code(key):
-    rail = '<div class="code-rail">' + "".join(glyph(g, label, target, "active" if key == target else "") for g, label, target in [
+    selected_tool = key if key in {"code-git", "code-search", "code-empty", "code-stale"} else "code-editor"
+    rail = '<div class="code-rail">' + "".join(glyph(g, label, target, "active" if selected_tool == target else "") for g, label, target in [
         ("files", "Explorer", "code-editor"), ("search", "Search files", "code-search"), ("branch", "Source Control", "code-git")]) + '</div>'
     if key == "code-empty":
         return rail + center("Open a folder", "Choose a workspace to start editing.", ("Open folder", "trust", "primary"), ("Clone repository", "clone"))
@@ -394,7 +402,9 @@ def code(key):
         pane = ('<b class="over">SOURCE CONTROL</b><p class="over">Staged changes　1</p>'
                 + link("settings.ts　　 M" + SPACER + "−", "code-git", "active")
                 + '<p class="over">Changes　1</p>' + link("types.ts　　　 M" + SPACER + "＋", "code-editor"))
-    editor = ('<div class="tabs filetabs">' + link("settings.ts　 ●", "code-dirty", "active") + link("types.ts　 ×", "code-split") + link("＋", "code-search") + SPACER + link("Split", "code-split") + '</div>'
+    editor = ('<div class="tabs filetabs"><div class="row" role="tablist" aria-label="Open files">'
+              '<a href="#code-dirty" class="active" role="tab" aria-selected="true">settings.ts　 ●</a>'
+              '<a href="#code-split" role="tab" aria-selected="false" tabindex="-1">types.ts　 ×</a></div>' + link("＋", "code-search") + SPACER + link("Split", "code-split") + '</div>'
               + '<div class="crumb">Atlas　›　src　›　settings.ts　›　resolveSettings</div>')
     if key in {"code-dirty", "code-conflict", "code-readonly"}:
         title, copy, choice = {
@@ -516,13 +526,14 @@ def panel(key, title, content, nav="work", selected="", **nav_options):
             ("chat-plan", "Plan"), ("work-diff", "Changes"), ("crew-activity", "Evidence"), ("crew-futures-entry", "Compare approaches"), ("crew-futures-history", "Decisions")])
     else:
         side = ""
-        if selected == "crew-team" or key == "crew-team":
-            side += link("Team", "crew-team", "nested") + link("Activity", "crew-activity", "nested")
-        if selected in {"work-reviews", "work-issues", "work-scheduled"}:
-            side += '<div class="over">Open</div>' + {"work-reviews":link("#84　 Keep preferences", "work-reviews", "active") + link("#82　 Retry sync", "work-review-failed"),
-                    "work-issues":link("#29　 Reset on restart", "work-issues", "active") + link("#27　 Missing icon", "work-issue-comment"),
-                    "work-scheduled":link("Morning checks", "work-scheduled", "active") + link("New schedule", "work-schedule-edit")}[selected]
+        if selected == "work-scheduled":
+            side = '<div class="over">Open</div>' + link("Morning checks", "work-scheduled", "active") + link("New schedule", "work-schedule-edit")
     sidebar = chat_nav(True, destination=key, selected=selected, extra=side, **nav_options) if nav == "work" else f'<aside>{side}</aside>'
+    if selected in {"work-reviews", "work-issues"}:
+        return sidebar + triage(key, selected, title, content, link)
+    if selected == "crew-team":
+        content = ('<nav class="row">' + link("Team", "crew-team", "active" if key != "crew-activity" else "")
+                   + link("Activity", "crew-activity", "active" if key == "crew-activity" else "") + '</nav>' + content)
     return f'{sidebar}<div class="workarea"><div class="scroll"><div class="measure form"><h1>{title}</h1>{content}</div></div></div>'
 
 
@@ -544,12 +555,22 @@ def screens():
         ("windows", "Windows title bar", "Reserve space for system caption controls. Keep the mode switch in the title bar."),
         ("crew-handoff", "Handoff", "Builder glances toward Reviewer, who acknowledges once. Replay demonstrates a new transfer."),
         ("crew-waiting", "Waiting for you", "No worker is running. Resolve the first of two scoped decisions."),
+        ("crew-quota", "Model limit reached", "Keep one still face and no active typing. Name the model and show the next safe action."),
         ("crew-stop", "Stop failed", "State the remaining work and keep the failed stop visible until resolved."),
         ("crew-cancelled", "Stopped", "Keep partial changes available for review. Do not mark them verified."),
         ("crew-verified", "Verified", "Present actual successful checks separately from the result."),
     ]:
         add("Run states" if key.startswith("crew-") else "Chat", key, title, note, chat(key), narrow=key=="narrow-chat", windows=key=="windows")
 
+    crew_tabs = ["Background", "Merge queue", "Dashboard", "Capacity", "Coverage"]
+    samples = ["Builder · Checking settings.ts", "One change ready for review", "3 checks passed", "2 of 3 slots available", "All active roles are assigned"]
+    crew_panel = ('<div class="thread-activity crew-panel"><div class="bar">' + link("Open in Crew", "crew-team") + SPACER + glyph("back", "Close Crew", "chat-live")
+                  + '</div><div class="row" role="tablist" aria-label="Crew views">'
+                  + ''.join(f'<button role="tab" id="crew-tab-{i}" aria-selected="{str(i == 0).lower()}" tabindex="{0 if i == 0 else -1}" aria-controls="crew-view">{label}</button>' for i, label in enumerate(crew_tabs))
+                  + '</div><div id="crew-view" role="tabpanel" aria-labelledby="crew-tab-0">'
+                  + ''.join(f'<p{"" if i == 0 else " hidden"}>{sample}</p>' for i, sample in enumerate(samples)) + '</div></div>')
+    add("Panels", "panel-crew", "Crew panel", "The Crew shortcut opens one panel. Switch sections with arrow keys or Home and End.",
+        chat("chat-history").replace('</strong>', '</strong>' + link("Crew", "chat-live", "active"), 1) + crew_panel)
     add("Chat", "chat-focus", "Focus view", "Toggle Focus view or use ⌘⌥F / Ctrl+Alt+F. Hide both optional panes. Exit restores the previous view and width.",
         chat("chat-history").removeprefix(chat_nav(True)))
     for key, narrow in [("chat-chief-context", False), ("chat-chief-narrow", True)]:
@@ -610,7 +631,7 @@ def screens():
 
     crew("crew-team", "Project Crew", "Show configured roles and actual availability. Open Activity for project events.",
          '<p>Atlas · 3 available</p>' + "".join(line(ROLES[r][0], ROLES[r][1], "Edit", "crew-setup", face(r)) for r in ["chief","builder","reviewer"])
-         + controls(("All roles","crew-bots"),("Activity","crew-activity"),("New chat with Chief of Staff","chat-empty","primary")))
+         + controls(("All roles","crew-bots"),("New chat with Chief of Staff","chat-empty","primary")))
     view("Settings", "chief-settings", "Chief of Staff", "New sessions inherit the saved model and effort together. Preserve the draft while loading.",
          person("chief", "Your contact for every new chat")
          + line("Model", "Sonnet 4.6") + line("Effort", "Medium") + line("Permissions", "Ask before changes")
@@ -637,9 +658,18 @@ def screens():
     view("Work","work-diff","Review changes","Inspect the file at reading width and keep feedback beside the relevant lines.",
          '<b>src/settings.ts</b>' + code_lines(DIFF) + person("reviewer", "Is an explicit false preserved?") + link("Ask Chief of Staff", "chat-chief-context") + controls(("Open file","code-editor"),("Back to review","work-reviews")), selected="work-reviews")
     view("Work","work-review-failed","Checks unavailable","Retain the selected change while its status is unknown.",box("Couldn’t load checks","The remote connection timed out.",("Retry","work-reviews","primary")), selected="work-reviews")
-    view("Work","work-issues","Reset on restart","Keep the issue description, discussion and next action together.",
-         '<p>#29 · Open</p><p>After a restart, my notification setting returns to the team default.</p>' + line("Steps to reproduce", "Turn off notifications. Reopen Atlas.") + controls(("Comment","work-issue-comment"),("Start a chat","chat-empty","primary")), selected="work-issues")
+    view("Work","work-issues","Reset on restart","At 1160 px and up, show the first matching issue beside the queue. Preserve filter and scroll on selection.",
+         '<p>#29 · Open</p><p>After a restart, my notification setting returns to the team default.</p>' + line("Steps to reproduce", "Turn off notifications. Reopen Atlas.") + controls(("Comment","work-issue-comment"),), selected="work-issues")
     view("Work","work-issue-comment","Add a comment","Keep the draft if posting fails.",field("Comment on #29","I see this on a new profile.") + controls(("Cancel","work-issues"),("Post comment","work-issues","primary")), selected="work-issues")
+    for queue, noun, title, text in [
+        ("work-reviews", "Reviews", "Retry sync", "Retry after the service reconnects. Keep the user’s last change."),
+        ("work-issues", "Issues", "Missing icon", "The notification icon disappears when I switch themes."),
+    ]:
+        view("Work", queue + "-next", title, "Replace the selected record in place. Ignore late responses from earlier selections.", '<p>' + text + '</p>', selected=queue)
+        view("Work", queue + "-loading", noun + " · Loading", "Remove old content and actions immediately when selecting another row.", "", selected=queue)
+        view("Work", queue + "-list", noun + " · List", "Below 1160 px, keep one pane open. Back restores the query and scroll.", "", selected=queue, narrow=True)
+        view("Work", queue + "-narrow", noun + " · Detail", "Return to the same selection with Back.", '<p>' + ("Keep explicit choices when defaults change." if queue == "work-reviews" else "My setting resets after a restart.") + '</p>', selected=queue, narrow=True)
+    view("Work", "updates", "Updates", "Keep unread updates separate from approval counts.", line("Desktop update", "One update available", "Review", "update-failed"))
     view("Work","work-scheduled","Morning checks","Show the checkout, cadence and authority before allowing edits.",
          line("Next run","Monday · 09:00 Australia/Melbourne") + line("Scope","Atlas · main · Read only") + line("Task","Report failing checks to Inbox") + controls(("Edit schedule","work-schedule-edit","primary"),), selected="work-scheduled")
     view("Work","work-schedule-edit","Edit schedule","Confirm the local time zone and permissions for unattended work.",

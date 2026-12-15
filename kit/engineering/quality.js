@@ -143,3 +143,55 @@
     }
   });
 })();
+
+for (const tablist of document.querySelectorAll('.crew-panel [role="tablist"]')) {
+  const tabs = [...tablist.children], panel = tablist.nextElementSibling;
+  const select = index => {
+    tabs.forEach((tab, i) => {
+      tab.tabIndex = i === index ? 0 : -1;
+      tab.setAttribute("aria-selected", String(i === index));
+      panel.children[i].hidden = i !== index;
+    });
+    panel.setAttribute("aria-labelledby", tabs[index].id);
+    tabs[index].focus();
+  };
+  tabs.forEach((tab, i) => {
+    tab.onclick = () => select(i);
+    tab.onkeydown = event => {
+      const target = {ArrowRight:(i+1)%tabs.length, ArrowLeft:(i+tabs.length-1)%tabs.length, Home:0, End:tabs.length-1}[event.key];
+      if (target != null) { event.preventDefault(); select(target); }
+    };
+  });
+}
+for (const rail of document.querySelectorAll(".triage-list")) {
+  const input = rail.querySelector("input"), rows = rail.querySelector(".triage-rows");
+  const filter = (value, state) => {
+    for (const peer of document.querySelectorAll('.triage-list[data-queue="' + rail.dataset.queue + '"]')) {
+      peer.querySelector("input").value = value;
+      for (const button of peer.querySelectorAll("button")) button.setAttribute("aria-pressed", String(button.textContent === state));
+      for (const item of peer.querySelectorAll("a")) {
+        item.hidden = !["All", "Open"].includes(state) || !item.textContent.toLowerCase().includes(value.trim().toLowerCase());
+      }
+      const empty = !peer.querySelector("a:not([hidden])");
+      peer.querySelector("p").hidden = !empty;
+      const detail = peer.nextElementSibling;
+      if (detail) detail.hidden = empty || !!peer.querySelector("a[aria-current=true][hidden]");
+    }
+  };
+  input.oninput = () => filter(input.value, rail.querySelector("[aria-pressed=true]").textContent);
+  for (const button of rail.querySelectorAll("button")) button.onclick = () => filter(input.value, button.textContent);
+  rows.onclick = () => {
+    for (const peer of document.querySelectorAll('.triage-list[data-queue="' + rail.dataset.queue + '"] .triage-rows')) peer.scrollTop = rows.scrollTop;
+  };
+}
+
+for (const tabs of document.querySelectorAll('.filetabs [role="tablist"]')) {
+  tabs.onkeydown = event => {
+    const list = [...tabs.children], i = list.indexOf(event.target);
+    const index = { ArrowLeft:(i + list.length - 1)%list.length, ArrowRight:(i + 1)%list.length, Home:0, End:list.length-1 }[event.key];
+    if (index == null) return;
+    event.preventDefault();
+    list.forEach((tab, j) => { tab.tabIndex = j === index ? 0 : -1; });
+    list[index].focus();
+  };
+}
