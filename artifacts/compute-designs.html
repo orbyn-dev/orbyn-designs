@@ -463,6 +463,7 @@ section>p{margin:0;color:var(--ink2);max-width:80ch}
       <h1>Orbyn Compute Designs</h1>
       <p class="lede">Shipped Orbyn Compute desktop and web screens, responsive breakpoints, modals, design tokens, 32 inline UI icons, and the official Orbyn Compute icon family (`4:30` `c2` green dot, 2×2 compute cores).</p>
       <nav class="toc" aria-label="Screens">
+        <a href="#compute-journey">Interactive journey</a>
         <a href="#compute-shell">App shell &amp; ⌘K</a>
         <a href="#compute-fleet-wide">FleetView (Wide)</a>
         <a href="#compute-fleet-budget">Remote Budget drawer</a>
@@ -487,6 +488,172 @@ section>p{margin:0;color:var(--ink2);max-width:80ch}
     </div></div>
   </header>
 
+<section id="compute-journey">
+  <h2>Compute · Interactive journey</h2>
+  <p>Explore a fictional fleet. Switching scenarios resets this preview. It never runs commands, submits jobs or shares a machine.</p>
+  <label>Preview scenario <select id="journey-scenario">
+    <option value="overview">Desktop · active fleet</option><option value="welcome">Desktop · first connection</option>
+    <option value="grant">Web · read-only access</option><option value="expired">Web · expired access</option>
+    <option value="empty">No workers</option><option value="offline">Connection interrupted</option>
+    <option value="denied">Access removed</option><option value="locked">Encrypted data locked</option>
+  </select></label>
+  <div class="app" id="journey"></div>
+</section>
+<style>
+#journey-scenario{max-width:100%;font:inherit;color:var(--ink);background:var(--chip);border:1px solid var(--rule);border-radius:8px;padding:8px}
+#journey{width:100%;height:auto;min-height:610px;display:block;container-type:inline-size;overflow-wrap:anywhere;font-size:14px;background:var(--main)}
+#journey :is(button,h3,h4,p){margin:0;font:inherit;letter-spacing:normal}
+#journey p{color:var(--t2);line-height:1.55}
+#journey h3{font-size:26px;font-weight:500;line-height:1.22;letter-spacing:-.035em;outline:none}
+#journey h4{font-weight:500;font-size:15px;margin-top:14px}
+#journey button{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 14px;min-height:40px;border:1px solid var(--line2);border-radius:10px;color:var(--t1);background:transparent;cursor:pointer;font-weight:500;max-width:100%;white-space:normal}
+#journey button:hover{background:var(--raise)}
+#journey button:focus-visible{outline:2px solid var(--t1);outline-offset:3px}
+#journey button.primary{background:var(--btn);color:var(--btnt)}
+#journey button.destructive{color:var(--red)}
+#journey .jtop,#journey .jactions,#journey .jrow{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#journey .jtop{padding:16px 4%;border-bottom:1px solid var(--line);background:var(--bg);font-weight:500;font-size:16px}
+#journey .jtop span{font-size:12px;margin-left:auto;border:1px solid var(--amber-line);color:var(--t1);background:var(--amber-bg);padding:4px 10px;border-radius:20px}
+#journey .jshell{display:grid;grid-template-columns:minmax(210px,24%) minmax(0,1fr);min-height:548px}
+#journey nav{padding:28px 16px;display:flex;flex-direction:column;gap:5px;border-right:1px solid var(--line);background:var(--bg)}
+#journey nav button{border:none;justify-content:flex-start;font-weight:400;gap:12px;text-align:left;color:var(--t2)}
+#journey nav [aria-current]{background:var(--sel);color:var(--t1);font-weight:500}
+#journey article{display:flex;flex-direction:column;align-items:stretch;gap:14px;width:min(89%,740px);margin:40px auto 56px;min-width:0}
+#journey .jentry{width:min(88%,396px);margin:72px auto}
+#journey .jrow{padding:16px 0;border-bottom:1px solid var(--line);gap:14px}
+#journey .jrow div{flex:1 1 160px;min-width:0}
+#journey .jrow strong{font-weight:500}
+#journey .jrow p{font-size:13px;margin-top:4px}
+#journey .jrow .ic{width:19px;height:19px}
+#journey .jnotice{border:1px solid var(--amber-line);background:var(--amber-bg);border-radius:13px;padding:18px}
+#journey .jactions{margin-top:10px}
+#journey .jsample{font:14px var(--mono);padding:13px;border:1px solid var(--line2);border-radius:10px;background:var(--bg)}
+@container (width < 720px){
+  #journey .jshell{display:block;min-height:0}
+  #journey nav{flex-direction:row;flex-wrap:wrap;padding:10px;border:0;border-bottom:1px solid var(--line)}
+  #journey nav button{padding:7px 9px;font-size:13px;gap:6px}
+  #journey article,#journey .jentry{margin:26px auto}
+  #journey .jrow{align-items:flex-start;gap:10px}
+  #journey .jrow button{width:100%}
+}
+@media(prefers-reduced-motion:no-preference){
+  #journey article{animation:j-enter .16s ease-out}
+  @keyframes j-enter{from{opacity:.5;transform:translateY(3px)}}
+}
+#journey .jmetrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:22px;padding:16px 0}
+#journey .jmetrics b{display:block;font-size:23px;font-weight:500;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#journey .jmetrics small{font-size:13px;color:var(--t2)}
+#journey .jmeter{display:block;height:6px;border-radius:4px;margin-top:12px;background:var(--sel);overflow:hidden}
+#journey .jmeter i{display:block;height:100%;background:var(--t2)}
+#journey .jfailure{border:1px solid var(--line2);border-left:3px solid var(--red);padding:18px;border-radius:12px}
+#journey input[type=range]{display:block;width:100%;margin:12px 0;accent-color:var(--btn)}
+#journey input[type=checkbox]{accent-color:var(--btn);width:18px;height:18px;vertical-align:middle}
+#journey input:focus-visible{outline:2px solid var(--t1);outline-offset:3px}
+#journey .jtop svg{--logo-accent:var(--green)}
+</style>
+<script>
+(()=>{
+  const root=document.getElementById('journey'), scenario=document.getElementById('journey-scenario')
+  const icon=name=>`<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`
+  const action=(label,to,style='')=>`<button type="button" data-next="${to}" class="${style}">${label}</button>`
+  const row=(symbol,title,detail,label,to,style='')=>`<div class="jrow ${style}">${icon(symbol)}<div><strong>${title}</strong><p>${detail}</p></div>${label?action(label,to):''}</div>`
+  const mono=text=>`<div class="jsample">${text}</div>`
+  const meter=(label,n,total,unit='')=>`<div><small>${label}</small><b>${n} / ${total} ${unit}</b><span aria-hidden="true" class="jmeter"><i style="width:${100*n/total}%"></i></span></div>`
+  const range=(label,name,current,max)=>`<label>${label} · <output for="cj-${name}">${current}</output><input id="cj-${name}" type="range" min="1" max="${max}" value="${current}"></label>`
+  const navigation={overview:['activity','Overview'],fleet:['cpu','Fleet'],jobs:['term','Jobs'],machine:['laptop','This machine'],preferences:['sliders','Preferences'],diagnostics:['info','Diagnostics']}
+  // The delegated Hub projection is separate from native telemetry and job details.
+  const webJobs=row('alert','Job 128 · Failed','2 of 4 shards failed','Shard progress','failure','jfailure')+
+    row('pause','Job 127 · Queued','Waiting for execution','Status','queue')+
+    row('play','Job 126 · Running','3 of 5 shards complete','Progress','running')
+  const webPages={
+      grant:['View Compute in this browser?','Allow up to 15 minutes of read-only access to fleet, queue and job status. This browser cannot run jobs or manage workers.',mono('sam@example.com · Staging'),'Allow read-only access','overview','Cancel','leave'],
+      expired:['Dashboard access expired','Sign in again to view current data.','','Review access','grant'],
+      leave:['Dashboard closed','No fleet or job data is available here.','','Review access','grant'],
+      overview:['Overview','Read only · Open Compute desktop for machine details and verification evidence.','<div class="jmetrics">'+meter('Online workers',2,3)+meter('Completed shards',3,5)+'</div><h4>Recent jobs</h4>'+webJobs,'Close dashboard','leave'],
+      fleet:['Fleet','Only roles and connection status are visible here.',row('cpu','Workers','2 online · 1 offline')+row('laptop','Clients','1 online')+'<p>Open Compute desktop for machine details and capacity.</p>'],
+      jobs:['Jobs','Read-only job status and shard progress.',webJobs],
+      failure:['Job 128 · Failed','Open Compute desktop for logs and failure details.',row('ok','Shard 1 · Completed','12s')+row('alert','Shard 2 · Failed','Exit code 1 · 8s')+row('alert','Shard 3 · Failed','Exit code 1 · 18s')+row('ok','Shard 4 · Completed','Cache hit'),'All jobs','jobs'],
+      queue:['Job 127 · Queued','Waiting for execution. Open Compute desktop to check the reason.','','All jobs','jobs'],
+      running:['Job 126 · Running','3 of 5 shards complete.','<div class="jmetrics">'+meter('Completed shards',3,5)+'</div>','All jobs','jobs']
+  }
+  let web,sharing,cancelled,cores,memory,notifications,empty,previous
+  function render(page,focus=true){
+    if(web&&!Object.hasOwn(webPages,page))return
+    const entry=['welcome','connect','grant','expired','offline','denied','locked','leave'].includes(page)
+    const limits=cores+' cores · '+memory+' GiB'
+    const metrics='<div class="jmetrics">'+meter('Online workers',2,3)+meter('Available cores',6,16)+meter('Free memory',18,40,'GiB')+'</div>'
+    const failure=row('alert','Rust tests failed','compute-core · 2 checks failed · 38s','First failure','failure','jfailure')
+    const queue=row(cancelled?'stop':'pause','Integration tests',cancelled?'Cancelled · Your request':'Queued 2m · Needs 12 GiB on Linux',cancelled?null:'Why waiting?','queue')
+    const running=row('play','Build desktop','Running · Mac Studio · 3 of 5 shards complete','Details','running')
+    const share=row('laptop','This Mac',sharing?'Sharing · '+limits:'Sharing off · Can submit jobs',sharing?'Stop sharing':'Review limits',sharing?'stop':'limits')
+    const emptyState=sharing?row('refresh','Waiting for a heartbeat','Sharing is on. The Hub has not confirmed this worker yet.','This machine','machine','jnotice'):row('plug','No workers connected','Connect a trusted worker before submitting a job.','This machine','machine','jnotice')
+    const pages=web?webPages:{
+      welcome:['Connect to Compute','Use your account to run jobs on existing workers. Sharing this Mac is optional.',row('shield','Staging','Use your staging account on this machine.'),'Sign in','connect'],
+      connect:['Connect this Mac','Finish sign-in and any required second factor. This Mac will join as a client. Sharing stays off.',mono('sam@example.com'),'Connect as client','overview','Back','welcome'],
+      offline:['Connection interrupted','Live status is unavailable. Reconnect to check the current queue.','','Retry','overview'],
+      denied:['Access removed','This machine cannot submit or receive work. Review the account before reconnecting.','','Sign in','connect'],
+      locked:['Encrypted data locked','Connect a device that holds your keys. Confirm the same six digits on both devices. An email code cannot supply the key.',row('key','Compute objects','Waiting for a verified read.'),'Check again','locked','Back to account','welcome'],
+      overview:['Overview','sam@example.com · Connected to the staging Hub',empty?emptyState:metrics+failure+'<h4>Recent work</h4>'+queue+running+share],
+      fleet:['Fleet','Capacity reflects worker limits and existing reservations.',empty?emptyState:metrics+row('cpu','Linux workstation','4 of 12 cores free · 8 of 24 GiB available','Inspect','worker')+row('laptop','Mac Studio','2 of 4 cores free · 10 of 16 GiB available')+row('cloudoff','Build mini','Offline · Last seen 18 minutes ago')],
+      worker:['Linux workstation','Online · Linux / x86_64',row('cpu','Worker limits','12 cores · 24 GiB · 2 concurrent jobs')+row('activity','Available now','4 cores · 8 GiB')+row('shield','Execution policy','Trusted projects only'),'Back to fleet','fleet'],
+      jobs:['Jobs',empty?'No work submitted yet.':'Latest requests on this account.',empty?emptyState:failure+queue+running+row('ok','Check formatting','Passed · Reused · 1s','Evidence','evidence'),empty?null:'Verify changes','verify'],
+      verify:['Verify changes','Review the checkpoint and permitted command before submitting.',mono('compute-core · 7ac91ef')+row('term','cargo test -p compute-core','Linux · 2 cores · 4 GiB · Trusted worker only'),'Submit request','submitted','Cancel','jobs'],
+      submitted:['Request submitted','Track this request in Jobs. This preview simulates the first failing run.',mono('compute-core · 7ac91ef'),'View result','failure','All jobs','jobs'],
+      failure:['Rust tests failed','compute-core · 7ac91ef · 38s',row('alert','scheduler::reserves_memory','First failure · Shard 2 of 4',null,null,'jfailure')+(mono('src/scheduler.rs · line 184<br>Expected 8 GiB available, found 4 GiB.')+row('term','scheduler::queue_order','Second failure · Shard 3 of 4')),'Verification evidence','evidence','All jobs','jobs'],
+      evidence:['Verification evidence','Checkpoint 7ac91ef · Base 6b813ea',row('term','Ran · Rust tests','2 failed · Base comparison unavailable')+row('activity','Joined · Build desktop','Same inputs and policy · Still running')+row('check2','Reused · Formatting','Matching source, command, toolchain and trust scope')+row('shield','Advisory only','Hosted checks still required.'),'All jobs','jobs'],
+      queue:['Waiting for memory','Your integration tests need 12 GiB on one Linux worker. Only 8 GiB is available there.',row('pause','Queued for 2 minutes','The request can start when enough memory is free.'),'All jobs','jobs','Cancel my request','cancel'],
+      cancel:['Cancel your request?','Other subscribers will continue receiving their results.','','Cancel my request','cancelled','Keep waiting','queue'],
+      cancelled:['Request cancelled','You are no longer waiting for this result.','','All jobs','jobs'],
+      running:['Build desktop','Mac Studio · Joined an existing execution.', '<div class="jmetrics">'+meter('Completed shards',3,5)+'</div>'+row('activity','Worker time','42s across measured shards'),'All jobs','jobs'],
+      machine:['This machine','Sam’s Mac · macOS / arm64',share+row('cpu','Worker limits',limits,'Edit limits','limits')+row('shield','Trusted projects only','Only permitted jobs can run on this machine.')],
+      limits:['Worker limits','Leave room for local work. These limits apply to jobs on this Mac.',range('CPU cores','cores',cores,8)+range('Memory in GiB','memory',memory,16),sharing?'Save limits':'Review sharing',sharing?'machine':'consent','Cancel','machine'],
+      consent:['Share this Mac?','Trusted jobs can use this Mac while sharing is on. Stop sharing from This machine.',row('cpu','Maximum resources',limits)+row('shield','Staging fleet','Only jobs allowed by your execution policy.'),'Start sharing','machine','Keep sharing off','machine'],
+      stop:['Stop sharing?','Stop accepting new work on this Mac. Check running jobs separately.','','Stop sharing','machine','Keep sharing','machine'],
+      preferences:['Preferences','Settings for this desktop app.', '<label><input id="cj-notify" type="checkbox" '+(notifications?'checked':'')+'> Notify me when a job fails</label>'+row('user','sam@example.com','Staging · Client connection')+row('cpu','Worker resources',limits,'Edit limits','limits'),'Save preferences','saved'],
+      saved:['Preferences saved','Your desktop settings have been updated.','','Done','preferences'],
+      diagnostics:['Diagnostics','Review connection details before asking for help.',row('plug','Hub reachable','Staging · 42 ms round trip')+row('shield','Device enrolled','Worker permission checked separately')+row('files','Local cache','3.2 GiB used · 20 GiB free')+mono('Request ID · demo-7281<br>Last heartbeat · 8 seconds ago'),'Refresh','diagnostics']
+    }
+    const [title,copy,body,yes,next,no,back]=pages[page]
+    const links=Object.entries(navigation).filter(([id])=>!web||Object.hasOwn(webPages,id))
+    root.dataset.frame='compute-'+page
+    root.innerHTML=`<div class="jtop"><svg width="28" height="28" aria-hidden="true"><use href="#m-compute-24"/></svg>Orbyn Compute<span>Staging · ${web?'Web · Read only':'Desktop'}</span></div>
+      <div class="${entry?'':'jshell'}">${entry?'':'<nav aria-label="Compute">'+links.map(([id,[symbol,label]])=>
+        `<button data-next="${id}" ${page===id?'aria-current="page"':''}>${icon(symbol)}${label}</button>`).join('')+'</nav>'}
+      <article class="${entry?'jentry':''}"><h3 tabindex="-1">${title}</h3><p>${copy}</p>${body}
+      ${yes?'<div class="jactions">'+action(yes,next,'primary')+(no?action(no,back):'')+'</div>':''}</article></div>`
+    previous=page
+    if(focus)root.querySelector('h3').focus()
+  }
+  root.addEventListener('input',event=>{
+    if(event.target.type==='range')event.target.previousElementSibling.value=event.target.value
+  })
+  root.addEventListener('click',event=>{
+    const button=event.target.closest('button[data-next]')
+    if(!button)return
+    const next=button.dataset.next
+    if(previous==='limits'&&button.classList.contains('primary')){
+      cores=Number(root.querySelector('#cj-cores').value)
+      memory=Number(root.querySelector('#cj-memory').value)
+    }
+    if(previous==='consent'&&button.classList.contains('primary'))sharing=true
+    if(previous==='stop'&&button.classList.contains('primary'))sharing=false
+    if(next==='cancelled')cancelled=true
+    if(next==='saved')notifications=root.querySelector('#cj-notify').checked
+    render(next)
+  })
+  function restart(focus){
+    web=['grant','expired'].includes(scenario.value)
+    empty=scenario.value==='empty'
+    sharing=cancelled=false
+    notifications=true
+    cores=4
+    memory=8
+    render(empty?'overview':scenario.value,focus)
+  }
+  scenario.addEventListener('change',()=>restart(true))
+  restart(false)
+})()
+</script>
   <p class="group-h">App Shell &amp; Command Palette</p>
 
   <section id="compute-shell">
