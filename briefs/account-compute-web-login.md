@@ -16,3 +16,9 @@ The [signed-in Account section](../artifacts/engineer-designs.html#acct-settings
 
 [Compute #45](https://github.com/orbyn-dev/orbyn-compute/pull/45) points to **Devices → Approve** in the original signup browser profile. Keep the trusted Compute and CLI alternatives visible. When a code appears, compare all six digits before confirming on both screens.
 [Account #6](https://github.com/orbyn-dev/orbyn-account/pull/6) explains why a pending browser cannot approve devices. If a trusted browser cannot verify the device list, show **Retry verification** and withhold approval until verification succeeds.
+
+## Email options on a pending device
+
+- **Email a link to Devices** opens the requested device in Orbyn Account. A trusted browser still checks the device and compares the six digits. Opening a link never confirms a device.
+- **Email an 8-digit code** shows the account address and number of trusted devices. Explain that encrypted data stays locked. Keep the code separate from the six-digit approval comparison.
+- Keep the trusted-device and CLI paths available. Show a resend countdown, provide retry guidance and clear temporary details when the session changes.
