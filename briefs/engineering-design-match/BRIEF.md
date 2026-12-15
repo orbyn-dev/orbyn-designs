@@ -47,7 +47,7 @@ Open `crew-worker-record` from Activity to review the delegated task, evidence a
 
 Chat uses a 260 px sidebar and a 760 px reading measure. Code starts from a checkout and keeps its 44 px activity rail separate from its 252 px tool pane. The workspace owns its own draft, selection, open buffers, scroll and focus. Inbox and Work keep the same navigation and project list. Narrow panes close first and return focus to their trigger on Escape. Use native controls and platform shortcuts in the client.
 
-The project picker keeps Skills and Memory scoped to the chosen project. Account & usage holds Usage. Archived chats remain reachable from Chat. Focus view hides both optional panes for a conversation. Exit Focus restores their saved state without changing OS full screen.
+The project picker keeps Skills and Memory scoped to the chosen project. Account & usage holds Usage. Archived chats remain reachable from Chat. In the main window, View → Toggle Focus View follows Toggle Sidebar and uses the same command as Focus view in Search. It hides both optional panes in an active chat. It leaves viewers, Code and unavailable conversations alone. Exit Focus restores their saved state without changing OS full screen.
 
 In chat-empty, the plus beside an empty project stays visible without hover. In code-editor, open settings.ts from Explorer and type immediately. Background refreshes leave focus alone. In preferences-access, the Connections & access group opens Providers first. Connections remains selectable and keeps its own direct route in the app.
 
@@ -72,6 +72,8 @@ In Search, align project names and paths with chat titles after the icon column.
 The Git menu opens immediately with disabled actions and “Checking branches…”. Focus stays on the menu until the first enabled action is available, then moves there. Arrows skip disabled items. Escape returns to the trigger and Tab closes the menu. A failed check shows “Git isn't available in this repository.”
 
 Below 320 CSS px at high zoom, let the whole conversation scroll vertically in Chat and Reading. Reserve at least 192 px or 45% of the visible window height, whichever is greater, for the transcript area including its controls. Keep the full header, message links, file names and composer reachable by touch and keyboard. At the ends of the transcript, scrolling continues to the header or composer.
+
+In Reviews, align the empty state and connection notices with the heading, at least 16 px from the list divider. Match this alignment in Issues. On desktop and phone, show “No open pull requests” on an empty Open tab. Reserve “No matching pull requests” for a search or filter. A failed request offers Retry instead.
 
 ## Chat · Pass 617
 
