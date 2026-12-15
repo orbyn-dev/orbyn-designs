@@ -195,3 +195,28 @@ for (const tabs of document.querySelectorAll('.filetabs [role="tablist"]')) {
     list[index].focus();
   };
 }
+
+for (const slider of document.querySelectorAll(".dense-prompts input")) {
+  slider.oninput = () => {
+    const rail = slider.parentElement;
+    const index = slider.valueAsNumber;
+    const label = (index + 1) + " of 5000 · Remember notifications";
+    rail.style.setProperty("--position", (100 * index / Number(slider.max)) + "%");
+    rail.querySelector("output").textContent = label;
+    slider.setAttribute("aria-valuetext", label);
+  };
+}
+
+for (const menu of document.querySelectorAll(".thread-menu [role=menu]")) {
+  const details = menu.closest("details");
+  const trigger = details.querySelector("summary");
+  details.addEventListener("toggle", () => {
+    if (details.open && !details.closest("section").hidden) menu.focus({preventScroll:true});
+  });
+  menu.addEventListener("keydown", event => {
+    if (event.key !== "Escape" && event.key !== "Tab") return;
+    if (event.key === "Escape") event.preventDefault();
+    details.open = false;
+    trigger.focus({preventScroll:true});
+  });
+}

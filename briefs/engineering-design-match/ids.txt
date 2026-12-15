@@ -19,10 +19,13 @@ chat-side-context
 project-picker
 chat-plan
 chat-unscoped
+chat-draft-narrow
 chat-collapsed
 search-chats
 search-empty
 search-narrow
+chat-long-prompts
+chat-git-checking
 crew-handoff
 crew-waiting
 crew-quota

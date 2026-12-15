@@ -26,6 +26,7 @@ ROLES = {
 }
 ICONS = {
     "new": "M13 4H5Q3 4 3 6V19Q3 21 5 21H18Q20 21 20 19V12M10 14L11 10L19 2L22 5L14 13Z",
+    "chat": "M3 5H21V17H10L5 21V17H3Z",
     "files": "M7 7H16L20 11V21H7ZM4 17H3V3H13V5",
     "folder": "M2 6Q2 4 4 4H9L11 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18Z",
     "search": "M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21",
@@ -837,7 +838,7 @@ def build(filename, name, subset=None):
 
 def main():
     screens()
-    quality_frames(add, chat, chat_nav, panel, link, glyph, face, line, box, controls, code_lines)
+    quality_frames(add, chat, chat_nav, panel, link, glyph, face, line, box, controls, code_lines, icon)
     build("engineer-designs", "Orbyn Engineering")
     build("engineer-designs-2", "Work and preferences", GROUPS["Work"] + GROUPS["Settings"] + GROUPS["Specialists"] + GROUPS["Desktop quality"])
     build("engineering-phase-0", "Startup and recovery", GROUPS["Startup"])

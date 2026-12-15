@@ -257,6 +257,24 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
  .app:not(.drawer-open) .body>.tree{display:none}
  .app:not(.drawer-open) .code-rail a.active{background:transparent}
 }
+.app .thread-menu [role=menu]{position:absolute;z-index:3;inset:100% 0 auto auto;width:min(298px,70vw);padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--main)}
+.app .thread-menu [role=menu] button{position:static;display:block;width:100%;text-align:left;white-space:normal;border:none;box-shadow:none;padding:7px 10px;opacity:.6}
+.app .with-prompts{position:relative}
+.app .dense-prompts{position:absolute;z-index:2;right:20px;top:50%;transform:translateY(-50%);width:6px;height:min(46%,calc(100vh - 18rem));background:repeating-linear-gradient(to bottom,var(--sub) 0 3px,transparent 3px 8px)}
+.app .dense-prompts input{position:absolute;inset:0 auto 0 -7px;writing-mode:vertical-lr;direction:ltr;margin:0;width:20px;height:100%;cursor:pointer;opacity:0}
+.app .dense-prompts:focus-within{outline:2px solid currentColor;outline-offset:3px}
+.app .dense-prompts :is(i,output){position:absolute}
+.app .dense-prompts i{right:0;width:9px;height:4px}
+.app .dense-prompts .decision{top:24%;background:var(--wait)}
+.app .dense-prompts .failure{top:76%;background:var(--bad)}
+.app .dense-prompts::after{content:"";position:absolute;top:var(--position,50%);background:currentColor;width:6px;height:8px;transform:translateY(-50%);pointer-events:none}
+.app .dense-prompts output{top:var(--position,50%);right:17px;transform:translateY(-50%);width:max-content;max-width:230px;background:var(--main);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+@media(pointer:coarse){.app .dense-prompts{display:none}}
+.app .quality-dialog .matches .line:has(>.ico){display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left}
+.app .quality-dialog .matches .line:has(>.ico)>div{min-width:0;text-align:left}
+.app .draft-values{display:grid;flex:1 0 100%;order:1;justify-items:start;gap:2px}
+.app .draft-values a{width:100%;justify-content:flex-start}
+.app .thread-menu [role=menu] [role=status]{display:block;padding:7px 10px;color:var(--sub)}
 
 .app[data-th="light"]{--reading:760px;--size:16px;--sidebar:260px;--rail:44px;--pane:252px;--leading:1.6;--delay:400ms;--launch:140ms;--response:120ms;--transfer:360ms;--settle:180ms;--dock:200ms;--boundary:180ms;--coding:2400ms;--thinking:3200ms;--reviewing:2600ms;--side:#f9f9fa;--main:#ffffff;--ink:rgba(0, 0, 0, 0.90);--sub:rgba(0, 0, 0, 0.68);--sel:rgba(0, 0, 0, 0.06);--line:rgba(0, 0, 0, 0.065);--border:rgba(0, 0, 0, 0.08);--bubble:rgba(0, 0, 0, 0.048);--button:#111111;--composer:0 6px 20px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);--blue:#1d4ed8;--wait:#b45309;--bad:#c22020;--good:#046c4e;--addition:rgba(16, 185, 129, 0.10);--removal:rgba(239, 68, 68, 0.09);--designer:#db5e99;--qa:#eab308;--raise:rgba(0, 0, 0, 0.032);--button-ink:#ffffff;--chief:#f59e0b;--builder:#2563eb;--reviewer:#059669;--researcher:#7c3aed;}
 
@@ -1074,5 +1092,30 @@ for (const tabs of document.querySelectorAll('.filetabs [role="tablist"]')) {
     list.forEach((tab, j) => { tab.tabIndex = j === index ? 0 : -1; });
     list[index].focus();
   };
+}
+
+for (const slider of document.querySelectorAll(".dense-prompts input")) {
+  slider.oninput = () => {
+    const rail = slider.parentElement;
+    const index = slider.valueAsNumber;
+    const label = (index + 1) + " of 5000 · Remember notifications";
+    rail.style.setProperty("--position", (100 * index / Number(slider.max)) + "%");
+    rail.querySelector("output").textContent = label;
+    slider.setAttribute("aria-valuetext", label);
+  };
+}
+
+for (const menu of document.querySelectorAll(".thread-menu [role=menu]")) {
+  const details = menu.closest("details");
+  const trigger = details.querySelector("summary");
+  details.addEventListener("toggle", () => {
+    if (details.open && !details.closest("section").hidden) menu.focus({preventScroll:true});
+  });
+  menu.addEventListener("keydown", event => {
+    if (event.key !== "Escape" && event.key !== "Tab") return;
+    if (event.key === "Escape") event.preventDefault();
+    details.open = false;
+    trigger.focus({preventScroll:true});
+  });
 }
 </script></body></html>

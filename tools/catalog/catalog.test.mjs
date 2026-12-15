@@ -548,6 +548,15 @@ test("The workspace keeps Search chats, Focus and the file boundary reachable", 
   for (const key of ["chat-live", "inbox", "work-reviews", "crew-team"]) {
     assert.match(frames.get(key), /New chat.*Search chats.*⌘K.*Inbox.*Work.*Pinned.*Archived chats/s);
   }
+  for (const key of ["chat-collapsed", "search-chats"]) {
+    assert.match(frames.get(key), /class="slim".*Search chats.*panel-stage.*settings.ts.*Unsaved/s);
+  }
+  assert.match(frames.get("chat-draft-narrow"), /draft-model.*>Sonnet 4.6<.*draft-effort.*>Effort: Default</s);
+  assert.match(frames.get("search-chats"), /Projects<\/h3><div class="line"><svg class="ico".*<b>Atlas<\/b>/s);
+  assert.match(frames.get("chat-git-checking"), /Checking branches…/);
+  assert.match(frames.get("chat-long-prompts"), /type="range".*max="4999".*aria-label="Go to prompt".*aria-orientation="vertical"/s);
+  assert.match(frames.get("chat-git-checking"), /aria-label="Git actions" aria-busy="true"/);
+  assert.equal(frames.get("chat-git-checking").match(/role="menuitem" disabled/g)?.length, 6);
   assert.match(frames.get("chat-collapsed"), /Expand sidebar.*New chat.*Search chats.*Inbox/s);
   assert.match(frames.get("chat-focus"), /Exit Focus/);
   for (const key of ["search-chats", "search-empty", "search-narrow"]) assert.match(frames.get(key), /role="dialog" aria-label="Search chats"/);

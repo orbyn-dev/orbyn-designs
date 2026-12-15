@@ -1,7 +1,7 @@
 """Interactive quality examples for the canonical Engineering gallery."""
 
 
-def quality_frames(add, chat, chat_nav, panel, link, glyph, face, line, box, controls, code_lines):
+def quality_frames(add, chat, chat_nav, panel, link, glyph, face, line, box, controls, code_lines, icon):
     def workspace(key, title, note, content, *, narrow=False):
         add("Desktop quality", key, title, note, panel(key, title, content), narrow=narrow)
 
@@ -61,21 +61,14 @@ def quality_frames(add, chat, chat_nav, panel, link, glyph, face, line, box, con
     add("Chat", "chat-unscoped", "Chat without a project", "The prompt stays first. Choose a folder before granting file access.",
         chat("chat-empty").replace("Atlas　 /", "No project　 /").replace("Local workspace", "No folder access")
         .replace(link("main", "code-git", "wide", "branch"), link("Choose folder", "project-picker")))
+    narrow_values = ('<div class="draft-values">' + link("Sonnet 4.6", "chief-settings", "draft-model")
+                     + link("Effort: Default", "chief-settings", "draft-effort") + '</div>')
+    add("Chat", "chat-draft-narrow", "New chat · narrow controls",
+        "Show the model name alone, then the selected effort on its own row. Keep both controls available.",
+        chat("chat-empty").replace(link("Sonnet 4.6 · Medium", "chief-settings", "chief-config"), narrow_values), narrow=True)
     history = chat("chat-history").removeprefix(chat_nav(True))
     slim = ('<aside class="slim">' + glyph("side", "Expand sidebar", "chat-history") + glyph("new", "New chat", "chat-empty")
             + glyph("search", "Search chats", "search-chats") + glyph("inbox", "Inbox, 2 decisions", "inbox") + '</aside>')
-    add("Chat", "chat-collapsed", "Collapsed sidebar", "Keep creation, search and decisions available. Expand to restore the saved width.", slim + history)
-    for key, query, narrow in [("search-chats", "", False), ("search-empty", "never indexed", False), ("search-narrow", "notifications", True)]:
-        search = ('<div class="quality-dialog" role="dialog" aria-label="Search chats"><div class="row"><h3>Search chats</h3>'
-                  '<span class="grow"></span>' + link("Close", "chat-collapsed", "close-search") + '</div>'
-                  f'<input class="field" type="search" aria-label="Search chats" value="{query}" placeholder="Search chats, projects and commands">'
-                  '<div class="matches"><h3>Recent chats</h3>'
-                  + line("Remember notifications", "Atlas · main", "Open", "panel-resize") + line("Remember notifications", "Atlas docs · draft", "Open", "inbox-source")
-                  + '<h3>Projects</h3>' + line("Atlas", "…/clients/atlas", "Open", "project-picker")
-                  + '<h3>Commands</h3>' + line("Focus view", "⌘⌥F", "Enter", "chat-focus") + line("Search chats", "⌘K", "Show", "search-chats")
-                  + '</div><p role="status" hidden>No results. Try another name.</p></div>')
-        add("Chat", key, "Search chats" + (" · narrow" if narrow else " · no results" if query else ""),
-            "Type to filter. Enter opens the first match. Escape restores the control that opened Search chats.", slim + history + search, narrow=narrow)
     for key in ("panel-resize", "panel-maximized", "panel-overlay", "panel-recovery", "panel-closed", "panel-mismatch"):
         closed = key == "panel-closed"
         full = key == "panel-maximized"
@@ -95,10 +88,45 @@ def quality_frames(add, chat, chat_nav, panel, link, glyph, face, line, box, con
                 + '<p class="sub">' + owner + ' · Read only</p>' + content
                 + (link("Open in Code", "code-editor") if key not in ("panel-mismatch", "panel-recovery") else "")
                 + '<div class="controls"><output></output><button data-reset>Reset width</button></div></div></div></div></div>')
+        if key == "panel-resize":
+            dirty = pane.replace("Atlas · main · Read only", "Atlas · main · Unsaved").replace(
+                link("Open in Code", "code-editor"), '<button>Save</button>')
         add("Panels", key, {"panel-resize":"Resize files", "panel-closed":"Files closed", "panel-overlay":"Files · overlay",
             "panel-maximized":"Files · maximized", "panel-recovery":"Files · retry", "panel-mismatch":"Pinned preview"}[key],
             "Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft.",
             chat_nav(True) + pane, narrow=key == "panel-overlay")
+
+    add("Chat", "chat-collapsed", "Collapsed sidebar", "Keep all 48 pixels of the shortcut rail clear of the unsaved file. Search returns to the same draft.", slim + dirty)
+    for key, query, narrow in [("search-chats", "", False), ("search-empty", "never indexed", False), ("search-narrow", "notifications", True)]:
+        search = ('<div class="quality-dialog" role="dialog" aria-label="Search chats"><div class="row"><h3>Search chats</h3>'
+                  '<span class="grow"></span>' + link("Close", "chat-collapsed", "close-search") + '</div>'
+                  f'<input class="field" type="search" aria-label="Search chats" value="{query}" placeholder="Search chats, projects and commands">'
+                  '<div class="matches"><h3>Recent chats</h3>'
+                  + line("Remember notifications", "Atlas · main", "Open", "panel-resize", prefix=icon("chat")) + line("Remember notifications", "Atlas docs · draft", "Open", "inbox-source", prefix=icon("chat"))
+                  + '<h3>Projects</h3>' + line("Atlas", "…/clients/atlas", "Open", "project-picker", prefix=icon("folder"))
+                  + '<h3>Commands</h3>' + line("Focus view", "⌘⌥F", "Enter", "chat-focus") + line("Search chats", "⌘K", "Show", "search-chats")
+                  + '</div><p role="status" hidden>No results. Try another name.</p></div>')
+        add("Chat", key, "Search chats" + (" · narrow" if narrow else " · no results" if query else ""),
+            "Type to filter. Enter opens the first match. Escape restores the control that opened Search chats.", slim + (history if narrow else dirty) + search, narrow=narrow)
+
+    scrubber = ('<nav class="dense-prompts" aria-label="Prompts in this thread">'
+                '<i class="decision" aria-hidden="true"></i><i class="failure" aria-hidden="true"></i>'
+                '<input type="range" min="0" max="4999" value="2499" aria-label="Go to prompt" '
+                'aria-orientation="vertical" aria-valuetext="2500 of 5000: Remember notifications">'
+                '<output>2500 of 5000 · Remember notifications</output></nav>')
+    add("Chat", "chat-long-prompts", "Long chat · prompt navigation",
+        "The right edge reveals one vertical control for every prompt. Use the arrow keys to move one prompt at a time.",
+        chat_nav(True) + history.replace('<div class="workarea">', '<div class="workarea with-prompts">' + scrubber))
+
+    actions = ("Commit", "Commit and push", "Commit, push and create pull request",
+               "Push", "Create pull request", "Publish repository")
+    checking = ('<details open class="thread-menu"><summary aria-label="Git actions">Git ▾</summary>'
+                '<div role="menu" aria-label="Git actions" aria-busy="true" tabindex="-1">'
+                + ''.join(f'<button role="menuitem" disabled>{label}</button>' for label in actions)
+                + '<small role="status">Checking branches…</small></div></details>')
+    add("Chat", "chat-git-checking", "Git · checking repository",
+        "The repository picker stays available while Git checks branches and remotes. Wait for a response before enabling actions.",
+        chat_nav(True) + history.replace(link("main", "code-git", "wide", "branch"), link("Atlas", "project-picker") + checking))
 
     for key, title, note, body, narrow in [
         ("crew-setup-narrow", "Team · Atlas", "Stack long role names above switches. Preserve one vertical scroll owner.",

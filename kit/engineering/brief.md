@@ -60,3 +60,13 @@ Reviews and Issues open the first matching record alongside a persistent 228–2
 Keep 8 px between Inbox and Work. Highlight only the current destination. Align Archived chats, Updates, Account and Settings in one footer. The Crew shortcut opens one panel with keyboard-accessible tabs. A paused worker holds one still expression beside its status. Show the model before the limit and offer a safe recovery action.
 
 In Code, select only the visible tool at 600 and 900 px transitions. Arrow keys move between open tabs. Home and End reach the ends. Keep distinguishing folder path endings visible. Source Control handles malformed or unavailable diffs locally with Retry and keeps the editor mounted.
+
+## Reading and navigation safeguards
+
+Keep the collapsed desktop rail 48 px wide beside the entire workspace, including a dirty editor. Search and Escape preserve draft text, editor changes and scroll. The Git menu keeps the repository picker available while its actions wait for branch and remote data.
+
+For more than 80 entries, replace individual prompt ticks with one vertical range spanning every prompt, plus a bounded set of colored marks. A waiting decision takes priority over a failure in the same slot. Show the current position and prompt preview on hover or keyboard focus. The gallery demonstrates the revealed state with 5,000 prompts. Hide the map on coarse pointers.
+
+In Search, align project names and paths with chat titles after the icon column. In a narrow new chat, show the model and effort on separate rows. An unset effort reads “Effort: Default”.
+
+The Git menu opens immediately with disabled actions and “Checking branches…”. Focus stays on the menu until the first enabled action is available, then moves there. Arrows skip disabled items. Escape returns to the trigger and Tab closes the menu. A failed check shows “Git isn't available in this repository.”

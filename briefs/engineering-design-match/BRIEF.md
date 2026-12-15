@@ -61,6 +61,16 @@ Keep 8 px between Inbox and Work. Highlight only the current destination. Align 
 
 In Code, select only the visible tool at 600 and 900 px transitions. Arrow keys move between open tabs. Home and End reach the ends. Keep distinguishing folder path endings visible. Source Control handles malformed or unavailable diffs locally with Retry and keeps the editor mounted.
 
+## Reading and navigation safeguards
+
+Keep the collapsed desktop rail 48 px wide beside the entire workspace, including a dirty editor. Search and Escape preserve draft text, editor changes and scroll. The Git menu keeps the repository picker available while its actions wait for branch and remote data.
+
+For more than 80 entries, replace individual prompt ticks with one vertical range spanning every prompt, plus a bounded set of colored marks. A waiting decision takes priority over a failure in the same slot. Show the current position and prompt preview on hover or keyboard focus. The gallery demonstrates the revealed state with 5,000 prompts. Hide the map on coarse pointers.
+
+In Search, align project names and paths with chat titles after the icon column. In a narrow new chat, show the model and effort on separate rows. An unset effort reads “Effort: Default”.
+
+The Git menu opens immediately with disabled actions and “Checking branches…”. Focus stays on the menu until the first enabled action is available, then moves there. Arrows skip disabled items. Escape returns to the trigger and Tab closes the menu. A failed check shows “Git isn't available in this repository.”
+
 ## Chat · Pass 617
 
 | Frame | View | Interaction |
@@ -86,10 +96,13 @@ In Code, select only the visible tool at 600 and 900 px transitions. Arrow keys 
 | `project-picker` | [Project picker](../../artifacts/engineer-designs.html#project-picker) | Select a project for Skills or Memory. Shift adds another project to the conversation filter. In a nested picker, selecting a value or pressing Escape returns focus to its field and keeps the parent open. |
 | `chat-plan` | [Remember notifications](../../artifacts/engineer-designs.html#chat-plan) | Keep plan edits local until saved. Show prerequisites before handing work to Crew. |
 | `chat-unscoped` | [Chat without a project](../../artifacts/engineer-designs.html#chat-unscoped) | The prompt stays first. Choose a folder before granting file access. |
-| `chat-collapsed` | [Collapsed sidebar](../../artifacts/engineer-designs.html#chat-collapsed) | Keep creation, search and decisions available. Expand to restore the saved width. |
+| `chat-draft-narrow` | [New chat · narrow controls](../../artifacts/engineer-designs.html#chat-draft-narrow) | Show the model name alone, then the selected effort on its own row. Keep both controls available. |
+| `chat-collapsed` | [Collapsed sidebar](../../artifacts/engineer-designs.html#chat-collapsed) | Keep all 48 pixels of the shortcut rail clear of the unsaved file. Search returns to the same draft. |
 | `search-chats` | [Search chats](../../artifacts/engineer-designs.html#search-chats) | Type to filter. Enter opens the first match. Escape restores the control that opened Search chats. |
 | `search-empty` | [Search chats · no results](../../artifacts/engineer-designs.html#search-empty) | Type to filter. Enter opens the first match. Escape restores the control that opened Search chats. |
 | `search-narrow` | [Search chats · narrow](../../artifacts/engineer-designs.html#search-narrow) | Type to filter. Enter opens the first match. Escape restores the control that opened Search chats. |
+| `chat-long-prompts` | [Long chat · prompt navigation](../../artifacts/engineer-designs.html#chat-long-prompts) | The right edge reveals one vertical control for every prompt. Use the arrow keys to move one prompt at a time. |
+| `chat-git-checking` | [Git · checking repository](../../artifacts/engineer-designs.html#chat-git-checking) | The repository picker stays available while Git checks branches and remotes. Wait for a response before enabling actions. |
 
 ## Run states · Pass 617
 
