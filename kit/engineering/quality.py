@@ -102,8 +102,13 @@ def quality_frames(add, chat, chat_nav, panel, link, glyph, face, line, box, con
 
     for key, title, note, body, narrow in [
         ("crew-setup-narrow", "Team · Atlas", "Stack long role names above switches. Preserve one vertical scroll owner.",
-         ''.join(f'<label class="quality-setting">{face(role)}<span>{label}<small>Atlas · main</small></span><input type="checkbox" checked></label>'
-                 for role,label in [("builder","Builder"),("qa","Quality assurance and verification"),("reviewer","Reviewer")]), True),
+         ''.join(f'<section class="setup-role"><header>{face(role)}<strong>{label}</strong></header>'
+                 f'<label>Model<select aria-label="{label} model"><option>Codex · Default</option><option>Claude · Default</option></select></label>'
+                 f'<label>Effort<select aria-label="{label} effort"><option>Medium</option><option>High</option></select></label>'
+                 + (f'<label>Isolated<input type="checkbox" role="switch" aria-label="Isolated worktree for {label}" checked></label>'
+                    if role == "builder" else '<span>Read-only</span>')
+                 + f'<label>Enabled<input type="checkbox" role="switch" aria-label="Enable {label}" checked></label></section>'
+                 for role,label in [("chief","Chief of Staff"),("builder","Builder"),("qa","Quality assurance and verification")]), True),
         ("crew-evidence-missing", "Activity · Atlas", "Maintain the result when a supporting record is unavailable.",
          line("Tests completed", "QA · 3 checks passed", prefix=face("qa")) + box("Log unavailable", "The evidence service is offline.", ("Retry","crew-activity")), False),
         ("settings-notice","Notifications", "Reserve space for notices outside interactive rows.",

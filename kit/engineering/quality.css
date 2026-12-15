@@ -59,3 +59,12 @@
 .worker-context span{overflow-wrap:anywhere}
 .app .worker-context button{min-width:28px;justify-content:center}
 .worker-context[hidden]{display:none}
+
+.setup-role{display:grid;gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}
+.setup-role header,.setup-role label{display:flex;gap:10px;align-items:center;min-height:40px;overflow-wrap:anywhere}
+.setup-role label{justify-content:space-between}
+.setup-role select{max-width:70%;min-height:34px;background:var(--surface);color:inherit;border:1px solid var(--line);border-radius:7px}
+.setup-role input{appearance:none;width:34px;height:20px;background:var(--line);border-radius:11px;padding:3px;cursor:pointer}
+.setup-role input:checked{background:var(--blue)}
+.setup-role input:before{content:"";display:block;width:14px;height:14px;border-radius:50%;background:white;transition:transform .14s}
+.setup-role input:checked:before{transform:translateX(14px)}
