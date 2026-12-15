@@ -33,7 +33,7 @@ Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Sta
 | Frame | View | Interaction |
 |---|---|---|
 | `chat-empty` | [New chat](../../artifacts/engineer-designs.html#chat-empty) | Start in a trusted folder with the composer ready. Team setup stays optional. |
-| `chat-live` | [Live run](../../artifacts/engineer-designs.html#chat-live) | Expand the run for assignments. Typing reveals Queue alongside Stop. |
+| `chat-live` | [Live run](../../artifacts/engineer-designs.html#chat-live) | Expand the run for assignments. Typing reveals Queue alongside Stop. Thread menu → Details opens Activity with the thread’s pull requests. Linked threads opens a side chat from an empty family. |
 | `chat-solo` | [First message](../../artifacts/engineer-designs.html#chat-solo) | Dock the composer in 200 ms. Reveal the first reply once, then stream without animating individual words. |
 | `chat-queued` | [Queued follow-up](../../artifacts/engineer-designs.html#chat-queued) | Editing a queued message must preserve the live run and the other drafts. |
 | `chat-attachments` | [Attachments](../../artifacts/engineer-designs.html#chat-attachments) | Review a local file and the draft before sending. |

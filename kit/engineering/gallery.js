@@ -39,6 +39,40 @@
   document.addEventListener("visibilitychange", () => {
     root.classList.toggle("paused", document.hidden);
   });
+  const menu = document.querySelector(".thread-menu");
+  const activity = document.querySelector(".thread-activity");
+  if (menu && activity) {
+    const tabs = activity.querySelectorAll("[data-view]");
+    function select(view) {
+      for (const tab of tabs) tab.setAttribute("aria-pressed", String(tab.dataset.view === view || (view === "side" && tab.dataset.view === "linked")));
+      for (const pane of activity.querySelectorAll("[data-content]")) pane.hidden = pane.dataset.content !== view;
+    }
+    menu.querySelector("[data-thread-details]").onclick = () => {
+      menu.open = false;
+      activity.hidden = false;
+      select("details");
+      activity.querySelector('[data-view="details"]').focus();
+    };
+    for (const tab of tabs) tab.onclick = () => select(tab.dataset.view);
+    const linked = activity.querySelector("[data-side-link]");
+    function openSideChat() {
+      activity.querySelector("[data-empty-family]").hidden = true;
+      linked.hidden = false;
+      select("side");
+      activity.querySelector("textarea").focus();
+    }
+    activity.querySelector("[data-side-chat]").onclick = openSideChat;
+    linked.querySelector("button").onclick = openSideChat;
+    const close = () => {
+      menu.open = false;
+      activity.hidden = true;
+      menu.querySelector("summary").focus();
+    };
+    activity.querySelector("[data-close-activity]").onclick = close;
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && current.contains(menu) && (menu.open || !activity.hidden)) close();
+    });
+  }
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) entry.target.classList.toggle("paused", !entry.isIntersecting);
   });

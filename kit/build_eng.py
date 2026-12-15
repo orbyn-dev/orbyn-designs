@@ -178,10 +178,37 @@ def run(key):
             f'<div class="participants">{rows}' + controls(("Plan", "chat-plan"), ("Evidence", "crew-activity"), ("Compare", "crew-futures-entry")) + '</div></details>')
 
 
+def thread_activity():
+    return (
+        '<div class="thread-activity" aria-label="Activity" role="region" hidden>'
+        '<div class="bar"><strong>Activity</strong>' + SPACER
+        + '<button data-close-activity aria-label="Close Activity">×</button></div>'
+        '<div class="tabs" role="group" aria-label="Activity section">'
+        '<button data-view="events">Events</button><button data-view="details">Details</button>'
+        '<button data-view="linked">Linked threads</button></div>'
+        '<div data-content="events">' + line("Read settings.ts", "11:35 · Read succeeded")
+        + line("Read types.ts", "11:34 · Read succeeded") + '</div>'
+        '<div data-content="details"><h3>Thread details</h3>'
+        + line("Branch", "main") + line("Changes", "2 files", "Diff", "work-diff")
+        + '<details open><summary>Pull requests · 1</summary>'
+        + line("#84　 Keep preferences", "Open · Atlas", "View", "work-reviews") + '</details></div>'
+        '<div data-content="linked"><div data-empty-family><h3>No linked threads</h3>'
+        '<p>Fork this thread to try another approach, or start a linked thread to ask something on the side.</p>'
+        '<button class="primary" data-side-chat>Start a linked thread</button></div>'
+        '<div data-side-link hidden><button>Side chat · Remember notifications</button></div></div>'
+        '<div data-content="side"><h3>Side chat</h3>'
+        + line("Remember notifications", "Parent thread") + '<label>Message<textarea class="field" rows="3"></textarea></label></div></div>'
+    )
+
+
 def chat(key):
     empty = key == "chat-empty"
     title = "New chat" if empty else "Remember notifications"
     bar = f'<div class="bar"><span class="sub wide">Atlas　 /</span><strong>{title}</strong>{SPACER}' + link("main", "code-git", "wide", "branch") + '</div>'
+    if key == "chat-live":
+        bar = bar.removesuffix("</div>") + (
+            '<details class="thread-menu"><summary aria-label="Thread menu" title="Thread menu">•••</summary>'
+            '<button data-thread-details>Details</button></details></div>')
     if empty:
         return chat_nav(False) + f'<div class="workarea">{bar}<div class="empty">{LOGO}<h1>What are we working on?</h1>{composer(key, False)}</div></div>'
     content = '<p class="user">Keep my notification choices when the team changes its defaults.</p>'
@@ -208,7 +235,7 @@ def chat(key):
         content += controls(("Review changes", "work-diff"), ("View checks", "crew-verified"))
     draft = "Check dark mode too" if key in {"chat-live", "chat-approval", "narrow-chat", "chat-recovery", "chat-attachments", "crew-stop"} else ""
     return (chat_nav(True) + f'<div class="workarea">{bar}<div class="scroll"><div class="measure copy">{content}</div></div>'
-            + composer(key, live, draft) + '</div>')
+            + composer(key, live, draft) + '</div>' + (thread_activity() if key == "chat-live" else ""))
 
 
 def code_lines(lines):
@@ -316,7 +343,7 @@ def panel(key, title, content, nav="work", selected=""):
 def screens():
     for key, title, note in [
         ("chat-empty", "New chat", "Start in a trusted folder with the composer ready. Team setup stays optional."),
-        ("chat-live", "Live run", "Expand the run for assignments. Typing reveals Queue alongside Stop."),
+        ("chat-live", "Live run", "Expand the run for assignments. Typing reveals Queue alongside Stop. Thread menu → Details opens Activity with the thread’s pull requests. Linked threads opens a side chat from an empty family."),
         ("chat-solo", "First message", "Dock the composer in 200 ms. Reveal the first reply once, then stream without animating individual words."),
         ("chat-queued", "Queued follow-up", "Editing a queued message must preserve the live run and the other drafts."),
         ("chat-attachments", "Attachments", "Review a local file and the draft before sending."),

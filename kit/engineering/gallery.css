@@ -69,3 +69,12 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
 .app .quit-dialog,.app .project-popup{width:min(410px,100%);max-height:100%;min-width:0;overflow:auto;padding:18px;border-radius:14px;border:1px solid var(--border);background:var(--main);box-shadow:0 24px 58px #0002;overflow-wrap:anywhere}
 .app .quit-dialog h3{margin:0}.quit-dialog .controls{justify-content:flex-end}.quit-dialog .bad:first-child{margin-right:auto}
 .app .project-popup{position:absolute;inset:min(190px,20%) auto auto 14px;width:min(calc(100% - 28px),288px);max-height:78%;z-index:2}
+
+.thread-menu{position:relative}
+.app .thread-menu summary::after{content:none}
+.app .thread-menu button{position:absolute;right:0;top:100%;z-index:2;width:144px;padding:10px 14px;background:var(--main);border:1px solid var(--line);box-shadow:var(--composer)}
+.thread-activity{width:min(100%,352px);flex:none;overflow:auto;overflow-wrap:anywhere;border-left:1px solid var(--line);padding:0 14px 14px;background:var(--main)}
+.app .thread-activity .bar{padding:6px 0}
+.thread-activity .tabs{gap:2px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px}
+.thread-activity [aria-pressed=true]{background:var(--sel)}
+@container(max-width:1050px){.thread-activity{position:absolute;inset:0 0 0 auto;z-index:2;box-shadow:var(--composer)}}
