@@ -414,6 +414,13 @@ test("Empty projects, Explorer focus and provider navigation stay discoverable",
   assert.match(access, /data-access-pane="0">.*Local provider.*data-access-pane="1" hidden>.*Remote devices/);
 });
 
+test("Thread automations open Scheduled and nested pickers preserve focus", () => {
+  const chat = frames.get("chat-live");
+  assert.match(chat, /<summary>Automations<.*href="#work-schedule-edit">Edit<.*href="#work-scheduled">Manage scheduled tasks</);
+  assert.match(frames.get("project-picker"), /pressing Escape returns focus to its field and keeps the parent open/);
+  assert.match(frames.get("code-disconnected"), /terminal-head.*terminal-status.*href="#code-terminal">Reconnect/);
+});
+
 test("Checkout owns Code, including terminal, search, split and recovery", () => {
   for (const state of ["empty", "editor", "search", "git", "terminal", "split", "dirty", "stale", "conflict", "disconnected", "readonly"]) {
     const frame = frames.get("code-" + state);

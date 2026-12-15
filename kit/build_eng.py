@@ -241,7 +241,10 @@ def thread_activity():
         '<div data-content="details"><h3>Thread details</h3>'
         + line("Branch", "main") + line("Changes", "2 files", "Diff", "work-diff")
         + '<details open><summary>Pull requests · 1</summary>'
-        + line("#84　 Keep preferences", "Open · Atlas", "View", "work-reviews") + '</details></div>'
+        + line("#84　 Keep preferences", "Open · Atlas", "View", "work-reviews") + '</details>'
+        '<details><summary>Automations</summary>'
+        + line("Morning checks", "Weekdays at 09:00", "Edit", "work-schedule-edit")
+        + link("Manage scheduled tasks", "work-scheduled") + '</details></div>'
         '<div data-content="linked"><div data-empty-family><h3>No linked threads</h3>'
         '<p>Fork this thread to try another approach, or start a linked thread to ask something on the side.</p>'
         '<button class="primary" data-side-chat>Start a linked thread</button></div>'
@@ -363,10 +366,15 @@ def code(key):
     split = ('<div class="secondary"><div class="tabs filetabs">' + link("types.ts　 ×", "code-editor", "active") + '</div>'
              + code_lines(["export type Preferences = {", "  enabled?: boolean", "}"]) + '</div>') if key == "code-split" else ""
     term = ""
-    if key in {"code-terminal", "code-disconnected"}:
+    if key == "code-disconnected":
+        term = ('<div class="terminal"><div class="row terminal-head">'
+                '<div class="tabs"><b>Terminal</b>' + link("zsh　 ×", "code-editor") + '</div>'
+                '<div class="row terminal-status"><span>Disconnected</span>'
+                + link("Reconnect", "code-terminal", "primary") + '</div></div>'
+                '<p>The last command may still be running.</p></div>')
+    if key == "code-terminal":
         term = ('<div class="terminal"><div class="row"><b>Terminal</b>' + SPACER + link("zsh　 ×", "code-editor") + '</div>'
-                + (box("Shell disconnected", "The last command may still be running.", ("Reconnect", "code-terminal", "primary")) if key == "code-disconnected"
-                   else '<pre>atlas % npm test\n✓ keeps a personal setting\n✓ inherits when unset\n✓ preserves an explicit false\n\natlas % ▌</pre>') + '</div>')
+                + '<pre>atlas % npm test\n✓ keeps a personal setting\n✓ inherits when unset\n✓ preserves an explicit false\n\natlas % ▌</pre></div>')
     modal = ""
     if key in {"code-quit", "code-quit-failed"}:
         failed = key == "code-quit-failed"
@@ -444,7 +452,7 @@ def panel(key, title, content, nav="work", selected=""):
 def screens():
     for key, title, note in [
         ("chat-empty", "New chat", "Show the new chat plus on an empty project without hover. Start with the composer ready. Team setup stays optional."),
-        ("chat-live", "Live run", "Expand the run for assignments. Typing reveals Queue alongside Stop. Thread menu → Details opens Activity with the thread’s pull requests. Linked threads opens a side chat. Tools → Library opens saved items when available. Back to Tools restores the engine report. Import and export use sample data only."),
+        ("chat-live", "Live run", "Expand the run for assignments. Typing reveals Queue alongside Stop. Thread menu → Details shows pull requests and Automations. Manage scheduled tasks opens Scheduled directly. Linked threads opens a side chat. Tools → Library opens saved items when available. Back to Tools restores the engine report. Import and export use sample data only."),
         ("chat-solo", "First message", "Dock the composer in 200 ms. Reveal the first reply once, then stream without animating individual words."),
         ("chat-queued", "Queued follow-up", "Editing a queued message must preserve the live run and the other drafts."),
         ("chat-attachments", "Attachments", "Review a local file and the draft before sending."),
@@ -468,7 +476,7 @@ def screens():
     picker = (field("Search projects", "Atlas") + line("Atlas", "Local · main", "Select", "chat-live")
               + line("Atlas docs", "Local · draft", "Select", "chat-history") + '<div class="over">Atlas</div>'
               + controls(("Skills", "skills"), ("Memory", "memory")))
-    add("Chat", "project-picker", "Project picker", "Select a project for Skills or Memory. Shift adds another project to the conversation filter.",
+    add("Chat", "project-picker", "Project picker", "Select a project for Skills or Memory. Shift adds another project to the conversation filter. In a nested picker, selecting a value or pressing Escape returns focus to its field and keeps the parent open.",
         chat("chat-history") + '<div class="project-popup">' + picker + '</div>')
     for key, title, note in [
         ("code-empty", "No folder", "Open or clone a folder without creating a conversation."),
@@ -483,7 +491,7 @@ def screens():
         ("code-quit", "Quit with edits", "Save all checks each revision. Discard needs an explicit choice. Cancel is focused by default."),
         ("code-quit-failed", "Quit blocked", "Leave the window open and list only unsaved files. Resolve disk conflicts in Code before retrying."),
         ("code-readonly", "Read-only root", "Explain the missing permission and keep file content available."),
-        ("code-disconnected", "Disconnected shell", "Reconnect without silently repeating a command."),
+        ("code-disconnected", "Disconnected shell", "Reconnect without repeating the last command. In a terminal drawer up to 600 px wide, wrap the status and Reconnect below the tabs so both stay reachable."),
         ("narrow-code", "Narrow editor", "Keep code usable with the tree closed. Toggle the tree with the sidebar control."),
     ]:
         add("Code", key, title, note, code(key), code=True, narrow=key=="narrow-code")

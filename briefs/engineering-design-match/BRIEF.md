@@ -35,7 +35,7 @@ Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Sta
 | Frame | View | Interaction |
 |---|---|---|
 | `chat-empty` | [New chat](../../artifacts/engineer-designs.html#chat-empty) | Show the new chat plus on an empty project without hover. Start with the composer ready. Team setup stays optional. |
-| `chat-live` | [Live run](../../artifacts/engineer-designs.html#chat-live) | Expand the run for assignments. Typing reveals Queue alongside Stop. Thread menu → Details opens Activity with the thread’s pull requests. Linked threads opens a side chat. Tools → Library opens saved items when available. Back to Tools restores the engine report. Import and export use sample data only. |
+| `chat-live` | [Live run](../../artifacts/engineer-designs.html#chat-live) | Expand the run for assignments. Typing reveals Queue alongside Stop. Thread menu → Details shows pull requests and Automations. Manage scheduled tasks opens Scheduled directly. Linked threads opens a side chat. Tools → Library opens saved items when available. Back to Tools restores the engine report. Import and export use sample data only. |
 | `chat-solo` | [First message](../../artifacts/engineer-designs.html#chat-solo) | Dock the composer in 200 ms. Reveal the first reply once, then stream without animating individual words. |
 | `chat-queued` | [Queued follow-up](../../artifacts/engineer-designs.html#chat-queued) | Editing a queued message must preserve the live run and the other drafts. |
 | `chat-attachments` | [Attachments](../../artifacts/engineer-designs.html#chat-attachments) | Review a local file and the draft before sending. |
@@ -47,7 +47,7 @@ Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Sta
 | `narrow-chat` | [Narrow conversation](../../artifacts/engineer-designs.html#narrow-chat) | Open the sidebar on demand. Queue and Stop stay reachable. |
 | `windows` | [Windows title bar](../../artifacts/engineer-designs.html#windows) | Reserve space for system caption controls. Keep the mode switch in the title bar. |
 | `chat-focus` | [Focus view](../../artifacts/engineer-designs.html#chat-focus) | Toggle Focus view or use ⌘⌥F / Ctrl+Alt+F. Restore the sidebar without changing its saved width. |
-| `project-picker` | [Project picker](../../artifacts/engineer-designs.html#project-picker) | Select a project for Skills or Memory. Shift adds another project to the conversation filter. |
+| `project-picker` | [Project picker](../../artifacts/engineer-designs.html#project-picker) | Select a project for Skills or Memory. Shift adds another project to the conversation filter. In a nested picker, selecting a value or pressing Escape returns focus to its field and keeps the parent open. |
 | `chat-plan` | [Remember notifications](../../artifacts/engineer-designs.html#chat-plan) | Keep plan edits local until saved. Show prerequisites before handing work to Crew. |
 
 ## Run states · Pass 617
@@ -76,7 +76,7 @@ Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Sta
 | `code-quit` | [Quit with edits](../../artifacts/engineer-designs.html#code-quit) | Save all checks each revision. Discard needs an explicit choice. Cancel is focused by default. |
 | `code-quit-failed` | [Quit blocked](../../artifacts/engineer-designs.html#code-quit-failed) | Leave the window open and list only unsaved files. Resolve disk conflicts in Code before retrying. |
 | `code-readonly` | [Read-only root](../../artifacts/engineer-designs.html#code-readonly) | Explain the missing permission and keep file content available. |
-| `code-disconnected` | [Disconnected shell](../../artifacts/engineer-designs.html#code-disconnected) | Reconnect without silently repeating a command. |
+| `code-disconnected` | [Disconnected shell](../../artifacts/engineer-designs.html#code-disconnected) | Reconnect without repeating the last command. In a terminal drawer up to 600 px wide, wrap the status and Reconnect below the tabs so both stay reachable. |
 | `narrow-code` | [Narrow editor](../../artifacts/engineer-designs.html#narrow-code) | Keep code usable with the tree closed. Toggle the tree with the sidebar control. |
 
 ## Startup · Pass 617
