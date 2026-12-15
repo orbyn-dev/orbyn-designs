@@ -89,9 +89,9 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
 .thread-tools .controls{margin:8px 0;gap:4px}
 .thread-tools .over{margin:12px 0 2px}
 .thread-tools .line{padding:7px 4px}
-.app :is(.thread-tools,.tree) dialog{width:min(400px,calc(100vw - 32px));background:var(--main);color:var(--ink);border:1px solid var(--line);border-radius:14px;overflow-wrap:anywhere}
-.app :is(.thread-tools,.tree) dialog::backdrop{background:#0005}
-.app :is(.thread-tools,.tree) dialog h3{margin-top:0}
+.app :is(.thread-activity,.standalone-side,.tree) dialog{width:min(400px,calc(100vw - 32px));background:var(--main);color:var(--ink);border:1px solid var(--line);border-radius:14px;overflow-wrap:anywhere}
+.app :is(.thread-activity,.standalone-side,.tree) dialog::backdrop{background:#0005}
+.app :is(.thread-activity,.standalone-side,.tree) dialog h3{margin-top:0}
 .thread-tools table{width:100%;font-size:12px;text-align:left}
 .review-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 .review-layout>div+div{border-left:1px solid var(--line);padding-left:16px}
@@ -143,6 +143,16 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
 .app .tree select{max-width:100%;border:1px solid var(--border);padding:6px;border-radius:7px}
 .app .tree>*{flex-shrink:0}.checkout-files button{width:100%;min-height:27px;padding:4px 8px}
 .checkout-files [data-change] b{margin-left:auto}.app .checkout-files [data-change=deleted]{opacity:1;color:var(--sub)}
+
+.app .workarea[hidden]{display:none}
+.app .side-actions{justify-content:flex-end;gap:4px;padding:4px 8px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.app .selection-slot{display:grid;place-items:center;font-size:13px}
+.selection-slot>*{grid-area:1/1}
+.selection-slot button:disabled,.selection-slot:has(button:enabled) span{visibility:hidden}
+.app #term-options{width:152px}
+#term-options button::before{content:"";width:1em}
+#term-options [aria-checked=true]::before{content:"✓"}
+.app .selection-notice:not(:empty){position:absolute;bottom:42px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;padding:8px 12px;border-radius:10px;background:var(--raise);border:1px solid var(--border);pointer-events:none}
 
 .app[data-th="light"]{--reading:760px;--size:16px;--sidebar:248px;--rail:44px;--pane:252px;--leading:1.6;--delay:400ms;--launch:140ms;--response:120ms;--transfer:360ms;--settle:180ms;--dock:200ms;--coding:2400ms;--thinking:3200ms;--reviewing:2600ms;--side:#f9f9fa;--main:#ffffff;--ink:rgba(0, 0, 0, 0.90);--sub:rgba(0, 0, 0, 0.68);--sel:rgba(0, 0, 0, 0.06);--line:rgba(0, 0, 0, 0.065);--border:rgba(0, 0, 0, 0.08);--bubble:rgba(0, 0, 0, 0.048);--button:#111111;--composer:0 6px 20px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);--blue:#1d4ed8;--wait:#b45309;--bad:#c22020;--good:#046c4e;--addition:rgba(16, 185, 129, 0.10);--removal:rgba(239, 68, 68, 0.09);--designer:#db5e99;--qa:#eab308;--raise:rgba(0, 0, 0, 0.032);--button-ink:#ffffff;--chief:#f59e0b;--builder:#2563eb;--reviewer:#059669;--researcher:#7c3aed;}
 
@@ -267,7 +277,32 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
       activity.querySelector("textarea").focus();
     }
     activity.querySelector("[data-side-chat]").onclick = openSideChat;
-    linked.querySelector("button").onclick = openSideChat;
+    const parent = menu.closest(".workarea");
+    const standalone = activity.nextElementSibling;
+    linked.querySelector("button").onclick = () => {
+      activity.hidden = parent.hidden = true;
+      standalone.hidden = false;
+      standalone.querySelector("textarea").focus();
+    };
+    for (const view of [activity, standalone]) {
+      const confirm = view.querySelector("dialog");
+      const leave = deleted => {
+        if (deleted || view === activity) {
+          activity.querySelector("[data-empty-family]").hidden = false;
+          linked.hidden = true;
+          for (const area of [activity, standalone]) area.querySelector("textarea").value = "";
+        }
+        standalone.hidden = activity.hidden = true;
+        parent.hidden = false;
+        menu.querySelector("summary").focus();
+      };
+      view.querySelector("[data-close-side]").onclick = () => leave(false);
+      view.querySelector("[data-delete-side]").onclick = () => {
+        confirm.returnValue = "";
+        confirm.showModal();
+      };
+      confirm.onclose = () => { if (confirm.returnValue === "delete") leave(true); };
+    }
     const close = () => {
       menu.open = false;
       activity.hidden = true;
@@ -275,7 +310,7 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
     };
     activity.querySelector("[data-close-activity]").onclick = close;
     document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && current.contains(menu) && (menu.open || !activity.hidden)) close();
+      if (event.key === "Escape" && !activity.querySelector("dialog[open]") && current.contains(menu) && (menu.open || !activity.hidden)) close();
     });
   }
   if (tools) {
@@ -360,6 +395,49 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
         search.value = "";
         filter();
       } else closeTools();
+    };
+  }
+  const options = document.querySelector("#term-options");
+  if (options) {
+    const terminal = options.closest(".terminal");
+    const trigger = terminal.querySelector("[popovertarget]");
+    const watch = options.querySelector("button");
+    const add = terminal.querySelector("[data-selection]");
+    const output = terminal.querySelector("pre");
+    options.onbeforetoggle = event => {
+      if (event.newState !== "open") return;
+      const rect = trigger.getBoundingClientRect();
+      options.style.left = Math.max(8, rect.right - 152) + "px";
+      options.style.top = Math.max(8, rect.top - 52) + "px";
+    };
+    options.ontoggle = () => { if (options.matches(":popover-open")) watch.focus(); };
+    watch.onclick = () => {
+      watch.setAttribute("aria-checked", String(watch.getAttribute("aria-checked") !== "true"));
+      options.hidePopover();
+      trigger.focus();
+    };
+    document.addEventListener("selectionchange", () => {
+      const selection = window.getSelection();
+      add.disabled = !selection || selection.isCollapsed || !output.contains(selection.anchorNode) || !output.contains(selection.focusNode);
+    });
+    const notice = document.createElement("div");
+    notice.setAttribute("role", "status");
+    notice.className = "selection-notice";
+    terminal.closest(".app").append(notice);
+    let dismiss;
+    add.onmousedown = event => event.preventDefault();
+    add.onclick = () => {
+      const composer = document.querySelector("#chat-live .composer-box");
+      if (!composer || add.disabled) return;
+      const chip = document.createElement("button");
+      chip.textContent = "Terminal selection ×";
+      chip.title = window.getSelection().toString();
+      chip.onclick = () => chip.remove();
+      composer.prepend(chip);
+      window.getSelection().removeAllRanges();
+      notice.textContent = "Selection added to your message";
+      clearTimeout(dismiss);
+      dismiss = setTimeout(() => { notice.textContent = ""; }, 3000);
     };
   }
   const emptyChat = document.querySelector("#chat-empty");

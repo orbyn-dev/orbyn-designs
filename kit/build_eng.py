@@ -228,6 +228,17 @@ def thread_tools():
     )
 
 
+def side_actions():
+    return (
+        '<div class="row side-actions" role="group" aria-label="Side chat actions">'
+        '<button disabled title="Available when the thread is idle">Bring back</button>'
+        '<button data-delete-side>Delete</button><button aria-label="Close Side chat" data-close-side>×</button></div>'
+        '<dialog aria-label="Delete this side chat?"><h3>Delete this side chat?</h3>'
+        '<p>Its messages are removed. The thread is not changed.</p>'
+        '<form method="dialog" class="controls"><button>Cancel</button><button class="bad" value="delete">Delete</button></form></dialog>'
+    )
+
+
 def thread_activity():
     return (
         '<div class="thread-activity" aria-label="Activity" role="region" hidden>'
@@ -249,8 +260,12 @@ def thread_activity():
         '<p>Fork this thread to try another approach, or start a linked thread to ask something on the side.</p>'
         '<button class="primary" data-side-chat>Start a linked thread</button></div>'
         '<div data-side-link hidden><button>Side chat · Remember notifications</button></div></div>'
-        '<div data-content="side"><h3>Side chat</h3>'
+        '<div data-content="side"><h3>Side chat</h3>' + side_actions()
         + line("Remember notifications", "Parent thread") + '<label>Message<textarea class="field" rows="3"></textarea></label></div></div>'
+        '<div class="workarea standalone-side" hidden><div class="bar"><strong>Side chat</strong></div>' + side_actions()
+        + '<div class="scroll"><div class="measure copy"><p class="user">What happens to existing profiles?</p>'
+        '<p>They keep their saved choices.</p></div></div><div class="composer">'
+        '<label>Message<textarea class="field" rows="2"></textarea></label></div></div>'
     )
 
 
@@ -383,7 +398,13 @@ def code(key):
                 + link("Reconnect", "code-terminal", "primary") + '</div></div>'
                 '<p>The last command may still be running.</p></div>')
     if key == "code-terminal":
-        term = ('<div class="terminal"><div class="row"><b>Terminal</b>' + SPACER + link("zsh　 ×", "code-editor") + '</div>'
+        term = ('<div class="terminal"><div class="row terminal-head">'
+                '<div class="tabs"><b>Terminal</b>' + link("zsh　 ×", "code-editor") + '</div>'
+                '<div class="row terminal-status"><div class="selection-slot"><span>Connected</span>'
+                '<button data-selection disabled>Add selection</button></div>'
+                '<button aria-label="Terminal menu" popovertarget="term-options">•••</button>'
+                '<div id="term-options" role="menu" class="file-actions" popover>'
+                '<button role="menuitemcheckbox" aria-checked="false">Watch only</button></div></div></div>'
                 + '<pre>atlas % npm test\n✓ keeps a personal setting\n✓ inherits when unset\n✓ preserves an explicit false\n\natlas % ▌</pre></div>')
     modal = ""
     if key in {"code-quit", "code-quit-failed"}:
@@ -490,7 +511,7 @@ def panel(key, title, content, nav="work", selected=""):
 def screens():
     for key, title, note in [
         ("chat-empty", "New chat", "Show the new chat plus on an empty project without hover. Start with the composer ready. Team setup stays optional."),
-        ("chat-live", "Live run", "Open settings.ts:7 to focus Code at the linked location. A later click, typing or focus change takes priority. Expand the run for assignments. Typing reveals Queue alongside Stop. Thread menu → Details shows pull requests and Automations. Manage scheduled tasks opens Scheduled directly. Linked threads opens a side chat. Tools → Library opens saved items when available. Back to Tools restores the engine report. Import and export use sample data only."),
+        ("chat-live", "Live run", "Open settings.ts:7 to focus Code at the linked location. A later click, typing or focus change takes priority. Expand the run for assignments. Typing reveals Queue alongside Stop. Thread menu → Details shows pull requests and Automations. Manage scheduled tasks opens Scheduled directly. Activity → Linked threads opens a side chat. In a standalone chat, Bring back, Delete and Close sit below the header. Bring back needs a used chat and an idle parent. Tools → Library opens saved items when available. Back to Tools restores the engine report. Menus inside a modal stay above its content and keep focus in that dialog. Import and export use sample data only."),
         ("chat-solo", "First message", "Dock the composer in 200 ms. Reveal the first reply once, then stream without animating individual words."),
         ("chat-queued", "Queued follow-up", "Editing a queued message must preserve the live run and the other drafts."),
         ("chat-attachments", "Attachments", "Review a local file and the draft before sending."),
@@ -521,7 +542,7 @@ def screens():
         ("code-editor", "Editor", "Opening a file in Explorer puts the caret in the editor, ready to type. Use arrows, Home and End to navigate. Expand fixtures for 200 rows at a time, up to 1,000 of 1,206 shown. Filter to reach the rest. A + after the total marks a lower bound. Drag types.ts to tests or Checkout root, or use Rename or move. Refuse outside drags and moves with unsaved edits. Right-click a file for Open in an outside editor or Add to Chat. Both actions need an open chat on this checkout. Dropping on Chat also adds a removable path without sending unsaved text or the draft. The status bar and checkout picker follow external branch changes."),
         ("code-search", "Search and replace", "Inspect matches and the replacement diff before writing."),
         ("code-git", "Source Control", "Review the selected diff and stage or unstage a file. Keep pending edits in the tree."),
-        ("code-terminal", "Terminal", "Open the checkout shell only on demand. It stays independent of conversations."),
+        ("code-terminal", "Terminal", "Open the checkout shell on demand. In the narrow terminal drawer, Add selection shares the Connected slot so the output stays in place. Watch only shows a checkmark in the Terminal menu."),
         ("code-split", "Split editors", "The second group opens on request. Collapse the split before clipping code."),
         ("code-conflict", "File conflict", "Compare disk and local versions before overwriting either. Explorer highlights conflicts with ! and strikes through deleted files marked D."),
         ("code-stale", "Checkout recovery", "Show the update guidance only when the selected folder exists and the service returns no checkout revisions. Label missing and locked checkouts in the picker and disable entries without a revision. Keep unsaved edits when a folder moves. Offer Open replacement folder only after verifying the new checkout."),

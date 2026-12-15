@@ -86,9 +86,9 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
 .thread-tools .controls{margin:8px 0;gap:4px}
 .thread-tools .over{margin:12px 0 2px}
 .thread-tools .line{padding:7px 4px}
-.app :is(.thread-tools,.tree) dialog{width:min(400px,calc(100vw - 32px));background:var(--main);color:var(--ink);border:1px solid var(--line);border-radius:14px;overflow-wrap:anywhere}
-.app :is(.thread-tools,.tree) dialog::backdrop{background:#0005}
-.app :is(.thread-tools,.tree) dialog h3{margin-top:0}
+.app :is(.thread-activity,.standalone-side,.tree) dialog{width:min(400px,calc(100vw - 32px));background:var(--main);color:var(--ink);border:1px solid var(--line);border-radius:14px;overflow-wrap:anywhere}
+.app :is(.thread-activity,.standalone-side,.tree) dialog::backdrop{background:#0005}
+.app :is(.thread-activity,.standalone-side,.tree) dialog h3{margin-top:0}
 .thread-tools table{width:100%;font-size:12px;text-align:left}
 .review-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 .review-layout>div+div{border-left:1px solid var(--line);padding-left:16px}
@@ -140,3 +140,13 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
 .app .tree select{max-width:100%;border:1px solid var(--border);padding:6px;border-radius:7px}
 .app .tree>*{flex-shrink:0}.checkout-files button{width:100%;min-height:27px;padding:4px 8px}
 .checkout-files [data-change] b{margin-left:auto}.app .checkout-files [data-change=deleted]{opacity:1;color:var(--sub)}
+
+.app .workarea[hidden]{display:none}
+.app .side-actions{justify-content:flex-end;gap:4px;padding:4px 8px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.app .selection-slot{display:grid;place-items:center;font-size:13px}
+.selection-slot>*{grid-area:1/1}
+.selection-slot button:disabled,.selection-slot:has(button:enabled) span{visibility:hidden}
+.app #term-options{width:152px}
+#term-options button::before{content:"";width:1em}
+#term-options [aria-checked=true]::before{content:"✓"}
+.app .selection-notice:not(:empty){position:absolute;bottom:42px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;padding:8px 12px;border-radius:10px;background:var(--raise);border:1px solid var(--border);pointer-events:none}

@@ -75,7 +75,32 @@
       activity.querySelector("textarea").focus();
     }
     activity.querySelector("[data-side-chat]").onclick = openSideChat;
-    linked.querySelector("button").onclick = openSideChat;
+    const parent = menu.closest(".workarea");
+    const standalone = activity.nextElementSibling;
+    linked.querySelector("button").onclick = () => {
+      activity.hidden = parent.hidden = true;
+      standalone.hidden = false;
+      standalone.querySelector("textarea").focus();
+    };
+    for (const view of [activity, standalone]) {
+      const confirm = view.querySelector("dialog");
+      const leave = deleted => {
+        if (deleted || view === activity) {
+          activity.querySelector("[data-empty-family]").hidden = false;
+          linked.hidden = true;
+          for (const area of [activity, standalone]) area.querySelector("textarea").value = "";
+        }
+        standalone.hidden = activity.hidden = true;
+        parent.hidden = false;
+        menu.querySelector("summary").focus();
+      };
+      view.querySelector("[data-close-side]").onclick = () => leave(false);
+      view.querySelector("[data-delete-side]").onclick = () => {
+        confirm.returnValue = "";
+        confirm.showModal();
+      };
+      confirm.onclose = () => { if (confirm.returnValue === "delete") leave(true); };
+    }
     const close = () => {
       menu.open = false;
       activity.hidden = true;
@@ -83,7 +108,7 @@
     };
     activity.querySelector("[data-close-activity]").onclick = close;
     document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && current.contains(menu) && (menu.open || !activity.hidden)) close();
+      if (event.key === "Escape" && !activity.querySelector("dialog[open]") && current.contains(menu) && (menu.open || !activity.hidden)) close();
     });
   }
   if (tools) {
@@ -168,6 +193,49 @@
         search.value = "";
         filter();
       } else closeTools();
+    };
+  }
+  const options = document.querySelector("#term-options");
+  if (options) {
+    const terminal = options.closest(".terminal");
+    const trigger = terminal.querySelector("[popovertarget]");
+    const watch = options.querySelector("button");
+    const add = terminal.querySelector("[data-selection]");
+    const output = terminal.querySelector("pre");
+    options.onbeforetoggle = event => {
+      if (event.newState !== "open") return;
+      const rect = trigger.getBoundingClientRect();
+      options.style.left = Math.max(8, rect.right - 152) + "px";
+      options.style.top = Math.max(8, rect.top - 52) + "px";
+    };
+    options.ontoggle = () => { if (options.matches(":popover-open")) watch.focus(); };
+    watch.onclick = () => {
+      watch.setAttribute("aria-checked", String(watch.getAttribute("aria-checked") !== "true"));
+      options.hidePopover();
+      trigger.focus();
+    };
+    document.addEventListener("selectionchange", () => {
+      const selection = window.getSelection();
+      add.disabled = !selection || selection.isCollapsed || !output.contains(selection.anchorNode) || !output.contains(selection.focusNode);
+    });
+    const notice = document.createElement("div");
+    notice.setAttribute("role", "status");
+    notice.className = "selection-notice";
+    terminal.closest(".app").append(notice);
+    let dismiss;
+    add.onmousedown = event => event.preventDefault();
+    add.onclick = () => {
+      const composer = document.querySelector("#chat-live .composer-box");
+      if (!composer || add.disabled) return;
+      const chip = document.createElement("button");
+      chip.textContent = "Terminal selection ×";
+      chip.title = window.getSelection().toString();
+      chip.onclick = () => chip.remove();
+      composer.prepend(chip);
+      window.getSelection().removeAllRanges();
+      notice.textContent = "Selection added to your message";
+      clearTimeout(dismiss);
+      dismiss = setTimeout(() => { notice.textContent = ""; }, 3000);
     };
   }
   const emptyChat = document.querySelector("#chat-empty");

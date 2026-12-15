@@ -441,6 +441,16 @@ test("Explorer paging, checkout states, Chat links and empty lessons stay repres
   assert.match(lessons, /All lessons.*Hidden \(over 50\).*Nothing learned yet/);
 });
 
+test("Side chat actions follow the header and terminal selection shares the status slot", () => {
+  const chat = frames.get("chat-live");
+  assert.match(chat, /standalone-side.*<strong>Side chat<.*Side chat actions.*Bring back.*Delete.*Close Side chat/);
+  assert.match(chat, /Delete this side chat.*Its messages are removed. The thread is not changed/);
+  assert.match(chat, /dialog aria-label="New item".*Kind<select/);
+  const terminal = frames.get("code-terminal");
+  assert.match(terminal, /selection-slot.*Connected.*data-selection disabled>Add selection/);
+  assert.match(terminal, /Terminal menu.*role="menuitemcheckbox" aria-checked="false">Watch only/);
+});
+
 test("Checkout owns Code, including terminal, search, split and recovery", () => {
   for (const state of ["empty", "editor", "search", "git", "terminal", "split", "dirty", "stale", "conflict", "disconnected", "readonly"]) {
     const frame = frames.get("code-" + state);
