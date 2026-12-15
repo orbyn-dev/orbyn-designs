@@ -18,11 +18,36 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Separate Crew setup, activity and status hubs | crew-team, crew-setup and inbox |
 | Settings presets and specialist pages | preferences, project-settings and account |
 
+## Desktop quality review
+
+The previous [merged gallery](https://github.com/orbyn-dev/orbyn-designs/blob/c64a2a10/artifacts/engineer-designs.html) provides the before state. These examples show the proposed changes. A gallery link simulates navigation. No preview approves a request, grants trust or writes a file.
+
+| Area | Default | Constrained | Recovery |
+|---|---|---|---|
+| Chat | chat-live | chat-collapsed, narrow-chat | chat-recovery |
+| Search chats | search-chats | search-narrow | search-empty |
+| Decisions | inbox, inbox-project | inbox-narrow | inbox-retry, inbox-checking, inbox-resolved |
+| Preview | panel-resize | panel-overlay | panel-recovery, panel-mismatch |
+| Crew | crew-team | crew-setup-narrow | crew-evidence-missing |
+| Code | code-editor | narrow-code | code-recent, code-diff-error |
+| Preferences | preferences | settings-notice | preferences-unsaved |
+| Data | skills, memory, account | usage-narrow | skills-retry, memory-denied |
+
+Try the Files example with a draft. Select Inbox, change the scope to Atlas docs, inspect Morning checks, return to Inbox and choose Return to chat. The same Atlas textarea and reading position remain mounted. Confirming a request requires its current version. Checking and unavailable states keep uncertainty visible. Only requests requiring a decision contribute to the global count.
+
+Use ⌘K or Ctrl+K to search, Enter to open the first match and Escape to restore the caller. Keep Find local to the document. Use the slim 48 px rail when collapsed. Use 28–32 px desktop targets with a 24 px minimum, and aim for 44 px on touch. In the file panel, drag the separator, use arrow keys with optional Shift or double-click to reset. The width cap reserves 360 px for reading and 8 px for separation. Resizing the window keeps the preferred width. The shared edge travels for 180 ms and reverses from its current position. Reduce motion changes layout immediately. Closing disables the pane immediately and restores focus. Keep edited files recoverable across closure.
+
+## One conversation owner
+
+New chat always starts a Chief of Staff session. Only Chief of Staff receives messages. The Chief of Staff face stays beside the composer before the first message and during the conversation. The saved model and effort in `chief-settings` match the new session. Keep drafting possible while configuration loads or fails. Keep Send unavailable until both values are known and offer a retry and Settings on failure. The historic `chat-solo` URL still shows first send. There is no mode chooser. Linked chats are also Chief of Staff sessions.
+
+Open `crew-worker-record` from Activity to review the delegated task, evidence and parent. Ask Chief of Staff brings the review into `chat-chief-context` or `chat-chief-narrow`. Keep the existing parent draft intact, attach the worker and file as removable context and focus the composer. No action sends a message automatically. Worker faces show progress, handoffs and historical evidence only.
+
 ## Interaction contract
 
-Chat uses a 248 px sidebar and a 760 px reading measure. Code starts from a checkout and keeps its 44 px activity rail separate from its 252 px tool pane. The workspace owns its own draft, selection, open buffers, scroll and focus. Work replaces the session list. Narrow panes close first and return focus to their trigger on Escape. Use native controls and platform shortcuts in the client.
+Chat uses a 260 px sidebar and a 760 px reading measure. Code starts from a checkout and keeps its 44 px activity rail separate from its 252 px tool pane. The workspace owns its own draft, selection, open buffers, scroll and focus. Inbox and Work keep the same navigation and project list. Narrow panes close first and return focus to their trigger on Escape. Use native controls and platform shortcuts in the client.
 
-The project picker keeps Skills and Memory scoped to the chosen project. Account & usage holds Usage. Archived chats remain reachable from Chat. Focus view temporarily hides navigation and restores the saved sidebar setting on exit.
+The project picker keeps Skills and Memory scoped to the chosen project. Account & usage holds Usage. Archived chats remain reachable from Chat. Focus view hides both optional panes for a conversation. Exit Focus restores their saved state without changing OS full screen.
 
 In chat-empty, the plus beside an empty project stays visible without hover. In code-editor, open settings.ts from Explorer and type immediately. Background refreshes leave focus alone. In preferences-access, the Connections & access group opens Providers first. Connections remains selectable and keeps its own direct route in the app.
 
@@ -34,7 +59,9 @@ Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Sta
 
 | Frame | View | Interaction |
 |---|---|---|
-| `chat-empty` | [New chat](../../artifacts/engineer-designs.html#chat-empty) | Show the new chat plus on an empty project without hover. Start with the composer ready. Team setup stays optional. |
+| `chat-empty` | [New chat](../../artifacts/engineer-designs.html#chat-empty) | Show the new chat plus on an empty project without hover. Start with the composer ready. Every new chat starts a Chief of Staff session. |
+| `chat-chief-loading` | [Loading Chief of Staff](../../artifacts/engineer-designs.html#chat-chief-loading) | The draft remains editable. Wait for the configured model and effort before sending. |
+| `chat-chief-unavailable` | [Chief of Staff settings unavailable](../../artifacts/engineer-designs.html#chat-chief-unavailable) | Keep the draft, offer Retry and Settings, and never substitute another model. |
 | `chat-live` | [Live run](../../artifacts/engineer-designs.html#chat-live) | Open settings.ts:7 to focus Code at the linked location. A later click, typing or focus change takes priority. Expand the run for assignments. Typing reveals Queue alongside Stop. Thread menu → Details shows pull requests and Automations. Manage scheduled tasks opens Scheduled directly. Activity → Linked threads opens a side chat. In a standalone chat, Bring back, Delete and Close sit below the header. Bring back needs a used chat and an idle parent. Tools → Library opens saved items when available. Back to Tools restores the engine report. Menus inside a modal stay above its content and keep focus in that dialog. Import and export use sample data only. |
 | `chat-solo` | [First message](../../artifacts/engineer-designs.html#chat-solo) | Dock the composer in 200 ms. Reveal the first reply once, then stream without animating individual words. |
 | `chat-queued` | [Queued follow-up](../../artifacts/engineer-designs.html#chat-queued) | Editing a queued message must preserve the live run and the other drafts. |
@@ -46,9 +73,16 @@ Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Sta
 | `chat-complete` | [Finished](../../artifacts/engineer-designs.html#chat-complete) | Show changed files and distinguish completion from verification. |
 | `narrow-chat` | [Narrow conversation](../../artifacts/engineer-designs.html#narrow-chat) | Open the sidebar on demand. Queue and Stop stay reachable. |
 | `windows` | [Windows title bar](../../artifacts/engineer-designs.html#windows) | Reserve space for system caption controls. Keep the mode switch in the title bar. |
-| `chat-focus` | [Focus view](../../artifacts/engineer-designs.html#chat-focus) | Toggle Focus view or use ⌘⌥F / Ctrl+Alt+F. Restore the sidebar without changing its saved width. |
+| `chat-focus` | [Focus view](../../artifacts/engineer-designs.html#chat-focus) | Toggle Focus view or use ⌘⌥F / Ctrl+Alt+F. Hide both optional panes. Exit restores the previous view and width. |
+| `chat-chief-context` | [Ask Chief of Staff](../../artifacts/engineer-designs.html#chat-chief-context) | Restore the parent session and draft. Remove the review context independently. No message is sent on navigation. |
+| `chat-chief-narrow` | [Ask Chief of Staff](../../artifacts/engineer-designs.html#chat-chief-narrow) | Restore the parent session and draft. Remove the review context independently. No message is sent on navigation. |
 | `project-picker` | [Project picker](../../artifacts/engineer-designs.html#project-picker) | Select a project for Skills or Memory. Shift adds another project to the conversation filter. In a nested picker, selecting a value or pressing Escape returns focus to its field and keeps the parent open. |
 | `chat-plan` | [Remember notifications](../../artifacts/engineer-designs.html#chat-plan) | Keep plan edits local until saved. Show prerequisites before handing work to Crew. |
+| `chat-unscoped` | [Chat without a project](../../artifacts/engineer-designs.html#chat-unscoped) | The prompt stays first. Choose a folder before granting file access. |
+| `chat-collapsed` | [Collapsed sidebar](../../artifacts/engineer-designs.html#chat-collapsed) | Keep creation, search and decisions available. Expand to restore the saved width. |
+| `search-chats` | [Search chats](../../artifacts/engineer-designs.html#search-chats) | Type to filter. Enter opens the first match. Escape restores the control that opened Search chats. |
+| `search-empty` | [Search chats · no results](../../artifacts/engineer-designs.html#search-empty) | Type to filter. Enter opens the first match. Escape restores the control that opened Search chats. |
+| `search-narrow` | [Search chats · narrow](../../artifacts/engineer-designs.html#search-narrow) | Type to filter. Enter opens the first match. Escape restores the control that opened Search chats. |
 
 ## Run states · Pass 617
 
@@ -78,6 +112,9 @@ Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Sta
 | `code-readonly` | [Read-only root](../../artifacts/engineer-designs.html#code-readonly) | Explain the missing permission and keep file content available. |
 | `code-disconnected` | [Disconnected shell](../../artifacts/engineer-designs.html#code-disconnected) | Reconnect without repeating the last command. In a terminal drawer up to 600 px wide, wrap the status and Reconnect below the tabs so both stay reachable. |
 | `narrow-code` | [Narrow editor](../../artifacts/engineer-designs.html#narrow-code) | Keep code usable with the tree closed. Toggle the tree with the sidebar control. |
+| `code-recent` | [Recent folders](../../artifacts/engineer-designs.html#code-recent) | Retain the editor and isolate failures to the active tool. Use distinguishing checkout names. |
+| `code-diff-error` | [Source Control](../../artifacts/engineer-designs.html#code-diff-error) | Retain the editor and isolate failures to the active tool. Use distinguishing checkout names. |
+| `code-diff-states` | [Changes](../../artifacts/engineer-designs.html#code-diff-states) | Retain the editor and isolate failures to the active tool. Use distinguishing checkout names. |
 
 ## Startup · Pass 617
 
@@ -102,8 +139,9 @@ Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Sta
 | Frame | View | Interaction |
 |---|---|---|
 | `crew-team` | [Project Crew](../../artifacts/engineer-designs.html#crew-team) | Show configured roles and actual availability. Open Activity for project events. |
+| `crew-worker-record` | [Reviewer · settings.ts](../../artifacts/engineer-designs.html#crew-worker-record) | Delegated work is read-only. Ask Chief of Staff returns to the parent draft with this review attached. |
 | `crew-bots` | [Bot identities](../../artifacts/engineer-designs.html#crew-bots) | Each role has its own silhouette. The selected worker can animate at 28 px or larger. Compact identities stay still. |
-| `crew-setup` | [Set up your team](../../artifacts/engineer-designs.html#crew-setup) | Resolve unavailable roles when Team is selected. Solo stays available. |
+| `crew-setup` | [Set up your team](../../artifacts/engineer-designs.html#crew-setup) | Chief of Staff coordinates the available roles. A missing worker does not block a new chat. |
 | `crew-activity` | [Project activity](../../artifacts/engineer-designs.html#crew-activity) | Keep failed calls separate from the run outcome. Expand grouped reads for evidence. |
 | `crew-continuity-fallback` | [Continuity](../../artifacts/engineer-designs.html#crew-continuity-fallback) | Open the supporting record from Activity and return to the same run. |
 | `crew-workspaces-takeover` | [Workspace access](../../artifacts/engineer-designs.html#crew-workspaces-takeover) | Open the supporting record from Activity and return to the same run. |
@@ -111,25 +149,11 @@ Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Sta
 | `crew-return-briefing` | [While you were away](../../artifacts/engineer-designs.html#crew-return-briefing) | Open the supporting record from Activity and return to the same run. |
 | `crew-feature-health` | [Feature health](../../artifacts/engineer-designs.html#crew-feature-health) | Open the supporting record from Activity and return to the same run. |
 
-## Work · Pass 617
-
-| Frame | View | Interaction |
-|---|---|---|
-| `inbox` | [Inbox](../../artifacts/engineer-designs.html#inbox) | Go directly to the request behind the count. Resolve one scoped item at a time. |
-| `inbox-empty` | [You’re caught up](../../artifacts/engineer-designs.html#inbox-empty) | Keep the project filter and return path after the final decision. |
-| `work-reviews` | [Keep notification preferences](../../artifacts/engineer-designs.html#work-reviews) | Inspect the change, checks and unresolved comments. Below 900 px, stack supporting details under the change with a divider and 16 px gutters. |
-| `work-diff` | [Review changes](../../artifacts/engineer-designs.html#work-diff) | Inspect the file at reading width and keep feedback beside the relevant lines. |
-| `work-review-failed` | [Checks unavailable](../../artifacts/engineer-designs.html#work-review-failed) | Retain the selected change while its status is unknown. |
-| `work-issues` | [Reset on restart](../../artifacts/engineer-designs.html#work-issues) | Keep the issue description, discussion and next action together. |
-| `work-issue-comment` | [Add a comment](../../artifacts/engineer-designs.html#work-issue-comment) | Keep the draft if posting fails. |
-| `work-scheduled` | [Morning checks](../../artifacts/engineer-designs.html#work-scheduled) | Show the checkout, cadence and authority before allowing edits. |
-| `work-schedule-edit` | [Edit schedule](../../artifacts/engineer-designs.html#work-schedule-edit) | Confirm the local time zone and permissions for unattended work. |
-| `archive` | [Archived chats](../../artifacts/engineer-designs.html#archive) | Archive belongs to Chat. Restore a session without changing the current project. |
-
 ## Settings · Pass 617
 
 | Frame | View | Interaction |
 |---|---|---|
+| `chief-settings` | [Chief of Staff](../../artifacts/engineer-designs.html#chief-settings) | New sessions inherit the saved model and effort together. Preserve the draft while loading. |
 | `preferences` | [General](../../artifacts/engineer-designs.html#preferences) | Inspect reveals the workspace behind Settings, including docked navigation. Escape or Cancel returns without changing colours. |
 | `preferences-chat` | [Chat & Code](../../artifacts/engineer-designs.html#preferences-chat) | Search across six groups. Preserve edits and focus on return. |
 | `preferences-projects` | [Projects](../../artifacts/engineer-designs.html#preferences-projects) | Search across six groups. Preserve edits and focus on return. |
@@ -140,6 +164,28 @@ Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Sta
 | `project-settings` | [Atlas](../../artifacts/engineer-designs.html#project-settings) | Manage the active checkout separately from account defaults. |
 | `account` | [Account and usage](../../artifacts/engineer-designs.html#account) | Show actual capacity and an actionable connection error near model selection. |
 
+## Work · Pass 617
+
+| Frame | View | Interaction |
+|---|---|---|
+| `work-reviews` | [Keep notification preferences](../../artifacts/engineer-designs.html#work-reviews) | Inspect the change, checks and unresolved comments. Below 900 px, stack supporting details under the change with a divider and 16 px gutters. |
+| `work-diff` | [Review changes](../../artifacts/engineer-designs.html#work-diff) | Inspect the file at reading width and keep feedback beside the relevant lines. |
+| `work-review-failed` | [Checks unavailable](../../artifacts/engineer-designs.html#work-review-failed) | Retain the selected change while its status is unknown. |
+| `work-issues` | [Reset on restart](../../artifacts/engineer-designs.html#work-issues) | Keep the issue description, discussion and next action together. |
+| `work-issue-comment` | [Add a comment](../../artifacts/engineer-designs.html#work-issue-comment) | Keep the draft if posting fails. |
+| `work-scheduled` | [Morning checks](../../artifacts/engineer-designs.html#work-scheduled) | Show the checkout, cadence and authority before allowing edits. |
+| `work-schedule-edit` | [Edit schedule](../../artifacts/engineer-designs.html#work-schedule-edit) | Confirm the local time zone and permissions for unattended work. |
+| `archive` | [Archived chats](../../artifacts/engineer-designs.html#archive) | Archive belongs to Chat. Restore a session without changing the current project. |
+| `inbox` | [Inbox · ready](../../artifacts/engineer-designs.html#inbox) | Open a row to preview consequences. Only the specific decision control grants approval. Paused work is separate. |
+| `inbox-checking` | [Inbox · checking](../../artifacts/engineer-designs.html#inbox-checking) | Refresh on entry, focus and reconnect. Never infer zero from an unverified response. |
+| `inbox-project` | [Inbox · filtered](../../artifacts/engineer-designs.html#inbox-project) | Scope the list to Atlas without clearing the global decision badge. |
+| `inbox-docs` | [Inbox · docs](../../artifacts/engineer-designs.html#inbox-docs) | The blocked start belongs to Atlas docs. Keep the original Atlas draft intact. |
+| `inbox-empty` | [Inbox · empty](../../artifacts/engineer-designs.html#inbox-empty) | Verified for Atlas only. A decision still waits in another project. |
+| `inbox-retry` | [Inbox · failed](../../artifacts/engineer-designs.html#inbox-retry) | Keep last good results, timestamp and retry when a source fails. |
+| `inbox-paused` | [Inbox · paused](../../artifacts/engineer-designs.html#inbox-paused) | A reset makes Resume available. A passive limit does not count as a decision. |
+| `inbox-resolved` | [Inbox · resolved](../../artifacts/engineer-designs.html#inbox-resolved) | Refresh a stale request without sending a duplicate answer. Move focus to the next item. |
+| `inbox-narrow` | [Inbox · ready](../../artifacts/engineer-designs.html#inbox-narrow) | Wrap long requests without displacing the action. |
+
 ## Specialists · Pass 617
 
 | Frame | View | Interaction |
@@ -148,7 +194,7 @@ Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Sta
 | `memory` | [Memory](../../artifacts/engineer-designs.html#memory) | Keep project scope, source and save destination visible while editing. |
 | `preview-devices` | [Devices](../../artifacts/engineer-designs.html#preview-devices) | Browser sizing is separate from device access. The device selector shares a 380 px toolbar with the dimensions, lock and Rotate. On narrower panels the selector wraps above them. |
 | `preview` | [Phone preview](../../artifacts/engineer-designs.html#preview) | Show a read-only snapshot until the device grants control. |
-| `launcher` | [Quick jump](../../artifacts/engineer-designs.html#launcher) | Resume a specific session, open a file or review a pending request without losing context. |
+| `launcher` | [Search chats](../../artifacts/engineer-designs.html#launcher) | Resume a specific session, open a file or review a pending request without losing context. |
 | `tray` | [Orbyn Engineering](../../artifacts/engineer-designs.html#tray) | Resume a specific session, open a file or review a pending request without losing context. |
 
 ## Futures · Pass 617
@@ -168,3 +214,33 @@ Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Sta
 | `crew-futures-stress` | [Stress test](../../artifacts/engineer-designs.html#crew-futures-stress) | Compare consequences from the current plan. A preview never edits project files. |
 | `crew-futures-review` | [Review an experiment](../../artifacts/engineer-designs.html#crew-futures-review) | Compare consequences from the current plan. A preview never edits project files. |
 | `crew-futures-narrow` | [Narrow decision](../../artifacts/engineer-designs.html#crew-futures-narrow) | Compare consequences from the current plan. A preview never edits project files. |
+
+## Desktop quality · Pass 617
+
+| Frame | View | Interaction |
+|---|---|---|
+| `inbox-source` | [Morning checks](../../artifacts/engineer-designs.html#inbox-source) | Keep the source checkout visible before any change. |
+| `crew-setup-narrow` | [Team · Atlas](../../artifacts/engineer-designs.html#crew-setup-narrow) | Stack long role names above switches. Preserve one vertical scroll owner. |
+| `crew-evidence-missing` | [Activity · Atlas](../../artifacts/engineer-designs.html#crew-evidence-missing) | Maintain the result when a supporting record is unavailable. |
+| `settings-notice` | [Notifications](../../artifacts/engineer-designs.html#settings-notice) | Reserve space for notices outside interactive rows. |
+| `work-host-error` | [Reviews · Atlas](../../artifacts/engineer-designs.html#work-host-error) | Keep selected review, query and scroll when a host is unavailable. |
+| `schedule-missed` | [Morning checks](../../artifacts/engineer-designs.html#schedule-missed) | Expose the local zone, missed run and disabled state together. |
+| `archive-return` | [Scheduled · Atlas](../../artifacts/engineer-designs.html#archive-return) | Return links name the real destination. |
+| `project-denied` | [Folder access declined](../../artifacts/engineer-designs.html#project-denied) | Offer a safe alternative without silently trusting the folder. |
+| `chat-tools-narrow` | [Thread menu](../../artifacts/engineer-designs.html#chat-tools-narrow) | Keep the popup within the viewport. Escape restores its trigger. |
+| `ui-states` | [Control states](../../artifacts/engineer-designs.html#ui-states) | Tab for focus, hover for help, and hold a button to inspect pressed feedback. |
+| `skills-retry` | [Skills · Atlas](../../artifacts/engineer-designs.html#skills-retry) | Show which library is unavailable and retain the query. |
+| `memory-denied` | [Memory · Atlas](../../artifacts/engineer-designs.html#memory-denied) | Keep proposed edits when write permission is denied. |
+| `usage-narrow` | [Usage · Atlas](../../artifacts/engineer-designs.html#usage-narrow) | Long model labels wrap before the value. |
+| `update-failed` | [Update interrupted](../../artifacts/engineer-designs.html#update-failed) | Keep a safe retry and an exit when offline. |
+
+## Panels · Pass 617
+
+| Frame | View | Interaction |
+|---|---|---|
+| `panel-resize` | [Resize files](../../artifacts/engineer-designs.html#panel-resize) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
+| `panel-maximized` | [Files · maximized](../../artifacts/engineer-designs.html#panel-maximized) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
+| `panel-overlay` | [Files · overlay](../../artifacts/engineer-designs.html#panel-overlay) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
+| `panel-recovery` | [Files · retry](../../artifacts/engineer-designs.html#panel-recovery) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
+| `panel-closed` | [Files closed](../../artifacts/engineer-designs.html#panel-closed) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
+| `panel-mismatch` | [Pinned preview](../../artifacts/engineer-designs.html#panel-mismatch) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |

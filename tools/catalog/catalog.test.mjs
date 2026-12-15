@@ -487,7 +487,7 @@ test("Code file actions target an open Chat on the same checkout and keep the dr
   assert.match(code, /data-path="src\/settings.ts" data-dirty/);
   assert.match(code, /removable path without sending/);
   assert.match(code, /status bar and checkout picker follow external branch changes/);
-  assert.match(chat, /aria-label="Message"[^>]*>Check dark mode too<\/textarea>/);
+  assert.match(chat, /aria-label="Message Chief of Staff"[^>]*>Check dark mode too<\/textarea>/);
 });
 
 test("Chat keeps decisions, delivery state and interruption controls in scope", () => {
@@ -527,4 +527,62 @@ test("Crew preferences distinguish device permission from the five alert choices
   assert.match(crew, /role="status".*Notifications are blocked by your computer/);
   assert.match(crew, /Crew notifications are off. Items still appear in Inbox/);
   assert.doesNotMatch(crew, /Decision notifications/);
+});
+
+test("Global decision counts, project scope and stale results stay distinct", () => {
+  const global = frames.get("inbox");
+  assert.match(global, /data-count>2<.*All projects.*Needs a decision.*Allow the test run.*Atlas docs.*Without a project.*Paused/s);
+  assert.match(frames.get("inbox-project"), /value="inbox-project" selected>Atlas/);
+  assert.doesNotMatch(frames.get("inbox-project"), /Unblock the documentation check/);
+  assert.match(frames.get("inbox-empty"), /data-count>1<.*No decisions waiting in this project/s);
+  assert.match(frames.get("inbox-checking"), /Checking for requests…/);
+  assert.match(frames.get("inbox-retry"), /Last checked.*Retry.*Allow the test run/s);
+  for (const key of ["inbox-checking", "inbox-retry"]) assert.doesNotMatch(frames.get(key), /No decisions waiting/);
+  assert.match(frames.get("inbox-paused"), /data-count><.*Limit reset.*Resume/s);
+  assert.match(frames.get("inbox-resolved"), /No decision was sent/);
+});
+
+test("The workspace keeps Search chats, Focus and the file boundary reachable", () => {
+  for (const key of ["chat-live", "inbox", "work-reviews", "crew-team"]) {
+    assert.match(frames.get(key), /New chat.*Search chats.*⌘K.*Inbox.*Work.*Pinned.*Archived chats/s);
+  }
+  assert.match(frames.get("chat-collapsed"), /Expand sidebar.*New chat.*Search chats.*Inbox/s);
+  assert.match(frames.get("chat-focus"), /Exit Focus/);
+  for (const key of ["search-chats", "search-empty", "search-narrow"]) assert.match(frames.get(key), /role="dialog" aria-label="Search chats"/);
+  for (const key of ["panel-resize","panel-maximized","panel-closed","panel-overlay","panel-recovery"]) {
+    assert.match(frames.get(key), /role="separator" tabindex="0" aria-label="Resize files"/);
+    assert.match(frames.get(key), /Check dark mode too/);
+  }
+  assert.match(frames.get("panel-mismatch"), /Pinned from Atlas docs/);
+  assert.doesNotMatch(frames.get("panel-mismatch"), /Open in Code/);
+  assert.match(frames.get("code-diff-error"), /Couldn’t read the diff.*Retry/s);
+  assert.match(engineering, /--boundary:180ms/);
+});
+
+test("Only Chief of Staff receives Chat messages and delegated records remain read-only", () => {
+  for (const [id, frame] of frames) {
+    assert.doesNotMatch(frame, /Solo ⌄|Team ⌄|Use Solo|New team chat|Message (?:Reviewer|Builder|QA|Researcher|Designer)/, id);
+    for (const [, composer] of frame.matchAll(/<div class="composer-box">([\s\S]*?)<\/textarea>/g)) {
+      assert.match(composer, /aria-label="Message Chief of Staff"/, id);
+    }
+  }
+  assert.match(frames.get("chat-empty"), /Chief of Staff.*Ask Chief of Staff…/s);
+  assert.match(frames.get("crew-worker-record"), /Delegated by Chief of Staff.*Evidence.*href="#chat-chief-context">Ask Chief of Staff/s);
+  assert.doesNotMatch(frames.get("crew-worker-record"), /textarea|>Send</);
+  for (const key of ["chat-chief-context", "chat-chief-narrow"]) {
+    assert.match(frames.get(key), /Reviewer · settings.ts · Atlas.*Remove review context.*Message Chief of Staff.*Check dark mode too/s);
+  }
+});
+
+
+test("The Chief face and configuration stay beside the composer before and after the first message", () => {
+  for (const key of ["chat-empty", "chat-solo", "chat-live", "narrow-chat", "chat-chief-context"]) {
+    assert.match(frames.get(key), /class="chief-contact".*width="28".*aria-label="Chief of Staff".*Sonnet 4.6 · Medium.*Chief of Staff settings.*class="composer-box"/s);
+  }
+  assert.match(frames.get("chief-settings"), /Model.*Sonnet 4.6.*Effort.*Medium/s);
+  for (const key of ["chat-chief-loading", "chat-chief-unavailable"]) {
+    assert.match(frames.get(key), /Chief of Staff settings.*Message Chief of Staff.*disabled aria-label="Send"/s);
+    assert.doesNotMatch(frames.get(key), /Sonnet|Medium/);
+  }
+  assert.match(frames.get("chat-chief-unavailable"), /Configuration unavailable.*Retry/s);
 });

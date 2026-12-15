@@ -18,11 +18,36 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Separate Crew setup, activity and status hubs | crew-team, crew-setup and inbox |
 | Settings presets and specialist pages | preferences, project-settings and account |
 
+## Desktop quality review
+
+The previous [merged gallery](https://github.com/orbyn-dev/orbyn-designs/blob/c64a2a10/artifacts/engineer-designs.html) provides the before state. These examples show the proposed changes. A gallery link simulates navigation. No preview approves a request, grants trust or writes a file.
+
+| Area | Default | Constrained | Recovery |
+|---|---|---|---|
+| Chat | chat-live | chat-collapsed, narrow-chat | chat-recovery |
+| Search chats | search-chats | search-narrow | search-empty |
+| Decisions | inbox, inbox-project | inbox-narrow | inbox-retry, inbox-checking, inbox-resolved |
+| Preview | panel-resize | panel-overlay | panel-recovery, panel-mismatch |
+| Crew | crew-team | crew-setup-narrow | crew-evidence-missing |
+| Code | code-editor | narrow-code | code-recent, code-diff-error |
+| Preferences | preferences | settings-notice | preferences-unsaved |
+| Data | skills, memory, account | usage-narrow | skills-retry, memory-denied |
+
+Try the Files example with a draft. Select Inbox, change the scope to Atlas docs, inspect Morning checks, return to Inbox and choose Return to chat. The same Atlas textarea and reading position remain mounted. Confirming a request requires its current version. Checking and unavailable states keep uncertainty visible. Only requests requiring a decision contribute to the global count.
+
+Use ⌘K or Ctrl+K to search, Enter to open the first match and Escape to restore the caller. Keep Find local to the document. Use the slim 48 px rail when collapsed. Use 28–32 px desktop targets with a 24 px minimum, and aim for 44 px on touch. In the file panel, drag the separator, use arrow keys with optional Shift or double-click to reset. The width cap reserves 360 px for reading and 8 px for separation. Resizing the window keeps the preferred width. The shared edge travels for 180 ms and reverses from its current position. Reduce motion changes layout immediately. Closing disables the pane immediately and restores focus. Keep edited files recoverable across closure.
+
+## One conversation owner
+
+New chat always starts a Chief of Staff session. Only Chief of Staff receives messages. The Chief of Staff face stays beside the composer before the first message and during the conversation. The saved model and effort in `chief-settings` match the new session. Keep drafting possible while configuration loads or fails. Keep Send unavailable until both values are known and offer a retry and Settings on failure. The historic `chat-solo` URL still shows first send. There is no mode chooser. Linked chats are also Chief of Staff sessions.
+
+Open `crew-worker-record` from Activity to review the delegated task, evidence and parent. Ask Chief of Staff brings the review into `chat-chief-context` or `chat-chief-narrow`. Keep the existing parent draft intact, attach the worker and file as removable context and focus the composer. No action sends a message automatically. Worker faces show progress, handoffs and historical evidence only.
+
 ## Interaction contract
 
-Chat uses a 248 px sidebar and a 760 px reading measure. Code starts from a checkout and keeps its 44 px activity rail separate from its 252 px tool pane. The workspace owns its own draft, selection, open buffers, scroll and focus. Work replaces the session list. Narrow panes close first and return focus to their trigger on Escape. Use native controls and platform shortcuts in the client.
+Chat uses a 260 px sidebar and a 760 px reading measure. Code starts from a checkout and keeps its 44 px activity rail separate from its 252 px tool pane. The workspace owns its own draft, selection, open buffers, scroll and focus. Inbox and Work keep the same navigation and project list. Narrow panes close first and return focus to their trigger on Escape. Use native controls and platform shortcuts in the client.
 
-The project picker keeps Skills and Memory scoped to the chosen project. Account & usage holds Usage. Archived chats remain reachable from Chat. Focus view temporarily hides navigation and restores the saved sidebar setting on exit.
+The project picker keeps Skills and Memory scoped to the chosen project. Account & usage holds Usage. Archived chats remain reachable from Chat. Focus view hides both optional panes for a conversation. Exit Focus restores their saved state without changing OS full screen.
 
 In chat-empty, the plus beside an empty project stays visible without hover. In code-editor, open settings.ts from Explorer and type immediately. Background refreshes leave focus alone. In preferences-access, the Connections & access group opens Providers first. Connections remains selectable and keeps its own direct route in the app.
 
