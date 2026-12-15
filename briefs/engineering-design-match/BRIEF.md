@@ -24,6 +24,8 @@ Chat uses a 248 px sidebar and a 760 px reading measure. Code starts from a chec
 
 The project picker keeps Skills and Memory scoped to the chosen project. Account & usage holds Usage. Archived chats remain reachable from Chat. Focus view temporarily hides navigation and restores the saved sidebar setting on exit.
 
+In chat-empty, the plus beside an empty project stays visible without hover. In code-editor, open settings.ts from Explorer and type immediately. Background refreshes leave focus alone. In preferences-access, the Connections & access group opens Providers first. Connections remains selectable and keeps its own direct route in the app.
+
 Closing the main desktop window hides it. Quitting checks edited tabs in every checkout, including background sessions. Cancel keeps all buffers open. Save all checks revisions, stops on conflict and preserves unsaved work. Discard applies to the listed edits only. Ordinary browser tabs use the browser’s own leave-page warning.
 
 Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Staff, Builder, Designer, Reviewer, QA and Researcher. Motion is additional information. A visible selected face at 28 px or larger can scan, type or inspect after 400 ms. A handoff lasts 360 ms once per new event. Waiting, hidden, historical and reduced-motion states stay still. Keep compact faces at 16 or 24 px legible with static expressions and text. A successful result settles for 180 ms. Failure stays actionable without shaking or looping.
@@ -32,7 +34,7 @@ Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Sta
 
 | Frame | View | Interaction |
 |---|---|---|
-| `chat-empty` | [New chat](../../artifacts/engineer-designs.html#chat-empty) | Start in a trusted folder with the composer ready. Team setup stays optional. |
+| `chat-empty` | [New chat](../../artifacts/engineer-designs.html#chat-empty) | Show the new chat plus on an empty project without hover. Start with the composer ready. Team setup stays optional. |
 | `chat-live` | [Live run](../../artifacts/engineer-designs.html#chat-live) | Expand the run for assignments. Typing reveals Queue alongside Stop. Thread menu → Details opens Activity with the thread’s pull requests. Linked threads opens a side chat. Tools → Library opens saved items when available. Back to Tools restores the engine report. Import and export use sample data only. |
 | `chat-solo` | [First message](../../artifacts/engineer-designs.html#chat-solo) | Dock the composer in 200 ms. Reveal the first reply once, then stream without animating individual words. |
 | `chat-queued` | [Queued follow-up](../../artifacts/engineer-designs.html#chat-queued) | Editing a queued message must preserve the live run and the other drafts. |
@@ -63,7 +65,7 @@ Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Sta
 | Frame | View | Interaction |
 |---|---|---|
 | `code-empty` | [No folder](../../artifacts/engineer-designs.html#code-empty) | Open or clone a folder without creating a conversation. |
-| `code-editor` | [Editor](../../artifacts/engineer-designs.html#code-editor) | The checkout owns tabs, dirty buffers, selection and scroll. Drag types.ts to tests or Checkout root, or use Rename or move. Refuse outside drags and moves with unsaved edits. Right-click a file for Open in an outside editor or Add to Chat. Both actions need an open chat on this checkout. Dropping on Chat also adds a removable path without sending unsaved text or the draft. The status bar and checkout picker follow external branch changes. |
+| `code-editor` | [Editor](../../artifacts/engineer-designs.html#code-editor) | Opening a file in Explorer puts the caret in the editor, ready to type. The checkout owns tabs, dirty buffers, selection and scroll. Drag types.ts to tests or Checkout root, or use Rename or move. Refuse outside drags and moves with unsaved edits. Right-click a file for Open in an outside editor or Add to Chat. Both actions need an open chat on this checkout. Dropping on Chat also adds a removable path without sending unsaved text or the draft. The status bar and checkout picker follow external branch changes. |
 | `code-search` | [Search and replace](../../artifacts/engineer-designs.html#code-search) | Inspect matches and the replacement diff before writing. |
 | `code-git` | [Source Control](../../artifacts/engineer-designs.html#code-git) | Review the selected diff and stage or unstage a file. Keep pending edits in the tree. |
 | `code-terminal` | [Terminal](../../artifacts/engineer-designs.html#code-terminal) | Open the checkout shell only on demand. It stays independent of conversations. |
@@ -132,7 +134,7 @@ Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Sta
 | `preferences-chat` | [Chat & Code](../../artifacts/engineer-designs.html#preferences-chat) | Search across six groups. Preserve edits and focus on return. |
 | `preferences-projects` | [Projects](../../artifacts/engineer-designs.html#preferences-projects) | Search across six groups. Preserve edits and focus on return. |
 | `preferences-crew` | [Crew & automation](../../artifacts/engineer-designs.html#preferences-crew) | Device notifications apply across projects. Turning them off keeps the five trigger choices. Only General requests permission. Recheck system access on return. |
-| `preferences-access` | [Connections & access](../../artifacts/engineer-designs.html#preferences-access) | Search across six groups. Preserve edits and focus on return. |
+| `preferences-access` | [Connections & access](../../artifacts/engineer-designs.html#preferences-access) | Connections & access opens Providers. Select Connections to manage connected services. |
 | `preferences-account` | [Account & usage](../../artifacts/engineer-designs.html#preferences-account) | Search across six groups. Preserve edits and focus on return. |
 | `preferences-unsaved` | [Save your changes?](../../artifacts/engineer-designs.html#preferences-unsaved) | Keep the current section open after a failed save or cancellation. |
 | `project-settings` | [Atlas](../../artifacts/engineer-designs.html#project-settings) | Manage the active checkout separately from account defaults. |

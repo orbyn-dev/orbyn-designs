@@ -170,6 +170,28 @@
       } else closeTools();
     };
   }
+  const emptyChat = document.querySelector("#chat-empty");
+  if (emptyChat) {
+    emptyChat.querySelector("[data-project-chat]").onclick = event => {
+      event.preventDefault();
+      emptyChat.querySelector(".drawer-open [data-drawer]")?.click();
+      emptyChat.querySelector(".composer-box textarea").focus();
+    };
+  }
+  const access = document.querySelector("#preferences-access");
+  if (access) {
+    const select = key => {
+      for (const tab of access.querySelectorAll("[data-access]")) tab.setAttribute("aria-pressed", String(tab.dataset.access === key));
+      for (const pane of access.querySelectorAll("[data-access-pane]")) pane.hidden = pane.dataset.accessPane !== key;
+    };
+    document.addEventListener("click", event => {
+      const tab = event.target.closest("[data-access]");
+      if (tab) select(tab.dataset.access);
+      else if (event.target.closest('a[href="#preferences-access"]')) select("0");
+      else return;
+      access.querySelector(".drawer-open [data-drawer]")?.click();
+    });
+  }
   const tree = document.querySelector("#code-editor .tree");
   if (tree) {
     const file = tree.querySelector("[data-movable]");
@@ -177,6 +199,11 @@
     const input = dialog.querySelector("input");
     const status = tree.querySelector("[role=status]");
     const editor = tree.closest(".app");
+    tree.querySelector("[data-dirty]").onclick = event => {
+      event.preventDefault();
+      editor.querySelector(".drawer-open [data-drawer]")?.click();
+      editor.querySelector("pre[contenteditable]").focus();
+    };
     const chat = editor.querySelector('.title a[href="#chat-live"]');
     const draft = document.querySelector("#chat-live .composer-box");
     const matches = () => draft && draft.closest(".app").dataset.checkout === editor.dataset.checkout;

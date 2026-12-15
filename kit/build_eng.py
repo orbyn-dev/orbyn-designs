@@ -106,12 +106,17 @@ def add(group, key, title, note, body, *, narrow=False, code=False, plain=False,
 
 
 def chat_nav(current):
+    project = link("Atlas", "project-settings", "", "folder")
+    if current:
+        project += (link("Remember notifications", "chat-live", "nested active")
+                    + link("Checkout states", "chat-history", "nested") + link("Prepare the beta", "chat-complete", "nested"))
+    else:
+        project = ('<div class="row">' + project + SPACER
+                   + '<a href="#chat-empty" data-project-chat aria-label="New chat in Atlas" title="New chat in Atlas">＋</a></div>')
     return ('<aside>' + link("New chat", "chat-empty", "", "new") + link("Search", "launcher", "", "search")
             + link("Inbox" + SPACER + "1", "inbox", "", "inbox")
             + '<details><summary>' + icon("work") + 'Work</summary>' + work_links("") + '</details>'
-            + link("Projects　⌄", "project-picker", "over") + link("Atlas", "project-settings", "", "folder")
-            + link("Remember notifications", "chat-live", "nested" + (" active" if current else ""))
-            + link("Checkout states", "chat-history", "nested") + link("Prepare the beta", "chat-complete", "nested")
+            + link("Projects　⌄", "project-picker", "over") + project
             + SPACER + link("Archived chats", "archive", "", "files") + link("Account", "account", "", "account") + link("Settings", "preferences", "", "settings") + '</aside>')
 
 
@@ -283,12 +288,16 @@ def chat(key):
             + composer(key, live, draft) + '</div>' + (thread_activity() + thread_tools() if key == "chat-live" else ""))
 
 
-def code_lines(lines):
+def code_lines(lines, editable=False):
     rendered = []
     for i, text in enumerate(lines, 1):
         cls = "added" if text.startswith("+") else "removed" if text.startswith("-") else ""
         syntax = re.sub(r"\b(import|from|export|function|const|return|boolean|type|true|false|undefined)\b", r"<i>\1</i>", escape(text))
-        rendered.append(f'<span class="{cls}"><em>{i}</em>{syntax}</span>')
+        number = "" if editable else f"<em>{i}</em>"
+        rendered.append(f'<span class="{cls}">{number}{syntax}</span>')
+    if editable:
+        return ('<pre role="textbox" aria-label="settings.ts" aria-multiline="true" spellcheck="false" '
+                'contenteditable="plaintext-only">' + "".join(rendered) + '</pre>')
     return '<pre>' + "".join(rendered) + '</pre>'
 
 
@@ -350,7 +359,7 @@ def code(key):
         }[key]
         buttons = [("Discard", "code-editor", "bad")] if key == "code-dirty" else []
         editor += box(title, copy, *buttons, ("Cancel", "code-editor"), (choice, "code-split" if key == "code-conflict" else "code-editor", "primary"))
-    editor += code_lines(DIFF if key in {"code-git", "code-conflict", "code-search"} else CODE)
+    editor += code_lines(DIFF if key in {"code-git", "code-conflict", "code-search"} else CODE, editable=key == "code-editor")
     split = ('<div class="secondary"><div class="tabs filetabs">' + link("types.ts　 ×", "code-editor", "active") + '</div>'
              + code_lines(["export type Preferences = {", "  enabled?: boolean", "}"]) + '</div>') if key == "code-split" else ""
     term = ""
@@ -434,7 +443,7 @@ def panel(key, title, content, nav="work", selected=""):
 
 def screens():
     for key, title, note in [
-        ("chat-empty", "New chat", "Start in a trusted folder with the composer ready. Team setup stays optional."),
+        ("chat-empty", "New chat", "Show the new chat plus on an empty project without hover. Start with the composer ready. Team setup stays optional."),
         ("chat-live", "Live run", "Expand the run for assignments. Typing reveals Queue alongside Stop. Thread menu → Details opens Activity with the thread’s pull requests. Linked threads opens a side chat. Tools → Library opens saved items when available. Back to Tools restores the engine report. Import and export use sample data only."),
         ("chat-solo", "First message", "Dock the composer in 200 ms. Reveal the first reply once, then stream without animating individual words."),
         ("chat-queued", "Queued follow-up", "Editing a queued message must preserve the live run and the other drafts."),
@@ -463,7 +472,7 @@ def screens():
         chat("chat-history") + '<div class="project-popup">' + picker + '</div>')
     for key, title, note in [
         ("code-empty", "No folder", "Open or clone a folder without creating a conversation."),
-        ("code-editor", "Editor", "The checkout owns tabs, dirty buffers, selection and scroll. Drag types.ts to tests or Checkout root, or use Rename or move. Refuse outside drags and moves with unsaved edits. Right-click a file for Open in an outside editor or Add to Chat. Both actions need an open chat on this checkout. Dropping on Chat also adds a removable path without sending unsaved text or the draft. The status bar and checkout picker follow external branch changes."),
+        ("code-editor", "Editor", "Opening a file in Explorer puts the caret in the editor, ready to type. The checkout owns tabs, dirty buffers, selection and scroll. Drag types.ts to tests or Checkout root, or use Rename or move. Refuse outside drags and moves with unsaved edits. Right-click a file for Open in an outside editor or Add to Chat. Both actions need an open chat on this checkout. Dropping on Chat also adds a removable path without sending unsaved text or the draft. The status bar and checkout picker follow external branch changes."),
         ("code-search", "Search and replace", "Inspect matches and the replacement diff before writing."),
         ("code-git", "Source Control", "Review the selected diff and stage or unstage a file. Keep pending edits in the tree."),
         ("code-terminal", "Terminal", "Open the checkout shell only on demand. It stays independent of conversations."),
@@ -543,6 +552,19 @@ def screens():
     for key, label, rows in PREFERENCES:
         content = "".join(line(name, value, "Change", "preferences-unsaved") for name, value in rows)
         note = "Search across six groups. Preserve edits and focus on return."
+        if key == "preferences-access":
+            sections = [
+                ("Providers", rows[:1]), ("Connections", rows[1:]),
+                ("Tools and connectors", [("Project tools", "Ask before use")]),
+                ("Browser", [("Browser profile", "Default")]), ("Secrets", [("Saved secrets", "None")]),
+            ]
+            buttons = "".join(f'<button data-access="{i}" aria-pressed="{str(i == 0).lower()}">{name}</button>'
+                              for i, (name, _) in enumerate(sections))
+            content = '<div class="tabs access" role="group" aria-label="Connections &amp; access">' + buttons + '</div>'
+            for i, (_, entries) in enumerate(sections):
+                content += f'<div data-access-pane="{i}"{"" if i == 0 else " hidden"}>'
+                content += "".join(line(name, value, "Change", "preferences-unsaved") for name, value in entries) + "</div>"
+            note = "Connections & access opens Providers. Select Connections to manage connected services."
         if key == "preferences-crew":
             content += device_notifications()
             note = ("Device notifications apply across projects. Turning them off keeps the five trigger choices. "

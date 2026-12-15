@@ -404,6 +404,15 @@ test("Engineering gallery, navigation, brief and focused views use one current i
   for (const theme of ["light", "dark", "dim"]) assert.ok(engineering.includes('.app[data-th="' + theme + '"]'));
 });
 
+test("Empty projects, Explorer focus and provider navigation stay discoverable", () => {
+  assert.match(frames.get("chat-empty"), /aria-label="New chat in Atlas"[^>]*>＋/);
+  assert.doesNotMatch(frames.get("chat-empty"), /Remember notifications/);
+  assert.match(frames.get("code-editor"), /role="textbox" aria-label="settings.ts"[^>]*contenteditable="plaintext-only"/);
+  const access = frames.get("preferences-access");
+  assert.match(access, /aria-pressed="true">Providers<.*aria-pressed="false">Connections</);
+  assert.match(access, /data-access-pane="0">.*Local provider.*data-access-pane="1" hidden>.*Remote devices/);
+});
+
 test("Checkout owns Code, including terminal, search, split and recovery", () => {
   for (const state of ["empty", "editor", "search", "git", "terminal", "split", "dirty", "stale", "conflict", "disconnected", "readonly"]) {
     const frame = frames.get("code-" + state);

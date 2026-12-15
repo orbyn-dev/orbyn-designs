@@ -113,3 +113,8 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
 .device-alerts li{padding:9px 12px;gap:2px 16px}
 .device-alerts li+li{border-top:1px solid var(--line)}
 @media(max-width:640px){.device-alerts,.device-alerts li{grid-template-columns:minmax(0,1fr);justify-items:start}.device-alerts li{gap:6px}.device-alerts ul{width:100%}}
+
+.app .tabs.access{flex-wrap:wrap;gap:2px}
+.app .access [aria-pressed=true]{background:var(--sel)}
+.app pre[contenteditable]{counter-reset:line;caret-color:var(--ink)}
+.app pre[contenteditable]>span::before{counter-increment:line;content:counter(line);display:inline-block;width:32px;color:var(--sub);user-select:none}

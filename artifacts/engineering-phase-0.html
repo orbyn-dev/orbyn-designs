@@ -117,6 +117,11 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
 .device-alerts li+li{border-top:1px solid var(--line)}
 @media(max-width:640px){.device-alerts,.device-alerts li{grid-template-columns:minmax(0,1fr);justify-items:start}.device-alerts li{gap:6px}.device-alerts ul{width:100%}}
 
+.app .tabs.access{flex-wrap:wrap;gap:2px}
+.app .access [aria-pressed=true]{background:var(--sel)}
+.app pre[contenteditable]{counter-reset:line;caret-color:var(--ink)}
+.app pre[contenteditable]>span::before{counter-increment:line;content:counter(line);display:inline-block;width:32px;color:var(--sub);user-select:none}
+
 .app[data-th="light"]{--reading:760px;--size:16px;--sidebar:248px;--rail:44px;--pane:252px;--leading:1.6;--delay:400ms;--launch:140ms;--response:120ms;--transfer:360ms;--settle:180ms;--dock:200ms;--coding:2400ms;--thinking:3200ms;--reviewing:2600ms;--side:#f9f9fa;--main:#ffffff;--ink:rgba(0, 0, 0, 0.90);--sub:rgba(0, 0, 0, 0.68);--sel:rgba(0, 0, 0, 0.06);--line:rgba(0, 0, 0, 0.065);--border:rgba(0, 0, 0, 0.08);--bubble:rgba(0, 0, 0, 0.048);--button:#111111;--composer:0 6px 20px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);--blue:#1d4ed8;--wait:#b45309;--bad:#c22020;--good:#046c4e;--addition:rgba(16, 185, 129, 0.10);--removal:rgba(239, 68, 68, 0.09);--designer:#db5e99;--qa:#eab308;--raise:rgba(0, 0, 0, 0.032);--button-ink:#ffffff;--chief:#f59e0b;--builder:#2563eb;--reviewer:#059669;--researcher:#7c3aed;}
 
 .app[data-th="dark"]{--reading:760px;--size:16px;--sidebar:248px;--rail:44px;--pane:252px;--leading:1.6;--delay:400ms;--launch:140ms;--response:120ms;--transfer:360ms;--settle:180ms;--dock:200ms;--coding:2400ms;--thinking:3200ms;--reviewing:2600ms;--side:#000000;--main:#0a0a0a;--ink:rgba(255, 255, 255, 0.94);--sub:rgba(255, 255, 255, 0.72);--sel:rgba(255, 255, 255, 0.085);--line:rgba(255, 255, 255, 0.075);--border:rgba(255, 255, 255, 0.10);--bubble:rgba(255, 255, 255, 0.07);--button:#ffffff;--composer:0 10px 28px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);--blue:#60a5fa;--wait:#fbbf24;--bad:#f87171;--good:#34d399;--addition:rgba(16, 185, 129, 0.14);--removal:rgba(239, 68, 68, 0.15);--designer:#db5e99;--qa:#eab308;--raise:rgba(255, 255, 255, 0.05);--button-ink:#000000;--chief:#fbbf24;--builder:#3b82f6;--reviewer:#10b981;--researcher:#8b5cf6;}
@@ -315,6 +320,28 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
       } else closeTools();
     };
   }
+  const emptyChat = document.querySelector("#chat-empty");
+  if (emptyChat) {
+    emptyChat.querySelector("[data-project-chat]").onclick = event => {
+      event.preventDefault();
+      emptyChat.querySelector(".drawer-open [data-drawer]")?.click();
+      emptyChat.querySelector(".composer-box textarea").focus();
+    };
+  }
+  const access = document.querySelector("#preferences-access");
+  if (access) {
+    const select = key => {
+      for (const tab of access.querySelectorAll("[data-access]")) tab.setAttribute("aria-pressed", String(tab.dataset.access === key));
+      for (const pane of access.querySelectorAll("[data-access-pane]")) pane.hidden = pane.dataset.accessPane !== key;
+    };
+    document.addEventListener("click", event => {
+      const tab = event.target.closest("[data-access]");
+      if (tab) select(tab.dataset.access);
+      else if (event.target.closest('a[href="#preferences-access"]')) select("0");
+      else return;
+      access.querySelector(".drawer-open [data-drawer]")?.click();
+    });
+  }
   const tree = document.querySelector("#code-editor .tree");
   if (tree) {
     const file = tree.querySelector("[data-movable]");
@@ -322,6 +349,11 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
     const input = dialog.querySelector("input");
     const status = tree.querySelector("[role=status]");
     const editor = tree.closest(".app");
+    tree.querySelector("[data-dirty]").onclick = event => {
+      event.preventDefault();
+      editor.querySelector(".drawer-open [data-drawer]")?.click();
+      editor.querySelector("pre[contenteditable]").focus();
+    };
     const chat = editor.querySelector('.title a[href="#chat-live"]');
     const draft = document.querySelector("#chat-live .composer-box");
     const matches = () => draft && draft.closest(".app").dataset.checkout === editor.dataset.checkout;
