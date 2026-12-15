@@ -22,10 +22,10 @@ const FILTER_OPTIONS: Array<{ value: StatusFilter; label: string }> = [
 ];
 
 const ARTIFACT_LABELS: Record<string, string> = {
-  "engineer-designs": "Designs",
-  "engineer-designs-2": "Designs 2",
-  "engineering-phase-0": "Phase 0",
-  "crew-designs": "Designs",
+  "engineer-designs": "Workspace",
+  "engineer-designs-2": "Work and preferences",
+  "engineering-phase-0": "Startup and recovery",
+  "crew-designs": "Project Crew",
   "crew-motion": "Motion",
   "planner-designs": "Designs",
   "planner-desktop-shell": "Desktop",

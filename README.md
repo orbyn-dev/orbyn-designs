@@ -28,6 +28,7 @@ git clone https://github.com/orbyn-dev/orbyn-designs.git
 cd orbyn-designs
 ```
 
+- **Rebuild Engineering:** Run `python3 kit/build_eng.py` to regenerate the five Engineering galleries and their [frame index](briefs/engineering-design-match/BRIEF.md).
 - **Browse a design page:** open any file under `artifacts/` directly in your browser (for example, `open artifacts/engineer-designs.html` on macOS or `xdg-open artifacts/engineer-designs.html` on Linux). Use the frame switcher and theme controls (`Light`, `Dark`, `Dim`) inside the page.
 - **Extract a single screen's HTML (Orbyn Engineering):**
   ```bash

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "version": "1.0.0",
+    "version": "2.0.0",
     "issue": "orbyn-dev/orbyn-designs#1030",
     "pillStyle": "borderless-soft-fill",
     "iconContract": {
@@ -246,7 +246,12 @@
       "inspector": 14,
       "pill": 999
     },
-    "sidebarWidth": 244,
+    "sidebarWidth": 248,
+    "readingWidth": 760,
+    "readingFontSize": 16,
+    "readingLineHeight": 1.6,
+    "codeRailWidth": 44,
+    "codePaneWidth": 252,
     "inspectorWidth": 380,
     "settingsContentMaxWidth": 680,
     "terminalHeaderHeight": 36,
@@ -288,22 +293,35 @@
       "disableLoops": true,
       "opacityFallbackMs": 120
     },
+    "engineering": {
+      "minimumAnimatedFacePx": 28,
+      "startDelayMs": 400,
+      "launchFadeMs": 140,
+      "revealMs": 180,
+      "dockMs": 200,
+      "responseMs": 120,
+      "handoffMs": 360,
+      "settleMs": 180,
+      "drawerMs": 180,
+      "pauseWhenHidden": true,
+      "replayHistory": false
+    },
     "botFaces": {
       "idle": {
         "properties": ["transform", "opacity"],
-        "durationMs": 4500,
+        "durationMs": 0,
         "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
-        "description": "Calm periodic eye blink without positional drift"
+        "description": "Static gaze"
       },
       "thinking": {
         "properties": ["transform", "opacity"],
         "durationMs": 3200,
         "easing": "ease-in-out",
-        "description": "Gentle horizontal eye scan and soft halo breath"
+        "description": "Gentle horizontal eye scan"
       },
       "coding": {
         "properties": ["transform", "opacity"],
-        "durationMs": 2000,
+        "durationMs": 2400,
         "easing": "ease-in-out",
         "description": "Focused micro-bob and rhythmic keystroke cadence"
       },
@@ -315,21 +333,21 @@
       },
       "waiting": {
         "properties": ["transform", "opacity"],
-        "durationMs": 2400,
+        "durationMs": 0,
         "easing": "ease-in-out",
-        "description": "Quiet attentive pause with gentle opacity pulse"
+        "description": "Static attention indicator"
       },
       "done": {
         "properties": ["transform", "opacity"],
-        "durationMs": 420,
+        "durationMs": 180,
         "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
         "description": "Crisp upward settle and calm resting state"
       },
       "failed": {
         "properties": ["transform", "opacity"],
-        "durationMs": 520,
-        "easing": "cubic-bezier(0.36, 0.07, 0.19, 0.97)",
-        "description": "Short horizontal micro-shake and lowered opacity"
+        "durationMs": 180,
+        "easing": "ease-out",
+        "description": "Settle into a persistent failure indicator"
       }
     }
   }
