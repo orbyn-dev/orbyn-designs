@@ -536,11 +536,11 @@ def screens():
          + line("3 checks passed","Latest revision · 4 minutes ago","Evidence","crew-verified")
          + line("1 unresolved comment","What happens when the stored value is false?","View diff","work-diff",face("reviewer")) + '</div></div>', selected="work-reviews")
     view("Work","work-diff","Review changes","Inspect the file at reading width and keep feedback beside the relevant lines.",
-         '<b>src/settings.ts</b>' + code_lines(DIFF) + person("reviewer", "Is an explicit false preserved?") + field("Reply","Yes, the nullish check preserves false.") + controls(("Open file","code-editor"),("Back to review","work-reviews")), selected="work-reviews")
+         '<b>src/settings.ts</b>' + code_lines(DIFF) + person("reviewer", "Is an explicit false preserved?") + field("Reply","Yes, false stays false.") + controls(("Open file","code-editor"),("Back to review","work-reviews")), selected="work-reviews")
     view("Work","work-review-failed","Checks unavailable","Retain the selected change while its status is unknown.",box("Couldn’t load checks","The remote connection timed out.",("Retry","work-reviews","primary")), selected="work-reviews")
     view("Work","work-issues","Reset on restart","Keep the issue description, discussion and next action together.",
          '<p>#29 · Open</p><p>After a restart, my notification setting returns to the team default.</p>' + line("Steps to reproduce", "Turn off notifications. Reopen Atlas.") + controls(("Comment","work-issue-comment"),("Start a chat","chat-empty","primary")), selected="work-issues")
-    view("Work","work-issue-comment","Add a comment","Keep the draft if posting fails.",field("Comment on #29","I can reproduce this on a fresh profile.") + controls(("Cancel","work-issues"),("Post comment","work-issues","primary")), selected="work-issues")
+    view("Work","work-issue-comment","Add a comment","Keep the draft if posting fails.",field("Comment on #29","I see this on a new profile.") + controls(("Cancel","work-issues"),("Post comment","work-issues","primary")), selected="work-issues")
     view("Work","work-scheduled","Morning checks","Show the checkout, cadence and authority before allowing edits.",
          line("Next run","Monday · 09:00 Australia/Melbourne") + line("Scope","Atlas · main · Read only") + line("Task","Report failing checks to Inbox") + controls(("Edit schedule","work-schedule-edit","primary"),), selected="work-scheduled")
     view("Work","work-schedule-edit","Edit schedule","Confirm the local time zone and permissions for unattended work.",
@@ -576,7 +576,7 @@ def screens():
          line("Checkout","~/Projects/Atlas · main","Switch","switch-project") + line("Project guidance","2 active skills","Manage","skills") + line("Memory","Saved on this device","Review","memory"),"project")
     view("Settings","account","Account and usage","Show actual capacity and an actionable connection error near model selection.",
          line("Personal","68% remaining · resets Monday") + line("Local provider","Connected") + line("Remote provider","Session expired","Reconnect","sign-in"),"project")
-    for key,title,value in [("skills","Skills","Check keyboard access before handoff."),("memory","Memory","Keep explicit notification choices.")]:
+    for key,title,value in [("skills","Skills","Check keyboard access."),("memory","Memory","Keep explicit notification choices.")]:
         view("Specialists",key,title,"Keep project scope, source and save destination visible while editing.",
              line("Atlas · Project only","Updated today · Local file") + field("Instruction",value) + controls(("Cancel","project-settings"),("Save to Atlas","project-settings","primary")),"project")
     view("Specialists","preview-devices","Devices","Lead with target identity and capture scope. Request control separately.",
