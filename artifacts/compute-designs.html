@@ -367,6 +367,18 @@ section>p{margin:0;color:var(--ink2);max-width:80ch}
 .c593-probe.bad{border-color:var(--red);background:var(--red-bg);color:var(--t1)}
 .c593-handoff{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:12px;background:var(--raise);border:1px solid var(--line2)}
 .c593-handoff-left{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
+
+.app.web-grant{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-width:0;height:auto;min-height:380px;padding:clamp(12px,4vw,44px);overflow-wrap:anywhere}
+.web-grant p{margin:0;color:var(--t2)}
+.web-grant :is(.btn,.ghost){white-space:normal;text-align:center;justify-content:center;min-height:36px;height:auto;padding:8px 12px}
+.web-grant .sheet{width:min(100%,920px);border:1px solid var(--line2);border-radius:12px;flex:none;overflow:visible}
+.web-grant .sheet.connect{width:min(100%,460px);gap:14px;padding:20px}
+.web-grant .ph,.web-grant .pad{padding:16px}
+.web-grant .pad{padding-top:0;overflow:visible}
+.web-grant .kv{height:auto;flex-wrap:wrap;color:var(--t2);gap:4px 12px}
+.web-grant .kv>*{min-width:0;white-space:normal}
+.web-grant .grid4{grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr))}
+.web-grant .stat small{color:var(--t2)}
 </style>
 </head>
 <body>
@@ -462,7 +474,7 @@ section>p{margin:0;color:var(--ink2);max-width:80ch}
         <a href="#compute-jobs-run-modal">Run Encrypted Job</a>
         <a href="#compute-settings-account">Settings: Account</a>
         <a href="#compute-settings-appearance-mcp">Settings: Appearance &amp; MCP</a>
-        <a href="#compute-web-dashboard">Web Dashboard</a>
+        <a href="#compute-web-sign-in">Web sign-in</a><a href="#compute-web-readonly-fleet">Read-only fleet</a><a href="#compute-web-readonly-jobs">Read-only jobs</a><a href="#compute-web-dashboard">Advanced connection</a>
         <a href="#compute-job-snapshot-lineage">Jobs · Snapshot lineage</a>
         <a href="#compute-bisect-timeline">Jobs · Fleet bisect</a>
         <a href="#compute-telemetry-cache-layers">This Machine · Cache layers</a>
@@ -1106,9 +1118,67 @@ test result: ok. 2 passed; 0 failed; 0 ignored</pre>
 
   <p class="group-h">Web Dashboard Mode</p>
 
-  <section id="compute-web-dashboard">
-    <h2>Web Dashboard (`runtimeMode = "web"`)<span class="pill beta">Beta</span></h2>
-    <p>Same Vite bundle served by `compute-hub`. Lands on `Fleet` (`This Machine`, `+ Run Encrypted Job`, and `Shell` hidden). Uses an in-memory ephemeral Bearer token cleared on tab close and shows the E2E local-decrypt notice in Jobs.</p>
+  <section id="compute-web-sign-in">
+  <h2>Web sign-in</h2>
+  <p>On a registered web origin, Settings offers Account sign-in first. Expand the advanced option to enter a session manually.</p>
+  <div class="stage"><div class="app web-grant">
+    <div class="sheet connect">
+      <b>Connect Web Dashboard</b>
+      <span class="btn">Sign in with Orbyn</span>
+      <p>Read-only access for 15 minutes. Sign in again after a reload.</p>
+      <span>▸ Advanced connection with a session token</span>
+    </div>
+  </div></div>
+</section>
+<section id="compute-web-readonly-fleet">
+  <h2>Read-only fleet</h2>
+  <p>After approval, Fleet shows queue capacity and the role and status of each node.</p>
+  <div class="stage"><div class="app web-grant">
+    <div class="sheet">
+      <div class="ph"><h3>Fleet</h3><div class="acts"><span class="pillx">Read only</span><span class="ghost">Refresh</span></div></div>
+      <div class="pad">
+        <div class="grid4">
+          <div class="stat"><small>Queue</small><b>Active</b></div>
+          <div class="stat"><small>Queued jobs</small><b>2</b></div>
+          <div class="stat"><small>Active nodes</small><b>2</b></div>
+          <div class="stat"><small>Slots in use</small><b>3 / 4</b></div>
+        </div>
+        <div class="card">
+          <h3>Registered nodes</h3>
+          <div class="kv"><span>Node</span><b>Ready</b></div>
+          <div class="kv"><span>Both</span><b>Ready</b></div>
+          <div class="kv"><span>Node</span><b>Offline</b></div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</section>
+<section id="compute-web-readonly-jobs">
+  <h2>Read-only jobs</h2>
+  <p>Select a job ID to inspect its shards. Select it again to collapse the details.</p>
+  <div class="stage"><div class="app web-grant">
+    <div class="sheet">
+      <div class="ph"><h3>Jobs</h3><div class="acts"><span class="pillx">Read only</span><span class="ghost">Refresh</span></div></div>
+      <div class="pad">
+        <div class="grid4">
+          <div class="stat"><small>Queue</small><b>Active</b></div>
+          <div class="stat"><small>Queued jobs</small><b>2</b></div>
+          <div class="stat"><small>Active nodes</small><b>2</b></div>
+          <div class="stat"><small>Slots in use</small><b>3 / 4</b></div>
+        </div>
+        <div class="card">
+          <h3>Recent jobs</h3>
+          <div class="kv"><span class="ghost mono">00000000-0000-4000-8000-000000000001</span><span>Test · Running</span></div>
+          <div class="kv"><span>Shard 0 · Completed</span><span class="mono">Attempt 1/2 · 153 ms · exit 0 · cached</span></div>
+          <div class="kv"><span>Shard 1 · Running</span><span class="mono">Attempt 1/2</span></div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</section>
+<section id="compute-web-dashboard">
+    <h2>Web Dashboard · Advanced connection<span class="pill beta">Beta</span></h2>
+    <p>A manually supplied session opens Fleet (`This Machine`, `+ Run Encrypted Job`, and `Shell` hidden). Uses an in-memory ephemeral Bearer token cleared on tab close and shows the E2E local-decrypt notice in Jobs.</p>
     <div class="stage">
       <div class="app web">
         <div class="tb webbar"><div class="lights"><i></i><i></i><i></i></div><span class="urlb mono"><svg class="ic sm"><use href="#i-lock"/></svg>https://compute.orbyn.dev</span></div>
