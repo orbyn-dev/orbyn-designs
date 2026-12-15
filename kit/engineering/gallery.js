@@ -271,8 +271,128 @@
       access.querySelector(".drawer-open [data-drawer]")?.click();
     });
   }
+  const lessons = document.querySelector(".lesson-filters");
+  if (lessons) {
+    const draft = document.querySelector("[data-lesson-draft]");
+    const empty = document.querySelector("[data-lessons-empty]");
+    const add = lessons.querySelector("[data-add-lesson]");
+    const filters = lessons.querySelectorAll("[aria-pressed]");
+    for (const tab of filters) tab.onclick = () => {
+      for (const item of filters) item.setAttribute("aria-pressed", String(item === tab));
+      empty.textContent = tab === filters[0] ? "Nothing learned yet" : "No hidden lessons";
+    };
+    add.onclick = () => {
+      draft.hidden = false;
+      empty.hidden = lessons.hidden = true;
+      draft.querySelector("textarea").focus();
+    };
+    draft.querySelector("button").onclick = () => {
+      draft.hidden = true;
+      draft.querySelector("textarea").value = "";
+      empty.hidden = lessons.hidden = false;
+      add.focus();
+    };
+  }
+  function setupExplorer(files) {
+    const samples = files.querySelector("[data-samples]");
+    const folder = files.querySelector(".sample-folder");
+    const filter = folder.querySelector("input");
+    const entries = folder.querySelector("[data-entries]");
+    const more = folder.querySelector("[data-more]");
+    const total = folder.querySelector("[data-total]");
+    const names = Array.from({length: 1206}, (_, i) => "case-" + String(i + 1).padStart(4, "0") + ".ts");
+    function appendPage(reset) {
+      if (reset) entries.replaceChildren();
+      const matches = names.filter(name => name.includes(filter.value.trim().toLowerCase()));
+      const limit = Math.min(matches.length, 1000);
+      const start = entries.childElementCount;
+      for (const name of matches.slice(start, Math.min(start + 200, limit))) {
+        const row = document.createElement("button");
+        row.className = "nested file";
+        row.title = "fixtures/" + name;
+        row.textContent = name;
+        row.onclick = () => files.closest(".tree").querySelector("[role=status]").textContent = row.title;
+        entries.append(row);
+      }
+      const remaining = limit - entries.childElementCount;
+      more.hidden = !remaining;
+      more.textContent = "Show " + remaining + " more";
+      total.textContent = !matches.length ? "No files here" : !remaining && matches.length > limit ? limit.toLocaleString("en-US") + " of " + matches.length.toLocaleString("en-US") + " shown" : "";
+      if (!reset) entries.children[start]?.focus();
+    }
+    filter.oninput = () => appendPage(true);
+    more.onclick = () => appendPage(false);
+    samples.onclick = () => {
+      folder.hidden = !folder.hidden;
+      samples.setAttribute("aria-expanded", String(!folder.hidden));
+      samples.textContent = (folder.hidden ? "›" : "⌄") + "　fixtures";
+      if (!folder.hidden && !entries.childElementCount) appendPage(true);
+    };
+    for (const group of files.querySelectorAll("[data-folder]")) group.onclick = event => {
+      event.preventDefault();
+      const expanded = group.getAttribute("aria-expanded") !== "true";
+      group.setAttribute("aria-expanded", String(expanded));
+      if (group.dataset.folder) group.textContent = (expanded ? "⌄" : "›") + "　" + group.dataset.folder.slice(0, -1);
+      for (const item of files.querySelectorAll("[data-path]")) {
+        const parent = [...files.querySelectorAll("[data-folder]")].find(row => row.dataset.folder && item.dataset.path.startsWith(row.dataset.folder));
+        item.hidden = parent?.getAttribute("aria-expanded") === "false";
+      }
+      files.classList.toggle("root-closed", files.firstElementChild.getAttribute("aria-expanded") === "false");
+    };
+    files.onkeydown = event => {
+      const row = event.target;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const rows = [...files.querySelectorAll("[data-path],[aria-expanded],[data-entries] button")].filter(el => el.getClientRects().length);
+      const index = rows.indexOf(row);
+      if (index < 0) return;
+      const expanded = row.getAttribute("aria-expanded");
+      let target;
+      switch (event.key) {
+        case "ArrowDown": target = rows[index + 1]; break;
+        case "ArrowUp": target = rows[index - 1]; break;
+        case "Home": target = rows[0]; break;
+        case "End": target = rows.at(-1); break;
+        case "ArrowRight":
+          if (expanded === "false") row.click();
+          else if (expanded && (row === samples || rows[index + 1]?.dataset.path?.startsWith(row.dataset.folder) || row === rows[0])) target = rows[index + 1];
+          break;
+        case "ArrowLeft":
+          if (expanded === "true") row.click();
+          else target = folder.contains(row) ? samples : rows.find(el => el.dataset.folder && row.dataset.path?.startsWith(el.dataset.folder)) || rows[0];
+          break;
+        default: return;
+      }
+      event.preventDefault();
+      target?.focus();
+    };
+  }
   const tree = document.querySelector("#code-editor .tree");
   if (tree) {
+    const files = tree.querySelector(".checkout-files");
+    setupExplorer(files);
+    const jump = document.querySelector(".source-jump");
+    if (jump) jump.onclick = event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      location.hash = "code-editor";
+      display();
+      const app = tree.closest(".app");
+      app.querySelector(".drawer-open [data-drawer]")?.click();
+      const text = app.querySelector("pre[contenteditable]");
+      text.focus();
+      const line = text.children[Number(jump.dataset.line) - 1];
+      if (!line) return;
+      const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+      let offset = Number(jump.dataset.column) - 1;
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        if (offset <= node.length) {
+          window.getSelection().collapse(node, offset);
+          break;
+        }
+        offset -= node.length;
+      }
+    };
     const file = tree.querySelector("[data-movable]");
     const dialog = tree.querySelector("dialog");
     const input = dialog.querySelector("input");
@@ -341,9 +461,10 @@
       file.dataset.path = path;
       file.textContent = name;
       file.classList.toggle("file", !!folder.dataset.folder);
-      if (folder.dataset.folder === "tests/") folder.textContent = "⌄　tests";
+      if (folder.getAttribute("aria-expanded") === "false") folder.click();
+      file.hidden = false;
       if (folder.dataset.folder) folder.after(file);
-      else tree.querySelector("[data-move]").before(file);
+      else files.append(file);
       status.textContent = path;
     }
     tree.querySelector("[data-move]").onclick = () => {

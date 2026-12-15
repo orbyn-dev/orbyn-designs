@@ -429,6 +429,18 @@ test("Thread automations open Scheduled and nested pickers preserve focus", () =
   assert.match(frames.get("code-disconnected"), /terminal-head.*terminal-status.*href="#code-terminal">Reconnect/);
 });
 
+test("Explorer paging, checkout states, Chat links and empty lessons stay represented", () => {
+  const code = frames.get("code-editor");
+  assert.match(code, /200 rows at a time.*1,000 of 1,206 shown/);
+  assert.match(code, /aria-label="Checkout".*Missing.*Locked.*aria-label="Checkout files"/);
+  assert.match(code, /aria-label="Conflicted".*disabled data-change="deleted".*aria-label="Deleted"/);
+  assert.match(code, /Filter this folder.*Show 800 more/);
+  assert.match(frames.get("chat-live"), /href="#code-editor" data-line="7" data-column="25">settings.ts:7/);
+  const lessons = frames.get("preferences-crew");
+  assert.equal(lessons.match(/>Add a lesson<\/button>/g)?.length, 1);
+  assert.match(lessons, /All lessons.*Hidden \(over 50\).*Nothing learned yet/);
+});
+
 test("Checkout owns Code, including terminal, search, split and recovery", () => {
   for (const state of ["empty", "editor", "search", "git", "terminal", "split", "dirty", "stale", "conflict", "disconnected", "readonly"]) {
     const frame = frames.get("code-" + state);

@@ -134,3 +134,9 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
 .device-toolbar [aria-pressed=true]{background:var(--sel)}
 .app .inspect-tip{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;padding:10px 14px;background:var(--raise);border:1px solid var(--border);border-radius:12px;box-shadow:var(--composer)}
 .app .inspecting{cursor:crosshair}.app .inspecting :is(aside,.workarea) *{pointer-events:none}
+.app .source-jump{display:inline;text-decoration:underline;padding:0}
+.app .lesson-filters[hidden],.app .checkout-files [hidden],.app .checkout-files.root-closed>:not(:first-child){display:none}
+.app .lesson-filters [aria-pressed=true],.checkout-files [data-change=conflicted]{background:var(--sel)}
+.app .tree select{max-width:100%;border:1px solid var(--border);padding:6px;border-radius:7px}
+.app .tree>*{flex-shrink:0}.checkout-files button{width:100%;min-height:27px;padding:4px 8px}
+.checkout-files [data-change] b{margin-left:auto}.app .checkout-files [data-change=deleted]{opacity:1;color:var(--sub)}

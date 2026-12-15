@@ -274,7 +274,8 @@ def chat(key):
                     + '<p>Existing profiles can keep their current format. New profiles inherit the default until someone changes it.</p>'
                     + controls(("Copy selection", "chat-history"), ("Jump to latest ↓", "chat-live", "primary")))
     else:
-        content += '<p class="reply">I found the reset in <code>settings.ts</code>. I’ll keep explicit choices and use team defaults only for new profiles.</p>' + run(key)
+        source = '<a class="source-jump" href="#code-editor" data-line="7" data-column="25">settings.ts:7</a>' if key == "chat-live" else "settings.ts"
+        content += f'<p class="reply">I found the reset in <code>{source}</code>. I’ll keep explicit choices and use team defaults only for new profiles.</p>' + run(key)
     if key in {"chat-approval", "crew-waiting"}:
         content += (box("Allow the test run?" if not key == "crew-waiting" else "Read the fixture? · 1 of 2",
                         "QA wants to run <code>npm test</code> in Atlas. Project scripts can write files." if key == "chat-approval" else "Reviewer wants to read fixtures/settings.json in Atlas.",
@@ -331,13 +332,22 @@ def code(key):
             + link("›　tests", "code-search", "nested") + link("package.json", "code-search", "nested") + link("README.md", "code-split", "nested"))
     if key == "code-editor":
         pane = (
-            '<b class="over">EXPLORER</b><a href="#code-editor" data-folder="">Checkout root</a>'
-            '<a href="#code-editor" class="nested" data-folder="src/">⌄　src</a>'
+            '<select aria-label="Checkout"><option>Atlas · main</option><option disabled>Atlas docs · docs · Missing</option>'
+            '<option disabled>Atlas beta · beta · Locked</option></select>'
+            '<b class="over">EXPLORER</b><div role="group" aria-label="Checkout files" class="checkout-files">'
+            '<a href="#code-editor" data-folder="" aria-expanded="true">Checkout root</a>'
+            '<a href="#code-editor" class="nested" data-folder="src/" aria-expanded="true">⌄　src</a>'
             '<a href="#code-editor" class="nested file active" draggable="true" data-path="src/settings.ts" data-dirty>settings.ts　　　 M</a>'
             '<a href="#code-split" class="nested file" draggable="true" data-path="src/types.ts" data-movable>types.ts</a>'
-            '<a href="#code-search" class="nested" data-folder="tests/">›　tests</a>'
+            '<a href="#code-search" class="nested" data-folder="tests/" aria-expanded="false">›　tests</a>'
             '<a href="#code-search" class="nested" data-path="package.json">package.json</a>'
             '<a href="#code-split" class="nested" data-path="README.md">README.md</a>'
+            '<a href="#code-conflict" class="nested" data-path="preferences.ts" data-change="conflicted">'
+            'preferences.ts<b aria-label="Conflicted" title="Conflicted">!</b></a>'
+            '<button class="nested" disabled data-change="deleted"><s>obsolete.ts</s><b aria-label="Deleted" title="Deleted">D</b></button>'
+            '<button class="nested" data-samples aria-expanded="false">›　fixtures</button>'
+            '<div class="sample-folder" hidden><input class="field" aria-label="Filter this folder" placeholder="Filter this folder">'
+            '<div data-entries></div><button data-more>Show 800 more</button><p data-total class="sub" aria-live="polite"></p></div></div>'
             '<div popover class="file-actions" role="group" aria-label="File actions">'
             '<button data-outside>Open in an outside editor</button><button data-add-chat>Add to Chat</button></div>'
             '<button data-move>Rename or move</button><p role="status" class="sub"></p>'
@@ -480,7 +490,7 @@ def panel(key, title, content, nav="work", selected=""):
 def screens():
     for key, title, note in [
         ("chat-empty", "New chat", "Show the new chat plus on an empty project without hover. Start with the composer ready. Team setup stays optional."),
-        ("chat-live", "Live run", "Expand the run for assignments. Typing reveals Queue alongside Stop. Thread menu → Details shows pull requests and Automations. Manage scheduled tasks opens Scheduled directly. Linked threads opens a side chat. Tools → Library opens saved items when available. Back to Tools restores the engine report. Import and export use sample data only."),
+        ("chat-live", "Live run", "Open settings.ts:7 to focus Code at the linked location. A later click, typing or focus change takes priority. Expand the run for assignments. Typing reveals Queue alongside Stop. Thread menu → Details shows pull requests and Automations. Manage scheduled tasks opens Scheduled directly. Linked threads opens a side chat. Tools → Library opens saved items when available. Back to Tools restores the engine report. Import and export use sample data only."),
         ("chat-solo", "First message", "Dock the composer in 200 ms. Reveal the first reply once, then stream without animating individual words."),
         ("chat-queued", "Queued follow-up", "Editing a queued message must preserve the live run and the other drafts."),
         ("chat-attachments", "Attachments", "Review a local file and the draft before sending."),
@@ -508,13 +518,13 @@ def screens():
         chat("chat-history") + '<div class="project-popup">' + picker + '</div>')
     for key, title, note in [
         ("code-empty", "No folder", "Open or clone a folder without creating a conversation."),
-        ("code-editor", "Editor", "Opening a file in Explorer puts the caret in the editor, ready to type. The checkout owns tabs, dirty buffers, selection and scroll. Drag types.ts to tests or Checkout root, or use Rename or move. Refuse outside drags and moves with unsaved edits. Right-click a file for Open in an outside editor or Add to Chat. Both actions need an open chat on this checkout. Dropping on Chat also adds a removable path without sending unsaved text or the draft. The status bar and checkout picker follow external branch changes."),
+        ("code-editor", "Editor", "Opening a file in Explorer puts the caret in the editor, ready to type. Use arrows, Home and End to navigate. Expand fixtures for 200 rows at a time, up to 1,000 of 1,206 shown. Filter to reach the rest. A + after the total marks a lower bound. Drag types.ts to tests or Checkout root, or use Rename or move. Refuse outside drags and moves with unsaved edits. Right-click a file for Open in an outside editor or Add to Chat. Both actions need an open chat on this checkout. Dropping on Chat also adds a removable path without sending unsaved text or the draft. The status bar and checkout picker follow external branch changes."),
         ("code-search", "Search and replace", "Inspect matches and the replacement diff before writing."),
         ("code-git", "Source Control", "Review the selected diff and stage or unstage a file. Keep pending edits in the tree."),
         ("code-terminal", "Terminal", "Open the checkout shell only on demand. It stays independent of conversations."),
         ("code-split", "Split editors", "The second group opens on request. Collapse the split before clipping code."),
-        ("code-conflict", "File conflict", "Compare disk and local versions before overwriting either."),
-        ("code-stale", "Checkout recovery", "Show the update guidance only when the selected folder exists and the service returns no checkout revisions. Keep unsaved edits when a folder moves. Offer Open replacement folder only after verifying the new checkout."),
+        ("code-conflict", "File conflict", "Compare disk and local versions before overwriting either. Explorer highlights conflicts with ! and strikes through deleted files marked D."),
+        ("code-stale", "Checkout recovery", "Show the update guidance only when the selected folder exists and the service returns no checkout revisions. Label missing and locked checkouts in the picker and disable entries without a revision. Keep unsaved edits when a folder moves. Offer Open replacement folder only after verifying the new checkout."),
         ("code-dirty", "Close dirty file", "Keep the tab open until the user chooses how to handle unsaved changes."),
         ("code-quit", "Quit with edits", "Save all checks each revision. Discard needs an explicit choice. Cancel is focused by default."),
         ("code-quit-failed", "Quit blocked", "Leave the window open and list only unsaved files. Resolve disk conflicts in Code before retrying."),
@@ -618,8 +628,13 @@ def screens():
             note = "Connections & access opens Providers. Select Connections to manage connected services. At 1440 px and above the provider table gets up to 920 px to keep Version visible."
         if key == "preferences-crew":
             content += device_notifications()
+            content += ('<h2>Lessons</h2><div class="controls lesson-filters"><button aria-pressed="true">All lessons</button>'
+                        '<button aria-pressed="false">Hidden (over 50) · 0</button>'
+                        '<button class="primary" data-add-lesson>Add a lesson</button></div>'
+                        '<p data-lessons-empty>Nothing learned yet</p><div data-lesson-draft hidden>'
+                        '<label>Lesson<textarea class="field" maxlength="300" rows="3"></textarea></label><button>Cancel</button></div>')
             note = ("Device notifications apply across projects. Turning them off keeps the five trigger choices. "
-                    "Only General requests permission. Recheck system access on return.")
+                    "Only General requests permission. Recheck system access on return. Keep one Add a lesson action in the filter row when the list is empty.")
         view("Settings", key, label, note, content, "settings")
     view("Settings","preferences-unsaved","Save your changes?","Keep the current section open after a failed save or cancellation.",
          line("Reading width","760 px → 800 px") + controls(("Keep editing","preferences-chat"),("Discard","preferences"),("Save changes","preferences-chat","primary")),"settings")
