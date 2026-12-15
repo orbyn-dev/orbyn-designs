@@ -69,7 +69,7 @@ Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Sta
 | `code-terminal` | [Terminal](../../artifacts/engineer-designs.html#code-terminal) | Open the checkout shell only on demand. It stays independent of conversations. |
 | `code-split` | [Split editors](../../artifacts/engineer-designs.html#code-split) | The second group opens on request. Collapse the split before clipping code. |
 | `code-conflict` | [File conflict](../../artifacts/engineer-designs.html#code-conflict) | Compare disk and local versions before overwriting either. |
-| `code-stale` | [Removed root](../../artifacts/engineer-designs.html#code-stale) | Retain unsaved buffers when the root moves. Verify a replacement folder before writing. |
+| `code-stale` | [Checkout recovery](../../artifacts/engineer-designs.html#code-stale) | Show the update guidance only when the selected folder exists and the service returns no checkout revisions. Keep unsaved edits when a folder moves. Offer Open replacement folder only after verifying the new checkout. |
 | `code-dirty` | [Close dirty file](../../artifacts/engineer-designs.html#code-dirty) | Keep the tab open until the user chooses how to handle unsaved changes. |
 | `code-quit` | [Quit with edits](../../artifacts/engineer-designs.html#code-quit) | Save all checks each revision. Discard needs an explicit choice. Cancel is focused by default. |
 | `code-quit-failed` | [Quit blocked](../../artifacts/engineer-designs.html#code-quit-failed) | Leave the window open and list only unsaved files. Resolve disk conflicts in Code before retrying. |

@@ -38,6 +38,7 @@ ICONS = {
     "plus": "M4 12H20M12 4V20",
     "shield": "M12 2L21 6V12Q20 19 12 22Q4 19 3 12V6ZM8 12L11 15L16 10",
     "back": "M20 12H4M10 6L4 12L10 18",
+    "refresh": "M21 4V10H15M21 10A9 9 0 1 0 20 16",
 }
 
 
@@ -304,6 +305,15 @@ def code(key):
         ("files", "Explorer", "code-editor"), ("search", "Search files", "code-search"), ("branch", "Source Control", "code-git")]) + '</div>'
     if key == "code-empty":
         return rail + center("Open a folder", "Choose a workspace to start editing.", ("Open folder", "trust", "primary"), ("Clone repository", "clone"))
+    if key == "code-stale":
+        return (rail + '<div class="workarea"><div class="bar">'
+                + link(PROJECT, "switch-project", "", "folder") + SPACER
+                + glyph("refresh", "Refresh checkout", "code-editor") + '</div>'
+                '<div class="center"><h1>Checkout unavailable</h1>'
+                '<p>Code needs a service that provides checkout revisions. Refresh the checkout. '
+                'If this continues, update the Orbyn service.</p>'
+                '<p>Editing paused. Unsaved changes stay in this window.</p>'
+                + controls(("Choose folder", "switch-project")) + '</div></div>')
     pane = ('<b class="over">EXPLORER</b>' + link("⌄　ATLAS", "code-editor") + link("⌄　src", "code-editor", "nested")
             + link("settings.ts　　　 M", "code-editor", "nested file active") + link("types.ts", "code-split", "nested file")
             + link("›　tests", "code-search", "nested") + link("package.json", "code-search", "nested") + link("README.md", "code-split", "nested"))
@@ -332,10 +342,9 @@ def code(key):
                 + '<p class="over">Changes　1</p>' + link("types.ts　　　 M" + SPACER + "＋", "code-editor"))
     editor = ('<div class="tabs filetabs">' + link("settings.ts　 ●", "code-dirty", "active") + link("types.ts　 ×", "code-split") + link("＋", "code-search") + SPACER + link("Split", "code-split") + '</div>'
               + '<div class="crumb">Atlas　›　src　›　settings.ts　›　resolveSettings</div>')
-    if key in {"code-dirty", "code-stale", "code-conflict", "code-readonly"}:
+    if key in {"code-dirty", "code-conflict", "code-readonly"}:
         title, copy, choice = {
             "code-dirty": ("Save settings.ts before closing?", "The source file has unsaved edits.", "Save"),
-            "code-stale": ("Folder moved", "Editing paused. Your unsaved changes are still in this window.", "Locate folder"),
             "code-conflict": ("settings.ts changed on disk", "Compare the file on disk with your unsaved changes before saving.", "Compare files"),
             "code-readonly": ("Read-only checkout", "Your account can view these files. Saving and terminal access are unavailable.", "Check access"),
         }[key]
@@ -460,7 +469,7 @@ def screens():
         ("code-terminal", "Terminal", "Open the checkout shell only on demand. It stays independent of conversations."),
         ("code-split", "Split editors", "The second group opens on request. Collapse the split before clipping code."),
         ("code-conflict", "File conflict", "Compare disk and local versions before overwriting either."),
-        ("code-stale", "Removed root", "Retain unsaved buffers when the root moves. Verify a replacement folder before writing."),
+        ("code-stale", "Checkout recovery", "Show the update guidance only when the selected folder exists and the service returns no checkout revisions. Keep unsaved edits when a folder moves. Offer Open replacement folder only after verifying the new checkout."),
         ("code-dirty", "Close dirty file", "Keep the tab open until the user chooses how to handle unsaved changes."),
         ("code-quit", "Quit with edits", "Save all checks each revision. Discard needs an explicit choice. Cancel is focused by default."),
         ("code-quit-failed", "Quit blocked", "Leave the window open and list only unsaved files. Resolve disk conflicts in Code before retrying."),

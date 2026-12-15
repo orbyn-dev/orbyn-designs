@@ -419,6 +419,16 @@ test("Checkout owns Code, including terminal, search, split and recovery", () =>
   assert.match(frames.get("project-picker"), /#skills[\s\S]*#memory/);
 });
 
+test("Checkout compatibility guidance stays in recovery with editing paused", () => {
+  const recovery = frames.get("code-stale");
+  assert.match(recovery, /aria-label="Refresh checkout".*Checkout unavailable/s);
+  assert.match(recovery, /Editing paused\. Unsaved changes stay in this window\./);
+  assert.match(recovery, /href="#switch-project">Choose folder<\/a>/);
+  assert.doesNotMatch(recovery, /class="editor"|>Open replacement folder<\/a>/);
+  const guidance = "Code needs a service that provides checkout revisions. Refresh the checkout. If this continues, update the Orbyn service.";
+  assert.deepEqual([...frames.keys()].filter(id => frames.get(id).includes(guidance)), ["code-stale"]);
+});
+
 test("Code file actions target an open Chat on the same checkout and keep the draft unsent", () => {
   const code = frames.get("code-editor");
   const chat = frames.get("chat-live");
