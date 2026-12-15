@@ -7,8 +7,8 @@
     context.querySelector("button").onclick = () => { context.hidden = true; draft.focus(); };
     draft.addEventListener("input", () => { if (parentDraft) parentDraft.value = draft.value; });
   }
-  for (const link of document.querySelectorAll('.app a[href="#chat-chief-context"]')) link.onclick = () => {
-    const context = document.querySelector("#chat-chief-context .worker-context");
+  for (const link of document.querySelectorAll('.app a[href="#chat-chief-context"], .app a[href="#chat-side-context"]')) link.onclick = () => {
+    const context = document.querySelector(link.hash + " .worker-context");
     if (!context) return;
     context.hidden = false;
     if (parentDraft) context.parentElement.querySelector("textarea").value = parentDraft.value;

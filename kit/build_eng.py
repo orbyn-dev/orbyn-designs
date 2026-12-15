@@ -275,16 +275,14 @@ def thread_activity():
         '<details><summary>Automations</summary>'
         + line("Morning checks", "Weekdays at 09:00", "Edit", "work-schedule-edit")
         + link("Manage scheduled tasks", "work-scheduled") + '</details></div>'
-        '<div data-content="linked"><div data-empty-family><h3>No linked threads</h3>'
-        '<p>Start a linked Chief of Staff session without changing the parent draft.</p>'
-        '<button class="primary" data-side-chat>Start a linked thread</button></div>'
-        '<div data-side-link hidden><button>Side chat · Remember notifications</button></div></div>'
+        '<div data-content="linked"><div data-empty-family hidden><h3>No linked threads</h3>'
+        '<p>Related work will appear here when Chief of Staff delegates a task.</p></div>'
+        '<div data-side-link><button>Side chat · Remember notifications</button></div></div>'
         '<div data-content="side"><h3>Side chat</h3>' + side_actions()
-        + line("Remember notifications", "Parent thread") + face("chief", "", 28) + '<label>Message Chief of Staff<textarea class="field" rows="3"></textarea></label></div></div>'
-        '<div class="workarea standalone-side" hidden><div class="bar"><strong>Side chat</strong></div>' + side_actions()
+        + line("Remember notifications", "Parent thread") + link("Ask Chief of Staff", "chat-side-context") + '</div></div>'
+        '<div class="workarea standalone-side" hidden><div class="bar"><strong>Side chat</strong><small>Read only</small></div>' + side_actions()
         + '<div class="scroll"><div class="measure copy"><p class="user">What happens to existing profiles?</p>'
-        '<p><b>Chief of Staff</b> · They keep their saved choices.</p></div></div><div class="composer">'
-        + face("chief", "", 28) + '<label>Message Chief of Staff<textarea class="field" rows="2"></textarea></label></div></div>'
+        '<p>They keep their saved choices.</p>' + link("Ask Chief of Staff", "chat-side-context") + '</div></div></div>'
     )
 
 
@@ -533,7 +531,7 @@ def screens():
         ("chat-empty", "New chat", "Show the new chat plus on an empty project without hover. Start with the composer ready. Every new chat starts a Chief of Staff session."),
         ("chat-chief-loading", "Loading Chief of Staff", "The draft remains editable. Wait for the configured model and effort before sending."),
         ("chat-chief-unavailable", "Chief of Staff settings unavailable", "Keep the draft, offer Retry and Settings, and never substitute another model."),
-        ("chat-live", "Live run", "Open settings.ts:7 to focus Code at the linked location. A later click, typing or focus change takes priority. Expand the run for assignments. Typing reveals Queue alongside Stop. Thread menu → Details shows pull requests and Automations. Manage scheduled tasks opens Scheduled directly. Activity → Linked threads opens a side chat. In a standalone chat, Bring back, Delete and Close sit below the header. Bring back needs a used chat and an idle parent. Tools → Library opens saved items when available. Back to Tools restores the engine report. Menus inside a modal stay above its content and keep focus in that dialog. Import and export use sample data only."),
+        ("chat-live", "Live run", "Open settings.ts:7 to focus Code at the linked location. A later click, typing or focus change takes priority. Expand the run for assignments. Typing reveals Queue alongside Stop. Thread menu → Details shows pull requests and Automations. Manage scheduled tasks opens Scheduled directly. Activity → Linked threads opens a read-only side record. Ask Chief of Staff attaches it to the parent draft. In a standalone chat, Bring back, Delete and Close sit below the header. Bring back needs a used chat and an idle parent. Tools → Library opens saved items when available. Back to Tools restores the engine report. Menus inside a modal stay above its content and keep focus in that dialog. Import and export use sample data only."),
         ("chat-solo", "First message", "Dock the composer in 200 ms. Reveal the first reply once, then stream without animating individual words."),
         ("chat-queued", "Queued follow-up", "Editing a queued message must preserve the live run and the other drafts."),
         ("chat-attachments", "Attachments", "Review a local file and the draft before sending."),
@@ -559,6 +557,8 @@ def screens():
             chat("chat-history").replace('<div class="composer-box">', '<div class="composer-box"><div class="worker-context">' + face("reviewer")
                 + '<span>Reviewer · settings.ts · Atlas</span><button aria-label="Remove review context">×</button></div>')
                 .replace('placeholder="Ask Chief of Staff…"></textarea>', 'placeholder="Ask Chief of Staff…">Check dark mode too</textarea>'), narrow=narrow)
+    add("Chat", "chat-side-context", "Ask about a previous side chat", "Open a read-only side record through Details. The question belongs in its parent chat.",
+        chat("chat-history").replace('<div class="composer-box">', '<div class="composer-box"><div class="worker-context"><span>Side chat · Remember notifications</span><button aria-label="Remove side chat context">×</button></div>'))
     picker = (field("Search projects", "") + line("No project", "Chat without folder access", "Select", "chat-unscoped") + line("Atlas", "Local · main", "Select", "chat-live")
               + line("Atlas docs", "Local · draft", "Select", "chat-history") + '<div class="over">Atlas</div>'
               + controls(("Skills", "skills"), ("Memory", "memory")))

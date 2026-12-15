@@ -39,7 +39,7 @@ Use ⌘K or Ctrl+K to search, Enter to open the first match and Escape to restor
 
 ## One conversation owner
 
-New chat always starts a Chief of Staff session. Only Chief of Staff receives messages. The Chief of Staff face stays beside the composer before the first message and during the conversation. The saved model and effort in `chief-settings` match the new session. Keep drafting possible while configuration loads or fails. Keep Send unavailable until both values are known and offer a retry and Settings on failure. The historic `chat-solo` URL still shows first send. There is no mode chooser. Linked chats are also Chief of Staff sessions.
+New chat always starts a Chief of Staff session. Only Chief of Staff receives messages. The Chief of Staff face stays beside the composer before the first message and during the conversation. The saved model and effort in `chief-settings` match the new session. Keep drafting possible while configuration loads or fails. Keep Send unavailable until both values are known and offer a retry and Settings on failure. The historic `chat-solo` URL still shows first send. There is no mode chooser. Earlier side chats remain read-only. Ask Chief of Staff opens the parent draft with the record attached. No action starts a new side chat.
 
 Open `crew-worker-record` from Activity to review the delegated task, evidence and parent. Ask Chief of Staff brings the review into `chat-chief-context` or `chat-chief-narrow`. Keep the existing parent draft intact, attach the worker and file as removable context and focus the composer. No action sends a message automatically. Worker faces show progress, handoffs and historical evidence only.
 

@@ -444,6 +444,8 @@ test("Explorer paging, checkout states, Chat links and empty lessons stay repres
 test("Side chat actions follow the header and terminal selection shares the status slot", () => {
   const chat = frames.get("chat-live");
   assert.match(chat, /standalone-side.*<strong>Side chat<.*Side chat actions.*Bring back.*Delete.*Close Side chat/);
+  assert.doesNotMatch(chat, /Start a linked thread|data-side-chat|standalone-side.*<textarea/s);
+  assert.match(chat, /standalone-side.*Read only.*href="#chat-side-context">Ask Chief of Staff/s);
   assert.match(chat, /Delete this side chat.*Its messages are removed. The thread is not changed/);
   assert.match(chat, /dialog aria-label="New item".*Kind<select/);
   const terminal = frames.get("code-terminal");

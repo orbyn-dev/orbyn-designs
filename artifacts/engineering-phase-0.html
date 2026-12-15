@@ -311,27 +311,19 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
     };
     for (const tab of tabs) tab.onclick = () => select(tab.dataset.view);
     const linked = activity.querySelector("[data-side-link]");
-    function openSideChat() {
-      activity.querySelector("[data-empty-family]").hidden = true;
-      linked.hidden = false;
-      select("side");
-      activity.querySelector("textarea").focus();
-    }
-    activity.querySelector("[data-side-chat]").onclick = openSideChat;
     const parent = menu.closest(".workarea");
     const standalone = activity.nextElementSibling;
     linked.querySelector("button").onclick = () => {
       activity.hidden = parent.hidden = true;
       standalone.hidden = false;
-      standalone.querySelector("textarea").focus();
+      standalone.querySelector("[data-close-side]").focus();
     };
     for (const view of [activity, standalone]) {
       const confirm = view.querySelector("dialog");
       const leave = deleted => {
-        if (deleted || view === activity) {
+        if (deleted) {
           activity.querySelector("[data-empty-family]").hidden = false;
           linked.hidden = true;
-          for (const area of [activity, standalone]) area.querySelector("textarea").value = "";
         }
         standalone.hidden = activity.hidden = true;
         parent.hidden = false;
@@ -841,8 +833,8 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
     context.querySelector("button").onclick = () => { context.hidden = true; draft.focus(); };
     draft.addEventListener("input", () => { if (parentDraft) parentDraft.value = draft.value; });
   }
-  for (const link of document.querySelectorAll('.app a[href="#chat-chief-context"]')) link.onclick = () => {
-    const context = document.querySelector("#chat-chief-context .worker-context");
+  for (const link of document.querySelectorAll('.app a[href="#chat-chief-context"], .app a[href="#chat-side-context"]')) link.onclick = () => {
+    const context = document.querySelector(link.hash + " .worker-context");
     if (!context) return;
     context.hidden = false;
     if (parentDraft) context.parentElement.querySelector("textarea").value = parentDraft.value;

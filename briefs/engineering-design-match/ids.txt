@@ -15,6 +15,7 @@ windows
 chat-focus
 chat-chief-context
 chat-chief-narrow
+chat-side-context
 project-picker
 chat-plan
 chat-unscoped
