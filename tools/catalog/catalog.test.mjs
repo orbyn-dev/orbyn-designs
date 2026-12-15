@@ -414,6 +414,14 @@ test("Empty projects, Explorer focus and provider navigation stay discoverable",
   assert.match(access, /data-access-pane="0">.*Local provider.*data-access-pane="1" hidden>.*Remote devices/);
 });
 
+test("Maintenance, theme inspection, browser sizing and provider version stay visible", () => {
+  assert.match(frames.get("preferences-account"), /Maintenance<.*All projects.*Storage<.*Free disk space Crew needs.*min="1" max="500" step="1" required value="5".*disabled>Save/);
+  assert.doesNotMatch(frames.get("preferences-crew"), /Free disk space Crew needs/);
+  assert.match(frames.get("preferences"), /data-inspect>Inspect.*Pick a colour.*Cancel/);
+  assert.match(frames.get("preferences-access"), /<th>Provider<.*<th>Version<.*<th>Status</);
+  assert.match(frames.get("preview-devices"), /Device toolbar.*Device".*Width".*Height".*Lock aspect ratio.*Rotate/);
+});
+
 test("Thread automations open Scheduled and nested pickers preserve focus", () => {
   const chat = frames.get("chat-live");
   assert.match(chat, /<summary>Automations<.*href="#work-schedule-edit">Edit<.*href="#work-scheduled">Manage scheduled tasks</);

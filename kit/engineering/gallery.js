@@ -178,6 +178,85 @@
       emptyChat.querySelector(".composer-box textarea").focus();
     };
   }
+  const disk = document.querySelector(".disk-floor");
+  if (disk) {
+    const input = disk.querySelector("input");
+    const save = disk.querySelector("button");
+    const status = disk.querySelector("output");
+    let saved = input.valueAsNumber;
+    input.oninput = () => {
+      input.setAttribute("aria-invalid", String(!input.validity.valid));
+      save.disabled = !input.validity.valid || input.valueAsNumber === saved;
+      status.textContent = "";
+    };
+    disk.onsubmit = event => {
+      event.preventDefault();
+      if (save.disabled) return;
+      saved = input.valueAsNumber;
+      save.disabled = true;
+      status.textContent = "Saved";
+    };
+  }
+  const toolbar = document.querySelector(".device-toolbar");
+  if (toolbar) {
+    const device = toolbar.querySelector("select");
+    const [width, height] = toolbar.querySelectorAll("input");
+    const [lock, rotate] = toolbar.querySelectorAll("button");
+    let size = [393, 852];
+    let ratio;
+    function resize(next) {
+      size = next;
+      [width.value, height.value] = size;
+      const custom = device.querySelector('[value="custom"]');
+      custom.hidden = [...device.options].some(option => option.value === size.join());
+      device.value = custom.hidden ? size.join() : "custom";
+      if (ratio) ratio = size[0] / size[1];
+    }
+    device.onchange = () => {
+      const fit = device.value === "fit";
+      for (const control of [width, height, lock, rotate]) control.disabled = fit;
+      if (fit) device.querySelector('[value="custom"]').hidden = true;
+      if (!fit && device.value !== "custom") resize(device.value.split(",").map(Number));
+    };
+    lock.onclick = () => {
+      ratio = ratio ? null : size[0] / size[1];
+      lock.setAttribute("aria-pressed", String(!!ratio));
+    };
+    rotate.onclick = () => resize([size[1], size[0]]);
+    for (const axis of [width, height]) axis.onchange = () => {
+      const next = [Number(width.value), Number(height.value)];
+      if (ratio && axis === width) next[1] = Math.round(next[0] / ratio);
+      if (ratio && axis === height) next[0] = Math.round(next[1] * ratio);
+      resize(next.every(n => Number.isInteger(n) && n >= 100 && n <= 4096) ? next : size);
+    };
+  }
+  const inspect = document.querySelector("[data-inspect]");
+  if (inspect) inspect.onclick = () => {
+    const settings = inspect.closest(".body");
+    const workspace = document.createElement("div");
+    workspace.className = "body inspecting";
+    workspace.append(settings.querySelector("template").content.cloneNode(true));
+    for (const link of workspace.querySelectorAll("a, summary")) link.tabIndex = -1;
+    settings.replaceWith(workspace);
+    const cancel = workspace.querySelector(".inspect-tip button");
+    cancel.focus();
+    const finish = result => {
+      workspace.replaceWith(settings);
+      settings.querySelector('[role="status"]').textContent = result || "Nothing picked. The colours are as they were.";
+      inspect.focus();
+      document.removeEventListener("keydown", escape);
+      window.removeEventListener("hashchange", leave);
+    };
+    const leave = () => finish();
+    const escape = event => { if (event.key === "Escape") leave(); };
+    document.addEventListener("keydown", escape);
+    window.addEventListener("hashchange", leave);
+    workspace.onclick = event => {
+      event.preventDefault();
+      if (event.target === cancel) leave();
+      else if (!event.target.closest(".inspect-tip")) finish(event.target.closest("aside") ? "Window · --color-sidebar" : "Window · --color-background");
+    };
+  };
   const access = document.querySelector("#preferences-access");
   if (access) {
     const select = key => {

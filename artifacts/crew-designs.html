@@ -125,6 +125,18 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
 .app .access [aria-pressed=true]{background:var(--sel)}
 .app pre[contenteditable]{counter-reset:line;caret-color:var(--ink)}
 .app pre[contenteditable]>span::before{counter-increment:line;content:counter(line);display:inline-block;width:32px;color:var(--sub);user-select:none}
+.app .disk-floor{flex-wrap:wrap}.disk-floor .field{width:86px}
+.app .providers{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
+.providers :is(th,td){padding:12px 4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#preferences-access .form:has([data-access-pane="0"]:not([hidden])){max-width:760px}
+@media(min-width:1440px){#preferences-access .form:has([data-access-pane="0"]:not([hidden])){width:calc(100% - 56px);max-width:920px}}
+.app .device-toolbar{flex-wrap:wrap;gap:6px}
+.device-toolbar select{flex:1 1 110px;min-width:0}
+.device-toolbar :is(select,input){border:1px solid var(--border);padding:6px;border-radius:7px;font-size:13px}
+.device-toolbar input{width:48px;text-align:center}.device-toolbar .row{gap:4px}
+.device-toolbar [aria-pressed=true]{background:var(--sel)}
+.app .inspect-tip{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;padding:10px 14px;background:var(--raise);border:1px solid var(--border);border-radius:12px;box-shadow:var(--composer)}
+.app .inspecting{cursor:crosshair}.app .inspecting :is(aside,.workarea) *{pointer-events:none}
 
 .app[data-th="light"]{--reading:760px;--size:16px;--sidebar:248px;--rail:44px;--pane:252px;--leading:1.6;--delay:400ms;--launch:140ms;--response:120ms;--transfer:360ms;--settle:180ms;--dock:200ms;--coding:2400ms;--thinking:3200ms;--reviewing:2600ms;--side:#f9f9fa;--main:#ffffff;--ink:rgba(0, 0, 0, 0.90);--sub:rgba(0, 0, 0, 0.68);--sel:rgba(0, 0, 0, 0.06);--line:rgba(0, 0, 0, 0.065);--border:rgba(0, 0, 0, 0.08);--bubble:rgba(0, 0, 0, 0.048);--button:#111111;--composer:0 6px 20px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);--blue:#1d4ed8;--wait:#b45309;--bad:#c22020;--good:#046c4e;--addition:rgba(16, 185, 129, 0.10);--removal:rgba(239, 68, 68, 0.09);--designer:#db5e99;--qa:#eab308;--raise:rgba(0, 0, 0, 0.032);--button-ink:#ffffff;--chief:#f59e0b;--builder:#2563eb;--reviewer:#059669;--researcher:#7c3aed;}
 
@@ -352,6 +364,85 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
       emptyChat.querySelector(".composer-box textarea").focus();
     };
   }
+  const disk = document.querySelector(".disk-floor");
+  if (disk) {
+    const input = disk.querySelector("input");
+    const save = disk.querySelector("button");
+    const status = disk.querySelector("output");
+    let saved = input.valueAsNumber;
+    input.oninput = () => {
+      input.setAttribute("aria-invalid", String(!input.validity.valid));
+      save.disabled = !input.validity.valid || input.valueAsNumber === saved;
+      status.textContent = "";
+    };
+    disk.onsubmit = event => {
+      event.preventDefault();
+      if (save.disabled) return;
+      saved = input.valueAsNumber;
+      save.disabled = true;
+      status.textContent = "Saved";
+    };
+  }
+  const toolbar = document.querySelector(".device-toolbar");
+  if (toolbar) {
+    const device = toolbar.querySelector("select");
+    const [width, height] = toolbar.querySelectorAll("input");
+    const [lock, rotate] = toolbar.querySelectorAll("button");
+    let size = [393, 852];
+    let ratio;
+    function resize(next) {
+      size = next;
+      [width.value, height.value] = size;
+      const custom = device.querySelector('[value="custom"]');
+      custom.hidden = [...device.options].some(option => option.value === size.join());
+      device.value = custom.hidden ? size.join() : "custom";
+      if (ratio) ratio = size[0] / size[1];
+    }
+    device.onchange = () => {
+      const fit = device.value === "fit";
+      for (const control of [width, height, lock, rotate]) control.disabled = fit;
+      if (fit) device.querySelector('[value="custom"]').hidden = true;
+      if (!fit && device.value !== "custom") resize(device.value.split(",").map(Number));
+    };
+    lock.onclick = () => {
+      ratio = ratio ? null : size[0] / size[1];
+      lock.setAttribute("aria-pressed", String(!!ratio));
+    };
+    rotate.onclick = () => resize([size[1], size[0]]);
+    for (const axis of [width, height]) axis.onchange = () => {
+      const next = [Number(width.value), Number(height.value)];
+      if (ratio && axis === width) next[1] = Math.round(next[0] / ratio);
+      if (ratio && axis === height) next[0] = Math.round(next[1] * ratio);
+      resize(next.every(n => Number.isInteger(n) && n >= 100 && n <= 4096) ? next : size);
+    };
+  }
+  const inspect = document.querySelector("[data-inspect]");
+  if (inspect) inspect.onclick = () => {
+    const settings = inspect.closest(".body");
+    const workspace = document.createElement("div");
+    workspace.className = "body inspecting";
+    workspace.append(settings.querySelector("template").content.cloneNode(true));
+    for (const link of workspace.querySelectorAll("a, summary")) link.tabIndex = -1;
+    settings.replaceWith(workspace);
+    const cancel = workspace.querySelector(".inspect-tip button");
+    cancel.focus();
+    const finish = result => {
+      workspace.replaceWith(settings);
+      settings.querySelector('[role="status"]').textContent = result || "Nothing picked. The colours are as they were.";
+      inspect.focus();
+      document.removeEventListener("keydown", escape);
+      window.removeEventListener("hashchange", leave);
+    };
+    const leave = () => finish();
+    const escape = event => { if (event.key === "Escape") leave(); };
+    document.addEventListener("keydown", escape);
+    window.addEventListener("hashchange", leave);
+    workspace.onclick = event => {
+      event.preventDefault();
+      if (event.target === cancel) leave();
+      else if (!event.target.closest(".inspect-tip")) finish(event.target.closest("aside") ? "Window · --color-sidebar" : "Window · --color-background");
+    };
+  };
   const access = document.querySelector("#preferences-access");
   if (access) {
     const select = key => {

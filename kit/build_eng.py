@@ -404,6 +404,34 @@ PREFERENCES = [
 ]
 
 
+def disk_guard():
+    title = "Free disk space Crew needs"
+    return (
+        '<h2>Maintenance</h2><div class="sub">All projects</div><h3>Storage</h3>'
+        f'<strong>{title}</strong><p>Crew pauses new runs and worktrees below this amount of free space on this device. '
+        'Enter 1 to 500 whole GB.</p>'
+        f'<form class="row disk-floor" aria-label="{title}"><input class="field" type="number" aria-label="{title}" '
+        'min="1" max="500" step="1" required value="5" aria-invalid="false"> GB '
+        '<button class="primary" disabled>Save</button><output></output></form>'
+    )
+
+
+def browser_toolbar():
+    sizes = [("Phone", 393, 852), ("Large phone", 430, 932), ("Tablet", 820, 1180),
+             ("Laptop", 1280, 800), ("Desktop", 1920, 1080)]
+    presets = "".join(f'<option value="{w},{h}">{label}, {w} by {h}</option>' for label, w, h in sizes)
+    return (
+        '<h2>Browser</h2><div class="device-toolbar row" role="toolbar" aria-label="Device toolbar">'
+        '<select aria-label="Device"><option value="fit">Fit panel</option>' + presets.replace('<option ', '<option selected ', 1)
+        + '<option value="custom" hidden>Custom</option></select><div class="row">'
+        '<input aria-label="Width" inputmode="numeric" value="393"> × <input aria-label="Height" inputmode="numeric" value="852">'
+        '<button aria-label="Lock aspect ratio" title="Lock aspect ratio" aria-pressed="false">'
+        '<svg class="ico" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/>'
+        '<path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></button>'
+        '<button aria-label="Rotate" title="Rotate">↻</button></div></div>'
+    )
+
+
 def device_notifications():
     triggers = [
         ("Questions", "A worker needs your answer."),
@@ -560,6 +588,16 @@ def screens():
     for key, label, rows in PREFERENCES:
         content = "".join(line(name, value, "Change", "preferences-unsaved") for name, value in rows)
         note = "Search across six groups. Preserve edits and focus on return."
+        if key == "preferences":
+            content += ('<h2>Theme editor</h2><button data-inspect>Inspect</button><p role="status"></p>'
+                        '<template>' + chat_nav(True) + '<div class="workarea"><div class="measure copy">'
+                        '<p class="user">Keep my notification choices when the team changes its defaults.</p></div></div>'
+                        '<div class="inspect-tip row" role="region" aria-label="Pick a colour">'
+                        'Click a part of the app to find its colour.<button>Cancel</button></div></template>')
+            note = "Inspect reveals the workspace behind Settings, including docked navigation. Escape or Cancel returns without changing colours."
+        if key == "preferences-account":
+            content += disk_guard()
+            note = "Maintenance → Storage appears for All projects only. The default is 5 GB. Save accepts changed whole numbers from 1 to 500."
         if key == "preferences-access":
             sections = [
                 ("Providers", rows[:1]), ("Connections", rows[1:]),
@@ -571,8 +609,13 @@ def screens():
             content = '<div class="tabs access" role="group" aria-label="Connections &amp; access">' + buttons + '</div>'
             for i, (_, entries) in enumerate(sections):
                 content += f'<div data-access-pane="{i}"{"" if i == 0 else " hidden"}>'
-                content += "".join(line(name, value, "Change", "preferences-unsaved") for name, value in entries) + "</div>"
-            note = "Connections & access opens Providers. Select Connections to manage connected services."
+                if i == 0:
+                    content += ('<table class="providers"><thead><tr><th>Provider</th><th>Version</th><th>Status</th></tr></thead>'
+                                '<tbody><tr><td>Local provider</td><td>1.12.0</td><td>Connected</td></tr></tbody></table>')
+                else:
+                    content += "".join(line(name, value, "Change", "preferences-unsaved") for name, value in entries)
+                content += "</div>"
+            note = "Connections & access opens Providers. Select Connections to manage connected services. At 1440 px and above the provider table gets up to 920 px to keep Version visible."
         if key == "preferences-crew":
             content += device_notifications()
             note = ("Device notifications apply across projects. Turning them off keeps the five trigger choices. "
@@ -587,8 +630,8 @@ def screens():
     for key,title,value in [("skills","Skills","Check keyboard access."),("memory","Memory","Keep explicit notification choices.")]:
         view("Specialists",key,title,"Keep project scope, source and save destination visible while editing.",
              line("Atlas · Project only","Updated today · Local file") + field("Instruction",value) + controls(("Cancel","project-settings"),("Save to Atlas","project-settings","primary")),"project")
-    view("Specialists","preview-devices","Devices","Lead with target identity and capture scope. Request control separately.",
-         line("Atlas · Phone","Connected · View only","Open preview","preview") + line("Desktop","Disconnected","Reconnect","sign-in"),"project")
+    view("Specialists","preview-devices","Devices","Browser sizing is separate from device access. The device selector shares a 380 px toolbar with the dimensions, lock and Rotate. On narrower panels the selector wraps above them.",
+         line("Atlas · Phone","Connected · View only","Open preview","preview") + line("Desktop","Disconnected","Reconnect","sign-in") + browser_toolbar(),"project")
     view("Specialists","preview","Phone preview","Show a read-only snapshot until the device grants control.",
          '<p class="sub">Atlas · Phone · Snapshot · View only</p><div class="box" style="max-width:320px;margin:24px auto;min-height:260px"><h3>Notifications</h3>'
          + line("Product updates","Off") + line("Team mentions","On") + '</div>' + controls(("Devices","preview-devices"),("Request control","crew-workspaces-takeover","primary")),"project")

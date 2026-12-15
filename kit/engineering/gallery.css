@@ -122,3 +122,15 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
 .app .access [aria-pressed=true]{background:var(--sel)}
 .app pre[contenteditable]{counter-reset:line;caret-color:var(--ink)}
 .app pre[contenteditable]>span::before{counter-increment:line;content:counter(line);display:inline-block;width:32px;color:var(--sub);user-select:none}
+.app .disk-floor{flex-wrap:wrap}.disk-floor .field{width:86px}
+.app .providers{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
+.providers :is(th,td){padding:12px 4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#preferences-access .form:has([data-access-pane="0"]:not([hidden])){max-width:760px}
+@media(min-width:1440px){#preferences-access .form:has([data-access-pane="0"]:not([hidden])){width:calc(100% - 56px);max-width:920px}}
+.app .device-toolbar{flex-wrap:wrap;gap:6px}
+.device-toolbar select{flex:1 1 110px;min-width:0}
+.device-toolbar :is(select,input){border:1px solid var(--border);padding:6px;border-radius:7px;font-size:13px}
+.device-toolbar input{width:48px;text-align:center}.device-toolbar .row{gap:4px}
+.device-toolbar [aria-pressed=true]{background:var(--sel)}
+.app .inspect-tip{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;padding:10px 14px;background:var(--raise);border:1px solid var(--border);border-radius:12px;box-shadow:var(--composer)}
+.app .inspecting{cursor:crosshair}.app .inspecting :is(aside,.workarea) *{pointer-events:none}

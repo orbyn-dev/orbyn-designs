@@ -130,12 +130,12 @@ Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Sta
 
 | Frame | View | Interaction |
 |---|---|---|
-| `preferences` | [General](../../artifacts/engineer-designs.html#preferences) | Search across six groups. Preserve edits and focus on return. |
+| `preferences` | [General](../../artifacts/engineer-designs.html#preferences) | Inspect reveals the workspace behind Settings, including docked navigation. Escape or Cancel returns without changing colours. |
 | `preferences-chat` | [Chat & Code](../../artifacts/engineer-designs.html#preferences-chat) | Search across six groups. Preserve edits and focus on return. |
 | `preferences-projects` | [Projects](../../artifacts/engineer-designs.html#preferences-projects) | Search across six groups. Preserve edits and focus on return. |
 | `preferences-crew` | [Crew & automation](../../artifacts/engineer-designs.html#preferences-crew) | Device notifications apply across projects. Turning them off keeps the five trigger choices. Only General requests permission. Recheck system access on return. |
-| `preferences-access` | [Connections & access](../../artifacts/engineer-designs.html#preferences-access) | Connections & access opens Providers. Select Connections to manage connected services. |
-| `preferences-account` | [Account & usage](../../artifacts/engineer-designs.html#preferences-account) | Search across six groups. Preserve edits and focus on return. |
+| `preferences-access` | [Connections & access](../../artifacts/engineer-designs.html#preferences-access) | Connections & access opens Providers. Select Connections to manage connected services. At 1440 px and above the provider table gets up to 920 px to keep Version visible. |
+| `preferences-account` | [Account & usage](../../artifacts/engineer-designs.html#preferences-account) | Maintenance → Storage appears for All projects only. The default is 5 GB. Save accepts changed whole numbers from 1 to 500. |
 | `preferences-unsaved` | [Save your changes?](../../artifacts/engineer-designs.html#preferences-unsaved) | Keep the current section open after a failed save or cancellation. |
 | `project-settings` | [Atlas](../../artifacts/engineer-designs.html#project-settings) | Manage the active checkout separately from account defaults. |
 | `account` | [Account and usage](../../artifacts/engineer-designs.html#account) | Show actual capacity and an actionable connection error near model selection. |
@@ -146,7 +146,7 @@ Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Sta
 |---|---|---|
 | `skills` | [Skills](../../artifacts/engineer-designs.html#skills) | Keep project scope, source and save destination visible while editing. |
 | `memory` | [Memory](../../artifacts/engineer-designs.html#memory) | Keep project scope, source and save destination visible while editing. |
-| `preview-devices` | [Devices](../../artifacts/engineer-designs.html#preview-devices) | Lead with target identity and capture scope. Request control separately. |
+| `preview-devices` | [Devices](../../artifacts/engineer-designs.html#preview-devices) | Browser sizing is separate from device access. The device selector shares a 380 px toolbar with the dimensions, lock and Rotate. On narrower panels the selector wraps above them. |
 | `preview` | [Phone preview](../../artifacts/engineer-designs.html#preview) | Show a read-only snapshot until the device grants control. |
 | `launcher` | [Quick jump](../../artifacts/engineer-designs.html#launcher) | Resume a specific session, open a file or review a pending request without losing context. |
 | `tray` | [Orbyn Engineering](../../artifacts/engineer-designs.html#tray) | Resume a specific session, open a file or review a pending request without losing context. |
