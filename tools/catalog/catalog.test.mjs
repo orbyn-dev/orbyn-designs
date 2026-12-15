@@ -444,6 +444,8 @@ test("Explorer paging, checkout states, Chat links and empty lessons stay repres
 test("Side chat actions follow the header and terminal selection shares the status slot", () => {
   const chat = frames.get("chat-live");
   assert.match(chat, /standalone-side.*<strong>Side chat<.*Side chat actions.*Bring back.*Delete.*Close Side chat/);
+  assert.doesNotMatch(chat, /Start a linked thread|data-side-chat|standalone-side.*<textarea/s);
+  assert.match(chat, /standalone-side.*Read only.*href="#chat-side-context">Ask Chief of Staff/s);
   assert.match(chat, /Delete this side chat.*Its messages are removed. The thread is not changed/);
   assert.match(chat, /dialog aria-label="New item".*Kind<select/);
   const terminal = frames.get("code-terminal");
@@ -487,7 +489,7 @@ test("Code file actions target an open Chat on the same checkout and keep the dr
   assert.match(code, /data-path="src\/settings.ts" data-dirty/);
   assert.match(code, /removable path without sending/);
   assert.match(code, /status bar and checkout picker follow external branch changes/);
-  assert.match(chat, /aria-label="Message"[^>]*>Check dark mode too<\/textarea>/);
+  assert.match(chat, /aria-label="Message Chief of Staff"[^>]*>Check dark mode too<\/textarea>/);
 });
 
 test("Chat keeps decisions, delivery state and interruption controls in scope", () => {
@@ -527,4 +529,96 @@ test("Crew preferences distinguish device permission from the five alert choices
   assert.match(crew, /role="status".*Notifications are blocked by your computer/);
   assert.match(crew, /Crew notifications are off. Items still appear in Inbox/);
   assert.doesNotMatch(crew, /Decision notifications/);
+});
+
+test("Global decision counts, project scope and stale results stay distinct", () => {
+  const global = frames.get("inbox");
+  assert.match(global, /data-count>2<.*All projects.*Needs a decision.*Allow the test run.*Atlas docs.*Without a project.*Paused/s);
+  assert.match(frames.get("inbox-project"), /value="inbox-project" selected>Atlas/);
+  assert.doesNotMatch(frames.get("inbox-project"), /Unblock the documentation check/);
+  assert.match(frames.get("inbox-empty"), /data-count>1<.*No decisions waiting in this project/s);
+  assert.match(frames.get("inbox-checking"), /Checking for requests…/);
+  assert.match(frames.get("inbox-retry"), /Last checked.*Retry.*Allow the test run/s);
+  for (const key of ["inbox-checking", "inbox-retry"]) assert.doesNotMatch(frames.get(key), /No decisions waiting/);
+  assert.match(frames.get("inbox-paused"), /data-count><.*Limit reset.*Resume/s);
+  assert.match(frames.get("inbox-resolved"), /No decision was sent/);
+});
+
+test("The workspace keeps Search chats, Focus and the file boundary reachable", () => {
+  for (const key of ["chat-live", "inbox", "work-reviews", "crew-team"]) {
+    assert.match(frames.get(key), /New chat.*Search chats.*⌘K.*Inbox.*Work.*Pinned.*Archived chats/s);
+  }
+  for (const key of ["chat-collapsed", "search-chats"]) {
+    assert.match(frames.get(key), /class="slim".*Search chats.*panel-stage.*settings.ts.*Unsaved/s);
+  }
+  assert.match(frames.get("chat-draft-narrow"), /draft-model.*>Sonnet 4.6<.*draft-effort.*>Effort: Default</s);
+  assert.match(frames.get("search-chats"), /Projects<\/h3><div class="line"><svg class="ico".*<b>Atlas<\/b>/s);
+  assert.match(frames.get("chat-git-checking"), /Checking branches…/);
+  assert.match(frames.get("chat-long-prompts"), /type="range".*max="4999".*aria-label="Go to prompt".*aria-orientation="vertical"/s);
+  assert.match(frames.get("chat-git-checking"), /aria-label="Git actions" aria-busy="true"/);
+  assert.equal(frames.get("chat-git-checking").match(/role="menuitem" disabled/g)?.length, 6);
+  assert.match(frames.get("chat-collapsed"), /Expand sidebar.*New chat.*Search chats.*Inbox/s);
+  assert.match(frames.get("chat-focus"), /Exit Focus/);
+  for (const key of ["search-chats", "search-empty", "search-narrow"]) assert.match(frames.get(key), /role="dialog" aria-label="Search chats"/);
+  for (const key of ["panel-resize","panel-maximized","panel-closed","panel-overlay","panel-recovery"]) {
+    assert.match(frames.get(key), /role="separator" tabindex="0" aria-label="Resize files"/);
+    assert.match(frames.get(key), /Check dark mode too/);
+  }
+  assert.match(frames.get("panel-mismatch"), /Pinned from Atlas docs/);
+  assert.doesNotMatch(frames.get("panel-mismatch"), /Open in Code/);
+  assert.match(frames.get("code-diff-error"), /Couldn’t read the diff.*Retry/s);
+  assert.match(engineering, /--boundary:180ms/);
+});
+
+test("Only Chief of Staff receives Chat messages and delegated records remain read-only", () => {
+  for (const [id, frame] of frames) {
+    assert.doesNotMatch(frame, /Solo ⌄|Team ⌄|Use Solo|New team chat|Message (?:Reviewer|Builder|QA|Researcher|Designer)/, id);
+    for (const [, composer] of frame.matchAll(/<div class="composer-box">([\s\S]*?)<\/textarea>/g)) {
+      assert.match(composer, /aria-label="Message Chief of Staff"/, id);
+    }
+  }
+  assert.match(frames.get("chat-empty"), /Chief of Staff.*Ask Chief of Staff…/s);
+  assert.match(frames.get("crew-worker-record"), /Delegated by Chief of Staff.*Evidence.*href="#chat-chief-context">Ask Chief of Staff/s);
+  assert.doesNotMatch(frames.get("crew-worker-record"), /textarea|>Send</);
+  for (const key of ["chat-chief-context", "chat-chief-narrow"]) {
+    assert.match(frames.get(key), /Reviewer · settings.ts · Atlas.*Remove review context.*Message Chief of Staff.*Check dark mode too/s);
+  }
+});
+
+
+test("The Chief face and configuration stay beside the composer before and after the first message", () => {
+  for (const key of ["chat-empty", "chat-solo", "chat-live", "narrow-chat", "chat-chief-context"]) {
+    assert.match(frames.get(key), /class="chief-contact".*width="28".*aria-label="Chief of Staff".*Sonnet 4.6 · Medium.*Chief of Staff settings.*class="composer-box"/s);
+  }
+  assert.match(frames.get("chief-settings"), /Model.*Sonnet 4.6.*Effort.*Medium/s);
+  for (const key of ["chat-chief-loading", "chat-chief-unavailable"]) {
+    assert.match(frames.get(key), /Chief of Staff settings.*Message Chief of Staff.*disabled aria-label="Send"/s);
+    assert.doesNotMatch(frames.get(key), /Sonnet|Medium/);
+  }
+  assert.match(frames.get("chat-chief-unavailable"), /Configuration unavailable.*Retry/s);
+});
+
+test("Work keeps the queue while detail loads, with a one-pane return path", () => {
+  for (const [id, label] of [["work-issues", "Filter issues"], ["work-reviews", "Filter pull requests"]]) {
+    const first = frames.get(id);
+    assert.match(first, /class="triage-list".*aria-current="true".*triage-detail.*class="triage-info"/s);
+    assert.ok(first.includes(label));
+    const loading = frames.get(id + "-loading").split('class="workarea triage-detail"')[1];
+    assert.match(loading, /role="status">Loading #/);
+    assert.doesNotMatch(loading, /Start a thread|Open on GitHub|Assignee/);
+    assert.match(frames.get(id + "-next"), /aria-current="false".*aria-current="true"/s);
+    assert.match(frames.get(id + "-narrow"), /triage-back.*Back to/s);
+    assert.doesNotMatch(frames.get(id + "-list"), /triage-detail/);
+  }
+});
+
+test("The workspace keeps one Crew shortcut, a quiet failure and aligned destinations", () => {
+  assert.match(frames.get("chat-live"), /Archived chats.*Updates.*Account.*Settings.*href="#panel-crew">Crew/s);
+  assert.match(frames.get("panel-crew"), /role="tablist" aria-label="Crew views".*Background.*Merge queue.*Dashboard.*Capacity.*Coverage.*role="tabpanel"/s);
+  assert.match(frames.get("inbox-empty"), /View activity/);
+  assert.doesNotMatch(frames.get("inbox-empty"), /<h3>Paused/);
+  const paused = frames.get("crew-quota");
+  assert.match(paused, /Builder paused.*Sonnet 4.6 · Usage limit reached.*Change model/s);
+  assert.equal((paused.match(/role="img" aria-label="Builder"/g) ?? []).length, 1);
+  assert.match(frames.get("code-editor"), /role="tablist" aria-label="Open files".*role="tab" aria-selected="false" tabindex="-1"/s);
 });

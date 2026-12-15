@@ -246,7 +246,7 @@
       "inspector": 14,
       "pill": 999
     },
-    "sidebarWidth": 248,
+    "sidebarWidth": 260,
     "readingWidth": 760,
     "readingFontSize": 16,
     "readingLineHeight": 1.6,
@@ -299,6 +299,7 @@
       "launchFadeMs": 140,
       "revealMs": 180,
       "dockMs": 200,
+      "boundaryMs": 180,
       "responseMs": 120,
       "handoffMs": 360,
       "settleMs": 180,

@@ -68,27 +68,19 @@
     };
     for (const tab of tabs) tab.onclick = () => select(tab.dataset.view);
     const linked = activity.querySelector("[data-side-link]");
-    function openSideChat() {
-      activity.querySelector("[data-empty-family]").hidden = true;
-      linked.hidden = false;
-      select("side");
-      activity.querySelector("textarea").focus();
-    }
-    activity.querySelector("[data-side-chat]").onclick = openSideChat;
     const parent = menu.closest(".workarea");
     const standalone = activity.nextElementSibling;
     linked.querySelector("button").onclick = () => {
       activity.hidden = parent.hidden = true;
       standalone.hidden = false;
-      standalone.querySelector("textarea").focus();
+      standalone.querySelector("[data-close-side]").focus();
     };
     for (const view of [activity, standalone]) {
       const confirm = view.querySelector("dialog");
       const leave = deleted => {
-        if (deleted || view === activity) {
+        if (deleted) {
           activity.querySelector("[data-empty-family]").hidden = false;
           linked.hidden = true;
-          for (const area of [activity, standalone]) area.querySelector("textarea").value = "";
         }
         standalone.hidden = activity.hidden = true;
         parent.hidden = false;
