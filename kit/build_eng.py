@@ -178,6 +178,49 @@ def run(key):
             f'<div class="participants">{rows}' + controls(("Plan", "chat-plan"), ("Evidence", "crew-activity"), ("Compare", "crew-futures-entry")) + '</div></details>')
 
 
+def thread_tools():
+    items = [
+        ("repo", "Workflows", "Check preferences", "Run the settings tests · no parameters"),
+        ("repo", "Prompts", "Review defaults", "Compare saved choices · 1 parameter"),
+        ("repo", "Env sets", "Preview", "2 variables"),
+        ("personal", "Workflows", "Check formatting", "Inspect modified files · no parameters"),
+        ("personal", "Prompts", "Summarize changes", "Prepare review notes · no parameters"),
+        ("personal", "Env sets", "Local preview", "1 variable · Names only"),
+    ]
+    groups = "".join(
+        f'<div data-origin="{scope}"{" hidden" if scope == "personal" else ""}>'
+        f'<div class="over" data-kind="{kind}">{kind} · 1</div>{line(name, note)}</div>'
+        for scope, kind, name, note in items)
+    return (
+        '<div class="thread-activity thread-tools" role="region" aria-label="Tools" hidden>'
+        '<div class="bar"><strong>Tools</strong>' + SPACER + '<button data-close-tools aria-label="Close Tools">×</button></div>'
+        '<button data-library>Library</button><div data-report>'
+        + line("Local · checked 11:42", "4 ready") + line("Skills", "8", "Open Skills", "skills")
+        + line("Project tools · Atlas", "Local", "Memory", "memory") + '</div>'
+        '<div role="region" aria-label="Library" data-shelf hidden>'
+        '<div class="tabs" role="group" aria-label="Library source">'
+        '<button data-scope="repo" aria-pressed="true">From repo · 3</button>'
+        '<button data-scope="personal" aria-pressed="false">Personal · 3</button></div>'
+        '<div class="controls"><button data-export>Export</button><button data-import>Import</button>'
+        '<button data-new>New item</button></div>'
+        '<input class="field" type="search" placeholder="Search the Library" aria-label="Search the Library">'
+        '<small data-origin="repo">Atlas · Read from <code>.orbyn/</code> in this project’s committed files · read-only, shared through Git</small>'
+        '<small data-origin="personal" hidden>Only on this computer · not in the repo</small>'
+        '<p role="status"></p>' + groups +
+        '<dialog aria-label="Import library"><h3>Import library</h3>'
+        '<p>From <b>atlas.json</b> · 2 KB. Into Personal, on this computer. Nothing is written into a repository.</p>'
+        '<p>Checked by the service. Nothing is written until you choose Import.</p>'
+        '<table><thead><tr><th>Kind</th><th>Created</th><th>Renamed</th><th>Refused</th></tr></thead>'
+        '<tbody><tr><td>Prompts</td><td>1</td><td>0</td><td>0</td></tr></tbody></table>'
+        '<form method="dialog" class="controls"><button>Cancel</button><button class="primary" value="import">Import 1 item</button></form></dialog>'
+        '<dialog aria-label="New item"><h3>New item</h3><form method="dialog">'
+        '<label>Kind<select class="field"><option>Workflow</option><option>Prompt</option><option>Env set</option></select></label>'
+        '<label>Name<input class="field" placeholder="Name" required></label>'
+        '<div class="controls"><button formnovalidate>Cancel</button><button value="save" class="primary">Save</button></div></form></dialog>'
+        '</div></div>'
+    )
+
+
 def thread_activity():
     return (
         '<div class="thread-activity" aria-label="Activity" role="region" hidden>'
@@ -207,7 +250,7 @@ def chat(key):
     bar = f'<div class="bar"><span class="sub wide">Atlas　 /</span><strong>{title}</strong>{SPACER}' + link("main", "code-git", "wide", "branch") + '</div>'
     if key == "chat-live":
         bar = bar.removesuffix("</div>") + (
-            '<details class="thread-menu"><summary aria-label="Thread menu" title="Thread menu">•••</summary>'
+            '<button data-tools>Tools</button><details class="thread-menu"><summary aria-label="Thread menu" title="Thread menu">•••</summary>'
             '<button data-thread-details>Details</button></details></div>')
     if empty:
         return chat_nav(False) + f'<div class="workarea">{bar}<div class="empty">{LOGO}<h1>What are we working on?</h1>{composer(key, False)}</div></div>'
@@ -235,7 +278,7 @@ def chat(key):
         content += controls(("Review changes", "work-diff"), ("View checks", "crew-verified"))
     draft = "Check dark mode too" if key in {"chat-live", "chat-approval", "narrow-chat", "chat-recovery", "chat-attachments", "crew-stop"} else ""
     return (chat_nav(True) + f'<div class="workarea">{bar}<div class="scroll"><div class="measure copy">{content}</div></div>'
-            + composer(key, live, draft) + '</div>' + (thread_activity() if key == "chat-live" else ""))
+            + composer(key, live, draft) + '</div>' + (thread_activity() + thread_tools() if key == "chat-live" else ""))
 
 
 def code_lines(lines):
@@ -263,6 +306,19 @@ def code(key):
     pane = ('<b class="over">EXPLORER</b>' + link("⌄　ATLAS", "code-editor") + link("⌄　src", "code-editor", "nested")
             + link("settings.ts　　　 M", "code-editor", "nested file active") + link("types.ts", "code-split", "nested file")
             + link("›　tests", "code-search", "nested") + link("package.json", "code-search", "nested") + link("README.md", "code-split", "nested"))
+    if key == "code-editor":
+        pane = (
+            '<b class="over">EXPLORER</b><a href="#code-editor" data-folder="">Checkout root</a>'
+            '<a href="#code-editor" class="nested" data-folder="src/">⌄　src</a>'
+            '<a href="#code-editor" class="nested file active" draggable="true" data-dirty>settings.ts　　　 M</a>'
+            '<a href="#code-split" class="nested file" draggable="true" data-movable>types.ts</a>'
+            '<a href="#code-search" class="nested" data-folder="tests/">›　tests</a>'
+            + link("package.json", "code-search", "nested") + link("README.md", "code-split", "nested")
+            + '<button data-move>Rename or move</button><p role="status" class="sub"></p>'
+            '<dialog aria-label="Rename or move"><h3>Rename or move</h3><form method="dialog">'
+            '<label>Path from checkout root<input autofocus required class="field"></label>'
+            '<div class="controls"><button formnovalidate>Cancel</button>'
+            '<button value="move" class="primary">Rename or move</button></div></form></dialog>')
     if key == "code-search":
         pane = ('<b class="over">SEARCH</b>' + field("Find", "team.enabled") + field("Replace", "choice ?? team.enabled") + '<p class="sub">2 results in 1 file</p>'
                 + link("⌄　settings.ts", "code-editor") + link("7　 team.enabled", "code-editor", "nested active") + link("9　 team.enabled", "code-editor", "nested") + link("Preview replacement", "code-git"))
@@ -343,7 +399,7 @@ def panel(key, title, content, nav="work", selected=""):
 def screens():
     for key, title, note in [
         ("chat-empty", "New chat", "Start in a trusted folder with the composer ready. Team setup stays optional."),
-        ("chat-live", "Live run", "Expand the run for assignments. Typing reveals Queue alongside Stop. Thread menu → Details opens Activity with the thread’s pull requests. Linked threads opens a side chat from an empty family."),
+        ("chat-live", "Live run", "Expand the run for assignments. Typing reveals Queue alongside Stop. Thread menu → Details opens Activity with the thread’s pull requests. Linked threads opens a side chat. Tools → Library opens saved items when available. Back to Tools restores the engine report. Import and export use sample data only."),
         ("chat-solo", "First message", "Dock the composer in 200 ms. Reveal the first reply once, then stream without animating individual words."),
         ("chat-queued", "Queued follow-up", "Editing a queued message must preserve the live run and the other drafts."),
         ("chat-attachments", "Attachments", "Review a local file and the draft before sending."),
@@ -371,7 +427,7 @@ def screens():
         chat("chat-history") + '<div class="project-popup">' + picker + '</div>')
     for key, title, note in [
         ("code-empty", "No folder", "Open or clone a folder without creating a conversation."),
-        ("code-editor", "Editor", "The checkout owns tabs, dirty buffers, selection and scroll. Use the activity rail to change tools."),
+        ("code-editor", "Editor", "The checkout owns tabs, dirty buffers, selection and scroll. Drag types.ts to tests or Checkout root to move it directly. Rename or move is the keyboard alternative. Refuse outside drags and unsaved files. Use the activity rail to change tools."),
         ("code-search", "Search and replace", "Inspect matches and the replacement diff before writing."),
         ("code-git", "Source Control", "Review the selected diff and stage or unstage a file. Keep pending edits in the tree."),
         ("code-terminal", "Terminal", "Open the checkout shell only on demand. It stays independent of conversations."),
@@ -430,10 +486,10 @@ def screens():
     view("Work", "inbox", "Inbox", "Go directly to the request behind the count. Resolve one scoped item at a time.",
          line("Allow the test run?", "Atlas · QA · Local command", "Review", "chat-approval",face("qa")) + box("Allow once in Atlas?", "npm test can run project scripts and edit files in ~/Projects/Atlas.", ("Deny","inbox-empty"),("Allow once","inbox-empty","primary")))
     view("Work", "inbox-empty", "You’re caught up", "Keep the project filter and return path after the final decision.", controls(("Return to Chat","chat-live"),))
-    view("Work", "work-reviews", "Keep notification preferences", "Select a change to inspect its purpose, checks and unresolved comments.",
-         '<p>#84 · settings → main　 ·　 2 files changed</p><p>Keep an explicit choice when team defaults change.</p>'
+    view("Work", "work-reviews", "Keep notification preferences", "Inspect the change, checks and unresolved comments. Below 900 px, stack supporting details under the change with a divider and 16 px gutters.",
+         '<div class="review-layout"><div><p>#84 · settings → main　 ·　 2 files changed</p><p>Keep an explicit choice when team defaults change.</p></div><div>'
          + line("3 checks passed","Latest revision · 4 minutes ago","Evidence","crew-verified")
-         + line("1 unresolved comment","What happens when the stored value is false?","View diff","work-diff",face("reviewer")), selected="work-reviews")
+         + line("1 unresolved comment","What happens when the stored value is false?","View diff","work-diff",face("reviewer")) + '</div></div>', selected="work-reviews")
     view("Work","work-diff","Review changes","Inspect the file at reading width and keep feedback beside the relevant lines.",
          '<b>src/settings.ts</b>' + code_lines(DIFF) + person("reviewer", "Is an explicit false preserved?") + field("Reply","Yes, the nullish check preserves false.") + controls(("Open file","code-editor"),("Back to review","work-reviews")), selected="work-reviews")
     view("Work","work-review-failed","Checks unavailable","Retain the selected change while its status is unknown.",box("Couldn’t load checks","The remote connection timed out.",("Retry","work-reviews","primary")), selected="work-reviews")

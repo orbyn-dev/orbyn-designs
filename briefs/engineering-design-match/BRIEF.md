@@ -33,7 +33,7 @@ Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Sta
 | Frame | View | Interaction |
 |---|---|---|
 | `chat-empty` | [New chat](../../artifacts/engineer-designs.html#chat-empty) | Start in a trusted folder with the composer ready. Team setup stays optional. |
-| `chat-live` | [Live run](../../artifacts/engineer-designs.html#chat-live) | Expand the run for assignments. Typing reveals Queue alongside Stop. Thread menu → Details opens Activity with the thread’s pull requests. Linked threads opens a side chat from an empty family. |
+| `chat-live` | [Live run](../../artifacts/engineer-designs.html#chat-live) | Expand the run for assignments. Typing reveals Queue alongside Stop. Thread menu → Details opens Activity with the thread’s pull requests. Linked threads opens a side chat. Tools → Library opens saved items when available. Back to Tools restores the engine report. Import and export use sample data only. |
 | `chat-solo` | [First message](../../artifacts/engineer-designs.html#chat-solo) | Dock the composer in 200 ms. Reveal the first reply once, then stream without animating individual words. |
 | `chat-queued` | [Queued follow-up](../../artifacts/engineer-designs.html#chat-queued) | Editing a queued message must preserve the live run and the other drafts. |
 | `chat-attachments` | [Attachments](../../artifacts/engineer-designs.html#chat-attachments) | Review a local file and the draft before sending. |
@@ -63,7 +63,7 @@ Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Sta
 | Frame | View | Interaction |
 |---|---|---|
 | `code-empty` | [No folder](../../artifacts/engineer-designs.html#code-empty) | Open or clone a folder without creating a conversation. |
-| `code-editor` | [Editor](../../artifacts/engineer-designs.html#code-editor) | The checkout owns tabs, dirty buffers, selection and scroll. Use the activity rail to change tools. |
+| `code-editor` | [Editor](../../artifacts/engineer-designs.html#code-editor) | The checkout owns tabs, dirty buffers, selection and scroll. Drag types.ts to tests or Checkout root to move it directly. Rename or move is the keyboard alternative. Refuse outside drags and unsaved files. Use the activity rail to change tools. |
 | `code-search` | [Search and replace](../../artifacts/engineer-designs.html#code-search) | Inspect matches and the replacement diff before writing. |
 | `code-git` | [Source Control](../../artifacts/engineer-designs.html#code-git) | Review the selected diff and stage or unstage a file. Keep pending edits in the tree. |
 | `code-terminal` | [Terminal](../../artifacts/engineer-designs.html#code-terminal) | Open the checkout shell only on demand. It stays independent of conversations. |
@@ -115,7 +115,7 @@ Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Sta
 |---|---|---|
 | `inbox` | [Inbox](../../artifacts/engineer-designs.html#inbox) | Go directly to the request behind the count. Resolve one scoped item at a time. |
 | `inbox-empty` | [You’re caught up](../../artifacts/engineer-designs.html#inbox-empty) | Keep the project filter and return path after the final decision. |
-| `work-reviews` | [Keep notification preferences](../../artifacts/engineer-designs.html#work-reviews) | Select a change to inspect its purpose, checks and unresolved comments. |
+| `work-reviews` | [Keep notification preferences](../../artifacts/engineer-designs.html#work-reviews) | Inspect the change, checks and unresolved comments. Below 900 px, stack supporting details under the change with a divider and 16 px gutters. |
 | `work-diff` | [Review changes](../../artifacts/engineer-designs.html#work-diff) | Inspect the file at reading width and keep feedback beside the relevant lines. |
 | `work-review-failed` | [Checks unavailable](../../artifacts/engineer-designs.html#work-review-failed) | Retain the selected change while its status is unknown. |
 | `work-issues` | [Reset on restart](../../artifacts/engineer-designs.html#work-issues) | Keep the issue description, discussion and next action together. |

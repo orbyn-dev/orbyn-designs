@@ -78,3 +78,18 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
 .thread-activity .tabs{gap:2px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px}
 .thread-activity [aria-pressed=true]{background:var(--sel)}
 @container(max-width:1050px){.thread-activity{position:absolute;inset:0 0 0 auto;z-index:2;box-shadow:var(--composer)}}
+.thread-tools [hidden]{display:none!important}
+.thread-tools .controls{margin:8px 0;gap:4px}
+.thread-tools .over{margin:12px 0 2px}
+.thread-tools .line{padding:7px 4px}
+.app :is(.thread-tools,.tree) dialog{width:min(400px,calc(100vw - 32px));background:var(--main);color:var(--ink);border:1px solid var(--line);border-radius:14px;overflow-wrap:anywhere}
+.app :is(.thread-tools,.tree) dialog::backdrop{background:#0005}
+.app :is(.thread-tools,.tree) dialog h3{margin-top:0}
+.thread-tools table{width:100%;font-size:12px;text-align:left}
+.review-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.review-layout>div+div{border-left:1px solid var(--line);padding-left:16px}
+@media(max-width:899px){
+ #work-reviews .form{width:calc(100% - 32px)}
+ .review-layout{grid-template-columns:minmax(0,1fr)}
+ .review-layout>div+div{padding:16px 0 0;border-left:0;border-top:1px solid var(--line)}
+}

@@ -41,6 +41,7 @@
   });
   const menu = document.querySelector(".thread-menu");
   const activity = document.querySelector(".thread-activity");
+  const tools = document.querySelector(".thread-tools");
   if (menu && activity) {
     const tabs = activity.querySelectorAll("[data-view]");
     function select(view) {
@@ -49,6 +50,7 @@
     }
     menu.querySelector("[data-thread-details]").onclick = () => {
       menu.open = false;
+      tools.hidden = true;
       activity.hidden = false;
       select("details");
       activity.querySelector('[data-view="details"]').focus();
@@ -72,6 +74,143 @@
     document.addEventListener("keydown", event => {
       if (event.key === "Escape" && current.contains(menu) && (menu.open || !activity.hidden)) close();
     });
+  }
+  if (tools) {
+    const trigger = document.querySelector("[data-tools]");
+    const report = tools.querySelector("[data-report]");
+    const library = tools.querySelector("[data-library]");
+    const shelf = tools.querySelector("[data-shelf]");
+    const search = shelf.querySelector("input");
+    const notice = shelf.querySelector("[role=status]");
+    const scopes = shelf.querySelectorAll("[data-scope]");
+    let origin = "repo";
+    function filter() {
+      const query = search.value.trim().toLowerCase();
+      let count = 0;
+      for (const group of shelf.querySelectorAll("div[data-origin]")) {
+        for (const row of group.querySelectorAll(".line")) {
+          row.hidden = !row.textContent.toLowerCase().includes(query);
+        }
+        const matches = group.querySelectorAll(".line:not([hidden])").length;
+        const title = group.querySelector("[data-kind]");
+        title.textContent = title.dataset.kind + " · " + matches;
+        group.hidden = group.dataset.origin !== origin || !matches;
+        if (!group.hidden) count += matches;
+      }
+      notice.textContent = query && !count ? "0 items match “" + search.value.trim() + "”" : "";
+    }
+    function choose(scope) {
+      origin = scope;
+      for (const tab of scopes) tab.setAttribute("aria-pressed", String(tab.dataset.scope === scope));
+      for (const note of shelf.querySelectorAll("small[data-origin]")) note.hidden = note.dataset.origin !== scope;
+      filter();
+    }
+    trigger.onclick = () => {
+      menu.open = false;
+      activity.hidden = true;
+      tools.hidden = false;
+      library.focus();
+    };
+    const closeTools = () => { tools.hidden = true; trigger.focus(); };
+    tools.querySelector("[data-close-tools]").onclick = closeTools;
+    library.onclick = () => {
+      report.hidden = !report.hidden;
+      shelf.hidden = !report.hidden;
+      library.textContent = shelf.hidden ? "Library" : "← Back to Tools";
+      library.setAttribute("aria-label", shelf.hidden ? "Library" : "Back to Tools");
+    };
+    for (const tab of scopes) tab.onclick = () => choose(tab.dataset.scope);
+    search.oninput = filter;
+    const [preview, create] = shelf.querySelectorAll("dialog");
+    function show(dialog) {
+      dialog.returnValue = "";
+      dialog.showModal();
+    }
+    shelf.querySelector("[data-import]").onclick = () => show(preview);
+    shelf.querySelector("[data-new]").onclick = () => show(create);
+    shelf.querySelector("[data-export]").onclick = () => {
+      notice.textContent = "Exported library to JSON (env sets include key names only, never values).";
+    };
+    function addItem(index, name, message) {
+      const groups = shelf.querySelectorAll('div[data-origin="personal"]');
+      const row = groups[index].querySelector(".line").cloneNode(true);
+      row.querySelector("b").textContent = name;
+      row.querySelector("small").textContent = index === 2 ? "No variables" : "No description · no parameters";
+      groups[index].append(row);
+      scopes[1].textContent = "Personal · " + shelf.querySelectorAll('[data-origin="personal"] .line').length;
+      search.value = "";
+      choose("personal");
+      notice.textContent = message;
+    }
+    preview.onclose = () => {
+      if (preview.returnValue === "import") addItem(1, "Review a migration", "Imported 1 item to Personal.");
+    };
+    create.onclose = () => {
+      const name = create.querySelector("input").value.trim();
+      if (create.returnValue === "save" && name) addItem(create.querySelector("select").selectedIndex, name, "Saved " + name + " to Personal.");
+      create.querySelector("form").reset();
+    };
+    tools.onkeydown = event => {
+      if (event.key !== "Escape" || tools.querySelector("dialog[open]")) return;
+      if (event.target === search && search.value) {
+        event.preventDefault();
+        search.value = "";
+        filter();
+      } else closeTools();
+    };
+  }
+  const tree = document.querySelector("#code-editor .tree");
+  if (tree) {
+    const file = tree.querySelector("[data-movable]");
+    const dialog = tree.querySelector("dialog");
+    const input = dialog.querySelector("input");
+    const status = tree.querySelector("[role=status]");
+    let source;
+    let path = "src/types.ts";
+    function move(folder, name) {
+      if (!folder || !name) return;
+      path = folder.dataset.folder + name;
+      file.textContent = name;
+      file.classList.toggle("file", !!folder.dataset.folder);
+      if (folder.dataset.folder === "tests/") folder.textContent = "⌄　tests";
+      if (folder.dataset.folder) folder.after(file);
+      else tree.querySelector("[data-move]").before(file);
+      status.textContent = path;
+    }
+    tree.querySelector("[data-move]").onclick = () => {
+      dialog.returnValue = "";
+      input.value = path;
+      dialog.showModal();
+    };
+    tree.ondragstart = event => {
+      source = event.target === file ? file : null;
+      status.textContent = event.target.hasAttribute("data-dirty") ? "Save or close the edited files first." : "";
+      if (!source) event.preventDefault();
+    };
+    tree.ondragend = () => { source = null; };
+    for (const folder of tree.querySelectorAll("[data-folder]")) {
+      folder.ondragover = event => {
+        event.preventDefault();
+        event.dataTransfer.dropEffect = source ? "move" : "none";
+        if (source) folder.classList.add("active");
+      };
+      folder.ondragleave = () => folder.classList.remove("active");
+      folder.ondrop = event => {
+        event.preventDefault();
+        folder.classList.remove("active");
+        if (source && !event.dataTransfer.types.includes("Files") && folder.dataset.folder + file.textContent !== path) {
+          move(folder, file.textContent);
+        }
+        source = null;
+      };
+    }
+    dialog.onclose = () => {
+      if (dialog.returnValue !== "move") return;
+      const target = input.value.trim();
+      const parent = target.slice(0, target.lastIndexOf("/") + 1);
+      const folder = [...tree.querySelectorAll("[data-folder]")].find(item => item.dataset.folder === parent);
+      move(folder, target.slice(parent.length));
+    };
   }
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) entry.target.classList.toggle("paused", !entry.isIntersecting);
