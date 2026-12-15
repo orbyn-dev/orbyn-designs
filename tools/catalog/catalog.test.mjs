@@ -400,6 +400,7 @@ test("Engineering gallery, navigation, brief and focused views use one current i
     assert.ok(sections.length);
     for (const { id, html } of sections) assert.equal(html, frames.get(id), artifact + "/" + id);
   }
+  assert.ok(engineering.includes(".app :is(input,textarea)::placeholder{color:var(--sub);opacity:1}"));
   assert.ok(engineering.includes(readDesign("assets/engineering-logo/symbol-24.svg").trim()));
   for (const theme of ["light", "dark", "dim"]) assert.ok(engineering.includes('.app[data-th="' + theme + '"]'));
 });
