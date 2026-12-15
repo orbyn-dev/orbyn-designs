@@ -11,3 +11,8 @@
 ## Engineering desktop
 
 The [signed-in Account section](../artifacts/engineer-designs.html#acct-settings-compute) is optional and follows the existing Account gate. **Check status** requests one snapshot. Show only active node count, queued job count and recent job states. Do not poll. Clear results when the signed-in account changes.
+
+## First sign-in on Compute Desktop
+
+[Compute #45](https://github.com/orbyn-dev/orbyn-compute/pull/45) points to **Devices → Approve** in the original signup browser profile. Keep the trusted Compute and CLI alternatives visible. When a code appears, compare all six digits before confirming on both screens.
+[Account #6](https://github.com/orbyn-dev/orbyn-account/pull/6) explains why a pending browser cannot approve devices. If a trusted browser cannot verify the device list, show **Retry verification** and withhold approval until verification succeeds.
