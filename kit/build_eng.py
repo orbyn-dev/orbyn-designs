@@ -1,121 +1,796 @@
-"""Build the final Orbyn Engineer Designs page from the last published source (pub/orbyn-engineer-designs.html,
-pre-chrome) plus new section groups, then apply fix_chrome (unified title bar, browser-style tabs, no PR tab)."""
-import json, os, re, sys
-sys.path.insert(0, os.path.dirname(__file__))
-from fix_chrome import fix
-from fix_panel import fix as fix_panel
+"""Build Orbyn Engineering and its focused galleries from one set of frames."""
+from html import escape
+from pathlib import Path
+import json
+import re
 
-S = "/tmp/orbyn-designs-scratchpad"
-src = S + "/pub/orbyn-engineer-designs.src.html"
-if not os.path.exists(src):
-    os.rename(S + "/pub/orbyn-engineer-designs.html", src)
-e = open(src).read()
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "kit/engineering"
+ART = ROOT / "artifacts"
+BRIEF = ROOT / "briefs/engineering-design-match"
+TOKENS = json.loads((ROOT / "tokens/orbyn-native-feel-tokens.json").read_text())
+LOGO = (ROOT / "assets/engineering-logo/symbol-24.svg").read_text().strip()
+FRAMES = {}
+GROUPS = {}
+SPACER = '<span class="grow"></span>'
+PROJECT = "Atlas"
+ROLES = {
+    "chief": ("Chief of Staff", "Coordinates assignments", "M32 10Q35 10 39 14L51 26Q57 32 51 38L38 51Q32 57 26 51L13 38Q7 32 13 26L26 13Q29 10 32 10Z"),
+    "builder": ("Builder", "Implements changes", "M21 12H28L30 15H34L36 12H43L53 22V42L43 52H21L11 42V22Z"),
+    "designer": ("Designer", "Checks interaction and layout", "M32 11C46 11 53 18 53 32S46 53 32 53S11 46 11 32S18 11 32 11Z"),
+    "reviewer": ("Reviewer", "Reviews the diff", "M12 20Q12 12 21 12H43Q52 12 52 20V32Q52 47 32 55Q12 47 12 32Z"),
+    "qa": ("QA", "Verifies the change", "M32 10L52 21V43L32 54L12 43V21Z"),
+    "researcher": ("Researcher", "Finds supporting evidence", "M22 49C5 49 5 26 17 25C17 7 42 6 45 23C61 22 61 49 44 49Z"),
+}
+ICONS = {
+    "new": "M13 4H5Q3 4 3 6V19Q3 21 5 21H18Q20 21 20 19V12M10 14L11 10L19 2L22 5L14 13Z",
+    "files": "M7 7H16L20 11V21H7ZM4 17H3V3H13V5",
+    "folder": "M2 6Q2 4 4 4H9L11 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18Z",
+    "search": "M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21",
+    "work": "M3 7H21V20H3ZM8 7V4H16V7M3 12H21M11 12V14H13V12",
+    "inbox": "M3 12L6 4H18L21 12V20H3ZM3 12H8L10 15H14L16 12H21",
+    "branch": "M6 6V16M18 8Q18 15 9 15M9 19A3 3 0 1 1 3 19A3 3 0 1 1 9 19M21 5A3 3 0 1 1 15 5A3 3 0 1 1 21 5",
+    "settings": "M3 7H8M13 7H21M3 17H13M18 17H21M13 7A2.5 2.5 0 1 1 8 7A2.5 2.5 0 1 1 13 7M18 17A2.5 2.5 0 1 1 13 17A2.5 2.5 0 1 1 18 17",
+    "send": "M12 19V5M5 12L12 5L19 12",
+    "side": "M3 4H21V20H3ZM9 4V20",
+    "focus": "M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15",
+    "account": "M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12M15 9A3 3 0 1 1 9 9A3 3 0 1 1 15 9M6 18Q12 11 18 18",
+    "plus": "M4 12H20M12 4V20",
+    "shield": "M12 2L21 6V12Q20 19 12 22Q4 19 3 12V6ZM8 12L11 15L16 10",
+    "back": "M20 12H4M10 6L4 12L10 18",
+    "refresh": "M21 4V10H15M21 10A9 9 0 1 0 20 16",
+}
 
-def splice(e, jpath, before_group, after_toc_id):
-    if not os.path.exists(jpath):
-        print("skip", jpath); return e, 0
-    x = json.load(open(jpath))
-    ids = re.findall(r'<section id="([^"]+)">', x["body"])
-    clash = [i for i in ids if f'<section id="{i}">' in e]
-    assert not clash, clash
-    style_end = e.rfind("</style>")
-    e = e[:style_end] + "\n" + x.get("css", "") + "\n" + e[style_end:]
-    g = f'<p class="group-h">{before_group}</p>'
-    assert e.count(g) == 1, before_group
-    e = e.replace(g, x["body"] + g)
-    a = f'<a href="#{after_toc_id}">'
-    k = e.index(a); k = e.index("</a>", k) + 4
-    e = e[:k] + x["toc"] + e[k:]
-    return e, len(ids)
 
-e, n_prs = splice(e, S + "/out/eng_prs.json", "Settings", "task-new")
-e, n_tb = splice(e, S + "/out/eng_prtb.json", "Settings", "pr-phone-detail")
-e, n_tc = splice(e, S + "/out/eng_tools.json", "Side panel and terminal", "thread-empty")
-e, n_det = splice(e, S + "/out/eng_details.json", "Side panel and terminal", "tc-phone-needs-you")
-e, n_chip = splice(e, S + "/out/eng_chip.json", "Side panel and terminal", "thread-details-reading")
-e, n_lay = splice(e, S + "/out/eng_layouts.json", "Settings", "pr-tb-phone")
-e, n_set = splice(e, S + "/out/eng_settings.json", "Tools", "s-search")
-_sj = json.load(open(S + "/out/eng_settings.json"))
-for _id, _html in _sj["replace"].items():
-    e, _k = re.subn(r'<section id="%s">.*?</section>' % _id, lambda m: _html, e, count=1, flags=re.S)
-    assert _k == 1, _id
-_AP = "Accent colour has no app setting yet, so it stays hidden until it does, then appears in its drawn place."
-e, _k = re.subn(r'(<section id="s-appearance"><h2>[^<]*</h2><p>[^<]*)(</p>)', lambda m: m.group(1) + " Build note: " + _AP + m.group(2), e, count=1)
-assert _k == 1
-e, n_conn = splice(e, S + "/out/eng_conn.json", "Updates, dialogs and toasts", "x-phone-panel")
-# Panel and connection answers (2026-11-07): redrawn panel frames come from eng_more_a, notes get the data-gated line
-import eng_more_a as _MA
-from eng_more_lib import section as _section
-_redo = {"x-panel-collapsed", "x-panel-resized", "x-panel-maximised", "x-panel-tabs-more", "x-panel-offline"}
-for _s in _MA.S:
-    if _s[0] in _redo:
-        e, _k = re.subn(r'<section id="%s">.*?</section>' % _s[0], lambda m, h=_section(*_s): h, e, count=1, flags=re.S)
-        assert _k == 1, _s[0]
-# Settings decisions (2026-11-07): the phone panel has no PRs tab; its section is redrawn from eng_more_b
-import eng_more_b as _MB
-for _s in _MB.P:
-    if _s[0] == "x-phone-panel":
-        e, _k = re.subn(r'<section id="x-phone-panel">.*?</section>', lambda m, h=_section(*_s): h, e, count=1, flags=re.S)
-        assert _k == 1
-_PN = " The thread header’s Terminal button toggles the bottom terminal drawer; the terminal is not a panel tab. Show side panel is pressed while the panel is open, and Maximise panel ends the tab row."
-e, _k = re.subn(r'(<section id="panel-diff"><h2>[^<]*</h2><p>[^<]*)(</p>)', lambda m: m.group(1) + _PN + m.group(2), e, count=1)
-assert _k == 1
-_HID = " Hidden in the app until the service reports it (data-gated)."
-for _sid in ["conn-service-down", "conn-service-restart", "conn-compare", "pr-list-offline", "pr-detail-offline", "x-chat-offline"]:
-    e, _k = re.subn(r'(<section id="%s"><h2>[^<]*</h2><p>[^<]*)(</p>)' % _sid, lambda m: m.group(1) + _HID + m.group(2), e, count=1)
-    assert _k == 1, _sid
-OFF = "“Offline” here means this device has no network; see Connection states for the other failures. "
-for sid in ["x-browser-offline", "x-panel-offline", "x-chat-offline", "pr-list-offline", "pr-detail-offline"]:
-    e, k = re.subn(r'(<section id="%s"><h2>[^<]*</h2><p>)' % sid, r'\1' + OFF, e)
-    assert k == 1, sid
+def icon(name):
+    return f'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="{ICONS[name]}"/></svg>'
 
-DATA_RULE = "The toolbar shows the target set of options. Build note: an option whose data hasn’t landed yet is hidden until it does, then appears in its drawn place. Today that is Most comments, Needs my review, Me, and Created and Oldest when the list spans several repositories. "
-e, k = re.subn(r'(<section id="pr-tb-default"><h2>[^<]*</h2><p>)', r'\1' + DATA_RULE, e)
-assert k == 1
-# copy that described the old six-tab panel
-e = e.replace("the side panel on the right with six tabs: Browser, Diff, Files, Activity, Pull requests and Side chat.",
-              "the side panel on the right with browser-style tabs you can close, reopen from + and reorder: Browser, Diff, Files, Activity and Side chat. Pull requests has its own page in the sidebar.")
-e = e.replace("all 15 settings sections,", "all 15 settings sections with every option,")
-e = e.replace("all six side-panel tabs and the terminal", "the side-panel tabs and the terminal")
-e = e.replace("every state of each side-panel tab, the thread and the terminal,",
-              "every state of each side-panel tab, the thread, tool calls, the terminal and the Pull requests pages, in a unified title bar,")
 
-j = e.rfind("</style>"); e = e[:j] + "\n.app .pill{white-space:nowrap;flex:none}\n" + e[j:]
-e = e.replace("kinqsradio.com", "orbyn-engine").replace("kinqsradio/", "orbyn-dev/")
-e, info = fix(e, tabs=True, drop_pr=True)
-e, info_p = fix_panel(e)
-from fix_scope import fix as fix_scope
-e, info_s = fix_scope(e)
-from fix_shell import fix as fix_shell
-e, info_sh = fix_shell(e)
-from fix_welcome import fix as fix_welcome
-e, info_w = fix_welcome(e)
-from fix_naming import fix as fix_naming
-e, info_n = fix_naming(e)
-from fix_gated import fix as fix_gated
-e = fix_gated(e)
-from fix_details import fix as fix_details
-e = fix_details(e)
-from fix_dialogs import fix as fix_dialogs
-e, info_dlg = fix_dialogs(e)
-from fix_dialogs2 import fix as fix_dialogs2
-e = fix_dialogs2(e)
-from fix_gaps import fix as fix_gaps
-e = fix_gaps(e)
-from fix_delivery import fix as fix_delivery
-e = fix_delivery(e)
-from fix_banner import fix as fix_banner
-e = fix_banner(e)
-from fix_term import fix as fix_term
-e = fix_term(e)
-from fix_toolcalls import fix as fix_toolcalls
-e = fix_toolcalls(e)
-from fix_prpages import fix as fix_prpages
-e = fix_prpages(e)
-from fix_prreview import fix as fix_prreview
-e = fix_prreview(e)
-count = e.count("<section id=")
-e = re.sub(r"\b\d+ screens, each drawn", f"{count} screens, each drawn", e)
-open(S + "/pub/orbyn-engineer-designs.html", "w").write(e)
-open(S + "/out/eng.html", "w").write(e)
-print(info_p, info_sh, {"settings": n_set, "prs": n_prs, "pr_toolbar": n_tb, "tool_calls": n_tc, "details": n_det, "chip": n_chip, "layouts": n_lay, "conn": n_conn, "sections": count, **{k: v for k, v in info.items() if k != "sections_dropped"}})
+def link(label, target, cls="", glyph=""):
+    visual = icon(glyph) if glyph else ""
+    return f'<a class="{cls}" href="#{target}">{visual}{label}</a>'
+
+
+def glyph(name, label, target, cls=""):
+    return f'<a class="{cls}" href="#{target}" aria-label="{label}" title="{label}">{icon(name)}</a>'
+
+
+def face(role, motion="", size=24):
+    name, _, path = ROLES[role]
+    assert not motion or size >= 28 or motion in {"waiting", "done", "working"}
+    visor = '<rect x="18" y="23" width="28" height="16" rx="8" fill="#06241955"/>' if role == "reviewer" else ""
+    crown = '<circle cx="32" cy="5" r="3"/>' if role == "chief" else ""
+    return (f'<svg class="face {motion}" width="{size}" height="{size}" viewBox="5 2 54 56" fill="var(--{role})" role="img" aria-label="{name}">'
+            f'{crown}<path d="{path}"/>{visor}<g class="eyes" fill="{"#202020" if role in ("qa", "chief") else "#fff"}">'
+            '<rect x="23" y="27" width="5" height="10" rx="2.5"/><rect x="36" y="27" width="5" height="10" rx="2.5"/></g></svg>')
+
+
+def person(role, action, motion=""):
+    expression = "waiting" if "Needs permission" in action else "done" if "Finished" in action else "working" if action.startswith(("Editing", "Reading", "Comparing")) else ""
+    return (f'<div class="person">{face(role, motion or expression, 28 if motion else 24)}'
+            f'<div><b>{ROLES[role][0]}</b><small>{action}</small></div></div>')
+
+
+def line(name, value, action="", target="", prefix=""):
+    control = link(action, target) if action else ""
+    return f'<div class="line">{prefix}<div><b>{name}</b><small>{value}</small></div>{control}</div>'
+
+
+def controls(*buttons):
+    return '<div class="controls">' + "".join(link(*args) for args in buttons) + '</div>'
+
+
+def box(title, message, *actions):
+    return f'<div class="box"><b>{title}</b><p>{message}</p>{controls(*actions) if actions else ""}</div>'
+
+
+def field(label, value):
+    return f'<label>{label}<input class="field" value="{escape(value)}"></label>'
+
+
+def add(group, key, title, note, body, *, narrow=False, code=False, plain=False, windows=False):
+    assert key not in FRAMES, key
+    GROUPS.setdefault(group, []).append(key)
+    chrome = ('<span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>' if not windows else "")
+    if not plain:
+        chrome += (f'<button data-drawer aria-expanded="false" aria-label="Toggle sidebar">{icon("side")}</button>'
+                   + link(PROJECT, "switch-project", "wide") + '<div class="tabs">'
+                   + link("Chat", "chat-live", "" if code else "active") + link("Code", "code-editor", "active" if code else "") + '</div>')
+    if group in {"Chat", "Run states"} and key != "chat-plan":
+        chrome += glyph("focus", "Exit Focus view" if key == "chat-focus" else "Focus view", "chat-history" if key == "chat-focus" else "chat-focus", "focus-control wide")
+    if windows:
+        chrome += '<span aria-label="Window controls">—　　 □　　 ×</span>'
+    checkout = ' data-checkout="atlas-main"' if key in {"chat-live", "code-editor"} else ""
+    app = f'<div class="app{" narrow" if narrow else ""}" data-th="light"{checkout}><div class="title">{chrome}</div><div class="body">{body}</div></div>'
+    FRAMES[key] = title, note, app
+
+
+def chat_nav(current):
+    project = link("Atlas", "project-settings", "", "folder")
+    if current:
+        project += (link("Remember notifications", "chat-live", "nested active")
+                    + link("Checkout states", "chat-history", "nested") + link("Prepare the beta", "chat-complete", "nested"))
+    else:
+        project = ('<div class="row">' + project + SPACER
+                   + '<a href="#chat-empty" data-project-chat aria-label="New chat in Atlas" title="New chat in Atlas">＋</a></div>')
+    return ('<aside>' + link("New chat", "chat-empty", "", "new") + link("Search", "launcher", "", "search")
+            + link("Inbox" + SPACER + "1", "inbox", "", "inbox")
+            + '<details><summary>' + icon("work") + 'Work</summary>' + work_links("") + '</details>'
+            + link("Projects　⌄", "project-picker", "over") + project
+            + SPACER + link("Archived chats", "archive", "", "files") + link("Account", "account", "", "account") + link("Settings", "preferences", "", "settings") + '</aside>')
+
+
+def work_links(active):
+    return "".join(link(name, target, "active" if target == active else "") for name, target in [
+        ("Crew", "crew-team"), ("Reviews", "work-reviews"), ("Issues", "work-issues"), ("Scheduled", "work-scheduled")])
+
+
+def composer(key, live, draft=""):
+    solo = key in {"chat-empty", "chat-solo"}
+    attach = key in {"chat-attachments", "chat-recovery"}
+    content = '<div class="sub">settings.ts　 ×</div>' if attach else ""
+    if live:
+        actions = link("Stop", "crew-stop", "active") + (link("Queue", "chat-queued", "primary") if draft else "")
+    elif key == "chat-recovery":
+        actions = link("Reconnect", "chat-restored", "primary")
+    else:
+        actions = glyph("send", "Send", "chat-solo" if solo else "chat-live", "round primary")
+    return (f'<div class="composer {"docking" if key == "chat-solo" else ""}">'
+            + (line("Check dark mode too", "Queued", "Edit", "chat-live") if key == "chat-queued" else "")
+            + f'<div class="composer-box">{content}<textarea aria-label="Message" rows="2" placeholder="Ask Orbyn…">{draft}</textarea>'
+            + '<div class="tools">' + glyph("plus", "Attach context", "chat-attachments")
+            + link("Solo ⌄" if solo else "Team ⌄", "crew-setup" if solo else "crew-team") + SPACER
+            + link("Auto ⌄", "account") + actions + '</div></div>'
+            + '<div class="foot">' + icon("shield") + 'Ask before changes' + SPACER + '<span class="compact-hide">Local workspace</span></div></div>')
+
+
+def run(key):
+    state = {
+        "chat-approval": ("2 working · 1 needs you", "builder", "type"),
+        "crew-waiting": ("2 need you", "reviewer", ""),
+        "crew-handoff": ("Passing changes to Reviewer", "chief", ""),
+        "crew-stop": ("Stop failed · 1 still working", "builder", "type"),
+        "chat-recovery": ("Connection lost · Status unknown", "builder", ""),
+        "chat-restored": ("Reconnected · 1 working", "reviewer", "inspect"),
+        "chat-solo": ("Reading settings.ts", "researcher", "scan"),
+        "chat-complete": ("Finished · 2 files changed", "builder", "settle"),
+        "crew-verified": ("Verified · 3 checks passed", "qa", "settle"),
+        "crew-cancelled": ("Stopped · Changes kept", "builder", ""),
+        "chat-queued": ("Checking defaults · 1 working", "reviewer", "inspect"),
+    }
+    count, role, motion = state.get(key, ("Updating settings · 2 working", "builder", "type"))
+    handoff = key == "crew-handoff"
+    end = key in {"chat-complete", "crew-verified", "crew-cancelled"}
+    waiting = key == "crew-waiting"
+    if handoff:
+        rows = person("builder", "Sent two files for review", "send") + person("reviewer", "Received the changes", "receive")
+    elif end:
+        rows = line("settings.ts · settings.test.ts", "2 files changed", "Review diff", "work-diff")
+    elif waiting:
+        rows = person("reviewer", "Needs permission to read the fixture") + person("qa", "Needs permission to run tests")
+    elif key == "chat-recovery":
+        rows = person("builder", "Last seen editing settings.ts")
+    elif key == "chat-solo":
+        rows = line("Read settings.ts", "Local project · 1 file")
+    elif role == "reviewer":
+        rows = person("reviewer", "Comparing local and team settings")
+    else:
+        rows = person("builder", "Editing settings.ts")
+        if key != "crew-stop":
+            rows += person("researcher", "Reading the previous migration")
+        if key == "chat-approval":
+            rows += person("qa", "Needs permission to run tests")
+    expand = ' open' if key in {"crew-handoff", "crew-verified"} else ""
+    return (f'<details class="run"{expand}><summary>{face(role, motion or ("waiting" if waiting else ""), 28)}<span role="status">{count}</span></summary>'
+            f'<div class="participants">{rows}' + controls(("Plan", "chat-plan"), ("Evidence", "crew-activity"), ("Compare", "crew-futures-entry")) + '</div></details>')
+
+
+def thread_tools():
+    items = [
+        ("repo", "Workflows", "Check preferences", "Run the settings tests · no parameters"),
+        ("repo", "Prompts", "Review defaults", "Compare saved choices · 1 parameter"),
+        ("repo", "Env sets", "Preview", "2 variables"),
+        ("personal", "Workflows", "Check formatting", "Inspect modified files · no parameters"),
+        ("personal", "Prompts", "Summarize changes", "Prepare review notes · no parameters"),
+        ("personal", "Env sets", "Local preview", "1 variable · Names only"),
+    ]
+    groups = "".join(
+        f'<div data-origin="{scope}"{" hidden" if scope == "personal" else ""}>'
+        f'<div class="over" data-kind="{kind}">{kind} · 1</div>{line(name, note)}</div>'
+        for scope, kind, name, note in items)
+    return (
+        '<div class="thread-activity thread-tools" role="region" aria-label="Tools" hidden>'
+        '<div class="bar"><strong>Tools</strong>' + SPACER + '<button data-close-tools aria-label="Close Tools">×</button></div>'
+        '<button data-library>Library</button><div data-report>'
+        + line("Local · checked 11:42", "4 ready") + line("Skills", "8", "Open Skills", "skills")
+        + line("Project tools · Atlas", "Local", "Memory", "memory") + '</div>'
+        '<div role="region" aria-label="Library" data-shelf hidden>'
+        '<div class="tabs" role="group" aria-label="Library source">'
+        '<button data-scope="repo" aria-pressed="true">From repo · 3</button>'
+        '<button data-scope="personal" aria-pressed="false">Personal · 3</button></div>'
+        '<div class="controls"><button data-export>Export</button><button data-import>Import</button>'
+        '<button data-new>New item</button></div>'
+        '<input class="field" type="search" placeholder="Search the Library" aria-label="Search the Library">'
+        '<small data-origin="repo">Atlas · Read from <code>.orbyn/</code> in this project’s committed files · read-only, shared through Git</small>'
+        '<small data-origin="personal" hidden>Only on this computer · not in the repo</small>'
+        '<p role="status"></p>' + groups +
+        '<dialog aria-label="Import library"><h3>Import library</h3>'
+        '<p>From <b>atlas.json</b> · 2 KB. Into Personal, on this computer. Nothing is written into a repository.</p>'
+        '<p>Checked by the service. Nothing is written until you choose Import.</p>'
+        '<table><thead><tr><th>Kind</th><th>Created</th><th>Renamed</th><th>Refused</th></tr></thead>'
+        '<tbody><tr><td>Prompts</td><td>1</td><td>0</td><td>0</td></tr></tbody></table>'
+        '<form method="dialog" class="controls"><button>Cancel</button><button class="primary" value="import">Import 1 item</button></form></dialog>'
+        '<dialog aria-label="New item"><h3>New item</h3><form method="dialog">'
+        '<label>Kind<select class="field"><option>Workflow</option><option>Prompt</option><option>Env set</option></select></label>'
+        '<label>Name<input class="field" placeholder="Name" required></label>'
+        '<div class="controls"><button formnovalidate>Cancel</button><button value="save" class="primary">Save</button></div></form></dialog>'
+        '</div></div>'
+    )
+
+
+def side_actions():
+    return (
+        '<div class="row side-actions" role="group" aria-label="Side chat actions">'
+        '<button disabled title="Available when the thread is idle">Bring back</button>'
+        '<button data-delete-side>Delete</button><button aria-label="Close Side chat" data-close-side>×</button></div>'
+        '<dialog aria-label="Delete this side chat?"><h3>Delete this side chat?</h3>'
+        '<p>Its messages are removed. The thread is not changed.</p>'
+        '<form method="dialog" class="controls"><button>Cancel</button><button class="bad" value="delete">Delete</button></form></dialog>'
+    )
+
+
+def thread_activity():
+    return (
+        '<div class="thread-activity" aria-label="Activity" role="region" hidden>'
+        '<div class="bar"><strong>Activity</strong>' + SPACER
+        + '<button data-close-activity aria-label="Close Activity">×</button></div>'
+        '<div class="tabs" role="group" aria-label="Activity section">'
+        '<button data-view="events">Events</button><button data-view="details">Details</button>'
+        '<button data-view="linked">Linked threads</button></div>'
+        '<div data-content="events">' + line("Read settings.ts", "11:35 · Read succeeded")
+        + line("Read types.ts", "11:34 · Read succeeded") + '</div>'
+        '<div data-content="details"><h3>Thread details</h3>'
+        + line("Branch", "main") + line("Changes", "2 files", "Diff", "work-diff")
+        + '<details open><summary>Pull requests · 1</summary>'
+        + line("#84　 Keep preferences", "Open · Atlas", "View", "work-reviews") + '</details>'
+        '<details><summary>Automations</summary>'
+        + line("Morning checks", "Weekdays at 09:00", "Edit", "work-schedule-edit")
+        + link("Manage scheduled tasks", "work-scheduled") + '</details></div>'
+        '<div data-content="linked"><div data-empty-family><h3>No linked threads</h3>'
+        '<p>Fork this thread to try another approach, or start a linked thread to ask something on the side.</p>'
+        '<button class="primary" data-side-chat>Start a linked thread</button></div>'
+        '<div data-side-link hidden><button>Side chat · Remember notifications</button></div></div>'
+        '<div data-content="side"><h3>Side chat</h3>' + side_actions()
+        + line("Remember notifications", "Parent thread") + '<label>Message<textarea class="field" rows="3"></textarea></label></div></div>'
+        '<div class="workarea standalone-side" hidden><div class="bar"><strong>Side chat</strong></div>' + side_actions()
+        + '<div class="scroll"><div class="measure copy"><p class="user">What happens to existing profiles?</p>'
+        '<p>They keep their saved choices.</p></div></div><div class="composer">'
+        '<label>Message<textarea class="field" rows="2"></textarea></label></div></div>'
+    )
+
+
+def chat(key):
+    empty = key == "chat-empty"
+    title = "New chat" if empty else "Remember notifications"
+    bar = f'<div class="bar"><span class="sub wide">Atlas　 /</span><strong>{title}</strong>{SPACER}' + link("main", "code-git", "wide", "branch") + '</div>'
+    if key == "chat-live":
+        bar = bar.removesuffix("</div>") + (
+            '<button data-tools>Tools</button><details class="thread-menu"><summary aria-label="Thread menu" title="Thread menu">•••</summary>'
+            '<button data-thread-details>Details</button></details></div>')
+    if empty:
+        return chat_nav(False) + f'<div class="workarea">{bar}<div class="empty">{LOGO}<h1>What are we working on?</h1>{composer(key, False)}</div></div>'
+    content = '<p class="user">Keep my notification choices when the team changes its defaults.</p>'
+    end = key in {"chat-complete", "crew-verified", "crew-cancelled"}
+    live = not end and key not in {"chat-history", "chat-attachments", "chat-recovery"}
+    if key == "chat-history":
+        content += ('<p>The app stores your preference alongside the team default. The next sync replaces both values, even when you changed yours explicitly.</p>'
+                    '<h3>Keep an explicit choice</h3><p>Read the local value first. <mark>Only use the team default when there’s no saved choice.</mark> That preserves a deliberate “Off” setting.</p>'
+                    + code_lines(['const enabled = local ?? team.default', 'return { ...settings, enabled }'])
+                    + '<p>Existing profiles can keep their current format. New profiles inherit the default until someone changes it.</p>'
+                    + controls(("Copy selection", "chat-history"), ("Jump to latest ↓", "chat-live", "primary")))
+    else:
+        source = '<a class="source-jump" href="#code-editor" data-line="7" data-column="25">settings.ts:7</a>' if key == "chat-live" else "settings.ts"
+        content += f'<p class="reply">I found the reset in <code>{source}</code>. I’ll keep explicit choices and use team defaults only for new profiles.</p>' + run(key)
+    if key in {"chat-approval", "crew-waiting"}:
+        content += (box("Allow the test run?" if not key == "crew-waiting" else "Read the fixture? · 1 of 2",
+                        "QA wants to run <code>npm test</code> in Atlas. Project scripts can write files." if key == "chat-approval" else "Reviewer wants to read fixtures/settings.json in Atlas.",
+                        ("Deny", "crew-cancelled"), ("Allow once", "chat-restored" if key == "chat-approval" else "chat-approval", "primary")))
+    if key == "crew-stop":
+        content += box("Couldn’t stop Builder", "The project service didn’t respond. Your draft is saved.", ("Retry stop", "crew-cancelled", "primary"), ("Review all runs", "crew-activity"))
+    if key == "chat-recovery":
+        content += box("Your message may have been sent", "Reconnect to check the run before sending again.")
+    if end:
+        content += '<p>' + {"chat-complete":"Your preferences now survive a team update. Tests haven’t run yet.", "crew-verified":"All three tests passed, including the case where a saved choice is off.", "crew-cancelled":"Builder stopped before verification. The local edits are still in your checkout."}[key] + '</p>'
+        content += controls(("Review changes", "work-diff"), ("View checks", "crew-verified"))
+    draft = "Check dark mode too" if key in {"chat-live", "chat-approval", "narrow-chat", "chat-recovery", "chat-attachments", "crew-stop"} else ""
+    return (chat_nav(True) + f'<div class="workarea">{bar}<div class="scroll"><div class="measure copy">{content}</div></div>'
+            + composer(key, live, draft) + '</div>' + (thread_activity() + thread_tools() if key == "chat-live" else ""))
+
+
+def code_lines(lines, editable=False):
+    rendered = []
+    for i, text in enumerate(lines, 1):
+        cls = "added" if text.startswith("+") else "removed" if text.startswith("-") else ""
+        syntax = re.sub(r"\b(import|from|export|function|const|return|boolean|type|true|false|undefined)\b", r"<i>\1</i>", escape(text))
+        number = "" if editable else f"<em>{i}</em>"
+        rendered.append(f'<span class="{cls}">{number}{syntax}</span>')
+    if editable:
+        return ('<pre role="textbox" aria-label="settings.ts" aria-multiline="true" spellcheck="false" '
+                'contenteditable="plaintext-only">' + "".join(rendered) + '</pre>')
+    return '<pre>' + "".join(rendered) + '</pre>'
+
+
+CODE = [
+    "import type { Preferences } from './types'", " ",
+    "export function resolveSettings(", "  local: Preferences,", "  team: Preferences,", ") {",
+    "  const enabled = local.enabled ?? team.enabled", " ", "  return { ...team, ...local, enabled }", "}",
+]
+DIFF = ["  const choice = local.enabled", "- const enabled = team.enabled", "+ const enabled = choice ?? team.enabled", "  return { ...local, enabled }"]
+
+
+def code(key):
+    rail = '<div class="code-rail">' + "".join(glyph(g, label, target, "active" if key == target else "") for g, label, target in [
+        ("files", "Explorer", "code-editor"), ("search", "Search files", "code-search"), ("branch", "Source Control", "code-git")]) + '</div>'
+    if key == "code-empty":
+        return rail + center("Open a folder", "Choose a workspace to start editing.", ("Open folder", "trust", "primary"), ("Clone repository", "clone"))
+    if key == "code-stale":
+        return (rail + '<div class="workarea"><div class="bar">'
+                + link(PROJECT, "switch-project", "", "folder") + SPACER
+                + glyph("refresh", "Refresh checkout", "code-editor") + '</div>'
+                '<div class="center"><h1>Checkout unavailable</h1>'
+                '<p>Code needs a service that provides checkout revisions. Refresh the checkout. '
+                'If this continues, update the Orbyn service.</p>'
+                '<p>Editing paused. Unsaved changes stay in this window.</p>'
+                + controls(("Choose folder", "switch-project")) + '</div></div>')
+    pane = ('<b class="over">EXPLORER</b>' + link("⌄　ATLAS", "code-editor") + link("⌄　src", "code-editor", "nested")
+            + link("settings.ts　　　 M", "code-editor", "nested file active") + link("types.ts", "code-split", "nested file")
+            + link("›　tests", "code-search", "nested") + link("package.json", "code-search", "nested") + link("README.md", "code-split", "nested"))
+    if key == "code-editor":
+        pane = (
+            '<select aria-label="Checkout"><option>Atlas · main</option><option disabled>Atlas docs · docs · Missing</option>'
+            '<option disabled>Atlas beta · beta · Locked</option></select>'
+            '<b class="over">EXPLORER</b><div role="group" aria-label="Checkout files" class="checkout-files">'
+            '<a href="#code-editor" data-folder="" aria-expanded="true">Checkout root</a>'
+            '<a href="#code-editor" class="nested" data-folder="src/" aria-expanded="true">⌄　src</a>'
+            '<a href="#code-editor" class="nested file active" draggable="true" data-path="src/settings.ts" data-dirty>settings.ts　　　 M</a>'
+            '<a href="#code-split" class="nested file" draggable="true" data-path="src/types.ts" data-movable>types.ts</a>'
+            '<a href="#code-search" class="nested" data-folder="tests/" aria-expanded="false">›　tests</a>'
+            '<a href="#code-search" class="nested" data-path="package.json">package.json</a>'
+            '<a href="#code-split" class="nested" data-path="README.md">README.md</a>'
+            '<a href="#code-conflict" class="nested" data-path="preferences.ts" data-change="conflicted">'
+            'preferences.ts<b aria-label="Conflicted" title="Conflicted">!</b></a>'
+            '<button class="nested" disabled data-change="deleted"><s>obsolete.ts</s><b aria-label="Deleted" title="Deleted">D</b></button>'
+            '<button class="nested" data-samples aria-expanded="false">›　fixtures</button>'
+            '<div class="sample-folder" hidden><input class="field" aria-label="Filter this folder" placeholder="Filter this folder">'
+            '<div data-entries></div><button data-more>Show 800 more</button><p data-total class="sub" aria-live="polite"></p></div></div>'
+            '<div popover class="file-actions" role="group" aria-label="File actions">'
+            '<button data-outside>Open in an outside editor</button><button data-add-chat>Add to Chat</button></div>'
+            '<button data-move>Rename or move</button><p role="status" class="sub"></p>'
+            '<dialog aria-label="Rename or move"><h3>Rename or move</h3><form method="dialog">'
+            '<label>Path from checkout root<input autofocus required class="field"></label>'
+            '<div class="controls"><button formnovalidate>Cancel</button>'
+            '<button value="move" class="primary">Rename or move</button></div></form></dialog>')
+    if key == "code-search":
+        pane = ('<b class="over">SEARCH</b>' + field("Find", "team.enabled") + field("Replace", "choice ?? team.enabled") + '<p class="sub">2 results in 1 file</p>'
+                + link("⌄　settings.ts", "code-editor") + link("7　 team.enabled", "code-editor", "nested active") + link("9　 team.enabled", "code-editor", "nested") + link("Preview replacement", "code-git"))
+    if key in {"code-git", "code-conflict"}:
+        pane = ('<b class="over">SOURCE CONTROL</b><p class="over">Staged changes　1</p>'
+                + link("settings.ts　　 M" + SPACER + "−", "code-git", "active")
+                + '<p class="over">Changes　1</p>' + link("types.ts　　　 M" + SPACER + "＋", "code-editor"))
+    editor = ('<div class="tabs filetabs">' + link("settings.ts　 ●", "code-dirty", "active") + link("types.ts　 ×", "code-split") + link("＋", "code-search") + SPACER + link("Split", "code-split") + '</div>'
+              + '<div class="crumb">Atlas　›　src　›　settings.ts　›　resolveSettings</div>')
+    if key in {"code-dirty", "code-conflict", "code-readonly"}:
+        title, copy, choice = {
+            "code-dirty": ("Save settings.ts before closing?", "The source file has unsaved edits.", "Save"),
+            "code-conflict": ("settings.ts changed on disk", "Compare the file on disk with your unsaved changes before saving.", "Compare files"),
+            "code-readonly": ("Read-only checkout", "Your account can view these files. Saving and terminal access are unavailable.", "Check access"),
+        }[key]
+        buttons = [("Discard", "code-editor", "bad")] if key == "code-dirty" else []
+        editor += box(title, copy, *buttons, ("Cancel", "code-editor"), (choice, "code-split" if key == "code-conflict" else "code-editor", "primary"))
+    editor += code_lines(DIFF if key in {"code-git", "code-conflict", "code-search"} else CODE, editable=key == "code-editor")
+    split = ('<div class="secondary"><div class="tabs filetabs">' + link("types.ts　 ×", "code-editor", "active") + '</div>'
+             + code_lines(["export type Preferences = {", "  enabled?: boolean", "}"]) + '</div>') if key == "code-split" else ""
+    term = ""
+    if key == "code-disconnected":
+        term = ('<div class="terminal"><div class="row terminal-head">'
+                '<div class="tabs"><b>Terminal</b>' + link("zsh　 ×", "code-editor") + '</div>'
+                '<div class="row terminal-status"><span>Disconnected</span>'
+                + link("Reconnect", "code-terminal", "primary") + '</div></div>'
+                '<p>The last command may still be running.</p></div>')
+    if key == "code-terminal":
+        term = ('<div class="terminal"><div class="row terminal-head">'
+                '<div class="tabs"><b>Terminal</b>' + link("zsh　 ×", "code-editor") + '</div>'
+                '<div class="row terminal-status"><div class="selection-slot"><span>Connected</span>'
+                '<button data-selection disabled>Add selection</button></div>'
+                '<button aria-label="Terminal menu" popovertarget="term-options">•••</button>'
+                '<div id="term-options" role="menu" class="file-actions" popover>'
+                '<button role="menuitemcheckbox" aria-checked="false">Watch only</button></div></div></div>'
+                + '<pre>atlas % npm test\n✓ keeps a personal setting\n✓ inherits when unset\n✓ preserves an explicit false\n\natlas % ▌</pre></div>')
+    modal = ""
+    if key in {"code-quit", "code-quit-failed"}:
+        failed = key == "code-quit-failed"
+        pending = line("src/settings.ts", "Atlas · main") if not failed else ""
+        pending += line("docs/preferences.md", "Atlas docs · draft")
+        if failed:
+            pending += '<p role="alert" class="bad">Couldn’t save docs/preferences.md. Changed on disk. Compare it in Code before saving.</p>'
+        actions = controls(("Discard", "warm", "bad"), ("Cancel", "code-conflict" if failed else "code-editor"), ("Save all", "code-quit-failed", "primary"))
+        modal = ('<div class="quit-shade"><div class="quit-dialog" role="dialog" aria-label="Save changes before quitting?">'
+                 '<h3>Save changes before quitting?</h3><p>Quitting will close all Code workspaces. Discarding will lose the edits listed below.</p>'
+                 + pending + actions + '</div></div>')
+    return (rail + f'<aside class="tree">{pane}</aside><div class="workarea"><div class="editor"><div>{editor}</div>{split}</div>{term}'
+            + '<div class="status row">' + icon("branch") + ' main*' + SPACER + link("Terminal", "code-terminal")
+            + '<span class="wide">Ln 7, Col 25　　 Spaces 2　　 UTF-8</span> TypeScript</div></div>' + modal)
+
+
+def center(title, text, *actions):
+    return f'<div class="center">{LOGO}<h1>{title}</h1><p>{text}</p>{controls(*actions)}</div>'
+
+PREFERENCES = [
+    ("preferences", "General", [("Appearance", "System"), ("Motion", "Follow system"), ("Language", "English"), ("Launch at login", "Off")]),
+    ("preferences-chat", "Chat & Code", [("Reading width", "760 px"), ("Text size", "16 px"), ("Editor font", "JetBrains Mono"), ("Save on focus change", "Off")]),
+    ("preferences-projects", "Projects", [("Default checkout", "Local"), ("Open last project", "On"), ("Project access", "Ask each time")]),
+    ("preferences-crew", "Crew & automation", [("Default mode", "Solo"), ("Background work", "Ask first"), ("Run limit", "3 at once")]),
+    ("preferences-access", "Connections & access", [("Local provider", "Connected"), ("Remote devices", "1 paired"), ("Project permissions", "Ask before changes")]),
+    ("preferences-account", "Account & usage", [("Current account", "Personal"), ("Usage", "68% remaining"), ("Diagnostics", "Off")]),
+]
+
+
+def disk_guard():
+    title = "Free disk space Crew needs"
+    return (
+        '<h2>Maintenance</h2><div class="sub">All projects</div><h3>Storage</h3>'
+        f'<strong>{title}</strong><p>Crew pauses new runs and worktrees below this amount of free space on this device. '
+        'Enter 1 to 500 whole GB.</p>'
+        f'<form class="row disk-floor" aria-label="{title}"><input class="field" type="number" aria-label="{title}" '
+        'min="1" max="500" step="1" required value="5" aria-invalid="false"> GB '
+        '<button class="primary" disabled>Save</button><output></output></form>'
+    )
+
+
+def browser_toolbar():
+    sizes = [("Phone", 393, 852), ("Large phone", 430, 932), ("Tablet", 820, 1180),
+             ("Laptop", 1280, 800), ("Desktop", 1920, 1080)]
+    presets = "".join(f'<option value="{w},{h}">{label}, {w} by {h}</option>' for label, w, h in sizes)
+    return (
+        '<h2>Browser</h2><div class="device-toolbar row" role="toolbar" aria-label="Device toolbar">'
+        '<select aria-label="Device"><option value="fit">Fit panel</option>' + presets.replace('<option ', '<option selected ', 1)
+        + '<option value="custom" hidden>Custom</option></select><div class="row">'
+        '<input aria-label="Width" inputmode="numeric" value="393"> × <input aria-label="Height" inputmode="numeric" value="852">'
+        '<button aria-label="Lock aspect ratio" title="Lock aspect ratio" aria-pressed="false">'
+        '<svg class="ico" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/>'
+        '<path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></button>'
+        '<button aria-label="Rotate" title="Rotate">↻</button></div></div>'
+    )
+
+
+def device_notifications():
+    triggers = [
+        ("Questions", "A worker needs your answer."),
+        ("Approvals", "A command or tool needs your approval."),
+        ("Blocked merges", "A merge is waiting for your decision."),
+        ("Failing watch", "A watch failed or could not run."),
+        ("Daily digest", "A summary at your scheduled digest time."),
+    ]
+    rows = "".join(
+        f'<li><div><b>{label}</b><small>{description}</small></div>'
+        f'<input type="checkbox" role="switch" aria-label="{label}" checked></li>'
+        for label, description in triggers)
+    return (
+        '<div class="device-alerts" role="region" aria-label="Device notifications">'
+        '<div><b>Device notifications</b><small>Choose which Crew updates to receive on this device across all projects.</small></div>'
+        '<label><span>On</span><input type="checkbox" role="switch" aria-label="Device notifications" checked></label>'
+        '<p role="status"><span>Notifications are blocked by your computer. Allow Orbyn in System Settings › Notifications on macOS '
+        'or Settings › System › Notifications on Windows.</span>'
+        '<span hidden>Crew notifications are off. Items still appear in Inbox.</span></p>'
+        f'<ul aria-label="Notification triggers">{rows}</ul></div>'
+    )
+
+
+def panel(key, title, content, nav="work", selected=""):
+    side = link("Back to Chat", "chat-live", "", "back")
+    if nav == "settings":
+        side += '<input class="field" type="search" aria-label="Search settings" placeholder="Search settings">'
+        side += "".join(link(label, target, "active" if target == key else "") for target, label, _ in PREFERENCES)
+    elif nav == "project":
+        side += '<div class="over">Atlas</div>' + "".join(link(label, target, "active" if target == key else "") for target, label in [
+            ("project-settings", "Project settings"), ("skills", "Skills"), ("memory", "Memory"), ("account", "Account"), ("preview-devices", "Devices")])
+    elif nav == "session":
+        side += '<div class="over">Remember notifications</div>' + "".join(link(label, target, "active" if target == key else "") for target, label in [
+            ("chat-plan", "Plan"), ("work-diff", "Changes"), ("crew-activity", "Evidence"), ("crew-futures-entry", "Compare approaches"), ("crew-futures-history", "Decisions")])
+    else:
+        side += link("Inbox", "inbox", "active" if key == "inbox" else "", "inbox") + '<div class="over">Work · Atlas</div>' + work_links(selected or key)
+        if selected == "crew-team" or key == "crew-team":
+            side += link("Team", "crew-team", "nested") + link("Activity", "crew-activity", "nested")
+        if selected in {"work-reviews", "work-issues", "work-scheduled"}:
+            side += '<div class="over">Open</div>' + {"work-reviews":link("#84　 Keep preferences", "work-reviews", "active") + link("#82　 Retry sync", "work-review-failed"),
+                    "work-issues":link("#29　 Reset on restart", "work-issues", "active") + link("#27　 Missing icon", "work-issue-comment"),
+                    "work-scheduled":link("Morning checks", "work-scheduled", "active") + link("New schedule", "work-schedule-edit")}[selected]
+    return f'<aside>{side}</aside><div class="workarea"><div class="scroll"><div class="measure form"><h1>{title}</h1>{content}</div></div></div>'
+
+
+def screens():
+    for key, title, note in [
+        ("chat-empty", "New chat", "Show the new chat plus on an empty project without hover. Start with the composer ready. Team setup stays optional."),
+        ("chat-live", "Live run", "Open settings.ts:7 to focus Code at the linked location. A later click, typing or focus change takes priority. Expand the run for assignments. Typing reveals Queue alongside Stop. Thread menu → Details shows pull requests and Automations. Manage scheduled tasks opens Scheduled directly. Activity → Linked threads opens a side chat. In a standalone chat, Bring back, Delete and Close sit below the header. Bring back needs a used chat and an idle parent. Tools → Library opens saved items when available. Back to Tools restores the engine report. Menus inside a modal stay above its content and keep focus in that dialog. Import and export use sample data only."),
+        ("chat-solo", "First message", "Dock the composer in 200 ms. Reveal the first reply once, then stream without animating individual words."),
+        ("chat-queued", "Queued follow-up", "Editing a queued message must preserve the live run and the other drafts."),
+        ("chat-attachments", "Attachments", "Review a local file and the draft before sending."),
+        ("chat-approval", "Mixed approvals", "Keep one decision in context. Only the two running assignments count as working."),
+        ("chat-history", "Reading earlier messages", "Preserve selection and scroll position. Only Jump to latest resumes following the live edge."),
+        ("chat-recovery", "Interrupted send", "Keep the draft and attachments. A connection failure leaves delivery uncertain."),
+        ("chat-restored", "Connection restored", "Read current state before offering a retry. Never replay a sent message."),
+        ("chat-complete", "Finished", "Show changed files and distinguish completion from verification."),
+        ("narrow-chat", "Narrow conversation", "Open the sidebar on demand. Queue and Stop stay reachable."),
+        ("windows", "Windows title bar", "Reserve space for system caption controls. Keep the mode switch in the title bar."),
+        ("crew-handoff", "Handoff", "Builder glances toward Reviewer, who acknowledges once. Replay demonstrates a new transfer."),
+        ("crew-waiting", "Waiting for you", "No worker is running. Resolve the first of two scoped decisions."),
+        ("crew-stop", "Stop failed", "State the remaining work and keep the failed stop visible until resolved."),
+        ("crew-cancelled", "Stopped", "Keep partial changes available for review. Do not mark them verified."),
+        ("crew-verified", "Verified", "Present actual successful checks separately from the result."),
+    ]:
+        add("Run states" if key.startswith("crew-") else "Chat", key, title, note, chat(key), narrow=key=="narrow-chat", windows=key=="windows")
+
+    add("Chat", "chat-focus", "Focus view", "Toggle Focus view or use ⌘⌥F / Ctrl+Alt+F. Restore the sidebar without changing its saved width.",
+        chat("chat-history").removeprefix(chat_nav(True)))
+    picker = (field("Search projects", "Atlas") + line("Atlas", "Local · main", "Select", "chat-live")
+              + line("Atlas docs", "Local · draft", "Select", "chat-history") + '<div class="over">Atlas</div>'
+              + controls(("Skills", "skills"), ("Memory", "memory")))
+    add("Chat", "project-picker", "Project picker", "Select a project for Skills or Memory. Shift adds another project to the conversation filter. In a nested picker, selecting a value or pressing Escape returns focus to its field and keeps the parent open.",
+        chat("chat-history") + '<div class="project-popup">' + picker + '</div>')
+    for key, title, note in [
+        ("code-empty", "No folder", "Open or clone a folder without creating a conversation."),
+        ("code-editor", "Editor", "Opening a file in Explorer puts the caret in the editor, ready to type. Use arrows, Home and End to navigate. Expand fixtures for 200 rows at a time, up to 1,000 of 1,206 shown. Filter to reach the rest. A + after the total marks a lower bound. Drag types.ts to tests or Checkout root, or use Rename or move. Refuse outside drags and moves with unsaved edits. Right-click a file for Open in an outside editor or Add to Chat. Both actions need an open chat on this checkout. Dropping on Chat also adds a removable path without sending unsaved text or the draft. The status bar and checkout picker follow external branch changes."),
+        ("code-search", "Search and replace", "Inspect matches and the replacement diff before writing."),
+        ("code-git", "Source Control", "Review the selected diff and stage or unstage a file. Keep pending edits in the tree."),
+        ("code-terminal", "Terminal", "Open the checkout shell on demand. In the narrow terminal drawer, Add selection shares the Connected slot so the output stays in place. Watch only shows a checkmark in the Terminal menu."),
+        ("code-split", "Split editors", "The second group opens on request. Collapse the split before clipping code."),
+        ("code-conflict", "File conflict", "Compare disk and local versions before overwriting either. Explorer highlights conflicts with ! and strikes through deleted files marked D."),
+        ("code-stale", "Checkout recovery", "Show the update guidance only when the selected folder exists and the service returns no checkout revisions. Label missing and locked checkouts in the picker and disable entries without a revision. Keep unsaved edits when a folder moves. Offer Open replacement folder only after verifying the new checkout."),
+        ("code-dirty", "Close dirty file", "Keep the tab open until the user chooses how to handle unsaved changes."),
+        ("code-quit", "Quit with edits", "Save all checks each revision. Discard needs an explicit choice. Cancel is focused by default."),
+        ("code-quit-failed", "Quit blocked", "Leave the window open and list only unsaved files. Resolve disk conflicts in Code before retrying."),
+        ("code-readonly", "Read-only root", "Explain the missing permission and keep file content available."),
+        ("code-disconnected", "Disconnected shell", "Reconnect without repeating the last command. In a terminal drawer up to 600 px wide, wrap the status and Reconnect below the tabs so both stay reachable."),
+        ("narrow-code", "Narrow editor", "Keep code usable with the tree closed. Toggle the tree with the sidebar control."),
+    ]:
+        add("Code", key, title, note, code(key), code=True, narrow=key=="narrow-code")
+
+    for key, title, desc, actions in [
+        ("first-run", "Open a project", "Choose a folder or clone a repository to get started.", [("Open folder","trust","primary"),("Clone repository","clone"),("Connect provider","sign-in")]),
+        ("trust", "Trust Atlas?", "Opening ~/Projects/Atlas allows project tools to run scripts and change files. Only trust code you know.", [("Cancel","first-run"),("Read only","code-readonly"),("Trust folder","chat-empty","primary")]),
+        ("sign-in", "Connect your provider", "Sign in through your browser to use this provider. Your project stays open.", [("Cancel","first-run"),("Continue in browser","warm","primary")]),
+        ("launch-slow", "Restoring your workspace", "Waiting for the local service to respond…", [("View diagnostics","launch-error")]),
+        ("launch-error", "The service didn’t start", "The local service closed before Atlas could open. Your files are unchanged.", [("Open another folder","first-run"),("Restart service","restart","primary")]),
+        ("restart", "Restart the local service?", "Active commands may stop. Your unsent drafts will be kept.", [("Cancel","launch-error"),("Restart","warm","primary")]),
+        ("missing-project", "Atlas has moved", "The previous folder is unavailable. Locate the project to restore its tabs.", [("Choose another project","switch-project"),("Locate folder","trust","primary")]),
+        ("unknown-link", "This link is unavailable", "The project may have moved, or you may no longer have access.", [("Choose a project","switch-project","primary")]),
+        ("narrow-start", "Open a project", "Choose how to open your workspace.", [("Open folder","trust","primary"),("Clone repository","clone")]),
+    ]:
+        add("Startup", key, title, desc, center(title, desc, *actions), plain=True, narrow=key=="narrow-start")
+    add("Startup", "launch", "Cold launch", "Skip the mark on a fast launch. After 400 ms, fade it in for 140 ms. Show the actual stage after two seconds.",
+        f'<div class="boot" style="margin:auto">{LOGO}</div>', plain=True)
+    add("Startup", "warm", "Warm return", "Restore the previous workspace directly, without replaying a splash.", chat("chat-history").replace('class="reply"', 'class="history"'))
+    add("Startup", "clone", "Clone repository", "Confirm the destination before cloning. Resolve trust separately.",
+        center("Clone repository", field("Repository", "https://example.org/atlas.git") + field("Local folder", "~/Projects/Atlas"), ("Cancel","first-run"),("Clone","trust","primary")), plain=True)
+    add("Startup", "switch-project", "Switch projects", "Preserve the active checkout and branch context across switches.",
+        center("Open project", field("Find a project","") + line("Atlas", "~/Projects/Atlas · main · Local", "Resume", "warm") + line("Atlas docs", "Remote · docs", "Connect", "sign-in"), ("Open folder","trust"),("Clone","clone")), plain=True)
+
+    def view(group, key, title, note, content, nav="work", selected="", narrow=False):
+        add(group, key, title, note, panel(key, title, content, nav, selected), narrow=narrow)
+
+    def crew(key, title, note, content):
+        view("Crew", key, title, note, content, "work", "crew-team")
+
+    crew("crew-team", "Project Crew", "Show configured roles and actual availability. Open Activity for project events.",
+         '<p>Atlas · 3 available</p>' + "".join(line(ROLES[r][0], ROLES[r][1], "Edit", "crew-setup", face(r)) for r in ["chief","builder","reviewer"])
+         + controls(("All roles","crew-bots"),("Activity","crew-activity"),("New team chat","chat-live","primary")))
+    crew("crew-bots", "Bot identities", "Each role has its own silhouette. The selected worker can animate at 28 px or larger. Compact identities stay still.",
+         "".join(line(name, duty, "View", "crew-setup", face(r, "scan" if r=="researcher" else "", 32)) for r,(name,duty,_) in ROLES.items()))
+    crew("crew-setup", "Set up your team", "Resolve unavailable roles when Team is selected. Solo stays available.",
+         person("chief","Coordinates work · Local") + person("builder","Edits project files · Local") + person("reviewer","Provider connection required")
+         + box("Reviewer needs a connection","Connect a provider or continue in Solo.",("Use Solo","chat-empty"),("Connect provider","sign-in","primary")))
+    crew("crew-activity", "Project activity", "Keep failed calls separate from the run outcome. Expand grouped reads for evidence.",
+         line("11:42　 Reviewer checked settings.ts", "Finished · two changes", "Diff", "work-diff",face("reviewer"))
+         + line("11:38　 Builder updated preferences", "Finished · unverified", "Open run", "chat-complete",face("builder"))
+         + '<details><summary>11:35　 Read 2 files</summary>' + line("settings.ts","11:35 · Read succeeded") + line("types.ts","11:34 · Read succeeded") + '</details>'
+         + line("11:31　 Test command failed","Exit 1 · Missing fixture", "Inspect","crew-feature-health",face("qa"))
+         + controls(("While away","crew-return-briefing"), ("Access","crew-workspaces-takeover"), ("Continuity","crew-continuity-fallback")))
+    view("Work", "inbox", "Inbox", "Go directly to the request behind the count. Resolve one scoped item at a time.",
+         line("Allow the test run?", "Atlas · QA · Local command", "Review", "chat-approval",face("qa")) + box("Allow once in Atlas?", "npm test can run project scripts and edit files in ~/Projects/Atlas.", ("Deny","inbox-empty"),("Allow once","inbox-empty","primary")))
+    view("Work", "inbox-empty", "You’re caught up", "Keep the project filter and return path after the final decision.", controls(("Return to Chat","chat-live"),))
+    view("Work", "work-reviews", "Keep notification preferences", "Inspect the change, checks and unresolved comments. Below 900 px, stack supporting details under the change with a divider and 16 px gutters.",
+         '<div class="review-layout"><div><p>#84 · settings → main　 ·　 2 files changed</p><p>Keep an explicit choice when team defaults change.</p></div><div>'
+         + line("3 checks passed","Latest revision · 4 minutes ago","Evidence","crew-verified")
+         + line("1 unresolved comment","What happens when the stored value is false?","View diff","work-diff",face("reviewer")) + '</div></div>', selected="work-reviews")
+    view("Work","work-diff","Review changes","Inspect the file at reading width and keep feedback beside the relevant lines.",
+         '<b>src/settings.ts</b>' + code_lines(DIFF) + person("reviewer", "Is an explicit false preserved?") + field("Reply","Yes, false stays false.") + controls(("Open file","code-editor"),("Back to review","work-reviews")), selected="work-reviews")
+    view("Work","work-review-failed","Checks unavailable","Retain the selected change while its status is unknown.",box("Couldn’t load checks","The remote connection timed out.",("Retry","work-reviews","primary")), selected="work-reviews")
+    view("Work","work-issues","Reset on restart","Keep the issue description, discussion and next action together.",
+         '<p>#29 · Open</p><p>After a restart, my notification setting returns to the team default.</p>' + line("Steps to reproduce", "Turn off notifications. Reopen Atlas.") + controls(("Comment","work-issue-comment"),("Start a chat","chat-empty","primary")), selected="work-issues")
+    view("Work","work-issue-comment","Add a comment","Keep the draft if posting fails.",field("Comment on #29","I see this on a new profile.") + controls(("Cancel","work-issues"),("Post comment","work-issues","primary")), selected="work-issues")
+    view("Work","work-scheduled","Morning checks","Show the checkout, cadence and authority before allowing edits.",
+         line("Next run","Monday · 09:00 Australia/Melbourne") + line("Scope","Atlas · main · Read only") + line("Task","Report failing checks to Inbox") + controls(("Edit schedule","work-schedule-edit","primary"),), selected="work-scheduled")
+    view("Work","work-schedule-edit","Edit schedule","Confirm the local time zone and permissions for unattended work.",
+         field("Task","Report failing checks to Inbox") + field("Schedule","Weekdays at 09:00") + field("Time zone","Australia/Melbourne") + line("Access","Read only · Atlas") + controls(("Cancel","work-scheduled"),("Save schedule","work-scheduled","primary")), selected="work-scheduled")
+    view("Work","archive","Archived chats","Archive belongs to Chat. Restore a session without changing the current project.",line("Prepare the beta","Atlas · Last week","Restore","chat-history"),"session")
+    view("Chat","chat-plan","Remember notifications","Keep plan edits local until saved. Show prerequisites before handing work to Crew.",
+         line("1　 Read existing preferences","Complete") + line("2　 Update settings.ts","In progress · Builder") + line("3　 Verify the migration","Waiting for step 2") + controls(("Compare approaches","crew-futures-entry"),("Return to run","chat-live","primary")),"session")
+
+    for key, label, rows in PREFERENCES:
+        content = "".join(line(name, value, "Change", "preferences-unsaved") for name, value in rows)
+        note = "Search across six groups. Preserve edits and focus on return."
+        if key == "preferences":
+            content += ('<h2>Theme editor</h2><button data-inspect>Inspect</button><p role="status"></p>'
+                        '<template>' + chat_nav(True) + '<div class="workarea"><div class="measure copy">'
+                        '<p class="user">Keep my notification choices when the team changes its defaults.</p></div></div>'
+                        '<div class="inspect-tip row" role="region" aria-label="Pick a colour">'
+                        'Click a part of the app to find its colour.<button>Cancel</button></div></template>')
+            note = "Inspect reveals the workspace behind Settings, including docked navigation. Escape or Cancel returns without changing colours."
+        if key == "preferences-account":
+            content += disk_guard()
+            note = "Maintenance → Storage appears for All projects only. The default is 5 GB. Save accepts changed whole numbers from 1 to 500."
+        if key == "preferences-access":
+            sections = [
+                ("Providers", rows[:1]), ("Connections", rows[1:]),
+                ("Tools and connectors", [("Project tools", "Ask before use")]),
+                ("Browser", [("Browser profile", "Default")]), ("Secrets", [("Saved secrets", "None")]),
+            ]
+            buttons = "".join(f'<button data-access="{i}" aria-pressed="{str(i == 0).lower()}">{name}</button>'
+                              for i, (name, _) in enumerate(sections))
+            content = '<div class="tabs access" role="group" aria-label="Connections &amp; access">' + buttons + '</div>'
+            for i, (_, entries) in enumerate(sections):
+                content += f'<div data-access-pane="{i}"{"" if i == 0 else " hidden"}>'
+                if i == 0:
+                    content += ('<table class="providers"><thead><tr><th>Provider</th><th>Version</th><th>Status</th></tr></thead>'
+                                '<tbody><tr><td>Local provider</td><td>1.12.0</td><td>Connected</td></tr></tbody></table>')
+                else:
+                    content += "".join(line(name, value, "Change", "preferences-unsaved") for name, value in entries)
+                content += "</div>"
+            note = "Connections & access opens Providers. Select Connections to manage connected services. At 1440 px and above the provider table gets up to 920 px to keep Version visible."
+        if key == "preferences-crew":
+            content += device_notifications()
+            content += ('<h2>Lessons</h2><div class="controls lesson-filters"><button aria-pressed="true">All lessons</button>'
+                        '<button aria-pressed="false">Hidden (over 50) · 0</button>'
+                        '<button class="primary" data-add-lesson>Add a lesson</button></div>'
+                        '<p data-lessons-empty>Nothing learned yet</p><div data-lesson-draft hidden>'
+                        '<label>Lesson<textarea class="field" maxlength="300" rows="3"></textarea></label><button>Cancel</button></div>')
+            note = ("Device notifications apply across projects. Turning them off keeps the five trigger choices. "
+                    "Only General requests permission. Recheck system access on return. Keep one Add a lesson action in the filter row when the list is empty.")
+        view("Settings", key, label, note, content, "settings")
+    view("Settings","preferences-unsaved","Save your changes?","Keep the current section open after a failed save or cancellation.",
+         line("Reading width","760 px → 800 px") + controls(("Keep editing","preferences-chat"),("Discard","preferences"),("Save changes","preferences-chat","primary")),"settings")
+    view("Settings","project-settings","Atlas","Manage the active checkout separately from account defaults.",
+         line("Checkout","~/Projects/Atlas · main","Switch","switch-project") + line("Project guidance","2 active skills","Manage","skills") + line("Memory","Saved on this device","Review","memory"),"project")
+    view("Settings","account","Account and usage","Show actual capacity and an actionable connection error near model selection.",
+         line("Personal","68% remaining · resets Monday") + line("Local provider","Connected") + line("Remote provider","Session expired","Reconnect","sign-in"),"project")
+    for key,title,value in [("skills","Skills","Check keyboard access."),("memory","Memory","Keep explicit notification choices.")]:
+        view("Specialists",key,title,"Keep project scope, source and save destination visible while editing.",
+             line("Atlas · Project only","Updated today · Local file") + field("Instruction",value) + controls(("Cancel","project-settings"),("Save to Atlas","project-settings","primary")),"project")
+    view("Specialists","preview-devices","Devices","Browser sizing is separate from device access. The device selector shares a 380 px toolbar with the dimensions, lock and Rotate. On narrower panels the selector wraps above them.",
+         line("Atlas · Phone","Connected · View only","Open preview","preview") + line("Desktop","Disconnected","Reconnect","sign-in") + browser_toolbar(),"project")
+    view("Specialists","preview","Phone preview","Show a read-only snapshot until the device grants control.",
+         '<p class="sub">Atlas · Phone · Snapshot · View only</p><div class="box" style="max-width:320px;margin:24px auto;min-height:260px"><h3>Notifications</h3>'
+         + line("Product updates","Off") + line("Team mentions","On") + '</div>' + controls(("Devices","preview-devices"),("Request control","crew-workspaces-takeover","primary")),"project")
+    for key,title in [("launcher","Quick jump"),("tray","Orbyn Engineering")]:
+        add("Specialists",key,title,"Resume a specific session, open a file or review a pending request without losing context.",
+            center(title, (field("Find a command or file","settings") if key=="launcher" else "")
+                   + line("settings.ts","Atlas · src","Open file","code-editor") + line("Remember notifications","Atlas · main","Resume","chat-live") + line("1 decision","QA · Atlas","Review","inbox"),("New chat","chat-empty","primary")), plain=True,narrow=key=="tray")
+
+    for key,title,content in [
+        ("crew-continuity-fallback","Continuity",line("Current policy","Strict (NoSilentModelSwap)") + line("Authorized fallback","None · PauseForOwner") + box("Provider disconnected","Persisted hold reset requires a decision.",("Abandon","crew-cancelled"),("Resume","chat-restored","primary"))),
+        ("crew-workspaces-takeover","Workspace access",line("Read","Granted","Revoke","trust") + line("Write","Ask first") + line("Deploy preview","Denied") + box("SecretGuard active","Control lasts until you release this device.",("Take control","preview"),("Release control","preview-devices"))),
+        ("crew-reality-compare","Compare evidence",line("Base revision · Fixture","e421c7 · notifications") + line("Hard gates","Migration · Offline · Accessibility · Security") + line("p95 latency · Peak memory","42 ms · Not measured") + box("No winner · Inconclusive","The second run is missing memory evidence.",("Compare again","crew-futures-review"))),
+        ("crew-return-briefing","While you were away",line("Verified outcomes","3 checks passed","Evidence","crew-verified") + line("Unresolved blockers","1 permission request","Review","inbox") + line("Challenged decisions","1 rule needs review","Compare","crew-futures-entry") + line("Paused checkpoints","Routine chain paused") + line("Discovered regressions","None observed")),
+        ("crew-feature-health","Feature health",line("Verified","Preferences survive restart") + line("At risk","New format not checked") + line("Invalidated","Previous fixture changed") + line("Restored","Smoke test passed · Evidence preserved") + controls(("Propose bounded repair","chat-plan"),("Pause watcher","work-scheduled"))),
+    ]:
+        crew(key,title,"Open the supporting record from Activity and return to the same run.",content)
+    futures(view)
+
+
+def futures(view):
+    warning = box("An earlier decision may be affected", "The restart check passed on the previous revision. The new format has not been checked.",
+                  ("View original decision","crew-futures-recorded"),("Revise rule","crew-futures-setup"))
+    selector = ('<div aria-label="Explore consequences"><label>Example<select class="field"><option>Notification preferences</option><option>Offline startup</option></select></label>'
+                '<label>Experiment<select class="field"><option>Change the team default</option><option>Restart the app</option></select></label></div>')
+    local = '<p class="sub">Replays and decisions stay on this device.</p>'
+    preview = controls(("Compare approaches","crew-futures-combine"),("Preview experiment","crew-futures-preview","primary")) + local
+    rule = line("Project rule","Keep explicit choices · Supersedes v1") + line("Example","Notifications set to Off")
+    compare = line("Use local choices first","Keeps an explicit Off") + line("Apply team defaults","Overwrites the saved choice")
+    for key,title,body in [
+        ("entry","Explore consequences",selector + preview + warning),
+        ("setup","Revise a project rule",field("Rule","Keep explicit preferences") + selector + preview),
+        ("preview","Preview experiment",compare + controls(("Stress test","crew-futures-stress"),("Rehearse","crew-futures-rehearse","primary"))),
+        ("paradox","Conflicting evidence",warning + controls(("Compare checks","crew-reality-compare"),)),
+        ("recorded","Recorded decision",rule + controls(("Decision history","crew-futures-history"),)),
+        ("history","Decision history",rule + line("Conflicting project rules","Unknown · Awaiting review","Inspect","crew-futures-conflict") + preview + '<details><summary>Delete permanently</summary>' + box("This cannot be undone","Only this local replay and its decision will be removed.",("Cancel","crew-futures-history"),("Delete permanently","crew-futures-entry")) + '</details>' ),
+
+        ("skills","Skill evidence",line("Accessibility","Verified read · Check: Verified") + line("Migration","Unobserved · Check: Unknown") + line("Offline startup","Unavailable")),
+        ("rehearse","Rehearse the change",line("Restart with a saved preference","Pass · Off remains Off") + line("First launch","Pass · Uses team default") + controls(("Review evidence","crew-futures-review","primary"),)),
+        ("combine","Compare approaches",compare + preview + controls(("Resolve conflict","crew-futures-conflict"),)),
+        ("conflict","Conflicting project rules",compare + controls(("Revise rule","crew-futures-setup"),("Keep current rule","crew-futures-recorded"))),
+        ("stress","Stress test",line("Restart offline","Passed") + line("Missing fixture","Unknown") + controls(("Inspect evidence","crew-futures-paradox"),)),
+        ("review","Review an experiment",rule + controls(("Inspect skills","crew-futures-skills"),("Record decision","crew-futures-recorded","primary"))),
+        ("narrow","Narrow decision",warning + rule),
+    ]:
+        view("Futures", "crew-futures-" + key, title, "Compare consequences from the current plan. A preview never edits project files.", body, "session", narrow=key=="narrow")
+
+
+def styles():
+    css = (SOURCE / "gallery.css").read_text()
+    layout = TOKENS["layout"]
+    motion = TOKENS["motion"]["engineering"]
+    values = {name:str(layout[key]) + "px" for name,key in [
+        ("reading","readingWidth"),("size","readingFontSize"),("sidebar","sidebarWidth"),("rail","codeRailWidth"),("pane","codePaneWidth")]}
+    values["leading"] = layout["readingLineHeight"]
+    for name,key in [("delay","startDelay"),("launch","launchFade"),("response","response"),("transfer","handoff"),("settle","settle"),("dock","dock")]:
+        values[name] = str(motion[key+"Ms"]) + "ms"
+    for name in ("coding","thinking","reviewing"):
+        values[name] = str(TOKENS["motion"]["botFaces"][name]["durationMs"]) + "ms"
+    for name,theme in TOKENS["themes"].items():
+        pills = theme["statusPills"]
+        values.update(side=theme["bg"], main=theme["main"], ink=theme["text"]["primary"], sub=theme["text"]["secondary"],
+                      sel=theme["sel"], line=theme["line"], border=theme["actionBorder"], bubble=theme["userBubble"],
+                      button=theme["primaryButton"]["bg"], composer=theme["shadows"]["composer"], blue=pills["working"]["text"],
+                      wait=pills["waiting"]["text"], bad=pills["failed"]["text"], good=pills["done"]["text"],
+                      addition=pills["done"]["bg"], removal=pills["failed"]["bg"], designer="#db5e99", qa="#eab308")
+        values["raise"] = theme["raise"]
+        values["button-ink"] = theme["primaryButton"]["text"]
+        values.update({r:v["accent"] for r,v in theme["roles"].items()})
+        css += f'\n.app[data-th="{name}"]' + "{" + "".join(f"--{k}:{v};" for k,v in values.items()) + "}\n"
+    return css
+
+
+def build(filename, name, subset=None):
+    toc = []
+    options = []
+    sections = []
+    for group,keys in GROUPS.items():
+        keys = [k for k in keys if subset is None or k in subset]
+        if not keys:
+            continue
+        toc.append(f'<b>{group}</b>')
+        sections.append(f'<p class="group-h">{group}</p>')
+        for key in keys:
+            title,note,body = FRAMES[key]
+            title = escape(title)
+            toc.append(f'<a href="#{key}">{title}</a>')
+            options.append(f'<option value="{key}">{group} · {title}</option>')
+            sections.append(f'<section id="{key}"><h2>{title}</h2><p>Pass 617 · {escape(note)}</p>{body}</section>')
+    newline = "\n"
+    html = f'''<!doctype html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{name}</title><style>{styles()}</style></head>
+<body data-subset="{"yes" if subset is not None else ""}">
+<header class="gallery">{LOGO}<b>{name}</b>{SPACER}
+<select aria-label="Frame" id="frame">{"".join(options)}</select>
+<select aria-label="Theme" id="theme"><option value="light">Light</option><option value="dark">Dark</option><option value="dim">Dim</option></select>
+<label><input id="reduce" type="checkbox">Reduce motion</label><button id="replay">Replay</button></header>
+<nav class="toc">{"".join(toc)}</nav>
+<main>{newline.join(sections)}</main>
+<script>{(SOURCE / "gallery.js").read_text()}</script></body></html>
+'''
+    (ART / (filename + ".html")).write_text(html)
+
+
+def main():
+    screens()
+    build("engineer-designs", "Orbyn Engineering")
+    build("engineer-designs-2", "Work and preferences", GROUPS["Work"] + GROUPS["Settings"] + GROUPS["Specialists"])
+    build("engineering-phase-0", "Startup and recovery", GROUPS["Startup"])
+    build("crew-designs", "Project Crew", GROUPS["Crew"] + GROUPS["Futures"] + GROUPS["Run states"] + ["chat-approval", "inbox"])
+    build("crew-motion", "Engineering motion", ["launch","chat-solo","chat-live","chat-approval","chat-restored","chat-complete","crew-bots"] + GROUPS["Run states"])
+    ids = [key for keys in GROUPS.values() for key in keys]
+    (BRIEF / "ids.txt").write_text("\n".join(ids) + "\n")
+    brief = (SOURCE / "brief.md").read_text()
+    for group, keys in GROUPS.items():
+        brief += f'\n## {group} · Pass 617\n\n| Frame | View | Interaction |\n|---|---|---|\n'
+        for key in keys:
+            title,note,_ = FRAMES[key]
+            brief += f'| `{key}` | [{title}](../../artifacts/engineer-designs.html#{key}) | {note} |\n'
+    (BRIEF / "BRIEF.md").write_text(brief)
+    print(f"Built {len(ids)} Engineering frames and four focused views.")
+
+
+if __name__ == "__main__":
+    main()

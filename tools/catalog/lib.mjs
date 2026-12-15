@@ -5,14 +5,14 @@ import crypto from "node:crypto";
 export const PRODUCTS = [
   {
     id: "engineer",
-    name: "Orbyn Engineer",
-    description: "Core desktop & web coding workspace, threads, diffs, gates, terminals, settings",
+    name: "Orbyn Engineering",
+    description: "Chat, checkout-based Code, project work, preferences and recovery",
     artifacts: ["engineer-designs", "engineer-designs-2", "engineering-phase-0"],
   },
   {
     id: "crew",
     name: "Orbyn Crew",
-    description: "Multi-agent orchestration, flow, taskboard, review queue, capacity, oracle",
+    description: "Project team, decisions, evidence, role faces and run motion",
     artifacts: ["crew-designs", "crew-motion"],
   },
   {

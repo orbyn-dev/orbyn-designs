@@ -3,6 +3,7 @@ Run from this folder: python3 motion.py  ->  ../out/motion.html
 Markup uses kit.py; motion.css holds tokens and rules; motion.js drives replays."""
 import json, os
 from kit import *
+from engineering.motion import example
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "out", "motion.html")
@@ -294,114 +295,6 @@ def s_sheet(rm=False, label=""):
     tab = [("note", "Notes", True), ("sun", "Today", False), ("cards", "Study", False), ("search", "Search", False)]
     return demo("sheet", P("Notes", "12 notes", body + sheet, tab=tab), spec, seq, label=label, rm=rm)
 
-def s_sidepanel(rm=False, label=""):
-    hdr = ('<div class="hdr" style="border-bottom:1px solid var(--line)"><span class="ttl">Fix sync retry</span><span class="hm">' + ic("branch") + 'fix/sync-retry</span>'
-           '<span class="icb mb tg1" style="margin-left:auto" tabindex="0" data-tog=".pn1" aria-label="Side panel">' + ic("panel", sm=False) + "</span></div>")
-    thread = mc('<div class="you">Add exponential backoff to the sync worker.</div><div class="say">Reading the worker and its tests first. I will keep the retry cap at five.</div><div class="skel" style="width:60%"></div>')
-    panel = ('<div class="pnx pn1"><div style="display:flex;gap:6px;align-items:center;color:var(--t1)">' + ic("diff") + 'Diff<span class="mono t4" style="margin-left:auto">+14 -3</span></div>'
-             '<div class="hunk" style="margin:0"><span class="hh">sync/worker.ts</span><div><span>41</span><span></span><span>retry(job)</span></div><div class="add"><span>42</span><span>+</span><span>wait(2 ** n)</span></div></div></div>')
-    seq = [A(300, ".tg1", "act"), R(450, ".tg1", "act"), A(460, ".pn1", "in"), R(2400, ".pn1", "in")]
-    spec = sp("panel transform translateX 100% to 0; content does not reflow", "slow+so", "out+io", "none", "panel fades in place, no travel")
-    return demo("sidepanel", W(hdr + thread + panel, 560, 290, "Orbyn Engineering", "Fix sync retry"), spec, seq, label=label, rm=rm)
-
-BT = [("globe", "Browser"), ("diff", "Diff"), ("files", "Files"), ("activity", "Activity"), ("side", "Side chat")]
-PANE = {
-    "Browser": '<div class="urlb">' + ic("lock") + '<span class="mono">localhost:5173</span></div><div class="skel" style="width:70%"></div><div class="skel" style="width:48%"></div>',
-    "Diff": '<div class="hunk" style="margin:0"><span class="hh">sync/worker.ts</span><div class="del"><span>40</span><span>-</span><span>retry(job)</span></div><div class="add"><span>40</span><span>+</span><span>retry(job, 5)</span></div></div>',
-    "Files": '<div class="tree"><div>' + ic("folder") + 'sync</div><div class="on" style="padding-left:14px">' + ic("doc") + 'worker.ts</div><div style="padding-left:14px">' + ic("doc") + 'retry.ts</div></div>',
-    "Activity": '<div class="step">' + ic("check2") + 'Read sync/worker.ts</div><div class="step">' + ic("check2") + 'Edited retry.ts</div><div class="step"><i class="spin"></i>Running tests</div>',
-    "Side chat": '<div class="you" style="max-width:100%">Does the cap apply to manual retries?</div><div class="say">No, only to automatic ones.</div>',
-    "New tab": '<div class="say">A new tab opens on the last page you used.</div><div class="skel" style="width:55%"></div>',
-}
-
-def btabs(tabs, on=0, hidden=None):
-    h = '<div class="ptabs btabs">'
-    for i, (ico, t) in enumerate(tabs):
-        h += '<span class="ptab t%d%s%s">%s<span class="ptl">%s</span><span class="ptx" aria-label="Close %s">%s</span></span>' % (
-            i, " on" if i == on else "", " x" if hidden == i else "", ic(ico), t, t, ic("x"))
-    return h + '<span class="padd" aria-label="Open a tab">' + ic("plus") + "</span></div>"
-
-def bpanes(tabs, on=0):
-    return '<div class="pnbox">' + "".join('<div class="pn pg d-fast%s p%d">%s</div>' % (" in" if i == on else "", i, PANE[t]) for i, (_, t) in enumerate(tabs)) + "</div>"
-
-def tabframe(tabs, on=0, hidden=None):
-    return W(btabs(tabs, on, hidden) + bpanes(tabs, on), 560, 250, "Orbyn Engineering", "Side panel")
-
-def go(t, k):
-    return [R(t, ".ptab", "on"), A(t, ".t%d" % k, "on"), R(t, ".pn", "in"), A(t + 40, ".p%d" % k, "in")]
-
-def s_tabsw():
-    seq = []
-    for k, t in [(1, 700), (2, 1400), (3, 2100), (4, 2800), (0, 3600)]:
-        seq += go(t, k)
-    spec = sp("tab background-color and color; content opacity cross-fade", "fast+fo", "io+out", "content follows 40ms after the tab", "colour and fade only, same as full motion")
-    return demo("sidetabs-switch", tabframe(BT), spec, seq, label="Switch tabs")
-
-def s_tabclose():
-    tabs = BT[:4]
-    seq = [A(500, ".t2 .ptx", "hov"), A(1000, ".t2", "x")] + go(1000, 3)[:0] + [R(1000, ".t2", "on"), A(1000, ".t3", "on"), R(1000, ".pn", "in"), A(1040, ".p3", "in")]
-    seq += [R(2800, ".t2", "x"), R(2800, ".t3", "on"), A(2800, ".t2", "on"), R(2800, ".pn", "in"), A(2840, ".p2", "in"), R(2800, ".t2 .ptx", "hov")]
-    spec = sp("tab flex-basis, max-width and padding to 0, opacity out; neighbours slide in as it collapses (one small strip, layout)", "base", "io", "none; the next tab takes focus at the same moment", "tab disappears at once, content fades")
-    return demo("sidetabs-close", tabframe(tabs, on=2), spec, seq, label="Close a tab")
-
-def s_tabopen():
-    tabs = BT[:3] + [("globe", "New tab")]
-    seq = [A(500, ".padd", "act"), R(650, ".padd", "act"), R(660, ".t3", "x")] + [R(660, ".ptab", "on"), A(660, ".t3", "on"), R(660, ".pn", "in"), A(700, ".p3", "in")]
-    seq += [A(2800, ".t3", "x"), R(2800, ".t3", "on"), A(2800, ".t0", "on"), R(2800, ".pn", "in"), A(2840, ".p0", "in")]
-    spec = sp("tab flex-basis, max-width and padding from 0 to full, opacity in", "base", "out", "none; the new tab becomes active as it grows", "tab appears at once, content fades")
-    return demo("sidetabs-open", tabframe(tabs, on=0, hidden=3), spec, seq, label="Open a tab from +")
-
-def s_tabdrag():
-    tabs = BT[:3]
-    seq = [A(300, ".t1", "lift drg")]
-    for i, x in enumerate([22, 55, 92, 128]):
-        seq.append(V(350 + i * 70, ".t1", "--tx", "%dpx" % x))
-    seq += [V(500, ".t2", "--tx", "-128px"),
-            R(1000, ".t1", "drg"), A(1500, ".t1", "nt"), A(1500, ".t2", "nt"), V(1510, ".t1", "--tx", "0px"), V(1510, ".t2", "--tx", "0px"), [1510, "o", ".t1", ".t2"], R(1510, ".t1", "lift"), R(1600, ".t1", "nt"), R(1600, ".t2", "nt")]
-    spec = sp("dragged tab lifts (translateY -2px, shadow) and follows the pointer; the others transform translateX one tab width", "fast", "out", "neighbours move as the dragged tab crosses halfway", "tab order changes at once; no lift or slide")
-    f = W(btabs(tabs, on=1).replace('class="ptab t1 on"', 'class="ptab t1 on" style="width:128px"') + bpanes(tabs, 1), 560, 250, "Orbyn Engineering", "Side panel")
-    return demo("sidetabs-drag", f, spec, seq, label="Drag to reorder")
-
-def s_sidetabs():
-    return G(s_tabsw(), s_tabclose(), s_tabopen(), s_tabdrag())
-
-def s_toolcalls():
-    def stat(i, done):
-        return ('<span class="g stk"><i class="spin fd d-fast%s sp%d"></i>%s</span>' % ("" if done else " in", i, ica("check2", "fd d-fast ck%d%s" % (i, " in" if done else ""))))
-    def cmd(i, text, done, body):
-        return ('<div class="tcmd c%d"><div class="tgh" data-tog=".c%d|open" tabindex="0">%s%s<span class="mono">%s</span><span class="tgs"></span></div><div class="tgb"><div class="tgi">%s</div></div></div>'
-                % (i, i, ica("right", "cv"), stat(i, done), text, body))
-    simple = lambda c, o: '<div class="cmdblk"><div class="cm">$ %s</div><div class="outc"><div class="ol">%s</div></div></div>' % (c, o)
-    c2 = ('<div class="cmdblk"><div class="cm">$ pnpm test sync</div><div class="outc oc"></div>'
-          '<div class="moreg"><div class="tgb"><div class="tgi mo"></div></div></div>'
-          '<div class="shl fd d-fast sh1"><span class="sht">Show all 5 lines</span></div></div>')
-    grp = ('<div class="tgrp g1"><div class="tgh" data-tog=".g1|open" tabindex="0">' + ica("right", "cv") + '<span>Ran 3 commands</span></div><div class="tgb"><div class="tgi">'
-           + cmd(1, "git status", True, simple("git status", "On branch fix/sync-retry\nnothing staged")) + cmd(2, "pnpm test sync", False, c2) + cmd(3, "pnpm lint", True, simple("pnpm lint", "No problems found")) + "</div></div></div>")
-    body = mc('<div class="you" style="align-self:flex-end">Cap retries at five, then run the checks.</div><div class="say">I changed the worker and its tests.</div>' + grp +
-              '<div class="say">All three checks passed. I will open a pull request next.</div><div class="step">' + ic("check2") + 'Ready for review</div>')
-    lines = ["RUN  v1.6.0  sync", "PASS  worker.test.ts  (8 tests)", "PASS  retry.test.ts  (6 tests)", "PASS  queue.test.ts  (4 tests)", "PASS  backoff.test.ts  (3 tests)", "PASS  log.test.ts  (2 tests)", "Tests  23 passed"]
-    seq = [A(400, ".g1", "open"), A(1300, ".c2", "open")]
-    for k, ln in enumerate(lines):
-        tgt = ".oc" if k < 5 else ".mo"
-        seq.append([1800 + k * 260, "ap", tgt, '<div class="ol w">%s</div>' % ln])
-        if k >= 4:
-            seq.append(X(1800 + k * 260, ".sht", "Show all %d lines" % (k + 1)))
-    seq += [A(2060 + 4 * 260, ".sh1", "in"), R(3700, ".sp2", "in"), A(3700, ".ck2", "in"), A(4300, ".sh1", "act"), R(4450, ".sh1", "act"), A(4450, ".moreg", "open"), X(4450, ".sht", "Show less"),
-            R(6000, ".g1", "open")]
-    spec = sp("group, command and extra-output rows height (grid 0fr to 1fr) and opacity; rows below are pushed, never overlapped; streamed lines opacity", "base+bo+fast", "out+io", "none; lines append as the command prints", "rows open and close at once, lines and content fade")
-    return demo("toolcalls", W(body, 560, 560, "Orbyn Engineering", "Fix sync retry"), spec, seq)
-
-def s_termdrawer():
-    hdr = '<div class="hdr" style="border-bottom:1px solid var(--line)"><span class="ttl">Fix sync retry</span><span class="icb mb tg2" style="margin-left:auto" tabindex="0" data-tog=".dw1" aria-label="Terminal">' + ic("term", sm=False) + "</span></div>"
-    drawer = ('<div class="drw dw1"><div class="ptabs" style="padding:8px 14px"><span class="ptab on">' + ic("term") + 'Terminal</span><span class="end"><span class="icb">' + ic("x") + '</span></span></div>'
-              '<div class="term"><span class="p">~/orbyn</span> pnpm test sync\n<span class="ok">PASS</span> sync/worker.test.ts\n<span class="ok">Tests: 14 passed</span></div></div>')
-    seq = [A(300, ".tg2", "act"), R(450, ".tg2", "act"), A(460, ".dw1", "in"), R(2600, ".dw1", "in")]
-    spec = sp("drawer transform translateY 100% to 0 over the thread", "slow+so", "out+io", "none", "drawer fades in place")
-    return demo("termdrawer", W(hdr + thread_lines() + drawer, 560, 300, "Orbyn Engineering", "Fix sync retry"), spec, seq)
-
-def thread_lines():
-    return mc('<div class="you">Run the sync tests.</div><div class="say">Running them now. I will report anything that fails.</div>')
-
 def s_settings():
     items = [("General", "gear"), ("Appearance", "sun"), ("Sync", "refresh"), ("Privacy", "shield")]
     nv = ''.join('<div class="nav n%d%s" data-x="%d">%s%s</div>' % (i, " cur" if i == 0 else "", i, ic(ico, sm=False), t) for i, (t, ico) in enumerate(items))
@@ -595,124 +488,6 @@ def s_search():
 
 # =====================================================================================
 # 7. Chat and agent
-# =====================================================================================
-def comp2(txt="", ph="Ask Orbyn to change something"):
-    return ('<div class="cmp2"><span class="phd">%s</span><span class="txt"><span class="ct"></span></span><div class="r">%s<span style="margin-left:auto"></span>'
-            '<span class="send stk"><span class="si" style="grid-area:1/1;display:grid;place-items:center">%s</span></span></div></div>') % (ph, ic("plus"), ic("up", sm=False))
-
-def s_send():
-    old = '<div class="say">I read the worker. Retries are unbounded, so one bad job can loop.</div>'
-    new = '<div class="you pre2 fd sup d-base ym">Cap retries at five and back off.</div>'
-    msgs = '<div class="msgs"><div class="shift sh1" style="--dy:94px">' + old + new + '<div class="step fd d-fast wk1">' + '<i class="spin"></i>Working</div></div></div>'
-    cmp_ = ('<div class="cmp2"><span class="phd ph1">Ask Orbyn to change something</span><span class="txt"><span class="ct"></span></span>'
-            '<div class="r">' + ic("plus") + '<span style="margin-left:auto"></span><span class="send">' + ic("up", sm=False) + "</span></div></div>")
-    seq = [A(200, ".ph1", "gone"), [250, "k", ".ct", "Cap retries at five and back off.", 45], A(1850, ".send", "act"), R(2000, ".send", "act"),
-           X(2000, ".ct", ""), A(2000, ".ym", "in"), V(2000, ".sh1", "--dy", "0px"), A(2200, ".wk1", "in")]
-    spec = sp("message opacity and translateY 8px to 0 from the composer; composer text cleared", "base+fast", "out", "Working line follows 200ms later", "message fades in; no travel")
-    css_ph = ""
-    return demo("send", W(msgs + cmp_, 560, 320, "Orbyn Engineering", "Fix sync retry"), spec, seq)
-
-def s_stream():
-    msgs = ('<div class="msgs"><div class="shift"><div class="you">Why does the retry loop?</div><div class="say2 st1"></div></div></div>')
-    cmp_ = ('<div class="cmp2"><span class="phd">Ask Orbyn to change something</span><div class="r">' + ic("plus") + '<span style="margin-left:auto"></span>'
-            '<span class="send stk"><span class="s1 fd d-fast in">' + ic("up", sm=False) + '</span><span class="s2 fd d-fast">' + ic("stop", sm=False) + "</span></span></div></div>")
-    cmp_ = cmp_.replace("send stk", "send stk sd2")
-    text = "The worker re-queues a failed job without counting attempts, so a job that always fails never leaves the queue. Add an attempt counter and stop at five."
-    seq = [R(200, ".s1", "in"), A(200, ".s2", "in"), [250, "type", ".st1", text, 55], A(2750, ".s1", "in"), R(2750, ".s2", "in")]
-    spec = sp("each word opacity 0 to 1; send and stop icons cross-fade", "fast", "out", "one word every 55ms as the tokens arrive", "text appears whole in one fade")
-    return demo("stream", W(msgs + cmp_, 560, 330, "Orbyn Engineering", "Fix sync retry"), spec, seq)
-
-def s_steps():
-    st = [("Read sync/worker.ts", 0, 700), ("Searched for retry callers", 700, 1500), ("Edited sync/retry.ts", 1500, 2400), ("Ran the sync tests", 2400, 3500)]
-    rows = ''.join('<div class="step fd sup d-fast st%d"><span class="g stk"><i class="spin fd d-fast in sp%d"></i>%s</span>%s</div>' % (i, i, ica("check2", "fd d-fast ck%d" % i), t) for i, (t, a, b) in enumerate(st))
-    body = '<div class="mc" style="padding:20px 22px"><div class="steps">' + rows + '</div><div class="cap fd d-base dn1" style="margin-top:6px">Done in 3.5s</div></div>'
-    seq = []
-    for i, (t, a, b) in enumerate(st):
-        seq += [A(200 + a, ".st%d" % i, "in"), R(200 + b, ".sp%d" % i, "in"), A(200 + b, ".ck%d" % i, "in")]
-    seq += [A(3800, ".dn1", "in")]
-    spec = sp("step opacity and translateY 8px to 0; spinner to tick cross-fade", "fast+base", "out", "each step appears when the agent starts it; no fixed stagger", "steps fade in; icons cross-fade")
-    return demo("steps", W(body, 460, 250, "Orbyn Engineering", "Fix sync retry"), spec, seq)
-
-def s_approval(rm=False, label=""):
-    card = ('<div class="ask ap sup d-base a1" style="margin:20px 22px"><div class="cd" style="width:100%"><div style="display:flex;align-items:center;gap:14px" class="q1 fd d-fast in">'
-            '<div><span class="lab"><span class="dot amber"></span>Needs you</span><div class="q">Run <span class="code">pnpm db:reset</span> in apps/web?</div><div class="why">It clears the local test database.</div></div>'
-            '<div class="acts" style="margin-left:auto;display:flex;gap:6px"><span class="ghost mb dn">Deny</span><span class="btn mb al">Allow</span></div></div>'
-            '<div class="q2 fd d-fast" style="display:flex;align-items:center;gap:8px;color:var(--t2)">' + ic("check2") + 'Allowed. Running pnpm db:reset.</div></div></div>')
-    seq = [A(250, ".a1", "in"), A(1800, ".al", "act"), R(1950, ".al", "act"), A(1950, ".a1", "ok"), R(1950, ".q1", "in"), A(1950, ".q2", "in")]
-    spec = sp("card opacity and translateY 8px to 0; amber to neutral background and border; content cross-fade", "base+fast", "out+io", "none", "card and content fade only")
-    return demo("approval", W(skels() + card, 560, 270, "Orbyn Engineering", "Fix sync retry"), spec, seq, label=label, rm=rm)
-
-def s_question():
-    card = ('<div class="ask ap sup d-base a1" style="margin:20px 22px;align-items:stretch"><div class="cd" style="width:100%"><div class="q1 fd d-fast in" style="display:flex;flex-direction:column;gap:10px">'
-            '<span class="lab"><span class="dot amber"></span>Needs you</span><div class="q">Keep the old sync API for one more release?</div>'
-            '<div class="opts"><span class="pill mp o0" data-pick>Keep it</span><span class="pill mp o1" data-pick>Remove it</span><span class="pill mp o2" data-pick>Ask me later</span></div></div>'
-            '<div class="q2 fd d-fast" style="display:flex;align-items:center;gap:8px;color:var(--t2)">' + ic("check2") + 'You chose: Keep it.</div></div></div>')
-    seq = [A(250, ".a1", "in"), A(1500, ".o0", "act"), A(1650, ".o0", "on"), R(1650, ".o0", "act"), A(2400, ".a1", "ok"), R(2400, ".q1", "in"), A(2400, ".q2", "in")]
-    spec = sp("card as an approval; option background-color; question to answer cross-fade", "base+fast", "out+io", "answer shows 750ms after the choice", "fades only")
-    return demo("question", W(skels() + card, 560, 280, "Orbyn Engineering", "Fix sync retry"), spec, seq)
-
-def s_plan():
-    li = ''.join('<li><span class="g stk"><i class="mck"></i></span>%s</li>' % t for t in ["Add an attempt counter to the job", "Stop requeueing at five attempts", "Back off between attempts", "Cover both with tests"])
-    card = ('<div class="cardx sup d-base pl1" style="margin:20px 22px"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><b style="font-weight:500;color:var(--t1)">Plan</b>'
-            '<span class="stk"><span class="st warn fd d-fast in ps0">Needs you</span><span class="st info fd d-fast ps1"><i class="spin"></i>Running</span></span>'
-            '<span class="stk" style="margin-left:auto"><span class="btn mb ap1 fd d-fast in">Approve plan</span></span></div><ul class="pln">' + li + "</ul></div>")
-    seq = [A(250, ".pl1", "in"), A(1800, ".ap1", "act"), R(1950, ".ap1", "act"), R(1950, ".ap1", "in"), R(1950, ".ps0", "in"), A(1950, ".ps1", "in"), A(2300, ".pln li:nth-child(1) .mck", "on"), A(3200, ".pln li:nth-child(2) .mck", "on")]
-    spec = sp("card opacity and translateY 8px to 0; status and button cross-fade; step tick", "base+fast", "out+io", "none", "fades only")
-    return demo("plan", W(skels() + card, 560, 290, "Orbyn Engineering", "Fix sync retry"), spec, seq)
-
-def s_subagents():
-    ch = [("Types", 1400), ("Tests", 2200), ("Docs", 3000)]
-    chips = ''.join('<span class="subag fd sup d-fast ch%d"><span class="g stk"><i class="spin fd d-fast in sp%d"></i>%s</span>%s</span>' % (i, i, ica("check2", "fd d-fast ck%d" % i), n) for i, (n, _) in enumerate(ch))
-    body = mc('<div class="subbar" style="margin:0">' + chips + '</div><div class="cap cn1">3 subagents running</div>')
-    seq = []
-    for i, (n, t) in enumerate(ch):
-        seq += [A(250 + i * 60, ".ch%d" % i, "in"), R(t, ".sp%d" % i, "in"), A(t, ".ck%d" % i, "in")]
-    seq += [X(1400, ".cn1", "2 running, 1 done"), X(2200, ".cn1", "1 running, 2 done"), X(3000, ".cn1", "All 3 done")]
-    spec = sp("chip opacity and translateY 8px to 0; spinner to tick cross-fade", "fast", "out", "stagger 60ms as the chips spawn together", "chips fade in together")
-    return demo("subagents", W(body, 460, 200, "Orbyn Engineering", "Fix sync retry"), spec, seq)
-
-def s_composer():
-    one = '<div class="cs c1s fd d-fast in" style="bottom:16px">Add a retry cap</div>'
-    three = '<div class="cs c3s fd d-fast" style="bottom:16px">Add a retry cap of five attempts, back off between each attempt, and log the final failure with the job id so it can be found later.</div>'
-    msgs = '<div class="msgs" style="bottom:70px"><div class="shift sh2"><div class="say">I will read the worker and tests, then propose the change.</div></div></div>'
-    seq = [R(1000, ".c1s", "in"), A(1000, ".c3s", "in"), V(1000, ".sh2", "--dy", "-34px"), R(2800, ".c3s", "in"), A(2800, ".c1s", "in"), V(2800, ".sh2", "--dy", "0px")]
-    spec = sp("one-line and three-line shells cross-fade; the thread translateY by the extra height; no height animation", "fast+base", "out+io", "thread moves with the shell", "shells cross-fade; thread jumps")
-    return demo("composer", W(msgs + one + three, 560, 280, "Orbyn Engineering", "Fix sync retry"), spec, seq)
-
-def s_threadswitch():
-    th = ''.join('<div class="thr%s t%d">%s<span class="nm">%s</span><span class="m">%s</span></div>' % (" on" if i == 0 else "", i, ic("chat"), n, m) for i, (n, m) in enumerate([("Fix sync retry", "2m"), ("Add dark theme", "1h"), ("Speed up export", "3h")]))
-    cv = ''.join('<div class="pg d-fast%s v%d" style="padding:16px 20px;display:flex;flex-direction:column;gap:12px"><div class="you" style="align-self:flex-end">%s</div><div class="say">%s</div></div>' % (
-        " in" if i == 0 else "", i, a, b) for i, (a, b) in enumerate([("Cap retries at five.", "Done. The worker now stops after five attempts."), ("Add a Dim theme.", "Added Dim. Colours come from the existing tokens."), ("Why is export slow?", "The encoder runs on one thread. I can parallelise it.")]))
-    body = '<div style="display:grid;grid-template-columns:190px 1fr;flex:1;min-height:0"><div style="padding:8px 8px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px">' + th + '</div><div class="stkp">' + cv + "</div></div>"
-    seq = []
-    for k, t in [(1, 800), (2, 1800), (0, 2800)]:
-        seq += [R(t, ".thr", "on"), A(t, ".t%d" % k, "on"), R(t, ".pg", "in"), A(t, ".v%d" % k, "in")]
-    spec = sp("thread background-color; conversation opacity (frequent action, no travel)", "fast+fo", "out+io", "none", "same fades")
-    return demo("threadswitch", W(body, 560, 240, "Orbyn Engineering", "Threads"), spec, seq)
-
-def s_hunk():
-    top = '<div class="ln" style="top:0"><i>38</i>function retry(job) {</div><div class="ln" style="top:20px"><i>39</i>  const n = job.attempts</div>'
-    xp = '<div class="xp fd d-fast in x1">' + ic("down") + 'Show 8 unchanged lines</div>'
-    hidden = ''.join('<div class="ln fd d-base hd" style="top:%dpx"><i>%d</i>  // unchanged line %d</div>' % (40 + k * 20, 40 + k, k + 1) for k in range(8))
-    low = '<div class="low lw"><div class="ln del" style="background:var(--red-bg);color:var(--red)"><i>48</i>-  requeue(job)</div><div class="ln ad"><i>48</i>+  if (n &lt; 5) requeue(job)</div></div>'
-    body = '<div class="hk">' + top + xp + hidden + low + "</div>"
-    seq = [A(300, ".x1", "act"), R(500, ".x1", "in"), V(500, ".lw", "--dy", "140px"), A(520, ".hd", "in"), R(2800, ".hd", "in"), V(2800, ".lw", "--dy", "0px"), A(2800, ".x1", "in")]
-    spec = sp("revealed lines opacity; the lines below translateY by the revealed height", "base+slow", "out", "none; distance scales the duration", "lines fade in; the block below jumps")
-    return demo("hunk", W('<div style="padding-top:6px">' + body + "</div>", 560, 320, "Orbyn Engineering", "Diff"), spec, seq)
-
-def s_review():
-    rows = [("Types", "No errors in 214 files", "ok", "Passed", 700), ("Unit tests", "1,204 passed", "ok", "Passed", 1300), ("Dependency audit", "1 new package: retry-lite", "warn", "Needs you", 2100), ("Schema check", "Column sync_state dropped", "err", "Failed", 2800)]
-    fr = ''.join('<div class="fnd fd sup d-base f%d"><b style="font-weight:400;color:var(--t1)">%s</b><small>%s</small><span class="st %s">%s</span></div>' % (i, t, d, k, l) for i, (t, d, k, l, _) in enumerate(rows))
-    head = ('<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><b style="font-weight:500;color:var(--t1)">Review gate</b><span class="stk"><span class="st info fd d-fast in g0"><i class="spin"></i>Reviewing</span>'
-            '<span class="st err fd d-fast g1">Failed</span></span><span class="cap cn1" style="margin-left:auto">0 of 4 checks</span></div>')
-    body = mc(head + fr)
-    seq = []
-    for i, (_, _, _, _, t) in enumerate(rows):
-        seq += [A(t, ".f%d" % i, "in"), X(t, ".cn1", "%d of 4 checks" % (i + 1))]
-    seq += [R(2900, ".g0", "in"), A(2900, ".g1", "in")]
-    spec = sp("finding opacity and translateY 8px to 0 as each check reports; gate label cross-fade", "base+fast", "out", "each row arrives with its result, not on a fixed stagger", "rows fade in as they arrive")
-    return demo("review", W(body, 560, 330, "Orbyn Engineering", "Review"), spec, seq)
-
 # =====================================================================================
 # 8. App specific
 # =====================================================================================
@@ -941,8 +716,8 @@ def s_themes():
 
 def s_reduced():
     a = G(s_menu(label="Full motion"), s_menu(rm=True, label="Reduced motion"), s_modal(label="Full motion"), s_modal(rm=True, label="Reduced motion"),
-          s_sidepanel(label="Full motion"), s_sidepanel(rm=True, label="Reduced motion"), s_toast(label="Full motion"), s_toast(rm=True, label="Reduced motion"),
-          s_checkoff(label="Full motion"), s_checkoff(rm=True, label="Reduced motion"), s_approval(label="Full motion"), s_approval(rm=True, label="Reduced motion"))
+          s_toast(label="Full motion"), s_toast(rm=True, label="Reduced motion"),
+          s_checkoff(label="Full motion"), s_checkoff(rm=True, label="Reduced motion"))
     b = G(s_sheet(label="Full motion"), s_sheet(rm=True, label="Reduced motion"), cls="ph")
     return a + '<div style="height:26px"></div>' + b
 
@@ -974,9 +749,9 @@ groups = [
   ("modal", "Modal and scrim", "The scrim fades while the dialog rises a few pixels into place.", G(s_modal())),
   ("confirm", "Confirm a destructive action", "Red appears only on the confirm button. The item leaves right after.", G(s_confirm())),
   ("sheet", "Phone bottom sheet", "The sheet slides up and follows your finger down. Drag it to try.", G(s_sheet(), cls="ph")),
-  ("sidepanel", "Side panel slide", "The panel overlays the right edge; the thread underneath does not move.", G(s_sidepanel())),
-  ("sidetabs", "Side panel tabs", "Browser-style tabs: switch, close, open from + and drag to reorder. Pull requests lives in the left sidebar.", s_sidetabs()),
-  ("termdrawer", "Terminal drawer", "The terminal rises from the bottom edge over the thread.", G(s_termdrawer())),
+  example("sidepanel"),
+  example("sidetabs"),
+  example("termdrawer"),
   ("settings", "Settings navigation", "The highlight slides; the pane fades in a little late.", G(s_settings())),
  ]),
  ("Feedback", [
@@ -1000,18 +775,18 @@ groups = [
   ("search", "Search filtering", "Rows that do not match fade out and the rest move up.", G(s_search())),
  ]),
  ("Chat and agent", [
-  ("send", "Send a message", "Your message rises from the composer; a Working line follows.", G(s_send())),
-  ("stream", "Streaming text", "Words fade in as they arrive. Send turns into Stop while it runs.", G(s_stream())),
-  ("steps", "Agent step trail", "Each step appears when the agent starts it, and its spinner becomes a tick.", G(s_steps())),
-  ("approval", "Approval card", "Amber while it needs you; neutral once you decide.", G(s_approval())),
-  ("question", "Question card", "Pick an option and the card settles into your answer.", G(s_question())),
-  ("plan", "Plan proposed", "Not in Orbyn: plan mode is removed (B66; app web #900, and the box run in app #2656), so there is no plan approval to move. The demo below drew a plan arriving for approval, an Approve plan button and the work starting on approval; the app has none of that: a proposed plan is a timeline card of the engine’s plan steps (tc-plan in Engineer Designs) with no Plan ready bar. The frame is kept only so its id stays; do not build it. Pass 441 (B66).", G(s_plan())),
-  ("subagents", "Subagent chips", "Chips appear together with a tiny stagger, then finish one by one.", G(s_subagents())),
-  ("composer", "Composer grow", "The composer swaps to a taller shell and the thread moves up with it.", G(s_composer())),
-  ("threadswitch", "Thread switch", "Switching threads is frequent, so it only fades.", G(s_threadswitch())),
-  ("toolcalls", "Tool calls in a thread", "A collapsed Ran 3 commands row opens, pushes later rows down and can expand one command with streaming output.", G(s_toolcalls())),
-  ("hunk", "Diff hunk expand", "Hidden lines fade in and the code below shifts down.", G(s_hunk())),
-  ("review", "Review-gate findings", "Findings arrive as each check reports. Amber needs you; red failed.", G(s_review())),
+  example("send"),
+  example("stream"),
+  example("steps"),
+  example("approval"),
+  example("question"),
+  example("plan"),
+  example("subagents"),
+  example("composer"),
+  example("threadswitch"),
+  example("toolcalls"),
+  example("hunk"),
+  example("review"),
  ]),
  ("App specifics", [
   ("slash", "Notes slash menu", "Type a slash and a menu opens at the caret. Keep typing to narrow it.", G(s_slash())),
