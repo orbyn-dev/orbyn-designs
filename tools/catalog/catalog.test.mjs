@@ -1785,27 +1785,33 @@ test("Pass 626 syncs F5 plan restore-once, crash-loop held state, reusable Crew 
   }
 });
 
+
 test("Pass 627 aligns held queued prompt under a held/crash-loop task and Pass 627 docs", () => {
-  // Held queued prompt: three states, exact copy, no Resume while the task needs a person.
+  // Held queued prompt (W11 capture): t-interrupted thread view, exact guidance, no Resume/Send now.
   const held = frames.get("crew-held-prompt");
-  for (const text of ["Held queued prompt · crash-loop task", "aria-label=\"Delivery status\"",
+  for (const text of ["Held queued prompt · held crash-loop task", "Thread · Backfill audit rows after crash", "aria-label=\"Delivery status\"",
     "Held while the task needs a person. Resume the task first; this queued prompt stays held.",
-    "Held after the last run stopped.", "Delivered once the task resumes",
-    "Delivered once the task resumed; the queued prompt was preserved through the hold and delivered once.",
-    "Backfill the missing audit rows after the crash.", "no Resume button", "auto-delivery", "204",
-    "no page Resume", "manual via the lead or Chief", "crew-crash-loop", "no duplicate send",
-    "Held state · task needs a person (crew-crash-loop)", "Normal held state · no task held (t-interrupted, crew)",
-    "thread-level any-held check", "no prompt-task link", "shared_tasks[].state", "attention", "needs_person"]) {
+    "Backfill the missing audit rows after the crash.", "no Resume, no Send now", "no Resume", "1 complete · 2 pending",
+    "no prompt-task link", "thread-level any-held", "shared_tasks[].state", "crew-crash-loop", "crew-held-prompt-resumed",
+    "preserved", "204", "no held-task Resume", "SessionTask.state includes needs_person"]) {
     assert.ok(held.includes(text), text);
   }
-  assert.match(held, /Delivered once the task resumed/);
-  assert.ok(held.includes(">Resume</button>"));
 
-  // crew-crash-loop gains the held queued prompt row and keeps 0 Resume buttons.
+  // Normal/resumed contrast (W11 capture): existing Held after the last run stopped. + Resume (204), no held task.
+  const resumed = frames.get("crew-held-prompt-resumed");
+  for (const text of ["Held queued prompt · normal/resumed contrast", "Held after the last run stopped.", "enabled",
+    "Resume", "204", "no held task", "post-resume contrast", "task reads pending", "worker Interrupted",
+    "1 complete · 2 pending", "Delivered once the task resumes", "crew-held-prompt", "Backfill the missing audit rows after the crash."]) {
+    assert.ok(resumed.includes(text), text);
+  }
+  assert.match(resumed, />Resume<\/button>/);
+
+  // crew-crash-loop gains held queued prompt row + W11 held Builder line, keeps 0 Resume buttons.
   const crash = frames.get("crew-crash-loop");
   for (const text of ["Held queued prompt · thread t-interrupted", "Held while the task needs a person. Resume the task first; this queued prompt stays held.",
     "no Resume button", "prompt is preserved", "delivered/queued once", "crew-held-prompt", "Resume is manual",
-    "Needs person · automatic resume paused", "Backfill the missing audit rows"]) {
+    "Needs person · automatic resume paused · Inspect the crash and the last recorded audit row",
+    "last durable progress: 12 of 20 audit rows written", "Backfill the missing audit rows"]) {
     assert.ok(crash.includes(text), text);
   }
   assert.doesNotMatch(crash, />Resume<\/button>|>Resume U2<\/button>/);
@@ -1819,33 +1825,36 @@ test("Pass 627 aligns held queued prompt under a held/crash-loop task and Pass 6
     assert.ok(rec.includes(text), text);
   }
 
-  // Unchanged surfaces: session-panel/F5/workflows/QA remain present and stable.
+  // Unchanged surfaces.
   assert.equal(frames.has("crew-plan-restored"), true);
   assert.equal(frames.has("crew-workflows-list"), true);
   assert.equal(frames.has("crew-claim-linkage"), true);
   assert.equal(frames.has("crew-ready-detail"), true);
-  assert.ok(frames.get("crew-workflows-save") === undefined);
 
-  // Brief (new Pass 627 + retained Pass 626) and inventory.
+  // Brief + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
   assert.match(brief, /^# Orbyn Engineering · Pass 627$/m);
   assert.match(brief, /^## Pass 627 · Round-18 held queued prompt under a held\/crash-loop task$/m);
-  assert.match(brief, /278 Engineering frames/);
-  assert.match(brief, /1 frame is new and 2 are updated/);
+  assert.match(brief, /279 Engineering frames/);
+  assert.match(brief, /2 frames are new and 2 are updated/);
   assert.match(brief, /Status: design ahead/);
   assert.match(brief, /^## Pass 626 · /m);
-  for (const text of ["crew-held-prompt", "Held while the task needs a person. Resume the task first; this queued prompt stays held.",
-    "Held after the last run stopped.", "Delivered once the task resumes", "no Resume button", "prompt is preserved",
-    "no page Resume button", "Resume is manual: the lead or Chief resumes the same attempt", "crew_resume",
-    "crew-crash-loop", "crew-recovery", "QA v3 gap 6", "0 panel Resume", "aria-only", "W9", "tool-groups 404",
-    "140→442", "baseline anchor", "crew-workflow-save", "POST /api/threads/t-interrupted/queue/resume"]) {
+  for (const text of ["crew-held-prompt", "crew-held-prompt-resumed", "Held while the task needs a person. Resume the task first; this queued prompt stays held.",
+    "Held after the last run stopped.", "Delivered once the task resumes", "no Resume, no Send now", "post-resume contrast",
+    "no held-task Resume", "no Resume button", "prompt is preserved", "no page Resume button",
+    "Resume is manual: the lead or Chief resumes the same attempt", "crew_resume", "crew-crash-loop", "crew-recovery",
+    "QA v3 gap 6", "0 panel Resume", "aria-only", "W9", "8abc7ce3", "tool-groups", "thread_id, groups: []",
+    "140→442", "21c", "composer disclosure/panel reflow", "Transcript unchanged", "kept 204", "UI suppresses Resume",
+    "edaa9b5f0", "Inspect the crash and the last recorded audit row", "enabled **Resume**", "W5 shape", "no prompt-task link",
+    "1 complete · 2 pending"]) {
     assert.ok(brief.includes(text), text);
   }
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 278);
+  assert.equal(ids.length, 279);
   assert.ok(ids.includes("crew-held-prompt"));
+  assert.ok(ids.includes("crew-held-prompt-resumed"));
   const crewGallery = readDesign("artifacts/crew-designs.html");
-  assert.ok(crewGallery.includes('id="crew-held-prompt"'));
-  assert.ok(crewGallery.includes('id="crew-crash-loop"'));
-  assert.ok(crewGallery.includes('id="crew-recovery"'));
+  for (const id of ["crew-held-prompt", "crew-held-prompt-resumed", "crew-crash-loop", "crew-recovery"]) {
+    assert.ok(crewGallery.includes('id="' + id + '"'), id);
+  }
 });

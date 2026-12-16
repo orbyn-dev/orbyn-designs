@@ -222,6 +222,7 @@ crew-plan-restore-explain
 crew-plan-restore-unavailable
 crew-crash-loop
 crew-held-prompt
+crew-held-prompt-resumed
 crew-claim-linkage
 crew-ready-detail
 crew-workflows-list
