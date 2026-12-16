@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
 <style>
-/* Orbyn Planner native feel, Pass 618, 619 and 620. Static HTML/CSS; edit this file, or copy a frame as the base for a new one.
+/* Orbyn Planner native feel, Pass 618, 619, 620 and 621. Static HTML/CSS; edit this file, or copy a frame as the base for a new one.
    Values follow the Engineering shipped web tokens at 27ddd6529: surfaces, text steps, 6.5 / 7.5 / 8% hairlines,
    selection, soft fills, pill buttons, 14 px menus, 1 px icons. The gallery page and the app frames use separate tokens. */
 *{box-sizing:border-box}
@@ -704,6 +704,7 @@ section.frame{display:flex;flex-direction:column;gap:12px;scroll-margin-top:24px
 .ep-person .rm .ic{width:12px;height:12px}
 .ep-notes{height:62px;padding:8px 10px;border-radius:10px;border:1px solid var(--btn-border);background:var(--raised);color:var(--t1);font-size:12.5px;line-height:18px;flex:none}
 .event-panel input.tp-title{border:0;background:transparent;padding:0;font-family:inherit;cursor:default}
+.pn-panel input.tp-title{border:0;background:transparent;padding:0;font-family:inherit}
 .event-panel .tp-foot .btn.ghost{color:var(--t2)}
 .event-panel .tp-foot .btn.ghost:hover{background:var(--hover)}
 .event-panel .tp-foot .btn.ghost.del{color:var(--danger)}
@@ -767,6 +768,198 @@ section.frame{display:flex;flex-direction:column;gap:12px;scroll-margin-top:24px
 .p-sheet-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;flex:none}
 .p-sheet-actions .btn{height:38px;width:100%;justify-content:center;display:inline-flex}
 .app .p-cal .p-tabbar{margin-top:auto}
+/* ===== Pass 621: Projects, Completed, Notifications, Search, First run and phone gaps (nf-4) ===== */
+.pg{flex:1;min-height:0;display:flex;flex-direction:column;padding-top:44px;overflow:hidden}
+.pg-head{display:flex;align-items:center;gap:10px;padding:14px 24px 8px;min-height:48px;flex:none;flex-wrap:wrap}
+.pg-head h1{font-size:22px;font-weight:500;line-height:28px;letter-spacing:-.015em;margin:0;color:var(--t1);white-space:nowrap}
+.pg-head .page-sub{white-space:nowrap}
+.pg-acts{margin-left:auto;display:flex;align-items:center;gap:6px}
+.pg-tabs{display:flex;gap:2px;padding:0 24px 8px;border-bottom:1px solid var(--line);flex:none}
+.pg-tab{height:30px;padding:0 12px;border-radius:8px;display:inline-flex;align-items:center;font-size:12.5px;color:var(--t3);background:transparent;border:0}
+.pg-tab.on{background:var(--selected);color:var(--t1)}
+.pg-empty{flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;padding:0 24px 48px}
+.pg-empty h2{font-size:18px;font-weight:500;line-height:24px;margin:0;color:var(--t1)}
+.pg-empty p{margin:0;font-size:13px;line-height:19px;color:var(--t3);max-width:52ch}
+.pg-empty .btn{margin-top:2px}
+.pg-note{padding:12px 24px 16px;font-size:11.5px;line-height:16px;color:var(--t3);flex:none}
+.pj-filters{display:flex;align-items:center;gap:6px;padding:0 24px 10px;flex:none}
+.pj-find{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;background:var(--chip);color:var(--t3);font-size:12.5px;margin-right:4px}
+.pj-table{padding:0 24px 16px;display:flex;flex-direction:column;min-height:0}
+.pj-head,.pj-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) 110px 120px;column-gap:12px;align-items:center}
+.pj-head{height:28px;font-size:11.5px;color:var(--t3);border-bottom:1px solid var(--line);flex:none}
+.pj-row{min-height:46px;border-bottom:1px solid var(--line);font-size:13px;color:var(--t1);flex:none}
+.pj-name{display:inline-flex;align-items:center;gap:8px;min-width:0;font-size:13px;font-weight:500;color:var(--t1);text-align:left;background:none;border:0;padding:0}
+.pj-name .sw{width:8px;height:8px;border-radius:999px;flex:none}
+.pj-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pj-next{font-size:13px;color:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pj-next.none{color:var(--t3)}
+.pj-due{font-size:12.5px;color:var(--t2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pj-due.amber{color:var(--warn-text);font-weight:500}
+.pj-due.none{color:var(--t3)}
+.pj-meter{width:100%}
+.pp-head{display:flex;align-items:center;gap:10px;padding:14px 24px 8px;min-height:48px;flex:none;flex-wrap:wrap}
+.pp-head h1{display:inline-flex;align-items:center;gap:8px;font-size:22px;font-weight:500;line-height:28px;letter-spacing:-.015em;margin:0;color:var(--t1)}
+.pp-head h1 .sw{width:10px;height:10px;border-radius:999px;flex:none}
+.pp-cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;padding:2px 24px 16px;min-height:0;overflow:hidden;flex:1}
+.pp-sec{margin-top:10px}
+.pp-sec:first-child{margin-top:0}
+.pp-sechead{display:flex;align-items:center;gap:6px;height:32px;font-size:13px;font-weight:500;color:var(--t1)}
+.pp-tools{display:inline-flex;align-items:center;gap:0;margin-left:auto}
+.pp-tools .icon-btn{width:24px;height:24px}
+.pp-tools .icon-btn.dim{opacity:.35}
+.pp-count{font-size:11.5px;font-weight:400;color:var(--t3);margin-left:8px;font-variant-numeric:tabular-nums;flex:none}
+.pp-row{display:flex;align-items:center;gap:9px;height:40px;border-bottom:1px solid var(--line);font-size:13px;min-width:0}
+.pp-row .what{flex:1;min-width:0;font-size:13px;line-height:18px;color:var(--t1);text-align:left;background:none;border:0;padding:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp-row.done .what{color:var(--t3);text-decoration:line-through;text-decoration-color:var(--t4)}
+.pp-row .when{font-size:12px;color:var(--t3);flex:none;font-variant-numeric:tabular-nums}
+.pp-row .when.amber{color:var(--warn-text)}
+.pp-addsec{display:flex;align-items:center;gap:8px;margin-top:14px}
+.pp-addsec .field{flex:1;height:34px;display:flex;align-items:center;padding:0 11px;border-radius:10px;border:1px solid var(--btn-border);background:var(--raised);color:var(--t3);font-size:12.5px}
+.pp-addsec .btn{height:34px}
+.pp-aside{display:flex;flex-direction:column;min-width:0}
+.pp-aside .pp-sub{font-size:13px;font-weight:500;line-height:18px;padding:6px 0 8px;color:var(--t1)}
+.pp-progress{margin:2px 0 10px}
+.pp-kv{display:flex;align-items:center;justify-content:space-between;gap:10px;height:32px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--t2)}
+.pp-kv b{font-weight:500;color:var(--t1);font-size:12.5px;text-align:right}
+.pp-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:2px 24px 0;align-items:start;flex:none}
+.pp-board .tcard .tc-title{font-size:13px;font-weight:500;line-height:18px}
+.pp-board .tcard .tc-meta{font-size:11.5px}
+.pp-board .tcard.done .tc-title{color:var(--t3);text-decoration:line-through;text-decoration-color:var(--t4)}
+.pp-hint{padding:12px 24px 16px;font-size:11.5px;line-height:16px;color:var(--t3);flex:none}
+.pp-hint kbd{font-family:var(--mono);font-size:10px;padding:1px 4px;border:1px solid var(--line);border-radius:4px;background:var(--raised);color:var(--t3)}
+.pp-calbar{display:flex;align-items:center;gap:8px;padding:2px 24px 8px;flex:none}
+.pp-calbar b{font-size:12.5px;font-weight:500;color:var(--t1)}
+.pp-calbar .t3{margin-left:auto;font-size:12px;color:var(--t3)}
+.pp-cal{padding:0 24px 16px;display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+.pp-cal .cv-mhead{height:24px;flex:none}
+.pp-cal .cv-mgrid{flex:1;min-height:0}
+.pp-cal .cv-md{padding:6px 8px 4px}
+.pp-cal .cv-mchip{display:flex;align-items:flex-start;gap:5px;height:auto;min-height:0;padding:1px 2px;font-size:11px;line-height:14px;white-space:normal;overflow:visible;text-overflow:clip}
+.pp-cal .cv-mchip .sw{margin-top:4px}
+.np-dialog{width:360px;max-width:100%}
+.np-swatches{display:flex;align-items:center;gap:9px;padding:2px 0}
+.np-swatch{width:20px;height:20px;border-radius:999px;border:0;padding:0;flex:none}
+.np-swatch.on{box-shadow:0 0 0 2px var(--main),0 0 0 3.5px var(--t1)}
+.cp-wrap{padding:0 24px;flex:1;min-height:0;overflow:hidden}
+.cp-row{display:grid;align-items:center;column-gap:12px;min-height:44px;border-bottom:1px solid var(--line);font-size:13px;color:var(--t1);flex:none}
+.cp-row.completed{grid-template-columns:22px minmax(0,1fr) 140px 120px}
+.cp-row.deleted{grid-template-columns:minmax(0,1fr) 140px 120px auto}
+.cp-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:18px;color:var(--t1);text-align:left;background:none;border:0;padding:0}
+.cp-row.done .cp-title{color:var(--t3);text-decoration:line-through;text-decoration-color:var(--t4)}
+.cp-list{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--t2);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cp-list .sw{width:8px;height:8px;border-radius:999px;flex:none}
+.cp-when{font-size:12px;color:var(--t3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cp-row .btn{height:28px;padding:0 10px;font-size:12.5px}
+.cp-empty{padding:18px 0;font-size:13px;line-height:19px;color:var(--t3)}
+.ntf-wrap{padding:0 24px 16px;flex:1;min-height:0;overflow:hidden}
+.ntf-grp{display:flex;align-items:center;justify-content:space-between;height:34px;font-size:12.5px;font-weight:500;color:var(--t1)}
+.ntf-grp span{font-size:12px;font-weight:400;color:var(--t3);font-variant-numeric:tabular-nums}
+.ntf-row{display:flex;align-items:center;gap:10px;min-height:50px;border-top:1px solid var(--line);font-size:13px;color:var(--t1);padding:8px 0;min-width:0}
+.ntf-dot{width:7px;height:7px;border-radius:999px;flex:none;background:var(--t4)}
+.ntf-dot.amber{background:var(--amber-solid)}
+.ntf-dot.ink{background:var(--t1)}
+.ntf-dot.none{background:transparent}
+.ntf-what{flex:1;min-width:0;line-height:19px;overflow-wrap:anywhere}
+.ntf-what b{font-weight:500}
+.ntf-what .t3{color:var(--t3)}
+.ntf-row .btn{height:28px;padding:0 10px;font-size:12.5px;flex:none}
+.ntf-account{background:var(--selected);border-radius:8px;border-top:0;padding:8px 10px;margin:2px 0 4px}
+.ntf-empty{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;padding:80px 24px 0;text-align:center}
+.ntf-empty h2{font-size:18px;font-weight:500;line-height:24px;margin:0;color:var(--t1)}
+.ntf-empty .btn{margin-top:4px}
+.sr-scrim{position:absolute;inset:0;z-index:30;background:var(--backdrop)}
+.sr-dialog{position:absolute;left:50%;transform:translateX(-50%);top:62px;z-index:31;width:620px;max-width:calc(100% - 32px);border-radius:14px;border:1px solid var(--line);background:var(--main);box-shadow:var(--shadow-sheet);padding:10px;display:flex;flex-direction:column;gap:2px}
+.sr-field{display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;border-radius:10px;background:var(--sunken);font-size:13px;color:var(--t1)}
+.sr-field .ic{color:var(--t3);flex:none}
+.sr-field .q{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sr-field .hint{font-size:11.5px;color:var(--t3);flex:none}
+.sr-grp{font-size:11.5px;font-weight:500;line-height:16px;color:var(--t3);padding:9px 8px 4px}
+.sr-row{display:flex;align-items:center;gap:8px;height:32px;padding:0 8px;border-radius:8px;font-size:13px;color:var(--t1);min-width:0}
+.sr-row.on{background:var(--selected)}
+.sr-row>.ic{color:var(--t3);flex:none;width:14px;height:14px}
+.sr-row>.sw{width:8px;height:8px;border-radius:999px;flex:none;margin:0 3px}
+.sr-row .n{margin-left:auto;font-size:11.5px;color:var(--t3);flex:none;padding-left:10px}
+.sr-none{padding:14px 10px 8px;display:flex;flex-direction:column;gap:4px}
+.sr-none b{font-size:12.5px;font-weight:500;color:var(--t1)}
+.sr-none span{font-size:12px;line-height:17px;color:var(--t3);max-width:60ch}
+.sr-hint{padding:9px 10px 6px;font-size:12px;color:var(--t3)}
+.fr-wrap{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 28px 40px;overflow:hidden;gap:10px}
+.fr-inner{width:100%;max-width:640px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.fr-inner.steps{max-width:540px;align-items:stretch;text-align:left;gap:14px}
+.fr-title{font-size:18px;font-weight:500;line-height:24px;letter-spacing:-.01em;margin:0;color:var(--t1)}
+.fr-inner.steps .fr-title{font-size:22px;line-height:28px;letter-spacing:-.015em}
+.fr-sub{font-size:13px;line-height:19px;color:var(--t3);margin:0}
+.fr-tiles{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%}
+.fr-tile{display:flex;flex-direction:column;gap:2px;align-items:center;padding:11px 14px 10px;border-radius:12px;background:var(--sunken);text-align:center}
+.fr-tile small{font-size:11.5px;line-height:16px;color:var(--t3)}
+.fr-tile b{font-size:15px;font-weight:500;line-height:22px;color:var(--t1)}
+.fr-welcome-actions{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px}
+.fr-progress{display:flex;flex-direction:column;gap:6px}
+.fr-bars{display:flex;gap:4px}
+.fr-bars i{width:22px;height:3px;border-radius:2px;background:var(--line-strong)}
+.fr-bars i.on{background:var(--t1)}
+.fr-small{font-size:12px;line-height:16px;color:var(--t3)}
+.fr-lede{font-size:13px;line-height:19px;color:var(--t3);margin:0}
+.fr-choices{display:flex;flex-direction:column;gap:6px}
+.fr-choice{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--main);display:flex;flex-direction:column;gap:8px}
+.fr-choice.on{box-shadow:inset 0 0 0 1.5px var(--t1);border-color:transparent}
+.fr-pick{display:flex;align-items:flex-start;gap:12px;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit}
+.fr-radio{width:15px;height:15px;border-radius:999px;border:1.5px solid var(--line-strong);flex:none;margin-top:2px;position:relative}
+.fr-choice.on .fr-radio{border-color:var(--t1)}
+.fr-choice.on .fr-radio::after{content:"";position:absolute;inset:3px;border-radius:999px;background:var(--t1)}
+.fr-text{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.fr-text b{font-size:13px;font-weight:500;line-height:18px;color:var(--t1)}
+.fr-choice.off .fr-text b{color:var(--t3)}
+.fr-text small{font-size:12px;line-height:16px;color:var(--t3)}
+.fr-field{display:flex;align-items:center;height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--btn-border);background:var(--main);font-size:13px;color:var(--t1)}
+.fr-field.empty{color:var(--t3)}
+.fr-field.err{border-color:var(--danger-border)}
+.fr-err{font-size:12px;line-height:16px;color:var(--danger)}
+.fr-label{font-size:13px;line-height:18px;color:var(--t2)}
+.fr-days{display:inline-flex;align-self:flex-start;gap:2px;padding:2px;border-radius:9px;background:var(--sunken)}
+.fr-day{height:28px;padding:0 12px;border-radius:7px;border:0;background:transparent;font:inherit;font-size:12.5px;color:var(--t3)}
+.fr-day.on{background:var(--main);color:var(--t1);box-shadow:0 0 0 1px var(--line)}
+.fr-swatches{display:flex;gap:10px;align-items:center;padding:2px 0}
+.fr-swatch{width:18px;height:18px;border-radius:999px;border:0;padding:0;flex:none}
+.fr-swatch.on{box-shadow:0 0 0 2px var(--main),0 0 0 3.5px var(--t1)}
+.fr-actions{display:flex;align-items:center;gap:10px;margin-top:6px}
+.fr-actions .right{display:flex;align-items:center;gap:10px;margin-left:auto}
+.fr-skip{font-size:12.5px;color:var(--t3);text-decoration:underline;text-underline-offset:2px;background:none;border:0;padding:0}
+.fr-badge{display:inline-block;height:18px;padding:0 6px;border-radius:999px;background:var(--chip);color:var(--t3);font-size:10.5px;line-height:18px;font-weight:500;margin-right:4px}
+.fr-actions .btn{height:32px}
+.pn-ph{display:flex;align-items:baseline;gap:10px;padding:10px 16px 6px;flex:none}
+.pn-ph h1{font-size:22px;font-weight:500;line-height:28px;letter-spacing:-.015em;margin:0;color:var(--t1)}
+.pn-ph .sub{font-size:12.5px;color:var(--t3)}
+.pn-filters{display:flex;align-items:center;gap:6px;padding:0 16px 8px;flex:none}
+.pn-filters .vpill{height:28px;padding:0 11px;font-size:12.5px}
+.pn-filters .filter-chip{height:28px;padding:0 11px;font-size:12.5px}
+.pn-filters .gl{flex:1}
+.pn-group{display:flex;align-items:center;justify-content:space-between;min-height:28px;padding:2px 16px 0;font-size:12.5px;font-weight:500;color:var(--t1);flex:none}
+.pn-group span{font-weight:400;color:var(--t3);font-variant-numeric:tabular-nums}
+.pn-group.warn{color:var(--warn-text)}
+.pn-tasks{padding:0 16px;flex:none}
+.pn-task{display:flex;align-items:center;gap:9px;min-height:44px;border-bottom:1px solid var(--line);font-size:14px;min-width:0}
+.pn-task .what{flex:1;min-width:0;font-size:14px;line-height:19px;color:var(--t1);text-align:left;background:none;border:0;padding:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pn-task.done .what{color:var(--t3);text-decoration:line-through;text-decoration-color:var(--t4)}
+.pn-task .when{font-size:12.5px;color:var(--t3);flex:none;font-variant-numeric:tabular-nums}
+.pn-task .when.amber{color:var(--warn-text)}
+.pn-task .st{font-size:12.5px;color:var(--t3);flex:none}
+.pn-panel{flex:1;min-height:0;border-left:0;padding:12px 16px 16px;display:flex;flex-direction:column;gap:8px;overflow:hidden;background:var(--main)}
+.pn-panel .tp-head{min-height:40px;flex:none}
+.pn-panel .tp-title{font-size:17px;line-height:23px}
+.pn-panel .tp-row{min-height:36px;font-size:13.5px}
+.pn-panel .tp-row>.lbl{font-size:13.5px}
+.pn-panel .tp-step{min-height:36px}
+.pn-panel .tp-sec{padding:8px 0 4px}
+.pn-panel .tp-notes{height:60px;flex:none}
+.pn-panel .tp-foot{padding-top:8px}
+.pn-panel .tp-foot .btn{height:38px;flex:1;justify-content:center}
+.pn-offline{display:flex;align-items:flex-start;gap:8px;margin:0 16px 8px;padding:9px 11px;border-radius:12px;background:var(--sunken);color:var(--t2);font-size:12.5px;line-height:18px;flex:none}
+.pn-offline .ic{color:var(--t3);flex:none;margin-top:2px}
+.pn-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:36px 16px 0;text-align:center}
+.pn-empty h2{font-size:16px;font-weight:500;line-height:22px;margin:0;color:var(--t1)}
+.pn-empty p{margin:0;font-size:13px;line-height:19px;color:var(--t3);max-width:30ch}
+.pn-empty .btn{margin-top:4px;height:32px}
 </style>
 </head>
 <body>
@@ -805,9 +998,9 @@ section.frame{display:flex;flex-direction:column;gap:12px;scroll-margin-top:24px
 <div class="wrap">
   <header class="masthead">
     <div>
-      <p class="eyebrow">Orbyn Planner · Native feel · Pass 618–620</p>
+      <p class="eyebrow">Orbyn Planner · Native feel · Pass 618–621</p>
       <h1>Planner, in the native shell</h1>
-      <p class="lede">Planner native feel in three slices: the shell, shared controls, Lists and Today (Pass 618), the Tasks surfaces and the remaining Today states (Pass 619), and the Calendar (Pass 620), drawn on the Engineering native-feel baseline. Every frame follows the theme switch. Sample data; links do not navigate and nothing is sent.</p>
+      <p class="lede">Planner native feel in four slices: the shell, shared controls, Lists and Today (Pass 618), the Tasks surfaces and the remaining Today states (Pass 619), the Calendar (Pass 620), and Projects, Completed, Notifications, Search, First run and the phone gaps (Pass 621), drawn on the Engineering native-feel baseline. Every frame follows the theme switch. Sample data; links do not navigate and nothing is sent.</p>
     </div>
     <div class="theme"><span>Theme</span><div class="seg" role="group" aria-label="Theme" id="th">
       <button type="button" data-v="light" aria-pressed="true">Light</button>
@@ -866,6 +1059,32 @@ section.frame{display:flex;flex-direction:column;gap:12px;scroll-margin-top:24px
     <li><a href="#nf-phone-calendar">Phone calendar <code>nf-phone-calendar</code></a></li>
     <li><a href="#nf-phone-calendar-month">Phone month picker <code>nf-phone-calendar-month</code></a></li>
     <li><a href="#nf-phone-calendar-empty">Phone empty day <code>nf-phone-calendar-empty</code></a></li>
+  </ul>
+  <ul class="index index-new" aria-label="Pass 621 frames">
+    <li><a href="#nf-projects">Projects <code>nf-projects</code></a></li>
+    <li><a href="#nf-projects-empty">Projects empty <code>nf-projects-empty</code></a></li>
+    <li><a href="#nf-projects-done">Projects done <code>nf-projects-done</code></a></li>
+    <li><a href="#nf-project-dialog">New project <code>nf-project-dialog</code></a></li>
+    <li><a href="#nf-project">Project <code>nf-project</code></a></li>
+    <li><a href="#nf-project-archived">Project marked done <code>nf-project-archived</code></a></li>
+    <li><a href="#nf-project-board">Project board <code>nf-project-board</code></a></li>
+    <li><a href="#nf-project-calendar">Project calendar <code>nf-project-calendar</code></a></li>
+    <li><a href="#nf-completed">Completed <code>nf-completed</code></a></li>
+    <li><a href="#nf-completed-deleted">Completed · Deleted <code>nf-completed-deleted</code></a></li>
+    <li><a href="#nf-notifications">Notifications <code>nf-notifications</code></a></li>
+    <li><a href="#nf-notifications-read">Notifications read <code>nf-notifications-read</code></a></li>
+    <li><a href="#nf-notifications-empty">Notifications empty <code>nf-notifications-empty</code></a></li>
+    <li><a href="#nf-search">Search or add <code>nf-search</code></a></li>
+    <li><a href="#nf-search-none">Search no results <code>nf-search-none</code></a></li>
+    <li><a href="#nf-first-run">First run <code>nf-first-run</code></a></li>
+    <li><a href="#nf-first-run-week">First run week <code>nf-first-run-week</code></a></li>
+    <li><a href="#nf-first-run-calendar">First run calendar <code>nf-first-run-calendar</code></a></li>
+    <li><a href="#nf-first-run-calendar-error">First run calendar error <code>nf-first-run-calendar-error</code></a></li>
+    <li><a href="#nf-first-run-list">First run list <code>nf-first-run-list</code></a></li>
+    <li><a href="#nf-phone-tasks">Phone Tasks <code>nf-phone-tasks</code></a></li>
+    <li><a href="#nf-phone-task-panel">Phone task panel <code>nf-phone-task-panel</code></a></li>
+    <li><a href="#nf-phone-lists-offline">Phone Lists offline <code>nf-phone-lists-offline</code></a></li>
+    <li><a href="#nf-phone-lists-empty">Phone Lists empty <code>nf-phone-lists-empty</code></a></li>
   </ul>
   </nav>
 
@@ -5238,10 +5457,1348 @@ section.frame{display:flex;flex-direction:column;gap:12px;scroll-margin-top:24px
       </div>
     </section>
 
+    <section class="frame" id="nf-projects">
+      <div class="frame-head"><h2>Projects</h2><span class="fid">nf-projects · 1160 × 700</span></div>
+      <p class="note">Projects as an aligned table in the native shell. The shell top row owns <b>New project</b>; the page keeps its heading <b>Projects</b> / <b>2 active</b>, the <b>Find a project</b> pill and the <b>Active</b> / <b>Done</b> filter. Columns are Project (colour swatch + name), Next (the open task due soonest, undated last), Due (the goal; amber only when it is today or overdue, as Spring launch’s <b>Today</b> is) and Done (a 4 px meter). The sample is the <code>project-board</code> fixture: Spring launch (7 of 10, 70%, goal today) and Home renovation (1 of 5, 20%, goal 30 Jan 2027). Rows are 46 px with one hairline; the board and calendar views belong to the project page.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+              <button class="btn" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg>New project</button>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="pg">
+              <div class="pg-head"><h1>Projects</h1><span class="page-sub">2 active</span></div>
+              <div class="pj-filters"><span class="pj-find"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg>Find a project</span><div class="view-pills" role="radiogroup" aria-label="Show"><span class="vpill on">Active</span><span class="vpill">Done</span></div></div>
+              <div class="pj-table">
+                <div class="pj-head"><span>Project</span><span>Next</span><span>Due</span><span>Done</span></div>
+                <div class="pj-row">
+                  <button class="pj-name" type="button"><span class="sw" style="background:var(--list-1)"></span><span>Spring launch</span></button>
+                  <span class="pj-next">Launch step 8</span>
+                  <span class="pj-due amber">Today</span>
+                  <div class="meter pj-meter" role="progressbar" aria-label="Spring launch: 7 of 10 tasks" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70"><i style="width:70%"></i></div>
+                </div>
+                <div class="pj-row">
+                  <button class="pj-name" type="button"><span class="sw" style="background:var(--list-3)"></span><span>Home renovation</span></button>
+                  <span class="pj-next">Choose kitchen tiles</span>
+                  <span class="pj-due">30 Jan 2027</span>
+                  <div class="meter pj-meter" role="progressbar" aria-label="Home renovation: 1 of 5 tasks" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20"><i style="width:20%"></i></div>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </section>
+    <section class="frame" id="nf-projects-empty">
+      <div class="frame-head"><h2>Projects · No projects</h2><span class="fid">nf-projects-empty · 1160 × 700</span></div>
+      <p class="note">A planner with no projects: the heading says <b>0 active</b>, the find pill and Active / Done filter stay, and the shipped empty block says <b>No projects</b> above its <b>New project</b> action. The top row already carries the one ink <b>New project</b>, so the in-place action is the secondary hairline pill (the same one-ink-CTA rule as Today and Lists). The empty Done tab (<b>No finished projects.</b>) and a search with no match (<b>No projects match.</b>) are shipped text states and are not drawn.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+              <button class="btn" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg>New project</button>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="pg">
+              <div class="pg-head"><h1>Projects</h1><span class="page-sub">0 active</span></div>
+              <div class="pj-filters"><span class="pj-find"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg>Find a project</span><div class="view-pills" role="radiogroup" aria-label="Show"><span class="vpill on">Active</span><span class="vpill">Done</span></div></div>
+              <div class="pg-empty"><h2>No projects</h2><button class="btn sec" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg>New project</button></div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </section>
+    <section class="frame" id="nf-projects-done">
+      <div class="frame-head"><h2>Projects · Done</h2><span class="fid">nf-projects-done · 1160 × 700</span></div>
+      <p class="note">The <b>Done</b> filter lists archived projects. Home renovation is archived, so it leaves Active and appears here: the heading says <b>1 active</b>, Done is selected, and the archived row keeps the same four columns (Next, Due, Done meter). An archived project’s goal is not amber because `archived` turns the deadline state off; clicking it opens the archived project page (<code>nf-project-archived</code>). The shipped empty copy <b>No finished projects.</b> and a no-match search are not drawn.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+              <button class="btn" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg>New project</button>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="pg">
+              <div class="pg-head"><h1>Projects</h1><span class="page-sub">1 active</span></div>
+              <div class="pj-filters"><span class="pj-find"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg>Find a project</span><div class="view-pills" role="radiogroup" aria-label="Show"><span class="vpill">Active</span><span class="vpill on">Done</span></div></div>
+              <div class="pj-table">
+                <div class="pj-head"><span>Project</span><span>Next</span><span>Due</span><span>Done</span></div>
+                <div class="pj-row">
+                  <button class="pj-name" type="button"><span class="sw" style="background:var(--list-3)"></span><span>Home renovation</span></button>
+                  <span class="pj-next">Choose kitchen tiles</span>
+                  <span class="pj-due">30 Jan 2027</span>
+                  <div class="meter pj-meter" role="progressbar" aria-label="Home renovation: 1 of 5 tasks" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20"><i style="width:20%"></i></div>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </section>
+    <section class="frame" id="nf-project-dialog">
+      <div class="frame-head"><h2>Projects · New project</h2><span class="fid">nf-project-dialog · 1160 × 700</span></div>
+      <p class="note">The New project dialog over Projects, on the current scrim. The shipped dialog is 360 px wide: <b>Name</b> (required; <b>Add project</b> is disabled until it has words), <b>Colour</b> (the four content colours — Blue, Green, Purple, Orange; Blue is the default and the frame picks Green), and <b>Done by</b> (an optional date; the frame shows 1 Mar 2027). <b>Cancel</b> closes; <b>Add project</b> creates it, toasts <b>Added “Summer trip”</b> and opens the new project. Edit project uses the same dialog with the project’s values and <b>Save</b> (not drawn). Creating a project does not add tasks; the new project page starts with its single <b>Tasks</b> section and <b>No tasks in this section.</b></p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+              <button class="btn" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg>New project</button>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="pg">
+              <div class="pg-head"><h1>Projects</h1><span class="page-sub">2 active</span></div>
+              <div class="pj-filters"><span class="pj-find"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg>Find a project</span><div class="view-pills" role="radiogroup" aria-label="Show"><span class="vpill on">Active</span><span class="vpill">Done</span></div></div>
+              <div class="pj-table">
+                <div class="pj-head"><span>Project</span><span>Next</span><span>Due</span><span>Done</span></div>
+                <div class="pj-row">
+                  <button class="pj-name" type="button"><span class="sw" style="background:var(--list-1)"></span><span>Spring launch</span></button>
+                  <span class="pj-next">Launch step 8</span>
+                  <span class="pj-due amber">Today</span>
+                  <div class="meter pj-meter" role="progressbar" aria-label="Spring launch: 7 of 10 tasks" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70"><i style="width:70%"></i></div>
+                </div>
+                <div class="pj-row">
+                  <button class="pj-name" type="button"><span class="sw" style="background:var(--list-3)"></span><span>Home renovation</span></button>
+                  <span class="pj-next">Choose kitchen tiles</span>
+                  <span class="pj-due">30 Jan 2027</span>
+                  <div class="meter pj-meter" role="progressbar" aria-label="Home renovation: 1 of 5 tasks" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20"><i style="width:20%"></i></div>
+                </div>
+              </div>
+            </div>
+          </main>
+              <div class="nt-scrim">
+                <div class="nt-dialog np-dialog" role="dialog" aria-modal="true" aria-label="New project">
+                  <div class="nt-head"><h2>New project</h2></div>
+                  <div class="nt-field"><span class="nt-label">Name</span><div class="nt-input">Summer trip</div></div>
+                  <div class="nt-field"><span class="nt-label">Colour</span><div class="np-swatches"><button class="np-swatch" type="button" aria-label="Blue" style="background:var(--list-1)"></button><button class="np-swatch on" type="button" aria-label="Green" style="background:var(--list-2)"></button><button class="np-swatch" type="button" aria-label="Purple" style="background:var(--list-3)"></button><button class="np-swatch" type="button" aria-label="Orange" style="background:var(--list-4)"></button></div></div>
+                  <div class="nt-field"><span class="nt-label">Done by</span><div class="nt-input">1 Mar 2027<svg class="ic" aria-hidden="true" style="margin-left:auto;color:var(--t3)"><use href="#i-cal"/></svg></div></div>
+                  <div class="nt-actions"><button class="btn ghost" type="button">Cancel</button><button class="btn" type="button">Add project</button></div>
+                </div>
+              </div>
+        </div>
+      </div>
+    </section>
+    <section class="frame" id="nf-project">
+      <div class="frame-head"><h2>Project</h2><span class="fid">nf-project · 1160 × 700</span></div>
+      <p class="note">A project page, Tasks tab, in the native shell. The top row owns <b>Add task</b>; the page keeps its heading (colour swatch + <b>Home renovation</b>), its sub <b>Due 30 Jan 2027 · 20%</b> and the quiet <b>All projects</b>, <b>Edit</b> and <b>Mark done</b> actions. The three tabs are Tasks, Board and Calendar. Tasks groups by section in section order: Kitchen (1 of 3) and Bathroom (0 of 2); each real section carries its quiet move-up / move-down / rename / delete buttons; rows are 40 px with a checkbox, title and due (<b>Mon 9</b>, <b>Wed 11</b>, <b>20 Nov</b>, <b>1 Dec</b>), and the done task is struck with <b>Done</b>. <b>Add a section</b> sits under the last section; the aside shows the Progress meter, <b>Done 1 of 5 tasks</b> and the next open task, <b>Choose kitchen tiles</b>. Sample is the <code>project-board</code> fixture. Sharing (Share / Shared with / owners) is not built and is not drawn.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+              <button class="btn" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg>Add task</button>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="pg">
+              <div class="pp-head">
+                <h1><span class="sw" style="background:var(--list-3)"></span>Home renovation</h1>
+                <span class="page-sub">Due 30 Jan 2027 · 20%</span>
+                <div class="pg-acts"><button class="btn ghost sm" type="button">All projects</button><button class="btn ghost sm" type="button">Edit</button><button class="btn ghost sm" type="button">Mark done</button></div>
+              </div>
+              <div class="pg-tabs" role="tablist" aria-label="Project views"><span class="pg-tab on">Tasks</span><span class="pg-tab">Board</span><span class="pg-tab">Calendar</span></div>
+              <div class="pp-cols">
+                <div>
+                  <section class="pp-sec" aria-label="Kitchen">
+                    <div class="pp-sechead"><b>Kitchen</b><span class="pp-tools"><button class="icon-btn dim" type="button" aria-label="Move section up"><svg class="ic sm" aria-hidden="true" style="transform:rotate(180deg)"><use href="#i-chevron-down"/></svg></button><button class="icon-btn" type="button" aria-label="Move section down"><svg class="ic sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></button><button class="icon-btn" type="button" aria-label="Rename section"><svg class="ic sm" aria-hidden="true"><use href="#i-pencil"/></svg></button><button class="icon-btn" type="button" aria-label="Delete section"><svg class="ic sm" aria-hidden="true"><use href="#i-x"/></svg></button></span><span class="pp-count">1 of 3</span></div>
+                <div class="pp-row done"><span class="check on"></span><button class="what" type="button">Measure the cabinets</button><span class="when">Done</span></div>
+                <div class="pp-row"><span class="check"></span><button class="what" type="button">Choose kitchen tiles</button><span class="when">Mon 9</span></div>
+                <div class="pp-row"><span class="check"></span><button class="what" type="button">Send the deposit to the builder</button><span class="when">Wed 11</span></div>
+                  </section>
+                  <section class="pp-sec" aria-label="Bathroom">
+                    <div class="pp-sechead"><b>Bathroom</b><span class="pp-tools"><button class="icon-btn" type="button" aria-label="Move section up"><svg class="ic sm" aria-hidden="true" style="transform:rotate(180deg)"><use href="#i-chevron-down"/></svg></button><button class="icon-btn dim" type="button" aria-label="Move section down"><svg class="ic sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></button><button class="icon-btn" type="button" aria-label="Rename section"><svg class="ic sm" aria-hidden="true"><use href="#i-pencil"/></svg></button><button class="icon-btn" type="button" aria-label="Delete section"><svg class="ic sm" aria-hidden="true"><use href="#i-x"/></svg></button></span><span class="pp-count">0 of 2</span></div>
+                <div class="pp-row"><span class="check"></span><button class="what" type="button">Get three plumbing quotes</button><span class="when">20 Nov</span></div>
+                <div class="pp-row"><span class="check"></span><button class="what" type="button">Pick a shower screen</button><span class="when">1 Dec</span></div>
+                  </section>
+                  <div class="pp-addsec"><div class="field">Add a section</div><button class="btn ghost sm" type="button" disabled>Add section</button></div>
+                </div>
+                <aside class="pp-aside" aria-label="Progress">
+                  <div class="pp-sub">Progress</div>
+                  <div class="meter pp-progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20"><i style="width:20%"></i></div>
+                  <div class="pp-kv"><span>Done</span><b>1 of 5 tasks</b></div>
+                  <div class="pp-kv"><span>Next</span><b>Choose kitchen tiles</b></div>
+                </aside>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-project-archived">
+      <div class="frame-head"><h2>Project · Marked done</h2><span class="fid">nf-project-archived · 1160 × 700</span></div>
+      <p class="note">The same project marked done. In the current app archiving moves a project to the <b>Done</b> list on Projects, adds <b>· Done</b> to the sub and swaps <b>Mark done</b> for <b>Reopen</b>; the page is still editable (Edit, Add task, section tools, checkboxes, Add a section all stay), and there is no banner. This conflicts with the old <code>p-project-archived</code> frame, which drew an <b>Archived</b> sub, a read-only banner (“Tasks are read only and it’s hidden from Projects”), a <b>Restore project</b> button, <b>Archived by</b> / <b>Kept</b> rows and Share — none of that is in the current <code>ProjectPage</code>. The frame follows the current code.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+              <button class="btn" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg>Add task</button>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="pg">
+              <div class="pp-head">
+                <h1><span class="sw" style="background:var(--list-3)"></span>Home renovation</h1>
+                <span class="page-sub">Due 30 Jan 2027 · 20% · Done</span>
+                <div class="pg-acts"><button class="btn ghost sm" type="button">All projects</button><button class="btn ghost sm" type="button">Edit</button><button class="btn ghost sm" type="button">Reopen</button></div>
+              </div>
+              <div class="pg-tabs" role="tablist" aria-label="Project views"><span class="pg-tab on">Tasks</span><span class="pg-tab">Board</span><span class="pg-tab">Calendar</span></div>
+              <div class="pp-cols">
+                <div>
+                  <section class="pp-sec" aria-label="Kitchen">
+                    <div class="pp-sechead"><b>Kitchen</b><span class="pp-tools"><button class="icon-btn dim" type="button" aria-label="Move section up"><svg class="ic sm" aria-hidden="true" style="transform:rotate(180deg)"><use href="#i-chevron-down"/></svg></button><button class="icon-btn" type="button" aria-label="Move section down"><svg class="ic sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></button><button class="icon-btn" type="button" aria-label="Rename section"><svg class="ic sm" aria-hidden="true"><use href="#i-pencil"/></svg></button><button class="icon-btn" type="button" aria-label="Delete section"><svg class="ic sm" aria-hidden="true"><use href="#i-x"/></svg></button></span><span class="pp-count">1 of 3</span></div>
+                <div class="pp-row done"><span class="check on"></span><button class="what" type="button">Measure the cabinets</button><span class="when">Done</span></div>
+                <div class="pp-row"><span class="check"></span><button class="what" type="button">Choose kitchen tiles</button><span class="when">Mon 9</span></div>
+                <div class="pp-row"><span class="check"></span><button class="what" type="button">Send the deposit to the builder</button><span class="when">Wed 11</span></div>
+                  </section>
+                  <section class="pp-sec" aria-label="Bathroom">
+                    <div class="pp-sechead"><b>Bathroom</b><span class="pp-tools"><button class="icon-btn" type="button" aria-label="Move section up"><svg class="ic sm" aria-hidden="true" style="transform:rotate(180deg)"><use href="#i-chevron-down"/></svg></button><button class="icon-btn dim" type="button" aria-label="Move section down"><svg class="ic sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></button><button class="icon-btn" type="button" aria-label="Rename section"><svg class="ic sm" aria-hidden="true"><use href="#i-pencil"/></svg></button><button class="icon-btn" type="button" aria-label="Delete section"><svg class="ic sm" aria-hidden="true"><use href="#i-x"/></svg></button></span><span class="pp-count">0 of 2</span></div>
+                <div class="pp-row"><span class="check"></span><button class="what" type="button">Get three plumbing quotes</button><span class="when">20 Nov</span></div>
+                <div class="pp-row"><span class="check"></span><button class="what" type="button">Pick a shower screen</button><span class="when">1 Dec</span></div>
+                  </section>
+                  <div class="pp-addsec"><div class="field">Add a section</div><button class="btn ghost sm" type="button" disabled>Add section</button></div>
+                </div>
+                <aside class="pp-aside" aria-label="Progress">
+                  <div class="pp-sub">Progress</div>
+                  <div class="meter pp-progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20"><i style="width:20%"></i></div>
+                  <div class="pp-kv"><span>Done</span><b>1 of 5 tasks</b></div>
+                  <div class="pp-kv"><span>Next</span><b>Choose kitchen tiles</b></div>
+                </aside>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-project-board">
+      <div class="frame-head"><h2>Project · Board</h2><span class="fid">nf-project-board · 1160 × 700</span></div>
+      <p class="note">The project Board tab: lanes by section — Kitchen (2), Bathroom (2) — plus a <b>Done</b> lane (1). A project with no sections has one <b>Tasks</b> lane plus Done; the status lanes (To do, In progress, Blocked) belong to the Tasks board only. Lanes are quiet soft fills with hairline cards; a card shows its title and due, or <b>Done</b> struck in the Done lane; the <b>…</b> trigger shows on hover or focus (the first card here); Alt+← / Alt+→ moves a focused card one lane and the hint keeps the shipped words. The section tools stay on the Tasks tab, not here; cards open the task panel; the first card’s menu is not drawn. No owner names or Share are drawn because sharing is not built.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+              <button class="btn" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg>Add task</button>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="pg">
+              <div class="pp-head">
+                <h1><span class="sw" style="background:var(--list-3)"></span>Home renovation</h1>
+                <span class="page-sub">Due 30 Jan 2027 · 20%</span>
+                <div class="pg-acts"><button class="btn ghost sm" type="button">All projects</button><button class="btn ghost sm" type="button">Edit</button><button class="btn ghost sm" type="button">Mark done</button></div>
+              </div>
+              <div class="pg-tabs" role="tablist" aria-label="Project views"><span class="pg-tab">Tasks</span><span class="pg-tab on">Board</span><span class="pg-tab">Calendar</span></div>
+              <div class="pp-board">
+                <section class="lane" aria-label="Kitchen"><div class="lane-h"><span>Kitchen</span><span>2</span></div>
+                  <div class="tcard show-more"><button class="tc-title" type="button">Choose kitchen tiles</button><span class="card-more" aria-label="More for Choose kitchen tiles"><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg></span><span class="tc-meta">Mon 9</span></div>
+                  <div class="tcard"><button class="tc-title" type="button">Send the deposit to the builder</button><span class="card-more" aria-label="More for Send the deposit to the builder"><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg></span><span class="tc-meta">Wed 11</span></div>
+                </section>
+                <section class="lane" aria-label="Bathroom"><div class="lane-h"><span>Bathroom</span><span>2</span></div>
+                  <div class="tcard"><button class="tc-title" type="button">Get three plumbing quotes</button><span class="card-more" aria-label="More for Get three plumbing quotes"><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg></span><span class="tc-meta">20 Nov</span></div>
+                  <div class="tcard"><button class="tc-title" type="button">Pick a shower screen</button><span class="card-more" aria-label="More for Pick a shower screen"><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg></span><span class="tc-meta">1 Dec</span></div>
+                </section>
+                <section class="lane" aria-label="Done"><div class="lane-h"><span>Done</span><span>1</span></div>
+                  <div class="tcard done"><button class="tc-title" type="button">Measure the cabinets</button><span class="card-more" aria-label="More for Measure the cabinets"><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg></span><span class="tc-meta">Done</span></div>
+                </section>
+              </div>
+              <p class="pp-hint"><kbd>Tab</kbd> reaches a card · <kbd>Enter</kbd> or <kbd>Space</kbd> on … opens the menu · <kbd>Alt+←</kbd> <kbd>Alt+→</kbd> move the card one lane.</p>
+            </div>
+          </main>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-project-calendar">
+      <div class="frame-head"><h2>Project · Calendar</h2><span class="fid">nf-project-calendar · 1160 × 700</span></div>
+      <p class="note">The project Calendar tab: that project’s tasks on the month grid, with the month’s arrows beside <b>November 2026</b>. The six-week grid (Mon 26 Oct–Sun 6 Dec) marks today (the 7) in ink; each task is a chip in its project colour on its due day — <b>Measure the cabinets</b> struck done on the 3rd, <b>Choose kitchen tiles</b> on the 9th, <b>Send the deposit to the builder</b> on the 11th, <b>Get three plumbing quotes</b> on the 20th. <b>Pick a shower screen</b> falls on 1 December and is not in this month; there are no undated tasks here (the shipped <b>N tasks have no date</b> note appears only when there are). Chips open the task panel; the arrows step a month. The month header has no Today button; today is marked in the grid.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+              <button class="btn" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg>Add task</button>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="pg">
+              <div class="pp-head">
+                <h1><span class="sw" style="background:var(--list-3)"></span>Home renovation</h1>
+                <span class="page-sub">Due 30 Jan 2027 · 20%</span>
+                <div class="pg-acts"><button class="btn ghost sm" type="button">All projects</button><button class="btn ghost sm" type="button">Edit</button><button class="btn ghost sm" type="button">Mark done</button></div>
+              </div>
+              <div class="pg-tabs" role="tablist" aria-label="Project views"><span class="pg-tab">Tasks</span><span class="pg-tab">Board</span><span class="pg-tab on">Calendar</span></div>
+              <div class="pp-calbar"><button class="icon-btn" type="button" aria-label="Previous month" title="Previous month"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button><b>November 2026</b><button class="icon-btn" type="button" aria-label="Next month" title="Next month"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button></div>
+              <div class="pp-cal">
+                <div class="cv-mhead"><span class="cv-mh">Mon</span><span class="cv-mh">Tue</span><span class="cv-mh">Wed</span><span class="cv-mh">Thu</span><span class="cv-mh">Fri</span><span class="cv-mh">Sat</span><span class="cv-mh">Sun</span></div>
+                <div class="cv-mgrid">
+                    <div class="cv-md out">
+                      <span class="cv-n">26</span>
+                    </div>
+                    <div class="cv-md out">
+                      <span class="cv-n">27</span>
+                    </div>
+                    <div class="cv-md out">
+                      <span class="cv-n">28</span>
+                    </div>
+                    <div class="cv-md out">
+                      <span class="cv-n">29</span>
+                    </div>
+                    <div class="cv-md out">
+                      <span class="cv-n">30</span>
+                    </div>
+                    <div class="cv-md out">
+                      <span class="cv-n">31</span>
+                    </div>
+                    <div class="cv-md">
+                      <span class="cv-n">1</span>
+                    </div>
+                    <div class="cv-md">
+                      <span class="cv-n">2</span>
+                    </div>
+                    <div class="cv-md">
+                      <span class="cv-n">3</span>
+                      <button class="cv-mchip" type="button" style="text-decoration:line-through;color:var(--t3)"><span class="sw" style="background:var(--list-3)"></span>Measure the cabinets</button>
+                    </div>
+                    <div class="cv-md">
+                      <span class="cv-n">4</span>
+                    </div>
+                    <div class="cv-md">
+                      <span class="cv-n">5</span>
+                    </div>
+                    <div class="cv-md">
+                      <span class="cv-n">6</span>
+                    </div>
+                    <div class="cv-md today">
+                      <span class="cv-n">7</span>
+                    </div>
+                    <div class="cv-md">
+                      <span class="cv-n">8</span>
+                    </div>
+                    <div class="cv-md">
+                      <span class="cv-n">9</span>
+                      <button class="cv-mchip" type="button"><span class="sw" style="background:var(--list-3)"></span>Choose kitchen tiles</button>
+                    </div>
+                    <div class="cv-md">
+                      <span class="cv-n">10</span>
+                    </div>
+                    <div class="cv-md">
+                      <span class="cv-n">11</span>
+                      <button class="cv-mchip" type="button"><span class="sw" style="background:var(--list-3)"></span>Send the deposit to the builder</button>
+                    </div>
+                    <div class="cv-md">
+                      <span class="cv-n">12</span>
+                    </div>
+                    <div class="cv-md">
+                      <span class="cv-n">13</span>
+                    </div>
+                    <div class="cv-md">
+                      <span class="cv-n">14</span>
+                    </div>
+                    <div class="cv-md">
+                      <span class="cv-n">15</span>
+                    </div>
+                    <div class="cv-md">
+                      <span class="cv-n">16</span>
+                    </div>
+                    <div class="cv-md">
+                      <span class="cv-n">17</span>
+                    </div>
+                    <div class="cv-md">
+                      <span class="cv-n">18</span>
+                    </div>
+                    <div class="cv-md">
+                      <span class="cv-n">19</span>
+                    </div>
+                    <div class="cv-md">
+                      <span class="cv-n">20</span>
+                      <button class="cv-mchip" type="button"><span class="sw" style="background:var(--list-3)"></span>Get three plumbing quotes</button>
+                    </div>
+                    <div class="cv-md">
+                      <span class="cv-n">21</span>
+                    </div>
+                    <div class="cv-md">
+                      <span class="cv-n">22</span>
+                    </div>
+                    <div class="cv-md">
+                      <span class="cv-n">23</span>
+                    </div>
+                    <div class="cv-md">
+                      <span class="cv-n">24</span>
+                    </div>
+                    <div class="cv-md">
+                      <span class="cv-n">25</span>
+                    </div>
+                    <div class="cv-md">
+                      <span class="cv-n">26</span>
+                    </div>
+                    <div class="cv-md">
+                      <span class="cv-n">27</span>
+                    </div>
+                    <div class="cv-md">
+                      <span class="cv-n">28</span>
+                    </div>
+                    <div class="cv-md">
+                      <span class="cv-n">29</span>
+                    </div>
+                    <div class="cv-md">
+                      <span class="cv-n">30</span>
+                    </div>
+                    <div class="cv-md out">
+                    </div>
+                    <div class="cv-md out">
+                    </div>
+                    <div class="cv-md out">
+                    </div>
+                    <div class="cv-md out">
+                    </div>
+                    <div class="cv-md out">
+                    </div>
+                    <div class="cv-md out">
+                    </div>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-completed">
+      <div class="frame-head"><h2>Completed and deleted</h2><span class="fid">nf-completed · 1160 × 700</span></div>
+      <p class="note">Completed and deleted, Completed tab, in the native shell. The page heading is <b>Completed and deleted</b> with no sub; the two tabs are Completed and Deleted; the top row has the sync pill only (this page has no page action), and no sidebar item is active because Completed and deleted is not in the primary nav. Completed rows are 44 px: a checked box, the task struck, its list tag, and the day it was completed (<b>Today</b>, <b>5 Nov</b>, <b>4 Nov</b>, <b>3 Nov</b>) — newest first. The footer keeps the shipped line even on this tab: <b>Deleted items: 2 · kept for 30 days, then removed for good.</b> Completed lists tasks only; the delete notes say events are kept for 30 days in Completed and deleted too, but this page does not list events — flagged. Sample data; the empty line <b>Nothing completed</b> is not drawn.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="pg">
+              <div class="pg-head"><h1>Completed and deleted</h1></div>
+              <div class="pg-tabs" role="tablist" aria-label="Completed and deleted"><span class="pg-tab on">Completed</span><span class="pg-tab">Deleted</span></div>
+              <div class="cp-wrap">
+                <div class="cp-row completed done"><span class="check on"></span><button class="cp-title" type="button">Reply to the school about the trip</button><span class="cp-list"><span class="sw" style="background:var(--list-1)"></span>Work</span><span class="cp-when">Today</span></div>
+                <div class="cp-row completed done"><span class="check on"></span><button class="cp-title" type="button">Measure the cabinets</button><span class="cp-list"><span class="sw" style="background:var(--list-1)"></span>Work</span><span class="cp-when">5 Nov</span></div>
+                <div class="cp-row completed done"><span class="check on"></span><button class="cp-title" type="button">Book the venue</button><span class="cp-list"><span class="sw" style="background:var(--list-1)"></span>Work</span><span class="cp-when">4 Nov</span></div>
+                <div class="cp-row completed done"><span class="check on"></span><button class="cp-title" type="button">Order the cake</button><span class="cp-list"><span class="sw" style="background:var(--list-1)"></span>Work</span><span class="cp-when">3 Nov</span></div>
+              </div>
+              <div class="pg-note">Deleted items: 2 · kept for 30 days, then removed for good.</div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-completed-deleted">
+      <div class="frame-head"><h2>Completed and deleted · Deleted</h2><span class="fid">nf-completed-deleted · 1160 × 700</span></div>
+      <p class="note">The Deleted tab of Completed and deleted. Deleted rows are 44 px: the task title (not struck), its list tag, the day it was deleted (<b>Today</b>, <b>Yesterday</b>), and a quiet <b>Put back</b> button that restores it. The footer counts them: <b>Deleted items: 2 · kept for 30 days, then removed for good.</b> There is no permanent-delete action on the row; items leave after 30 days. The shipped empty line <b>Nothing deleted. Deleted tasks stay here for 30 days.</b> is not drawn. Only tasks are listed; deleted events and lists are not, as flagged on the Completed frame.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="pg">
+              <div class="pg-head"><h1>Completed and deleted</h1></div>
+              <div class="pg-tabs" role="tablist" aria-label="Completed and deleted"><span class="pg-tab">Completed</span><span class="pg-tab on">Deleted</span></div>
+              <div class="cp-wrap">
+                <div class="cp-row deleted"><span class="cp-title">Prepare the launch slides</span><span class="cp-list"><span class="sw" style="background:var(--list-1)"></span>Work</span><span class="cp-when">Today</span><button class="btn ghost sm" type="button">Put back</button></div>
+                <div class="cp-row deleted"><span class="cp-title">Book the dentist</span><span class="cp-list"><span class="sw" style="background:var(--list-2)"></span>Errands</span><span class="cp-when">Yesterday</span><button class="btn ghost sm" type="button">Put back</button></div>
+              </div>
+              <div class="pg-note">Deleted items: 2 · kept for 30 days, then removed for good.</div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-notifications">
+      <div class="frame-head"><h2>Notifications</h2><span class="fid">nf-notifications · 1160 × 700</span></div>
+      <p class="note">Notifications, unread list, in the native shell. The heading says <b>4 unread</b>; the top row has no page action; the page keeps the quiet <b>Mark all as read</b> action (disabled when nothing is unread). The list is grouped: <b>Account</b> (1) carries the unread account-protection notice — <b>Data protection changed — Your account protection was updated.</b> — on a soft selected row with an ink unread dot and the external link <b>Review in Orbyn Account ↗</b>; <b>Reminders</b> (3) lists due reminders newest first with amber unread dots and <b>Open task</b>: <b>Fix the sign-up email bug is due at 17:00</b>, <b>Send the launch brief to Priya is due at 12:00</b> and <b>Review the Q2 budget was due yesterday</b>. The middle reminder is read (no dot) in this sample; the sidebar badge is 4 unread. The notification sample is drawn (no match scenario seeds due reminders or a protection change): reminders come from tasks with a reminder time that has passed, and the protection row from a trusted account session. Old sharing rows under an <b>Earlier</b> group are not shipped and not drawn.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><span class="count">4</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="pg">
+              <div class="pg-head"><h1>Notifications</h1><span class="page-sub">4 unread</span><div class="pg-acts"><button class="btn ghost sm" type="button">Mark all as read</button></div></div>
+              <div class="ntf-wrap">
+                <div class="ntf-grp">Account<span>1</span></div>
+                <div class="ntf-row ntf-account"><span class="ntf-dot ink"></span><span class="ntf-what"><b>Data protection changed</b> <span class="t3">— Your account protection was updated.</span></span><button class="btn ghost sm" type="button">Review in Orbyn Account ↗</button></div>
+                <div class="ntf-grp">Reminders<span>3</span></div>
+                <div class="ntf-row"><span class="ntf-dot amber"></span><span class="ntf-what">Fix the sign-up email bug is due at 17:00</span><button class="btn ghost sm" type="button">Open task</button></div>
+                <div class="ntf-row"><span class="ntf-dot none"></span><span class="ntf-what">Send the launch brief to Priya is due at 12:00</span><button class="btn ghost sm" type="button">Open task</button></div>
+                <div class="ntf-row"><span class="ntf-dot amber"></span><span class="ntf-what">Review the Q2 budget was due yesterday</span><button class="btn ghost sm" type="button">Open task</button></div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-notifications-read">
+      <div class="frame-head"><h2>Notifications · All caught up</h2><span class="fid">nf-notifications-read · 1160 × 700</span></div>
+      <p class="note">Notifications after everything is read: the heading says <b>All caught up</b>, <b>Mark all as read</b> is disabled, every unread dot is gone, the account row is no longer highlighted, and the sidebar badge disappears. The rows and their order stay. This is the shipped “all caught up with items” state; the empty state is <code>nf-notifications-empty</code>.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="pg">
+              <div class="pg-head"><h1>Notifications</h1><span class="page-sub">All caught up</span><div class="pg-acts"><button class="btn ghost sm" type="button" disabled>Mark all as read</button></div></div>
+              <div class="ntf-wrap">
+                <div class="ntf-grp">Account<span>1</span></div>
+                <div class="ntf-row"><span class="ntf-dot none"></span><span class="ntf-what"><b>Data protection changed</b> <span class="t3">— Your account protection was updated.</span></span><button class="btn ghost sm" type="button">Review in Orbyn Account ↗</button></div>
+                <div class="ntf-grp">Reminders<span>3</span></div>
+                <div class="ntf-row"><span class="ntf-dot none"></span><span class="ntf-what">Fix the sign-up email bug is due at 17:00</span><button class="btn ghost sm" type="button">Open task</button></div>
+                <div class="ntf-row"><span class="ntf-dot none"></span><span class="ntf-what">Send the launch brief to Priya is due at 12:00</span><button class="btn ghost sm" type="button">Open task</button></div>
+                <div class="ntf-row"><span class="ntf-dot none"></span><span class="ntf-what">Review the Q2 budget was due yesterday</span><button class="btn ghost sm" type="button">Open task</button></div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-notifications-empty">
+      <div class="frame-head"><h2>Notifications · Empty</h2><span class="fid">nf-notifications-empty · 1160 × 700</span></div>
+      <p class="note">Notifications with nothing to list: the heading keeps <b>All caught up</b>, there is no Mark all action, and the shipped empty block is centred near the top: <b>No notifications</b> with the quiet <b>Notification settings</b> action (shown here as the secondary hairline pill; the source uses a ghost button). Notification settings opens Settings › Notifications (a separate pass). The sidebar has no unread badge; the sample planner has no due tasks either. Old <code>p-notif-empty</code> had no “All caught up” sub — current source adds it.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="pg">
+              <div class="pg-head"><h1>Notifications</h1><span class="page-sub">All caught up</span></div>
+              <div class="ntf-empty"><h2>No notifications</h2><button class="btn sec" type="button">Notification settings</button></div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </section>
+
+        <section class="frame" id="nf-search">
+      <div class="frame-head"><h2>Search or add</h2><span class="fid">nf-search · 1160 × 700</span></div>
+      <p class="note">The Search or add dialog over Today, 620 px wide near the top of the app on the current scrim (the page, sidebar and top row stay behind it). One field finds any task, event, list or project and also adds in plain words. The query <b>dentist friday 3pm</b> reads as “Dentist”, due Fri 13 Nov at 15:00; because a time was written, <b>Add event</b> comes before <b>Add task</b>, and the event row is active with <b>Enter to add</b> at the right of the field. Then <b>Tasks</b> shows <b>Book the dentist</b> with its list <b>Errands</b> as the right meta, and <b>Calendar</b> shows <b>Dentist check-up · Fri 14 Aug</b>. The sample is the <code>search-data</code> fixture. Search covers live and completed tasks, tasks deleted in the last 30 days, live events, list names and project names; lists and projects match by name only, so the old frame’s <b>Lists: Errands</b> row is not shown, and <b>Projects</b> appears only when a project name matches. Enter picks the active row (the add row adds straight away), arrows move, Escape closes, and focus returns to the opener.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+              <button class="btn" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg>New task</button>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><span class="count">4</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+<main class="sheet">
+            <div class="content">
+              <div class="page-head"><h1>Good morning</h1><span class="page-sub">Saturday 7 November · 3 events, 4 tasks</span></div>
+              <div class="stats">
+                <div class="stat"><span class="stat-label">Today</span><b class="stat-value">6</b></div>
+                <div class="stat"><span class="stat-label">Overdue</span><b class="stat-value warn">1</b></div>
+                <div class="stat"><span class="stat-label">Coming up</span><b class="stat-value">11</b></div>
+                <div class="stat"><span class="stat-label">Done today</span><b class="stat-value">1</b></div>
+              </div>
+              <div class="today-cols">
+                <section class="blk" aria-label="Today">
+                  <div class="blk-head"><b>Today</b><span class="meta">Sat 7 Nov</span></div>
+                  <ul class="rows">
+                    <li class="trow"><span class="time">09:00</span><span class="sw" style="background:var(--ev-1)"></span><span class="what">Team planning: spring launch</span><span class="meta">Room 3</span></li>
+                    <li class="trow"><span class="time">12:00</span><span class="check"></span><span class="what">Send the launch brief to Priya</span><span class="meta">Work</span></li>
+                    <li class="trow"><span class="time">13:00</span><span class="sw" style="background:var(--ev-2)"></span><span class="what">Lunch with Maya</span><span class="meta">1 h</span></li>
+                    <li class="trow"><span class="time">15:00</span><span class="sw" style="background:var(--ev-3)"></span><span class="what">Book club</span><span class="meta">Library</span></li>
+                    <li class="trow"><span class="time">17:00</span><span class="check"></span><span class="what">Fix the sign-up email bug</span><span class="meta">Work</span></li>
+                    <li class="trow"><span class="time">Any</span><span class="check"></span><span class="what">Pick up dry cleaning</span><span class="meta">Errands</span></li>
+                    <li class="trow done"><span class="time">Any</span><span class="check on"></span><span class="what">Reply to the school about the trip</span><span class="meta">Done</span></li>
+                  </ul>
+                  <div class="blk-head over"><b>Overdue</b><span class="meta">1</span></div>
+                  <ul class="rows">
+                    <li class="trow overdue"><span class="time">Fri</span><span class="check"></span><span class="what">Review the Q2 budget</span><span class="meta">1 day late</span></li>
+                  </ul>
+                </section>
+                <aside class="blk" aria-label="Next 7 days and progress">
+                  <div class="blk-head"><b>Next 7 days</b></div>
+                  <ul class="week">
+                    <li><span class="day">Sun 8</span><span class="val">Birthday candles</span></li>
+                    <li><span class="day">Mon 9</span><span class="val">3 tasks · 1 event</span></li>
+                    <li><span class="day">Tue 10</span><span class="val">2 tasks · 1 event</span></li>
+                    <li><span class="day">Wed 11</span><span class="val">Send the deposit</span></li>
+                    <li><span class="day">Thu 12</span><span class="val">Prepare the launch slides</span></li>
+                    <li><span class="day">Fri 13</span><span class="val">Dentist 15:00</span></li>
+                  </ul>
+                  <div class="blk-head prog-head"><b>Progress</b></div>
+                  <div class="progress">
+                    <div class="p-row"><span>Spring launch</span><span class="meta">70% · goal today</span></div>
+                    <div class="meter"><i style="width:70%"></i></div>
+                  </div>
+                </aside>
+              </div>
+            </div>
+          </main>
+          </main>
+          <div class="sr-scrim" aria-hidden="true"></div>
+            <div class="sr-dialog" role="dialog" aria-modal="true" aria-label="Search or add">
+              <div class="sr-field"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="q">dentist friday 3pm</span><span class="hint">Enter to add</span></div>
+              <div class="sr-grp">Add</div>
+              <div class="sr-row on"><svg class="ic sm" aria-hidden="true"><use href="#i-cal"/></svg><span>Add event “Dentist” · Fri 13 Nov, 15:00</span></div>
+              <div class="sr-row"><svg class="ic sm" aria-hidden="true"><use href="#i-check"/></svg><span>Add task “Dentist” · due Fri 13 Nov</span></div>
+              <div class="sr-grp">Tasks</div>
+              <div class="sr-row"><svg class="ic sm" aria-hidden="true"><use href="#i-check"/></svg><span>Book the dentist</span><span class="n">Errands</span></div>
+              <div class="sr-grp">Calendar</div>
+              <div class="sr-row"><svg class="ic sm" aria-hidden="true"><use href="#i-cal"/></svg><span>Dentist check-up</span><span class="n"> · Fri 14 Aug</span></div>
+            </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-search-none">
+      <div class="frame-head"><h2>Search · No results</h2><span class="fid">nf-search-none · 1160 × 700</span></div>
+      <p class="note">Search with no matches: <b>Add</b> still offers the typed words — <b>Add task “plumber invoice”</b> (active, so <b>Enter to add</b> shows) and <b>Add event “plumber invoice”</b>; no date, list or priority was read, so the words stay lower-case. Under them the shipped no-results block says <b>No results for “plumber invoice”</b> and explains what search covers: tasks, events, lists and projects, including completed tasks and the last 30 days of deleted ones. The sample is a made query with no match. The empty-query hint (<b>Type to search, or add a task in plain words.</b>), the loading line (<b>Loading search data</b>) and the failed line (<b>Couldn’t load search data.</b>) are shipped states and are not drawn.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+              <button class="btn" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg>New task</button>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><span class="count">4</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+<main class="sheet">
+            <div class="content">
+              <div class="page-head"><h1>Good morning</h1><span class="page-sub">Saturday 7 November · 3 events, 4 tasks</span></div>
+              <div class="stats">
+                <div class="stat"><span class="stat-label">Today</span><b class="stat-value">6</b></div>
+                <div class="stat"><span class="stat-label">Overdue</span><b class="stat-value warn">1</b></div>
+                <div class="stat"><span class="stat-label">Coming up</span><b class="stat-value">11</b></div>
+                <div class="stat"><span class="stat-label">Done today</span><b class="stat-value">1</b></div>
+              </div>
+              <div class="today-cols">
+                <section class="blk" aria-label="Today">
+                  <div class="blk-head"><b>Today</b><span class="meta">Sat 7 Nov</span></div>
+                  <ul class="rows">
+                    <li class="trow"><span class="time">09:00</span><span class="sw" style="background:var(--ev-1)"></span><span class="what">Team planning: spring launch</span><span class="meta">Room 3</span></li>
+                    <li class="trow"><span class="time">12:00</span><span class="check"></span><span class="what">Send the launch brief to Priya</span><span class="meta">Work</span></li>
+                    <li class="trow"><span class="time">13:00</span><span class="sw" style="background:var(--ev-2)"></span><span class="what">Lunch with Maya</span><span class="meta">1 h</span></li>
+                    <li class="trow"><span class="time">15:00</span><span class="sw" style="background:var(--ev-3)"></span><span class="what">Book club</span><span class="meta">Library</span></li>
+                    <li class="trow"><span class="time">17:00</span><span class="check"></span><span class="what">Fix the sign-up email bug</span><span class="meta">Work</span></li>
+                    <li class="trow"><span class="time">Any</span><span class="check"></span><span class="what">Pick up dry cleaning</span><span class="meta">Errands</span></li>
+                    <li class="trow done"><span class="time">Any</span><span class="check on"></span><span class="what">Reply to the school about the trip</span><span class="meta">Done</span></li>
+                  </ul>
+                  <div class="blk-head over"><b>Overdue</b><span class="meta">1</span></div>
+                  <ul class="rows">
+                    <li class="trow overdue"><span class="time">Fri</span><span class="check"></span><span class="what">Review the Q2 budget</span><span class="meta">1 day late</span></li>
+                  </ul>
+                </section>
+                <aside class="blk" aria-label="Next 7 days and progress">
+                  <div class="blk-head"><b>Next 7 days</b></div>
+                  <ul class="week">
+                    <li><span class="day">Sun 8</span><span class="val">Birthday candles</span></li>
+                    <li><span class="day">Mon 9</span><span class="val">3 tasks · 1 event</span></li>
+                    <li><span class="day">Tue 10</span><span class="val">2 tasks · 1 event</span></li>
+                    <li><span class="day">Wed 11</span><span class="val">Send the deposit</span></li>
+                    <li><span class="day">Thu 12</span><span class="val">Prepare the launch slides</span></li>
+                    <li><span class="day">Fri 13</span><span class="val">Dentist 15:00</span></li>
+                  </ul>
+                  <div class="blk-head prog-head"><b>Progress</b></div>
+                  <div class="progress">
+                    <div class="p-row"><span>Spring launch</span><span class="meta">70% · goal today</span></div>
+                    <div class="meter"><i style="width:70%"></i></div>
+                  </div>
+                </aside>
+              </div>
+            </div>
+          </main>
+          </main>
+          <div class="sr-scrim" aria-hidden="true"></div>
+            <div class="sr-dialog" role="dialog" aria-modal="true" aria-label="Search or add">
+              <div class="sr-field"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="q">plumber invoice</span><span class="hint">Enter to add</span></div>
+              <div class="sr-grp">Add</div>
+              <div class="sr-row on"><svg class="ic sm" aria-hidden="true"><use href="#i-check"/></svg><span>Add task “plumber invoice”</span></div>
+              <div class="sr-row"><svg class="ic sm" aria-hidden="true"><use href="#i-cal"/></svg><span>Add event “plumber invoice”</span></div>
+              <div class="sr-none"><b>No results for “plumber invoice”</b><span>Nothing in tasks, events, lists or projects matches. Search covers completed tasks and the last 30 days of deleted ones.</span></div>
+            </div>
+        </div>
+      </div>
+    </section>
+
+<section class="frame" id="nf-first-run">
+      <div class="frame-head"><h2>First run</h2><span class="fid">nf-first-run · 1160 × 700</span></div>
+      <p class="note">First run, welcome step, inside the native shell. First run takes over the page on a first launch only (a new account, or the first local-only open of an empty planner): the sidebar stays with Today active and no counts, the top row has the sync pill only (there is no page action), and the tab bar is hidden. The welcome is centred: <b>Welcome to Orbyn Planner</b>, <b>Set up your week in a minute. You can change all of this later in Settings.</b>, three soft tiles (<b>Step 1 — When your week starts</b>, <b>Step 2 — Add a calendar</b>, <b>Step 3 — Make your first list</b>) and <b>Skip for now</b> (ghost) with <b>Start</b> (primary). Skip ends first run with the defaults — the locale’s week start, all seven days, the existing Personal calendar and Inbox — and it never returns; Start begins step 1. The old frame had the old sidebar with Booking/Planned and no top row; the current shell is used here. On a phone first run is the whole screen with no tab bar (shipped CSS); not drawn.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="fr-wrap">
+              <div class="fr-inner">
+                <h1 class="fr-title">Welcome to Orbyn Planner</h1>
+                <p class="fr-sub">Set up your week in a minute. You can change all of this later in Settings.</p>
+                <ol class="fr-tiles"><li class="fr-tile"><small>Step 1</small><b>When your week starts</b></li><li class="fr-tile"><small>Step 2</small><b>Add a calendar</b></li><li class="fr-tile"><small>Step 3</small><b>Make your first list</b></li></ol>
+                <div class="fr-welcome-actions"><button class="btn ghost" type="button">Skip for now</button><button class="btn" type="button">Start</button></div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-first-run-week">
+      <div class="frame-head"><h2>First run · 1 of 3 · Your week</h2><span class="fid">nf-first-run-week · 1160 × 700</span></div>
+      <p class="note">First run, step 1 of 3: <b>When does your week start?</b> Three radio rows — Monday (selected, <b>Suggested for your region</b>), Sunday (<b>Week 1 begins on a Sunday</b>) and Saturday (<b>Week 1 begins on a Saturday</b>); <b>Days shown</b> is the shipped segmented control, All 7 days (selected) or Weekdays only; the note says <b>You can change both later in Settings › Planning.</b> Back returns to the welcome, <b>Skip for now</b> ends first run with the defaults, and Continue saves the week and goes to step 2. The three progress bars show step 1 of 3. The old frame’s lede read “This sets the day your week starts on, in the calendar and in Today.”; the current copy is “This sets the first column of your calendar and the week in Today.”</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="fr-wrap">
+              <div class="fr-inner steps">
+              <div class="fr-progress"><span class="fr-bars"><i class="on"></i><i></i><i></i></span><span class="fr-small">Step 1 of 3</span></div>
+                <h1 class="fr-title">When does your week start?</h1>
+                <p class="fr-lede">This sets the first column of your calendar and the week in Today.</p>
+                <div class="fr-choices">
+                  <div class="fr-choice on"><div class="fr-pick"><span class="fr-radio"></span><span class="fr-text"><b>Monday</b><small>Suggested for your region</small></span></div></div>
+                  <div class="fr-choice"><div class="fr-pick"><span class="fr-radio"></span><span class="fr-text"><b>Sunday</b><small>Week 1 begins on a Sunday</small></span></div></div>
+                  <div class="fr-choice"><div class="fr-pick"><span class="fr-radio"></span><span class="fr-text"><b>Saturday</b><small>Week 1 begins on a Saturday</small></span></div></div>
+                </div>
+                <div class="fr-label">Days shown</div>
+                <div class="fr-days"><span class="fr-day on">All 7 days</span><span class="fr-day">Weekdays only</span></div>
+                <p class="fr-small">You can change both later in Settings › Planning.</p>
+                <div class="fr-actions"><button class="btn ghost" type="button">Back</button><div class="right"><button class="fr-skip" type="button">Skip for now</button><button class="btn" type="button">Continue</button></div></div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-first-run-calendar">
+      <div class="frame-head"><h2>First run · 2 of 3 · Add a calendar</h2><span class="fid">nf-first-run-calendar · 1160 × 700</span></div>
+      <p class="note">First run, step 2 of 3: <b>Add a calendar</b>. Three choices: <b>Create a calendar</b> (selected — name <b>Personal</b>, the existing Personal calendar renamed and recoloured, with the four colour swatches; Green selected), <b>Subscribe to a calendar feed</b> (an address), and <b>Connect Google or Outlook</b>, marked <b>Planned</b> and <b>Not available yet</b> because two-way sync is not built. Back returns to step 1; Skip for now ends first run, keeping the week already chosen; Continue goes on to step 3. The old frame’s “You can add more later” hint after the name is not in the current form; Google/Outlook carries the Planned pill.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="fr-wrap">
+              <div class="fr-inner steps">
+              <div class="fr-progress"><span class="fr-bars"><i class="on"></i><i class="on"></i><i></i></span><span class="fr-small">Step 2 of 3</span></div>
+                <h1 class="fr-title">Add a calendar</h1>
+                <p class="fr-lede">Start with one calendar. You can add more later.</p>
+                <div class="fr-choices">
+                  <div class="fr-choice on"><div class="fr-pick"><span class="fr-radio"></span><span class="fr-text"><b>Create a calendar</b><small>A calendar of your own. You can add more later.</small></span></div><div class="fr-field">Personal</div>                <div class="fr-swatches"><span class="fr-swatch" style="background:var(--list-1)"></span><span class="fr-swatch on" style="background:var(--list-2)"></span><span class="fr-swatch" style="background:var(--list-3)"></span><span class="fr-swatch" style="background:var(--list-4)"></span></div></div>
+                  <div class="fr-choice"><div class="fr-pick"><span class="fr-radio"></span><span class="fr-text"><b>Subscribe to a calendar feed</b><small>Show events from an address, such as a holiday or team calendar.</small></span></div></div>
+                  <div class="fr-choice off"><div class="fr-pick"><span class="fr-radio"></span><span class="fr-text"><b>Connect Google or Outlook</b><small>Two-way sync with a calendar you already use. <span class="fr-badge">Planned</span> Not available yet.</small></span></div></div>
+                </div>
+                <div class="fr-actions"><button class="btn ghost" type="button">Back</button><div class="right"><button class="fr-skip" type="button">Skip for now</button><button class="btn" type="button">Continue</button></div></div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-first-run-calendar-error">
+      <div class="frame-head"><h2>First run · 2 of 3 · Calendar needs a name</h2><span class="fid">nf-first-run-calendar-error · 1160 × 700</span></div>
+      <p class="note">The shipped error state on step 2: Create a calendar is selected and the name is empty, so the field takes the error border and the line under it says <b>Give the calendar a name.</b>; nothing is created and Continue stays available (pressing it again simply returns the same error). The subscribe error is the same line in the same place with different words — <b>That address didn’t work. Check it and try again.</b> — alongside a <b>Checking…</b> spinner while the feed is read; that state is not drawn, and the old frame’s title “Calendar needs a name” is not current copy.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="fr-wrap">
+              <div class="fr-inner steps">
+              <div class="fr-progress"><span class="fr-bars"><i class="on"></i><i class="on"></i><i></i></span><span class="fr-small">Step 2 of 3</span></div>
+                <h1 class="fr-title">Add a calendar</h1>
+                <p class="fr-lede">Start with one calendar. You can add more later.</p>
+                <div class="fr-choices">
+                  <div class="fr-choice on"><div class="fr-pick"><span class="fr-radio"></span><span class="fr-text"><b>Create a calendar</b><small>A calendar of your own. You can add more later.</small></span></div><div class="fr-field empty err">Calendar name</div><span class="fr-err" role="alert">Give the calendar a name.</span>                <div class="fr-swatches"><span class="fr-swatch" style="background:var(--list-1)"></span><span class="fr-swatch on" style="background:var(--list-2)"></span><span class="fr-swatch" style="background:var(--list-3)"></span><span class="fr-swatch" style="background:var(--list-4)"></span></div></div>
+                  <div class="fr-choice"><div class="fr-pick"><span class="fr-radio"></span><span class="fr-text"><b>Subscribe to a calendar feed</b><small>Show events from an address, such as a holiday or team calendar.</small></span></div></div>
+                  <div class="fr-choice off"><div class="fr-pick"><span class="fr-radio"></span><span class="fr-text"><b>Connect Google or Outlook</b><small>Two-way sync with a calendar you already use. <span class="fr-badge">Planned</span> Not available yet.</small></span></div></div>
+                </div>
+                <div class="fr-actions"><button class="btn ghost" type="button">Back</button><div class="right"><button class="fr-skip" type="button">Skip for now</button><button class="btn" type="button">Continue</button></div></div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-first-run-list">
+      <div class="frame-head"><h2>First run · 3 of 3 · First list</h2><span class="fid">nf-first-run-list · 1160 × 700</span></div>
+      <p class="note">First run, step 3 of 3: <b>Make your first list</b>. A <b>List name</b> field (sample <b>Errands</b>) and <b>Colour</b> swatches (Blue selected). The lede reminds that the Inbox already exists: the list is optional. With a name typed, the quiet link is <b>Skip for now</b>; when the name is empty it reads <b>I’ll make lists later</b> (not drawn). Back returns to step 2; <b>Start planning</b> creates the list, ends first run and opens Today. The old frame used “Make a list” for the step title; current copy is “Make your first list”, and the old empty-name frame is not drawn.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="fr-wrap">
+              <div class="fr-inner steps">
+              <div class="fr-progress"><span class="fr-bars"><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="fr-small">Step 3 of 3</span></div>
+                <h1 class="fr-title">Make your first list</h1>
+                <p class="fr-lede">Lists keep tasks together, like Work or Errands. Your Inbox already exists.</p>
+                <div class="fr-label">List name</div>
+                <div class="fr-field">Errands</div>
+                <div class="fr-label">Colour</div>
+                <div class="fr-swatches"><span class="fr-swatch on" style="background:var(--list-1)"></span><span class="fr-swatch" style="background:var(--list-2)"></span><span class="fr-swatch" style="background:var(--list-3)"></span><span class="fr-swatch" style="background:var(--list-4)"></span></div>
+                <div class="fr-actions"><button class="btn ghost" type="button">Back</button><div class="right"><button class="fr-skip" type="button">Skip for now</button><button class="btn" type="button">Start planning</button></div></div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-phone-tasks">
+      <div class="frame-head"><h2>Phone · Tasks</h2><span class="fid">nf-phone-tasks · 390 × 730</span></div>
+      <p class="note">Phone Tasks, from the current phone layout: there is no top row or sidebar. The page header reads <b>Tasks</b> / <b>7 open</b>; the shipped phone CSS hides the header’s <b>Add a task</b> and <b>View options</b> buttons, so adding is the quick-add field at the foot, and the toolbar is List (selected) / Board, <b>Filters</b> and the search icon. Below 640 px the List and Priority columns drop: rows are 44 px touch targets (the shipped `.tr` is 40 px) with a checkbox, title and due; <b>Blocked</b> stays as a word after the title; a done-today task stays in place, struck and muted, and is not counted in the group. Groups are Overdue (1), Today (planned or due) (3), Next week (3); the sample is the <code>tasks</code> fixture. The 50 px status bar and five-tab bar are device chrome and navigation; Tasks is selected. The old gallery has no phone Tasks frame (old <code>p-narrow-tasks-480</code> was a 480 px desktop table with Owner); the phone search row and Filters sheet are shipped and not drawn.</p>
+      <div class="stage">
+        <div class="app phone" data-th="light">
+          <div class="p-status"><span>9:41</span><svg class="p-st" viewBox="0 0 46 12" aria-hidden="true"><g fill="currentColor"><rect x="0" y="7.5" width="2.4" height="4.5" rx=".8"/><rect x="3.8" y="5.5" width="2.6" height="6.5" rx=".8"/><rect x="7.6" y="3.5" width="2.4" height="8.5" rx=".8"/><rect x="11.4" y="1.5" width="2.4" height="10.5" rx=".8"/></g><path d="M19 5.2Q22.6 1.8 26.2 5.2M20.6 7.6Q22.6 5.7 24.6 7.6M21.8 9.8H23.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><rect x="31" y="1.5" width="11.5" height="9" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.1"/><rect x="32.8" y="3.3" width="7.4" height="5.4" rx="1" fill="currentColor"/><rect x="43.4" y="4.6" width="1.2" height="2.8" rx=".6" fill="currentColor"/></svg></div>
+          <div class="p-body">
+            <div class="pn-ph"><h1>Tasks</h1><span class="sub">7 open</span></div>
+            <div class="pn-filters"><div class="view-pills" role="radiogroup" aria-label="View"><span class="vpill on">List</span><span class="vpill">Board</span></div><span class="gl"></span><span class="filter-chip">Filters</span><span class="filter-chip" aria-label="Search tasks" title="Search tasks"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg></span></div>
+            <div class="pn-group warn"><b>Overdue</b><span>1</span></div>
+            <ul class="pn-tasks">
+                <li class="pn-task"><span class="check"></span><button class="what" type="button">Review the Q2 budget</button><span class="when amber">Overdue 1d</span></li>
+            </ul>
+            <div class="pn-group"><b>Today (planned or due)</b><span>3</span></div>
+            <ul class="pn-tasks">
+                <li class="pn-task"><span class="check"></span><button class="what" type="button">Send the launch brief to Priya</button><span class="when">Today 12:00</span></li>
+                <li class="pn-task"><span class="check"></span><button class="what" type="button">Fix the sign-up email bug</button><span class="when">Today 17:00</span></li>
+                <li class="pn-task"><span class="check"></span><button class="what" type="button">Book a table for the book club<span class="st"> · Blocked</span></button><span class="when">Today</span></li>
+                <li class="pn-task done"><span class="check on"></span><button class="what" type="button">Reply to the school about the trip</button><span class="when">Today</span></li>
+            </ul>
+            <div class="pn-group"><b>Next week</b><span>3</span></div>
+            <ul class="pn-tasks">
+                <li class="pn-task"><span class="check"></span><button class="what" type="button">Choose kitchen tiles</button><span class="when">Mon 9</span></li>
+                <li class="pn-task"><span class="check"></span><button class="what" type="button">Prepare the launch slides</button><span class="when">Thu 12</span></li>
+                <li class="pn-task"><span class="check"></span><button class="what" type="button">Book the dentist</button><span class="when">Fri 13</span></li>
+            </ul>
+            <div class="quick-add p-quick"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg><span class="ph">Add a task: Call Sam tomorrow 3pm #work !high</span></div>
+              <nav class="p-tabbar" aria-label="Tabs">
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Today</span>
+                <span class="tab on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Tasks</span>
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Calendar</span>
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>Lists</span>
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Search</span>
+              </nav>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-phone-task-panel">
+      <div class="frame-head"><h2>Phone · Task panel</h2><span class="fid">nf-phone-task-panel · 390 × 730</span></div>
+      <p class="note">The task panel on a phone. The current app puts the same panel in a Portal and its phone CSS makes <code>.task-panel</code> a fixed full-screen dialog — not the bottom sheet of old <code>p-phone-task</code>; this frame keeps the 50 px device status bar and fills the 730 px app area, with no tab bar. It is the same content and copy as desktop <code>nf-task-panel</code>: check + editable title + close, then Due (<b>Today 17:00</b>), List (<b>Work</b>), Tags (<b>Add tag</b>), Priority (<b>High</b>), Repeat (<b>Never</b>), Reminder (<b>1 hour before</b>), Status (<b>To do</b>), Project (<b>None</b>), Checklist (<b>1 of 3</b>: Reproduce it done, Ship the fix, Tell support, each removable), <b>Add a step</b>, Notes, and Delete / Complete. Rows are 36 px touch targets (the shipped <code>.tp-row</code> is 31 px; the old sheet used 44 pt); the footer buttons are full-width halves. The shipped panel scrolls when the content is taller than the screen; this sample fits. Old <code>p-phone-task</code> drew a grab handle, 44 pt rows and “Subtasks”; those are not current.</p>
+      <div class="stage">
+        <div class="app phone" data-th="light">
+          <div class="p-status"><span>9:41</span><svg class="p-st" viewBox="0 0 46 12" aria-hidden="true"><g fill="currentColor"><rect x="0" y="7.5" width="2.4" height="4.5" rx=".8"/><rect x="3.8" y="5.5" width="2.6" height="6.5" rx=".8"/><rect x="7.6" y="3.5" width="2.4" height="8.5" rx=".8"/><rect x="11.4" y="1.5" width="2.4" height="10.5" rx=".8"/></g><path d="M19 5.2Q22.6 1.8 26.2 5.2M20.6 7.6Q22.6 5.7 24.6 7.6M21.8 9.8H23.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><rect x="31" y="1.5" width="11.5" height="9" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.1"/><rect x="32.8" y="3.3" width="7.4" height="5.4" rx="1" fill="currentColor"/><rect x="43.4" y="4.6" width="1.2" height="2.8" rx=".6" fill="currentColor"/></svg></div>
+          <div class="p-body">
+            <div class="task-panel pn-panel" role="dialog" aria-modal="true" aria-label="Task">
+              <div class="tp-head"><span class="check"></span><input class="tp-title" aria-label="Title" value="Fix the sign-up email bug"><button class="icon-btn" type="button" aria-label="Close" title="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+              <div class="tp-props">
+                <div class="tp-row"><span class="lbl">Due</span><div class="tp-anchor"><button class="tp-val" type="button">Today 17:00</button></div></div>
+                <div class="tp-row"><span class="lbl">List</span><div class="tp-anchor"><button class="tp-val" type="button">Work</button></div></div>
+                <div class="tp-row"><span class="lbl">Tags</span><div class="tp-anchor"><button class="tp-val" type="button">Add tag</button></div></div>
+                <div class="tp-row"><span class="lbl">Priority</span><div class="tp-anchor"><button class="tp-val" type="button">High</button></div></div>
+                <div class="tp-row"><span class="lbl">Repeat</span><div class="tp-anchor"><button class="tp-val" type="button">Never</button></div></div>
+                <div class="tp-row"><span class="lbl">Reminder</span><div class="tp-anchor"><button class="tp-val" type="button">1 hour before</button></div></div>
+                <div class="tp-row"><span class="lbl">Status</span><div class="tp-anchor"><button class="tp-val" type="button">To do</button></div></div>
+                <div class="tp-row"><span class="lbl">Project</span><div class="tp-anchor"><button class="tp-val" type="button">None <svg class="ic sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></div></div>
+              </div>
+              <div class="tp-sec"><b>Checklist</b><span class="meta">1 of 3</span></div>
+              <ul class="tp-steps">
+                <li class="tp-step done"><span class="check on"></span><span class="what">Reproduce it</span><button class="x" type="button" aria-label="Remove Reproduce it"><svg class="ic sm" aria-hidden="true"><use href="#i-x"/></svg></button></li>
+                <li class="tp-step"><span class="check"></span><span class="what">Ship the fix</span><button class="x" type="button" aria-label="Remove Ship the fix"><svg class="ic sm" aria-hidden="true"><use href="#i-x"/></svg></button></li>
+                <li class="tp-step"><span class="check"></span><span class="what">Tell support</span><button class="x" type="button" aria-label="Remove Tell support"><svg class="ic sm" aria-hidden="true"><use href="#i-x"/></svg></button></li>
+              </ul>
+              <div class="tp-addstep"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg><span>Add a step</span></div>
+              <div class="tp-sec"><b>Notes</b><span class="meta"></span></div>
+              <div class="tp-notes">The welcome email is sent twice when someone signs up with a passkey.</div>
+              <div class="tp-foot"><button class="btn ghost" type="button">Delete</button><button class="btn" type="button">Complete</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-phone-lists-offline">
+      <div class="frame-head"><h2>Phone · Lists, offline</h2><span class="fid">nf-phone-lists-offline · 390 × 730</span></div>
+      <p class="note">Phone Lists, offline. Offline is ink, not alarm: the selected list header says <b>3 open · offline</b>, the soft banner carries the shipped sentence <b>You’re offline. Everything here is saved on this device and will sync when you’re back.</b>, and the two unsynced open rows replace their date with <b>Not synced yet</b>; the done row keeps <b>Done</b>. The rest of phone Lists is unchanged: Lists title, Find a list, the chips, Groceries with its rows and add field, and the five-tab bar with Lists selected. The current source has no sync pill on phone Lists (SyncLine is only in the top row, the phone Today header and the phone Calendar header), so the old <code>p-phone-offline</code> pill (“Offline · 2 changes waiting to sync”) is not drawn; its sharing copy is not built either. The sample is <code>lists-groceries</code> with offline state.</p>
+      <div class="stage">
+        <div class="app phone" data-th="light">
+          <div class="p-status"><span>9:41</span><svg class="p-st" viewBox="0 0 46 12" aria-hidden="true"><g fill="currentColor"><rect x="0" y="7.5" width="2.4" height="4.5" rx=".8"/><rect x="3.8" y="5.5" width="2.6" height="6.5" rx=".8"/><rect x="7.6" y="3.5" width="2.4" height="8.5" rx=".8"/><rect x="11.4" y="1.5" width="2.4" height="10.5" rx=".8"/></g><path d="M19 5.2Q22.6 1.8 26.2 5.2M20.6 7.6Q22.6 5.7 24.6 7.6M21.8 9.8H23.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><rect x="31" y="1.5" width="11.5" height="9" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.1"/><rect x="32.8" y="3.3" width="7.4" height="5.4" rx="1" fill="currentColor"/><rect x="43.4" y="4.6" width="1.2" height="2.8" rx=".6" fill="currentColor"/></svg></div>
+          <div class="p-body">
+            <div class="p-title"><h1>Lists</h1></div>
+            <button class="search-pill p-search" type="button" aria-label="Find a list"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Find a list</span></button>
+            <div class="p-chips"><span class="chip"><svg class="ic" aria-hidden="true"><use href="#i-inbox"/></svg>Inbox</span><span class="chip on"><i class="dot" style="background:var(--list-2)"></i>Groceries<span class="n">3</span></span><span class="chip"><i class="dot" style="background:var(--list-1)"></i>Work<span class="n">2</span></span><span class="chip"><i class="dot" style="background:var(--list-3)"></i>Home<span class="n">1</span></span><span class="chip"><i class="dot" style="background:var(--list-2)"></i>Errands</span><span class="chip ghost"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>New list</span></div>
+            <div class="p-listhead"><span class="dot big" style="background:var(--list-2)"></span><h2>Groceries</h2><span class="sub">3 open · offline</span><span class="grow"></span><button class="icon-btn soft" type="button" aria-label="List menu" aria-haspopup="menu" title="List menu"><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg></button><button class="btn" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg>Add a task</button></div>
+            <div class="pn-offline"><svg class="ic sm" aria-hidden="true"><use href="#i-cloud-off"/></svg><span>You’re offline. Everything here is saved on this device and will sync when you’re back.</span></div>
+            <ul class="rows p-rows">
+              <li class="task-row"><span class="check"></span><span class="what">Oat milk</span><span class="meta">Today</span></li>
+              <li class="task-row"><span class="check"></span><span class="what">Coffee beans</span><span class="meta">Not synced yet</span></li>
+              <li class="task-row"><span class="check"></span><span class="what">Birthday candles</span><span class="meta">Sun 8</span></li>
+              <li class="task-row done"><span class="check on"></span><span class="what">Bread</span><span class="meta">Done</span></li>
+            </ul>
+            <div class="quick-add p-quick"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg><span class="ph">Add a task: Post the parcel tomorrow</span></div>
+              <nav class="p-tabbar" aria-label="Tabs">
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Today</span>
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Tasks</span>
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Calendar</span>
+                <span class="tab on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>Lists</span>
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Search</span>
+              </nav>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-phone-lists-empty">
+      <div class="frame-head"><h2>Phone · Lists, empty list</h2><span class="fid">nf-phone-lists-empty · 390 × 730</span></div>
+      <p class="note">Phone Lists with an empty list. Errands is selected (its zero count is hidden in the chips, as on desktop); the header reads <b>Errands</b> / <b>0 open</b> and keeps the one ink <b>Add a task</b>. The shipped empty block says <b>No tasks in Errands</b> with <b>Add the first one, or move a task here from another list.</b> and a secondary <b>Add a task</b> pill, then the add field and the tab bar. Old <code>p-phone-empty</code> drew a “No lists yet” screen and a clear day; that is not current: an Inbox always exists and lists can be made any time, so the empty Lists state is an empty list. The clear day is the phone Calendar empty day (<code>nf-phone-calendar-empty</code>). Sample uses <code>lists-groceries</code> plus an empty Errands.</p>
+      <div class="stage">
+        <div class="app phone" data-th="light">
+          <div class="p-status"><span>9:41</span><svg class="p-st" viewBox="0 0 46 12" aria-hidden="true"><g fill="currentColor"><rect x="0" y="7.5" width="2.4" height="4.5" rx=".8"/><rect x="3.8" y="5.5" width="2.6" height="6.5" rx=".8"/><rect x="7.6" y="3.5" width="2.4" height="8.5" rx=".8"/><rect x="11.4" y="1.5" width="2.4" height="10.5" rx=".8"/></g><path d="M19 5.2Q22.6 1.8 26.2 5.2M20.6 7.6Q22.6 5.7 24.6 7.6M21.8 9.8H23.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><rect x="31" y="1.5" width="11.5" height="9" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.1"/><rect x="32.8" y="3.3" width="7.4" height="5.4" rx="1" fill="currentColor"/><rect x="43.4" y="4.6" width="1.2" height="2.8" rx=".6" fill="currentColor"/></svg></div>
+          <div class="p-body">
+            <div class="p-title"><h1>Lists</h1></div>
+            <button class="search-pill p-search" type="button" aria-label="Find a list"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Find a list</span></button>
+            <div class="p-chips"><span class="chip"><svg class="ic" aria-hidden="true"><use href="#i-inbox"/></svg>Inbox</span><span class="chip"><i class="dot" style="background:var(--list-2)"></i>Groceries<span class="n">3</span></span><span class="chip"><i class="dot" style="background:var(--list-1)"></i>Work<span class="n">2</span></span><span class="chip"><i class="dot" style="background:var(--list-3)"></i>Home<span class="n">1</span></span><span class="chip on"><i class="dot" style="background:var(--list-2)"></i>Errands</span><span class="chip ghost"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>New list</span></div>
+            <div class="p-listhead"><span class="dot big" style="background:var(--list-2)"></span><h2>Errands</h2><span class="sub">0 open</span><span class="grow"></span><button class="icon-btn soft" type="button" aria-label="List menu" aria-haspopup="menu" title="List menu"><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg></button><button class="btn" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg>Add a task</button></div>
+            <div class="pn-empty"><h2>No tasks in Errands</h2><p>Add the first one, or move a task here from another list.</p><button class="btn sec" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg>Add a task</button></div>
+            <div class="quick-add p-quick"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg><span class="ph">Add a task: Post the parcel tomorrow</span></div>
+              <nav class="p-tabbar" aria-label="Tabs">
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Today</span>
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Tasks</span>
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Calendar</span>
+                <span class="tab on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>Lists</span>
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Search</span>
+              </nav>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <footer>
-    <p class="foot">Frame sizes: desktop <code>1160 × 700</code> (1162 × 702 with the 1 px frame), phone <code>390 × 730</code> of app under the 50 px status bar (390 × 780 with the frame), as the existing match kit crops them. Pass 618 is the accepted shell, Lists and Today baseline; Pass 619 adds the Tasks and remaining Today frames; Pass 620 adds the Calendar on the same tokens, from the Engineering baseline at <code>27ddd6529</code>. Only the theme switch and native hover, focus and press states are interactive.</p>
+    <p class="foot">Frame sizes: desktop <code>1160 × 700</code> (1162 × 702 with the 1 px frame), phone <code>390 × 730</code> of app under the 50 px status bar (390 × 780 with the frame), as the existing match kit crops them. Pass 618 is the accepted shell, Lists and Today baseline; Pass 619 adds the Tasks and remaining Today frames; Pass 620 adds the Calendar; Pass 621 adds Projects, Completed and deleted, Notifications, Search, First run and the phone gaps on the same tokens, from the Engineering baseline at <code>27ddd6529</code>. Only the theme switch and native hover, focus and press states are interactive.</p>
   </footer>
 </div>
 
