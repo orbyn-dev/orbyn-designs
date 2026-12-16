@@ -221,6 +221,7 @@ crew-plan-restore-notices
 crew-plan-restore-explain
 crew-plan-restore-unavailable
 crew-crash-loop
+crew-held-prompt
 crew-claim-linkage
 crew-ready-detail
 crew-workflows-list

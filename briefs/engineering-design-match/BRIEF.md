@@ -1,4 +1,4 @@
-# Orbyn Engineering · Pass 626
+# Orbyn Engineering · Pass 627
 
 Design reference for the rebuilt desktop workspace. These are illustrative states, not a release or verification record. Open [the gallery](../../artifacts/engineer-designs.html), select a frame, and switch Light, Dark or Dim. Replay restarts the active motion example. Reduce motion and the operating system preference both disable movement. Links simulate navigation without sending data or performing operations.
 
@@ -17,6 +17,33 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Quick jump, tray and archive settings | launcher, tray and archive |
 | Separate Crew setup, activity and status hubs | crew-team, crew-setup and inbox |
 | Settings presets and specialist pages | preferences, project-settings and account |
+
+## Pass 627 · Round-18 held queued prompt under a held/crash-loop task
+
+Round 18 removes the last dangling Resume on a held/crash-loop task: while the task needs a person, a held queued prompt keeps its prompt but shows honest held guidance and **no Resume**, then is delivered once the task resumes. 1 frame is new and 2 are updated; every earlier id stays stable. **278 Engineering frames** (277 + 1). **Status: design ahead** — W11’s copy is confirmed (Held while the task needs a person. Resume the task first; this queued prompt stays held.); W11’s refreshed captures for `crew-crash-loop` and `crew-held-prompt` are pending; W9’s workflow a11y tweaks are aria-only unless W9 reports a visible copy change (no workflow frame change if so); W11’s tool-groups 404 mock and the 140→442 scroll-anchor investigation add no visible state/frame. Evidence: `evidence/designs-pass627-addendum.md`.
+
+| Surface | New frames | Updated frames |
+|---|---|---|
+| Held queued prompt under a held/crash-loop task (W11) | `crew-held-prompt` | `crew-crash-loop`, `crew-recovery` |
+| Workflows a11y (W9) | — (aria-only unless visible copy changes) | — |
+
+### Held queued prompt under a held/crash-loop task (W11 copy confirmed; capture pending)
+
+- **Trigger:** t-interrupted’s task is held `needs_person` (crash-loop / `crew-crash-loop`). The round-16 held queued prompt (“Backfill the missing audit rows after the crash.”) previously kept its own `Resume` while the task/recovery offered none — QA v3 gap 6. Now:
+  - **Held state (task needs a person):** row keeps the `Queued` pill, the prompt text, and Edit/Remove; **no Resume button**; the hold line is exactly **“Held while the task needs a person. Resume the task first; this queued prompt stays held.”** (replacing “Held after the last run stopped.” in this state; not both). Nothing is delivered or dropped while held; the prompt is preserved. Resume for the task is manual via the lead or Chief (`crew_resume`), no page Resume for the held task.
+  - **Normal held state (no task held):** unchanged round-16 row — **“Held after the last run stopped.” + Resume** (204 `POST /api/threads/t-interrupted/queue/resume` releases the hold; the prompt remains).
+  - **Delivered once the task resumes:** when the lead or Chief resumes the held task, the `needs_person` hold clears and the preserved prompt is delivered/queued once; no auto-delivery while held, no duplicate send, the prompt is never lost.
+- **`crew-crash-loop` (updated):** adds the **Held queued prompt · thread t-interrupted** card with the held row (Queued + prompt + Edit/Remove + exact guidance, no Resume) + no-Resume/preserved/delivered-once note, above the Recovery/Needs person/NeedsYou cards; Recovery note and no-page-Resume remain; 0 panel Resume buttons for the held task. W11’s refreshed capture pending.
+- **`crew-held-prompt` (new):** three-state reference — held state (needs-person row, no Resume, exact guidance), normal held state (unchanged “Held after the last run stopped.” + Resume, 204), and **Delivered once the task resumes** (prompt preserved through the hold and delivered once); rules callout. W11 capture pending; matches W11’s planned `crew-held-prompt` id.
+- **`crew-recovery` (updated; consistency, lead-approved):** page Resume button removed — the app has no person Resume route for a held crash-loop task (Resume is manual via lead/Chief `crew_resume`); Needs-you row keeps Review changes only; controls keep Review changes + Reconcile writes; rules state “Resume is manual: the lead or Chief resumes the same attempt; no page Resume button”, plus the held-queued-prompt rule (guidance + no Resume; preserved; delivered once task resumes; normal rows keep existing Resume). Aligns to QA v3’s 0 panel Resume and “Resume is manual” copy.
+- **Unchanged:** existing F5/Z4/workflow/monitoring/attachment captures and copy; `session-panel` (t-done, no held queue); `crew-claim-linkage`/`crew-ready-detail` unchanged. W11’s mock `GET /api/crew/threads/w-trace-replay-1/tool-groups` addition removes an Explain 404 with no copy change. Scroll 140→442 at same layout remains investigation-only (baseline anchor; no visual copy/frame unless a bounded fix lands). W9 a11y (Include step prompts accessible name/label association; tab wrap) is aria-only unless W9 confirms visible label/copy changes — then `crew-workflow-save` etc. will be updated.
+
+### Narrow and theme coverage
+
+- `crew-held-prompt` is a full-page reference; `crew-crash-loop` and `crew-recovery` keep their full layouts with the held rows/no Resume. Light/Dark/Dim sweeps cover the new + updated frames plus the existing narrow set.
+
+Inspect the new surface in [Crew Designs](../../artifacts/crew-designs.html#crew-held-prompt), the held crash-loop at [Crew Designs](../../artifacts/crew-designs.html#crew-crash-loop) and recovery at [Crew Designs](../../artifacts/crew-designs.html#crew-recovery).
+
 
 ## Pass 626 · Round-17 surfaces: F5 plan restore-once, crash-loop held state, reusable Crew workflows
 
@@ -495,7 +522,7 @@ Below 320 CSS px at high zoom, let the whole conversation scroll vertically in C
 
 In Reviews, align the empty state and connection notices with the heading, at least 16 px from the list divider. Match this alignment in Issues. On desktop and phone, show “No open pull requests” on an empty Open tab. Reserve “No matching pull requests” for a search or filter. A failed request offers Retry instead.
 
-## Chat · Pass 626
+## Chat · Pass 627
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -531,7 +558,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `chat-long-prompts` | [Long chat · prompt navigation](../../artifacts/engineer-designs.html#chat-long-prompts) | The right edge reveals one vertical control for every prompt. Use the arrow keys to move one prompt at a time. |
 | `chat-git-checking` | [Git · checking repository](../../artifacts/engineer-designs.html#chat-git-checking) | The repository picker stays available while Git checks branches and remotes. Wait for a response before enabling actions. |
 
-## Run states · Pass 626
+## Run states · Pass 627
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -544,7 +571,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-team-offline` | [Project Crew · Offline](../../artifacts/engineer-designs.html#crew-team-offline) | Project Crew → Team tab while the device is offline: reviewed copy keeps “Offline · Reconnect to refresh sessions”, shows last activity from 10:41 and offers no button because sessions refresh when the device reconnects. Role cards use an Offline waiting pill and responsibility text instead of stale Working labels. Last-known faces keep their durable face and settle once, then still; reduced motion keeps them still. Light, Dark and Dim. |
 | `crew-team-disconnected` | [Project Crew · Disconnected](../../artifacts/engineer-designs.html#crew-team-disconnected) | Project Crew → Team tab when the service does not answer: reviewed copy names Disconnected, explains “Can’t reach the Orbyn service”, shows last activity from 10:41 and offers Check again. Offline has no button; unavailable sessions keep Retry. Last-known faces settle once and are never X-eyed; role-card faces stay static; reduced motion keeps them still. Light, Dark and Dim. |
 
-## Panels · Pass 626
+## Panels · Pass 627
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -556,7 +583,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `panel-closed` | [Files closed](../../artifacts/engineer-designs.html#panel-closed) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
 | `panel-mismatch` | [Pinned preview](../../artifacts/engineer-designs.html#panel-mismatch) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
 
-## Code · Pass 626
+## Code · Pass 627
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -578,7 +605,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `code-diff-error` | [Source Control](../../artifacts/engineer-designs.html#code-diff-error) | Retain the editor and isolate failures to the active tool. Use distinguishing checkout names. |
 | `code-diff-states` | [Changes](../../artifacts/engineer-designs.html#code-diff-states) | Retain the editor and isolate failures to the active tool. Use distinguishing checkout names. |
 
-## Startup · Pass 626
+## Startup · Pass 627
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -596,7 +623,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `clone` | [Clone repository](../../artifacts/engineer-designs.html#clone) | Confirm the destination before cloning. Resolve trust separately. |
 | `switch-project` | [Switch projects](../../artifacts/engineer-designs.html#switch-project) | Preserve the active checkout and branch context across switches. |
 
-## Crew · Pass 626
+## Crew · Pass 627
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -616,7 +643,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-setup-readiness-recheck` | [Team setup · Recheck and recheck error](../../artifacts/engineer-designs.html#crew-setup-readiness-recheck) | Crew setup recheck states: one provider’s Recheck is busy (row kept, one probe in flight); a failed Recheck keeps the last record with the error line and Recheck available again; another row stays unchanged. Success removes the row; a fully ready provider adds no row. Cache and in-flight probe are shared with the picker and Settings. App follow-up: keep the last record and error line instead of returning null on error. |
 | `crew-setup-readiness-narrow` | [Team setup · readiness narrow](../../artifacts/engineer-designs.html#crew-setup-readiness-narrow) | Narrow Team setup: readiness rows stack above the role cards; titles and hints wrap, Recheck stays reachable, and one vertical scroll owner keeps the page and role edits in place. Role cards reuse the narrow Crew setup pattern. Light, Dark and Dim. |
 
-## Settings · Pass 626
+## Settings · Pass 627
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -631,7 +658,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `project-settings` | [Atlas](../../artifacts/engineer-designs.html#project-settings) | Manage the active checkout separately from account defaults. |
 | `account` | [Account and usage](../../artifacts/engineer-designs.html#account) | Show actual capacity and an actionable connection error near model selection. |
 
-## Work · Pass 626
+## Work · Pass 627
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -662,7 +689,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `inbox-resolved` | [Inbox · resolved](../../artifacts/engineer-designs.html#inbox-resolved) | Refresh a stale request without sending a duplicate answer. Move focus to the next item. |
 | `inbox-narrow` | [Inbox · ready](../../artifacts/engineer-designs.html#inbox-narrow) | Wrap long requests without displacing the action. |
 
-## Specialists · Pass 626
+## Specialists · Pass 627
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -673,7 +700,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `launcher` | [Search chats](../../artifacts/engineer-designs.html#launcher) | Resume a specific session, open a file or review a pending request without losing context. |
 | `tray` | [Orbyn Engineering](../../artifacts/engineer-designs.html#tray) | Resume a specific session, open a file or review a pending request without losing context. |
 
-## Providers · Pass 626
+## Providers · Pass 627
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -711,7 +738,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `provider-readiness-shared` | [One readiness record](../../artifacts/engineer-designs.html#provider-readiness-shared) | Settings, Crew setup and the chat picker read the same readiness record per executable, profile, account and host. Every surface shows the same failure, timestamp, capability and next action; one in-flight probe is shared. |
 | `provider-narrow` | [Antigravity · Narrow](../../artifacts/engineer-designs.html#provider-narrow) | Narrow layout keeps the first failing step, the required action and role capabilities reachable. Tabs scroll in one row; readiness steps and facts stack; nothing clips or scrolls sideways. |
 
-## Usage · Pass 626
+## Usage · Pass 627
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -727,7 +754,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `usage-overview-narrow` | [Usage · Narrow](../../artifacts/engineer-designs.html#usage-overview-narrow) | Narrow layout: tiles stack two across, long model labels wrap before the value, tabs scroll in one row, and no content clips or scrolls sideways. |
 | `chat-context-usage` | [Session stats and context meter](../../artifacts/engineer-designs.html#chat-context-usage) | The composer carries two different readings above the box: current context occupancy for the next request and cumulative session usage, with the full two-reading popover. The existing compact ring/compact action stays in the composer toolbar in addition to the strip: the ring opens the compact action, the strip opens the readings; both show the same context share. The session stats follow the selected session. Neither is spend, and neither replaces the Usage page. |
 
-## Crew session · Pass 626
+## Crew session · Pass 627
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -768,7 +795,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-monitoring-delivery` | [Chief monitoring notice delivery](../../artifacts/engineer-designs.html#crew-monitoring-delivery) | Round 16 (W5 session read model; W11 captures reviewed): active monitoring notices are delivered to the Chief’s run/wake context as one bounded, deduped <code>&lt;crew_monitoring_notices trust="data"&gt;</code> block and recorded in service-attested <code>crew.monitoring</code> events. The reachable record is <code>ThreadSessionView.monitoring</code>, rendered in the Chief-thread SessionPanel as “Monitoring record” after Monitoring notices: “Monitoring notice delivered to Chief · {title}” (Delivered) and “Monitoring notice cleared · {title}” (Cleared) with the honest body copy and <code>record.note</code>; W11’s capture uses 10:40, “Report the resume behaviour”, and cleared “Completed · Verification unknown · Trace how the event log resumes after reload”. See crew-monitoring-context for the Context source row. No notice cancels, stops, restarts, retries or changes ownership; a notice never starts work beyond the wake that already happened; recorded delivery does not prove the model used it. |
 | `crew-monitoring-context` | [Chief monitoring notice · Context source](../../artifacts/engineer-designs.html#crew-monitoring-context) | Round 16 (W5 context.injection; W11 capture reviewed): the same Chief-thread SessionPanel at Context shows the generic monitoring source row — <b>Chief monitoring notices</b>, version <code>sha256:9f2c4d8a…d7e8</code>, <b>Included by Orbyn</b>, meta <b>Orbyn monitoring · 123 bytes · 1 items · included</b>, with the honest note that delivery does not prove the model used it; header Sources 3 (monitoring + AGENTS.md + Orbyn context). The row is recorded only when a service-written <code>crew.monitoring</code> event/block digest matches; nothing auto-cancels; no new storage/board. |
 | `crew-checkpoint-request` | [Chief checkpoint request and acknowledgement](../../artifacts/engineer-designs.html#crew-checkpoint-request) | Chief checkpoint request/ack (crew-checkpoint-request, design ahead pending W5/W11 capture): worker row line under activity shows “Checkpoint requested at 10:56 · No answer yet” then “Checkpoint acknowledged at 10:59”; worker detail shows “Chief asked for a progress checkpoint at 10:56 (possible stall).” (or “(quiet worker)”; no invented timer) + “Chief note: {note}” + “No answer yet. The worker is still running; nothing was cancelled or stopped.” / “Acknowledged at 10:59 by worker progress.” Notice rows: “Checkpoint requested at 10:56 · No answer yet. Work continues and was not cancelled.” and “Checkpoint acknowledged at 10:59 · Work continues.” with the existing “Open conversation” link only. No new section; no Stop/Cancel/restart; one request per quiet/stall episode; never cancels/stops/restarts/changes ownership; ack only from real worker report/progress; never fake ack; fallbacks for missing time/source/episode are listed in the callout. |
-| `crew-recovery` | [Recovery](../../artifacts/engineer-designs.html#crew-recovery) | Restart recovery keeps last durable progress, reconciles unknown writes first, suppresses crash loops and resumes the same attempt explicitly. A crash-loop hold is the existing needs_person/task_needs_person NeedsYou row + held state (“Automatic resume paused after 2 interruptions. Last durable progress: … Resume is manual.”; no new notice code or generated type; nothing auto-resumes). A recoverable setup card rechecks an existing provider after another window finishes setup, preserves the unsent draft and never reinstalls. |
+| `crew-recovery` | [Recovery](../../artifacts/engineer-designs.html#crew-recovery) | Restart recovery keeps last durable progress, reconciles unknown writes first, suppresses crash loops and resumes the same attempt explicitly. A crash-loop hold is the existing needs_person/task_needs_person NeedsYou row + held state (“Automatic resume paused after 2 interruptions. Last durable progress: … Resume is manual.”; no new notice code or generated type; nothing auto-resumes; **no page Resume button** — the lead or Chief resumes the same attempt). Under a held/crash-loop task a held queued prompt shows “Held while the task needs a person. Resume the task first; this queued prompt stays held.” with no Resume; the prompt is preserved and delivered once the task resumes (normal non-held rows keep “Held after the last run stopped.” + Resume, 204). See crew-held-prompt and crew-crash-loop. A recoverable setup card rechecks an existing provider after another window finishes setup, preserves the unsent draft and never reinstalls. |
 | `crew-deliverables` | [Session panel · Deliverables](../../artifacts/engineer-designs.html#crew-deliverables) | Session panel Deliverables section, last in the panel (implemented by W11 rounds 9–10; W5 store/read model landed): presented final files from task changed files with Verified, Presented, Changed, Missing and Moved state pills, producing bot and revision, and an evidence label. Remove is per row in the session panel; Present lives in the task’s changed files (app preview frame crew-task-deliverables, not a standalone page), and this matrix keeps a Present candidate in view. A presented file names its bot and revision and never implies every intermediate log, scratch file or attempt is complete; a changed, missing or moved file keeps its flag until a new verified pass. |
 | `crew-context` | [Context inclusion · U2](../../artifacts/engineer-designs.html#crew-context) | Explain → Context tab beside Questions, with per-worker, per-attempt, per-checkpoint rows: Available, Included by Orbyn, Confirmed by provider and Unknown evidence, source, origin, digest and the opaque-provider Context unavailable case. In the session panel, Context follows Questions; never turn delivery into proof that an instruction was followed. |
 | `crew-compaction` | [Compaction checkpoints](../../artifacts/engineer-designs.html#crew-compaction) | Compaction checkpoint states: a committed checkpoint reports before/after tokens and says “Affected history items: Not reported by this provider.” when no covered count is recorded; a replay/test record with a count is labelled as such; cancelled, failed and in-progress compactions never read complete. A checkpoint is never a savings claim or a completion indicator. |
@@ -776,7 +803,8 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-plan-restore-notices` | [Worker plan restore-once · monitoring notices](../../artifacts/engineer-designs.html#crew-plan-restore-notices) | W11 capture reviewed: Monitoring notices for F5 — Plan lost after compaction · Builder · Trace how the event log resumes after reload (W5 reason + Ask the worker… + confirmed-loss/Chief-checklist sentence); Plan restore requested · … (W5 reason + The request is held until the worker's next run; no page action is needed.); Plan restored once · Builder · Trace replay from the last recorded event (W5 reason + Only the worker's own recorded pre-compaction plan is restored, once.); plus Completed · Verification unknown. Titles follow <title> · <worker name> · <task title>; {bot} is the display name (Builder). worker_plan_lost stays for no-request loss; the three restore codes are neutral/warning; resolved notices disappear with server state; none claims a cancellation or invented plan. |
 | `crew-plan-restore-explain` | [Worker plan restore-once · Explain](../../artifacts/engineer-designs.html#crew-plan-restore-explain) | W11 capture reviewed: worker Explain Context — Restored after compaction; Required restored: worker plan.; source row Worker plan (restored once) · 8 items — Included by Orbyn — Orbyn plan restore · 612 bytes · 8 items · included (restored_plan · worker_plan) — W5 note. context.injection gains restore.plan_restored: true, plan_items: 8, plan_unfinished: 5, plan_digest, required_restored includes worker_plan, plus the sources[] row {kind:"restored_plan", name:"worker_plan", origin:"orbyn", version:plan_digest, count:8, evidence:"included_by_orbyn", included:true, note}; authenticated by the matching crew.plan_restore applied event/block digest; SessionContext.sources carries it; generic Explain renderer shows it; no invented plan; Chief checklist never substituted. |
 | `crew-plan-restore-unavailable` | [Worker plan restore-once · unavailable](../../artifacts/engineer-designs.html#crew-plan-restore-unavailable) | W11 capture reviewed: completed Builder on crew t-interrupted — row Plan restore unavailable · no pre-compaction plan recorded + detail; notices Plan lost after compaction · Builder · Inspect the crash and the last recorded audit row and Plan restore unavailable · Builder · Inspect the crash and the last recorded audit row (body includes “Nothing is invented and the Chief’s checklist is not substituted.” + “No page action can restore a plan that was never recorded.”). No snapshot: nothing is invented; no page action; the Chief’s checklist is never substituted. |
-| `crew-crash-loop` | [Crash-loop held state · crew-crash-loop](../../artifacts/engineer-designs.html#crew-crash-loop) | W11 capture reviewed (`crew-crash-loop`, scenario crew-crash-loop, t-interrupted): SessionPanel Recovery note “Automatic resume paused after repeated interruptions. Resume is manual: the lead or Chief resumes the same attempt, and nothing resumes on its own. Last durable progress is the attempt’s recorded evidence or checkpoint; unknown writes must be reconciled before resuming. No page action here starts a replacement attempt or resumes automatically.”; held Builder row Needs person · automatic resume paused; last durable progress: 12 of 20 audit rows written; no Resume button. NeedsYou row kind task_needs_person, id inspect-crash, name Backfill the missing audit rows, reason “Automatic resume paused after 2 interruptions. Last durable progress: 12 of 20 audit rows written (2 attempts). Resume is manual.”, thread t-interrupted; task row Needs person / Automatic resume paused · Builder · Resume is manual. |
+| `crew-crash-loop` | [Crash-loop held state · crew-crash-loop](../../artifacts/engineer-designs.html#crew-crash-loop) | Round 18 update (W11 copy confirmed; capture pending): the held queued prompt row now shows guidance “Held while the task needs a person. Resume the task first; this queued prompt stays held.” and **no Resume button** while the task needs a person; prompt preserved; delivered once the task resumes (normal non-held rows keep “Held after the last run stopped.” + Resume, 204). W11 capture reviewed (`crew-crash-loop`, scenario crew-crash-loop, t-interrupted): SessionPanel Recovery note “Automatic resume paused after repeated interruptions. Resume is manual: the lead or Chief resumes the same attempt, and nothing resumes on its own. Last durable progress is the attempt’s recorded evidence or checkpoint; unknown writes must be reconciled before resuming. No page action here starts a replacement attempt or resumes automatically.”; held Builder row Needs person · automatic resume paused; last durable progress: 12 of 20 audit rows written; no Resume button. NeedsYou row kind task_needs_person, id inspect-crash, name Backfill the missing audit rows, reason “Automatic resume paused after 2 interruptions. Last durable progress: 12 of 20 audit rows written (2 attempts). Resume is manual.”, thread t-interrupted; task row Needs person / Automatic resume paused · Builder · Resume is manual. |
+| `crew-held-prompt` | [Held queued prompt · crash-loop task](../../artifacts/engineer-designs.html#crew-held-prompt) | Round 18 held queued prompt (W11 copy confirmed; capture pending): while t-interrupted’s task needs a person, the queued prompt “Backfill the missing audit rows after the crash.” stays preserved and the row shows the exact guidance “Held while the task needs a person. Resume the task first; this queued prompt stays held.” with no Resume button; normal non-held rows keep “Held after the last run stopped.” + Resume (204); when the lead or Chief resumes the task, the hold clears and the prompt is delivered once. No auto-delivery while held; no page Resume for the held task; no duplicate send. |
 | `crew-claim-linkage` | [Task detail · claim linkage](../../artifacts/engineer-designs.html#crew-claim-linkage) | W11 QA/Z4 capture reviewed: trace-replay expanded — Claim → Claimed by Builder · attempt trace-replay-1 · Running; current + superseded trace-replay-0 attempt history with attempt IDs; duplicate-claim replay keeps one non-superseded current attempt and superseded history (superseded:true); no new claim/attempt fields; existing SessionTask.attempts[].task_id + owner_bot_id/name; shared counts 2 complete (resume-trace Verification unknown, event-log-fixtures Verified) / 1 in progress (trace-replay) / 1 Ready (resume-report) / 4 blocked (resume-check, event-log-boundary, event-log-review, event-log-limits); plan 10: 3 complete / 1 in progress / 6 pending; running Builder list 8 (2 complete / 1 in progress / 5 pending); completed Builder list 8. |
 | `crew-ready-detail` | [Task detail · Ready without a claim](../../artifacts/engineer-designs.html#crew-ready-detail) | W11 QA/Z4 capture reviewed: resume-report expanded — Claim → No claim yet; Ready / Checklist complete · Verification pending; checks, brief, write scope, task revision; No attempt recorded. Ready is honest: no claim yet, no attempt, checklist complete but verification pending; a Ready row never starts a writer and the missing authorized check is not invented. |
 | `crew-workflows-list` | [Crew workflows · project list](../../artifacts/engineer-designs.html#crew-workflows-list) | Round 17 reusable Crew workflows (W2 v1; W9 dialogs over the Chief plan dock): project list from GET /api/crew/projects/{id}/workflows. Landed dialog sub: “Reusable plans saved in this project.” W9 after-18 capture values: Bug fix (3 steps · 1 work · 1 check · 1 review; Updated 16 Dec 2026; Prompts included; expanded: Reproduce the failing case / Work · Builder; Run the focused checks / Check · Tester · Command check; Review the fix / Review · Reviewer · Independent review) and Release (4 steps · 1 work · 1 check · 1 review · 1 delivery; Updated 15 Dec 2026; no prompts indicator; collapsed; expanded: Write the release notes / Work · Builder; Run the release checks / Check · Tester · Project check; Review the release / Review · Reviewer · Independent review; Open the release PR / Delivery · Lead); never prompt text or commands. Actions Use workflow / Delete (aria Use workflow “Bug fix” / Delete workflow “Bug fix”); no save button here. Empty: “No saved workflows yet” + “Save a plan as a workflow from a Chief to-do list to reuse it in this project.”; loading “Loading workflows…”; forbidden “You can't view workflows in this project” + server message/“Ask a project owner for access.”; 404 list “This project isn't available.”; error “Couldn't load workflows” + service message/“The Orbyn service didn't answer.” + Try again. Design ahead pending W9/W11 captures. Mock values: wf-qa-1 Bug fix (3 steps work/check/review with prompts), wf-qa-2 Release (4 steps incl. delivery/check). |
@@ -796,7 +824,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-timeline` | [Timeline checkpoints and progress reports](../../artifacts/engineer-designs.html#crew-timeline) | Explain → Timeline: the Since previous checkpoint report above the recorded timeline rows (checkpoints, context assembly, plan updates, failed calls and pending approvals in event order). The report derives from the same loaded records only; it never interrupts the run and is not a second board, and records not loaded stay Unknown. The timeline note replaces the old “progress reports not reported yet” placeholder. |
 | `crew-progress-report-narrow` | [Worker Explain · Progress report · narrow](../../artifacts/engineer-designs.html#crew-progress-report-narrow) | Narrow 420 px gap for the progress report: the Explain tabs scroll in one row, the Since previous checkpoint card stacks its sections, tool/file/check/blocker/plan rows wrap under their labels (no sideways scroll), the footer stays below, and the recorded timeline remains below the card. Same loaded-records-only derivation, boundary, counts and honest Unknown copy as the desktop frame; if anything does not fit it scrolls vertically only. |
 
-## Bot motion · Pass 626
+## Bot motion · Pass 627
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -810,7 +838,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `bot-motion-controls` | [Bot face animations](../../artifacts/engineer-designs.html#bot-motion-controls) | Subtle, Expressive and Off; reduced motion wins. Identities, faces, colours, halos and personalities are preserved; Pass 619 reconciles expressive halo, the waiting durable pose, the failure static alternative and reading lean. Twenty faces under synthetic load, static small icons, and validation checks for load, layout shift and hidden work. |
 | `bot-motion-spec` | [Bot motion specification](../../artifacts/engineer-designs.html#bot-motion-spec) | Complete motion spec: triggers, timings, easing, bounds, guards, dedupe by event and attempt, reduced-motion alternatives and the mapping from the current app reactions. Pass 619 reconciles reading, expressive halo, waiting, failure, handoff direction and Team-tab connection states. |
 
-## Futures · Pass 626
+## Futures · Pass 627
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -828,7 +856,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-futures-review` | [Review an experiment](../../artifacts/engineer-designs.html#crew-futures-review) | Compare consequences from the current plan. A preview never edits project files. |
 | `crew-futures-narrow` | [Narrow decision](../../artifacts/engineer-designs.html#crew-futures-narrow) | Compare consequences from the current plan. A preview never edits project files. |
 
-## Desktop quality · Pass 626
+## Desktop quality · Pass 627
 
 | Frame | View | Interaction |
 |---|---|---|

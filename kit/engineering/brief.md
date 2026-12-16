@@ -1,4 +1,4 @@
-# Orbyn Engineering · Pass 626
+# Orbyn Engineering · Pass 627
 
 Design reference for the rebuilt desktop workspace. These are illustrative states, not a release or verification record. Open [the gallery](../../artifacts/engineer-designs.html), select a frame, and switch Light, Dark or Dim. Replay restarts the active motion example. Reduce motion and the operating system preference both disable movement. Links simulate navigation without sending data or performing operations.
 
@@ -17,6 +17,33 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Quick jump, tray and archive settings | launcher, tray and archive |
 | Separate Crew setup, activity and status hubs | crew-team, crew-setup and inbox |
 | Settings presets and specialist pages | preferences, project-settings and account |
+
+## Pass 627 · Round-18 held queued prompt under a held/crash-loop task
+
+Round 18 removes the last dangling Resume on a held/crash-loop task: while the task needs a person, a held queued prompt keeps its prompt but shows honest held guidance and **no Resume**, then is delivered once the task resumes. 1 frame is new and 2 are updated; every earlier id stays stable. **278 Engineering frames** (277 + 1). **Status: design ahead** — W11’s copy is confirmed (Held while the task needs a person. Resume the task first; this queued prompt stays held.); W11’s refreshed captures for `crew-crash-loop` and `crew-held-prompt` are pending; W9’s workflow a11y tweaks are aria-only unless W9 reports a visible copy change (no workflow frame change if so); W11’s tool-groups 404 mock and the 140→442 scroll-anchor investigation add no visible state/frame. Evidence: `evidence/designs-pass627-addendum.md`.
+
+| Surface | New frames | Updated frames |
+|---|---|---|
+| Held queued prompt under a held/crash-loop task (W11) | `crew-held-prompt` | `crew-crash-loop`, `crew-recovery` |
+| Workflows a11y (W9) | — (aria-only unless visible copy changes) | — |
+
+### Held queued prompt under a held/crash-loop task (W11 copy confirmed; capture pending)
+
+- **Trigger:** t-interrupted’s task is held `needs_person` (crash-loop / `crew-crash-loop`). The round-16 held queued prompt (“Backfill the missing audit rows after the crash.”) previously kept its own `Resume` while the task/recovery offered none — QA v3 gap 6. Now:
+  - **Held state (task needs a person):** row keeps the `Queued` pill, the prompt text, and Edit/Remove; **no Resume button**; the hold line is exactly **“Held while the task needs a person. Resume the task first; this queued prompt stays held.”** (replacing “Held after the last run stopped.” in this state; not both). Nothing is delivered or dropped while held; the prompt is preserved. Resume for the task is manual via the lead or Chief (`crew_resume`), no page Resume for the held task.
+  - **Normal held state (no task held):** unchanged round-16 row — **“Held after the last run stopped.” + Resume** (204 `POST /api/threads/t-interrupted/queue/resume` releases the hold; the prompt remains).
+  - **Delivered once the task resumes:** when the lead or Chief resumes the held task, the `needs_person` hold clears and the preserved prompt is delivered/queued once; no auto-delivery while held, no duplicate send, the prompt is never lost.
+- **`crew-crash-loop` (updated):** adds the **Held queued prompt · thread t-interrupted** card with the held row (Queued + prompt + Edit/Remove + exact guidance, no Resume) + no-Resume/preserved/delivered-once note, above the Recovery/Needs person/NeedsYou cards; Recovery note and no-page-Resume remain; 0 panel Resume buttons for the held task. W11’s refreshed capture pending.
+- **`crew-held-prompt` (new):** three-state reference — held state (needs-person row, no Resume, exact guidance), normal held state (unchanged “Held after the last run stopped.” + Resume, 204), and **Delivered once the task resumes** (prompt preserved through the hold and delivered once); rules callout. W11 capture pending; matches W11’s planned `crew-held-prompt` id.
+- **`crew-recovery` (updated; consistency, lead-approved):** page Resume button removed — the app has no person Resume route for a held crash-loop task (Resume is manual via lead/Chief `crew_resume`); Needs-you row keeps Review changes only; controls keep Review changes + Reconcile writes; rules state “Resume is manual: the lead or Chief resumes the same attempt; no page Resume button”, plus the held-queued-prompt rule (guidance + no Resume; preserved; delivered once task resumes; normal rows keep existing Resume). Aligns to QA v3’s 0 panel Resume and “Resume is manual” copy.
+- **Unchanged:** existing F5/Z4/workflow/monitoring/attachment captures and copy; `session-panel` (t-done, no held queue); `crew-claim-linkage`/`crew-ready-detail` unchanged. W11’s mock `GET /api/crew/threads/w-trace-replay-1/tool-groups` addition removes an Explain 404 with no copy change. Scroll 140→442 at same layout remains investigation-only (baseline anchor; no visual copy/frame unless a bounded fix lands). W9 a11y (Include step prompts accessible name/label association; tab wrap) is aria-only unless W9 confirms visible label/copy changes — then `crew-workflow-save` etc. will be updated.
+
+### Narrow and theme coverage
+
+- `crew-held-prompt` is a full-page reference; `crew-crash-loop` and `crew-recovery` keep their full layouts with the held rows/no Resume. Light/Dark/Dim sweeps cover the new + updated frames plus the existing narrow set.
+
+Inspect the new surface in [Crew Designs](../../artifacts/crew-designs.html#crew-held-prompt), the held crash-loop at [Crew Designs](../../artifacts/crew-designs.html#crew-crash-loop) and recovery at [Crew Designs](../../artifacts/crew-designs.html#crew-recovery).
+
 
 ## Pass 626 · Round-17 surfaces: F5 plan restore-once, crash-loop held state, reusable Crew workflows
 
