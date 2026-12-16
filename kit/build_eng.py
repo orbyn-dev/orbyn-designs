@@ -4,6 +4,7 @@ from pathlib import Path
 import json
 import re
 from engineering.quality import quality_frames
+from engineering.providers import provider_frames
 from engineering.triage import triage
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -516,6 +517,29 @@ def device_notifications():
 
 def panel(key, title, content, nav="work", selected="", **nav_options):
     side = link("Return to workspace", "chat-live", "", "back")
+    if nav in {"providers", "usage"}:
+        side += '<input class="field" type="search" aria-label="Search settings" placeholder="Search settings">'
+        if nav == "providers":
+            side += ('<div class="over">Settings</div>' + link("Connections & access", "preferences-access")
+                     + link("Account & usage", "usage-overview") + '<div class="over">Providers</div>'
+                     + "".join(link(label, target, "active" if target == key else "") for target, label in [
+                         ("providers-index", "All providers"), ("provider-codex", "Codex"), ("provider-claude", "Claude Code"),
+                         ("provider-pi", "Pi"), ("provider-deepseek", "DeepSeek Harness"), ("provider-antigravity", "Antigravity"),
+                         ("provider-opencode", "OpenCode"), ("provider-unknown", "Custom adapter")]))
+        else:
+            active = "usage-overview"
+            if key.startswith("usage-limits"):
+                active = "usage-limits"
+            elif key == "usage-billing":
+                active = "usage-billing"
+            elif key == "usage-coverage":
+                active = "usage-coverage"
+            side += ('<div class="over">Account &amp; usage</div>'
+                     + "".join(link(label, target, "active" if target == active else "") for target, label in [
+                         ("usage-overview", "Usage"), ("usage-limits", "Limits"), ("usage-billing", "Account billing"), ("usage-coverage", "Coverage")])
+                     + '<div class="over">Settings</div>' + link("Account & usage", "preferences-account")
+                     + link("Connections & access", "preferences-access"))
+        return f'<aside>{side}</aside><div class="workarea"><div class="scroll"><div class="measure form page-wide"><h1>{title}</h1>{content}</div></div></div>'
     if nav == "settings":
         side += '<input class="field" type="search" aria-label="Search settings" placeholder="Search settings">'
         side += "".join(link(label, target, "active" if target == key else "") for target, label, _ in PREFERENCES)
@@ -747,6 +771,8 @@ def screens():
         ("crew-feature-health","Feature health",line("Verified","Preferences survive restart") + line("At risk","New format not checked") + line("Invalidated","Previous fixture changed") + line("Restored","Smoke test passed · Evidence preserved") + controls(("Propose bounded repair","chat-plan"),("Pause watcher","work-scheduled"))),
     ]:
         crew(key,title,"Open the supporting record from Activity and return to the same run.",content)
+    provider_frames(add=add, panel=panel, link=link, glyph=glyph, face=face, line=line, box=box,
+                    controls=controls, code_lines=code_lines, field=field, icon=icon)
     futures(view)
 
 
@@ -779,7 +805,7 @@ def futures(view):
 
 
 def styles():
-    css = (SOURCE / "gallery.css").read_text() + (SOURCE / "quality.css").read_text()
+    css = (SOURCE / "gallery.css").read_text() + (SOURCE / "quality.css").read_text() + (SOURCE / "crew.css").read_text()
     layout = TOKENS["layout"]
     motion = TOKENS["motion"]["engineering"]
     values = {name:str(layout[key]) + "px" for name,key in [
@@ -789,6 +815,8 @@ def styles():
         values[name] = str(motion[key+"Ms"]) + "ms"
     for name in ("coding","thinking","reviewing"):
         values[name] = str(TOKENS["motion"]["botFaces"][name]["durationMs"]) + "ms"
+    for name,spec in TOKENS["motion"]["botReactions"].items():
+        values["react-" + name] = str(spec["durationMs"]) + "ms"
     for name,theme in TOKENS["themes"].items():
         pills = theme["statusPills"]
         values.update(side=theme["bg"], main=theme["main"], ink=theme["text"]["primary"], sub=theme["text"]["secondary"],
@@ -840,7 +868,7 @@ def main():
     screens()
     quality_frames(add, chat, chat_nav, panel, link, glyph, face, line, box, controls, code_lines, icon)
     build("engineer-designs", "Orbyn Engineering")
-    build("engineer-designs-2", "Work and preferences", GROUPS["Work"] + GROUPS["Settings"] + GROUPS["Specialists"] + GROUPS["Desktop quality"])
+    build("engineer-designs-2", "Work and preferences", GROUPS["Work"] + GROUPS["Settings"] + GROUPS["Specialists"] + GROUPS["Desktop quality"] + GROUPS["Providers"])
     build("engineering-phase-0", "Startup and recovery", GROUPS["Startup"])
     build("crew-designs", "Project Crew", GROUPS["Crew"] + GROUPS["Futures"] + GROUPS["Run states"] + ["chat-approval", "chat-chief-context", "chat-chief-narrow", "crew-setup-narrow", "crew-evidence-missing"] + [key for key in FRAMES if key.startswith("inbox")])
     build("crew-motion", "Engineering motion", ["launch","chat-solo","chat-live","chat-approval","chat-restored","chat-complete","crew-bots"] + GROUPS["Run states"] + GROUPS["Panels"])

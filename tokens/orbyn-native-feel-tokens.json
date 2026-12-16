@@ -350,6 +350,113 @@
         "easing": "ease-out",
         "description": "Settle into a persistent failure indicator"
       }
+    },
+    "botReactions": {
+      "assigned": {
+        "label": "Assigned a task",
+        "trigger": "A new assignment is confirmed for a worker (assignment event, not initial paint or replay).",
+        "properties": ["transform", "opacity"],
+        "durationMs": 320,
+        "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "easingName": "snappy",
+        "bounds": "Eyes scale to 1.14; head lifts 3 px (5 px expressive) and nods 3 degrees about its centre. Fixed 48 x 48 px slot; no transform on ancestors.",
+        "subtle": "Eyes widen, 3 px lift and one small nod.",
+        "expressive": "Eyes widen, 5 px lift, nod and one halo swell (opacity only).",
+        "guard": "Once per new assignment. Do not replay on reconnect, virtualization or history reload.",
+        "dedupe": "event + attempt (assignment event id, worker session id, attempt id).",
+        "reducedMotion": "No transform. Static bright-eyed pose plus the existing Assigned status text; compact faces stay still.",
+        "staticAlternative": "Widened eyes and a checked assignment row with the worker name and task title."
+      },
+      "reading": {
+        "label": "Reading or searching",
+        "trigger": "A verified read or search activity starts after assignment or a meaningful phase change.",
+        "properties": ["transform", "opacity"],
+        "durationMs": 600,
+        "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "easingName": "standard",
+        "bounds": "Head leans 4 degrees toward the work pane and 2 px toward it; eyes scan twice within 2.4 px left and right. Returns to the focused pose.",
+        "subtle": "Eye scan twice with a 2 degree lean.",
+        "expressive": "Eye scan twice with a 4 degree lean and shell tilt (opacity only).",
+        "guard": "Settle into the focused reading pose. Do not restart for every tool event or every streamed line.",
+        "dedupe": "event + attempt + phase; one reaction per read/search phase, not per call.",
+        "reducedMotion": "No movement. Static leaned pose and the Read/Search activity row; text remains the primary signal.",
+        "staticAlternative": "Static 4 degree lean with eyes centred on the work row; compact faces stay still."
+      },
+      "building": {
+        "label": "Building or testing",
+        "trigger": "A meaningful phase change into edit or command execution, or between build and test.",
+        "properties": ["transform", "opacity"],
+        "durationMs": 480,
+        "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "easingName": "standard",
+        "bounds": "Two 2 px dips of the head (3 px expressive) with eyes narrowing to 0.82; returns to the working pose. Progress text animates independently.",
+        "subtle": "Two 2 px dips, eyes narrow slightly.",
+        "expressive": "Two 3 px dips with a brief shell pulse (opacity only).",
+        "guard": "Only on a meaningful phase change. Existing progress text and the working state continue independently.",
+        "dedupe": "event + attempt + phase; a phase is edit, build or test, not each command or file write.",
+        "reducedMotion": "No movement. Static concentrated pose plus the phase label (Building, Running tests); compact faces stay still.",
+        "staticAlternative": "Static narrowed eyes and the phase row; no transform."
+      },
+      "waiting": {
+        "label": "Waiting for a person",
+        "trigger": "A decision, approval or input becomes pending and is visible.",
+        "properties": ["transform", "opacity"],
+        "durationMs": 350,
+        "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "easingName": "snappy",
+        "bounds": "One 2.5 px upward glance of the eyes (head lifts 1 px in expressive) within the resting waiting pose. Returns to the attentive pose.",
+        "subtle": "One 2.5 px upward eye glance.",
+        "expressive": "Upward glance with a 1 px head lift and one halo opacity step.",
+        "guard": "Once when the approval or action appears. Keep the approval and action visible; no repeated nudging or looping glance.",
+        "dedupe": "event + attempt + approval or question id; re-render never re-triggers.",
+        "reducedMotion": "No glance. Static attentive waiting pose, visible approval or action and the Waiting text.",
+        "staticAlternative": "Existing static waiting pose with the question card and its action."
+      },
+      "handoff": {
+        "label": "Handoff",
+        "trigger": "A transfer event between two visible faces (for example Builder to Reviewer).",
+        "properties": ["transform", "opacity"],
+        "durationMs": 420,
+        "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "easingName": "snappy",
+        "bounds": "Sender eyes glance 3 px toward the recipient; recipient lifts 2 px (3 px expressive) and scales its eyes. Both transforms stay inside the fixed face slot; no scrolling or layout change.",
+        "subtle": "Sender glances, recipient perks up 2 px.",
+        "expressive": "Sender glances with a 2 px lean, recipient perks up 3 px with a halo step.",
+        "guard": "Only when both faces are visible. Preserve layout and scroll; never scroll a face into view to play the gesture.",
+        "dedupe": "transfer event + attempt + sender + recipient; one paired gesture per handoff.",
+        "reducedMotion": "No movement. Sender and recipient keep their durable poses; the handoff row states who sent to whom and when.",
+        "staticAlternative": "Static sender and recipient faces with a handoff row naming both roles."
+      },
+      "verified": {
+        "label": "Verified success",
+        "trigger": "A result is verified by a passing check for the current candidate revision.",
+        "properties": ["transform", "opacity"],
+        "durationMs": 450,
+        "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "easingName": "snappy",
+        "bounds": "One 4 px hop (6 px expressive), smiling eyes (scaleY 0.5) and a small smile arc; returns to rest. Fixed slot, zero layout shift.",
+        "subtle": "One 4 px hop with smiling eyes.",
+        "expressive": "One 6 px hop, smiling eyes, smile arc and one halo opacity swell.",
+        "guard": "Once per verified result. Checklist completion alone is insufficient; never celebrate a failed, stale or unverified result.",
+        "dedupe": "event + attempt + result id + candidate revision; a replay or reopened thread does not re-celebrate.",
+        "reducedMotion": "No hop. Static smiling eyes and smile plus the Verified status and evidence row.",
+        "staticAlternative": "Static smiling eyes and smile with the verified check name and revision; compact icons show a static check mark."
+      },
+      "failure": {
+        "label": "Failure, quota or lost connection",
+        "trigger": "A run fails, a quota is reached or the connection is lost.",
+        "properties": ["transform", "opacity"],
+        "durationMs": 180,
+        "easing": "ease-out",
+        "easingName": "gentle settle",
+        "bounds": "A single 2 px settle to rest; no bounce, shake, flash or looping distress. The recovery action carries the message.",
+        "subtle": "Quiet 2 px settle; face stays still.",
+        "expressive": "Quiet 2 px settle; face and halo stay still.",
+        "guard": "Never celebrate, flash or perform exaggerated distress. Show a specific recovery action with the failure text.",
+        "dedupe": "event + attempt + failure reason; one settle per failure, recovery actions remain persistent.",
+        "reducedMotion": "No movement. Static failed or paused pose with the model name, failure text and recovery action.",
+        "staticAlternative": "Static still face with the failure message, model or quota detail and the next safe action."
+      }
     }
   }
 }
