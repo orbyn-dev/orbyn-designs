@@ -326,7 +326,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   check("Engineer Designs sections", sections.map(({ id }) => id));
   for (const { id, html: frame } of sections) {
     if (!expected.includes(id)) continue;
-    assert.match(frame, /<p>Pass 617\b/, id);
+    assert.match(frame, /<p>Pass 618\b/, id);
     assert.doesNotMatch(frame, /(?:Enable|Disable) for this project|Disable Futures|Keep enabled/i, id);
     if (["crew-futures-entry", "crew-futures-setup", "crew-futures-combine", "crew-futures-history"].includes(id)) {
       assert.match(frame, /Preview experiment/, id);
@@ -371,7 +371,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   assert.ok(toc, "Engineer Designs navigation is missing");
   check("Engineer Designs navigation", Array.from(toc.matchAll(/<a\b[^>]*\shref="#([^"]+)"/g), (m) => m[1]));
   const brief = read("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^## Futures .*Pass 617$/m);
+  assert.match(brief, /^## Futures .*Pass 618$/m);
   check("BRIEF.md interaction rows", tableIds(brief));
   check("ids.txt", read("briefs/engineering-design-match/ids.txt").split(/\r?\n/).map((id) => id.trim()));
 
@@ -392,7 +392,7 @@ test("Engineering gallery, navigation, brief and focused views use one current i
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
   for (const [id, frame] of frames) {
     assert.ok(brief.includes("engineer-designs.html#" + id + ")"), id);
-    assert.match(frame, /<p>Pass 617 ·/);
+    assert.match(frame, /<p>Pass 618 ·/);
     for (const [, dest] of frame.matchAll(/href="#([^"]+)"/g)) assert.ok(frames.has(dest), id + " → " + dest);
   }
   for (const artifact of ["engineer-designs-2", "engineering-phase-0", "crew-motion", "crew-designs"]) {
@@ -570,14 +570,35 @@ test("The workspace keeps Search chats, Focus and the file boundary reachable", 
   assert.match(engineering, /--boundary:180ms/);
 });
 
-test("Only Chief of Staff receives Chat messages and delegated records remain read-only", () => {
+test("Chief of Staff keeps the default route and direct bot messages stay explicit and addressed", () => {
+  const directIds = new Set([...frames.keys()].filter(id => id.startsWith("crew-direct-") || id.startsWith("crew-todos-")));
   for (const [id, frame] of frames) {
     assert.doesNotMatch(frame, /Solo ⌄|Team ⌄|Use Solo|New team chat|Message (?:Reviewer|Builder|QA|Researcher|Designer)/, id);
+    let directComposers = 0;
     for (const [, composer] of frame.matchAll(/<div class="composer-box">([\s\S]*?)<\/textarea>/g)) {
-      assert.match(composer, /aria-label="Message Chief of Staff"/, id);
+      if (directIds.has(id)) {
+        assert.match(composer, /aria-label="(?:Message Chief of Staff|Message U2|Continue U2)"/, id);
+        if (/aria-label="(?:Message U2|Continue U2)"/.test(composer)) directComposers += 1;
+      } else {
+        assert.match(composer, /aria-label="Message Chief of Staff"/, id);
+      }
+    }
+    if (directIds.has(id)) {
+      assert.ok(directComposers >= 1, id + " has a direct U2 composer");
+      assert.match(frame, /role="radiogroup" aria-label="Recipient for this message"/, id);
+      assert.match(frame, /role="radio" aria-checked="(?:true|false)">Message U2 directly/, id);
+      assert.match(frame, /role="radio" aria-checked="(?:true|false)">Ask Chief about U2/, id);
     }
   }
   assert.match(frames.get("chat-empty"), /Chief of Staff.*Ask Chief of Staff…/s);
+  assert.match(frames.get("crew-direct-empty"), /aria-label="Message Chief of Staff"[\s\S]*disabled aria-label="Send to Chief of Staff"[\s\S]*aria-label="Message U2"[\s\S]*Stop U2/s);
+  assert.match(frames.get("crew-direct-draft"), /Stop U2[\s\S]*Queue for U2[\s\S]*Steer U2/s);
+  assert.match(frames.get("crew-direct-quote"), /Quoting U2 in your Chief draft[\s\S]*Quote to Chief/s);
+  assert.match(frames.get("crew-direct-quote"), /Send to U2/);
+  assert.match(frames.get("crew-direct-offline"), /Chief is offline[\s\S]*not rerouted to U2/s);
+  assert.match(frames.get("crew-direct-offline"), /sends once without waking the Chief/);
+  assert.match(frames.get("crew-direct-stopped"), /Parked[\s\S]*Continue U2[\s\S]*Ask Chief about history/s);
+  assert.match(frames.get("crew-direct-narrow"), /role="radiogroup" aria-label="Recipient for this message"/);
   assert.match(frames.get("crew-worker-record"), /Delegated by Chief of Staff.*Evidence.*href="#chat-chief-context">Ask Chief of Staff/s);
   assert.doesNotMatch(frames.get("crew-worker-record"), /textarea|>Send</);
   for (const key of ["chat-chief-context", "chat-chief-narrow"]) {

@@ -1,4 +1,4 @@
-# Orbyn Engineering · Pass 617
+# Orbyn Engineering · Pass 618
 
 Design reference for the rebuilt desktop workspace. These are illustrative states, not a release or verification record. Open [the gallery](../../artifacts/engineer-designs.html), select a frame, and switch Light, Dark or Dim. Replay restarts the active motion example. Reduce motion and the operating system preference both disable movement. Links simulate navigation without sending data or performing operations.
 
@@ -6,7 +6,7 @@ Regenerate with `python3 kit/build_eng.py` from the repository root. Edit the ge
 
 ## Migration
 
-The main gallery replaces the previous Engineering collection. The second volume now opens Work and preferences. Phase 0 opens Startup and recovery. Crew Designs and Crew Motion are focused views of the same current frames. Legacy anchors with no direct equivalent open the first current frame. Historical snapshots remain in Git.
+The main gallery replaces the previous Engineering collection. The second volume opens Work, preferences, providers and usage. Phase 0 opens Startup and recovery. Crew Designs and Crew Motion are focused views of the same current frames. Legacy anchors with no direct equivalent open the first current frame. Historical snapshots remain in Git.
 
 | Retired structure | Current destination |
 |---|---|
@@ -18,6 +18,32 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Separate Crew setup, activity and status hubs | crew-team, crew-setup and inbox |
 | Settings presets and specialist pages | preferences, project-settings and account |
 
+## Pass 618 · Provider settings, usage, Crew sessions and bot motion
+
+Pass 618 adds 66 tracked frames and keeps every existing frame id stable. The frames were designed before the matching app UI: provider settings and readiness, the four usage readings, the Crew session experience and bot reactions. Every new frame supports Light, Dark and Dim; narrow frames use the 420 px app; motion frames support Replay and Reduce motion.
+
+| Surface | Frames | Where to inspect |
+|---|---|---|
+| Providers | providers-index, provider-deepseek, provider-deepseek-repair, provider-antigravity, provider-codex, provider-claude, provider-pi, provider-opencode, provider-connection-binding, provider-behavior, provider-behavior-variant, provider-antigravity-behavior, provider-config, provider-config-conflict, provider-usage, provider-unknown, provider-readiness-states, provider-readiness-shared, provider-narrow | [Providers gallery](../../artifacts/engineer-designs-2.html#providers-index) |
+| Usage | usage-overview, usage-session, chat-context-usage, usage-cost, usage-limits, usage-limits-providers, usage-billing, usage-coverage, usage-loading, usage-error, usage-overview-narrow | [Usage gallery](../../artifacts/engineer-designs-2.html#usage-overview) |
+| Crew sessions | crew-direct-empty, crew-direct-draft, crew-direct-quote, crew-direct-offline, crew-direct-stopped, crew-direct-narrow, crew-todos-collapsed, crew-todos-expanded, crew-todos-empty, crew-todos-complete, session-panel, session-panel-ten, session-panel-narrow, shared-task, shared-task-states, background-jobs, verification-evidence, crew-monitoring, crew-recovery, crew-deliverables, crew-context, crew-compaction, crew-toolcalls, session-search, crew-outline, crew-history, crew-timeline | [Crew Designs](../../artifacts/crew-designs.html#crew-direct-empty) |
+| Bot motion | bot-motion-assigned, bot-motion-reading, bot-motion-building, bot-motion-waiting, bot-motion-handoff, bot-motion-verified, bot-motion-failure, bot-motion-controls, bot-motion-spec | [Crew Motion](../../artifacts/crew-motion.html#bot-motion-assigned) |
+
+### Provider settings and readiness
+
+Settings → Providers → selected harness has six areas: Runtime, Connections, Models, Behavior, Config and Usage. The left navigation lists the six priority harnesses and the truthful limited adapter. Readiness separates installed, reachable, authenticated, model available and able to start a session, then lists role capabilities (follow-up, steer, stop, resume, skills). The first failing step is named; later steps read Not checked. Locate executable appears only for external providers; DeepSeek Harness is bundled and offers Repair Orbyn only. Codex shows advertised effort values without a hard-coded Medium override; Claude Code keeps prompt modifiers separate from native effort and names its login, backend and resolved model; Pi keeps provider and model paired and preserves Off, Minimal and per-model exclusions; OpenCode covers multiple accounts, per-account controls and prices, explicit credential binding and custom variants; Antigravity shows installed-but-unusable and effort scoped to the model with Unconfirmed readback; the custom adapter claims only declared capabilities. One readiness record is shared by Settings, Crew setup and the chat picker.
+
+### Usage and the four readings
+
+The composer meter is current context occupancy; session usage is cumulative; Limits is remaining quota with a reporting window and reset time; Account billing is the provider’s own statement over its own window. Usage uses Tokens, Cost, Limits and Account billing tabs. Cost prefers a request-reported charge, otherwise a versioned rate card; zero charge differs from missing pricing; unpriced requests are separate; currencies are never combined. Account billing compares local records with a separately authorized organization connection: unmatched external use, delayed data and overlapping sources stay separate and are never added to local estimates or allocated to a bot. Coverage names partial history, unknown splits and unavailable attribution. Existing `usage-narrow` stays as the compact row example.
+
+### Crew sessions
+
+The Chief conversation and each bot conversation are independent panes with separate drafts, scroll, selection and busy states. Opening a bot exposes the recipient selector before typing: Message U2 directly or Ask Chief about U2. With both drafts empty the Chief pane shows a disabled Send and the U2 pane shows Stop U2. Steer, Queue and Continue appear with explicit labels; parked queue items can be edited or removed without starting a run; a stopped bot never redirects to a replacement attempt. To-dos sit above the composer: no items reserve no space; ten items start collapsed as 3 complete · 1 in progress · 6 pending; expanding keeps source order and a second active task updates both rows and the summary. The thread-scoped session panel shows Environment, Workers, Shared tasks and Background jobs in that order: 3 workers, 8 tasks and 12 jobs fold by lowest hidden weight first (Shared tasks then Background jobs), while ten items do not fold. Shared task detail separates brief, planned and actual owner, scope, checks, observed results and blockers; Ready until dispatch confirmed and Completed · Verification unknown are explicit. Monitoring keeps routine recovery in Activity and shows one concise Chief message for a stuck task; recovery cards preserve last durable progress and unsent drafts; explicit deliverables flag changed or missing files; context rows use Available, Included by Orbyn, Confirmed by provider and Unknown; compaction distinguishes committed, unavailable and cancelled; grouped calls count one Read + two Greps + one Glob as four; search, outline, history boundary and timeline reports are separate surfaces.
+
+### Bot motion
+
+Seven proposed reactions keep every bot’s existing shape, colour, eyes and personality. `assigned` (320 ms, once per new assignment), `reading` (600 ms, head lean and two eye scans, settle, no restart per tool event), `building` (480 ms, two dips, phase change only), `waiting` (350 ms, one upward glance, approval and action stay visible), `handoff` (420 ms, both faces visible, layout and scroll preserved), `verified` (450 ms, one hop with smiling eyes, once per verified result, checklist alone insufficient) and `failure` (180 ms quiet settle with a specific recovery action, no celebration, flashing or distress). Subtle, Expressive and Off remain; reduced motion wins and every reaction has a static alternative. Dedupe is event + attempt; timers stop in hidden panes; transforms stay inside fixed slots with zero layout shift; small icons stay static. `bot-motion-spec` maps the current app durations (focus 320 ms, look-up 700 ms timer, send/receive 360 ms, success 180 ms) to the proposed reactions; the existing Run states frames remain the durable-state illustrations.
 ## Desktop quality review
 
 The previous [merged gallery](https://github.com/orbyn-dev/orbyn-designs/blob/c64a2a10/artifacts/engineer-designs.html) provides the before state. These examples show the proposed changes. A gallery link simulates navigation. No preview approves a request, grants trust or writes a file.
@@ -39,9 +65,9 @@ Use ⌘K or Ctrl+K to search, Enter to open the first match and Escape to restor
 
 ## One conversation owner
 
-New chat always starts a Chief of Staff session. Only Chief of Staff receives messages. The Chief of Staff face stays beside the composer before the first message and during the conversation. The saved model and effort in `chief-settings` match the new session. Keep drafting possible while configuration loads or fails. Keep Send unavailable until both values are known and offer a retry and Settings on failure. The historic `chat-solo` URL still shows first send. There is no mode chooser. Earlier side chats remain read-only. Ask Chief of Staff opens the parent draft with the record attached. No action starts a new side chat.
+New chat always starts a Chief of Staff session and the main composer defaults to the Chief. Opening a bot gives that bot its own conversation pane with a visible recipient selector: Message U2 directly or Ask Chief about U2. Direct messages stay in the bot’s conversation and do not wake the Chief; the Chief keeps coordination, leases and the shared plan. The Chief of Staff face stays beside the composer before the first message and during the conversation. The saved model and effort in `chief-settings` match the new session. Keep drafting possible while configuration loads or fails. Keep Send unavailable until both values are known and offer a retry and Settings on failure. The historic `chat-solo` URL still shows first send. There is no mode chooser. Earlier side chats remain read-only. Ask Chief of Staff opens the parent draft with the record attached. No action starts a new side chat.
 
-Open `crew-worker-record` from Activity to review the delegated task, evidence and parent. Ask Chief of Staff brings the review into `chat-chief-context` or `chat-chief-narrow`. Keep the existing parent draft intact, attach the worker and file as removable context and focus the composer. No action sends a message automatically. Worker faces show progress, handoffs and historical evidence only.
+Open `crew-worker-record` from Activity to review the delegated task, evidence and parent. Ask Chief of Staff brings the review into `chat-chief-context` or `chat-chief-narrow`. Keep the existing parent draft intact, attach the worker and file as removable context and focus the composer. No action sends a message automatically. Worker faces show progress, handoffs, direct-conversation presence and historical evidence; reactions follow the Bot motion spec.
 
 ## Interaction contract
 
@@ -53,7 +79,7 @@ In chat-empty, the plus beside an empty project stays visible without hover. In 
 
 Closing the main desktop window hides it. Quitting checks edited tabs in every checkout, including background sessions. Cancel keeps all buffers open. Save all checks revisions, stops on conflict and preserves unsaved work. Discard applies to the listed edits only. Ordinary browser tabs use the browser’s own leave-page warning.
 
-Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Staff, Builder, Designer, Reviewer, QA and Researcher. Motion is additional information. A visible selected face at 28 px or larger can scan, type or inspect after 400 ms. A handoff lasts 360 ms once per new event. Waiting, hidden, historical and reduced-motion states stay still. Keep compact faces at 16 or 24 px legible with static expressions and text. A successful result settles for 180 ms. Failure stays actionable without shaking or looping.
+Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Staff, Builder, Designer, Reviewer, QA and Researcher. Motion is additional information. A visible selected face at 28 px or larger can scan, type or inspect after 400 ms. In the existing Run states frames a handoff lasts 360 ms once per new event and a result settles for 180 ms; the proposed Bot motion reactions set handoff at 420 ms and verified success at 450 ms, to be implemented by the app slice. Waiting, hidden, historical and reduced-motion states stay still. Keep compact faces at 16 or 24 px legible with static expressions and text. Failure stays actionable without shaking or looping.
 
 Reviews and Issues open the first matching record alongside a persistent 228–292 px queue from 1160 px. Preserve the query, filters, selection and scroll. Clear earlier controls as soon as a selection changes. Accept only the current host, tracker, project, item and request. Below 1160 px, Back restores the queue.
 

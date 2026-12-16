@@ -4,6 +4,8 @@ from pathlib import Path
 import json
 import re
 from engineering.quality import quality_frames
+from engineering.motion import MOTION_CSS, bot_motion_frames
+from engineering.crew_session import crew_session_frames
 from engineering.providers import provider_frames
 from engineering.usage import usage_frames
 from engineering.triage import triage
@@ -60,14 +62,18 @@ def glyph(name, label, target, cls=""):
     return f'<a class="{cls}" href="#{target}" aria-label="{label}" title="{label}">{icon(name)}</a>'
 
 
-def face(role, motion="", size=24):
+def face(role, motion="", size=24, *, smile=False):
     name, _, path = ROLES[role]
     assert not motion or size >= 28 or motion in {"waiting", "done", "working"}
     visor = '<rect x="18" y="23" width="28" height="16" rx="8" fill="#06241955"/>' if role == "reviewer" else ""
     crown = '<circle cx="32" cy="5" r="3"/>' if role == "chief" else ""
+    ink = "#202020" if role in ("qa", "chief") else "#fff"
+    mouth = (f'<path class="mouth" d="M25 41Q32 47 39 41" fill="none" stroke="{ink}" '
+             'stroke-width="2.8" stroke-linecap="round"/>') if smile else ""
     return (f'<svg class="face {motion}" width="{size}" height="{size}" viewBox="5 2 54 56" fill="var(--{role})" role="img" aria-label="{name}">'
-            f'{crown}<path d="{path}"/>{visor}<g class="eyes" fill="{"#202020" if role in ("qa", "chief") else "#fff"}">'
-            '<rect x="23" y="27" width="5" height="10" rx="2.5"/><rect x="36" y="27" width="5" height="10" rx="2.5"/></g></svg>')
+            f'{crown}<path d="{path}"/>{visor}<g class="eyes" fill="{ink}">'
+            '<rect x="23" y="27" width="5" height="10" rx="2.5"/><rect x="36" y="27" width="5" height="10" rx="2.5"/></g>'
+            f'{mouth}</svg>')
 
 
 def person(role, action, motion=""):
@@ -776,6 +782,9 @@ def screens():
                     controls=controls, code_lines=code_lines, field=field, icon=icon)
     usage_frames(add=add, panel=panel, link=link, glyph=glyph, face=face, line=line, box=box,
                  controls=controls, chat=chat, icon=icon)
+    crew_session_frames(add=add, link=link, glyph=glyph, face=face, line=line, box=box, controls=controls,
+                        chat=chat, chat_nav=chat_nav, icon=icon, person=person)
+    bot_motion_frames(add=add, link=link, face=face, controls=controls)
     futures(view)
 
 
@@ -808,7 +817,7 @@ def futures(view):
 
 
 def styles():
-    css = (SOURCE / "gallery.css").read_text() + (SOURCE / "quality.css").read_text() + (SOURCE / "crew.css").read_text()
+    css = ((SOURCE / "gallery.css").read_text() + (SOURCE / "quality.css").read_text() + (SOURCE / "crew.css").read_text() + MOTION_CSS)
     layout = TOKENS["layout"]
     motion = TOKENS["motion"]["engineering"]
     values = {name:str(layout[key]) + "px" for name,key in [
@@ -849,7 +858,7 @@ def build(filename, name, subset=None):
             title = escape(title)
             toc.append(f'<a href="#{key}">{title}</a>')
             options.append(f'<option value="{key}">{group} · {title}</option>')
-            sections.append(f'<section id="{key}"><h2>{title}</h2><p>Pass 617 · {escape(note)}</p>{body}</section>')
+            sections.append(f'<section id="{key}"><h2>{title}</h2><p>Pass 618 · {escape(note)}</p>{body}</section>')
     newline = "\n"
     html = f'''<!doctype html>
 <html lang="en" data-theme="light"><head><meta charset="utf-8">
@@ -873,13 +882,13 @@ def main():
     build("engineer-designs", "Orbyn Engineering")
     build("engineer-designs-2", "Work and preferences", GROUPS["Work"] + GROUPS["Settings"] + GROUPS["Specialists"] + GROUPS["Desktop quality"] + GROUPS["Providers"] + GROUPS["Usage"])
     build("engineering-phase-0", "Startup and recovery", GROUPS["Startup"])
-    build("crew-designs", "Project Crew", GROUPS["Crew"] + GROUPS["Futures"] + GROUPS["Run states"] + ["chat-approval", "chat-chief-context", "chat-chief-narrow", "crew-setup-narrow", "crew-evidence-missing"] + [key for key in FRAMES if key.startswith("inbox")])
-    build("crew-motion", "Engineering motion", ["launch","chat-solo","chat-live","chat-approval","chat-restored","chat-complete","crew-bots"] + GROUPS["Run states"] + GROUPS["Panels"])
+    build("crew-designs", "Project Crew", GROUPS["Crew"] + GROUPS["Crew session"] + GROUPS["Bot motion"] + GROUPS["Futures"] + GROUPS["Run states"] + ["chat-approval", "chat-chief-context", "chat-chief-narrow", "crew-setup-narrow", "crew-evidence-missing"] + [key for key in FRAMES if key.startswith("inbox")])
+    build("crew-motion", "Engineering motion", ["launch","chat-solo","chat-live","chat-approval","chat-restored","chat-complete","crew-bots"] + GROUPS["Bot motion"] + GROUPS["Run states"] + GROUPS["Panels"])
     ids = [key for keys in GROUPS.values() for key in keys]
     (BRIEF / "ids.txt").write_text("\n".join(ids) + "\n")
     brief = (SOURCE / "brief.md").read_text()
     for group, keys in GROUPS.items():
-        brief += f'\n## {group} · Pass 617\n\n| Frame | View | Interaction |\n|---|---|---|\n'
+        brief += f'\n## {group} · Pass 618\n\n| Frame | View | Interaction |\n|---|---|---|\n'
         for key in keys:
             title,note,_ = FRAMES[key]
             brief += f'| `{key}` | [{title}](../../artifacts/engineer-designs.html#{key}) | {note} |\n'

@@ -1,4 +1,4 @@
-# Orbyn Engineering · Pass 617
+# Orbyn Engineering · Pass 618
 
 Design reference for the rebuilt desktop workspace. These are illustrative states, not a release or verification record. Open [the gallery](../../artifacts/engineer-designs.html), select a frame, and switch Light, Dark or Dim. Replay restarts the active motion example. Reduce motion and the operating system preference both disable movement. Links simulate navigation without sending data or performing operations.
 
@@ -6,7 +6,7 @@ Regenerate with `python3 kit/build_eng.py` from the repository root. Edit the ge
 
 ## Migration
 
-The main gallery replaces the previous Engineering collection. The second volume now opens Work and preferences. Phase 0 opens Startup and recovery. Crew Designs and Crew Motion are focused views of the same current frames. Legacy anchors with no direct equivalent open the first current frame. Historical snapshots remain in Git.
+The main gallery replaces the previous Engineering collection. The second volume opens Work, preferences, providers and usage. Phase 0 opens Startup and recovery. Crew Designs and Crew Motion are focused views of the same current frames. Legacy anchors with no direct equivalent open the first current frame. Historical snapshots remain in Git.
 
 | Retired structure | Current destination |
 |---|---|
@@ -18,6 +18,32 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Separate Crew setup, activity and status hubs | crew-team, crew-setup and inbox |
 | Settings presets and specialist pages | preferences, project-settings and account |
 
+## Pass 618 · Provider settings, usage, Crew sessions and bot motion
+
+Pass 618 adds 66 tracked frames and keeps every existing frame id stable. The frames were designed before the matching app UI: provider settings and readiness, the four usage readings, the Crew session experience and bot reactions. Every new frame supports Light, Dark and Dim; narrow frames use the 420 px app; motion frames support Replay and Reduce motion.
+
+| Surface | Frames | Where to inspect |
+|---|---|---|
+| Providers | providers-index, provider-deepseek, provider-deepseek-repair, provider-antigravity, provider-codex, provider-claude, provider-pi, provider-opencode, provider-connection-binding, provider-behavior, provider-behavior-variant, provider-antigravity-behavior, provider-config, provider-config-conflict, provider-usage, provider-unknown, provider-readiness-states, provider-readiness-shared, provider-narrow | [Providers gallery](../../artifacts/engineer-designs-2.html#providers-index) |
+| Usage | usage-overview, usage-session, chat-context-usage, usage-cost, usage-limits, usage-limits-providers, usage-billing, usage-coverage, usage-loading, usage-error, usage-overview-narrow | [Usage gallery](../../artifacts/engineer-designs-2.html#usage-overview) |
+| Crew sessions | crew-direct-empty, crew-direct-draft, crew-direct-quote, crew-direct-offline, crew-direct-stopped, crew-direct-narrow, crew-todos-collapsed, crew-todos-expanded, crew-todos-empty, crew-todos-complete, session-panel, session-panel-ten, session-panel-narrow, shared-task, shared-task-states, background-jobs, verification-evidence, crew-monitoring, crew-recovery, crew-deliverables, crew-context, crew-compaction, crew-toolcalls, session-search, crew-outline, crew-history, crew-timeline | [Crew Designs](../../artifacts/crew-designs.html#crew-direct-empty) |
+| Bot motion | bot-motion-assigned, bot-motion-reading, bot-motion-building, bot-motion-waiting, bot-motion-handoff, bot-motion-verified, bot-motion-failure, bot-motion-controls, bot-motion-spec | [Crew Motion](../../artifacts/crew-motion.html#bot-motion-assigned) |
+
+### Provider settings and readiness
+
+Settings → Providers → selected harness has six areas: Runtime, Connections, Models, Behavior, Config and Usage. The left navigation lists the six priority harnesses and the truthful limited adapter. Readiness separates installed, reachable, authenticated, model available and able to start a session, then lists role capabilities (follow-up, steer, stop, resume, skills). The first failing step is named; later steps read Not checked. Locate executable appears only for external providers; DeepSeek Harness is bundled and offers Repair Orbyn only. Codex shows advertised effort values without a hard-coded Medium override; Claude Code keeps prompt modifiers separate from native effort and names its login, backend and resolved model; Pi keeps provider and model paired and preserves Off, Minimal and per-model exclusions; OpenCode covers multiple accounts, per-account controls and prices, explicit credential binding and custom variants; Antigravity shows installed-but-unusable and effort scoped to the model with Unconfirmed readback; the custom adapter claims only declared capabilities. One readiness record is shared by Settings, Crew setup and the chat picker.
+
+### Usage and the four readings
+
+The composer meter is current context occupancy; session usage is cumulative; Limits is remaining quota with a reporting window and reset time; Account billing is the provider’s own statement over its own window. Usage uses Tokens, Cost, Limits and Account billing tabs. Cost prefers a request-reported charge, otherwise a versioned rate card; zero charge differs from missing pricing; unpriced requests are separate; currencies are never combined. Account billing compares local records with a separately authorized organization connection: unmatched external use, delayed data and overlapping sources stay separate and are never added to local estimates or allocated to a bot. Coverage names partial history, unknown splits and unavailable attribution. Existing `usage-narrow` stays as the compact row example.
+
+### Crew sessions
+
+The Chief conversation and each bot conversation are independent panes with separate drafts, scroll, selection and busy states. Opening a bot exposes the recipient selector before typing: Message U2 directly or Ask Chief about U2. With both drafts empty the Chief pane shows a disabled Send and the U2 pane shows Stop U2. Steer, Queue and Continue appear with explicit labels; parked queue items can be edited or removed without starting a run; a stopped bot never redirects to a replacement attempt. To-dos sit above the composer: no items reserve no space; ten items start collapsed as 3 complete · 1 in progress · 6 pending; expanding keeps source order and a second active task updates both rows and the summary. The thread-scoped session panel shows Environment, Workers, Shared tasks and Background jobs in that order: 3 workers, 8 tasks and 12 jobs fold by lowest hidden weight first (Shared tasks then Background jobs), while ten items do not fold. Shared task detail separates brief, planned and actual owner, scope, checks, observed results and blockers; Ready until dispatch confirmed and Completed · Verification unknown are explicit. Monitoring keeps routine recovery in Activity and shows one concise Chief message for a stuck task; recovery cards preserve last durable progress and unsent drafts; explicit deliverables flag changed or missing files; context rows use Available, Included by Orbyn, Confirmed by provider and Unknown; compaction distinguishes committed, unavailable and cancelled; grouped calls count one Read + two Greps + one Glob as four; search, outline, history boundary and timeline reports are separate surfaces.
+
+### Bot motion
+
+Seven proposed reactions keep every bot’s existing shape, colour, eyes and personality. `assigned` (320 ms, once per new assignment), `reading` (600 ms, head lean and two eye scans, settle, no restart per tool event), `building` (480 ms, two dips, phase change only), `waiting` (350 ms, one upward glance, approval and action stay visible), `handoff` (420 ms, both faces visible, layout and scroll preserved), `verified` (450 ms, one hop with smiling eyes, once per verified result, checklist alone insufficient) and `failure` (180 ms quiet settle with a specific recovery action, no celebration, flashing or distress). Subtle, Expressive and Off remain; reduced motion wins and every reaction has a static alternative. Dedupe is event + attempt; timers stop in hidden panes; transforms stay inside fixed slots with zero layout shift; small icons stay static. `bot-motion-spec` maps the current app durations (focus 320 ms, look-up 700 ms timer, send/receive 360 ms, success 180 ms) to the proposed reactions; the existing Run states frames remain the durable-state illustrations.
 ## Desktop quality review
 
 The previous [merged gallery](https://github.com/orbyn-dev/orbyn-designs/blob/c64a2a10/artifacts/engineer-designs.html) provides the before state. These examples show the proposed changes. A gallery link simulates navigation. No preview approves a request, grants trust or writes a file.
@@ -39,9 +65,9 @@ Use ⌘K or Ctrl+K to search, Enter to open the first match and Escape to restor
 
 ## One conversation owner
 
-New chat always starts a Chief of Staff session. Only Chief of Staff receives messages. The Chief of Staff face stays beside the composer before the first message and during the conversation. The saved model and effort in `chief-settings` match the new session. Keep drafting possible while configuration loads or fails. Keep Send unavailable until both values are known and offer a retry and Settings on failure. The historic `chat-solo` URL still shows first send. There is no mode chooser. Earlier side chats remain read-only. Ask Chief of Staff opens the parent draft with the record attached. No action starts a new side chat.
+New chat always starts a Chief of Staff session and the main composer defaults to the Chief. Opening a bot gives that bot its own conversation pane with a visible recipient selector: Message U2 directly or Ask Chief about U2. Direct messages stay in the bot’s conversation and do not wake the Chief; the Chief keeps coordination, leases and the shared plan. The Chief of Staff face stays beside the composer before the first message and during the conversation. The saved model and effort in `chief-settings` match the new session. Keep drafting possible while configuration loads or fails. Keep Send unavailable until both values are known and offer a retry and Settings on failure. The historic `chat-solo` URL still shows first send. There is no mode chooser. Earlier side chats remain read-only. Ask Chief of Staff opens the parent draft with the record attached. No action starts a new side chat.
 
-Open `crew-worker-record` from Activity to review the delegated task, evidence and parent. Ask Chief of Staff brings the review into `chat-chief-context` or `chat-chief-narrow`. Keep the existing parent draft intact, attach the worker and file as removable context and focus the composer. No action sends a message automatically. Worker faces show progress, handoffs and historical evidence only.
+Open `crew-worker-record` from Activity to review the delegated task, evidence and parent. Ask Chief of Staff brings the review into `chat-chief-context` or `chat-chief-narrow`. Keep the existing parent draft intact, attach the worker and file as removable context and focus the composer. No action sends a message automatically. Worker faces show progress, handoffs, direct-conversation presence and historical evidence; reactions follow the Bot motion spec.
 
 ## Interaction contract
 
@@ -53,7 +79,7 @@ In chat-empty, the plus beside an empty project stays visible without hover. In 
 
 Closing the main desktop window hides it. Quitting checks edited tabs in every checkout, including background sessions. Cancel keeps all buffers open. Save all checks revisions, stops on conflict and preserves unsaved work. Discard applies to the listed edits only. Ordinary browser tabs use the browser’s own leave-page warning.
 
-Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Staff, Builder, Designer, Reviewer, QA and Researcher. Motion is additional information. A visible selected face at 28 px or larger can scan, type or inspect after 400 ms. A handoff lasts 360 ms once per new event. Waiting, hidden, historical and reduced-motion states stay still. Keep compact faces at 16 or 24 px legible with static expressions and text. A successful result settles for 180 ms. Failure stays actionable without shaking or looping.
+Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Staff, Builder, Designer, Reviewer, QA and Researcher. Motion is additional information. A visible selected face at 28 px or larger can scan, type or inspect after 400 ms. In the existing Run states frames a handoff lasts 360 ms once per new event and a result settles for 180 ms; the proposed Bot motion reactions set handoff at 420 ms and verified success at 450 ms, to be implemented by the app slice. Waiting, hidden, historical and reduced-motion states stay still. Keep compact faces at 16 or 24 px legible with static expressions and text. Failure stays actionable without shaking or looping.
 
 Reviews and Issues open the first matching record alongside a persistent 228–292 px queue from 1160 px. Preserve the query, filters, selection and scroll. Clear earlier controls as soon as a selection changes. Accept only the current host, tracker, project, item and request. Below 1160 px, Back restores the queue.
 
@@ -75,7 +101,7 @@ Below 320 CSS px at high zoom, let the whole conversation scroll vertically in C
 
 In Reviews, align the empty state and connection notices with the heading, at least 16 px from the list divider. Match this alignment in Issues. On desktop and phone, show “No open pull requests” on an empty Open tab. Reserve “No matching pull requests” for a search or filter. A failed request offers Retry instead.
 
-## Chat · Pass 617
+## Chat · Pass 618
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -108,7 +134,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `chat-long-prompts` | [Long chat · prompt navigation](../../artifacts/engineer-designs.html#chat-long-prompts) | The right edge reveals one vertical control for every prompt. Use the arrow keys to move one prompt at a time. |
 | `chat-git-checking` | [Git · checking repository](../../artifacts/engineer-designs.html#chat-git-checking) | The repository picker stays available while Git checks branches and remotes. Wait for a response before enabling actions. |
 
-## Run states · Pass 617
+## Run states · Pass 618
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -119,7 +145,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-cancelled` | [Stopped](../../artifacts/engineer-designs.html#crew-cancelled) | Keep partial changes available for review. Do not mark them verified. |
 | `crew-verified` | [Verified](../../artifacts/engineer-designs.html#crew-verified) | Present actual successful checks separately from the result. |
 
-## Panels · Pass 617
+## Panels · Pass 618
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -131,7 +157,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `panel-closed` | [Files closed](../../artifacts/engineer-designs.html#panel-closed) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
 | `panel-mismatch` | [Pinned preview](../../artifacts/engineer-designs.html#panel-mismatch) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
 
-## Code · Pass 617
+## Code · Pass 618
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -153,7 +179,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `code-diff-error` | [Source Control](../../artifacts/engineer-designs.html#code-diff-error) | Retain the editor and isolate failures to the active tool. Use distinguishing checkout names. |
 | `code-diff-states` | [Changes](../../artifacts/engineer-designs.html#code-diff-states) | Retain the editor and isolate failures to the active tool. Use distinguishing checkout names. |
 
-## Startup · Pass 617
+## Startup · Pass 618
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -171,7 +197,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `clone` | [Clone repository](../../artifacts/engineer-designs.html#clone) | Confirm the destination before cloning. Resolve trust separately. |
 | `switch-project` | [Switch projects](../../artifacts/engineer-designs.html#switch-project) | Preserve the active checkout and branch context across switches. |
 
-## Crew · Pass 617
+## Crew · Pass 618
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -186,7 +212,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-return-briefing` | [While you were away](../../artifacts/engineer-designs.html#crew-return-briefing) | Open the supporting record from Activity and return to the same run. |
 | `crew-feature-health` | [Feature health](../../artifacts/engineer-designs.html#crew-feature-health) | Open the supporting record from Activity and return to the same run. |
 
-## Settings · Pass 617
+## Settings · Pass 618
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -201,7 +227,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `project-settings` | [Atlas](../../artifacts/engineer-designs.html#project-settings) | Manage the active checkout separately from account defaults. |
 | `account` | [Account and usage](../../artifacts/engineer-designs.html#account) | Show actual capacity and an actionable connection error near model selection. |
 
-## Work · Pass 617
+## Work · Pass 618
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -232,7 +258,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `inbox-resolved` | [Inbox · resolved](../../artifacts/engineer-designs.html#inbox-resolved) | Refresh a stale request without sending a duplicate answer. Move focus to the next item. |
 | `inbox-narrow` | [Inbox · ready](../../artifacts/engineer-designs.html#inbox-narrow) | Wrap long requests without displacing the action. |
 
-## Specialists · Pass 617
+## Specialists · Pass 618
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -243,7 +269,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `launcher` | [Search chats](../../artifacts/engineer-designs.html#launcher) | Resume a specific session, open a file or review a pending request without losing context. |
 | `tray` | [Orbyn Engineering](../../artifacts/engineer-designs.html#tray) | Resume a specific session, open a file or review a pending request without losing context. |
 
-## Providers · Pass 617
+## Providers · Pass 618
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -267,7 +293,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `provider-readiness-shared` | [One readiness record](../../artifacts/engineer-designs.html#provider-readiness-shared) | Settings, Crew setup and the chat picker read the same readiness record per executable, profile, account and host. Every surface shows the same failure, timestamp, capability and next action; one in-flight probe is shared. |
 | `provider-narrow` | [Antigravity · Narrow](../../artifacts/engineer-designs.html#provider-narrow) | Narrow layout keeps the first failing step, the required action and role capabilities reachable. Tabs scroll in one row; readiness steps and facts stack; nothing clips or scrolls sideways. |
 
-## Usage · Pass 617
+## Usage · Pass 618
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -283,7 +309,53 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `usage-overview-narrow` | [Usage · Narrow](../../artifacts/engineer-designs.html#usage-overview-narrow) | Narrow layout: tiles stack two across, long model labels wrap before the value, tabs scroll in one row, and no content clips or scrolls sideways. |
 | `chat-context-usage` | [Session stats and context meter](../../artifacts/engineer-designs.html#chat-context-usage) | The composer carries two different readings: current context occupancy for the next request and cumulative session usage. The session stats footer follows the selected session. Neither is spend, and neither replaces the Usage page. |
 
-## Futures · Pass 617
+## Crew session · Pass 618
+
+| Frame | View | Interaction |
+|---|---|---|
+| `crew-direct-empty` | [Two conversations](../../artifacts/engineer-designs.html#crew-direct-empty) | The Chief conversation and each bot conversation are independent. With both drafts empty, the Chief pane offers only a disabled Send and the U2 pane offers Stop U2. Stop targets only the confirmed U2 attempt. The recipient is visible before typing. |
+| `crew-direct-draft` | [Two conversations · drafts](../../artifacts/engineer-designs.html#crew-direct-draft) | Both panes keep their own draft and busy state. Typing in the U2 pane shows Steer U2 with Queue explicit and Stop reachable separately; Enter matches the visible primary action. Typing in the Chief pane never moves the U2 draft, and the reverse is also true. |
+| `crew-direct-quote` | [Two conversations · quote and attachment](../../artifacts/engineer-designs.html#crew-direct-quote) | Quoting a bot reply to the Chief is explicit and addressed: the quote lands in the Chief draft, while U2 keeps its own draft and its attachment. Changing recipients never moves attachments; image variants regenerate only after a provider change requires it. |
+| `crew-direct-offline` | [Two conversations · Chief offline](../../artifacts/engineer-designs.html#crew-direct-offline) | Direct chat stays available for a reachable, authorized U2 while the Chief is offline. A direct message sends once to U2 without waking the Chief. A Chief-addressed message waits on its own route with durable queue status and is never rerouted. |
+| `crew-direct-stopped` | [Two conversations · stopped bot](../../artifacts/engineer-designs.html#crew-direct-stopped) | A stopped bot keeps its parked queue with edit and remove before dispatch. Continue resumes the same eligible session explicitly; a one-shot child stays read-only. There is no automatic redirect to a replacement attempt and no run starts from inspecting history. |
+| `crew-direct-narrow` | [Two conversations · narrow](../../artifacts/engineer-designs.html#crew-direct-narrow) | Narrow layout switches conversations with the top tabs. The recipient stays visible before typing and on Send; the quote and attachment stay on the direct route; changing recipients never moves attachments. Escape returns focus from the recipient selector to the composer. |
+| `crew-todos-collapsed` | [To-dos · collapsed](../../artifacts/engineer-designs.html#crew-todos-collapsed) | With ten items the dock starts collapsed and shows 3 complete · 1 in progress · 6 pending. Zero-count segments are omitted. The header is the trigger; expanding lists every item in source order. |
+| `crew-todos-expanded` | [To-dos · expanded](../../artifacts/engineer-designs.html#crew-todos-expanded) | Expanded in source order. Starting a second task at 10:43 updates both active rows and the summary without closing or reopening the dock; a polite live region announces the change. Each row states Complete, In progress or Pending in text, not colour alone. |
+| `crew-todos-empty` | [To-dos · no items](../../artifacts/engineer-designs.html#crew-todos-empty) | With no items the dock renders nothing and reserves no space. The composer stays in place when the first item arrives; the shared board and provider steps are never mixed into this list. |
+| `crew-todos-complete` | [To-dos · all complete](../../artifacts/engineer-designs.html#crew-todos-complete) | Finishing every task keeps the completed count: 10 complete. In progress and pending are zero and omitted. The list stays in the composer dock; the shared task list and the Chief plan are separate. |
+| `session-panel` | [Session panel · 3 workers, 8 tasks, 12 jobs](../../artifacts/engineer-designs.html#session-panel) | Thread-scoped session panel in the order Environment, Workers, Shared tasks, Background jobs. Workers put attention first, then running, then waiting, then settled. Full counts stay visible when folded; above ten items the lower-weight section folds first, keeping up to four active rows. Focus or hover a worker for mode, elapsed time and attributable usage; missing values stay Unknown. Escape returns focus to the trigger; switching threads clears the old selection. |
+| `session-panel-ten` | [Session panel · ten items stay open](../../artifacts/engineer-designs.html#session-panel-ten) | At ten activity rows nothing auto-folds: every row stays visible with the same full counts. Above ten, eligible sections fold from the lowest hidden weight, lower section first on ties, keeping up to four active rows; folding stops within the visible budget without hard-truncating rows. |
+| `session-panel-narrow` | [Session panel · narrow](../../artifacts/engineer-designs.html#session-panel-narrow) | Narrow window: the thread-scoped panel opens as a sheet within bounds. Environment, Workers, Shared tasks and Background jobs stack in order; section counts stay visible when folded; the close control sits in the header and Escape returns focus to the trigger that opened it. Switching threads clears the old selection before showing new data. |
+| `shared-task` | [Shared task · Shared controls](../../artifacts/engineer-designs.html#shared-task) | Expanded shared task detail: complete brief, planned versus actual owner, scope, acceptance checks, observed results and blockers. A test command in a brief is an instruction until a result arrives; planned and actual ownership stay separate; task revision and Git revision are different. |
+| `shared-task-states` | [Shared task · ownership and verification states](../../artifacts/engineer-designs.html#shared-task-states) | Ready until dispatch is confirmed, Completed · Verification unknown, race and stale completion, reassignment authority and the difference between task revision and Git revision. Releasing a claim never implies completion. |
+| `background-jobs` | [Background jobs](../../artifacts/engineer-designs.html#background-jobs) | Job rows show status and duration without opening a log stream. Expand to see output, gaps and errors; a nonzero exit is failure; Stop is only for a stoppable job; unlinked jobs stay at thread level. |
+| `verification-evidence` | [Verification evidence](../../artifacts/engineer-designs.html#verification-evidence) | Actual successful checks are shown separately from the result, tied to the current candidate revision. Checklist complete · Verification pending and Completed · Verification unknown are explicit states; a checklist alone is never Verified. |
+| `crew-monitoring` | [Chief monitoring](../../artifacts/engineer-designs.html#crew-monitoring) | Six monitoring conditions with bounded Chief responses: stuck on one to-do, checklist complete with verification pending, unexpected overlap, redistributed work, lost plan after compaction and quota recovery. Routine recovery stays in Activity; one concise Chief message appears when human input or a material plan change is needed. |
+| `crew-recovery` | [Recovery](../../artifacts/engineer-designs.html#crew-recovery) | Restart recovery keeps last durable progress, reconciles unknown writes first, suppresses crash loops and resumes the same attempt explicitly. A recoverable setup card rechecks an existing provider after another window finishes setup, preserves the unsent draft and never reinstalls. |
+| `crew-deliverables` | [Explicit deliverables](../../artifacts/engineer-designs.html#crew-deliverables) | Selected final files presented with producing bot and revision. Moved, missing or changed files are flagged; intermediate logs stay in Activity; no deliverable implies the whole run is verified. |
+| `crew-context` | [Context inclusion · U2](../../artifacts/engineer-designs.html#crew-context) | Per-worker, per-attempt, per-checkpoint context rows with Available, Included by Orbyn, Confirmed by provider and Unknown evidence. Show source, origin, digest and the opaque-provider Context unavailable case; never turn delivery into proof that an instruction was followed. |
+| `crew-compaction` | [Compaction checkpoints](../../artifacts/engineer-designs.html#crew-compaction) | Compaction checkpoint states: covered items and before/after tokens, safe preview, unavailable summary and cancelled compaction. A checkpoint is never a savings claim or a completion indicator; only committed checkpoints count as available summaries. |
+| `crew-toolcalls` | [Grouped tool calls](../../artifacts/engineer-designs.html#crew-toolcalls) | Grouped tool calls by purpose: a mixed program of one Read, two Greps and one Glob counts as four calls; same-activity calls share an activity heading; source is excluded from the count; failures, stopped and denied states stay visible when collapsed. |
+| `session-search` | [Session search](../../artifacts/engineer-designs.html#session-search) | Search the selected session and its workers with attributed results. Jumping never launches a run, preserves draft, selection and scroll, and Escape restores the trigger. Tool output, injected instructions and retries never become human questions. |
+| `crew-outline` | [Question and answer outline](../../artifacts/engineer-designs.html#crew-outline) | Outline of human questions and settled answers with approval and failure markers preserved. Jump to older turns without loading the transcript; never promote injected instructions, retries or tool output into user questions. |
+| `crew-history` | [Worker history boundary](../../artifacts/engineer-designs.html#crew-history) | Default to brief only; explicitly capture selected finished turns for continuation work at dispatch. Never include unfinished turns, later messages, another workspace or inherited authority; resolve policy and skills fresh. |
+| `crew-timeline` | [Timeline checkpoints and progress reports](../../artifacts/engineer-designs.html#crew-timeline) | Timeline checkpoints and progress reports that show what changed since the previous report, what is blocked and which evidence arrived. Preserve bot-local lists; never interrupt every few minutes or create a second board. |
+
+## Bot motion · Pass 618
+
+| Frame | View | Interaction |
+|---|---|---|
+| `bot-motion-assigned` | [Bot motion · Assigned](../../artifacts/engineer-designs.html#bot-motion-assigned) | Assigned a task: eyes brighten, a quick lift and an eager nod in 320 ms, once per new assignment. Subtle and Expressive variants; reduced motion uses a static bright-eyed pose and the assignment row. Preserves each bot’s own shape, colour and eyes. |
+| `bot-motion-reading` | [Bot motion · Reading or searching](../../artifacts/engineer-designs.html#bot-motion-reading) | Reading or searching: head leans toward the work and eyes scan twice in 600 ms, then settle into the focused pose. One reaction per read/search phase; tool events never restart it. Static leaned pose for reduced motion. |
+| `bot-motion-building` | [Bot motion · Building or testing](../../artifacts/engineer-designs.html#bot-motion-building) | Building or testing: two small concentrating dips in 480 ms, only on a meaningful phase change such as edit to build or test. Progress text animates independently; no restart per command or file write. |
+| `bot-motion-waiting` | [Bot motion · Waiting for a person](../../artifacts/engineer-designs.html#bot-motion-waiting) | Waiting for a person: one curious upward glance in 350 ms when an approval or question appears. Keep the approval and action visible; no repeated nudging or looping glance. Static attentive pose for reduced motion. |
+| `bot-motion-handoff` | [Bot motion · Handoff](../../artifacts/engineer-designs.html#bot-motion-handoff) | Handoff: the sender glances toward the recipient and the recipient perks up in 420 ms, only when both faces are visible. Preserve layout and scroll; one paired gesture per transfer. Static faces plus a handoff row for reduced motion. |
+| `bot-motion-verified` | [Bot motion · Verified success](../../artifacts/engineer-designs.html#bot-motion-verified) | Verified success: one small hop with smiling eyes in 450 ms, once per verified result. Checklist completion alone is insufficient; failed, stale or unverified results never celebrate. Static smiling pose for reduced motion; compact icons use a static check mark. |
+| `bot-motion-failure` | [Bot motion · Failure or quota](../../artifacts/engineer-designs.html#bot-motion-failure) | Failure, quota or lost connection: settle quietly in 180 ms and show a specific recovery action. No celebration, flashing or exaggerated distress; no looping failure performance. Static still face with recovery text for reduced motion. |
+| `bot-motion-controls` | [Bot face animations](../../artifacts/engineer-designs.html#bot-motion-controls) | Subtle, Expressive and Off; reduced motion wins. Identities, faces, colours and personalities are preserved. Twenty faces under synthetic load, static small icons, and the validation checks for reactions, load, layout shift and hidden work. |
+| `bot-motion-spec` | [Bot motion specification](../../artifacts/engineer-designs.html#bot-motion-spec) | Complete proposed motion spec: triggers, timings, easing, bounds, guards, dedupe by event and attempt, reduced-motion alternatives and the mapping from the current app reactions. Subtle, Expressive and Off; existing identities preserved. |
+
+## Futures · Pass 618
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -301,7 +373,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-futures-review` | [Review an experiment](../../artifacts/engineer-designs.html#crew-futures-review) | Compare consequences from the current plan. A preview never edits project files. |
 | `crew-futures-narrow` | [Narrow decision](../../artifacts/engineer-designs.html#crew-futures-narrow) | Compare consequences from the current plan. A preview never edits project files. |
 
-## Desktop quality · Pass 617
+## Desktop quality · Pass 618
 
 | Frame | View | Interaction |
 |---|---|---|
