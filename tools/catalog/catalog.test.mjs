@@ -1441,19 +1441,19 @@ test("Pass 625 syncs direct composer attachments and Chief monitoring notice del
 
   // Unsupported: file-only bot, exact landed image alert, no image chip, valid file chip, picker still enabled.
   const uns = frames.get("crew-direct-attachment-unsupported");
-  for (const text of ["File-only bot · image refused", "U3 · Reviewer", "supported:true", "kinds:['file']",
-    "Images can’t be sent to U3: This bot's engine can't take image attachments; it receives files as readable paths.",
+  for (const text of ["File-only bot · image refused", "U2 · Builder", "supported:true", "kinds:['file']",
+    "Images can’t be sent to U2: This bot's engine can't take image attachments; it receives files as readable paths.",
     "This bot's engine can't take image attachments. Attach files instead, or choose a bot that accepts images.",
     "This bot's engine can't take image attachments; it receives files as readable paths.",
     "Attachments can’t be sent to {bot}: {reason}", "focus-trace.log", "File · 18 KB",
-    "Review the dialog diff once the fixture passes.", "Continue U3", "Message U3 directly", "Ask Chief about U3",
+    "Keep the Escape check in the same fixture.", "Continue U2", "Message U2 directly", "Ask Chief about U2",
     "aria-label=\"Attach files\"", "aria-label=\"Remove focus-trace.log\"", "supported:false", "No fake support",
     "No image chip was added", "nothing was uploaded", "primary stays usable", "role=\"alert\""]) {
     assert.ok(uns.includes(text), text);
   }
   assert.doesNotMatch(uns, /keyboard-focus\.png/);
   assert.doesNotMatch(uns, /aria-disabled="true"/);
-  assert.match(uns, /role="alert"><p>Images can’t be sent to U3: This bot's engine can't take image attachments; it receives files as readable paths\.<\/p>/);
+  assert.match(uns, /role="alert"><p>Images can’t be sent to U2: This bot's engine can't take image attachments; it receives files as readable paths\.<\/p>/);
 
   // Error: service failure chip + Retry/Remove, exact landed alert, send disabled, exact limits/pre-enqueue validation.
   const err = frames.get("crew-direct-attachment-error");
@@ -1533,7 +1533,7 @@ test("Pass 625 syncs direct composer attachments and Chief monitoring notice del
   assert.match(brief, /Status: design ahead/);
   assert.match(brief, /W3’s round-16 per-item workflows/);
   assert.match(brief, /no frame was added for them/);
-  for (const text of ["Attach files", "Images can’t be sent to U3: This bot's engine can't take image attachments; it receives files as readable paths.",
+  for (const text of ["Attach files", "Images can’t be sent to U2: This bot's engine can't take image attachments; it receives files as readable paths.",
     "This bot's engine can't take image attachments. Attach files instead, or choose a bot that accepts images.",
     "A direct message can carry up to 10 attachments.", "Images can be up to 10 MiB.", "Files can be up to 50 MiB.",
     "Attachments in one direct message can total up to 80 MiB.", "That attachment is not ready.", "DirectBotAttachment",
