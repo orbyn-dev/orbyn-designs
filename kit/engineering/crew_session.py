@@ -501,7 +501,7 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
     workers_full = (
         sp_row("wait", "U3 · Reviewer", "Needs permission to read fixtures/keyboard.json · 2 min", """<span class="wait">Attention</span>""")
         + sp_row("blue", "U2 · Builder", "Working · Keyboard check · 12 min · Local<br>Checkpoint requested at 10:56 · No answer yet", """<span class="blue">Running</span>""", True)
-        + """<div class="sp-detail-card"><b>U2 · Builder · Attempt 2</b><small>Mode: Local (not isolated) · Elapsed 12 min<br>Attributable usage: 5,800,000 tokens · Context 51%<br>Session cumulative 8,049,685 is not the cost of this attempt. U3’s usage is Unknown.<br>Chief asked for a progress checkpoint at 10:56 (possible stall).<br>Chief note: “Keyboard check has had no progress for 15 minutes; send a checkpoint before continuing.”<br>No answer yet. The worker is still running; nothing was cancelled or stopped.</small></div>"""
+        + """<div class="sp-detail-card"><b>U2 · Builder · Attempt 2</b><small>Mode: Local (not isolated) · Elapsed 12 min<br>Attributable usage: 5,800,000 tokens · Context 51%<br>Session cumulative 8,049,685 is not the cost of this attempt. U3’s usage is Unknown.<br>Chief asked for a progress checkpoint at 10:56 (possible stall).<br>Chief note: “Share what changed so far; no need to stop.”<br>No answer yet. The worker is still running; nothing was cancelled or stopped.</small></div>"""
         + sp_row("", "U4 · Reviewer", "Waiting for U2 · 8 min", "Waiting")
     )
     tasks_full = (
@@ -613,7 +613,7 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         note_html = "".join(n if n.startswith("<") else f"""<p class="job-log-note">{n}</p>""" for n in notes)
         pre = f"""<pre class="job-log-pre" tabindex="0" aria-label="Log of {title}">{lines}</pre>""" if lines else ""
         foot_html = f"""<p class="job-log-foot">{foot}</p>""" if foot else ""
-        return (f"""<div class="job-log" role="region" aria-label="Log panel for {title}"><div class="job-log-head"><div class="job-log-title"><b>Log · {title}</b><span class="pill sm {pill_tone}">{pill}</span><small>{status}</small></div><div class="job-log-actions">{controls}</div></div>{alert}{note_html}{pre}{foot_html}</div>""")
+        return (f"""<div class="job-log" role="region" aria-label="Log panel for {title}"><div class="job-log-head"><div class="job-log-title"><small>{status}</small></div><div class="job-log-actions">{controls}</div></div>{alert}{pre}{foot_html}{note_html}</div>""")
 
     def log_state_table(rows):
         return ("""<div class="pw-table-wrap"><table class="pw-table" aria-label="Job log states"><thead><tr><th scope="col">Phase</th><th scope="col">Status line (exact)</th><th scope="col">Empty / notes</th><th scope="col">Controls</th></tr></thead><tbody>"""
@@ -783,8 +783,8 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
 
     def ck_detail(ack=False):
         if ack:
-            return """<div class="sp-detail-card"><b>U2 · Builder · Attempt 2</b><small>Mode: Local (not isolated) · Elapsed 12 min<br>Attributable usage: 5,800,000 tokens · Context 51%<br>Chief asked for a progress checkpoint at 10:56 (possible stall).<br>Chief note: “Keyboard check has had no progress for 15 minutes; send a checkpoint before continuing.”<br>Acknowledged at 10:59 by worker progress.</small></div>"""
-        return """<div class="sp-detail-card"><b>U2 · Builder · Attempt 2</b><small>Mode: Local (not isolated) · Elapsed 12 min<br>Attributable usage: 5,800,000 tokens · Context 51%<br>Chief asked for a progress checkpoint at 10:56 (possible stall).<br>Chief note: “Keyboard check has had no progress for 15 minutes; send a checkpoint before continuing.”<br>No answer yet. The worker is still running; nothing was cancelled or stopped.</small></div>"""
+            return """<div class="sp-detail-card"><b>U2 · Builder · Attempt 2</b><small>Mode: Local (not isolated) · Elapsed 12 min<br>Attributable usage: 5,800,000 tokens · Context 51%<br>Chief asked for a progress checkpoint at 10:56 (possible stall).<br>Chief note: “Share what changed so far; no need to stop.”<br>Acknowledged at 10:59 by worker progress.</small></div>"""
+        return """<div class="sp-detail-card"><b>U2 · Builder · Attempt 2</b><small>Mode: Local (not isolated) · Elapsed 12 min<br>Attributable usage: 5,800,000 tokens · Context 51%<br>Chief asked for a progress checkpoint at 10:56 (possible stall).<br>Chief note: “Share what changed so far; no need to stop.”<br>No answer yet. The worker is still running; nothing was cancelled or stopped.</small></div>"""
 
     checkpoint_body = (
         """<p class="provider-sub">The checkpoint request is a Chief-origin action on the worker row and worker detail, plus two notice codes; there is no new section and no Chief-only row. A request is never a Stop or Cancel.</p>"""

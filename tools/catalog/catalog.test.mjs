@@ -1262,9 +1262,9 @@ test("Pass 624 syncs checkpoint request/ack, job log tail, Quote to bot and trus
 
   // Job log tailing + skipped + redaction.
   const log = frames.get("crew-job-log");
-  for (const text of ["Log · npm test -- keyboard", "Tailing", "Tailing log · live", "Copy log", "Stop tailing", "Close log",
+  for (const text of ["Tailing log · live", "Copy log", "Stop tailing", "Close log",
     "Earlier log lines were skipped · showing the last 64 KiB.", "Secrets are redacted.", "Hide log", "Show output", "[redacted]",
-    "aria-label=\"Log of npm test -- keyboard\"", "tabindex=\"0\"", "Running · 2 min · U2 attempt 2"]) {
+    "aria-label=\"Log of npm test -- keyboard\"", "aria-label=\"Log panel for npm test -- keyboard\"", "tabindex=\"0\"", "Running · 2 min · U2 attempt 2"]) {
     assert.ok(log.includes(text), text);
   }
   assert.equal((log.match(/>Hide log<\/button>/g) ?? []).length, 1);
@@ -1293,14 +1293,14 @@ test("Pass 624 syncs checkpoint request/ack, job log tail, Quote to bot and trus
   assert.match(states, /aria-label="Job log states"/);
   const logNarrow = frames.get("crew-job-log-narrow");
   assert.match(logNarrow, /class="app narrow"/);
-  for (const text of ["Log · npm test -- keyboard", "Tailing log · live", "Secrets are redacted.", "Earlier log lines were skipped", "Copy log", "Stop tailing", "Close log"]) {
+  for (const text of ["aria-label=\"Log panel for npm test -- keyboard\"", "Tailing log · live", "Secrets are redacted.", "Earlier log lines were skipped", "Copy log", "Stop tailing", "Close log"]) {
     assert.ok(logNarrow.includes(text), text);
   }
 
   // Checkpoint request/ack: worker row line, detail, notices, no Stop/Cancel, honest fallbacks.
   const ck = frames.get("crew-checkpoint-request");
   for (const text of ["Checkpoint requested at 10:56 · No answer yet", "Checkpoint acknowledged at 10:59",
-    "Chief asked for a progress checkpoint at 10:56 (possible stall).", "Chief note:", "No answer yet. The worker is still running; nothing was cancelled or stopped.",
+    "Chief asked for a progress checkpoint at 10:56 (possible stall).", "Chief note: “Share what changed so far; no need to stop.”", "No answer yet. The worker is still running; nothing was cancelled or stopped.",
     "Acknowledged at 10:59 by worker progress.", "Checkpoint requested · U2 · Builder · Shared controls",
     "Checkpoint acknowledged · U2 · Builder · Shared controls", "Checkpoint requested at 10:56 · No answer yet. Work continues and was not cancelled.",
     "Checkpoint acknowledged at 10:59 · Work continues.", "Open conversation", "(quiet worker)", "Checkpoint acknowledged",
