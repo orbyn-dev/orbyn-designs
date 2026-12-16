@@ -490,6 +490,23 @@
 .app .crew-delivery-edit{display:flex;flex-direction:column;gap:5px;flex-basis:100%;margin-top:3px}
 .app .crew-delivery-edit textarea{width:100%;min-height:56px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--main);color:var(--ink);font:inherit;font-size:12px;line-height:1.45}
 .app .crew-delivery-note{color:var(--sub);font-size:11px;line-height:1.45;margin:0 0 6px}
+
+/* Pass 622 · Crew selection needs-choice, Crew settings and narrow gaps */
+.app .field-error{margin:0 0 8px;padding:7px 9px;border:1px solid var(--bad);border-radius:9px;background:var(--removal);color:var(--bad);font-size:12.5px;line-height:1.45;font-weight:600;overflow-wrap:anywhere}
+.app .effort-needs{display:flex;flex-direction:column;gap:3px;min-width:0}
+.app .needs-choice{color:var(--wait);font-size:11px;font-weight:600;line-height:1.35;white-space:nowrap}
+.app .effort-note{color:var(--sub);font-size:10.5px;line-height:1.35;overflow-wrap:anywhere}
+.app .settings-scope{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--side);font-size:12.5px;color:var(--sub);margin:8px 0}
+.app .settings-scope b{color:var(--ink);font-weight:600}
+.app .settings-scope .grow{flex:1}
+.app .settings-scope .value{padding:4px 8px;border:1px solid var(--line);border-radius:7px;background:var(--main);color:var(--ink);font-size:12px;white-space:nowrap}
+.app .settings-sub{color:var(--sub);font-size:12.5px;line-height:1.45;margin:0 0 8px}
+.app .settings-lines{display:grid;border:1px solid var(--line);border-radius:10px;background:var(--main);margin:8px 0;overflow:hidden}
+.app .settings-line{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 11px;border-bottom:1px solid var(--line);font-size:12.5px}
+.app .settings-line:last-child{border-bottom:0}
+.app .settings-line b{display:block;font-weight:600;font-size:12.5px}
+.app .settings-line small{display:block;color:var(--sub);font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+.app .settings-line .value{padding:4px 8px;border:1px solid var(--line);border-radius:7px;background:var(--side);color:var(--ink);font-size:12px;white-space:nowrap}
 .app .dialog-backdrop{position:absolute;inset:0;z-index:6;display:flex;align-items:flex-start;justify-content:center;padding:42px 18px 24px;background:rgba(0,0,0,.28);overflow:auto}
 .app .provider-dialog{width:min(440px,100%);background:var(--main);border:1px solid var(--border);border-radius:14px;box-shadow:var(--composer);padding:14px 16px;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
 .app .provider-dialog h3{margin:0;font-size:16px;letter-spacing:-.02em}

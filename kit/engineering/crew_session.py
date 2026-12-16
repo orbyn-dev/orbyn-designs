@@ -107,11 +107,11 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
     right = pane("builder", "U2 · Builder", "Working · Shared controls · Last activity 10:41 · Attempt 2", u2_transcript,
                  todos=todo_dock(False),
                  composer_html=composer("direct", "Message U2", "Message U2 directly…", u2_draft,
-                                         link("Stop U2", "crew-direct-stopped") + link("Queue for U2", "crew-direct-queue-edit") + link("Steer U2", "crew-direct-draft", "primary"),
+                                         link("Stop U2", "crew-direct-stopped") + link("Queue for U2", "crew-direct-edit") + link("Steer U2", "crew-direct-draft", "primary"),
                                          foot=icon("shield") + """Enter: Steer U2<span class="grow"></span>Queue explicit · Stop separate"""),
                  stats_html=u2_stats, actions=link("History", "crew-direct-stopped"), motion="type")
     page("crew-direct-draft", "Two conversations · drafts",
-         """Both panes keep their own draft and busy state. Typing in the U2 pane shows Steer U2 with Queue explicit and Stop reachable separately; Enter matches the visible primary action. Typing in the Chief pane never moves the U2 draft, and the reverse is also true. Queue for U2 adds a queued direct message that can be edited or removed until it starts; accepted or delivered rows lose the controls, and a removed row reads Declined · Removed before it started. (see crew-direct-queue-edit and crew-direct-queue-removed).""",
+         """Both panes keep their own draft and busy state. Typing in the U2 pane shows Steer U2 with Queue explicit and Stop reachable separately; Enter matches the visible primary action. Typing in the Chief pane never moves the U2 draft, and the reverse is also true. Queue for U2 adds a queued direct message that can be edited or removed until it starts; accepted or delivered rows lose the controls, and a removed row reads Declined · Removed before it started. (see crew-direct-edit and crew-direct-removed; old crew-direct-queue-edit/crew-direct-queue-removed hashes alias them).""",
          two(left, right))
 
     # Explicit quote and attachment routing
@@ -160,87 +160,95 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
          """Direct chat stays available for a reachable, authorized U2 while the Chief is offline. A direct message sends once to U2 without waking the Chief. A Chief-addressed message waits on its own route with durable queue status and is never rerouted.""",
          two(offline_left, offline_right))
 
-    # ---------------------------------------------------------------- Direct-message queue: queued, edit, remove, settled (Pass 621)
+    # ---------------------------------------------------------------- Direct-message queue: queued, edit, remove, settled (Pass 621; ids aligned Pass 622)
     def d_pill(label, tone):
         return f"""<span class="crew-direct-pill {tone}">{label}</span>"""
 
     def delivery(rows):
         return """<div class="crew-delivery" role="list" aria-label="Delivery status" aria-live="polite">""" + rows + "</div>"
 
-    def delivery_row(status, label, tone, text, detail, actions="", editing=None):
+    def delivery_row(status, label, tone, text, detail="", actions="", editing=None):
         act = f"""<span class="crew-delivery-actions">{actions}</span>""" if actions else ""
         edit_html = (f"""<div class="crew-delivery-edit"><textarea aria-label="Edit queued message" rows="2">{editing}</textarea>"""
                      f"""<div class="crew-delivery-actions"><button type="button">Cancel</button><button type="button" class="primary">Save</button></div></div>""") if editing is not None else ""
+        txt = f"""<span class="crew-delivery-text">{text}</span>""" if text else ""
+        small = f"""<small>{detail}</small>""" if detail else ""
         return (f"""<div class="crew-delivery-row" data-status="{status}" role="listitem">{d_pill(label, tone)}"""
-                f"""<span class="crew-delivery-text">{text}</span>{act}<small>{detail}</small>{edit_html}</div>""")
+                f"""{txt}{act}{small}{edit_html}</div>""")
 
     queue_actions = """<button type="button">Edit</button><button type="button">Remove</button>"""
-    QUEUE_BASIS = ("Queued rows are editable and removable only while they wait; accepted, delivered, declined and uncertain rows lose the controls. "
-                   "A removed message is Declined with “Removed before it started.” and never reads delivered; editing or removing a queued message never starts a run.")
+    QUEUE_EDIT_BASIS = ("Aligned with W11 round 12. Queued rows show the waiting prompt with Edit and Remove and “Queued · not sent · editable”; "
+                        "Edit opens an inline textarea with Save and Cancel, Save sends PATCH and replaces the waiting prompt, Cancel restores the row, "
+                        "and an unsaved edit draft persists. Accepted and delivered rows keep their previous rendering and no queue controls; "
+                        "nothing changes before the service answers, refusals refresh the row with the service message, and Park stays deferred.")
+    QUEUE_REMOVED_BASIS = ("Aligned with W11 round 12. A removal performed in another window leaves only the server’s declined row: "
+                           "“Queue · Removed before it started.” / “Declined · Removed before it started.” with no prompt and no Retry — nothing is fabricated. "
+                           "When removed here, the prompt stays in the local persisted entry with Retry under the same durable client id, and Retry re-POSTs it as queued. "
+                           "Uncertain is neither Delivered nor removed; Edit/Remove appear only on queued rows that are still waiting.")
 
     # Stopped bot: queued messages stay editable/removable until they start
     stopped_left = pane("chief", "Chief of Staff", "Idle · Last reply finished · Goal active",
                         chief_transcript + """<p class="say">U2 stopped. Two messages wait in U2’s queue; nothing was sent. Edit or remove them while they are queued; I’ll wait for your decision.</p>""",
                         composer_html=chief_composer(), stats_html=chief_stats)
     stopped_queue = delivery(
-        delivery_row("queued", "Queued", "wait", "Focus the dialog when it opens.", "Send · Queued for U2 · waiting for the bot slot. Edit and Remove are available while queued.", actions=queue_actions)
-        + delivery_row("queued", "Queued", "wait", "Also check Escape returns focus to the trigger.", "Send · Queued for U2 · waiting for the bot slot. Edit and Remove are available while queued.", actions=queue_actions)
-    ) + """<p class="draft-note">A stopped bot keeps queued messages editable and removable until they start. Removing one reads Declined · Removed before it started. and never delivered; editing or removing a queued message never starts a run. Controls disappear once a message is accepted, delivered or removed. A one-shot child stays read-only with no Continue and offers a new linked assignment instead.</p>"""
+        delivery_row("queued", "Queued", "wait", "Also check Escape returns focus to the trigger.", "Queued · not sent · editable", actions=queue_actions)
+        + delivery_row("queued", "Queued", "wait", "Focus the dialog when it opens.", "Queued · not sent · editable", actions=queue_actions)
+    ) + """<p class="draft-note">A stopped bot keeps queued messages editable and removable until they start. Queued rows say “Queued · not sent · editable”; removing one reads Declined · Removed before it started. and never delivered; editing or removing a queued message never starts a run. Controls disappear once a message is accepted, delivered or removed. A one-shot child stays read-only with no Continue and offers a new linked assignment instead.</p>"""
     stopped_right = pane("builder", "U2 · Builder", "Stopped · Changes kept · Attempt 2 · stopped 10:58", u2_transcript,
                          banner="""<div class="pane-banner warn"><span><b>Replacement attempts are never used automatically.</b> This pane stays on U2’s history and its queued messages.</span></div>""",
                          composer_html=composer("direct", "Continue U2", "Continue U2 with a new message…", "",
                                                  link("Ask Chief about history", "crew-direct-stopped") + link("Continue U2", "crew-direct-empty", "primary"),
                                                  extra=stopped_queue,
-                                                 foot=icon("shield") + """Continue resumes this eligible session explicitly<span class="grow"></span>Edit/Remove while queued · one-shot stays read-only"""),
+                                                 foot=icon("shield") + """Stopped or finished · Continue resumes the same eligible session<span class="grow"></span>Edit/Remove while queued · one-shot stays read-only"""),
                          stats_html=u2_stats)
     page("crew-direct-stopped", "Two conversations · stopped bot",
-         """A stopped bot keeps its queued messages with Edit and Remove while they wait. Removing a queued message reads Declined · Removed before it started. and never delivered; editing or removing never starts a run. Continue resumes the same eligible session explicitly; a one-shot child stays read-only. There is no automatic redirect to a replacement attempt and no run starts from inspecting history.""",
+         """A stopped bot keeps its queued messages with Edit and Remove while they wait (“Queued · not sent · editable”). Removing a queued message reads Declined · Removed before it started. and never delivered; editing or removing never starts a run. Continue U2 resumes the same eligible session explicitly; a one-shot child stays read-only. There is no automatic redirect to a replacement attempt and no run starts from inspecting history. Matches W11 round 12.""",
          two(stopped_left, stopped_right))
 
     # Direct queue: inline edit of a queued message; controls gone once accepted/delivered
     queue_edit = delivery(
-        delivery_row("queued", "Queued", "wait", "Also check Escape returns focus to the trigger.", "Send · Queued for U2 · waiting for the bot slot. Edit and Remove are available while queued.", actions=queue_actions)
-        + delivery_row("queued", "Queued", "wait", "", "Send · Queued for U2 · waiting for the bot slot. Edit only while queued; Save replaces the waiting prompt and does not start a run.", editing="Focus the dialog when it opens; keep Escape returning to the trigger.")
-        + delivery_row("accepted", "Accepted", "info", "Check the fixture too.", "Send · Accepted for U2 · waiting for the run to start. Edit and Remove are gone once accepted.")
-        + delivery_row("delivered", "Delivered", "good", "Run the keyboard check first.", "Send · Delivered to U2.")
-    ) + f"""<p class="draft-note">{QUEUE_BASIS}</p>"""
+        delivery_row("delivered", "Delivered", "good", "Steer", "Delivered to U2’s running turn.")
+        + delivery_row("queued", "Queued", "wait", "Also check Escape returns focus to the trigger.", "Queued · not sent · editable", actions=queue_actions)
+        + delivery_row("queued", "Queued", "wait", "", "", editing="Focus the dialog when it opens.")
+        + delivery_row("accepted", "Accepted", "info", "Queue", "Accepted for U2 · waiting for the run to start.")
+    ) + f"""<p class="draft-note">{QUEUE_EDIT_BASIS}</p>"""
     queue_edit_pane = pane("builder", "U2 · Builder", "Working · Shared controls · Last activity 10:43 · Attempt 2", u2_transcript,
                            composer_html=composer("direct", "Message U2", "Message U2 directly…", "Also check the migration notice.",
-                                                   link("Stop U2", "crew-direct-stopped") + link("Queue for U2", "crew-direct-queue-edit") + link("Steer U2", "crew-direct-queue-edit", "primary"),
+                                                   link("Stop U2", "crew-direct-stopped") + link("Queue for U2", "crew-direct-edit") + link("Steer U2", "crew-direct-edit", "primary"),
                                                    extra=queue_edit,
-                                                   foot=icon("shield") + """Direct to U2 · Edit and Remove only while queued<span class="grow"></span>Edit never starts a run"""),
+                                                   foot=icon("shield") + """Direct to U2 · Edit and Remove only while queued<span class="grow"></span>Park is deferred"""),
                            stats_html=u2_stats, motion="type")
-    page("crew-direct-queue-edit", "Direct queue · edit a queued message",
-         """A queued direct message shows status chip Queued, its text, Edit and Remove, and the ack detail “Queued for U2 · waiting for the bot slot.” Edit opens an inline textarea with Save and Cancel; only the waiting prompt changes, and nothing is sent until the message starts. Accepted and Delivered rows keep their status chips and ack details but have no edit or remove controls. Design ahead of the W11 queue UI; the W5 backend shape is PATCH/DELETE only while queued and returns Declined with “Removed before it started.” on removal.""",
+    page("crew-direct-edit", "Direct queue · edit a queued message",
+         """W11 round 12 queued edit: the bot pane shows the landed delivery list. Delivered keeps “Delivered” + “Steer” + the ack detail; a queued row shows the waiting prompt, “Queued · not sent · editable”, Edit and Remove; Edit opens an inline textarea (prefilled from the waiting prompt or the persisted edit draft) with Save and Cancel, where Save sends PATCH and replaces the waiting prompt without starting a run and Cancel restores the row. Accepted keeps “Accepted” + “Queue” + the ack detail and has no queue controls. Refusals surface the service message and refresh the row; nothing changes optimistically. Design id aligned with the landed app preview id; crew-direct-queue-edit remains an alias hash. Park stays deferred with no Park control.""",
          single(queue_edit_pane))
 
     # Direct queue: removed/declined row, uncertain and delivered rows
     queue_removed = delivery(
-        delivery_row("queued", "Queued", "wait", "Run the keyboard check before 11:30.", "Send · Queued for U2 · waiting for the bot slot. Edit and Remove are available while queued.", actions=queue_actions)
-        + delivery_row("declined", "Declined", "bad", "Send · Removed before it started.", "Declined · Removed before it started. Never delivered; the message never started a turn. Edit and Remove are gone.")
-        + delivery_row("uncertain", "Uncertain", "wait", "Also check Escape returns focus.", "Send · Delivery uncertain · the bot may have received it. Check the conversation before sending again.")
-        + delivery_row("delivered", "Delivered", "good", "Check the fixture too.", "Send · Delivered to U2.")
-    ) + """<p class="draft-note">Removed rows read Declined · Removed before it started. and never Delivered; the queue item is gone and the turn never starts. Uncertain is not Delivered and not removed: check the conversation before sending again. Edit/Remove appear only on the queued row.</p>"""
+        delivery_row("delivered", "Delivered", "good", "Steer", "Delivered to U2’s running turn.")
+        + delivery_row("declined", "Declined", "bad", "Queue · Removed before it started.", "Declined · Removed before it started.")
+        + delivery_row("queued", "Queued", "wait", "Also check Escape returns focus to the trigger.", "Queued · not sent · editable", actions=queue_actions)
+        + delivery_row("uncertain", "Uncertain", "wait", "Send", "Delivery uncertain · the bot may have received it. Check the conversation before sending again.")
+    ) + f"""<p class="draft-note">{QUEUE_REMOVED_BASIS}</p>"""
     queue_removed_pane = pane("builder", "U2 · Builder", "Working · Shared controls · Last activity 10:43 · Attempt 2", u2_transcript,
                               composer_html=composer("direct", "Message U2", "Message U2 directly…", "",
-                                                      link("Stop U2", "crew-direct-stopped") + link("Queue for U2", "crew-direct-queue-removed") + link("Steer U2", "crew-direct-queue-removed", "primary"),
+                                                      link("Stop U2", "crew-direct-stopped") + link("Queue for U2", "crew-direct-removed") + link("Steer U2", "crew-direct-removed", "primary"),
                                                       extra=queue_removed,
                                                       foot=icon("shield") + """Direct to U2 · removed messages are declined, never delivered"""),
                               stats_html=u2_stats, motion="type")
-    page("crew-direct-queue-removed", "Direct queue · removed and settled messages",
-         """Removed queued message: Declined chip with “Send · Removed before it started.” and “Declined · Removed before it started. Never delivered; the message never started a turn.” Uncertain keeps its chip and “Delivery uncertain · the bot may have received it…” copy, never Delivered and never removed; Delivered keeps its chip. Edit/Remove appear only on the queued row. Design ahead of the W11 queue UI; W5 retries a declined message under the same client id and resets it to queued.""",
+    page("crew-direct-removed", "Direct queue · removed and settled messages",
+         """W11 round 12 queued remove: a message removed in another window reads “Declined · Queue · Removed before it started.” with “Declined · Removed before it started.” and has no prompt, no Retry and no Edit/Remove; when removed here the prompt stays in the local persisted entry with Retry under the same durable client id, and Retry re-POSTs it as queued. Delivered keeps its chip/action label/ack; Uncertain keeps “Uncertain” + “Send” + “Delivery uncertain · the bot may have received it. Check the conversation before sending again.” and is never treated as delivered or removed. Edit/Remove appear only on queued rows still waiting. Design id aligned with the landed app preview id; crew-direct-queue-removed remains an alias hash.""",
          single(queue_removed_pane))
 
     # Narrow direct conversation
     narrow_switch = ("""<div class="narrow-switch" role="tablist" aria-label="Conversations">"""
                      """<a role="tab" aria-selected="false" href="#crew-direct-narrow">Chief of Staff · idle</a>"""
                      """<a role="tab" aria-selected="true" class="active" href="#crew-direct-narrow">U2 · Builder · working</a></div>""")
-    narrow_delivery = delivery(delivery_row("queued", "Queued", "wait", "Also check Escape returns focus.", "Send · Queued for U2 · waiting for the bot slot. Edit and Remove are available while queued.", actions=queue_actions))
+    narrow_delivery = delivery(delivery_row("queued", "Queued", "wait", "Also check Escape returns focus.", "Queued · not sent · editable", actions=queue_actions))
     narrow_extra = quote_chip + """<span class="attach-chip">focus-trace.png · 240 KB</span>""" + narrow_delivery
     narrow_pane = pane("builder", "U2 · Builder", "Working · Shared controls · Last activity 10:41", u2_transcript,
                        top=narrow_switch, todos=todo_dock(False),
                        composer_html=composer("direct", "Message U2", "Message U2 directly…", "Focus the dialog on open and keep Escape returning to the trigger.",
-                                               link("Stop U2", "crew-direct-stopped") + link("Queue for U2", "crew-direct-narrow") + link("Steer U2", "crew-direct-narrow", "primary"),
+                                               link("Stop U2", "crew-direct-stopped") + link("Queue for U2", "crew-direct-edit") + link("Steer U2", "crew-direct-narrow", "primary"),
                                                extra=narrow_extra,
                                                foot=icon("shield") + """Enter: Steer U2<span class="grow"></span>Recipient visible before typing"""),
                        stats_html=u2_stats + """<p class="draft-note">Chief of Staff draft kept separately. Switching panes preserves drafts, scroll, selection and attachments; opening history never starts a run.</p>""")
@@ -853,3 +861,85 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
     )
     team_page("crew-team-disconnected", "Project Crew · Disconnected",
         """Project Crew → Team tab when the service does not answer: reviewed copy names Disconnected, explains “Can’t reach the Orbyn service”, shows last activity from 10:41 and offers Check again. Offline has no button; unavailable sessions keep Retry. Last-known faces settle once and are never X-eyed; role-card faces stay static; reduced motion keeps them still. Light, Dark and Dim.""", team_disconnected)
+
+    # ---------------------------------------------------------------- Crew setup and settings needs-choice selection (Pass 622)
+    def crew_choice_table(*, with_responsibility=True, width="840"):
+        roles = [
+            ("chief", "Chief of Staff", "Coordinates work", "sonnet-4.6", "needs", False),
+            ("builder", "Builder", "Implements changes", "Provider default · Codex", "High", True),
+            ("reviewer", "Reviewer", "Reviews the diff", "Provider default · Claude SDK", "High", False),
+            ("researcher", "Researcher", "Finds supporting evidence", "Provider default · OpenCode", "Default", False),
+        ]
+        rows = ""
+        for role, name, duty, model, effort, isolated in roles:
+            if effort == "needs":
+                effort_cell = ("""<div class="effort-needs"><span class="cell-select"><span>Choose effort</span></span>"""
+                               """<span class="needs-choice" role="status">Choose effort/model</span>"""
+                               """<span class="effort-note">Legacy value: Extra high — not offered</span></div>""")
+            else:
+                effort_cell = f"""<span class="cell-select"><span>{effort}</span></span>"""
+            iso = (f"""<span class="switch on" role="switch" aria-checked="true" aria-label="Isolated worktree for {name}"></span>"""
+                   if isolated else """<span class="cell-muted">Read-only</span>""")
+            en = f"""<span class="switch on" role="switch" aria-checked="true" aria-label="Enable {name}"></span>"""
+            duty_td = f"<td>{duty}</td>" if with_responsibility else ""
+            rows += (f"""<tr><td><div class="role-cell">{face(role, "", 24, halo=True)}<b>{name}</b></div></td>{duty_td}"""
+                     f"""<td><span class="cell-select"><span>{model}</span></span></td><td>{effort_cell}</td>"""
+                     f"""<td>{iso}</td><td>{en}</td></tr>""")
+        duty_th = "<th scope=\"col\">Responsibility</th>" if with_responsibility else ""
+        return (f"""<div class="team-table-wrap"><table class="team-role-table" aria-label="Team roles"><thead><tr>"""
+                f"""<th scope="col">Role</th>{duty_th}<th scope="col">Model</th><th scope="col">Effort</th>"""
+                f"""<th scope="col">Isolated</th><th scope="col">Enabled</th></tr></thead><tbody>{rows}</tbody></table></div>""")
+
+    choice_callout = (
+        """<div class="callout"><b>Live offered effort options</b><p>For Chief of Staff, <code>sonnet-4.6</code> on Claude SDK offers Provider default, Low, Medium, High, Max and Ultracode. “Extra high” is not among them, so it shows as needs-choice instead of being silently remapped to High or Max. The effort control reads “Choose effort” with the “Choose effort/model” status, and choosing an offered value writes a v2 selection record and clears the status. A bot whose model disappeared from the live list reads “Provider default” with the same “Choose effort/model” status and blocks Save the same way. Ordinary legacy bots with no record keep the six-label picker and migration path.</p></div>"""
+    )
+    choice_save_callout = (
+        """<div class="callout warn"><b>Save is blocked naming the bot</b><p>Save team setup refuses while any enabled bot needs a choice and shows the inline alert “Choose effort/model for Chief of Staff before saving.” No profile write and no v2 record is saved until every blocked bot has a chosen value; a later save failure keeps the draft. Selecting a value saves after the profile save as a v2 record.</p></div>"""
+    )
+
+    setup_choice = (
+        chat_nav(True, destination="crew-team", selected="crew-team")
+        + """<div class="workarea"><div class="team-bar"><span class="sub">Crew</span><span class="sep">/</span><span class="sub">Atlas</span><span class="sep">/</span><strong>Team setup</strong><span class="grow"></span><button type="button">Cancel</button></div>"""
+        + """<div class="team-setup-scroll"><div class="team-setup">"""
+        + """<div class="team-banner">""" + face("chief", "", 28, halo=True)
+        + """<div class="banner-copy"><b>Chief of Staff proposal</b><small>Detected Claude SDK, Codex and OpenCode on this device. Review the suggested roles for Atlas.</small></div>"""
+        + """<div class="banner-actions"><button type="button">Re-scan</button><button type="button" class="primary">Save team setup</button></div></div>"""
+        + """<div class="team-card"><div class="team-card-head"><h3>Team roles</h3><span class="grow"></span><button type="button">+ Add role</button></div>"""
+        + """<div class="team-goal"><b>Goal</b><span>Ship shared notification controls with keyboard access. Checks: tests, keyboard, docs.</span></div>"""
+        + """<p class="field-error" role="alert">Choose effort/model for Chief of Staff before saving.</p>"""
+        + crew_choice_table()
+        + """</div>"""
+        + choice_callout
+        + choice_save_callout
+        + """<div class="controls">""" + link("Crew settings default roster", "crew-settings-needs-choice", "primary") + link("Crew setup readiness", "crew-setup-readiness") + """</div>"""
+        + """</div></div></div>"""
+    )
+    add("Crew", "crew-setup-needs-choice", "Team setup · Needs-choice effort",
+        """Team setup with an unmatched legacy effort: Chief of Staff keeps “Extra high” as needs-choice on sonnet-4.6, the effort control reads “Choose effort” with the “Choose effort/model” status, and the live offered ids are Low, Medium, High, Max and Ultracode (no Extra high). Clicking Save is blocked with the inline alert “Choose effort/model for Chief of Staff before saving.”; no profile or v2 record is saved until a choice is made. A disappeared model shows “Provider default” + the same status and blocks the same way. Light, Dark and Dim.""",
+        setup_choice)
+
+    settings_choice = (
+        chat_nav(True, destination="crew-team", selected="crew-team")
+        + """<div class="workarea"><div class="team-bar"><span class="sub">Crew</span><span class="sep">/</span><strong>Crew settings</strong><span class="grow"></span>""" + link("Back to Crew", "crew-team") + """</div>"""
+        + """<div class="team-setup-scroll"><div class="team-setup">"""
+        + """<p class="settings-sub">Set default team roles and behavior for new threads, or customize individual projects.</p>"""
+        + """<div class="settings-scope"><span>Applying settings for</span><span class="value">All projects</span><span class="pill good">Applies to projects using global defaults</span><span class="grow"></span><span>Choose a specific project to edit a per-project override</span></div>"""
+        + """<div class="settings-lines"><div class="settings-line"><div><b>Default mode for new threads</b><small>New threads start with Crew or a single model. Existing threads keep their current mode.</small></div><span class="value">Chief of Staff (Team)</span></div>"""
+        + """<div class="settings-line"><div><b>Auto-setup new projects</b><small>Let Chief of Staff detect installed providers and propose a team when a project isn’t set up yet.</small></div><span class="value">On</span></div>"""
+        + """<div class="settings-line"><div><b>Bot face animations</b><small>Always respects your system Reduced Motion setting.</small></div><span class="value">Subtle</span></div></div>"""
+        + """<div class="team-card"><div class="team-card-head"><h3>Default team template</h3><span class="grow"></span><small class="provider-sub" style="margin:0">Global default roster · applies to projects using global defaults</small></div>"""
+        + crew_choice_table(with_responsibility=False)
+        + """</div>"""
+        + """<div class="callout"><b>Chief’s default-roster selection</b><p>The default roster edits the global scope through the default-roster selection routes (<code>GET/PUT/DELETE /api/crew/settings/default-roster/bots/{bot_id}/selection</code>). Chief of Staff keeps its legacy “Extra high” as needs-choice: the effort control reads “Choose effort” with “Choose effort/model”, and the live offered ids are Provider default, Low, Medium, High, Max and Ultracode. Choosing one immediately writes a v2 record and clears the status; a refusal (for example an unoffered effort) shows the service message instead of dropping the value; a model or provider change clears the stale view. A project override uses the project selection routes instead.</p></div>"""
+        + choice_callout
+        + """<div class="controls">""" + link("Team setup needs-choice", "crew-setup-needs-choice", "primary") + link("Crew setup readiness", "crew-setup-readiness") + """</div>"""
+        + """</div></div></div>"""
+    )
+    add("Crew", "crew-settings-needs-choice", "Crew settings · Default roster needs-choice",
+        """Crew settings with global scope: “Applying settings for All projects”, badge “Applies to projects using global defaults”, and the Default team template. Chief of Staff’s default-roster row shows the same needs-choice state — “Choose effort” + “Choose effort/model” status and legacy “Extra high” not offered; live offered ids are Provider default, Low, Medium, High, Max and Ultracode. Choosing a live effort immediately PUTs a v2 global default-roster record and clears the status; an unoffered value is refused with the service message instead of being dropped; a project override uses the project routes. Light, Dark and Dim.""",
+        settings_choice)
+
+    crew_page("crew-progress-report-narrow", "Worker Explain · Progress report · narrow",
+        """Narrow 420 px gap for the progress report: the Explain tabs scroll in one row, the Since previous checkpoint card stacks its sections, tool/file/check/blocker/plan rows wrap under their labels (no sideways scroll), the footer stays below, and the recorded timeline remains below the card. Same loaded-records-only derivation, boundary, counts and honest Unknown copy as the desktop frame; if anything does not fit it scrolls vertically only.""",
+        report_shell(timeline_full[:2])
+        + """<div class="controls">""" + link("Progress report (desktop)", "crew-progress-report", "primary") + link("Session panel narrow", "session-panel-narrow") + """</div>""", narrow=True)

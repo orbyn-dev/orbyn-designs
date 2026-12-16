@@ -84,6 +84,8 @@ crew-workspaces-takeover
 crew-reality-compare
 crew-return-briefing
 crew-feature-health
+crew-setup-needs-choice
+crew-settings-needs-choice
 crew-setup-readiness
 crew-setup-readiness-recheck
 crew-setup-readiness-narrow
@@ -132,6 +134,8 @@ tray
 providers-index
 provider-setup-card
 provider-setup-card-rechecked
+provider-setup-card-narrow
+provider-setup-card-rechecked-narrow
 provider-deepseek
 provider-deepseek-repair
 provider-antigravity
@@ -173,8 +177,8 @@ crew-direct-draft
 crew-direct-quote
 crew-direct-offline
 crew-direct-stopped
-crew-direct-queue-edit
-crew-direct-queue-removed
+crew-direct-edit
+crew-direct-removed
 crew-direct-narrow
 crew-todos-collapsed
 crew-todos-expanded
@@ -200,6 +204,7 @@ crew-questions
 crew-history
 crew-progress-report
 crew-timeline
+crew-progress-report-narrow
 bot-motion-assigned
 bot-motion-reading
 bot-motion-building

@@ -8,8 +8,11 @@
   const rail = document.querySelector(".toc");
   const links = [...rail.querySelectorAll("a")];
   let current;
+  // Old queue frame ids stay as aliases of the landed app preview ids.
+  const aliases = { "crew-direct-queue-edit": "crew-direct-edit", "crew-direct-queue-removed": "crew-direct-removed" };
   function display() {
-    const id = location.hash.slice(1);
+    const raw = location.hash.slice(1);
+    const id = aliases[raw] || raw;
     const match = frames.find(frame => frame.id === id);
     if (!match && id && document.body.dataset.subset) {
       location.replace("engineer-designs.html#" + encodeURIComponent(id));

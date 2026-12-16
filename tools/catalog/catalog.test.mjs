@@ -326,7 +326,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   check("Engineer Designs sections", sections.map(({ id }) => id));
   for (const { id, html: frame } of sections) {
     if (!expected.includes(id)) continue;
-    assert.match(frame, /<p>Pass 621\b/, id);
+    assert.match(frame, /<p>Pass 622\b/, id);
     assert.doesNotMatch(frame, /(?:Enable|Disable) for this project|Disable Futures|Keep enabled/i, id);
     if (["crew-futures-entry", "crew-futures-setup", "crew-futures-combine", "crew-futures-history"].includes(id)) {
       assert.match(frame, /Preview experiment/, id);
@@ -371,7 +371,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   assert.ok(toc, "Engineer Designs navigation is missing");
   check("Engineer Designs navigation", Array.from(toc.matchAll(/<a\b[^>]*\shref="#([^"]+)"/g), (m) => m[1]));
   const brief = read("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^## Futures .*Pass 621$/m);
+  assert.match(brief, /^## Futures .*Pass 622$/m);
   check("BRIEF.md interaction rows", tableIds(brief));
   check("ids.txt", read("briefs/engineering-design-match/ids.txt").split(/\r?\n/).map((id) => id.trim()));
 
@@ -392,7 +392,7 @@ test("Engineering gallery, navigation, brief and focused views use one current i
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
   for (const [id, frame] of frames) {
     assert.ok(brief.includes("engineer-designs.html#" + id + ")"), id);
-    assert.match(frame, /<p>Pass 621 ·/);
+    assert.match(frame, /<p>Pass 622 ·/);
     for (const [, dest] of frame.matchAll(/href="#([^"]+)"/g)) assert.ok(frames.has(dest), id + " → " + dest);
   }
   for (const artifact of ["engineer-designs-2", "engineering-phase-0", "crew-motion", "crew-designs"]) {
@@ -848,15 +848,20 @@ test("Pass 620 syncs Questions, Deliverables, provider workspace and usage", () 
   for (const text of ["~/.codex/config.toml changed on disk", "Conflict: model differs", "Not written", "On disk",
     "model = &quot;gpt-6-mini&quot;".replaceAll("&quot;", '"'), "Your preview · not written", "Re-read and compare",
     "Keep my version", "Discard preview", "Restore previous version", "What each action does",
-    "Not recorded by this service", "None yet"]) {
+    "Snapshot written 22:31", "None yet"]) {
     assert.ok(conflict.includes(text), text);
   }
-  assert.match(conflict, /<button type="button" disabled>Restore previous version<\/button>/);
-  assert.match(conflict, /restoring is not offered here and never runs automatically/);
+  assert.match(conflict, /<button type="button">Restore previous version<\/button>/);
+  assert.doesNotMatch(conflict, /disabled>Restore previous version/);
+  assert.match(conflict, /409 config_conflict/);
+  assert.match(conflict, /Person-only and local-only/);
+  assert.match(conflict, /Kept for <b>7 days<\/b>/);
   const recovered = frames.get("provider-config-recovered");
-  for (const text of ["Profile updated atomically", "Prior generation: sha256:codex-disk", "Restoring a prior version isn’t available from this service yet"]) {
+  for (const text of ["Profile updated atomically", "Prior generation: sha256:codex-disk", "A private snapshot of the replaced bytes was written at 22:31",
+    "snapshot now holds the replaced bytes", "restores over generation sha256:codex-9e4b"]) {
     assert.ok(recovered.includes(text), text);
   }
+  assert.match(recovered, /<button type="button">Restore previous version<\/button>/);
   const unsupported = frames.get("provider-config-unsupported");
   for (const text of ["OpenCode keeps its own profile", "Open native configuration", "~/.config/opencode/opencode.json",
     "Orbyn-only defaults are in effect", "Unsupported profile · provider’s own configuration"]) {
@@ -973,20 +978,21 @@ test("Pass 621 syncs the Explain progress report, setup card and direct queue", 
   assert.match(recovered, /data-pw-setup-done="true"/);
 
   // Direct-message queue: inline edit only while queued; controls gone once accepted; removed is Declined, never Delivered.
-  const qEdit = frames.get("crew-direct-queue-edit");
-  for (const text of ["Queued", "Edit", "Remove", "Edit queued message", "Cancel", "Save", "Queued for U2 · waiting for the bot slot.",
-    "Edit only while queued", "Accepted", "Accepted for U2 · waiting for the run to start. Edit and Remove are gone once accepted.",
-    "Delivered to U2.", "Edit and Remove only while queued", "Edit never starts a run"]) {
+  const qEdit = frames.get("crew-direct-edit");
+  for (const text of ["Queued", "Edit", "Remove", "Edit queued message", "Cancel", "Save", "Queued · not sent · editable",
+    "Delivered to U2’s running turn.", "Accepted", "Accepted for U2 · waiting for the run to start.",
+    "Edit and Remove only while queued", "Park is deferred", "unsaved edit draft persists"]) {
     assert.ok(qEdit.includes(text), text);
   }
-  assert.match(qEdit, /<textarea aria-label="Edit queued message" rows="2">Focus the dialog when it opens; keep Escape returning to the trigger\.<\/textarea>/);
+  assert.match(qEdit, /<textarea aria-label="Edit queued message" rows="2">Focus the dialog when it opens\.<\/textarea>/);
   assert.equal((qEdit.match(/>Edit<\/button>/g) ?? []).length, 1);
   assert.equal((qEdit.match(/>Remove<\/button>/g) ?? []).length, 1);
 
-  const qRemoved = frames.get("crew-direct-queue-removed");
-  for (const text of ["Declined", "Send · Removed before it started.", "Declined · Removed before it started. Never delivered; the message never started a turn.",
+  const qRemoved = frames.get("crew-direct-removed");
+  for (const text of ["Declined", "Queue · Removed before it started.", "Declined · Removed before it started.",
     "Uncertain", "Delivery uncertain · the bot may have received it. Check the conversation before sending again.",
-    "Delivered", "Delivered to U2.", "Removed rows read Declined · Removed before it started. and never Delivered", "Edit/Remove appear only on the queued row"]) {
+    "Delivered", "Delivered to U2’s running turn.", "A removal performed in another window",
+    "Retry re-POSTs it as queued", "Edit/Remove appear only on queued rows"]) {
     assert.ok(qRemoved.includes(text), text);
   }
   assert.equal((qRemoved.match(/>Edit<\/button>/g) ?? []).length, 1);
@@ -994,7 +1000,7 @@ test("Pass 621 syncs the Explain progress report, setup card and direct queue", 
 
   const stopped = frames.get("crew-direct-stopped");
   for (const text of ["Queued", "Edit", "Remove", "Continue U2", "Ask Chief about history", "Removed before it started.",
-    "never delivered", "queued messages"]) {
+    "never delivered", "queued messages", "Queued · not sent · editable"]) {
     assert.ok(stopped.includes(text), text);
   }
   assert.doesNotMatch(stopped, /Parked/);
@@ -1002,10 +1008,10 @@ test("Pass 621 syncs the Explain progress report, setup card and direct queue", 
 
   const narrow = frames.get("crew-direct-narrow");
   assert.match(narrow, /class="app narrow"/);
-  for (const text of ["Queued", "Edit", "Remove", "Queued for U2 · waiting for the bot slot."]) {
+  for (const text of ["Queued", "Edit", "Remove", "Queued · not sent · editable"]) {
     assert.ok(narrow.includes(text), text);
   }
-  assert.match(frames.get("crew-direct-draft"), /crew-direct-queue-edit/);
+  assert.match(frames.get("crew-direct-draft"), /crew-direct-edit/);
 
   // Session panel: Deliverables last, matching W11's landed order.
   const panel = frames.get("session-panel");
@@ -1023,7 +1029,113 @@ test("Pass 621 syncs the Explain progress report, setup card and direct queue", 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
   assert.match(brief, /Pass 621 · Late-surface sync: Timeline progress report, recoverable setup card and direct-message queue/);
   assert.match(brief, /design ahead/i);
-  assert.match(brief, /pending final W5\/W11 shape/i);
+  assert.match(brief, /landed in W11 round 12/);
   assert.match(brief, /Removed before it started\./);
   assert.match(brief, /Recoverable setup card/);
+});
+
+test("Pass 622 syncs needs-choice, restore snapshot, queue ids and narrow gaps", () => {
+  // Crew setup needs-choice: unmatched legacy Extra high, Choose effort + status, Save blocked with inline alert naming the bot.
+  const setup = frames.get("crew-setup-needs-choice");
+  for (const text of ["Team setup", "Save team setup", "Add role", "Choose effort", "Choose effort/model", "Legacy value: Extra high — not offered",
+    "Extra high", "Provider default, Low, Medium, High, Max and Ultracode", "Save is blocked naming the bot",
+    "No profile write and no v2 record is saved", "A bot whose model disappeared from the live list", "sonnet-4.6"]) {
+    assert.ok(setup.includes(text), text);
+  }
+  assert.match(setup, /<p class="field-error" role="alert">Choose effort\/model for Chief of Staff before saving\.<\/p>/);
+  assert.match(setup, /<span class="needs-choice" role="status">Choose effort\/model<\/span>/);
+  assert.match(setup, /<span class="cell-select"><span>Choose effort<\/span><\/span>/);
+  assert.match(setup, /aria-label="Team roles"/);
+
+  // Crew settings global default-roster selection state.
+  const settings = frames.get("crew-settings-needs-choice");
+  for (const text of ["Crew settings", "Applying settings for", "All projects", "Applies to projects using global defaults",
+    "Default team template", "Global default roster", "Chief’s default-roster selection",
+    "GET/PUT/DELETE /api/crew/settings/default-roster/bots/{bot_id}/selection",
+    "Choose effort", "Choose effort/model", "Legacy value: Extra high — not offered", "immediately writes a v2 record",
+    "A project override uses the project selection routes instead", "Default mode for new threads"]) {
+    assert.ok(settings.includes(text), text);
+  }
+  assert.match(settings, /<span class="needs-choice" role="status">Choose effort\/model<\/span>/);
+  assert.match(settings, /aria-label="Team roles"/);
+
+  // Narrow gaps: progress report and narrow setup card states.
+  const reportNarrow = frames.get("crew-progress-report-narrow");
+  assert.match(reportNarrow, /class="app narrow"/);
+  for (const text of ["Since previous checkpoint", "Loaded records only", "3 calls", "1 passed · 1 failed",
+    "Approval pending · Run cargo test -p orbyn-core approval", "Worker plan changes", "Bot-local to-dos only",
+    "never interrupts the run and is not a second board", "Conversation compacted"]) {
+    assert.ok(reportNarrow.includes(text), text);
+  }
+  const setupNarrow = frames.get("provider-setup-card-narrow");
+  assert.match(setupNarrow, /class="app narrow"/);
+  for (const text of ["Recoverable setup card · Antigravity", "Needs recheck", "Locate executable", "Antigravity · External CLI",
+    "First failing step: <b>Installed</b>", "Use Antigravity", "Open Antigravity", "Draft preservation across Recheck"]) {
+    assert.ok(setupNarrow.includes(text), text);
+  }
+  assert.ok(setupNarrow.includes("wait for Recheck"));
+  assert.ok(setupNarrow.includes("ready providers such as Codex keep their actions enabled"));
+  const recheckedNarrow = frames.get("provider-setup-card-rechecked-narrow");
+  assert.match(recheckedNarrow, /class="app narrow"/);
+  for (const text of ["Ready", "Another window finished setting up Antigravity. Installed completed at 22:03.",
+    "Antigravity · External CLI", "Use Antigravity", "Open Antigravity", "Draft preservation across Recheck"]) {
+    assert.ok(recheckedNarrow.includes(text), text);
+  }
+  assert.ok(recheckedNarrow.includes("enabled without a reload"));
+  assert.match(recheckedNarrow, /data-pw-setup-done="true"/);
+
+  // Provider config: Restore previous version enabled with snapshot time/hash, bounded retention, Person-only and stale-generation conflict.
+  const config = frames.get("provider-config");
+  for (const text of ["Previous version · snapshot available", "Written 22:31", "sha256 7c1e…9a2d",
+    "restores over generation sha256:codex-7f3a", "Kept for <b>7 days</b>", "One private snapshot per profile",
+    "Restore is Person-only and local-only", "409 config_conflict", "409 config_locked", "404 no_previous_version",
+    "422 previous_unreadable", "it never runs automatically", "confirm names 22:31"]) {
+    assert.ok(config.includes(text), text);
+  }
+  assert.match(config, /<button type="button">Restore previous version<\/button>/);
+  assert.doesNotMatch(config, /disabled>Restore previous version/);
+  assert.doesNotMatch(config, /Not recorded by this service/);
+
+  const conflict = frames.get("provider-config-conflict");
+  for (const text of ["Snapshot written 22:31 · sha256:7c1e…9a2d · restores over generation sha256:codex-disk",
+    "Previous version · restore available after Re-read", "Restore is Person-only and local-only",
+    "confirmation names 22:31", "409 config_conflict", "409 config_locked", "404 no_previous_version",
+    "422 previous_unreadable", "A successful restore removes the snapshot", "never runs automatically",
+    "Re-read and compare", "Keep my version", "Discard preview"]) {
+    assert.ok(conflict.includes(text), text);
+  }
+  assert.match(conflict, /<button type="button">Restore previous version<\/button>/);
+  assert.doesNotMatch(conflict, /disabled>Restore previous version/);
+  assert.doesNotMatch(conflict, /restoring is not offered here/);
+
+  const recovered = frames.get("provider-config-recovered");
+  for (const text of ["A private snapshot of the replaced bytes was written at 22:31 (sha256:7c1e…9a2d)",
+    "Snapshot", "restores over generation sha256:codex-9e4b", "snapshot now holds the replaced bytes",
+    "Previous version · snapshot available", "409 config_conflict", "Person-only and local-only"]) {
+    assert.ok(recovered.includes(text), text);
+  }
+  assert.match(recovered, /<button type="button">Restore previous version<\/button>/);
+  assert.doesNotMatch(recovered, /disabled>Restore previous version/);
+  assert.doesNotMatch(recovered, /Restore previous version stays disabled|restore not available/);
+  assert.match(frames.get("provider-config-unsupported"), /No snapshot/);
+
+  // Queue frames now use the landed app preview ids; old ids are gallery aliases, not frames.
+  assert.ok(frames.has("crew-direct-edit"));
+  assert.ok(frames.has("crew-direct-removed"));
+  assert.equal(frames.has("crew-direct-queue-edit"), false);
+  assert.equal(frames.has("crew-direct-queue-removed"), false);
+  assert.ok(engineering.includes('"crew-direct-queue-edit": "crew-direct-edit"'));
+  assert.ok(engineering.includes('"crew-direct-queue-removed": "crew-direct-removed"'));
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n");
+  assert.ok(ids.includes("crew-direct-edit") && ids.includes("crew-direct-removed"));
+  assert.ok(!ids.includes("crew-direct-queue-edit") && !ids.includes("crew-direct-queue-removed"));
+  assert.match(frames.get("crew-direct-edit"), /Queued · not sent · editable/);
+  assert.match(frames.get("crew-direct-removed"), /Queue · Removed before it started\./);
+
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /Pass 622 · Needs-choice selection, Restore previous version and queue-id alignment/);
+  assert.match(brief, /design ahead pending the final W10 route shape/i);
+  assert.match(brief, /crew-direct-queue-edit. and .crew-direct-queue-removed. remain as gallery hash aliases/);
+  assert.match(brief, /Choose effort\/model for Chief of Staff before saving\./);
+  assert.match(brief, /crew-progress-report-narrow/);
 });

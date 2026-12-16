@@ -195,6 +195,33 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
     fix("provider-setup-card-rechecked", "Antigravity · Setup card after Recheck",
         """The same mounted recoverable setup card after Recheck sees another window’s installation: pill Ready, “Another window finished setting up Antigravity. Installed completed at 22:03. The existing provider actions are enabled; open or use Antigravity from the list. Your unsent draft is kept and no second installation is started.” Recheck remains; Antigravity’s Use and Open are enabled without a reload or automatic write. Unsaved Config/Behavior/Connections drafts survive Recheck. Light, Dark and Dim.""", setup_done_page)
 
+    setup_waiting_row = ("""<div class="pw-box"><b>Antigravity · External CLI</b><p>Runtime <b>Not found</b> · Readiness <b>Not ready</b> · Account — · Default model —</p>"""
+                          """<p>First failing step: <b>Installed</b>. <b>Use Antigravity</b> and <b>Open Antigravity</b> wait for Recheck; ready providers such as Codex keep their actions enabled.</p>"""
+                          """<div class="pw-tags"><span class="pill wait">Needs recheck</span><span class="pill muted">Installed</span></div></div>""")
+    setup_waiting_narrow = (
+        index_intro
+        + index_note
+        + setup_waiting
+        + setup_waiting_row
+        + draft_note
+        + controls(("After Recheck", "provider-setup-card-rechecked-narrow", "primary"), ("All providers", "providers-index"))
+    )
+    fix("provider-setup-card-narrow", "Antigravity · Setup card · narrow",
+        """Narrow 420 px gap for the recoverable setup card: the card stacks its header pills, failing step and detail, Locate executable and Recheck; the Antigravity row collapses to a compact facts box with Use/Open waiting for Recheck. Draft preservation and no second installation stay stated; no sideways scroll. Light, Dark and Dim.""", setup_waiting_narrow, narrow=True)
+
+    setup_done_row = ("""<div class="pw-box"><b>Antigravity · External CLI</b><p>Runtime <b>2.4.0 · found</b> · Readiness <b>Ready</b> · Account <b>Signed in · p•••@example.com</b> · Default model <b>antigravity-pro</b> · Effort High</p>"""
+                       """<p><b>Use Antigravity</b> and <b>Open Antigravity</b> are enabled without a reload; Recheck remains.</p><div class="pw-tags"><span class="pill good">Ready</span></div></div>""")
+    setup_done_narrow = (
+        index_intro
+        + index_note
+        + setup_done
+        + setup_done_row
+        + draft_note
+        + controls(("Waiting state", "provider-setup-card-narrow", "primary"), ("All providers", "providers-index"))
+    )
+    fix("provider-setup-card-rechecked-narrow", "Antigravity · Setup card after Recheck · narrow",
+        """Narrow 420 px gap for the recovered setup card: Ready pill, the “Another window finished…” message and Recheck; the Antigravity row collapses to a compact facts box with Use/Open enabled without a reload. Draft preservation and no second installation stay stated; no sideways scroll. Light, Dark and Dim.""", setup_done_narrow, narrow=True)
+
     # ---------------------------------------------------------------- DeepSeek Harness · Runtime and readiness
     deepseek_actions = refresh_models + recheck
     deepseek = (
@@ -605,6 +632,14 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         """Compact project role-defaults editor at the end of Behavior: project selector and layer preview role, a role table (role, provider, saved selection, Remove), and an add-or-replace form for role slug, model and effort. A saved selection the model no longer offers stays preserved and reads Replacement required (here Max on atlas-coder-2); it is never silently downgraded. Turn overrides and pinned assignments stay read-only here.""", role_defaults)
 
     # ---------------------------------------------------------------- Config ownership
+    def snapshot_box(generation, *, title="Previous version · snapshot available", sha="7c1e…9a2d"):
+        return (
+            """<div class="pw-box"><b>""" + title + """</b><p>"""
+            + f"""One private snapshot per profile: the exact bytes Orbyn replaced in the last successful write or reset, including comments and unknown fields. <b>Written 22:31</b> · <b>sha256 {sha}</b> · <b>restores over generation {generation}</b>. Kept for <b>7 days</b>; ignored after that and replaced by the next successful write. """
+            + """<b>Restore is Person-only and local-only</b>: it asks for confirmation naming this snapshot time, re-reads the profile, validates the snapshot and writes atomically. A stale generation returns <b>409 config_conflict</b> and writes nothing; a changed lock returns 409 config_locked; an expired or missing snapshot returns 404 no_previous_version, and a malformed snapshot returns 422 previous_unreadable. A successful restore removes the snapshot; it never runs automatically.</p>"""
+            + """<div class="pw-controls"><button type="button">Restore previous version</button><span class="pw-muted">Person-only · local-only · confirm names 22:31 · one snapshot · 7 days</span></div></div>"""
+        )
+
     def cfg_facts():
         return pw_facts([
             ("Effective source", """Orbyn defaults + profile work"""),
@@ -612,7 +647,8 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
             ("Locks", """None reported"""),
             ("Overrides", """Active profile work overrides base values"""),
             ("Compatibility", """Supported TOML · preview and validate available"""),
-            ("Prior version", """Not recorded by this service"""),
+            ("Prior version", """Snapshot written 22:31 · sha256:7c1e…9a2d · restores over generation sha256:codex-7f3a"""),
+            ("Restore", """Person-only · local-only · confirm names 22:31 · enabled"""),
         ])
 
     config = (
@@ -637,10 +673,12 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
             ("""<b>Model</b><small>model</small>""", """gpt-6-mini""", """<b>gpt-6-max</b>""", """gpt-6-mini""", """<b>gpt-6-max</b>"""),
         ], label="Preview changes")
         + """<div class="pw-tags"><span class="pill sm good">Comments preserved</span><span class="pill sm good">Unknown fields preserved</span></div><div class="pw-controls"><button type="button" class="primary">Apply changes</button><button type="button">Discard preview</button></div></div>"""
-        + callout("Write rules for a supported profile", """Re-read before writing. Detect conflicts and show both versions. Preserve comments and unknown fields. Validate. Write atomically. Recover the prior version on failure. No silent global edits. When editing is unsupported, offer Open native configuration instead and leave the file to the provider.""", "", link("See a conflict", "provider-config-conflict") + link("Unsupported profile", "provider-config-unsupported"))
+        + """<h3 class="pw-h">Previous version</h3>"""
+        + snapshot_box("sha256:codex-7f3a")
+        + callout("Write rules for a supported profile", """Re-read before writing. Detect conflicts and show both versions. Preserve comments and unknown fields. Validate. Write atomically. Recover the prior version on failure. No silent global edits. When editing is unsupported, offer Open native configuration instead and leave the file to the provider. Restore previous version restores the exact prior bytes after a re-read and validation; it is Person-only, never automatic, and a stale generation is refused with 409 config_conflict.""", "", link("See a conflict", "provider-config-conflict") + link("Unsupported profile", "provider-config-unsupported"))
     )
     fix("provider-config", "Codex · Config ownership",
-        """Orbyn-only defaults are the safe default. Deliberately edit a supported Codex profile through managed-key fields and a preview table; preserve comments and unknown fields, validate, write atomically and recover the prior version. Open profile file is disabled with the reason; the prior version is not recorded by this service.""", config)
+        """Orbyn-only defaults are the safe default. Deliberately edit a supported Codex profile through managed-key fields and a preview table; preserve comments and unknown fields, validate, write atomically and recover the prior version. A previous-version snapshot is available (written 22:31 · sha256 7c1e…9a2d · restores over generation sha256:codex-7f3a; one snapshot per profile, 7-day retention). Restore previous version is enabled and Person-only/local-only, asks for confirmation naming the snapshot time, re-reads/validates, and refuses a stale generation with 409 config_conflict; it never runs automatically. Open profile file stays disabled with the reason. Design ahead pending the final W10 restore route shape.""", config)
 
     # ---------------------------------------------------------------- Config conflict, recovery and unsupported profile
     conflict = (
@@ -655,36 +693,40 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
             ("Your preview", """Kept · not written"""),
             ("Comments", """Preserved"""),
             ("Unknown fields", """Preserved · never echoed"""),
-            ("Prior version", """Not recorded by this service"""),
+            ("Prior version", """Snapshot written 22:31 · sha256:7c1e…9a2d · restores over generation sha256:codex-disk"""),
             ("Writes", """None yet"""),
         ])
         + """</div>"""
-        + """<div class="pw-controls"><button type="button" class="primary">Re-read and compare</button><button type="button">Keep my version</button><button type="button" disabled>Restore previous version</button><button type="button">Discard preview</button><span class="pw-muted">Restoring the prior version isn’t available from this service yet; only the prior generation is reported.</span></div>"""
-        + callout("Recover the prior version", """A refused write leaves the profile as it was. The service reports the prior generation after a successful write, but it does not keep a snapshot to restore yet, so restoring is not offered here and never runs automatically.""", "warn")
-        + callout("What each action does", """<b>Re-read and compare</b> re-reads the profile, re-previews against the fresh generation and clears the conflict; nothing is written. <b>Keep my version</b> re-reads and previews, then writes your draft against the fresh generation; it sends no preference write. <b>Discard preview</b> drops the draft and sends nothing. <b>Restore previous version</b> is disabled because the service keeps no snapshot.""", "", link("Config ownership", "provider-config"))
+        + snapshot_box("sha256:codex-disk", title="Previous version · restore available after Re-read")
+        + """<div class="pw-controls"><button type="button" class="primary">Re-read and compare</button><button type="button">Keep my version</button><button type="button">Restore previous version</button><button type="button">Discard preview</button><span class="pw-muted">Restore is Person-only and local-only; confirmation names 22:31; a stale generation returns 409 config_conflict and writes nothing.</span></div>"""
+        + callout("Recover the prior version", """A refused write leaves the profile as it was. A successful write or reset captures one private snapshot of the exact replaced bytes for 7 days, and Restore previous version is enabled when it exists. Restore re-reads the profile first, refuses a stale generation with 409 config_conflict, validates the snapshot and writes atomically; it is Person-only and local-only, asks for confirmation naming the snapshot time, and never runs automatically. After Re-read and compare, the conflict clears against the current generation and the snapshot stays available for the new generation.""", "warn")
+        + callout("What each action does", """<b>Re-read and compare</b> re-reads the profile, re-previews against the fresh generation and clears the conflict; nothing is written. <b>Keep my version</b> re-reads and previews, then writes your draft against the fresh generation; it sends no preference write and captures a snapshot of the replaced bytes. <b>Discard preview</b> drops the draft and sends nothing. <b>Restore previous version</b> restores the exact prior bytes after re-read and validation against expected_generation: a stale generation is refused with 409 config_conflict, a changed lock with 409 config_locked, an expired or missing snapshot with 404 no_previous_version and a malformed snapshot with 422 previous_unreadable. It is Person-only, confirms the snapshot time first, removes the snapshot after success, and never runs automatically.""", "", link("Config ownership", "provider-config"))
     )
     fix("provider-config-conflict", "Codex · Profile conflict",
-        """Re-read before writing. Keep the user’s edits and the file on disk, show both managed-key lines, and state what Re-read and compare, Keep my version, Discard preview and the disabled Restore previous version each do. Comments and unknown fields stay untouched; no write happens on a conflict; the prior version is not recorded.""", conflict)
+        """Re-read before writing. Keep the user’s edits and the file on disk, show both managed-key lines, and state what Re-read and compare, Keep my version, Discard preview and the enabled Restore previous version each do. Restore previous version is enabled with the previous snapshot described: written 22:31 · sha256:7c1e…9a2d · restores over generation sha256:codex-disk; one snapshot per profile, 7-day retention; Person-only and local-only with a confirmation naming the snapshot time; stale generation → 409 config_conflict; expired/missing → 404; malformed → 422; a successful restore removes the snapshot and never runs automatically. Comments and unknown fields stay untouched; no write happens on a conflict. Design ahead pending the final W10 restore route shape.""", conflict)
 
     recovered = (
         head("CX", """External CLI · 0.14.2 · Local service on this Mac""", "Ready", "good", recheck)
         + tabs("Config")
-        + callout("Profile updated atomically", """The profile was updated atomically. Prior generation: sha256:codex-disk. Restoring a prior version isn’t available from this service yet.""", "ok")
+        + callout("Profile updated atomically", """The profile was updated atomically. Prior generation: sha256:codex-disk. A private snapshot of the replaced bytes was written at 22:31 (sha256:7c1e…9a2d); Restore previous version is enabled for 7 days and is Person-only.""", "ok")
         + pw_facts([
             ("Effective source", """Orbyn defaults + profile work"""),
             ("Effective model", """gpt-6-max"""),
             ("Reasoning effort", """medium"""),
-            ("Prior generation", """sha256:codex-disk · restore not available from this service yet"""),
+            ("Prior generation", """sha256:codex-disk · snapshot now holds the replaced bytes"""),
+            ("Snapshot", """written 22:31 · sha256:7c1e…9a2d · restores over generation sha256:codex-9e4b"""),
             ("Writes", """1 managed key applied against generation sha256:codex-disk"""),
         ])
         + pw_table(("Key", "Profile before", "Profile after", "Effective before", "Effective after"), [
             ("""<b>Model</b><small>model</small>""", """gpt-6-mini""", """<b>gpt-6-max</b>""", """gpt-6-mini""", """<b>gpt-6-max</b>"""),
         ], label="Applied changes")
-        + """<p class="pw-muted">Comment and unknown-field preservation are reported by the service; unknown fields are never echoed. A new preview reads the profile again at its new generation. Restoring the prior version stays disabled until the service keeps a snapshot.</p>"""
-        + callout("Conflict cleared", """After Re-read and compare, the conflict is cleared and the preview is prepared against the current profile. After Keep my version, the draft is written against the fresh generation and the prior generation is reported; no preference write is sent.""", "", link("Back to config ownership", "provider-config", "primary") + link("See a conflict", "provider-config-conflict"))
+        + """<h3 class="pw-h">Previous version</h3>"""
+        + snapshot_box("sha256:codex-9e4b")
+        + """<p class="pw-muted">Comment and unknown-field preservation are reported by the service; unknown fields are never echoed. A new preview reads the profile again at its new generation. The snapshot restores the replaced bytes over generation sha256:codex-9e4b; a stale generation is refused with 409 config_conflict and a successful restore removes the snapshot.</p>"""
+        + callout("Conflict cleared", """After Re-read and compare, the conflict is cleared and the preview is prepared against the current profile. After Keep my version, the draft is written against the fresh generation, the prior generation is reported and a snapshot of the replaced bytes is kept for 7 days; restore is Person-only and never automatic.""", "", link("Back to config ownership", "provider-config", "primary") + link("See a conflict", "provider-config-conflict"))
     )
     fix("provider-config-recovered", "Codex · Profile updated",
-        """Conflict-resolved state after Keep my version: the profile is updated atomically, the prior generation is reported, the restore control stays unavailable because no snapshot exists, and unknown fields are never echoed. Re-read and compare clears a conflict by re-reading and re-previewing without writing.""", recovered)
+        """Conflict-resolved state after Keep my version: the profile is updated atomically, the prior generation is reported, and a private snapshot of the replaced bytes (written 22:31 · sha256:7c1e…9a2d) is kept for 7 days, so Restore previous version is enabled and Person-only/local-only with a confirmation naming the snapshot time, re-read/validation over generation sha256:codex-9e4b and a stale-generation 409 config_conflict. Unknown fields are never echoed. Re-read and compare clears a conflict by re-reading and re-previewing without writing. Design ahead pending the final W10 restore route shape.""", recovered)
 
     unsupported = (
         head("OC", """External server · 2.2.5 · Local service on this Mac""", "Ready", "good", recheck)
@@ -698,7 +740,7 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
             ("Locks", """Not managed by Orbyn"""),
             ("Overrides", """Provider’s own configuration"""),
             ("Compatibility", """Unsupported profile · provider’s own configuration"""),
-            ("Prior version", """Not recorded by this service"""),
+            ("Prior version", """No snapshot · Orbyn never edits an unsupported profile"""),
         ])
         + pw_table(("Key", "Effective", "Source", "Orbyn default", "Profile value", "Overridden or locked"), [
             ("""<b>Model</b><small>model</small>""", """<b>atlas-coder-2</b>""", """Orbyn default""", """atlas-coder-2""", """Provider-owned""", """—"""),
