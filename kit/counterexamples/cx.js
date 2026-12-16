@@ -26,7 +26,11 @@
     const open = document.querySelector(".app.drawer-open");
     if (!open) return;
     open.classList.remove("drawer-open");
-    open.querySelector("[data-drawer]")?.focus();
+    const trigger = open.querySelector("[data-drawer]");
+    if (trigger) {
+      trigger.setAttribute("aria-expanded", "false");
+      trigger.focus();
+    }
   });
 
   // Replays. Each timeline owns its frame set; pair panes share one timeline.
@@ -53,7 +57,7 @@
     function paint(index) {
       frame = Math.max(0, Math.min(last, index));
       for (const screen of screens) screen.hidden = Number(screen.dataset.frame) !== frame;
-      for (const tick of ticks) tick.classList.toggle("on", Number(tick.dataset.tick) === frame);
+      for (const tick of ticks) tick.classList.toggle("on", Number(tick.dataset.cxTick) === frame);
       const current = data[frame];
       if (pill) { pill.className = "cx-pill " + current.tone; pill.textContent = current.label; }
       if (text) text.innerHTML = current.html;

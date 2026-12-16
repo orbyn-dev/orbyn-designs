@@ -49,7 +49,7 @@ def face(role, motion="", size=24):
 def a(label, target, cls="", glyph=None):
     icon = ic(glyph) if glyph else ""
     cls_attr = f' class="{cls}"' if cls else ""
-    return f'<a{cls_attr} href="#{target}">{icon}{label}</a>'
+    return f'<a{cls_attr} href="#{str(target).lstrip("#")}">{icon}{label}</a>'
 
 
 def btn(label, cls="", glyph=None, aria=None, title=None, attrs="", disabled=False):
@@ -297,9 +297,9 @@ def controls(frames, initial, *, play_label, range_label, reduced=False, focus=F
         '<div class="cx-controls">'
         + f'<button type="button" class="cx-btn cx-play" data-cx-play>{ic("play")}{esc(play_label)}</button>'
         + '<span class="cx-reduce-note">Motion off · step through frames</span>'
-        + f'<button type="button" class="cx-stepbtn" data-cx-prev aria-label="Previous frame" title="Previous frame">{ic("chevron-left")}<span class="cx-step-label">Step back</span></button>'
+        + f'<button type="button" class="cx-stepbtn" data-cx-prev aria-label="Step back" title="Step back">{ic("chevron-left")}<span class="cx-step-label">Step back</span></button>'
         + f'<div class="cx-track"><input type="range" class="cx-range{focus_class}" data-cx-range min="0" max="{len(frames) - 1}" step="1" value="{initial}" aria-label="{esc(range_label)}" aria-valuetext="{esc(valuetext)}"><div class="cx-ticks" aria-hidden="true">{tick_html}</div></div>'
-        + f'<button type="button" class="cx-stepbtn" data-cx-next aria-label="Next frame" title="Next frame"><span class="cx-step-label">Step forward</span>{ic("chevron-right")}</button>'
+        + f'<button type="button" class="cx-stepbtn" data-cx-next aria-label="Step forward" title="Step forward"><span class="cx-step-label">Step forward</span>{ic("chevron-right")}</button>'
         + "</div>"
     )
 
@@ -433,7 +433,7 @@ def stale_card():
     )
 
 
-def provision(role, title, detail, target="#cx-repair", link_label="Repair"):
+def provision(role, title, detail, target="cx-repair", link_label="Repair"):
     return (
         '<div class="cx-provision">' + face(role, "", 24)
         + f'<div><b>{esc(title)}</b><small>{esc(detail)}</small></div>'

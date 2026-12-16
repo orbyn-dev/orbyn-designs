@@ -83,7 +83,7 @@ def frame_finding():
         P.USER
         + chief("I reproduced it. Select #41, then #42, and release #42 first and #41 last. The selected row says #42 while the body still shows #41. It lasted one sampled frame.")
         + card
-        + P.provision("builder", "Repair sent to Builder", "Reviewer checks the same case independently.", "#cx-repair")
+        + P.provision("builder", "Repair sent to Builder", "Reviewer checks the same case independently.", "cx-repair")
     )
     return ('cx-finding', "Finding", "One card in the Chief reply: what broke, the still frame, the check and the next actions. Replay expands in place in the app; here it opens the Replay frame.",
             P.app(content), False)
@@ -147,7 +147,7 @@ def frame_cause():
         P.USER
         + chief("It takes both changes. Change A passes on its own and Change B passes on its own. With both applied, the body shows #41 while #42 is selected.")
         + card
-        + P.provision("builder", "Repair owner: Builder", "Reviewer checks the same case independently.", "#cx-repair")
+        + P.provision("builder", "Repair owner: Builder", "Reviewer checks the same case independently.", "cx-repair")
     )
     return ('cx-cause', "Which changes caused it", "Four runs from the same saved list, replies and clock. Only A + B fails; a passing base rules out pre-existing.",
             P.app(content), False)
@@ -188,7 +188,7 @@ def frame_decided():
         P.USER
         + chief("Saved. While #42 loads, the previous review stays visible with its own label.")
         + card
-        + P.provision("builder", "Repair continues with Builder", "Reviewer still checks the final revision.", "#cx-repair")
+        + P.provision("builder", "Repair continues with Builder", "Reviewer still checks the final revision.", "cx-repair")
     )
     return ('cx-decided', "After you choose", "A choice becomes a check other changes run, and the behavior the person did not choose is named. Only the person can change the rule.",
             P.app(content), False)
@@ -498,10 +498,11 @@ def frame_keyboard():
         "Keyboard and focus",
         "<h3>Focus order in the card</h3>"
         "<ol>"
-        "<li>Play (or Step back and Step forward when motion is reduced).</li>"
+        "<li>Play, then Step back. In reduced motion Play is hidden, so Step back comes first.</li>"
         "<li>The timeline. Arrow keys step one frame; Home and End jump to the ends.</li>"
+        "<li>Step forward.</li>"
         "<li>Fix 1’s Choose button, then Fix 2’s Choose button.</li>"
-        "<li>Accept both, Decide later, Dismiss.</li>"
+        "<li>Accept both, Decide later, Dismiss, then the What this answer saves link.</li>"
         "<li>Then the composer and its own controls.</li>"
         "</ol>"
         "<h3>Keys</h3>"
@@ -515,13 +516,13 @@ def frame_keyboard():
         "</ul>"
         "<h3>Rules</h3>"
         "<ul>"
-        "<li>The ring is the shared 2 px focus ring; this frame shows it on the timeline. Tab next reaches Fix 1’s Choose button.</li>"
+        "<li>The ring is the shared 2 px focus ring; this frame shows it on the timeline. Tab next reaches Step forward, then Fix 1’s Choose button.</li>"
         "<li>Focus never moves on its own. After a choice, the other controls become unavailable and the saved result appears in a status region.</li>"
         "<li>The timeline, Play and the step buttons are native controls; no extra shortcuts replace browser or operating-system ones.</li>"
         "<li>Each screen is a labelled image. The caption, the text version and “The difference in words” carry the same facts, so the replay is never the only way to learn the difference.</li>"
         "</ul>",
     )
-    return ('cx-keyboard', "Keyboard and focus", "Focus order, frame stepping and the decision controls. The ring is shown on the timeline; Tab next reaches Fix 1’s Choose button.",
+    return ('cx-keyboard', "Keyboard and focus", "Focus order, frame stepping and the decision controls. The ring is shown on the timeline; Tab next reaches Step forward, then Fix 1’s Choose button.",
             P.app(content, count=1, decision=1) + notes, False)
 
 
