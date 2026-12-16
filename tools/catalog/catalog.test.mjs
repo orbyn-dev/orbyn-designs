@@ -1860,45 +1860,54 @@ test("Pass 627 aligns held queued prompt under a held/crash-loop task and Pass 6
 });
 
 
+
 test("Pass 628 adds usage per-account breakdown and Accounts section in overview", () => {
-  // Focused Accounts frame (section inside Tokens overview; active Tokens, not a new tab).
+  // Rich-state Accounts frame: W3 landed copy/DOM + rich fixture (fold, EUR, reported, unknown, $0.00, Unavailable, coverage/engine notes).
   const acc = frames.get("usage-accounts");
   assert.match(acc, /role="tab" aria-selected="true"[^>]*>Tokens</);
   for (const text of ["Usage · Accounts", "Accounts", "Tokens and cost by provider account. Each engine family keeps its accounts apart; accounts are never combined across providers or currencies.",
-    "Families", "Accounts", "Currencies", "Coverage notes", "3 accounts", "1,750,000 processed tokens",
-    "USD Estimated", "$1.80", "USD Reported", "$2.10", "EUR Estimated", "€0.75", "50,000 unpriced tokens",
-    "claude-work", "1,200,000", "Reads 600,000", "writes 50,000", "hit 60%", "4 models", "+1 more",
-    "Provider-reported usage", "claude-personal", "€0.75 EUR", "Engine notes", "local scan",
-    "claude-legacy", "50,000 unpriced tokens", "Unpriced", "Unknown attribution", "Codex", "5 accounts", "2,900,000",
-    "codex-ci", "codex-staging", "Unavailable", "not $0.00", "Show all 5 accounts", "Showing 4 of 5 accounts",
-    "OpenCode", "No account breakdown is reported for this engine.", "costs_by_currency", "never combined", "$0.00",
-    "Default account", "No account breakdown is reported for this scope.", "Show fewer accounts", "W3 proposed shape"]) {
+    "Families", "Accounts", "Currencies", "Coverage notes", "Accounts for Claude", "data-engine=\"Claude\"", "data-account=\"claude-work\"",
+    "6,020,000 tokens · 5 accounts · 4 models", "claude-work", "Claude account", "4,250,000", "Input 120,000 · Output 90,000",
+    "4,000,000 read", "96.15% hit · 40,000 write", "Estimated", "$4.25 USD", "Reported", "4 models", "+1 more",
+    "Coverage", "Provider-reported usage", "+1 more", "claude-personal", "1,500,000", "1,000,000 read", "76.92% hit",
+    "€4.80 EUR", "Engine notes", "1 engine note · see Coverage &", "claude-staging", "200,000", "Unavailable",
+    "No rate card or reported charge in this window", "claude-legacy", "50,000 tokens with an unknown split · counted in total, not in input",
+    "Unknown hit", "Unpriced", "50,000 tokens with no rate or reported charge", "Show all 5 accounts", "Showing 4 of 5 accounts",
+    "Estimated $0.00 USD measured zero", "Codex", "4,200,000 tokens · 2 accounts · 1 model", "Accounts for Codex", "codex", "1,800,000",
+    "$2.10 USD", "linux-ws", "2,400,000", "$2.80 USD", "No caveat", "none reported for this account",
+    "OpenCode", "No account breakdown is reported for this engine.", "costs_by_currency", "Currencies are never combined", "$0.00",
+    "Default account", "No account breakdown is reported for this scope.", "Show fewer accounts", "W3 landed copy/DOM", "rich-state component fixture"]) {
     assert.ok(acc.includes(text), text);
   }
   assert.ok(acc.includes("Account</th><th scope=\"col\">Processed tokens</th><th scope=\"col\">Cache</th><th scope=\"col\">Cost</th><th scope=\"col\">Models</th><th scope=\"col\">Coverage"));
+  assert.ok(acc.includes("aria-controls=\"claude-accounts\""));
   assert.ok(!acc.includes("href=\"#usage-accounts\" role=\"tab\""));
 
-  // Narrow Accounts frame.
+  // Narrow rich Accounts frame.
   const accn = frames.get("usage-accounts-narrow");
   assert.match(accn, /class="app narrow"/);
-  for (const text of ["Usage · Accounts · Narrow", "Accounts", "Families", "Claude Code", "claude-work", "claude-personal", "claude-legacy",
-    "Codex", "codex", "linux-ws", "codex-ci", "codex-staging", "Show all 5 accounts", "Showing 4 of 5 accounts",
-    "No account breakdown is reported for this engine.", "Unavailable", "not $0.00", "€0.75 EUR", "4 models", "+1 more",
-    "Engine notes", "Coverage", "Tokens and cost by provider account."]) {
+  for (const text of ["Usage · Accounts · Narrow", "Accounts", "Families", "Claude", "claude-work", "4,250,000", "96.15% hit",
+    "Estimated $4.25 USD", "Reported $4.25 USD", "claude-personal", "€4.80 EUR", "claude-staging", "Unavailable",
+    "No rate card or reported charge in this window", "claude-legacy", "50,000 tokens with an unknown split", "Unpriced",
+    "Show all 5 accounts", "Codex", "codex", "1,800,000", "linux-ws", "2,400,000", "No caveat",
+    "No account breakdown is reported for this engine.", "design proposal for a follow-up CSS change", "usage-table"]) {
     assert.ok(accn.includes(text), text);
   }
 
-  // Existing overview frames gain the same Accounts section + Accounts link; other usage frames unchanged.
+  // Overview default-mock Accounts section + Accounts control at end; other usage frames unchanged.
   const ov = frames.get("usage-overview");
   for (const text of ["Accounts</h3>", "Tokens and cost by provider account. Each engine family keeps its accounts apart; accounts are never combined across providers or currencies.",
-    "Families", "Currencies", "Coverage notes", "Claude Code", "Codex", "OpenCode", "No account breakdown is reported for this engine.",
-    "Show all N accounts", "usage-accounts", ">Accounts</a>", "Four readings stay separate"]) {
+    "Families", "Currencies", "Coverage notes", "Claude", "5,750,000", "2 accounts · 2 models", "USD Estimated $9.50",
+    "Codex", "4,200,000", "USD Estimated $4.90", "OpenCode", "1,100,000", "Grok", "900,000", "Grok Build (Cursor)", "650,000",
+    "Pi", "450,000", "Unpriced 650,000 tokens", "No caveat", "6 families · 8 accounts", "usage-accounts", ">Accounts</a>",
+    "Open composer context meter", "Four readings stay separate"]) {
     assert.ok(ov.includes(text), text);
   }
+  assert.ok(ov.lastIndexOf(">Accounts</a>") > ov.lastIndexOf("Coverage &amp; partial history"));
   const ovn = frames.get("usage-overview-narrow");
   assert.match(ovn, /class="app narrow"/);
-  for (const text of ["Accounts</h3>", "Families", "Claude Code", "Codex", "OpenCode", "Show all 5 accounts",
-    "No account breakdown is reported for this engine.", "usage-accounts", ">Accounts</a>"]) {
+  for (const text of ["Accounts</h3>", "Families", "Claude", "5,750,000", "Codex", "Grok Build (Cursor)", "Unpriced <b>650,000</b> tokens",
+    "usage-accounts", ">Accounts</a>", "Default mock: 6 families · 8 accounts"]) {
     assert.ok(ovn.includes(text), text);
   }
   for (const id of ["usage-cost", "usage-billing", "usage-coverage", "usage-session", "usage-limits", "usage-loading", "usage-error", "chat-context-usage"]) {
