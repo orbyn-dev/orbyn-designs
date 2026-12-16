@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
 <style>
-/* Orbyn Planner native feel, Pass 618 and 619. Static HTML/CSS; edit this file, or copy a frame as the base for a new one.
+/* Orbyn Planner native feel, Pass 618, 619 and 620. Static HTML/CSS; edit this file, or copy a frame as the base for a new one.
    Values follow the Engineering shipped web tokens at 27ddd6529: surfaces, text steps, 6.5 / 7.5 / 8% hairlines,
    selection, soft fills, pill buttons, 14 px menus, 1 px icons. The gallery page and the app frames use separate tokens. */
 *{box-sizing:border-box}
@@ -566,6 +566,207 @@ section.frame{display:flex;flex-direction:column;gap:12px;scroll-margin-top:24px
 .wait-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:34px;border-top:1px solid var(--line);font-size:12.5px}
 .wait-row .k{color:var(--t3);font-size:12px}
 .wait-row b{font-weight:400;color:var(--t1);font-size:12.5px}
+/* ===== Pass 620: Calendar (nf-3) ===== */
+.cv-page{flex:1;min-height:0;display:flex;flex-direction:column;padding-top:44px;overflow:hidden;position:relative}
+.cv-head{display:flex;align-items:center;gap:10px;padding:14px 24px 8px;min-height:48px;flex:none}
+.cv-head h1{font-size:22px;font-weight:500;line-height:28px;letter-spacing:-.015em;margin:0;color:var(--t1);white-space:nowrap}
+.cv-head .page-sub{white-space:nowrap}
+.cv-ctl{display:flex;align-items:center;gap:5px;margin-left:auto;min-width:0}
+.cv-ctl .view-pills{margin:0 3px 0 5px}
+.cv-ctl .vpill{height:28px;padding:0 11px;font-size:12.5px}
+.cv-range{font-size:12px;line-height:18px;color:var(--t3);white-space:nowrap;text-align:center;min-width:76px;padding:0 2px;font-variant-numeric:tabular-nums}
+.cv-calbtn{height:28px;padding:0 9px;font-size:12.5px;color:var(--t2);gap:5px}
+.cv-calbtn .ic{color:var(--t3)}
+.cv-calbtn.on{background:var(--selected);color:var(--t1)}
+.cv-calwrap{position:relative;display:inline-flex}
+.cv-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:20;width:264px;padding:6px 5px 5px;border-radius:14px;border:1px solid var(--line);background:var(--popover);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:var(--shadow-popover);display:flex;flex-direction:column;text-align:left}
+.cv-menu .grp{font-size:11px;font-weight:500;line-height:16px;color:var(--t3);padding:2px 8px 5px}
+.cv-mi{display:flex;align-items:center;gap:8px;height:30px;padding:0 8px;border-radius:8px;font-size:13px;color:var(--t1);text-align:left;background:none;border:0;flex:none}
+.cv-mi:hover{background:var(--hover)}
+.cv-mi .what{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cv-mi .k{margin-left:auto;font-size:11.5px;color:var(--t3);font-weight:400;flex:none}
+.cv-cb{width:16px;height:16px;border-radius:5px;border:1.5px solid var(--line-strong);flex:none;display:inline-grid;place-items:center;color:transparent}
+.cv-cb.on{background:var(--primary);border-color:var(--primary);color:var(--on-accent)}
+.cv-cb .ic{width:11px;height:11px;stroke-width:2.2}
+.cv-mi .sw{width:8px;height:8px;border-radius:999px;flex:none}
+.cv-msep{height:1px;background:var(--line);margin:5px 4px;border:0;flex:none}
+.cv-mi.manage .k{display:inline-flex;color:var(--t3)}
+.cv-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 228px;padding:0 24px 16px;overflow:hidden}
+.cv-body.month,.cv-body.solo{grid-template-columns:minmax(0,1fr)}
+.cv-grid{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+.cv-ghead{display:grid;grid-template-columns:38px repeat(7,minmax(0,1fr));flex:none;height:46px;align-items:center}
+.cv-ghead.day{grid-template-columns:38px 1fr}
+.cv-dh{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:11.5px;line-height:14px;color:var(--t3);min-width:0}
+.cv-dh b{font-size:15px;font-weight:500;line-height:24px;color:var(--t1);display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:999px;font-variant-numeric:tabular-nums}
+.cv-dh.today{color:var(--t1)}
+.cv-dh.today b{background:var(--primary);color:var(--on-accent)}
+.cv-allday{display:grid;grid-template-columns:38px repeat(7,minmax(0,1fr));flex:none;row-gap:3px;padding:1px 0 5px}
+.cv-adl{grid-row:1 / span 2;font-size:10.5px;line-height:12px;color:var(--t3);text-align:right;padding:7px 8px 0 0}
+.cv-adb{min-width:0;padding:0 2px;overflow:visible}
+.cv-adc{min-width:0;padding:0 2px;overflow:visible}
+.cv-chipbar{display:inline-block;height:24px;padding:0 7px;border-left:3px solid;border-radius:6px;background:var(--sunken);color:var(--t1);font-size:11.5px;font-weight:500;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;vertical-align:middle}
+.cv-adc .cv-chipbar{max-width:none}
+.cv-gbody{position:relative;flex:none;height:var(--cgh,520px);overflow:hidden}
+.cv-cols{position:relative;display:grid;grid-template-columns:38px repeat(7,minmax(0,1fr));height:572px}
+.cv-cols.day{grid-template-columns:38px 1fr}
+.cv-hours{display:flex;flex-direction:column}
+.cv-hr{height:52px;flex:none;font-family:var(--mono);font-size:10px;line-height:1;color:var(--t3);text-align:right;padding:4px 8px 0 0;font-variant-numeric:tabular-nums}
+.cv-dcol{position:relative;border-left:1px solid var(--line);min-width:0}
+.cv-dcol.today{background:var(--hover)}
+.cv-slot{height:52px;border-top:1px solid var(--line)}
+.cv-ev{position:absolute;z-index:1;background:var(--sunken);border-left:3px solid var(--c1);border-radius:8px;overflow:hidden;text-align:left;padding:3px 6px;color:var(--t1);cursor:default}
+.cv-ev .et{display:block;font-size:11.5px;font-weight:500;line-height:14.5px}
+.cv-ev .es{display:block;font-size:10.5px;line-height:13.5px;color:var(--t3);margin-top:1px}
+.cv-ev.short{padding:1px 6px;display:flex;align-items:center}
+.cv-ev.short .et{font-size:11px;line-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+.cv-ev.short .es{display:none}
+.cv-cols.day .cv-ev{padding:5px 10px}
+.cv-cols.day .cv-ev .et{font-size:13px;line-height:17px}
+.cv-cols.day .cv-ev .es{font-size:11.5px;line-height:15px;margin-top:1px}
+.cv-cols.day .cv-ev.short{padding:2px 10px}
+.cv-cols.day .cv-ev.short .et{font-size:12.5px;line-height:16px}
+.cv-now{position:absolute;left:0;right:0;height:0;border-top:1.5px solid var(--danger);z-index:2;pointer-events:none}
+.cv-now::before{content:"";position:absolute;left:-3px;top:-4px;width:7px;height:7px;border-radius:999px;background:var(--danger)}
+.cv-side{border-left:1px solid var(--line);padding:1px 0 0 16px;min-width:0;overflow:hidden;display:flex;flex-direction:column}
+.cv-sh{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:500;line-height:18px;color:var(--t1);padding:6px 0 8px}
+.cv-sh span{font-size:12px;font-weight:400;color:var(--t3);font-variant-numeric:tabular-nums}
+.cv-kv{display:flex;align-items:center;justify-content:space-between;height:32px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--t2);flex:none}
+.cv-kv b{font-weight:500;color:var(--t1);font-size:13px;font-variant-numeric:tabular-nums}
+.cv-subh{font-size:11.5px;font-weight:500;line-height:16px;color:var(--t3);padding:14px 0 2px;flex:none}
+.cv-card{display:flex;flex-direction:column;gap:1px;padding:9px 0 10px;border-bottom:1px solid var(--line);flex:none}
+.cv-card .t{font-size:13px;font-weight:500;line-height:18px;color:var(--t1);text-align:left;background:none;border:0;padding:0}
+.cv-card .m{font-size:11.5px;line-height:16px;color:var(--t3)}
+.cv-card .m.amber{color:var(--warn-text)}
+.cv-quiet{font-size:12.5px;line-height:18px;color:var(--t3);padding:8px 0;margin:0}
+.cv-trow{display:flex;align-items:center;gap:8px;height:38px;border-bottom:1px solid var(--line);flex:none;min-width:0}
+.cv-trow .what{flex:1;min-width:0;font-size:12.5px;line-height:18px;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;background:none;border:0;padding:0}
+.cv-trow.done .what{color:var(--t3);text-decoration:line-through;text-decoration-color:var(--t4)}
+.cv-trow .when{font-size:11.5px;color:var(--t3);flex:none;font-variant-numeric:tabular-nums}
+.cv-trow .when.amber{color:var(--warn-text)}
+.cv-aday{display:flex;align-items:center;gap:8px;height:38px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--t1);flex:none;min-width:0}
+.cv-aday .meta{margin-left:auto;font-size:11.5px;color:var(--t3);flex:none}
+.cv-banner{display:flex;align-items:center;gap:9px;margin:0 24px 10px;padding:8px 10px;border-radius:12px;background:var(--danger-soft);color:var(--t1);font-size:12.5px;line-height:18px;flex:none}
+.cv-banner .bi{width:20px;height:20px;border-radius:999px;display:grid;place-items:center;background:var(--main);color:var(--danger);flex:none}
+.cv-banner .bi .ic{width:13px;height:13px}
+.cv-banner .end{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none}
+.cv-banner .btn{height:28px;padding:0 10px;font-size:12.5px}
+.cv-loading{flex:1;display:flex;align-items:flex-start;justify-content:center;padding-top:150px}
+.cv-loading-line{display:inline-flex;align-items:center;font-size:12.5px;line-height:18px;color:var(--t3)}
+.cv-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding-bottom:70px}
+.cv-empty b{font-size:16px;font-weight:500;line-height:22px;letter-spacing:-.01em;color:var(--t1)}
+.cv-month{display:flex;flex-direction:column;flex:1;min-height:0;padding:0 24px 16px;overflow:hidden}
+.cv-mhead{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));height:26px;align-items:center;flex:none}
+.cv-mh{font-size:11.5px;line-height:16px;color:var(--t3);padding-left:9px}
+.cv-mgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.cv-md{display:flex;flex-direction:column;gap:1px;min-width:0;min-height:0;padding:6px 8px 4px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden}
+.cv-n{display:inline-grid;place-items:center;width:21px;height:21px;border-radius:999px;font-size:11.5px;line-height:16px;color:var(--t3);align-self:flex-start;flex:none;font-variant-numeric:tabular-nums}
+.cv-md.out .cv-n{color:var(--t4)}
+.cv-md.today .cv-n{background:var(--primary);color:var(--on-accent);font-weight:500}
+.cv-mchip{display:block;height:17px;padding:0 2px;border-radius:4px;font-size:11px;line-height:17px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;flex:none;background:none;border:0}
+.cv-mchip .sw{display:inline-block;width:6px;height:6px;border-radius:2px;vertical-align:middle;margin:-2px 5px 0 0}
+.cv-mmore{font-size:10.5px;line-height:14px;color:var(--t3);padding:0 2px;text-align:left;background:none;border:0;flex:none}
+.cv-agenda{flex:1;min-height:0;padding:0 24px 16px;overflow:hidden}
+.cv-grp{margin-top:12px}
+.cv-grp:first-child{margin-top:0}
+.cv-gh{display:flex;align-items:center;height:30px;font-size:12.5px;font-weight:500;line-height:18px;color:var(--t1)}
+.cv-arow{display:flex;align-items:center;gap:9px;height:44px;border-bottom:1px solid var(--line);min-width:0}
+.cv-atime{width:44px;flex:none;font-family:var(--mono);font-size:10.5px;color:var(--t3);font-variant-numeric:tabular-nums}
+.cv-adot{width:8px;height:8px;border-radius:999px;flex:none}
+.cv-atitle{flex:1;min-width:0;font-size:13px;line-height:19px;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;background:none;border:0;padding:0}
+.cv-ameta{font-size:12px;line-height:18px;color:var(--t3);flex:none;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cv-arow.on{background:var(--selected);border-radius:8px;padding:0 8px;margin:0 -8px;border-bottom-color:transparent}
+/* Calendar event panel, compact agenda and new-event dialog */
+.cv-compact{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.cv-head.compact{padding:14px 20px 4px;min-height:44px;flex:none}
+.cv-nwbar{display:flex;align-items:center;gap:5px;padding:0 20px 8px;flex:none}
+.cv-nwbar .cv-range{min-width:0}
+.cv-nwbar .view-pills{margin:0 0 0 auto}
+.cv-nwbar .vpill{height:26px;padding:0 8px;font-size:12px}
+.cv-agenda.compact{padding:0 20px 16px;flex:1}
+.cv-agenda.compact .cv-arow{height:40px;gap:8px}
+.cv-agenda.compact .cv-atime{width:40px}
+.cv-agenda.compact .cv-gh{height:28px}
+.cv-agenda.compact .cv-grp{margin-top:8px}
+.tp-head .ev-sw{width:8px;height:8px;border-radius:999px;flex:none}
+.ep-row{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:31px;border-bottom:1px solid var(--line);font-size:13px;flex:none}
+.ep-row>.lbl{flex:none;color:var(--t3)}
+.ep-row .val{display:inline-flex;align-items:center;gap:6px;min-width:0;color:var(--t1);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ep-row .val .ic{color:var(--t3);flex:none}
+.ep-row .val .ev-dot{width:8px;height:8px;border-radius:999px;flex:none}
+.ep-add{margin-top:8px}
+.ep-add .nt-input{height:32px;font-size:12.5px;padding:0 10px}
+.ep-person{display:flex;align-items:center;gap:8px;min-height:34px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--t1);flex:none}
+.ep-person .mail{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ep-person .reply{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--t2);flex:none}
+.ep-person .reply.none{color:var(--t3)}
+.ep-person .reply .ic{color:var(--t3);width:12px;height:12px}
+.ep-person .rm{width:22px;height:22px;border-radius:6px;display:inline-grid;place-items:center;color:var(--t3);flex:none}
+.ep-person .rm .ic{width:12px;height:12px}
+.ep-notes{height:62px;padding:8px 10px;border-radius:10px;border:1px solid var(--btn-border);background:var(--raised);color:var(--t1);font-size:12.5px;line-height:18px;flex:none}
+.event-panel input.tp-title{border:0;background:transparent;padding:0;font-family:inherit;cursor:default}
+.event-panel .tp-foot .btn.ghost{color:var(--t2)}
+.event-panel .tp-foot .btn.ghost:hover{background:var(--hover)}
+.event-panel .tp-foot .btn.ghost.del{color:var(--danger)}
+.event-panel .tp-foot .btn.ghost.del:hover{background:var(--danger-soft)}
+.event-panel .tp-head{padding-bottom:2px}
+.event-panel .tp-head .tp-title{pointer-events:none}
+.event-panel .tp-props{margin-top:4px}
+.ne-dialog{width:480px;max-width:100%;overflow:visible;position:relative}
+.ne-dialog .nt-rows{margin-top:2px}
+.ne-dialog .nt-dot{width:8px;height:8px;border-radius:999px;flex:none}
+.ne-dialog .nt-val .chev{color:var(--t3)}
+.ne-when{position:relative}
+.ne-when .pop{left:0;right:auto;top:calc(100% + 6px);width:324px;padding:11px 12px 12px;display:flex;flex-direction:column;gap:7px}
+.ne-when .when-pop{border-radius:14px}
+.ev-when-pop .rp-time{display:flex;align-items:center;gap:6px}
+.ev-when-pop .rp-time .field{flex:1;min-width:0;height:34px;display:flex;align-items:center;padding:0 10px;border-radius:10px;border:1px solid var(--btn-border);background:var(--main);color:var(--t1);font-size:13px;font-variant-numeric:tabular-nums}
+.ev-when-pop .rp-time .to{color:var(--t3);font-size:12px}
+.ev-when-pop .kv{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:var(--t2);padding:1px 0}
+.ev-when-pop .cal-day{height:26px}
+.ev-when-pop .when-done{margin-top:2px}
+/* Phone Calendar (390 x 730 app area) */
+.p-cal{display:flex;flex-direction:column;flex:1;min-height:0}
+.p-cal-top{display:flex;align-items:center;gap:8px;padding:2px 16px 0;min-height:38px}
+.p-cal-month{display:inline-flex;align-items:center;gap:2px;font-size:22px;font-weight:500;line-height:28px;letter-spacing:-.015em;color:var(--t1)}
+.p-cal-month .ic{color:var(--t3);margin-top:4px}
+.p-cal-today{margin-left:auto;display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:999px;background:var(--chip);color:var(--t2);font-size:12.5px;font-weight:500}
+.p-cal-sub{padding:1px 16px 0;font-size:12px;line-height:17px;color:var(--t3)}
+.p-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:12px 16px 0;flex:none}
+.p-day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:62px;border-radius:14px;background:var(--sunken);color:var(--t2);font-size:11.5px;line-height:14px;position:relative;border:0;padding:0}
+.p-day b{font-size:15px;font-weight:500;line-height:20px;color:var(--t1);font-variant-numeric:tabular-nums}
+.p-day.today:not(.on){box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.p-day.on{background:var(--primary);color:var(--on-accent)}
+.p-day.on b{color:var(--on-accent)}
+.p-day .pd{width:4px;height:4px;border-radius:999px;background:var(--t3);visibility:hidden}
+.p-day .pd.on{visibility:visible}
+.p-day.on .pd{background:var(--on-accent)}
+.p-cal-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:16px 16px 6px;flex:none}
+.p-cal-h b{font-size:13px;font-weight:500;line-height:18px;color:var(--t1)}
+.p-cal-h span{font-size:12px;line-height:17px;color:var(--t3)}
+.p-cal-rows{padding:0 16px;overflow:hidden;flex:none}
+.p-cal-row{display:flex;align-items:center;gap:9px;min-height:48px;border-bottom:1px solid var(--line);font-size:14px;min-width:0}
+.p-cal-row .time{width:40px;flex:none;font-family:var(--mono);font-size:11.5px;color:var(--t3);font-variant-numeric:tabular-nums}
+.p-cal-row .sw{width:8px;height:8px;border-radius:999px;flex:none}
+.p-cal-row .what{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--t1);text-align:left;background:none;border:0;padding:0}
+.p-cal-row .meta{font-size:12.5px;color:var(--t3);flex:none}
+.p-cal-row .check{flex:none}
+.p-cal-empty{padding:16px 16px;margin:0;font-size:13.5px;line-height:20px;color:var(--t3)}
+.p-scrim{position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.32)}
+.p-sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;background:var(--main);border-radius:22px 22px 0 0;padding:10px 16px 16px;box-shadow:0 -10px 32px rgba(0,0,0,.22);display:flex;flex-direction:column}
+.p-grab{width:36px;height:4px;border-radius:999px;background:var(--line-strong);margin:0 auto 10px;flex:none}
+.p-sheet-head{display:flex;align-items:center;justify-content:space-between;height:34px;flex:none}
+.p-sheet-head b{font-size:15px;font-weight:500;line-height:20px;color:var(--t1)}
+.p-sheet-head .icon-btn{width:28px;height:28px}
+.p-sheet-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:8px;text-align:center}
+.p-sheet-dow{height:22px;font-size:10.5px;font-weight:500;color:var(--t3);display:grid;place-items:center}
+.p-sheet-day{height:38px;display:grid;place-items:center;position:relative;font-size:13px;color:var(--t1);border-radius:999px;font-variant-numeric:tabular-nums;background:none;border:0;padding:0}
+.p-sheet-day.out{color:var(--t4)}
+.p-sheet-day.on{background:var(--primary);color:var(--on-accent);font-weight:500}
+.p-sheet-day.today::after{content:"";position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:999px;background:var(--t2)}
+.p-sheet-day.on.today::after{background:var(--on-accent)}
+.p-sheet-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;flex:none}
+.p-sheet-actions .btn{height:38px;width:100%;justify-content:center;display:inline-flex}
+.app .p-cal .p-tabbar{margin-top:auto}
 </style>
 </head>
 <body>
@@ -604,9 +805,9 @@ section.frame{display:flex;flex-direction:column;gap:12px;scroll-margin-top:24px
 <div class="wrap">
   <header class="masthead">
     <div>
-      <p class="eyebrow">Orbyn Planner · Native feel · Pass 618–619</p>
+      <p class="eyebrow">Orbyn Planner · Native feel · Pass 618–620</p>
       <h1>Planner, in the native shell</h1>
-      <p class="lede">Planner native feel in two slices: the shell, shared controls, Lists and Today (Pass 618), then the Tasks surfaces and the remaining Today states (Pass 619), drawn on the Engineering native-feel baseline. Every frame follows the theme switch. Sample data; links do not navigate and nothing is sent.</p>
+      <p class="lede">Planner native feel in three slices: the shell, shared controls, Lists and Today (Pass 618), the Tasks surfaces and the remaining Today states (Pass 619), and the Calendar (Pass 620), drawn on the Engineering native-feel baseline. Every frame follows the theme switch. Sample data; links do not navigate and nothing is sent.</p>
     </div>
     <div class="theme"><span>Theme</span><div class="seg" role="group" aria-label="Theme" id="th">
       <button type="button" data-v="light" aria-pressed="true">Light</button>
@@ -648,6 +849,23 @@ section.frame{display:flex;flex-direction:column;gap:12px;scroll-margin-top:24px
     <li><a href="#nf-today-error">Today error <code>nf-today-error</code></a></li>
     <li><a href="#nf-today-offline">Today offline <code>nf-today-offline</code></a></li>
     <li><a href="#nf-today-sync-failed">Today sync failed <code>nf-today-sync-failed</code></a></li>
+  </ul>
+  <ul class="index index-new" aria-label="Pass 620 frames">
+    <li><a href="#nf-cal-week">Calendar week <code>nf-cal-week</code></a></li>
+    <li><a href="#nf-cal-day">Calendar day <code>nf-cal-day</code></a></li>
+    <li><a href="#nf-cal-month">Calendar month <code>nf-cal-month</code></a></li>
+    <li><a href="#nf-cal-agenda">Agenda <code>nf-cal-agenda</code></a></li>
+    <li><a href="#nf-cal-all-day">All-day and multi-day <code>nf-cal-all-day</code></a></li>
+    <li><a href="#nf-cal-sync-error">Calendar sync error <code>nf-cal-sync-error</code></a></li>
+    <li><a href="#nf-cal-loading">Calendar loading <code>nf-cal-loading</code></a></li>
+    <li><a href="#nf-cal-agenda-empty">Agenda empty <code>nf-cal-agenda-empty</code></a></li>
+    <li><a href="#nf-cal-calendars">Calendars menu <code>nf-cal-calendars</code></a></li>
+    <li><a href="#nf-cal-event-panel">Event panel <code>nf-cal-event-panel</code></a></li>
+    <li><a href="#nf-cal-new-event">New event <code>nf-cal-new-event</code></a></li>
+    <li><a href="#nf-cal-new-event-when">New event when <code>nf-cal-new-event-when</code></a></li>
+    <li><a href="#nf-phone-calendar">Phone calendar <code>nf-phone-calendar</code></a></li>
+    <li><a href="#nf-phone-calendar-month">Phone month picker <code>nf-phone-calendar-month</code></a></li>
+    <li><a href="#nf-phone-calendar-empty">Phone empty day <code>nf-phone-calendar-empty</code></a></li>
   </ul>
   </nav>
 
@@ -3627,10 +3845,1403 @@ section.frame{display:flex;flex-direction:column;gap:12px;scroll-margin-top:24px
       </div>
     </section>
 
+    <section class="frame" id="nf-cal-week">
+      <div class="frame-head"><h2>Calendar · Week</h2><span class="fid">nf-cal-week · 1160 × 700</span></div>
+      <p class="note">The week grid in the native shell. The shell top row owns the page action <b>New event</b>; the page keeps its heading <b>November 2026</b> / <b>Week 45</b> and the toolbar: arrows around the range, the Month / Week / Day / Agenda pills, and the Calendars button. The grid is hourly from 7:00 at 52 px an hour and scrolls; this frame shows 7:00–17:00, with the now line (09:30, red) only in today’s column. Today’s header number is an ink pill and its column is softly filled. Overlaps are not in this sample (they would split the column and take an amber edge and <b>· overlaps</b>). The side lists only items inside the week shown: 6 events, and the overdue and today tasks; cards for later weeks appear when that week is shown.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+              <button class="btn" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg>New event</button>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><span class="count">4</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="cv-page">
+            <div class="cv-head">
+              <h1>November 2026</h1>
+              <span class="page-sub">Week 45</span>
+              <div class="cv-ctl">
+                <button class="icon-btn" type="button" aria-label="Previous" title="Previous"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+                <span class="cv-range">2 – 8 Nov</span>
+                <button class="icon-btn" type="button" aria-label="Next" title="Next"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+                <div class="view-pills" role="radiogroup" aria-label="View"><span class="vpill">Month</span><span class="vpill on">Week</span><span class="vpill">Day</span><span class="vpill">Agenda</span></div>
+                <span class="cv-calwrap">
+                  <button class="btn ghost sm cv-calbtn" type="button" aria-haspopup="menu" aria-expanded="false"><svg class="ic sm" aria-hidden="true"><use href="#i-cal"/></svg>Calendars<svg class="ic sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+                </span>
+              </div>
+            </div>
+              <div class="cv-body">
+                <div class="cv-grid">
+              <div class="cv-ghead"><span></span>
+                <div class="cv-dh"><span>Mon</span><b>2</b></div>
+                <div class="cv-dh"><span>Tue</span><b>3</b></div>
+                <div class="cv-dh"><span>Wed</span><b>4</b></div>
+                <div class="cv-dh"><span>Thu</span><b>5</b></div>
+                <div class="cv-dh"><span>Fri</span><b>6</b></div>
+                <div class="cv-dh today"><span>Sat</span><b>7</b></div>
+                <div class="cv-dh"><span>Sun</span><b>8</b></div>
+              </div>
+              <div class="cv-gbody" style="--cgh:536px">
+                <div class="cv-cols">
+                  <div class="cv-hours"><div class="cv-hr">7:00</div><div class="cv-hr">8:00</div><div class="cv-hr">9:00</div><div class="cv-hr">10:00</div><div class="cv-hr">11:00</div><div class="cv-hr">12:00</div><div class="cv-hr">13:00</div><div class="cv-hr">14:00</div><div class="cv-hr">15:00</div><div class="cv-hr">16:00</div><div class="cv-hr">17:00</div></div>
+                  <div class="cv-dcol">
+                    <div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev short" style="top:104px;height:24px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-1)"><span class="et">Launch stand-up</span></div>
+                  </div>
+                  <div class="cv-dcol">
+                    <div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev" style="top:104px;height:50px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-1)"><span class="et">Team planning</span><span class="es">9:00</span></div>
+                  </div>
+                  <div class="cv-dcol">
+                    <div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev" style="top:208px;height:50px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-3)"><span class="et">Call with the builder</span><span class="es">11:00</span></div>
+                  </div>
+                  <div class="cv-dcol">
+                    <div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev" style="top:312px;height:50px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-2)"><span class="et">Lunch with Maya</span><span class="es">13:00</span></div>
+                  </div>
+                  <div class="cv-dcol">
+                    <div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev" style="top:416px;height:102px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-3)"><span class="et">Book club</span><span class="es">15:00</span></div>
+                  </div>
+                  <div class="cv-dcol today">
+                    <div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev" style="top:104px;height:102px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-1)"><span class="et">Team planning</span><span class="es">9:00</span></div>
+                    <div class="cv-now" style="top:130px"></div>
+                  </div>
+                  <div class="cv-dcol">
+                    <div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+
+                  </div>
+                </div>
+              </div>
+                </div>
+            <aside class="cv-side" aria-label="This week">
+              <div class="cv-sh">This week</div>
+              <div class="cv-kv"><span>Events</span><b>6</b></div>
+              <div class="cv-subh">Due this week</div>
+              <div class="cv-card"><button class="t" type="button">Review the Q2 budget</button><span class="m amber">1 day late</span></div>
+              <div class="cv-card"><button class="t" type="button">Send the launch brief to Priya</button><span class="m">Today 12:00</span></div>
+              <div class="cv-card"><button class="t" type="button">Fix the sign-up email bug</button><span class="m">Today 17:00</span></div>
+            </aside>
+              </div>
+            </div>
+          </main>
+
+
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-cal-day">
+      <div class="frame-head"><h2>Calendar · Day</h2><span class="fid">nf-cal-day · 1160 × 700</span></div>
+      <p class="note">One day as a single column with that day’s tasks beside it. The heading is the day, <b>Saturday 7 November</b> / <b>Day</b>; the toolbar range is <b>Sat 7 Nov</b> with Day selected, and <b>New event</b> stays in the top row. The grid is the same hourly grid from 7:00 at 52 px an hour, scrolled here to show 7:00–17:00; the now line is at 09:30. An event of an hour or less reads as its start (<b>13:00</b>); a longer one reads as its start and end, with the place after a dot (<b>09:00 to 11:00 · Room 3</b>). All-day events do not take a band in Day; they sit in the side under <b>All day</b> with their calendar name. The side shows the three tasks dated today (the count includes the done one), with the done one struck.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+              <button class="btn" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg>New event</button>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><span class="count">4</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="cv-page">
+            <div class="cv-head">
+              <h1>Saturday 7 November</h1>
+              <span class="page-sub">Day</span>
+              <div class="cv-ctl">
+                <button class="icon-btn" type="button" aria-label="Previous" title="Previous"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+                <span class="cv-range">Sat 7 Nov</span>
+                <button class="icon-btn" type="button" aria-label="Next" title="Next"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+                <div class="view-pills" role="radiogroup" aria-label="View"><span class="vpill">Month</span><span class="vpill">Week</span><span class="vpill on">Day</span><span class="vpill">Agenda</span></div>
+                <span class="cv-calwrap">
+                  <button class="btn ghost sm cv-calbtn" type="button" aria-haspopup="menu" aria-expanded="false"><svg class="ic sm" aria-hidden="true"><use href="#i-cal"/></svg>Calendars<svg class="ic sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+                </span>
+              </div>
+            </div>
+              <div class="cv-body">
+                <div class="cv-grid">
+              <div class="cv-ghead day"><span></span>
+                <div class="cv-dh today"><span>Sat</span><b>7</b></div>
+              </div>
+              <div class="cv-gbody" style="--cgh:536px">
+                <div class="cv-cols day">
+                  <div class="cv-hours"><div class="cv-hr">7:00</div><div class="cv-hr">8:00</div><div class="cv-hr">9:00</div><div class="cv-hr">10:00</div><div class="cv-hr">11:00</div><div class="cv-hr">12:00</div><div class="cv-hr">13:00</div><div class="cv-hr">14:00</div><div class="cv-hr">15:00</div><div class="cv-hr">16:00</div><div class="cv-hr">17:00</div></div>
+                  <div class="cv-dcol today">
+                    <div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev" style="top:104px;height:102px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-1)"><span class="et">Team planning: spring launch</span><span class="es">09:00 to 11:00 · Room 3</span></div>
+                  <div class="cv-ev" style="top:312px;height:50px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-2)"><span class="et">Lunch with Maya</span><span class="es">13:00</span></div>
+                  <div class="cv-ev" style="top:416px;height:102px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-3)"><span class="et">Book club</span><span class="es">15:00 to 17:00 · Library</span></div>
+                    <div class="cv-now" style="top:130px"></div>
+                  </div>
+                </div>
+              </div>
+                </div>
+            <aside class="cv-side" aria-label="Tasks today">
+              <div class="cv-sh">Tasks today<span>3</span></div>
+              <div class="cv-trow"><span class="check"></span><button class="what" type="button">Send the launch brief</button><span class="when">12:00</span></div>
+              <div class="cv-trow"><span class="check"></span><button class="what" type="button">Pick up dry cleaning</button><span class="when">Any</span></div>
+              <div class="cv-trow done"><span class="check on"></span><button class="what" type="button">Reply to the school</button><span class="when">Done</span></div>
+              <div class="cv-subh">All day</div>
+              <div class="cv-aday"><span class="dot" style="background:var(--list-2)"></span><span>Maya’s birthday</span><span class="meta">Family</span></div>
+            </aside>
+              </div>
+            </div>
+          </main>
+
+
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-cal-month">
+      <div class="frame-head"><h2>Calendar · Month</h2><span class="fid">nf-cal-month · 1160 × 700</span></div>
+      <p class="note">Month keeps one quiet grid on the same sheet, with no side column: six weeks from Mon 26 Oct, the days of the neighbouring months quiet, and the week after the 30th drawn as empty cells (only the days before the first show their numbers). The heading is <b>November 2026</b> with no sub and no range; the arrows step a month and the view pills keep Month selected. Events are short chips with a 6 px colour square, up to three a day, then <b>+n more</b> (no day in this sample has more than two). Clicking the day number opens Day; clicking a chip opens its event. Today is the ink 7; there is no Now line in Month.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+              <button class="btn" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg>New event</button>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><span class="count">4</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="cv-page">
+            <div class="cv-head">
+              <h1>November 2026</h1>
+              <div class="cv-ctl">
+                <button class="icon-btn" type="button" aria-label="Previous" title="Previous"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+                <button class="icon-btn" type="button" aria-label="Next" title="Next"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+                <div class="view-pills" role="radiogroup" aria-label="View"><span class="vpill on">Month</span><span class="vpill">Week</span><span class="vpill">Day</span><span class="vpill">Agenda</span></div>
+                <span class="cv-calwrap">
+                  <button class="btn ghost sm cv-calbtn" type="button" aria-haspopup="menu" aria-expanded="false"><svg class="ic sm" aria-hidden="true"><use href="#i-cal"/></svg>Calendars<svg class="ic sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+                </span>
+              </div>
+            </div>
+              <div class="cv-body month">
+                <div class="cv-month">
+                  <div class="cv-mhead"><span class="cv-mh">Mon</span><span class="cv-mh">Tue</span><span class="cv-mh">Wed</span><span class="cv-mh">Thu</span><span class="cv-mh">Fri</span><span class="cv-mh">Sat</span><span class="cv-mh">Sun</span></div>
+                  <div class="cv-mgrid">
+                <div class="cv-md out">
+                  <span class="cv-n">26</span>
+                </div>
+                <div class="cv-md out">
+                  <span class="cv-n">27</span>
+                </div>
+                <div class="cv-md out">
+                  <span class="cv-n">28</span>
+                </div>
+                <div class="cv-md out">
+                  <span class="cv-n">29</span>
+                </div>
+                <div class="cv-md out">
+                  <span class="cv-n">30</span>
+                </div>
+                <div class="cv-md out">
+                  <span class="cv-n">31</span>
+                </div>
+                <div class="cv-md">
+                  <span class="cv-n">1</span>
+                </div>
+                <div class="cv-md">
+                  <span class="cv-n">2</span>
+                </div>
+                <div class="cv-md">
+                  <span class="cv-n">3</span>
+                  <span class="cv-mchip"><span class="sw" style="background:var(--list-1)"></span>Work</span>
+                </div>
+                <div class="cv-md">
+                  <span class="cv-n">4</span>
+                  <span class="cv-mchip"><span class="sw" style="background:var(--list-3)"></span>Call with the builder</span>
+                </div>
+                <div class="cv-md">
+                  <span class="cv-n">5</span>
+                  <span class="cv-mchip"><span class="sw" style="background:var(--list-1)"></span>Work</span>
+                  <span class="cv-mchip"><span class="sw" style="background:var(--list-2)"></span>Lunch</span>
+                </div>
+                <div class="cv-md">
+                  <span class="cv-n">6</span>
+                  <span class="cv-mchip"><span class="sw" style="background:var(--list-3)"></span>Book club</span>
+                </div>
+                <div class="cv-md today">
+                  <span class="cv-n">7</span>
+                  <span class="cv-mchip"><span class="sw" style="background:var(--list-1)"></span>Work</span>
+                  <span class="cv-mchip"><span class="sw" style="background:var(--list-3)"></span>Book club</span>
+                </div>
+                <div class="cv-md">
+                  <span class="cv-n">8</span>
+                </div>
+                <div class="cv-md">
+                  <span class="cv-n">9</span>
+                </div>
+                <div class="cv-md">
+                  <span class="cv-n">10</span>
+                </div>
+                <div class="cv-md">
+                  <span class="cv-n">11</span>
+                  <span class="cv-mchip"><span class="sw" style="background:var(--list-4)"></span>Swim</span>
+                </div>
+                <div class="cv-md">
+                  <span class="cv-n">12</span>
+                  <span class="cv-mchip"><span class="sw" style="background:var(--list-1)"></span>Lab report due</span>
+                </div>
+                <div class="cv-md">
+                  <span class="cv-n">13</span>
+                </div>
+                <div class="cv-md">
+                  <span class="cv-n">14</span>
+                </div>
+                <div class="cv-md">
+                  <span class="cv-n">15</span>
+                </div>
+                <div class="cv-md">
+                  <span class="cv-n">16</span>
+                  <span class="cv-mchip"><span class="sw" style="background:var(--list-1)"></span>Exam</span>
+                </div>
+                <div class="cv-md">
+                  <span class="cv-n">17</span>
+                </div>
+                <div class="cv-md">
+                  <span class="cv-n">18</span>
+                </div>
+                <div class="cv-md">
+                  <span class="cv-n">19</span>
+                </div>
+                <div class="cv-md">
+                  <span class="cv-n">20</span>
+                </div>
+                <div class="cv-md">
+                  <span class="cv-n">21</span>
+                </div>
+                <div class="cv-md">
+                  <span class="cv-n">22</span>
+                </div>
+                <div class="cv-md">
+                  <span class="cv-n">23</span>
+                </div>
+                <div class="cv-md">
+                  <span class="cv-n">24</span>
+                </div>
+                <div class="cv-md">
+                  <span class="cv-n">25</span>
+                </div>
+                <div class="cv-md">
+                  <span class="cv-n">26</span>
+                </div>
+                <div class="cv-md">
+                  <span class="cv-n">27</span>
+                </div>
+                <div class="cv-md">
+                  <span class="cv-n">28</span>
+                </div>
+                <div class="cv-md">
+                  <span class="cv-n">29</span>
+                </div>
+                <div class="cv-md">
+                  <span class="cv-n">30</span>
+                </div>
+                <div class="cv-md out">
+                </div>
+                <div class="cv-md out">
+                </div>
+                <div class="cv-md out">
+                </div>
+                <div class="cv-md out">
+                </div>
+                <div class="cv-md out">
+                </div>
+                <div class="cv-md out">
+                </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </main>
+
+
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-cal-agenda">
+      <div class="frame-head"><h2>Calendar · Agenda</h2><span class="fid">nf-cal-agenda · 1160 × 700</span></div>
+      <p class="note">Agenda lists the next seven days as day groups, with empty days left out (Sun 8 is absent): <b>Today · Sat 7</b>, <b>Mon 9</b>, <b>Tue 10</b>. The heading is <b>Agenda</b> / <b>Next 7 days</b>, the range reads <b>Sat 7 – Fri 13 Nov</b> and Agenda is selected. Each row is 44 px with the time, the calendar colour as a dot, the title and the right-hand text: the place when there is one, otherwise the length, never both; an all-day event says <b>All day</b> and has no right-hand text. Today’s group reads <b>Today · Sat 7</b>; later groups read <b>Mon 9</b>. The empty state for this view is <code>nf-cal-agenda-empty</code>.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+              <button class="btn" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg>New event</button>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><span class="count">4</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="cv-page">
+            <div class="cv-head">
+              <h1>Agenda</h1>
+              <span class="page-sub">Next 7 days</span>
+              <div class="cv-ctl">
+                <button class="icon-btn" type="button" aria-label="Previous" title="Previous"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+                <span class="cv-range">Sat 7 – Fri 13 Nov</span>
+                <button class="icon-btn" type="button" aria-label="Next" title="Next"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+                <div class="view-pills" role="radiogroup" aria-label="View"><span class="vpill">Month</span><span class="vpill">Week</span><span class="vpill">Day</span><span class="vpill on">Agenda</span></div>
+                <span class="cv-calwrap">
+                  <button class="btn ghost sm cv-calbtn" type="button" aria-haspopup="menu" aria-expanded="false"><svg class="ic sm" aria-hidden="true"><use href="#i-cal"/></svg>Calendars<svg class="ic sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+                </span>
+              </div>
+            </div>
+              <div class="cv-body solo">
+                <div class="cv-agenda">
+                  <section class="cv-grp" aria-label="Today"><div class="cv-gh">Today · Sat 7</div>
+                <div class="cv-arow"><span class="cv-atime">09:00</span><span class="cv-adot" style="background:var(--list-1)"></span><button class="cv-atitle" type="button">Team planning: spring launch</button><span class="cv-ameta">Room 3</span></div>
+                <div class="cv-arow"><span class="cv-atime">13:00</span><span class="cv-adot" style="background:var(--list-2)"></span><button class="cv-atitle" type="button">Lunch with Maya</button><span class="cv-ameta">1 h</span></div>
+                <div class="cv-arow"><span class="cv-atime">15:00</span><span class="cv-adot" style="background:var(--list-3)"></span><button class="cv-atitle" type="button">Book club</button><span class="cv-ameta">Library, level 2</span></div>
+                  </section>
+                  <section class="cv-grp" aria-label="Mon 9"><div class="cv-gh">Mon 9</div>
+                <div class="cv-arow"><span class="cv-atime">09:00</span><span class="cv-adot" style="background:var(--list-1)"></span><button class="cv-atitle" type="button">Launch stand-up</button><span class="cv-ameta">30 min</span></div>
+                <div class="cv-arow"><span class="cv-atime">18:00</span><span class="cv-adot" style="background:var(--list-4)"></span><button class="cv-atitle" type="button">Swim</button><span class="cv-ameta">1 h</span></div>
+                  </section>
+                  <section class="cv-grp" aria-label="Tue 10"><div class="cv-gh">Tue 10</div>
+                <div class="cv-arow"><span class="cv-atime">10:00</span><span class="cv-adot" style="background:var(--list-3)"></span><button class="cv-atitle" type="button">Site visit with Jordan</button><span class="cv-ameta">Home</span></div>
+                <div class="cv-arow"><span class="cv-atime">19:00</span><span class="cv-adot" style="background:var(--list-2)"></span><button class="cv-atitle" type="button">Spanish lesson</button><span class="cv-ameta">1 h</span></div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </main>
+
+
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-cal-all-day">
+      <div class="frame-head"><h2>Calendar · All-day and multi-day</h2><span class="fid">nf-cal-all-day · 1160 × 700</span></div>
+      <p class="note">All-day and multi-day events sit above the hours, in two rows: multi-day events as bars that span their days (<b>Home renovation: tiling · Thu 5 to Sun 8</b>, Thu–Sun, orange edge) and single-day events as chips in their day’s column (<b>Maya’s birthday</b>, Sat, green edge). The bar label is the shipped form <b>title · first day to last day</b>; an all-day event with no place shows no time. The band pushes the hours down, so this frame shows 7:00–16:00 and the grid still scrolls; the now line stays at 09:30. This fixture adds the tiling and the birthday to a smaller week (4 timed events); it carries no due tasks, so the side shows <b>No tasks due.</b> and counts 6 events (the tiling and the birthday each count once).</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+              <button class="btn" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg>New event</button>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><span class="count">4</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="cv-page">
+            <div class="cv-head">
+              <h1>November 2026</h1>
+              <span class="page-sub">Week 45</span>
+              <div class="cv-ctl">
+                <button class="icon-btn" type="button" aria-label="Previous" title="Previous"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+                <span class="cv-range">2 – 8 Nov</span>
+                <button class="icon-btn" type="button" aria-label="Next" title="Next"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+                <div class="view-pills" role="radiogroup" aria-label="View"><span class="vpill">Month</span><span class="vpill on">Week</span><span class="vpill">Day</span><span class="vpill">Agenda</span></div>
+                <span class="cv-calwrap">
+                  <button class="btn ghost sm cv-calbtn" type="button" aria-haspopup="menu" aria-expanded="false"><svg class="ic sm" aria-hidden="true"><use href="#i-cal"/></svg>Calendars<svg class="ic sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+                </span>
+              </div>
+            </div>
+              <div class="cv-body">
+                <div class="cv-grid">
+              <div class="cv-ghead"><span></span>
+                <div class="cv-dh"><span>Mon</span><b>2</b></div>
+                <div class="cv-dh"><span>Tue</span><b>3</b></div>
+                <div class="cv-dh"><span>Wed</span><b>4</b></div>
+                <div class="cv-dh"><span>Thu</span><b>5</b></div>
+                <div class="cv-dh"><span>Fri</span><b>6</b></div>
+                <div class="cv-dh today"><span>Sat</span><b>7</b></div>
+                <div class="cv-dh"><span>Sun</span><b>8</b></div>
+              </div>
+              <div class="cv-allday">
+                <span class="cv-adl">All day</span>
+                <div class="cv-adb" style="grid-column:5 / span 4;grid-row:1"><span class="cv-chipbar" style="border-left-color:var(--list-4)">Home renovation: tiling · Thu 5 to Sun 8</span></div>
+                <div class="cv-adc" style="grid-column:7 / span 1;grid-row:2"><span class="cv-chipbar" style="border-left-color:var(--list-2)">Maya’s birthday</span></div>
+              </div>
+              <div class="cv-gbody" style="--cgh:484px">
+                <div class="cv-cols">
+                  <div class="cv-hours"><div class="cv-hr">7:00</div><div class="cv-hr">8:00</div><div class="cv-hr">9:00</div><div class="cv-hr">10:00</div><div class="cv-hr">11:00</div><div class="cv-hr">12:00</div><div class="cv-hr">13:00</div><div class="cv-hr">14:00</div><div class="cv-hr">15:00</div><div class="cv-hr">16:00</div><div class="cv-hr">17:00</div></div>
+                  <div class="cv-dcol"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+
+                  </div>
+                  <div class="cv-dcol"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+
+                  </div>
+                  <div class="cv-dcol"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev" style="top:208px;height:50px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-3)"><span class="et">Call with the builder</span><span class="es">11:00</span></div>
+                  </div>
+                  <div class="cv-dcol"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev" style="top:312px;height:50px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-2)"><span class="et">Lunch with Maya</span><span class="es">13:00</span></div>
+                  </div>
+                  <div class="cv-dcol"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev" style="top:416px;height:102px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-3)"><span class="et">Book club</span><span class="es">15:00</span></div>
+                  </div>
+                  <div class="cv-dcol today"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev" style="top:104px;height:102px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-1)"><span class="et">Team planning</span><span class="es">9:00</span></div>
+                    <div class="cv-now" style="top:130px"></div>
+                  </div>
+                  <div class="cv-dcol"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+
+                  </div>
+                </div>
+              </div>
+                </div>
+            <aside class="cv-side" aria-label="This week">
+              <div class="cv-sh">This week</div>
+              <div class="cv-kv"><span>Events</span><b>6</b></div>
+              <div class="cv-subh">Due this week</div>
+              <p class="cv-quiet">No tasks due.</p>
+            </aside>
+              </div>
+            </div>
+          </main>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-cal-calendars">
+      <div class="frame-head"><h2>Calendar · Calendars menu</h2><span class="fid">nf-cal-calendars · 1160 × 700</span></div>
+      <p class="note">The Calendars button opens a 264 px menu of the person’s calendars, each with a 16 px visibility checkbox and its colour dot; unchecked calendars are hidden from every view. A subscribed feed is marked <b>Subscribed</b> after its name; <b>Manage calendars</b> opens Settings › Calendars (with a chevron). The trigger is filled while the menu is open; Escape or a click outside closes it and returns focus to the button. The sample adds <b>Home</b> (hidden) and a healthy subscribed <b>School holidays</b> to show the unchecked and subscribed states; the week fixture itself has three local calendars and no feed.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+              <button class="btn" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg>New event</button>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><span class="count">4</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="cv-page">
+            <div class="cv-head">
+              <h1>November 2026</h1>
+              <span class="page-sub">Week 45</span>
+              <div class="cv-ctl">
+                <button class="icon-btn" type="button" aria-label="Previous" title="Previous"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+                <span class="cv-range">2 – 8 Nov</span>
+                <button class="icon-btn" type="button" aria-label="Next" title="Next"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+                <div class="view-pills" role="radiogroup" aria-label="View"><span class="vpill">Month</span><span class="vpill on">Week</span><span class="vpill">Day</span><span class="vpill">Agenda</span></div>
+                <span class="cv-calwrap">
+                  <button class="btn ghost sm cv-calbtn on" type="button" aria-haspopup="menu" aria-expanded="true"><svg class="ic sm" aria-hidden="true"><use href="#i-cal"/></svg>Calendars<svg class="ic sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+                  <div class="cv-menu" role="menu" aria-label="Calendars">
+                    <div class="grp">Calendars</div>
+                    <button class="cv-mi" type="button" role="menuitemcheckbox" aria-checked="true"><span class="cv-cb on"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><span class="sw" style="background:var(--list-3)"></span><span class="what">Personal</span></button>
+                    <button class="cv-mi" type="button" role="menuitemcheckbox" aria-checked="true"><span class="cv-cb on"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><span class="sw" style="background:var(--list-1)"></span><span class="what">Work</span></button>
+                    <button class="cv-mi" type="button" role="menuitemcheckbox" aria-checked="true"><span class="cv-cb on"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><span class="sw" style="background:var(--list-2)"></span><span class="what">Family</span></button>
+                    <button class="cv-mi" type="button" role="menuitemcheckbox" aria-checked="false"><span class="cv-cb"></span><span class="sw" style="background:var(--list-4)"></span><span class="what">Home</span></button>
+                    <button class="cv-mi" type="button" role="menuitemcheckbox" aria-checked="true"><span class="cv-cb on"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><span class="sw" style="background:var(--list-1)"></span><span class="what">School holidays</span><span class="k">Subscribed</span></button>
+                    <hr class="cv-msep"/>
+                    <button class="cv-mi manage" type="button" role="menuitem"><span class="what">Manage calendars</span><span class="k"><svg class="ic sm" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></button>
+                  </div>
+                </span>
+              </div>
+            </div>
+              <div class="cv-body">
+                <div class="cv-grid">
+              <div class="cv-ghead"><span></span>
+                <div class="cv-dh"><span>Mon</span><b>2</b></div>
+                <div class="cv-dh"><span>Tue</span><b>3</b></div>
+                <div class="cv-dh"><span>Wed</span><b>4</b></div>
+                <div class="cv-dh"><span>Thu</span><b>5</b></div>
+                <div class="cv-dh"><span>Fri</span><b>6</b></div>
+                <div class="cv-dh today"><span>Sat</span><b>7</b></div>
+                <div class="cv-dh"><span>Sun</span><b>8</b></div>
+              </div>
+              <div class="cv-gbody" style="--cgh:536px">
+                <div class="cv-cols">
+                  <div class="cv-hours"><div class="cv-hr">7:00</div><div class="cv-hr">8:00</div><div class="cv-hr">9:00</div><div class="cv-hr">10:00</div><div class="cv-hr">11:00</div><div class="cv-hr">12:00</div><div class="cv-hr">13:00</div><div class="cv-hr">14:00</div><div class="cv-hr">15:00</div><div class="cv-hr">16:00</div><div class="cv-hr">17:00</div></div>
+                  <div class="cv-dcol"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev short" style="top:104px;height:24px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-1)"><span class="et">Launch stand-up</span></div>
+                  </div>
+                  <div class="cv-dcol"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev" style="top:104px;height:50px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-1)"><span class="et">Team planning</span><span class="es">9:00</span></div>
+                  </div>
+                  <div class="cv-dcol"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev" style="top:208px;height:50px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-3)"><span class="et">Call with the builder</span><span class="es">11:00</span></div>
+                  </div>
+                  <div class="cv-dcol"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev" style="top:312px;height:50px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-2)"><span class="et">Lunch with Maya</span><span class="es">13:00</span></div>
+                  </div>
+                  <div class="cv-dcol"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev" style="top:416px;height:102px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-3)"><span class="et">Book club</span><span class="es">15:00</span></div>
+                  </div>
+                  <div class="cv-dcol today"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev" style="top:104px;height:102px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-1)"><span class="et">Team planning</span><span class="es">9:00</span></div>
+                    <div class="cv-now" style="top:130px"></div>
+                  </div>
+                  <div class="cv-dcol"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+
+                  </div>
+                </div>
+              </div>
+                </div>
+            <aside class="cv-side" aria-label="This week">
+              <div class="cv-sh">This week</div>
+              <div class="cv-kv"><span>Events</span><b>6</b></div>
+              <div class="cv-subh">Due this week</div>
+              <div class="cv-card"><button class="t" type="button">Review the Q2 budget</button><span class="m amber">1 day late</span></div>
+              <div class="cv-card"><button class="t" type="button">Send the launch brief to Priya</button><span class="m">Today 12:00</span></div>
+              <div class="cv-card"><button class="t" type="button">Fix the sign-up email bug</button><span class="m">Today 17:00</span></div>
+            </aside>
+              </div>
+            </div>
+          </main>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-cal-sync-error">
+      <div class="frame-head"><h2>Calendar · Sync error, outside calendar</h2><span class="fid">nf-cal-sync-error · 1160 × 700</span></div>
+      <p class="note">A calendar from outside Orbyn that read once and then failed keeps its last events and says when they are from: one soft red banner per failed calendar, with the alert disc, <b>Open settings</b> and <b>Try again</b>. The copy is the shipped sentence: <b>Couldn’t sync School holidays, a calendar from outside Orbyn. Showing what it had at 08:30.</b> The grid and side stay as they were; red is only this failure. With the banner the grid viewport shows 7:00–15:00 (the rest scrolls), so the 15:00 Book club is cut at the bottom. The time is the feed’s last refresh; the sample is pinned at 08:30. This is the <code>week-sync-error</code> fixture (the feed has no events of its own).</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+              <button class="btn" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg>New event</button>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><span class="count">4</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="cv-page">
+            <div class="cv-head">
+              <h1>November 2026</h1>
+              <span class="page-sub">Week 45</span>
+              <div class="cv-ctl">
+                <button class="icon-btn" type="button" aria-label="Previous" title="Previous"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+                <span class="cv-range">2 – 8 Nov</span>
+                <button class="icon-btn" type="button" aria-label="Next" title="Next"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+                <div class="view-pills" role="radiogroup" aria-label="View"><span class="vpill">Month</span><span class="vpill on">Week</span><span class="vpill">Day</span><span class="vpill">Agenda</span></div>
+                <span class="cv-calwrap">
+                  <button class="btn ghost sm cv-calbtn" type="button" aria-haspopup="menu" aria-expanded="false"><svg class="ic sm" aria-hidden="true"><use href="#i-cal"/></svg>Calendars<svg class="ic sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+                </span>
+              </div>
+            </div>
+              <div class="cv-banner" role="alert">
+                <span class="bi"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg></span>
+                <span>Couldn’t sync School holidays, a calendar from outside Orbyn. Showing what it had at 08:30.</span>
+                <span class="end"><button class="btn ghost" type="button">Open settings</button><button class="btn" type="button">Try again</button></span>
+              </div>
+              <div class="cv-body">
+                <div class="cv-grid">
+              <div class="cv-ghead"><span></span>
+                <div class="cv-dh"><span>Mon</span><b>2</b></div>
+                <div class="cv-dh"><span>Tue</span><b>3</b></div>
+                <div class="cv-dh"><span>Wed</span><b>4</b></div>
+                <div class="cv-dh"><span>Thu</span><b>5</b></div>
+                <div class="cv-dh"><span>Fri</span><b>6</b></div>
+                <div class="cv-dh today"><span>Sat</span><b>7</b></div>
+                <div class="cv-dh"><span>Sun</span><b>8</b></div>
+              </div>
+              <div class="cv-gbody" style="--cgh:452px">
+                <div class="cv-cols">
+                  <div class="cv-hours"><div class="cv-hr">7:00</div><div class="cv-hr">8:00</div><div class="cv-hr">9:00</div><div class="cv-hr">10:00</div><div class="cv-hr">11:00</div><div class="cv-hr">12:00</div><div class="cv-hr">13:00</div><div class="cv-hr">14:00</div><div class="cv-hr">15:00</div><div class="cv-hr">16:00</div><div class="cv-hr">17:00</div></div>
+                  <div class="cv-dcol"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev short" style="top:104px;height:24px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-1)"><span class="et">Launch stand-up</span></div>
+                  </div>
+                  <div class="cv-dcol"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev" style="top:104px;height:50px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-1)"><span class="et">Team planning</span><span class="es">9:00</span></div>
+                  </div>
+                  <div class="cv-dcol"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev" style="top:208px;height:50px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-3)"><span class="et">Call with the builder</span><span class="es">11:00</span></div>
+                  </div>
+                  <div class="cv-dcol"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev" style="top:312px;height:50px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-2)"><span class="et">Lunch with Maya</span><span class="es">13:00</span></div>
+                  </div>
+                  <div class="cv-dcol"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev" style="top:416px;height:102px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-3)"><span class="et">Book club</span><span class="es">15:00</span></div>
+                  </div>
+                  <div class="cv-dcol today"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev" style="top:104px;height:102px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-1)"><span class="et">Team planning</span><span class="es">9:00</span></div>
+                    <div class="cv-now" style="top:130px"></div>
+                  </div>
+                  <div class="cv-dcol"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+
+                  </div>
+                </div>
+              </div>
+                </div>
+            <aside class="cv-side" aria-label="This week">
+              <div class="cv-sh">This week</div>
+              <div class="cv-kv"><span>Events</span><b>6</b></div>
+              <div class="cv-subh">Due this week</div>
+              <div class="cv-card"><button class="t" type="button">Review the Q2 budget</button><span class="m amber">1 day late</span></div>
+              <div class="cv-card"><button class="t" type="button">Send the launch brief to Priya</button><span class="m">Today 12:00</span></div>
+              <div class="cv-card"><button class="t" type="button">Fix the sign-up email bug</button><span class="m">Today 17:00</span></div>
+            </aside>
+              </div>
+            </div>
+          </main>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-cal-loading">
+      <div class="frame-head"><h2>Calendar · Loading</h2><span class="fid">nf-cal-loading · 1160 × 700</span></div>
+      <p class="note">The Calendar while the planner is still being read: the page heading, toolbar and global top row are there at once, and the content shows a spinner with <b>Loading this week’s events</b>. <b>New event</b> is disabled in the top row until the planner is ready. Nothing appears for the first 400 ms, so a quick answer never flashes the line. The shipped code renders the grid only once the window is ready, so there is no grid or side behind the line in this frame; the old <code>p-cal-loading</code> drew the grid and skeleton event blocks and is flagged as a conflict in the brief.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+              <button class="btn" type="button" disabled><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg>New event</button>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><span class="count">4</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="cv-page">
+            <div class="cv-head">
+              <h1>November 2026</h1>
+              <span class="page-sub">Week 45</span>
+              <div class="cv-ctl">
+                <button class="icon-btn" type="button" aria-label="Previous" title="Previous"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+                <span class="cv-range">2 – 8 Nov</span>
+                <button class="icon-btn" type="button" aria-label="Next" title="Next"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+                <div class="view-pills" role="radiogroup" aria-label="View"><span class="vpill">Month</span><span class="vpill on">Week</span><span class="vpill">Day</span><span class="vpill">Agenda</span></div>
+                <span class="cv-calwrap">
+                  <button class="btn ghost sm cv-calbtn" type="button" aria-haspopup="menu" aria-expanded="false"><svg class="ic sm" aria-hidden="true"><use href="#i-cal"/></svg>Calendars<svg class="ic sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+                </span>
+              </div>
+            </div>
+              <div class="cv-loading"><span class="cv-loading-line" role="status"><span class="spin" aria-hidden="true"></span>Loading this week’s events</span></div>
+            </div>
+          </main>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-cal-agenda-empty">
+      <div class="frame-head"><h2>Calendar · Agenda, empty</h2><span class="fid">nf-cal-agenda-empty · 1160 × 700</span></div>
+      <p class="note">Agenda with nothing in the next seven days: the shipped empty state is the title <b>Nothing coming up</b> with no sentence under it, centred in the content. The heading, range, view pills, Calendars and the top-row <b>New event</b> stay. The sample is a planner with no events in this range; Week, Day and Month have no separate empty state (their grids simply show the days), so this is the Calendar empty state.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+              <button class="btn" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg>New event</button>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><span class="count">4</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="cv-page">
+            <div class="cv-head">
+              <h1>Agenda</h1>
+              <span class="page-sub">Next 7 days</span>
+              <div class="cv-ctl">
+                <button class="icon-btn" type="button" aria-label="Previous" title="Previous"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+                <span class="cv-range">Sat 7 – Fri 13 Nov</span>
+                <button class="icon-btn" type="button" aria-label="Next" title="Next"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+                <div class="view-pills" role="radiogroup" aria-label="View"><span class="vpill">Month</span><span class="vpill">Week</span><span class="vpill">Day</span><span class="vpill on">Agenda</span></div>
+                <span class="cv-calwrap">
+                  <button class="btn ghost sm cv-calbtn" type="button" aria-haspopup="menu" aria-expanded="false"><svg class="ic sm" aria-hidden="true"><use href="#i-cal"/></svg>Calendars<svg class="ic sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+                </span>
+              </div>
+            </div>
+              <div class="cv-body solo">
+                <div class="cv-empty"><b>Nothing coming up</b></div>
+              </div>
+            </div>
+          </main>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-cal-event-panel">
+      <div class="frame-head"><h2>Event panel</h2><span class="fid">nf-cal-event-panel · 1160 × 700</span></div>
+      <p class="note">Book club opens its 420 px panel beside the page. With a panel open the app gives the page 480 px: Calendar switches to its compact header (<b>Agenda</b> / <b>Next 7 days</b> + Calendars) and a second row with the arrows, range and small view pills; <b>New event</b> stays in the top row. The panel is the shipped Event panel: calendar dot and editable title, then When (<b>Sat 7 Nov, 15:00 – 17:00</b>), Calendar (<b>Personal</b> with its dot), Where (<b>Library, level 2</b>), Repeat (<b>Every 2 weeks</b>), Reminder (<b>30 minutes before</b>), People (<b>2</b>, each with a reply: <b>Going</b>, <b>No reply</b>, and a remove button, then Add by email) and Notes, then Delete / Duplicate / Save. When, Calendar, Repeat and Reminder are pickers, and Where, People and Notes are fields; the panel is a draft until <b>Save</b> (closing or Escape discards it; Duplicate opens a copy; Delete removes). On a repeating event, Save and Delete ask whether this event, this and following, or all of them change. The selected row is filled in the list. The sample uses the <code>today-event</code> fixture’s Book club (place, every 2 weeks, 30 minutes before) with two people and a note added; the fixture itself sets no people or notes.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+              <button class="btn" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg>New event</button>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><span class="count">4</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="panel-layout">
+              <div class="cv-compact">
+                <div class="cv-head compact">
+                  <h1>Agenda</h1><span class="page-sub">Next 7 days</span>
+                  <div class="cv-ctl"><span class="cv-calwrap"><button class="btn ghost sm cv-calbtn" type="button" aria-haspopup="menu" aria-expanded="false"><svg class="ic sm" aria-hidden="true"><use href="#i-cal"/></svg>Calendars<svg class="ic sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></span></div>
+                </div>
+                <div class="cv-nwbar">
+                  <button class="icon-btn" type="button" aria-label="Previous" title="Previous"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+                  <span class="cv-range">Sat 7 – Fri 13 Nov</span>
+                  <button class="icon-btn" type="button" aria-label="Next" title="Next"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+                  <div class="view-pills" role="radiogroup" aria-label="View"><span class="vpill">Month</span><span class="vpill">Week</span><span class="vpill">Day</span><span class="vpill on">Agenda</span></div>
+                </div>
+                <div class="cv-agenda compact">
+                  <section class="cv-grp" aria-label="Today"><div class="cv-gh">Today · Sat 7</div>
+                <div class="cv-arow"><span class="cv-atime">09:00</span><span class="cv-adot" style="background:var(--list-1)"></span><button class="cv-atitle" type="button">Team planning: spring launch</button><span class="cv-ameta">Room 3</span></div>
+                <div class="cv-arow"><span class="cv-atime">13:00</span><span class="cv-adot" style="background:var(--list-2)"></span><button class="cv-atitle" type="button">Lunch with Maya</button><span class="cv-ameta">1 h</span></div>
+                <div class="cv-arow on"><span class="cv-atime">15:00</span><span class="cv-adot" style="background:var(--list-3)"></span><button class="cv-atitle" type="button">Book club</button><span class="cv-ameta">Library, level 2</span></div>
+                  </section>
+                  <section class="cv-grp" aria-label="Mon 9"><div class="cv-gh">Mon 9</div>
+                <div class="cv-arow"><span class="cv-atime">09:00</span><span class="cv-adot" style="background:var(--list-1)"></span><button class="cv-atitle" type="button">Launch stand-up</button><span class="cv-ameta">30 min</span></div>
+                <div class="cv-arow"><span class="cv-atime">09:30</span><span class="cv-adot" style="background:var(--list-1)"></span><button class="cv-atitle" type="button">Standup</button><span class="cv-ameta">30 min</span></div>
+                <div class="cv-arow"><span class="cv-atime">18:00</span><span class="cv-adot" style="background:var(--list-4)"></span><button class="cv-atitle" type="button">Swim</button><span class="cv-ameta">1 h</span></div>
+                  </section>
+                  <section class="cv-grp" aria-label="Tue 10"><div class="cv-gh">Tue 10</div>
+                <div class="cv-arow"><span class="cv-atime">11:00</span><span class="cv-adot" style="background:var(--list-1)"></span><button class="cv-atitle" type="button">Design review</button><span class="cv-ameta">1 h</span></div>
+                  </section>
+                  <section class="cv-grp" aria-label="Fri 13"><div class="cv-gh">Fri 13</div>
+                <div class="cv-arow"><span class="cv-atime">15:00</span><span class="cv-adot" style="background:var(--list-3)"></span><button class="cv-atitle" type="button">Dentist</button><span class="cv-ameta">1 h</span></div>
+                  </section>
+                </div>
+              </div>
+            <aside class="task-panel event-panel" role="complementary" aria-label="Event">
+              <div class="tp-head"><span class="ev-sw" style="background:var(--list-3)"></span><input class="tp-title" aria-label="Title" value="Book club"><button class="icon-btn" type="button" aria-label="Close" title="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+              <div class="tp-props">
+                <div class="ep-row"><span class="lbl">When</span><span class="val">Sat 7 Nov, 15:00 – 17:00</span></div>
+                <div class="ep-row"><span class="lbl">Calendar</span><span class="val"><span class="ev-dot" style="background:var(--list-3)"></span>Personal</span></div>
+                <div class="ep-row"><span class="lbl">Where</span><span class="val">Library, level 2</span></div>
+                <div class="ep-row"><span class="lbl">Repeat</span><span class="val">Every 2 weeks</span></div>
+                <div class="ep-row"><span class="lbl">Reminder</span><span class="val">30 minutes before</span></div>
+              </div>
+              <div class="tp-sec"><b>People</b><span class="meta">2</span></div>
+              <div class="ep-person"><span class="mail">maya@example.test</span><span class="reply">Going<svg class="ic sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></span><button class="rm" type="button" aria-label="Remove maya@example.test"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+              <div class="ep-person"><span class="mail">jordan@example.test</span><span class="reply none">No reply<svg class="ic sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></span><button class="rm" type="button" aria-label="Remove jordan@example.test"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+              <div class="ep-add"><div class="nt-input"><span class="ph">Add by email</span></div></div>
+              <div class="tp-sec"><b>Notes</b><span class="meta"></span></div>
+              <div class="ep-notes">This month: “The Remains of the Day”.</div>
+              <div class="tp-foot"><button class="btn ghost del" type="button">Delete</button><button class="btn ghost" type="button">Duplicate</button><button class="btn" type="button">Save</button></div>
+            </aside>
+            </div>
+          </main>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-cal-new-event">
+      <div class="frame-head"><h2>New event</h2><span class="fid">nf-cal-new-event · 1160 × 700</span></div>
+      <p class="note">The New event dialog over the Calendar, with the current scrim across the whole app (16% Light, 50% Dark and Dim) and the page kept behind it. Title and When lead; Calendar, Repeat, Reminder and Invite people follow. Repeat carries the event choices (Never, Every day, Every week, Every month, Every year) and Reminder the event times (None, At the start, 5 / 10 / 15 / 30 minutes before, 1 hour before, 1 day before). The When line is typeable and has its calendar button; picking from the calendar is <code>nf-cal-new-event-when</code>. Cancel closes; <b>Add event</b> is the one primary button and is disabled while the title has no words or the end is before the start. The dialog has no place, notes or people rows beyond Invite people; those are edited in the event panel, as shipped. Sample: Dentist, Fri 13 Nov, 15:00 – 15:45, Personal, Never, 1 hour before.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+              <button class="btn" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg>New event</button>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><span class="count">4</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="cv-page">
+            <div class="cv-head">
+              <h1>November 2026</h1>
+              <span class="page-sub">Week 45</span>
+              <div class="cv-ctl">
+                <button class="icon-btn" type="button" aria-label="Previous" title="Previous"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+                <span class="cv-range">2 – 8 Nov</span>
+                <button class="icon-btn" type="button" aria-label="Next" title="Next"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+                <div class="view-pills" role="radiogroup" aria-label="View"><span class="vpill">Month</span><span class="vpill on">Week</span><span class="vpill">Day</span><span class="vpill">Agenda</span></div>
+                <span class="cv-calwrap"><button class="btn ghost sm cv-calbtn" type="button" aria-haspopup="menu" aria-expanded="false"><svg class="ic sm" aria-hidden="true"><use href="#i-cal"/></svg>Calendars<svg class="ic sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></span>
+              </div>
+            </div>
+              <div class="cv-body">
+                <div class="cv-grid">
+              <div class="cv-ghead"><span></span>
+                <div class="cv-dh"><span>Mon</span><b>2</b></div>
+                <div class="cv-dh"><span>Tue</span><b>3</b></div>
+                <div class="cv-dh"><span>Wed</span><b>4</b></div>
+                <div class="cv-dh"><span>Thu</span><b>5</b></div>
+                <div class="cv-dh"><span>Fri</span><b>6</b></div>
+                <div class="cv-dh today"><span>Sat</span><b>7</b></div>
+                <div class="cv-dh"><span>Sun</span><b>8</b></div>
+              </div>
+              <div class="cv-gbody" style="--cgh:536px">
+                <div class="cv-cols">
+                  <div class="cv-hours"><div class="cv-hr">7:00</div><div class="cv-hr">8:00</div><div class="cv-hr">9:00</div><div class="cv-hr">10:00</div><div class="cv-hr">11:00</div><div class="cv-hr">12:00</div><div class="cv-hr">13:00</div><div class="cv-hr">14:00</div><div class="cv-hr">15:00</div><div class="cv-hr">16:00</div><div class="cv-hr">17:00</div></div>
+                  <div class="cv-dcol"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev short" style="top:104px;height:24px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-1)"><span class="et">Launch stand-up</span></div>
+                  </div>
+                  <div class="cv-dcol"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev" style="top:104px;height:50px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-1)"><span class="et">Team planning</span><span class="es">9:00</span></div>
+                  </div>
+                  <div class="cv-dcol"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev" style="top:208px;height:50px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-3)"><span class="et">Call with the builder</span><span class="es">11:00</span></div>
+                  </div>
+                  <div class="cv-dcol"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev" style="top:312px;height:50px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-2)"><span class="et">Lunch with Maya</span><span class="es">13:00</span></div>
+                  </div>
+                  <div class="cv-dcol"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev" style="top:416px;height:102px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-3)"><span class="et">Book club</span><span class="es">15:00</span></div>
+                  </div>
+                  <div class="cv-dcol today"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev" style="top:104px;height:102px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-1)"><span class="et">Team planning</span><span class="es">9:00</span></div>
+                    <div class="cv-now" style="top:130px"></div>
+                  </div>
+                  <div class="cv-dcol"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+
+                  </div>
+                </div>
+              </div>
+                </div>
+            <aside class="cv-side" aria-label="This week">
+              <div class="cv-sh">This week</div>
+              <div class="cv-kv"><span>Events</span><b>6</b></div>
+              <div class="cv-subh">Due this week</div>
+              <div class="cv-card"><button class="t" type="button">Review the Q2 budget</button><span class="m amber">1 day late</span></div>
+              <div class="cv-card"><button class="t" type="button">Send the launch brief to Priya</button><span class="m">Today 12:00</span></div>
+              <div class="cv-card"><button class="t" type="button">Fix the sign-up email bug</button><span class="m">Today 17:00</span></div>
+            </aside>
+              </div>
+            </div>
+                          <div class="nt-scrim">
+                <div class="nt-dialog ne-dialog" role="dialog" aria-modal="true" aria-label="New event">
+                  <div class="nt-head"><h2>New event</h2></div>
+                  <div class="nt-field"><span class="nt-label">Title</span><div class="nt-input">Dentist</div></div>
+                  <div class="nt-field"><span class="nt-label">When</span><div class="nt-when"><div class="nt-input">Fri 13 Nov, 15:00 – 15:45</div><button class="icon-btn" type="button" aria-label="Open the calendar" aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg></button></div></div>
+                  <div class="nt-field"><span class="nt-label">Calendar</span><div class="nt-input"><span class="nt-dot" style="background:var(--list-3)"></span>Personal<svg class="ic sm" aria-hidden="true" style="margin-left:auto;color:var(--t3)"><use href="#i-chevron-down"/></svg></div></div>
+                  <div class="nt-rows">
+                    <div class="nt-row"><span class="lbl">Repeat</span><span class="nt-val">Never<svg class="ic sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></div>
+                    <div class="nt-row"><span class="lbl">Reminder</span><span class="nt-val">1 hour before<svg class="ic sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></div>
+                    <div class="nt-row"><span class="lbl">Invite people</span><span class="nt-val"><span class="ph" style="color:var(--t3)">Add by email</span></span></div>
+                  </div>
+                  <div class="nt-actions"><button class="btn ghost" type="button">Cancel</button><button class="btn" type="button">Add event</button></div>
+                </div>
+              </div>
+          </main>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-cal-new-event-when">
+      <div class="frame-head"><h2>New event · When, open</h2><span class="fid">nf-cal-new-event-when · 1160 × 700</span></div>
+      <p class="note">The same New event dialog with the When calendar open under the When line: November 2026, Monday-first, the chosen 13 filled, today 7 marked quietly, then <b>Start time</b> 15:00 and <b>End time</b> 15:45 around <b>to</b>, an <b>All day</b> switch, and <b>Done</b>. The line keeps the shipped form <b>Fri 13 Nov, 15:00 – 15:45</b> (comma and en dash; the old frames used a middle dot and “to”). Picking a day, a time or All day updates the line; Done and Escape close the popover and return focus to the line. With All day on, the two time fields go and the line reads <b>Fri 13 Nov, all day</b>. The popover is 324 px and may extend below the dialog, staying inside the window. The unreadable typed-line hint (<b>Couldn’t read that</b> / “Try “tomorrow 3pm” or pick from the calendar.”) is not drawn.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+              <button class="btn" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg>New event</button>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><span class="count">4</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="cv-page">
+            <div class="cv-head">
+              <h1>November 2026</h1>
+              <span class="page-sub">Week 45</span>
+              <div class="cv-ctl">
+                <button class="icon-btn" type="button" aria-label="Previous" title="Previous"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+                <span class="cv-range">2 – 8 Nov</span>
+                <button class="icon-btn" type="button" aria-label="Next" title="Next"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+                <div class="view-pills" role="radiogroup" aria-label="View"><span class="vpill">Month</span><span class="vpill on">Week</span><span class="vpill">Day</span><span class="vpill">Agenda</span></div>
+                <span class="cv-calwrap"><button class="btn ghost sm cv-calbtn" type="button" aria-haspopup="menu" aria-expanded="false"><svg class="ic sm" aria-hidden="true"><use href="#i-cal"/></svg>Calendars<svg class="ic sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></span>
+              </div>
+            </div>
+              <div class="cv-body">
+                <div class="cv-grid">
+              <div class="cv-ghead"><span></span>
+                <div class="cv-dh"><span>Mon</span><b>2</b></div>
+                <div class="cv-dh"><span>Tue</span><b>3</b></div>
+                <div class="cv-dh"><span>Wed</span><b>4</b></div>
+                <div class="cv-dh"><span>Thu</span><b>5</b></div>
+                <div class="cv-dh"><span>Fri</span><b>6</b></div>
+                <div class="cv-dh today"><span>Sat</span><b>7</b></div>
+                <div class="cv-dh"><span>Sun</span><b>8</b></div>
+              </div>
+              <div class="cv-gbody" style="--cgh:536px">
+                <div class="cv-cols">
+                  <div class="cv-hours"><div class="cv-hr">7:00</div><div class="cv-hr">8:00</div><div class="cv-hr">9:00</div><div class="cv-hr">10:00</div><div class="cv-hr">11:00</div><div class="cv-hr">12:00</div><div class="cv-hr">13:00</div><div class="cv-hr">14:00</div><div class="cv-hr">15:00</div><div class="cv-hr">16:00</div><div class="cv-hr">17:00</div></div>
+                  <div class="cv-dcol"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev short" style="top:104px;height:24px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-1)"><span class="et">Launch stand-up</span></div>
+                  </div>
+                  <div class="cv-dcol"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev" style="top:104px;height:50px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-1)"><span class="et">Team planning</span><span class="es">9:00</span></div>
+                  </div>
+                  <div class="cv-dcol"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev" style="top:208px;height:50px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-3)"><span class="et">Call with the builder</span><span class="es">11:00</span></div>
+                  </div>
+                  <div class="cv-dcol"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev" style="top:312px;height:50px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-2)"><span class="et">Lunch with Maya</span><span class="es">13:00</span></div>
+                  </div>
+                  <div class="cv-dcol"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev" style="top:416px;height:102px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-3)"><span class="et">Book club</span><span class="es">15:00</span></div>
+                  </div>
+                  <div class="cv-dcol today"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+                  <div class="cv-ev" style="top:104px;height:102px;left:4px;width:calc(100% - 8px);border-left-color:var(--list-1)"><span class="et">Team planning</span><span class="es">9:00</span></div>
+                    <div class="cv-now" style="top:130px"></div>
+                  </div>
+                  <div class="cv-dcol"><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div><div class="cv-slot"></div>
+
+                  </div>
+                </div>
+              </div>
+                </div>
+            <aside class="cv-side" aria-label="This week">
+              <div class="cv-sh">This week</div>
+              <div class="cv-kv"><span>Events</span><b>6</b></div>
+              <div class="cv-subh">Due this week</div>
+              <div class="cv-card"><button class="t" type="button">Review the Q2 budget</button><span class="m amber">1 day late</span></div>
+              <div class="cv-card"><button class="t" type="button">Send the launch brief to Priya</button><span class="m">Today 12:00</span></div>
+              <div class="cv-card"><button class="t" type="button">Fix the sign-up email bug</button><span class="m">Today 17:00</span></div>
+            </aside>
+              </div>
+            </div>
+                          <div class="nt-scrim">
+                <div class="nt-dialog ne-dialog" role="dialog" aria-modal="true" aria-label="New event">
+                  <div class="nt-head"><h2>New event</h2></div>
+                  <div class="nt-field"><span class="nt-label">Title</span><div class="nt-input">Dentist</div></div>
+                  <div class="nt-field"><span class="nt-label">When</span><div class="nt-when ne-when"><div class="nt-input">Fri 13 Nov, 15:00 – 15:45</div><button class="icon-btn" type="button" aria-label="Open the calendar" aria-haspopup="dialog" aria-expanded="true"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg></button>
+                    <div class="pop when-pop ev-when-pop" role="dialog" aria-label="When">
+                      <div class="cal-head"><button class="cal-nav" type="button" aria-label="Previous month"><svg class="ic sm" aria-hidden="true"><use href="#i-chevron-left"/></svg></button><b>November 2026</b><button class="cal-nav" type="button" aria-label="Next month"><svg class="ic sm" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></div>
+                      <div class="cal-grid">
+                        <span class="cal-dow">M</span><span class="cal-dow">T</span><span class="cal-dow">W</span><span class="cal-dow">T</span><span class="cal-dow">F</span><span class="cal-dow">S</span><span class="cal-dow">S</span>
+                          <button class="cal-day out" type="button">26</button>
+                          <button class="cal-day out" type="button">27</button>
+                          <button class="cal-day out" type="button">28</button>
+                          <button class="cal-day out" type="button">29</button>
+                          <button class="cal-day out" type="button">30</button>
+                          <button class="cal-day out" type="button">31</button>
+                          <button class="cal-day" type="button">1</button>
+                          <button class="cal-day" type="button">2</button>
+                          <button class="cal-day" type="button">3</button>
+                          <button class="cal-day" type="button">4</button>
+                          <button class="cal-day" type="button">5</button>
+                          <button class="cal-day" type="button">6</button>
+                          <button class="cal-day today" type="button">7</button>
+                          <button class="cal-day" type="button">8</button>
+                          <button class="cal-day" type="button">9</button>
+                          <button class="cal-day" type="button">10</button>
+                          <button class="cal-day" type="button">11</button>
+                          <button class="cal-day" type="button">12</button>
+                          <button class="cal-day on" type="button">13</button>
+                          <button class="cal-day" type="button">14</button>
+                          <button class="cal-day" type="button">15</button>
+                          <button class="cal-day" type="button">16</button>
+                          <button class="cal-day" type="button">17</button>
+                          <button class="cal-day" type="button">18</button>
+                          <button class="cal-day" type="button">19</button>
+                          <button class="cal-day" type="button">20</button>
+                          <button class="cal-day" type="button">21</button>
+                          <button class="cal-day" type="button">22</button>
+                          <button class="cal-day" type="button">23</button>
+                          <button class="cal-day" type="button">24</button>
+                          <button class="cal-day" type="button">25</button>
+                          <button class="cal-day" type="button">26</button>
+                          <button class="cal-day" type="button">27</button>
+                          <button class="cal-day" type="button">28</button>
+                          <button class="cal-day" type="button">29</button>
+                          <button class="cal-day" type="button">30</button>
+                          <button class="cal-day out" type="button">1</button>
+                          <button class="cal-day out" type="button">2</button>
+                          <button class="cal-day out" type="button">3</button>
+                          <button class="cal-day out" type="button">4</button>
+                          <button class="cal-day out" type="button">5</button>
+                          <button class="cal-day out" type="button">6</button>
+                      </div>
+                      <div class="rp-time"><span class="field">15:00</span><span class="to">to</span><span class="field">15:45</span></div>
+                      <div class="kv"><span>All day</span><span class="toggle"><i></i></span></div>
+                      <div class="when-done"><button class="btn" type="button">Done</button></div>
+                    </div>
+                  </div></div>
+                  <div class="nt-field"><span class="nt-label">Calendar</span><div class="nt-input"><span class="nt-dot" style="background:var(--list-3)"></span>Personal<svg class="ic sm" aria-hidden="true" style="margin-left:auto;color:var(--t3)"><use href="#i-chevron-down"/></svg></div></div>
+                  <div class="nt-rows">
+                    <div class="nt-row"><span class="lbl">Repeat</span><span class="nt-val">Never<svg class="ic sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></div>
+                    <div class="nt-row"><span class="lbl">Reminder</span><span class="nt-val">1 hour before<svg class="ic sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></div>
+                    <div class="nt-row"><span class="lbl">Invite people</span><span class="nt-val"><span class="ph" style="color:var(--t3)">Add by email</span></span></div>
+                  </div>
+                  <div class="nt-actions"><button class="btn ghost" type="button">Cancel</button><button class="btn" type="button">Add event</button></div>
+                </div>
+              </div>
+          </main>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-phone-calendar">
+      <div class="frame-head"><h2>Phone · Calendar</h2><span class="fid">nf-phone-calendar · 390 × 730</span></div>
+      <p class="note">Phone Calendar is the day strip and the day’s list, with the five-tab bar and Calendar selected; there is no top row, sidebar or page action on phone. <b>November</b> with a chevron opens the month sheet; the sub line is <b>Week 45 · Today</b>. The strip shows five days centred on the selected day (Thu 5–Mon 9), today filled, and a dot under a day with events (Sat 7 and Mon 9 here). The day header is <b>Sat 7</b> with the count of events and tasks (<b>3 events · 4 tasks</b>). Rows are 48 px: a time (or <b>Any</b> for a task with no time), a calendar dot for an event or a checkbox for a task, the title and the event’s place, or with no place its length; an all-day event says <b>All day</b> and has no meta. The done task is struck and keeps the list checkbox. The sample is the phone Today data (<code>phone-today</code>). A synced account has no sync pill on phone; it appears here only when offline or in error.</p>
+      <div class="stage">
+        <div class="app phone" data-th="light">
+          <div class="p-status"><span>9:41</span><svg class="p-st" viewBox="0 0 46 12" aria-hidden="true"><g fill="currentColor"><rect x="0" y="7.5" width="2.4" height="4.5" rx=".8"/><rect x="3.8" y="5.5" width="2.6" height="6.5" rx=".8"/><rect x="7.6" y="3.5" width="2.4" height="8.5" rx=".8"/><rect x="11.4" y="1.5" width="2.4" height="10.5" rx=".8"/></g><path d="M19 5.2Q22.6 1.8 26.2 5.2M20.6 7.6Q22.6 5.7 24.6 7.6M21.8 9.8H23.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><rect x="31" y="1.5" width="11.5" height="9" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.1"/><rect x="32.8" y="3.3" width="7.4" height="5.4" rx="1" fill="currentColor"/><rect x="43.4" y="4.6" width="1.2" height="2.8" rx=".6" fill="currentColor"/></svg></div>
+          <div class="p-body">
+            <div class="p-cal">
+              <div class="p-cal-top"><span class="p-cal-month">November<svg class="ic sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></div>
+              <div class="p-cal-sub">Week 45 · Today</div>
+              <div class="p-strip">
+                <button class="p-day" type="button"><span>Thu</span><b>5</b><span class="pd"></span></button>
+                <button class="p-day" type="button"><span>Fri</span><b>6</b><span class="pd"></span></button>
+                <button class="p-day on today" type="button" aria-pressed="true"><span>Sat</span><b>7</b><span class="pd on"></span></button>
+                <button class="p-day" type="button"><span>Sun</span><b>8</b><span class="pd"></span></button>
+                <button class="p-day" type="button"><span>Mon</span><b>9</b><span class="pd on"></span></button>
+              </div>
+              <div class="p-cal-h"><b>Sat 7</b><span>3 events · 4 tasks</span></div>
+              <ul class="p-cal-rows">
+                <li class="p-cal-row"><span class="time">09:00</span><span class="sw" style="background:var(--list-1)"></span><span class="what">Team planning: spring launch</span><span class="meta">Room 3</span></li>
+                <li class="p-cal-row"><span class="time">12:00</span><span class="check"></span><span class="what">Send the launch brief to Priya</span><span class="meta"></span></li>
+                <li class="p-cal-row"><span class="time">13:00</span><span class="sw" style="background:var(--list-2)"></span><span class="what">Lunch with Maya</span><span class="meta">1 h</span></li>
+                <li class="p-cal-row"><span class="time">15:00</span><span class="sw" style="background:var(--list-3)"></span><span class="what">Book club</span><span class="meta">Library</span></li>
+                <li class="p-cal-row"><span class="time">17:00</span><span class="check"></span><span class="what">Fix the sign-up email bug</span><span class="meta"></span></li>
+                <li class="p-cal-row"><span class="time">Any</span><span class="check"></span><span class="what">Pick up dry cleaning</span><span class="meta"></span></li>
+                <li class="p-cal-row done"><span class="time">Any</span><span class="check on"></span><span class="what">Reply to the school about the trip</span><span class="meta"></span></li>
+              </ul>
+              <nav class="p-tabbar" aria-label="Tabs">
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Today</span>
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Tasks</span>
+                <span class="tab on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Calendar</span>
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>Lists</span>
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Search</span>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-phone-calendar-month">
+      <div class="frame-head"><h2>Phone · Calendar month picker</h2><span class="fid">nf-phone-calendar-month · 390 × 730</span></div>
+      <p class="note">Tapping the month title opens the month sheet over the day view, with a scrim over the page and the sheet rising from the bottom with its grab handle. The sheet is <b>November 2026</b> with previous / next arrows, Monday-first single-letter day heads, six weeks from 26 Oct (neighbouring months quiet), the selected <b>4</b> in the ink pill, a dot under today <b>7</b>, and <b>Today</b> and <b>Done</b> at the foot: Today jumps to today, Done closes on the chosen day. Behind it the selected day is <b>Wed 4</b>, <b>Week 45 · Wed 4</b>, with a <b>Today</b> button because another day is selected; the strip is Mon 2–Fri 6 with dots on days that have events (Tue 3 and Wed 4). Rows read the time, a dot, title and place or length. The sample is <code>phone-day-wed</code> (3 events).</p>
+      <div class="stage">
+        <div class="app phone" data-th="light">
+          <div class="p-status"><span>9:41</span><svg class="p-st" viewBox="0 0 46 12" aria-hidden="true"><g fill="currentColor"><rect x="0" y="7.5" width="2.4" height="4.5" rx=".8"/><rect x="3.8" y="5.5" width="2.6" height="6.5" rx=".8"/><rect x="7.6" y="3.5" width="2.4" height="8.5" rx=".8"/><rect x="11.4" y="1.5" width="2.4" height="10.5" rx=".8"/></g><path d="M19 5.2Q22.6 1.8 26.2 5.2M20.6 7.6Q22.6 5.7 24.6 7.6M21.8 9.8H23.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><rect x="31" y="1.5" width="11.5" height="9" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.1"/><rect x="32.8" y="3.3" width="7.4" height="5.4" rx="1" fill="currentColor"/><rect x="43.4" y="4.6" width="1.2" height="2.8" rx=".6" fill="currentColor"/></svg></div>
+          <div class="p-body">
+            <div class="p-cal">
+              <div class="p-cal-top"><span class="p-cal-month">November<svg class="ic sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></span><button class="p-cal-today" type="button">Today</button></div>
+              <div class="p-cal-sub">Week 45 · Wed 4</div>
+              <div class="p-strip">
+                <button class="p-day" type="button"><span>Mon</span><b>2</b><span class="pd"></span></button>
+                <button class="p-day" type="button"><span>Tue</span><b>3</b><span class="pd on"></span></button>
+                <button class="p-day on" type="button" aria-pressed="true"><span>Wed</span><b>4</b><span class="pd on"></span></button>
+                <button class="p-day" type="button"><span>Thu</span><b>5</b><span class="pd"></span></button>
+                <button class="p-day" type="button"><span>Fri</span><b>6</b><span class="pd"></span></button>
+              </div>
+              <div class="p-cal-h"><b>Wed 4</b><span>3 events</span></div>
+              <ul class="p-cal-rows">
+                <li class="p-cal-row"><span class="time">09:00</span><span class="sw" style="background:var(--list-1)"></span><span class="what">Launch stand-up</span><span class="meta">30 min</span></li>
+                <li class="p-cal-row"><span class="time">10:00</span><span class="sw" style="background:var(--list-1)"></span><span class="what">Dentist</span><span class="meta">Dr Lee</span></li>
+                <li class="p-cal-row"><span class="time">14:00</span><span class="sw" style="background:var(--list-2)"></span><span class="what">Call with Priya</span><span class="meta">45 min</span></li>
+              </ul>
+              <nav class="p-tabbar" aria-label="Tabs">
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Today</span>
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Tasks</span>
+                <span class="tab on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Calendar</span>
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>Lists</span>
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Search</span>
+              </nav>
+              <div class="p-scrim" aria-hidden="true"></div>
+              <div class="p-sheet" role="dialog" aria-modal="true" aria-label="Choose a day">
+                <div class="p-grab" aria-hidden="true"></div>
+                <div class="p-sheet-head"><button class="icon-btn" type="button" aria-label="Previous month"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button><b>November 2026</b><button class="icon-btn" type="button" aria-label="Next month"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button></div>
+                <div class="p-sheet-grid">
+                  <span class="p-sheet-dow">M</span><span class="p-sheet-dow">T</span><span class="p-sheet-dow">W</span><span class="p-sheet-dow">T</span><span class="p-sheet-dow">F</span><span class="p-sheet-dow">S</span><span class="p-sheet-dow">S</span>
+                <button class="p-sheet-day out" type="button">26</button>
+                <button class="p-sheet-day out" type="button">27</button>
+                <button class="p-sheet-day out" type="button">28</button>
+                <button class="p-sheet-day out" type="button">29</button>
+                <button class="p-sheet-day out" type="button">30</button>
+                <button class="p-sheet-day out" type="button">31</button>
+                <button class="p-sheet-day" type="button">1</button>
+                <button class="p-sheet-day" type="button">2</button>
+                <button class="p-sheet-day" type="button">3</button>
+                <button class="p-sheet-day on" type="button">4</button>
+                <button class="p-sheet-day" type="button">5</button>
+                <button class="p-sheet-day" type="button">6</button>
+                <button class="p-sheet-day today" type="button">7</button>
+                <button class="p-sheet-day" type="button">8</button>
+                <button class="p-sheet-day" type="button">9</button>
+                <button class="p-sheet-day" type="button">10</button>
+                <button class="p-sheet-day" type="button">11</button>
+                <button class="p-sheet-day" type="button">12</button>
+                <button class="p-sheet-day" type="button">13</button>
+                <button class="p-sheet-day" type="button">14</button>
+                <button class="p-sheet-day" type="button">15</button>
+                <button class="p-sheet-day" type="button">16</button>
+                <button class="p-sheet-day" type="button">17</button>
+                <button class="p-sheet-day" type="button">18</button>
+                <button class="p-sheet-day" type="button">19</button>
+                <button class="p-sheet-day" type="button">20</button>
+                <button class="p-sheet-day" type="button">21</button>
+                <button class="p-sheet-day" type="button">22</button>
+                <button class="p-sheet-day" type="button">23</button>
+                <button class="p-sheet-day" type="button">24</button>
+                <button class="p-sheet-day" type="button">25</button>
+                <button class="p-sheet-day" type="button">26</button>
+                <button class="p-sheet-day" type="button">27</button>
+                <button class="p-sheet-day" type="button">28</button>
+                <button class="p-sheet-day" type="button">29</button>
+                <button class="p-sheet-day" type="button">30</button>
+                <button class="p-sheet-day out" type="button">1</button>
+                <button class="p-sheet-day out" type="button">2</button>
+                <button class="p-sheet-day out" type="button">3</button>
+                <button class="p-sheet-day out" type="button">4</button>
+                <button class="p-sheet-day out" type="button">5</button>
+                <button class="p-sheet-day out" type="button">6</button>
+                </div>
+                <div class="p-sheet-actions"><button class="btn ghost" type="button">Today</button><button class="btn" type="button">Done</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-phone-calendar-empty">
+      <div class="frame-head"><h2>Phone · Calendar, empty day</h2><span class="fid">nf-phone-calendar-empty · 390 × 730</span></div>
+      <p class="note">An empty day in the phone Calendar: <b>Nothing planned</b> in the quiet colour under the day header, with no strip dot for the empty day. The selected day is Fri 6, so a <b>Today</b> button shows and today (Sat 7) keeps its ring in the strip; the strip runs Wed 4–Sun 8. The sub line is <b>Week 45 · Fri 6</b>. This is the <code>phone-day-empty-fri</code> fixture (an empty planner: no events or tasks, so no dots and no counts). It is the Calendar phone day view, not Today.</p>
+      <div class="stage">
+        <div class="app phone" data-th="light">
+          <div class="p-status"><span>9:41</span><svg class="p-st" viewBox="0 0 46 12" aria-hidden="true"><g fill="currentColor"><rect x="0" y="7.5" width="2.4" height="4.5" rx=".8"/><rect x="3.8" y="5.5" width="2.6" height="6.5" rx=".8"/><rect x="7.6" y="3.5" width="2.4" height="8.5" rx=".8"/><rect x="11.4" y="1.5" width="2.4" height="10.5" rx=".8"/></g><path d="M19 5.2Q22.6 1.8 26.2 5.2M20.6 7.6Q22.6 5.7 24.6 7.6M21.8 9.8H23.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><rect x="31" y="1.5" width="11.5" height="9" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.1"/><rect x="32.8" y="3.3" width="7.4" height="5.4" rx="1" fill="currentColor"/><rect x="43.4" y="4.6" width="1.2" height="2.8" rx=".6" fill="currentColor"/></svg></div>
+          <div class="p-body">
+            <div class="p-cal">
+              <div class="p-cal-top"><span class="p-cal-month">November<svg class="ic sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></span><button class="p-cal-today" type="button">Today</button></div>
+              <div class="p-cal-sub">Week 45 · Fri 6</div>
+              <div class="p-strip">
+                <button class="p-day" type="button"><span>Wed</span><b>4</b><span class="pd"></span></button>
+                <button class="p-day" type="button"><span>Thu</span><b>5</b><span class="pd"></span></button>
+                <button class="p-day on" type="button" aria-pressed="true"><span>Fri</span><b>6</b><span class="pd"></span></button>
+                <button class="p-day today" type="button"><span>Sat</span><b>7</b><span class="pd"></span></button>
+                <button class="p-day" type="button"><span>Sun</span><b>8</b><span class="pd"></span></button>
+              </div>
+              <div class="p-cal-h"><b>Fri 6</b><span></span></div>
+              <p class="p-cal-empty">Nothing planned</p>
+              <nav class="p-tabbar" aria-label="Tabs">
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Today</span>
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Tasks</span>
+                <span class="tab on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Calendar</span>
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>Lists</span>
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Search</span>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <footer>
-    <p class="foot">Frame sizes: desktop <code>1160 × 700</code> (1162 × 702 with the 1 px frame), phone <code>390 × 730</code> of app under the 50 px status bar (390 × 780 with the frame), as the existing match kit crops them. Pass 618 is the accepted shell, Lists and Today baseline; Pass 619 adds the Tasks and remaining Today frames on the same tokens, from the Engineering baseline at <code>27ddd6529</code>. Only the theme switch and native hover, focus and press states are interactive.</p>
+    <p class="foot">Frame sizes: desktop <code>1160 × 700</code> (1162 × 702 with the 1 px frame), phone <code>390 × 730</code> of app under the 50 px status bar (390 × 780 with the frame), as the existing match kit crops them. Pass 618 is the accepted shell, Lists and Today baseline; Pass 619 adds the Tasks and remaining Today frames; Pass 620 adds the Calendar on the same tokens, from the Engineering baseline at <code>27ddd6529</code>. Only the theme switch and native hover, focus and press states are interactive.</p>
   </footer>
 </div>
 
