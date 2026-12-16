@@ -1794,7 +1794,8 @@ test("Pass 627 aligns held queued prompt under a held/crash-loop task and Pass 6
     "Delivered once the task resumed; the queued prompt was preserved through the hold and delivered once.",
     "Backfill the missing audit rows after the crash.", "no Resume button", "auto-delivery", "204",
     "no page Resume", "manual via the lead or Chief", "crew-crash-loop", "no duplicate send",
-    "Held state · task needs a person (crew-crash-loop)", "Normal held state · no task held (t-interrupted, crew)"]) {
+    "Held state · task needs a person (crew-crash-loop)", "Normal held state · no task held (t-interrupted, crew)",
+    "thread-level any-held check", "no prompt-task link", "shared_tasks[].state", "attention", "needs_person"]) {
     assert.ok(held.includes(text), text);
   }
   assert.match(held, /Delivered once the task resumed/);
