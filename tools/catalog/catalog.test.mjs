@@ -678,3 +678,56 @@ test("Pass 619 reconciles bot motion and names the Team connection states", () =
   assert.match(engineering, /\.app \.face\.waiting \.eyes\{transform:translateY\(-2px\) scaleY\(1\.18\)\}/);
   assert.doesNotMatch(engineering, /\.app \.face\.alt-quiet/);
 });
+
+test("Pass 619 places shared readiness in the chat picker and Crew setup", () => {
+  const picker = frames.get("picker-readiness");
+  assert.match(picker, /role="dialog" aria-label="Choose a model"/);
+  assert.match(picker, /aria-label="Search models"/);
+  assert.match(picker, /role="group" aria-label="Claude Code"/);
+  assert.match(picker, /Ready · session unverified/);
+  assert.match(picker, /Orbyn has not confirmed a session start for this profile yet\./);
+  assert.match(picker, /Not ready · models available/);
+  assert.match(picker, /The engine reported no models\. Recheck asks the engine for its model list again\./);
+  assert.match(picker, /Not ready · signed in/);
+  assert.match(picker, /Sign in with the engine's own app or Settings > Providers\./);
+  assert.equal((picker.match(/class="gap-recheck"/g) ?? []).length, 3);
+  assert.match(picker, /role="option" aria-selected="true".*Sonnet 4\.6/s);
+  assert.match(picker, /class="eh-gap model-readiness" role="status" data-step="model_available"/);
+
+  const recheck = frames.get("picker-readiness-recheck");
+  assert.match(recheck, /class="gap-recheck" aria-busy="true" disabled>Recheck/);
+  assert.match(recheck, /Couldn’t recheck\. Showing the last record from 11:58\./);
+  assert.match(recheck, /role="status" data-step="model_available"/);
+
+  const narrow = frames.get("picker-readiness-narrow");
+  assert.match(narrow, /class="app narrow"/);
+  assert.match(narrow, /class="model-picker" role="dialog" aria-label="Choose a model"/);
+  assert.match(narrow, /Ready · session unverified/);
+  assert.match(narrow, /Not ready · models available/);
+
+  const setup = frames.get("crew-setup-readiness");
+  assert.match(setup, /class="crew-setup-readiness-list" aria-label="Provider readiness"/);
+  assert.match(setup, /Claude SDK · not ready \(models available\)/);
+  assert.equal((setup.match(/Claude SDK · not ready \(models available\)/g) ?? []).length, 1);
+  assert.match(setup, /DeepSeek Harness · not ready \(runtime installed\)/);
+  assert.match(setup, /Repair Orbyn from Settings > About and updates\./);
+  assert.match(setup, /Codex · session start unverified/);
+  assert.match(setup, /class="eh-gap crew-setup-readiness" role="status" data-step="runtime_installed" data-engine="deepseek"/);
+  assert.match(setup, /OpenCode · atlas-coder-2/);
+  assert.doesNotMatch(setup, /OpenCode · (?:not ready|session start unverified)/);
+  assert.match(setup, /Chief of Staff.*Builder.*Reviewer.*QA.*Researcher/s);
+
+  const setupRecheck = frames.get("crew-setup-readiness-recheck");
+  assert.match(setupRecheck, /class="gap-recheck" aria-busy="true" disabled>Recheck/);
+  assert.match(setupRecheck, /Couldn’t recheck\. Showing the last record from 11:58\./);
+
+  const setupNarrow = frames.get("crew-setup-readiness-narrow");
+  assert.match(setupNarrow, /class="app narrow"/);
+  assert.match(setupNarrow, /Claude SDK · not ready \(models available\)/);
+  assert.match(setupNarrow, /Codex · session start unverified/);
+  assert.match(setupNarrow, /class="team-role-card"/);
+
+  const shared = frames.get("provider-readiness-shared");
+  assert.match(shared, /href="#picker-readiness"/);
+  assert.match(shared, /href="#crew-setup-readiness"/);
+});

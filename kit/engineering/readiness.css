@@ -1,0 +1,97 @@
+/* Pass 619 · Provider readiness in the chat model picker and Crew setup. */
+/* Mirrors the app model-picker, eh-gap and Team setup styling with gallery tokens. */
+.app .eh-gap{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:8px 9px;border-radius:10px;color:var(--sub)}
+.app .eh-gap-text{display:flex;flex:1;flex-direction:column;gap:1px;min-width:0}
+.app .eh-gap-text b{font-size:13px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.app .eh-gap-text small{color:var(--sub);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.app .eh-gap-text .gap-error{color:var(--wait)}
+.app .eh-gap-end{display:flex;flex:none;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;max-width:45%}
+.app .eh-gap-end .gap-recheck{padding:5px 9px;font-size:12px;min-height:28px;border:1px solid var(--line);border-radius:8px;background:var(--main);color:var(--ink);white-space:nowrap}
+.app .eh-gap-end .gap-recheck:hover:not(:disabled){background:var(--sel)}
+.app .eh-gap-end .gap-recheck:disabled{opacity:.5;cursor:default}
+.app .eh-gap-end .gap-recheck[aria-busy="true"]{position:relative;padding-left:24px}
+.app .eh-gap-end .gap-recheck[aria-busy="true"]::before{content:"";position:absolute;left:8px;top:50%;width:9px;height:9px;margin-top:-5px;border-radius:50%;border:1.5px solid currentColor;border-right-color:transparent;animation:eh-spin 700ms linear infinite}
+@keyframes eh-spin{to{transform:rotate(360deg)}}
+
+/* Chat model picker overlay */
+.app .model-picker{position:absolute;right:24px;bottom:182px;z-index:5;width:min(380px,calc(100% - 40px));max-height:calc(100% - 114px);display:flex;flex-direction:column;background:var(--main);border:1px solid var(--border);border-radius:14px;box-shadow:var(--composer);overflow:hidden;color:var(--ink)}
+.app .model-search{display:flex;align-items:center;flex:none;gap:8px;height:36px;margin:8px 8px 6px;padding:0 10px;border-radius:9px;background:var(--raise);color:var(--sub);font-size:13px}
+.app .model-search .ico{width:14px;height:14px}
+.app .model-search input{flex:1;min-width:0;height:100%;padding:0;border:0;background:transparent;color:var(--ink);font-size:13px}
+.app .model-chips{display:flex;flex:none;gap:6px;margin-top:-4px;padding:4px 8px 8px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.app .model-chips::-webkit-scrollbar{display:none}
+.app .model-chip{display:inline-flex;align-items:center;flex:none;gap:5px;height:26px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--sub);font-size:12px;white-space:nowrap}
+.app .model-chip.on{background:var(--sel);color:var(--ink);border-color:transparent;font-weight:600}
+.app .model-list{min-height:0;overflow-y:auto;padding:0 5px 8px}
+.app .model-heading{padding:10px 9px 3px;color:var(--sub);font-size:12px;font-weight:600}
+.app .model-group > .eh-gap{margin:0 4px 4px}
+.app .model-row{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 9px;border-radius:10px;color:var(--ink)}
+.app .model-row[aria-selected="true"]{background:var(--sel)}
+.app .model-row-text{display:flex;flex:1;flex-direction:column;gap:1px;min-width:0}
+.app .model-option-top{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+.app .model-option-top b{font-weight:500;font-size:13px}
+.app .model-option-tag{display:inline-flex;align-items:center;padding:1px 6px;border:1px solid var(--line);border-radius:5px;background:var(--raise);color:var(--sub);font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px}
+.app .model-row-text small{overflow:hidden;color:var(--sub);font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.app .model-check{margin-left:auto;color:var(--blue);font-weight:700;flex:none}
+.app .model-empty{padding:16px 12px;color:var(--sub);font-size:12px;text-align:center}
+
+/* Crew setup: Team setup page */
+.app .team-bar{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:9px 18px;min-height:46px;border-bottom:1px solid var(--line);font-size:13px;flex:none}
+.app .team-bar .sep{color:var(--sub)}
+.app .team-bar strong{font-weight:600}
+.app .team-bar .grow{flex:1}
+.app .team-bar button{padding:5px 9px;font-size:12px;min-height:28px;border:1px solid var(--line);border-radius:8px;background:var(--main)}
+.app .team-setup-scroll{overflow:auto;min-height:0;flex:1}
+.app .team-setup{margin:0 auto;width:min(calc(100% - 48px),840px);padding:16px 0 24px;display:grid;gap:10px}
+.app .team-banner{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--side)}
+.app .team-banner .banner-copy{flex:1;min-width:180px;display:flex;flex-direction:column;gap:2px}
+.app .team-banner .banner-copy b{font-size:13px;font-weight:600}
+.app .team-banner .banner-copy small{color:var(--sub);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.app .team-banner .banner-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.app .team-banner .banner-actions button{padding:5px 9px;font-size:12px;min-height:28px;border:1px solid var(--line);border-radius:8px;background:var(--main)}
+.app .team-banner .banner-actions button.primary{background:var(--button);color:var(--button-ink);border-color:transparent}
+.app .team-card{border:1px solid var(--line);border-radius:12px;background:var(--main);overflow:hidden}
+.app .team-card-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:11px 13px 8px}
+.app .team-card-head h3{margin:0;font-size:15px;letter-spacing:-.02em}
+.app .team-card-head .grow{flex:1}
+.app .team-card-head button{padding:5px 9px;font-size:12px;min-height:28px;border:1px solid var(--line);border-radius:8px;background:var(--main)}
+.app .team-goal{display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap;padding:0 13px 9px;color:var(--sub);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.app .team-goal b{color:var(--ink);font-weight:600}
+.app .crew-setup-readiness-list{padding:2px 8px 6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.app .team-table-wrap{overflow-x:auto}
+.app .team-role-table{width:100%;border-collapse:collapse;text-align:left;font-size:12px}
+.app .team-role-table th{padding:8px 10px;border-bottom:1px solid var(--line);color:var(--sub);font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.app .team-role-table td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle;overflow-wrap:anywhere}
+.app .team-role-table tr:last-child td{border-bottom:0}
+.app .team-role-table .role-cell{display:flex;align-items:center;gap:8px;min-width:0}
+.app .team-role-table .role-cell b{display:block;font-weight:550;font-size:13px;white-space:nowrap}
+.app .team-role-table .role-cell small{display:block;color:var(--sub);font-size:11px}
+.app .team-role-table .cell-select{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:4px 7px;border:1px solid var(--line);border-radius:7px;background:var(--side);font-size:12px;color:var(--ink)}
+.app .team-role-table .cell-select span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app .team-role-table .cell-select::after{content:"⌄";color:var(--sub);font-size:11px;flex:none}
+.app .team-role-table .cell-muted{color:var(--sub);font-size:12px;white-space:nowrap}
+.app .switch{display:inline-block;position:relative;width:28px;height:16px;border-radius:99px;background:var(--line);flex:none;vertical-align:middle}
+.app .switch::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff}
+.app .switch.on{background:var(--blue)}
+.app .switch.on::after{left:auto;right:2px}
+.app .team-rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 16px;padding:0 13px 12px;font-size:12px;color:var(--sub);line-height:1.45}
+.app .team-rules b{display:block;color:var(--ink);font-weight:600}
+
+/* Narrow Team setup and picker */
+.app.narrow .model-picker{left:auto;right:12px;width:min(300px,calc(100% - 24px));bottom:148px;max-height:calc(100% - 158px)}
+.app.narrow .team-setup{width:calc(100% - 32px);padding:12px 0 18px}
+.app .team-narrow-banner{display:flex;gap:8px;align-items:flex-start;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--side);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.app .team-narrow-banner b{display:block;font-size:13px}
+.app .team-narrow-banner small{display:block;color:var(--sub);font-size:12px}
+.app .team-role-card{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.app .team-role-card:last-of-type{border-bottom:0}
+.app .team-role-card header{display:flex;align-items:center;gap:8px}
+.app .team-role-card header b{font-size:13px;font-weight:600}
+.app .team-role-card header small{color:var(--sub);font-size:12px}
+.app .team-role-card label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--sub);min-height:36px}
+.app .team-role-card .value{max-width:72%;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--side);color:var(--ink);font-size:12px;overflow-wrap:anywhere}
+@container(max-width:520px){
+  .app .team-role-table{min-width:620px}
+  .app .model-picker .eh-gap{flex-wrap:wrap}
+  .app .model-picker .eh-gap-end{max-width:100%;justify-content:flex-start}
+}

@@ -18,6 +18,9 @@ chat-chief-narrow
 chat-side-context
 project-picker
 chat-plan
+picker-readiness
+picker-readiness-recheck
+picker-readiness-narrow
 chat-unscoped
 chat-draft-narrow
 chat-collapsed
@@ -81,6 +84,9 @@ crew-workspaces-takeover
 crew-reality-compare
 crew-return-briefing
 crew-feature-health
+crew-setup-readiness
+crew-setup-readiness-recheck
+crew-setup-readiness-narrow
 chief-settings
 preferences
 preferences-chat
