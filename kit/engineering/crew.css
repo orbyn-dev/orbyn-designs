@@ -255,6 +255,46 @@
 .app .job-output .job-gap{padding:6px 10px;border-bottom:1px solid var(--line);border-top:1px solid var(--line);font-size:12px;color:var(--sub)}
 .app .job-output .job-gap.bad{color:var(--bad)}
 .app .job-row.fail .job-main b{color:var(--bad)}
+
+/* Pass 624 · background job live log tail */
+.app .job-log{margin:8px 0 0 21px;border:1px solid var(--line);border-radius:10px;background:var(--main);overflow:hidden}
+.app .job-log-head{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--side)}
+.app .job-log-title{flex:1;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.app .job-log-title b{font-size:12.5px;font-weight:600;overflow-wrap:anywhere}
+.app .job-log-title small{flex:1 1 100%;color:var(--sub);font-size:11.5px;line-height:1.45;overflow-wrap:anywhere}
+.app .job-log-actions{display:flex;align-items:center;gap:2px;flex-wrap:wrap;flex:none}
+.app .job-log-actions button{border:0;background:transparent;color:var(--blue);font-size:12px;padding:3px 5px;min-height:0;border-radius:6px}
+.app .job-log-actions button:hover{background:var(--raise)}
+.app .job-log-note{margin:0;padding:6px 10px;border-bottom:1px solid var(--line);font-size:11.5px;line-height:1.45;color:var(--sub);overflow-wrap:anywhere}
+.app .job-log-note.warn{color:var(--wait);background:var(--removal)}
+.app .job-log-note.empty{color:var(--sub)}
+.app .job-log-pre{margin:0;padding:8px 10px;font-family:var(--mono);font-size:11.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:180px;min-height:42px;background:var(--main);color:var(--ink)}
+.app .job-log-failure{margin:0;padding:8px 10px;font-size:12px;line-height:1.45;color:var(--bad);overflow-wrap:anywhere}
+.app .job-log-foot{padding:6px 10px;border-top:1px solid var(--line);font-size:11.5px;line-height:1.45;color:var(--sub);overflow-wrap:anywhere}
+.app .job-log-state-active .job-row{border-bottom-color:var(--line)}
+.app .sp-row .sp-log{border:0;background:transparent;color:var(--blue);font-size:11px;padding:1px 3px;min-height:0;border-radius:5px}
+
+/* Pass 624 · checkpoint request/ack */
+.app .checkpoint-grid{display:grid;gap:10px;margin:8px 0}
+.app .checkpoint-card{border:1px solid var(--line);border-radius:10px;background:var(--main);padding:9px 11px;font-size:12.5px;line-height:1.5;overflow-wrap:anywhere}
+.app .checkpoint-card h4{margin:0 0 2px;font-size:12px;font-weight:650;color:var(--sub);text-transform:uppercase;letter-spacing:.04em}
+.app .checkpoint-card .sp-detail-card{margin:5px 0 4px}
+.app .checkpoint-card .ck-note{margin:4px 0 0;color:var(--sub);font-size:11.5px;line-height:1.45}
+
+/* Pass 624 · quote to bot / unavailable reply card */
+.app .bot-result{border:1px solid var(--line);border-radius:10px;background:var(--side);padding:8px 10px;margin:8px 0;font-size:12.5px;line-height:1.5;overflow-wrap:anywhere}
+.app .bot-result-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:3px}
+.app .bot-result-head b{font-size:12.5px;font-weight:600}
+.app .bot-result-head small{color:var(--sub);font-size:11px}
+.app .bot-result .say{margin:5px 0}
+.app .bot-result .controls{margin-top:6px}
+.app .bot-result .callout{margin:4px 0 6px;padding:6px 9px;font-size:12px}
+.app .bot-result .callout b{display:block;font-size:12px}
+
+/* Pass 624 · trusted Code Mode tool groups */
+.app .tool-run{font-size:11px;color:var(--sub);font-weight:500;white-space:nowrap}
+.app .timeline-group{margin:5px 0 0;background:var(--main)}
+.app .crew-timeline .timeline-group .tool-child{padding:4px 0}
 .app .verification-check{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;overflow-wrap:anywhere;line-height:1.45}
 .app .verification-check:last-child{border-bottom:0}
 .app .verification-check .check-body{flex:1;min-width:0}

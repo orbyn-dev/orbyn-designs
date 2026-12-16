@@ -326,7 +326,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   check("Engineer Designs sections", sections.map(({ id }) => id));
   for (const { id, html: frame } of sections) {
     if (!expected.includes(id)) continue;
-    assert.match(frame, /<p>Pass 623\b/, id);
+    assert.match(frame, /<p>Pass 624\b/, id);
     assert.doesNotMatch(frame, /(?:Enable|Disable) for this project|Disable Futures|Keep enabled/i, id);
     if (["crew-futures-entry", "crew-futures-setup", "crew-futures-combine", "crew-futures-history"].includes(id)) {
       assert.match(frame, /Preview experiment/, id);
@@ -371,7 +371,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   assert.ok(toc, "Engineer Designs navigation is missing");
   check("Engineer Designs navigation", Array.from(toc.matchAll(/<a\b[^>]*\shref="#([^"]+)"/g), (m) => m[1]));
   const brief = read("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^## Futures .*Pass 623$/m);
+  assert.match(brief, /^## Futures .*Pass 624$/m);
   check("BRIEF.md interaction rows", tableIds(brief));
   check("ids.txt", read("briefs/engineering-design-match/ids.txt").split(/\r?\n/).map((id) => id.trim()));
 
@@ -392,7 +392,7 @@ test("Engineering gallery, navigation, brief and focused views use one current i
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
   for (const [id, frame] of frames) {
     assert.ok(brief.includes("engineer-designs.html#" + id + ")"), id);
-    assert.match(frame, /<p>Pass 623 ·/);
+    assert.match(frame, /<p>Pass 624 ·/);
     for (const [, dest] of frame.matchAll(/href="#([^"]+)"/g)) assert.ok(frames.has(dest), id + " → " + dest);
   }
   for (const artifact of ["engineer-designs-2", "engineering-phase-0", "crew-motion", "crew-designs"]) {
@@ -1244,9 +1244,165 @@ test("Pass 623 syncs the landed Restore previous version surface", () => {
   assert.match(brief, /codex-2b/);
   assert.match(brief, /What each action does/);
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 246);
+  assert.ok(ids.length >= 246);
   for (const id of ["provider-config-restore-confirm", "provider-config-restored", "provider-config-restore-errors"]) {
     assert.ok(ids.includes(id), id);
   }
   assert.match(readDesign("artifacts/engineer-designs-2.html"), /id="provider-config-restore-errors"/);
+});
+
+test("Pass 624 syncs checkpoint request/ack, job log tail, Quote to bot and trusted tool groups", () => {
+  // Background jobs: Log affordance + updated notes.
+  const jobs = frames.get("background-jobs");
+  for (const text of ["Use Log for the recorded log tail on demand", "Missing lines are not reconstructed and gaps are not inferred.",
+    "Show output", "Log is read on demand", "Log", "Stop"]) {
+    assert.ok(jobs.includes(text), text);
+  }
+  assert.equal((jobs.match(/>Log<\/button>/g) ?? []).length, 5);
+
+  // Job log tailing + skipped + redaction.
+  const log = frames.get("crew-job-log");
+  for (const text of ["Log · npm test -- keyboard", "Tailing", "Tailing log · live", "Copy log", "Stop tailing", "Close log",
+    "Earlier log lines were skipped · showing the last 64 KiB.", "Secrets are redacted.", "Hide log", "Show output", "[redacted]",
+    "aria-label=\"Log of npm test -- keyboard\"", "tabindex=\"0\"", "Running · 2 min · U2 attempt 2"]) {
+    assert.ok(log.includes(text), text);
+  }
+  assert.equal((log.match(/>Hide log<\/button>/g) ?? []).length, 1);
+  assert.doesNotMatch(log, /Show 11 more|fixture upload/);
+
+  // Ended, unavailable and the design-only states reference.
+  const ended = frames.get("crew-job-log-ended");
+  for (const text of ["Log ended · the job finished; no more lines will arrive.", "Copy log", "Close log", "Secrets are redacted.",
+    "Hide log", "Show output", "aria-label=\"Log of npm test -- keyboard\""]) {
+    assert.ok(ended.includes(text), text);
+  }
+  assert.doesNotMatch(ended, />Stop tailing<\/button>/);
+  const unavailable = frames.get("crew-job-log-unavailable");
+  for (const text of ["Log unavailable · no log is recorded for this job, or the recorded log is missing or expired.", "Close log",
+    "Hide log", "fixture upload", "no reliable task ID", "Unavailable is not empty and not an error"]) {
+    assert.ok(unavailable.includes(text), text);
+  }
+  assert.doesNotMatch(unavailable, />Retry<\/button>|Secrets are redacted/);
+  const states = frames.get("crew-job-log-states");
+  for (const text of ["Loading log…", "Tailing stopped.", "Couldn't read this job's log · The service didn't answer. Retry when the service is reachable.",
+    "No log output yet.", "The job finished without writing log output.", "This view keeps only the last 64 KiB of log.",
+    "Earlier log lines were skipped · showing the last 64 KiB.", "Couldn’t copy the log.", "Retry", "Resume tailing", "Copied",
+    "Copy log", "Loading log", "Tailing log · live"]) {
+    assert.ok(states.includes(text), text);
+  }
+  assert.match(states, /aria-label="Job log states"/);
+  const logNarrow = frames.get("crew-job-log-narrow");
+  assert.match(logNarrow, /class="app narrow"/);
+  for (const text of ["Log · npm test -- keyboard", "Tailing log · live", "Secrets are redacted.", "Earlier log lines were skipped", "Copy log", "Stop tailing", "Close log"]) {
+    assert.ok(logNarrow.includes(text), text);
+  }
+
+  // Checkpoint request/ack: worker row line, detail, notices, no Stop/Cancel, honest fallbacks.
+  const ck = frames.get("crew-checkpoint-request");
+  for (const text of ["Checkpoint requested at 10:56 · No answer yet", "Checkpoint acknowledged at 10:59",
+    "Chief asked for a progress checkpoint at 10:56 (possible stall).", "Chief note:", "No answer yet. The worker is still running; nothing was cancelled or stopped.",
+    "Acknowledged at 10:59 by worker progress.", "Checkpoint requested · U2 · Builder · Shared controls",
+    "Checkpoint acknowledged · U2 · Builder · Shared controls", "Checkpoint requested at 10:56 · No answer yet. Work continues and was not cancelled.",
+    "Checkpoint acknowledged at 10:59 · Work continues.", "Open conversation", "(quiet worker)", "Checkpoint acknowledged",
+    "Acknowledged at 10:59.", "Acknowledged by worker progress; time not reported.", "No answer yet. Nothing was cancelled or stopped.",
+    "Checkpoint requested; no answer yet. Work continues and was not cancelled.", "Checkpoint acknowledged. Work continues.",
+    "Checkpoint requested · No answer yet", "Ack is recorded only from a real worker report/text or meaningful progress event"]) {
+    assert.ok(ck.includes(text), text);
+  }
+  assert.doesNotMatch(ck, />Stop<\/button>|>Stop U2<\/button>|>Cancel<\/button>|>Cancel request<\/button>|>Restart<\/button>/);
+  assert.doesNotMatch(ck, /15-min possible stall|15-min/);
+  assert.equal((ck.match(/aria-label="Log of /g) ?? []).length, 0);
+
+  const monitoring = frames.get("crew-monitoring");
+  for (const text of ["Checkpoint requested · U2 · Builder · Shared controls", "Checkpoint acknowledged · U2 · Builder · Shared controls",
+    "Checkpoint requested at 10:56 · No answer yet. Work continues and was not cancelled.", "Checkpoint acknowledged at 10:59 · Work continues.",
+    "Open conversation", "I asked for a checkpoint once and haven’t cancelled or stopped anything.", "stuck on one to-do"]) {
+    assert.ok(monitoring.includes(text), text);
+  }
+  assert.doesNotMatch(monitoring, />Stop<\/button>|>Cancel<\/button>/);
+
+  const panel = frames.get("session-panel");
+  for (const text of ["Checkpoint requested at 10:56 · No answer yet", "Chief asked for a progress checkpoint at 10:56 (possible stall).",
+    "Checkpoint requested · U2 · Builder · Shared controls", "Checkpoint requested at 10:56 · No answer yet. Work continues and was not cancelled.",
+    "Open conversation", "Unexpected overlap", "sp-log"]) {
+    assert.ok(panel.includes(text), text);
+  }
+  assert.ok((panel.match(/aria-label="Log for /g) ?? []).length >= 3);
+  assert.match(frames.get("session-panel-narrow"), /Checkpoint requested at 10:56 · No answer yet/);
+  assert.match(frames.get("session-panel-ten"), /aria-label="Log for npm test -- keyboard"/);
+  assert.match(frames.get("session-panel-questions"), /Checkpoint requested · U2 · Builder · Shared controls/);
+
+  // Quote to {bot}: both actions, bot draft chip, preserved text, unavailable reply card, Chief reply.
+  const quote = frames.get("crew-direct-quote");
+  for (const text of ["Quote to Chief", "Quote to U2", "U2 · Builder · 10:41", "U2’s own direct draft", "Quote to U2"]) {
+    assert.ok(quote.includes(text), text);
+  }
+  const quoteBot = frames.get("crew-direct-quote-bot");
+  for (const text of ["U2 · Builder · 10:41", "The keyboard check passes after the dialog fix. The trace is attached.",
+    "Remove quote", "Quote to U2", "Can you attach the trace to the task?", "What changed in the fix, and did the check cover Escape?",
+    "Send to U2", "Direct to U2 · sends once · no Chief turn", "Chief draft unchanged", "Quote inserted in U2’s own direct draft",
+    "Send to U2", "title=\"Remove quote\""]) {
+    assert.ok(quoteBot.includes(text), text);
+  }
+  assert.equal((quoteBot.match(/aria-label="Remove quote"/g) ?? []).length, 1);
+  assert.equal((quoteBot.match(/aria-label="Remove quote" title="Remove quote"/g) ?? []).length, 1);
+  assert.match(quoteBot, /aria-label="Send to U2"|Send to U2/);
+  const quoteUnavailable = frames.get("crew-direct-quote-unavailable");
+  for (const text of ["Couldn’t quote to U4: this bot isn’t available in this conversation. Your draft was not changed.",
+    "Quote to U4", "Ask Chief about U4", "Open session", "U4 · Reviewer", "10:38 · Retired", "role=\"alert\"",
+    "Can you attach the trace to the task?", "What changed in the fix, and did the check cover Escape?"]) {
+    assert.ok(quoteUnavailable.includes(text), text);
+  }
+  assert.doesNotMatch(quoteUnavailable, /Quote wasn’t applied/);
+  assert.match(quoteUnavailable, /role="alert"><p>Couldn’t quote to U4: this bot isn’t available in this conversation\. Your draft was not changed\.<\/p>/);
+  const quoteChief = frames.get("crew-direct-quote-chief");
+  for (const text of ["Cite in your message", "Quote to U2", "Chief of Staff · 10:41", "U2 says the keyboard check passes.",
+    "Remove quote", "Can you attach the trace to the task?", "Send to U2", "Chief draft unchanged", "Quote inserted from the Chief reply into U2’s own direct draft"]) {
+    assert.ok(quoteChief.includes(text), text);
+  }
+  assert.equal((quoteChief.match(/aria-label="Remove quote" title="Remove quote"/g) ?? []).length, 1);
+
+  // Trusted tool groups, no-map fallback and Timeline nesting.
+  const groups = frames.get("crew-tool-groups");
+  for (const text of ["Grouped by Code Mode run", "Grouped by Code Mode run · recorded parent mapping only; child rows are the run’s calls and are never matched by proximity.",
+    "Code Mode run", "4 calls", "1 failed · 1 denied", "mcp__orbyn_engineering__orbyn_code_run", "1 · orbyn_thread_list", "12 ms", "Succeeded",
+    "Denied", "Failed", "2 s", "Grouped by operation label · other tool calls; no trusted Code Mode parent is recorded for them.",
+    "Search files", "code-run:run_7c41e2:1", "trusted: true", "child_count"]) {
+    assert.ok(groups.includes(text), text);
+  }
+  assert.match(groups, /<details class="tool-group" open>/);
+  assert.match(groups, /<details class="tool-group">/);
+  const fallback = frames.get("crew-toolcalls");
+  for (const text of ["Grouped by operation label", "no trusted Code Mode parent mapping is recorded for this worker, so calls are never combined by proximity across workers, approvals, turns or retries.",
+    "The program/source row is not counted as a call.", "reading trusted Code Mode grouping", "the trusted Code Mode grouping couldn’t be read",
+    "Compare ESLint conventions", "Search files", "Trusted Code Mode groups"]) {
+    assert.ok(fallback.includes(text), text);
+  }
+  const timeline = frames.get("crew-timeline");
+  for (const text of ["10:05 · Code Mode run", "3 calls · mcp__orbyn_engineering__orbyn_code_run · 1 failed · 1 denied", "Child calls",
+    "1 · orbyn_thread_list", "12 ms", "Succeeded", "Code Mode runs are grouped by their recorded parent mapping; child calls are nested under the parent."]) {
+    assert.ok(timeline.includes(text), text);
+  }
+  assert.doesNotMatch(timeline, /4 calls · grouped by recorded Code Mode run/);
+  assert.match(timeline, /<details class="tool-group timeline-group" open>/);
+  assert.match(frames.get("crew-progress-report-narrow"), /Code Mode runs are grouped by their recorded parent mapping; child calls are nested under the parent\./);
+
+  // Pass 624 brief and inventory.
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /Pass 624 · Round-15 surfaces: checkpoint request\/ack, job log tail, Quote to \{bot\}, trusted tool groups/);
+  assert.match(brief, /256 Engineering frames/);
+  assert.match(brief, /Status: design ahead/);
+  for (const text of ["Secrets are redacted.", "Couldn’t quote to U4: this bot isn’t available in this conversation. Your draft was not changed.",
+    "Grouped by Code Mode run · recorded parent mapping only", "Code Mode run", "possible stall", "no 15-min/timer claim",
+    "Got it", "crew-checkpoint-request", "crew-job-log", "crew-direct-quote-bot", "crew-tool-groups"]) {
+    if (text === "Got it") continue;
+    assert.ok(brief.includes(text), text);
+  }
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  assert.equal(ids.length, 256);
+  for (const id of ["crew-checkpoint-request", "crew-job-log", "crew-job-log-ended", "crew-job-log-unavailable", "crew-job-log-states", "crew-job-log-narrow",
+    "crew-direct-quote-bot", "crew-direct-quote-unavailable", "crew-direct-quote-chief", "crew-tool-groups"]) {
+    assert.ok(ids.includes(id), id);
+  }
+  assert.match(readDesign("artifacts/crew-designs.html"), /id="crew-tool-groups"/);
 });

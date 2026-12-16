@@ -114,33 +114,103 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
          """Both panes keep their own draft and busy state. Typing in the U2 pane shows Steer U2 with Queue explicit and Stop reachable separately; Enter matches the visible primary action. Typing in the Chief pane never moves the U2 draft, and the reverse is also true. Queue for U2 adds a queued direct message that can be edited or removed until it starts; accepted or delivered rows lose the controls, and a removed row reads Declined · Removed before it started. (see crew-direct-edit and crew-direct-removed; old crew-direct-queue-edit/crew-direct-queue-removed hashes alias them).""",
          two(left, right))
 
-    # Explicit quote and attachment routing
-    quote_chip = """<div class="quote-chip"><div><b>U2 · Builder · 10:41</b><small>“The keyboard check passes after the dialog fix. The trace is attached.”</small></div><button aria-label="Remove quote">×</button></div>"""
+    # Explicit quote and attachment routing (Pass 624 adds Quote to {bot} / bot draft)
+    quote_chip = """<div class="quote-chip"><div><b>U2 · Builder · 10:41</b><small>“The keyboard check passes after the dialog fix. The trace is attached.”</small></div><button type="button" aria-label="Remove quote" title="Remove quote">×</button></div>"""
+    u2_quote_chip = """<div class="quote-chip"><div><b>U2 · Builder · 10:41</b><small>“The keyboard check passes after the dialog fix. The trace is attached.”</small></div><button type="button" aria-label="Remove quote" title="Remove quote">×</button></div>"""
     chief_quote = (
         """<p class="user">Did the keyboard check pass?</p>"""
         """<p class="say">U2 says the keyboard check passes. I’ll keep the evidence in the thread; the trace stays with U2.</p>"""
         + person("builder", "Finished the keyboard check", "settle")
     )
-    u2_quote = (
-        """<div class="assign"><b>Assigned by Chief of Staff · Shared controls</b><small>Brief v3 · attempt 2 · acceptance: keyboard check passes for the current revision</small></div>"""
-        """<p class="say">The keyboard check passes after the dialog fix. The trace is attached.</p>"""
-        """<div class="controls">""" + link("Quote to Chief", "crew-direct-quote", "primary") + """</div>"""
-        """<p><span class="attach-chip">focus-trace.png · 240 KB</span></p>"""
-    )
+    def u2_quote_actions(primary="chief"):
+        chief = link("Quote to Chief", "crew-direct-quote", "primary" if primary == "chief" else "")
+        bot = link("Quote to U2", "crew-direct-quote-bot", "primary" if primary == "bot" else "")
+        return chief + bot
+
+    def u2_quote_reply(primary="chief"):
+        return ("""<div class="assign"><b>Assigned by Chief of Staff · Shared controls</b><small>Brief v3 · attempt 2 · acceptance: keyboard check passes for the current revision</small></div>"""
+                """<p class="say">The keyboard check passes after the dialog fix. The trace is attached.</p>"""
+                """<div class="controls">""" + u2_quote_actions(primary) + """</div>"""
+                """<p><span class="attach-chip">focus-trace.png · 240 KB</span></p>""")
+
     left = pane("chief", "Chief of Staff", "Idle · Last reply finished · Goal active", chief_quote,
                 composer_html=chief_composer("What changed in the fix, and did the check cover Escape?", link("Send", "crew-direct-quote", "primary"),
                                              extra=quote_chip,
                                              foot=icon("shield") + """Quoting U2 in your Chief draft<span class="grow"></span>U2’s attachment stays in its route"""),
                 stats_html=chief_stats)
-    right = pane("builder", "U2 · Builder", "Idle · Last reply 10:41 · Attempt 2", u2_quote,
+    right = pane("builder", "U2 · Builder", "Idle · Last reply 10:41 · Attempt 2", u2_quote_reply("chief"),
                  composer_html=composer("direct", "Message U2", "Message U2 directly…", "Can you attach the trace to the task?",
                                          link("Send to U2", "crew-direct-quote", "primary"),
                                          extra="""<span class="attach-chip">focus-trace.png · 240 KB</span><p class="draft-note">Attachment stays on the direct route. Changing the recipient never moves it automatically; variants regenerate only when a provider change requires it.</p>""",
                                          foot=icon("shield") + """Direct to U2 · sends once · no Chief turn"""),
                  stats_html=u2_stats, actions=link("History", "crew-direct-stopped"))
     page("crew-direct-quote", "Two conversations · quote and attachment",
-         """Quoting a bot reply to the Chief is explicit and addressed: the quote lands in the Chief draft, while U2 keeps its own draft and its attachment. Changing recipients never moves attachments; image variants regenerate only after a provider change requires it.""",
+         """Quoting a bot reply is explicit and addressed: <b>Quote to Chief</b> lands in the Chief draft, while <b>Quote to U2</b> lands in U2’s own direct draft (see crew-direct-quote-bot). U2 keeps its own draft and its attachment; changing recipients never moves attachments; image variants regenerate only after a provider change requires it. Nothing is sent automatically.""",
          two(left, right))
+
+    # Quote to U2: the chosen bot’s independent draft gets the chip; the Chief draft is untouched.
+    bot_quote_left = pane("chief", "Chief of Staff", "Idle · Last reply finished · Goal active", chief_quote,
+                          composer_html=chief_composer("What changed in the fix, and did the check cover Escape?", link("Send", "crew-direct-quote-bot", "primary"),
+                                                       foot=icon("shield") + """Chief draft unchanged · no quote inserted<span class="grow"></span>Quote to U2 stays in U2’s draft"""),
+                          stats_html=chief_stats)
+    bot_quote_right = pane("builder", "U2 · Builder", "Idle · Last reply 10:41 · Attempt 2", u2_quote_reply("bot"),
+                           composer_html=composer("direct", "Message U2", "Message U2 directly…", "Can you attach the trace to the task?",
+                                                   link("Send to U2", "crew-direct-quote-bot", "primary"),
+                                                   extra=u2_quote_chip + """<p class="draft-note">Quote inserted in U2’s own direct draft. Your typed text is kept; remove the chip with ×; nothing is sent until Send to U2. The quote persists with the direct draft. Rechecking an unavailable recipient never inserts a quote or changes a draft (see crew-direct-quote-unavailable).</p>""",
+                                                   foot=icon("shield") + """Direct to U2 · sends once · no Chief turn"""),
+                           stats_html=u2_stats, actions=link("History", "crew-direct-stopped"))
+    page("crew-direct-quote-bot", "Two conversations · quote to U2",
+         """<b>Quote to {bot}</b> is explicit and addressed: choosing <b>Quote to U2</b> on U2’s reply focuses U2’s pane and inserts the quote chip into U2’s own direct composer draft, preserving existing typed text; the chip reads “U2 · Builder · 10:41” with the excerpt and a <b>Remove quote</b> ×. The Chief draft is untouched and keeps its own text. Recipient selector stays visible; <b>Send to U2</b> is primary; nothing is sent until Send; the quote persists in the direct draft store. <b>Quote to Chief</b> still targets the Chief draft (crew-direct-quote).""",
+         two(bot_quote_left, bot_quote_right))
+    # Quote to an unavailable bot: the U4 reply card in the Chief transcript holds the action and the inline alert.
+    u4_alert = """<div class="callout alert" role="alert"><p>Couldn’t quote to U4: this bot isn’t available in this conversation. Your draft was not changed.</p></div>"""
+    u4_card = (
+        """<div class="bot-result" role="group" aria-label="Bot reply from U4 · Reviewer">"""
+        + """<div class="bot-result-head">""" + face("reviewer", "", 22, halo=True) + """<b>U4 · Reviewer</b><small>10:38 · Retired · reply</small></div>"""
+        + u4_alert
+        + """<p class="say">“The keyboard flow looks right; one focus edge case remains for the dialog.”</p>"""
+        + """<div class="controls"><button type="button">Quote to U4</button><button type="button">Ask Chief about U4</button>""" + link("Open session", "crew-direct-empty") + """</div></div>"""
+    )
+    unavail_chief = (
+        """<p class="user">Did the keyboard check pass?</p>"""
+        """<p class="say">U4 is retired; its last reply stays in the thread for reference. U2 is still the active builder.</p>"""
+        + u4_card
+    )
+    unavail_left = pane("chief", "Chief of Staff", "Idle · Last reply finished · Goal active", unavail_chief,
+                        composer_html=chief_composer("What changed in the fix, and did the check cover Escape?", link("Send", "crew-direct-quote-unavailable", "primary"),
+                                                     foot=icon("shield") + """Chief draft unchanged · no quote inserted<span class="grow"></span>U4 is unavailable</span>"""),
+                        stats_html=chief_stats)
+    unavail_right = pane("builder", "U2 · Builder", "Idle · Last reply 10:41 · Attempt 2", u2_quote_reply("bot"),
+                         composer_html=composer("direct", "Message U2", "Message U2 directly…", "Can you attach the trace to the task?",
+                                                 link("Send to U2", "crew-direct-quote-unavailable", "primary"),
+                                                 foot=icon("shield") + """Direct to U2 · sends once · no Chief turn"""),
+                         stats_html=u2_stats, actions=link("History", "crew-direct-stopped"))
+    page("crew-direct-quote-unavailable", "Two conversations · quote to unavailable U4",
+         """<b>Quote to U4</b> lives on U4’s reply card in the Chief transcript (beside <b>Ask Chief about U4</b> and <b>Open session</b>). Choosing it revalidates the recipient, opens no pane and inserts nothing: the inline alert renders inside the reply card directly under the header and above the body — “Couldn’t quote to U4: this bot isn’t available in this conversation. Your draft was not changed.” Existing U2, Chief and U4 drafts stay untouched and no request is sent. A retired U4 pane shows the same alert under its footer actions near the read-only composer; the reply-card state is the one mirrored here.""",
+         two(unavail_left, unavail_right))
+
+    # Quote to U2 from a Chief reply: Quote to U2 beside Cite in your message; Chief draft untouched.
+    chief_quote_chip = """<div class="quote-chip"><div><b>Chief of Staff · 10:41</b><small>“U2 says the keyboard check passes. I’ll keep the evidence in the thread; the trace stays with U2.”</small></div><button type="button" aria-label="Remove quote" title="Remove quote">×</button></div>"""
+    chief_reply_card = (
+        """<div class="bot-result" role="group" aria-label="Chief reply with quote actions">"""
+        + """<div class="bot-result-head">""" + face("chief", "", 22, halo=True) + """<b>Chief of Staff</b><small>10:41 · Reply</small></div>"""
+        + """<p class="say">U2 says the keyboard check passes. I’ll keep the evidence in the thread; the trace stays with U2.</p>"""
+        + """<div class="controls">""" + link("Cite in your message", "crew-direct-quote-chief") + link("Quote to U2", "crew-direct-quote-chief", "primary") + """</div></div>"""
+    )
+    quote_chief_left = pane("chief", "Chief of Staff", "Idle · Last reply finished · Goal active",
+                            """<p class="user">Did the keyboard check pass?</p>""" + chief_reply_card,
+                            composer_html=chief_composer("What changed in the fix, and did the check cover Escape?", link("Send", "crew-direct-quote-chief", "primary"),
+                                                         foot=icon("shield") + """Chief draft unchanged · Cite in your message still targets this draft<span class="grow"></span>Quote to U2 stays in U2’s draft"""),
+                            stats_html=chief_stats)
+    quote_chief_right = pane("builder", "U2 · Builder", "Idle · Last reply 10:41 · Attempt 2", u2_quote_reply("bot"),
+                             composer_html=composer("direct", "Message U2", "Message U2 directly…", "Can you attach the trace to the task?",
+                                                     link("Send to U2", "crew-direct-quote-chief", "primary"),
+                                                     extra=chief_quote_chip + """<p class="draft-note">Quote inserted from the Chief reply into U2’s own direct draft (author: Chief of Staff · 10:41). U2’s typed text is kept; remove the chip with ×; nothing is sent until Send to U2. Cite in your message still targets the Chief draft. The action appears only when a bot is chosen; an unavailable chosen bot shows the same inline alert (crew-direct-quote-unavailable).</p>""",
+                                                     foot=icon("shield") + """Direct to U2 · sends once · no Chief turn"""),
+                             stats_html=u2_stats, actions=link("History", "crew-direct-stopped"))
+    page("crew-direct-quote-chief", "Two conversations · quote a Chief reply to U2",
+         """With U2 chosen as the active bot, a Chief reply in the main transcript offers <b>Quote to U2</b> (icon action, aria-label/title “Quote to U2”) beside <b>Cite in your message</b>. Quote to U2 focuses U2’s pane and inserts the Chief excerpt into U2’s own direct draft — chip header “Chief of Staff · 10:41” + excerpt + <b>Remove quote</b> × — keeping U2’s typed text; U2’s existing draft and the Chief draft are untouched. <b>Cite in your message</b> stays and still targets the Chief draft. Nothing is sent until <b>Send to U2</b>; the action appears only when a bot is chosen (no bot chosen → no Quote to bot); an unavailable chosen bot shows the same inline alert under the reply actions (crew-direct-quote-unavailable).""",
+         two(quote_chief_left, quote_chief_right))
 
     # Chief offline while direct chat stays available
     queue_chief = ("""<div class="queue"><div class="queue-item"><div class="queue-body">Ask U2 to finish the keyboard check before 11:30.<small>Waiting for Chief · durable queue status · not rerouted to U2</small></div><div class="queue-actions"><button>Edit</button><button>Remove</button></div></div></div>"""
@@ -303,9 +373,10 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
                 + f"""<small>{sub}</small></div><button aria-label="Close session panel">×</button></div><div class="sp-scroll">""" + inner + "</div></div>")
 
     env_full = ("""<dl class="sp-env"><dt>Execution host</dt><dd>Local service · this Mac</dd><dt>Runtime</dt><dd>DeepSeek Harness 0.3.0-rc.2 · bundled</dd><dt>Profile</dt><dd>Orbyn-owned ACP profile</dd><dt>Checkout</dt><dd>Atlas · main</dd></dl>""")
-    def sp_row(dot, name, detail, meta, focus=False):
+    def sp_row(dot, name, detail, meta, focus=False, log=False):
         cls = "sp-row focus" if focus else "sp-row"
-        return f"""<div class="{cls}"><span class="dot {dot}" aria-hidden="true"></span><div class="sp-main"><b>{name}</b><small>{detail}</small></div><span class="sp-meta">{meta}</span></div>"""
+        log_btn = f"""<button type="button" class="sp-log" aria-label="Log for {name}">Log</button>""" if log else ""
+        return f"""<div class="{cls}"><span class="dot {dot}" aria-hidden="true"></span><div class="sp-main"><b>{name}</b><small>{detail}</small></div><span class="sp-meta">{meta}{log_btn}</span></div>"""
     def sp_fold(text):
         return f"""<button class="sp-fold"><span class="chev" aria-hidden="true">›</span>{text}</button>"""
 
@@ -398,12 +469,13 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         return ("Context", "2 sources", context_compact())
 
     def notice_compact():
-        return ("""<div class="callout warn"><b>Unexpected overlap · U2 and U3</b><p>Both wrote """
+        return ("""<div class="callout warn"><b>Checkpoint requested · U2 · Builder · Shared controls</b><p>Checkpoint requested at 10:56 · No answer yet. Work continues and was not cancelled.</p><div class="controls">""" + link("Open conversation", "crew-direct-empty") + """</div></div>"""
+                + """<div class="callout warn"><b>Unexpected overlap · U2 and U3</b><p>Both wrote """
                 """<code>src/features/settings/controls/keyboard.ts</code>. The new write is held; nothing was deleted or stopped. """
                 """Resolve with one owner or a path split.</p></div>""")
 
     def notices_section():
-        return ("Monitoring notices", "1", notice_compact())
+        return ("Monitoring notices", "2", notice_compact())
 
     def deliverables_section():
         rows = (
@@ -428,8 +500,8 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
 
     workers_full = (
         sp_row("wait", "U3 · Reviewer", "Needs permission to read fixtures/keyboard.json · 2 min", """<span class="wait">Attention</span>""")
-        + sp_row("blue", "U2 · Builder", "Working · Keyboard check · 12 min · Local", """<span class="blue">Running</span>""", True)
-        + """<div class="sp-detail-card"><b>U2 · Builder · Attempt 2</b><small>Mode: Local (not isolated) · Elapsed 12 min<br>Attributable usage: 5,800,000 tokens · Context 51%<br>Session cumulative 8,049,685 is not the cost of this attempt. U3’s usage is Unknown.</small></div>"""
+        + sp_row("blue", "U2 · Builder", "Working · Keyboard check · 12 min · Local<br>Checkpoint requested at 10:56 · No answer yet", """<span class="blue">Running</span>""", True)
+        + """<div class="sp-detail-card"><b>U2 · Builder · Attempt 2</b><small>Mode: Local (not isolated) · Elapsed 12 min<br>Attributable usage: 5,800,000 tokens · Context 51%<br>Session cumulative 8,049,685 is not the cost of this attempt. U3’s usage is Unknown.<br>Chief asked for a progress checkpoint at 10:56 (possible stall).<br>Chief note: “Keyboard check has had no progress for 15 minutes; send a checkpoint before continuing.”<br>No answer yet. The worker is still running; nothing was cancelled or stopped.</small></div>"""
         + sp_row("", "U4 · Reviewer", "Waiting for U2 · 8 min", "Waiting")
     )
     tasks_full = (
@@ -440,9 +512,9 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         + sp_fold("Show 4 more · 2 blocked, 2 complete")
     )
     jobs_full = (
-        sp_row("blue", "npm test -- keyboard", "Running · 2 min · U2 attempt 2", "2 min")
-        + sp_row("blue", "vitest run settings", "Running · 4 min · thread level", "4 min")
-        + sp_row("blue", "docs link check", "Running · 6 min · thread level", "6 min")
+        sp_row("blue", "npm test -- keyboard", "Running · 2 min · U2 attempt 2", "2 min", log=True)
+        + sp_row("blue", "vitest run settings", "Running · 4 min · thread level", "4 min", log=True)
+        + sp_row("blue", "docs link check", "Running · 6 min · thread level", "6 min", log=True)
         + sp_fold("Show 9 more · 6 complete, 2 failed, 1 stopped")
     )
     panel_html = session_panel(env_full, [("Workers", "3", workers_full), ("Shared tasks", "8 · 2 complete · 1 in progress · 5 blocked", tasks_full), ("Background jobs", "12 · 3 running · 9 settled", jobs_full), all_questions_section(), context_section(), notices_section(), deliverables_section()],
@@ -457,11 +529,11 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
     tasks_ten = (sp_row("blue", "Shared controls", "In progress · U2", """<span class="blue">Running</span>""")
                  + sp_row("done", "Read dialog code", "Complete · U2 · 10:18", """<span class="good">Complete</span>""")
                  + sp_row("", "Keyboard review", "Blocked by U2", "Waiting"))
-    jobs_ten = (sp_row("blue", "npm test -- keyboard", "Running · 2 min · U2 attempt 2", "2 min")
-                + sp_row("blue", "vitest run settings", "Running · 4 min · thread level", "4 min")
-                + sp_row("good", "npm run build", "Complete · 1 min", "1 min")
-                + sp_row("good", "docs link check", "Complete · 38 s", "38 s")
-                + sp_row("bad", "lint workspace", "Failed · exit 1 · 12 s", "Failed"))
+    jobs_ten = (sp_row("blue", "npm test -- keyboard", "Running · 2 min · U2 attempt 2", "2 min", log=True)
+                + sp_row("blue", "vitest run settings", "Running · 4 min · thread level", "4 min", log=True)
+                + sp_row("good", "npm run build", "Complete · 1 min", "1 min", log=True)
+                + sp_row("good", "docs link check", "Complete · 38 s", "38 s", log=True)
+                + sp_row("bad", "lint workspace", "Failed · exit 1 · 12 s", "Failed", log=True))
     panel_ten = session_panel(env_ten, [("Workers", "2", workers_ten), ("Shared tasks", "3 · 1 complete · 1 in progress · 1 blocked", tasks_ten), ("Background jobs", "5 · 2 running · 3 settled", jobs_ten), all_questions_section(), context_section(), notices_section(), deliverables_section()],
                               note="Ten activity rows: no section auto-folds. All rows stay visible with full counts; only above ten does folding begin. Questions, Context, Monitoring notices and Deliverables follow when present, in that order.")
     page("session-panel-ten", "Session panel · ten items stay open",
@@ -469,11 +541,11 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
          chat("chat-live") + panel_ten)
 
     narrow_workers = (sp_row("wait", "U3 · Reviewer", "Needs permission · 2 min", """<span class="wait">Attention</span>""")
-                      + sp_row("blue", "U2 · Builder", "Working · Keyboard check · 12 min", """<span class="blue">Running</span>""")
+                      + sp_row("blue", "U2 · Builder", "Working · Keyboard check · 12 min<br>Checkpoint requested at 10:56 · No answer yet", """<span class="blue">Running</span>""")
                       + sp_row("", "U4 · Reviewer", "Waiting for U2 · 8 min", "Waiting"))
     narrow_tasks = (sp_row("blue", "Shared controls", "In progress · U2", """<span class="blue">Running</span>""")
                     + sp_fold("Show 7 more · 5 blocked, 2 complete"))
-    narrow_jobs = (sp_row("blue", "npm test -- keyboard", "Running · 2 min · U2", "2 min")
+    narrow_jobs = (sp_row("blue", "npm test -- keyboard", "Running · 2 min · U2", "2 min", log=True)
                    + sp_fold("Show 11 more · 9 settled"))
     panel_narrow = session_panel("""<dl class="sp-env"><dt>Execution host</dt><dd>Local service · this Mac</dd><dt>Runtime</dt><dd>DeepSeek Harness 0.3.0-rc.2</dd></dl>""",
                                  [("Workers", "3", narrow_workers), ("Shared tasks", "8 · 2 complete · 1 in progress · 5 blocked", narrow_tasks), ("Background jobs", "12 · 3 running · 9 settled", narrow_jobs), all_questions_section(), context_section(), notices_section(), deliverables_section()],
@@ -537,21 +609,132 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
  ✓ settings/preferences.spec.ts (8 tests) 0.62s</pre><div class="job-gap">Output gap · 10:32–10:35 · log stream disconnected. Reconnected at 10:35; missing lines are not reconstructed.</div><pre> ✓ focus returns to trigger
  ✓ Escape closes without saving
  Test Files  2 passed (2)</pre></div>""")
+    def job_log_panel(title, pill_tone, pill, status, controls, *, notes="", lines="", alert="", foot=""):
+        note_html = "".join(n if n.startswith("<") else f"""<p class="job-log-note">{n}</p>""" for n in notes)
+        pre = f"""<pre class="job-log-pre" tabindex="0" aria-label="Log of {title}">{lines}</pre>""" if lines else ""
+        foot_html = f"""<p class="job-log-foot">{foot}</p>""" if foot else ""
+        return (f"""<div class="job-log" role="region" aria-label="Log panel for {title}"><div class="job-log-head"><div class="job-log-title"><b>Log · {title}</b><span class="pill sm {pill_tone}">{pill}</span><small>{status}</small></div><div class="job-log-actions">{controls}</div></div>{alert}{note_html}{pre}{foot_html}</div>""")
+
+    def log_state_table(rows):
+        return ("""<div class="pw-table-wrap"><table class="pw-table" aria-label="Job log states"><thead><tr><th scope="col">Phase</th><th scope="col">Status line (exact)</th><th scope="col">Empty / notes</th><th scope="col">Controls</th></tr></thead><tbody>"""
+                + "".join(f"""<tr><th scope="row">{a}</th><td>{b}</td><td>{c}</td><td>{d}</td></tr>""" for a, b, c, d in rows)
+                + "</tbody></table></div>")
+
+    JOB_RUN_LINES = """ RUN  v3.2.1 · atlas
+ ✓ settings/keyboard.spec.ts (12 tests) 1.84s
+ ✓ settings/preferences.spec.ts (8 tests) 0.62s
+ · setup token: [redacted]
+ ✓ focus returns to trigger
+ ✓ Escape closes without saving
+ Test Files  2 passed (2)"""
+    JOB_BUILD_LINES = """ RUN  npm run build
+ ✓ tsc --noEmit
+ ✓ vite build
+ ✗ chunk size warning exceeded · exit 1
+ Build finished with 1 error at 10:34"""
+    JOB_RULES = ("""<div class="callout"><strong>Recorded log only</strong><ul class="key-list"><li><span><strong>Log</strong> opens the recorded log tail for that job row; <strong>Hide log</strong> closes it and <strong>Close log</strong> is the panel close control. <strong>Show output</strong> and <strong>Stop</strong> stay unchanged.</span></li><li><span>The header names the job row (title, kind, task or thread level, state) and the selected thread — never a filesystem path, and the read accepts no arbitrary path. Only <code>background.task.*</code> logs recorded for that thread or its known workers are read; an unknown or other-thread job is 404.</span></li><li><span>The first poll returns the last ≤64 KiB; later polls are deltas from <code>next_cursor</code> (~1 s while tailing and visible, paused when hidden, stopped on ended). A skipped flag replaces the buffer and shows “Earlier log lines were skipped · showing the last 64 KiB.”; the local view bound shows “This view keeps only the last 64 KiB of log.”</span></li><li><span>The <code>&lt;pre&gt;</code> is bounded (≈180 px), scrollable and focusable; the log text is always redacted (<code>[redacted]</code>), never raw. No unredacted content or arbitrary path is ever shown or accepted.</span></li></ul></div>""")
+
     jobs = (
-        """<div class="summary-strip"><span>Thread <b>Remember notifications</b></span><span>Total <b>12 jobs</b></span><span><b>3 running</b> · 9 settled</span><span>Streams open only when expanded</span></div>"""
+        """<div class="summary-strip"><span>Thread <b>Remember notifications</b></span><span>Total <b>12 jobs</b></span><span><b>3 running</b> · 9 settled</span><span>Log is read on demand</span></div>"""
         + """<div class="task-detail">"""
-        + job_row("npm test -- keyboard", "blue", "Running · 2 min · U2 attempt 2 · job_01J…K2", """<button>Stop</button><button aria-expanded="false">Show output</button>""")
-        + job_row("vitest run settings", "blue", "Running · 4 min · thread level · job_01J…K5", """<button>Stop</button><button aria-expanded="true">Hide output</button>""", running_output)
-        + job_row("npm run build", "bad", "Failed · exit 1 · 1 min · job_01J…K7", """<button aria-expanded="false">Show output</button>""", "", True)
-        + job_row("docs link check", "good", "Stopped · killed · 3 min · job_01J…K9", """<button aria-expanded="false">Show output</button>""")
-        + job_row("fixture upload", "", "Running · 6 min · thread level · no reliable task ID", """<button>Stop</button><button aria-expanded="false">Show output</button>""")
+        + job_row("npm test -- keyboard", "blue", "Running · 2 min · U2 attempt 2 · job_01J…K2", """<button>Stop</button><button aria-expanded="false">Show output</button><button aria-expanded="false">Log</button>""")
+        + job_row("vitest run settings", "blue", "Running · 4 min · thread level · job_01J…K5", """<button>Stop</button><button aria-expanded="true">Hide output</button><button aria-expanded="false">Log</button>""", running_output)
+        + job_row("npm run build", "bad", "Failed · exit 1 · 1 min · job_01J…K7", """<button aria-expanded="false">Show output</button><button aria-expanded="false">Log</button>""", "", True)
+        + job_row("docs link check", "good", "Stopped · killed · 3 min · job_01J…K9", """<button aria-expanded="false">Show output</button><button aria-expanded="false">Log</button>""")
+        + job_row("fixture upload", "", "Running · 6 min · thread level · no reliable task ID", """<button>Stop</button><button aria-expanded="false">Show output</button><button aria-expanded="false">Log</button>""")
         + """</div>"""
-        + """<div class="callout"><b>Status and duration without a log stream</b><p>Rows show status and duration without opening output. Expanding loads output and subscribes; closing or switching threads unsubscribes. A nonzero exit shows failure even when the row is collapsed. Stop appears only for a stoppable job; a settled job has no Stop.</p></div>"""
+        + """<div class="callout"><b>Status and duration without a log stream</b><p>Rows show status and duration without opening output. Use Log for the recorded log tail on demand; Show output still loads output and subscribes. Expanding loads output and subscribes; closing or switching threads unsubscribes. A nonzero exit shows failure even when the row is collapsed. Stop appears only for a stoppable job; a settled job has no Stop. Missing lines are not reconstructed and gaps are not inferred.</p></div>"""
         + """<div class="callout"><b>Thread-level jobs and example counts</b><p>A job without a reliable task ID stays at thread level and is never attached to a worker by matching text. Twelve is the example count, not a hard-coded limit; the observed lead run registered far more jobs than the twelve shown in one screenshot.</p></div>"""
-        + controls(("Verification evidence", "verification-evidence", "primary"), ("Session panel", "session-panel"), ("Activity", "crew-activity"))
+        + controls(("Live log tail", "crew-job-log", "primary"), ("Log ended", "crew-job-log-ended"), ("Log unavailable", "crew-job-log-unavailable"), ("Verification evidence", "verification-evidence"))
     )
     crew_page("background-jobs", "Background jobs",
-        """Job rows show status and duration without opening a log stream. Expand to see output, gaps and errors; a nonzero exit is failure; Stop is only for a stoppable job; unlinked jobs stay at thread level.""", jobs)
+        """Job rows show status and duration without opening a log stream. Each row has a Log affordance (Hide log while open) for the recorded tail on demand; Log, Show output and Stop stay separate. A nonzero exit is failure; Stop is only for a stoppable job; unlinked jobs stay at thread level; missing lines are not reconstructed and gaps are not inferred. Live states: crew-job-log, crew-job-log-ended, crew-job-log-unavailable and crew-job-log-states.""", jobs)
+
+    # ---------------------------------------------------------------- Background job live log tail (Pass 624, design ahead)
+    job_log_open = (
+        """<div class="summary-strip"><span>Thread <b>Remember notifications</b></span><span>Job <b>npm test -- keyboard</b></span><span><b>Running</b> · U2 attempt 2</span><span>Recorded log tail</span></div>"""
+        + """<div class="task-detail">"""
+        + job_row("npm test -- keyboard", "blue", "Running · 2 min · U2 attempt 2 · job_01J…K2", """<button>Stop</button><button aria-expanded="false">Show output</button><button aria-expanded="true">Hide log</button>""",
+                  job_log_panel("npm test -- keyboard", "good", "Tailing", "Tailing log · live",
+                                """<button type="button">Copy log</button><button type="button">Stop tailing</button><button type="button">Close log</button>""",
+                                notes=[f"""<p class="job-log-note warn">Earlier log lines were skipped · showing the last 64 KiB.</p>"""],
+                                lines=JOB_RUN_LINES, foot="Secrets are redacted."),
+                  False)
+        + """</div>"""
+        + JOB_RULES
+        + """<div class="controls">""" + link("Log ended", "crew-job-log-ended", "primary") + link("Log unavailable", "crew-job-log-unavailable") + link("All log states", "crew-job-log-states") + link("Background jobs", "background-jobs") + """</div>"""
+    )
+    crew_page("crew-job-log", "Background jobs · live log tail",
+        """Recorded job log tail, tailing state (`crew-job-log`): the job row shows `Hide log` while open; the panel header names the job and state — never a filesystem path — with `Tailing log · live`, `Copy log` / `Stop tailing` / `Close log`; a skipped banner (`Earlier log lines were skipped · showing the last 64 KiB.`) replaces the buffer on `truncated:true`; a bounded, focusable, scrollable `<pre>` holds redacted log lines; polling is a delta from `next_cursor` only while visible and not ended. Other states: ended (`crew-job-log-ended`), unavailable (`crew-job-log-unavailable`) and the design-only reference (`crew-job-log-states`).""", job_log_open)
+
+    job_log_ended = (
+        """<div class="summary-strip"><span>Thread <b>Remember notifications</b></span><span>Job <b>npm test -- keyboard</b></span><span><b>Complete</b> · 1 min</span><span>Recorded log tail</span></summary>"""
+        + """<div class="task-detail">"""
+        + job_row("npm test -- keyboard", "good", "Complete · 1 min · U2 attempt 2 · job_01J…K2", """<button aria-expanded="false">Show output</button><button aria-expanded="true">Hide log</button>""",
+                  job_log_panel("npm test -- keyboard", "muted", "Ended", "Log ended · the job finished; no more lines will arrive.",
+                                """<button type="button">Copy log</button><button type="button">Close log</button>""",
+                                lines=JOB_RUN_LINES, foot="Secrets are redacted."),
+                  False)
+        + """</div>"""
+        + """<div class="callout"><b>Ended log</b><p>When the service reports <code>ended:true</code>, polling stops and the panel keeps the recorded tail with Copy log / Close log. If the job wrote nothing, the panel shows “The job finished without writing log output.” The job row still carries its own state; the log does not invent lines and never offers Stop.</p></div>"""
+        + """<div class="controls">""" + link("Tailing log", "crew-job-log", "primary") + link("Log unavailable", "crew-job-log-unavailable") + link("All log states", "crew-job-log-states") + """</div>"""
+    )
+    crew_page("crew-job-log-ended", "Background jobs · log ended",
+        """Ended state for the recorded job log (`crew-job-log-ended`): row `Hide log`; header `Log ended · the job finished; no more lines will arrive.`; controls `Copy log` and `Close log` (no Stop tailing); the bounded redacted `<pre>` keeps the final tail; an empty ended job reads `The job finished without writing log output.` No polling after ended, no invented lines, no Stop on a settled job.""", job_log_ended)
+
+    job_log_unavailable = (
+        """<div class="summary-strip"><span>Thread <b>Remember notifications</b></span><span>Job <b>fixture upload</b></span><span><b>Running</b> · 6 min</span><span>Thread level</span></div>"""
+        + """<div class="task-detail">"""
+        + job_row("fixture upload", "", "Running · 6 min · thread level · no reliable task ID", """<button>Stop</button><button aria-expanded="false">Show output</button><button aria-expanded="true">Hide log</button>""",
+                  job_log_panel("fixture upload", "muted", "Unavailable", "Log unavailable · no log is recorded for this job, or the recorded log is missing or expired.",
+                                """<button type="button">Close log</button>"""),
+                  False)
+        + """</div>"""
+        + """<div class="callout"><b>Unavailable is not empty and not an error</b><p>When the service reports <code>available:false</code>, the buffer is cleared and the panel says “Log unavailable · no log is recorded for this job, or the recorded log is missing or expired.” The job row keeps its real state (running, failed, stopped or complete); no Retry is offered for an unavailable log. An empty but available tailing log reads “No log output yet.”; an empty ended log reads “The job finished without writing log output.”</p></div>"""
+        + """<div class="controls">""" + link("Tailing log", "crew-job-log", "primary") + link("Log ended", "crew-job-log-ended") + link("Error and other states", "crew-job-log-states") + """</div>"""
+    )
+    crew_page("crew-job-log-unavailable", "Background jobs · log unavailable",
+        """Unavailable log state (`crew-job-log-unavailable`): row `Hide log` on a thread-level job; header `Log unavailable · no log is recorded for this job, or the recorded log is missing or expired.`; controls `Close log` only (no Retry for unavailable); the job row keeps its real state; empty-tail and empty-ended copy stay distinct; no arbitrary path, no invented lines, no raw content.""", job_log_unavailable)
+
+    job_log_states = (
+        """<div class="summary-strip"><span>Thread <b>Remember notifications</b></span><span>Job <b>npm run build</b></span><span><b>Failed</b> · exit 1</span><span>Recorded log tail</span></div>"""
+        + """<div class="task-detail">"""
+        + job_row("npm run build", "bad", "Failed · exit 1 · 1 min · job_01J…K7", """<button aria-expanded="false">Show output</button><button aria-expanded="true">Hide log</button>""",
+                  job_log_panel("npm run build", "bad", "Error", "Couldn't read this job's log · The service didn't answer. Retry when the service is reachable.",
+                                """<button type="button">Retry</button><button type="button">Close log</button>"""),
+                  True)
+        + """</div>"""
+        + """<h3 class="provider-h">Log states</h3>"""
+        + log_state_table([
+            ("""<b>loading</b>""", """Loading log…""", """Empty: `No log output yet.`""", """Close log"""),
+            ("""<b>tailing</b>""", """Tailing log · live""", """Empty: `No log output yet.` Plus skipped or trimmed notes below.""", """Copy log · Stop tailing · Close log"""),
+            ("""<b>ended</b>""", """Log ended · the job finished; no more lines will arrive.""", """Empty: `The job finished without writing log output.`""", """Copy log · Close log"""),
+            ("""<b>unavailable</b>""", """Log unavailable · no log is recorded for this job, or the recorded log is missing or expired.""", """No Retry; job row keeps its real state.""", """Close log"""),
+            ("""<b>stopped</b>""", """Tailing stopped.""", """Person stopped tailing; buffer kept as read so far.""", """Copy log · Resume tailing · Close log"""),
+            ("""<b>error</b>""", """Couldn't read this job's log · {service message}""", """Fallback: `Couldn't read this job's log · The service didn't answer. Retry when the service is reachable.`""", """Retry · Close log"""),
+            ("""<b>notes</b>""", """—""", """skipped: `Earlier log lines were skipped · showing the last 64 KiB.`; trimmed: `This view keeps only the last 64 KiB of log.`""", """Copy log → `Copied`; failure alert `Couldn’t copy the log.`"""),
+        ])
+        + """<div class="callout"><b>Bounded and honest</b><p>The log region is a bounded, focusable, scrollable <code>&lt;pre&gt;</code> (≈180 px). The first poll returns the last ≤64 KiB; later polls are deltas from <code>next_cursor</code> (~1 s only while visible and tailing; paused when hidden; stopped on ended). <code>truncated:true</code> replaces the buffer; the service text is always redacted. No arbitrary path is accepted or shown and no raw/unredacted content is returned; unknown or other-thread jobs are 404. This reference is design-only; W11 covers these phases in tests.</p></div>"""
+        + """<div class="controls">""" + link("Tailing log", "crew-job-log", "primary") + link("Log ended", "crew-job-log-ended") + link("Log unavailable", "crew-job-log-unavailable") + link("Background jobs", "background-jobs") + """</div>"""
+    )
+    crew_page("crew-job-log-states", "Background jobs · log states",
+        """Design-only reference for the job log phases W11 owns in tests: error example on a failed job (`Couldn't read this job's log · The service didn't answer. Retry when the service is reachable.`, Retry + Close log) plus the exact status copy and controls for loading, tailing, ended, unavailable, stopped and error; skipped/trimmed notes; empty handling (`No log output yet.` vs `The job finished without writing log output.`); Copy log → `Copied` and copy failure `Couldn’t copy the log.`; redaction and bounded-scroll rules; no arbitrary path.""", job_log_states)
+
+    job_log_narrow = (
+        """<div class="summary-strip"><span>Thread <b>Remember notifications</b></span><span><b>Running</b> · npm test -- keyboard</span></div>"""
+        + """<div class="task-detail">"""
+        + job_row("npm test -- keyboard", "blue", "Running · 2 min · U2", """<button>Stop</button><button aria-expanded="true">Hide log</button>""",
+                  job_log_panel("npm test -- keyboard", "good", "Tailing", "Tailing log · live",
+                                """<button type="button">Copy log</button><button type="button">Stop tailing</button><button type="button">Close log</button>""",
+                                notes=[f"""<p class="job-log-note warn">Earlier log lines were skipped · showing the last 64 KiB.</p>"""],
+                                lines=JOB_RUN_LINES, foot="Secrets are redacted."),
+                  False)
+        + """</div>"""
+        + """<div class="callout"><b>Narrow log</b><p>The row wraps its actions; the log header stacks the status under the title and wraps Copy log / Stop tailing / Close log; the bounded <code>&lt;pre&gt;</code> scrolls inside the card, so the page has one vertical scroll owner and no sideways scroll. Same redaction, skipped/trimmed notes and no-path rule as desktop.</p></div>"""
+        + """<div class="controls">""" + link("Live log tail (desktop)", "crew-job-log", "primary") + link("Background jobs", "background-jobs") + """</div>"""
+    )
+    crew_page("crew-job-log-narrow", "Background jobs · live log · narrow",
+        """Narrow 420 px pass for the job log tail: row actions wrap, header stacks status and text-link controls, the bounded focusable `<pre>` scrolls inside the card (no sideways scroll), skipped/trimmed notes and redaction stay visible. Light, Dark and Dim.""", job_log_narrow, narrow=True)
 
     # ---------------------------------------------------------------- Verification evidence
     verification = (
@@ -570,7 +753,9 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         """Actual successful checks are shown separately from the result, tied to the current candidate revision. Checklist complete · Verification pending and Completed · Verification unknown are explicit states; a checklist alone is never Verified.""", verification)
     # ---------------------------------------------------------------- Chief monitoring notices
     notices = [
-        ("attention", "!", "Stuck on one to-do · U2 · Keyboard check", "No meaningful result, changed artifact or check progress for 15 min. The 5-min quiet and 15-min possible-stall thresholds are configurable review points; a checkpoint was requested once. Repeated identical calls are activity without progress; declared waits, active checks, approvals, backoff and healthy long jobs are excluded. Work is not cancelled on elapsed time.", link("View checkpoint", "crew-timeline")),
+        ("attention", "↻", "Checkpoint requested · U2 · Builder · Shared controls", "Checkpoint requested at 10:56 · No answer yet. Work continues and was not cancelled.", link("Open conversation", "crew-direct-empty")),
+        ("ok", "✓", "Checkpoint acknowledged · U2 · Builder · Shared controls", "Checkpoint acknowledged at 10:59 · Work continues.", link("Open conversation", "crew-direct-empty")),
+        ("attention", "!", "Stuck on one to-do · U2 · Keyboard check", "No meaningful result, changed artifact or check progress for 15 min. The 5-min quiet and 15-min possible-stall thresholds are configurable review points; a checkpoint was requested once. Repeated identical calls are activity without progress; declared waits, active checks, approvals, backoff and healthy long jobs are excluded. Work is not cancelled on elapsed time.", link("View checkpoint", "crew-checkpoint-request")),
         ("wait", "?", "Checklist complete · Verification pending · U2 · Shared controls", "U2’s checklist is complete, but the required docs check for candidate e421c7 has not arrived. The missing authorized check is requested once; dependent work is held and unrelated tasks are not blocked. Never show success or a Verified badge from the checklist alone.", link("Verification", "verification-evidence")),
         ("wait", "↔", "Unexpected overlap · U4 and U5", "Both plan writes under src/features/settings. One conflicting write is held, the owner is identified and a split is proposed. Intentional review and shared reads are not overlap; a reviewer is not stopped or deleted.", link("Review split", "shared-task")),
         ("ok", "→", "Remaining work can move · Focus order", "A ready unclaimed item moved from U5 to U3 within the approved plan. Brief, relevant context, evidence and remaining checks were transferred; late results from the old owner are rejected. Moving active work would need a checkpoint, reconciled changes and release of the old claim first.", link("Reassignment", "shared-task-states")),
@@ -581,14 +766,44 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
     monitoring = (
         """<div class="pane-transcript"><p class="user">Keep the team moving on Shared controls.</p>"""
         """<p class="say">U2 has the controls. I’ll watch the keyboard check and tell you if the plan changes.</p>"""
-        + """<div class="callout warn"><b>Chief of Staff · 10:56 · one concise message</b><p>U2 has been quiet for 15 minutes on the keyboard check. I asked for a checkpoint and haven’t cancelled anything. U3 and U4 stay blocked until it passes.</p></div></div>"""
+        + """<div class="callout warn"><b>Chief of Staff · 10:56 · one concise message</b><p>U2 has been quiet for 15 minutes on the keyboard check. I asked for a checkpoint once and haven’t cancelled or stopped anything. U3 and U4 stay blocked until it passes.</p></div></div>"""
         + """<h3 class="provider-h">Monitoring notices</h3>"""
         + """<div class="notice-list">""" + notice_html + """</div>"""
-        + """<div class="callout"><b>Bounded action, quiet routine recovery</b><p>Chief monitoring runs even when the bot panel is closed. Coalesce repeats by goal, task, attempt and reason, and clear resolved notices. Keep routine recovery in Activity; surface one concise Chief message only when user input or a material plan change is needed. Ask for a checkpoint once; never cancel work solely on elapsed time.</p></div>"""
-        + controls(("Restart recovery", "crew-recovery", "primary"), ("Activity", "crew-activity"), ("Verification evidence", "verification-evidence"))
+        + """<div class="callout"><b>Bounded action, quiet routine recovery</b><p>Chief monitoring runs even when the bot panel is closed. Coalesce repeats by goal, task, attempt and reason, and clear resolved notices. Keep routine recovery in Activity; surface one concise Chief message only when user input or a material plan change is needed. Ask for a checkpoint once per quiet/stall episode; a checkpoint request never cancels, stops, restarts or changes ownership, and never runs on elapsed time alone. A request is acknowledged only by a real worker report or meaningful progress; unacknowledged stays “No answer yet” and is never faked.</p></div>"""
+        + controls(("Checkpoint request/ack", "crew-checkpoint-request", "primary"), ("Restart recovery", "crew-recovery"), ("Activity", "crew-activity"), ("Verification evidence", "verification-evidence"))
     )
     crew_page("crew-monitoring", "Chief monitoring",
-        """Six monitoring conditions with bounded Chief responses: stuck on one to-do, checklist complete with verification pending, unexpected overlap, redistributed work, lost plan after compaction and quota recovery. Routine recovery stays in Activity; one concise Chief message appears when human input or a material plan change is needed.""", monitoring)
+        """Monitoring conditions with bounded Chief responses: checkpoint requested/acknowledged, stuck on one to-do, checklist complete with verification pending, unexpected overlap, redistributed work, lost plan after compaction and quota recovery. Routine recovery stays in Activity; one concise Chief message appears when human input or a material plan change is needed. A checkpoint request is asked once, never cancels/stops work and is acknowledged only by a real worker report or progress.""", monitoring)
+
+    # ---------------------------------------------------------------- Chief checkpoint request/ack (Pass 624, design ahead)
+    def ck_row(ack=False):
+        if ack:
+            return sp_row("blue", "U2 · Builder", "Working · Keyboard check · 12 min · Local<br>Checkpoint acknowledged at 10:59", """<span class="blue">Running</span>""", True)
+        return sp_row("blue", "U2 · Builder", "Working · Keyboard check · 12 min · Local<br>Checkpoint requested at 10:56 · No answer yet", """<span class="blue">Running</span>""", True)
+
+    def ck_detail(ack=False):
+        if ack:
+            return """<div class="sp-detail-card"><b>U2 · Builder · Attempt 2</b><small>Mode: Local (not isolated) · Elapsed 12 min<br>Attributable usage: 5,800,000 tokens · Context 51%<br>Chief asked for a progress checkpoint at 10:56 (possible stall).<br>Chief note: “Keyboard check has had no progress for 15 minutes; send a checkpoint before continuing.”<br>Acknowledged at 10:59 by worker progress.</small></div>"""
+        return """<div class="sp-detail-card"><b>U2 · Builder · Attempt 2</b><small>Mode: Local (not isolated) · Elapsed 12 min<br>Attributable usage: 5,800,000 tokens · Context 51%<br>Chief asked for a progress checkpoint at 10:56 (possible stall).<br>Chief note: “Keyboard check has had no progress for 15 minutes; send a checkpoint before continuing.”<br>No answer yet. The worker is still running; nothing was cancelled or stopped.</small></div>"""
+
+    checkpoint_body = (
+        """<p class="provider-sub">The checkpoint request is a Chief-origin action on the worker row and worker detail, plus two notice codes; there is no new section and no Chief-only row. A request is never a Stop or Cancel.</p>"""
+        + """<h3 class="provider-h">Worker row and worker detail</h3>"""
+        + """<div class="checkpoint-grid">"""
+        + """<div class="checkpoint-card"><h4>Requested · no answer yet</h4>""" + ck_row(False) + ck_detail(False) + """<p class="ck-note">No Stop or Cancel control. The request was asked once; work continues and the worker is still running.</p></div>"""
+        + """<div class="checkpoint-card"><h4>Acknowledged</h4>""" + ck_row(True) + ck_detail(True) + """<p class="ck-note">Acknowledged only by a real worker report or meaningful progress (10:59); never by a timer or a fake ack.</p></div>"""
+        + """</div>"""
+        + """<h3 class="provider-h">Notice rows</h3>"""
+        + """<div class="notice-list">"""
+        + """<div class="notice-row attention"><span class="notice-icon" aria-hidden="true">↻</span><div class="notice-body"><b>Checkpoint requested · U2 · Builder · Shared controls</b><small>Checkpoint requested at 10:56 · No answer yet. Work continues and was not cancelled.</small><div class="controls">""" + link("Open conversation", "crew-direct-empty") + """</div></div></div>"""
+        + """<div class="notice-row ok"><span class="notice-icon" aria-hidden="true">✓</span><div class="notice-body"><b>Checkpoint acknowledged · U2 · Builder · Shared controls</b><small>Checkpoint acknowledged at 10:59 · Work continues.</small><div class="controls">""" + link("Open conversation", "crew-direct-empty") + """</div></div></div>"""
+        + """</div>"""
+        + """<div class="callout"><b>Ask once, never cancel</b><ul class="key-list"><li><span>One request per quiet/stall episode: dedupe by the attempt’s task ID and episode. Quiet → possible stall without new progress stays one episode; new progress or a state change re-arms a later request. Thresholds are review points, never a cancel timer.</span></li><li><span>The request is delivered through the worker steer path, or queued as a bounded Crew note on the worker’s next turn, and is added to the worker’s turn context. The Chief note is bounded to 500 characters and secret-scanned; it is plain data, not an instruction surface beyond the request.</span></li><li><span>It never cancels, stops, restarts or changes ownership of the worker or task; no Stop/Cancel control is shown on the worker row, detail or notice row.</span></li></ul></div>"""
+        + """<div class="callout"><b>Honest acknowledgement and fallback copy</b><ul class="key-list"><li><span>Ack is recorded only from a real worker report/text or meaningful progress event after the request; observed and reconciled on request, session-view read, goal status and worker run end.</span></li><li><span>Unacknowledged stays requested / “No answer yet”; it is never inferred from elapsed time, a tool call, or a repeated poll. No fake ack.</span></li><li><span>Worker row variants: “Checkpoint acknowledged at 10:59” / missing ack time → “Checkpoint acknowledged” / invalid request time → “Checkpoint requested · No answer yet”. Detail variants: episode <code>possible_stall</code> → “(possible stall)”; <code>stuck_quiet</code> → “(quiet worker)” — no duration is on the wire, so no timer is invented; pending while not running → “No answer yet. Nothing was cancelled or stopped.”; acknowledged with no source → “Acknowledged at 10:59.”; no time → “Acknowledged by worker progress; time not reported.”</span></li><li><span>Notice variants: requested with no checkpoint/time → “Checkpoint requested; no answer yet. Work continues and was not cancelled.”; acknowledged with no time → “Checkpoint acknowledged. Work continues.” Tone warning / neutral; only the existing “Open conversation” link.</span></li><li><span>When the attempt settles, the worker and attempt rows keep the latest checkpoint state; the dedicated requested/acknowledged notice is not emitted for a settled attempt. Existing quiet/stall notices stay unchanged.</span></li></ul></div>"""
+        + """<div class="controls">""" + link("Monitoring notices", "crew-monitoring", "primary") + link("Session panel", "session-panel") + link("Checkpoint timeline", "crew-timeline") + """</div>"""
+    )
+    crew_page("crew-checkpoint-request", "Chief checkpoint request and acknowledgement",
+        """Chief checkpoint request/ack (crew-checkpoint-request, design ahead pending W5/W11 capture): worker row line under activity shows “Checkpoint requested at 10:56 · No answer yet” then “Checkpoint acknowledged at 10:59”; worker detail shows “Chief asked for a progress checkpoint at 10:56 (possible stall).” (or “(quiet worker)”; no invented timer) + “Chief note: {note}” + “No answer yet. The worker is still running; nothing was cancelled or stopped.” / “Acknowledged at 10:59 by worker progress.” Notice rows: “Checkpoint requested at 10:56 · No answer yet. Work continues and was not cancelled.” and “Checkpoint acknowledged at 10:59 · Work continues.” with the existing “Open conversation” link only. No new section; no Stop/Cancel/restart; one request per quiet/stall episode; never cancels/stops/restarts/changes ownership; ack only from real worker report/progress; never fake ack; fallbacks for missing time/source/episode are listed in the callout.""", checkpoint_body)
 
     # ---------------------------------------------------------------- Recovery after interruption and restart
     recovery = (
@@ -687,20 +902,31 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
     TIMELINE_NOTE = "This timeline lists recorded checkpoints, context assembly and evidence events in event order. The report above derives from the same loaded records only; it never interrupts the run and is not a second board."
 
     def timeline_rows(items):
-        return """<ul class="crew-timeline">""" + "".join(
-            f"""<li data-tone="{tone}"><b>{clock} · {label}</b><small>{detail}</small></li>""" for clock, label, detail, tone in items) + "</ul>"
+        parts = []
+        for clock, label, detail, tone in items:
+            if label == "Code Mode run":
+                children = (
+                    """<div class="tool-child"><span class="tool-child-name">1 · orbyn_thread_list <small class="tool-run">12 ms</small></span><span class="tool-state ok">Succeeded</span></div>"""
+                    + """<div class="tool-child"><span class="tool-child-name">2 · orbyn_thread_send</span><span class="tool-state denied">Denied</span></div>"""
+                    + """<div class="tool-child"><span class="tool-child-name">3 · orbyn_thread_wait <small class="tool-run">2 s</small></span><span class="tool-state fail">Failed</span></div>"""
+                )
+                parts.append(f"""<li data-tone="{tone}"><b>{clock} · {label}</b><small>{detail}</small><details class="tool-group timeline-group" open><summary>Child calls<span class="tool-pill">3 calls</span><span class="grow"></span><span class="tool-fail">1 failed · 1 denied</span></summary><div class="tool-children">{children}</div></details></li>""")
+            else:
+                parts.append(f"""<li data-tone="{tone}"><b>{clock} · {label}</b><small>{detail}</small></li>""")
+        return """<ul class="crew-timeline">""" + "".join(parts) + "</ul>"
 
     timeline_full = [
         ("10:08", "Compacting context", "In progress; not a committed checkpoint yet.", "attention"),
         ("10:08", "Conversation compacted", "18,100 → 10,420 tokens", "neutral"),
         ("10:08", "Context assembled", "7 sources · restored after compaction · instruction discovery incomplete", "neutral"),
         ("10:09", "Plan updated", "11 items", "neutral"),
+        ("10:05", "Code Mode run", "3 calls · mcp__orbyn_engineering__orbyn_code_run · 1 failed · 1 denied", "neutral"),
         ("10:12", "Failed call", "Bash", "error"),
         ("10:13", "Approval pending", "Run cargo test -p orbyn-core approval", "attention"),
     ]
 
     def report_shell(rows):
-        body = progress_report_card() + timeline_rows(rows) + f"""<p class="crew-explain-note">{TIMELINE_NOTE}</p>"""
+        body = progress_report_card() + timeline_rows(rows) + f"""<p class="crew-explain-note">{TIMELINE_NOTE}</p>""" + """<p class="crew-explain-note">Code Mode runs are grouped by their recorded parent mapping; child calls are nested under the parent.</p>"""
         return ("""<div class="crew-explain-shell"><div class="crew-explain-head">""" + face("builder", "", 24, halo=True)
                 + """<b>Explain execution · U2 · Builder</b><span class="grow"></span><small>Read-only · loaded records</small></div>"""
                 + """<div class="crew-explain-summary"><span>Context · 7 sources</span><span><b>5 questions</b></span><span>Checkpoint · 1</span></div>"""
@@ -722,10 +948,12 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         """Compaction checkpoint states: a committed checkpoint reports before/after tokens and says “Affected history items: Not reported by this provider.” when no covered count is recorded; a replay/test record with a count is labelled as such; cancelled, failed and in-progress compactions never read complete. A checkpoint is never a savings claim or a completion indicator.""", compaction)
 
     # ---------------------------------------------------------------- Grouped tool calls by purpose
-    def tool_child(name, state, cls="ok"):
-        return f"""<div class="tool-child"><span class="tool-child-name">{name}</span><span class="tool-state {cls}">{state}</span></div>"""
+    def tool_child(name, state, cls="ok", duration=""):
+        dur = f""" <small class="tool-run">{duration}</small>""" if duration else ""
+        return f"""<div class="tool-child"><span class="tool-child-name">{name}{dur}</span><span class="tool-state {cls}">{state}</span></div>"""
     tool_groups = (
-        """<div class="summary-strip"><span>U2 · Builder</span><span>Thread timeline</span><span>Grouped by provider parent call ID</span></div>"""
+        """<div class="summary-strip"><span>U2 · Builder</span><span>Tool calls</span><span>Grouped by operation label</span></div>"""
+        + """<p class="provider-sub">Grouped by operation label: no trusted Code Mode parent mapping is recorded for this worker, so calls are never combined by proximity across workers, approvals, turns or retries. The program/source row is not counted as a call.</p>"""
         + """<details class="tool-group" open><summary>Compare ESLint conventions<span class="tool-pill">4 calls · mixed</span></summary><div class="tool-children">"""
         + tool_child("Read settings.ts", "Read succeeded")
         + tool_child("Grep team.enabled in src", "2 matches")
@@ -744,11 +972,39 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         + """<details class="tool-group"><summary>Run test suite<span class="tool-pill">1 call</span><span class="tool-fail">Denied</span></summary><div class="tool-children">"""
         + tool_child("Run npm test", "Denied · approval required", "denied")
         + """</div></details>"""
-        + """<div class="callout"><b>Grouping rules</b><ul class="key-list"><li>One public purpose with four child actions; the mixed set gets a purpose heading, while calls sharing one activity use the activity heading.</li><li>Source is the program itself and is excluded from the count.</li><li>Failures, stopped and denied states stay visible when the row is collapsed.</li><li>Prefer the provider’s parent call ID and public description. Without a trusted parent ID, keep existing operation labels and never group by proximity across workers, approvals, turns or retries.</li><li>Offer source only for recorded, displayable code. No extra model call is needed.</li></ul></div>"""
-        + controls(("Session panel", "session-panel", "primary"), ("Activity", "crew-activity"), ("Compaction", "crew-compaction"))
+        + """<div class="callout"><b>Grouping rules · fallback by operation label</b><ul class="key-list"><li><span>No trusted Code Mode parent mapping is recorded for this worker, so the existing heuristic operation-label groups stay exactly as before: a mixed program of one Read, two Greps and one Glob counts as four calls; same-activity calls share an activity heading.</span></li><li><span>Source/program row is the program itself and is not counted as a call; failures, stopped and denied states stay visible when collapsed.</span></li><li><span>Loading variant: “Grouped by operation label: reading trusted Code Mode grouping; calls are never combined by proximity across workers, approvals, turns or retries.” Read-error variant: “Grouped by operation label: the trusted Code Mode grouping couldn’t be read ({message}), so calls are never combined by proximity across workers, approvals, turns or retries.”</span></li><li><span>Never regroup by proximity across workers, approvals, turns or retries. With a trusted Code Mode run, see crew-tool-groups. Offer source only for recorded, displayable code; no extra model call is needed.</span></li></ul></div>"""
+        + controls(("Trusted Code Mode groups", "crew-tool-groups", "primary"), ("Timeline", "crew-timeline"), ("Session panel", "session-panel"), ("Activity", "crew-activity"))
     )
-    crew_page("crew-toolcalls", "Grouped tool calls",
-        """Grouped tool calls by purpose: a mixed program of one Read, two Greps and one Glob counts as four calls; same-activity calls share an activity heading; source is excluded from the count; failures, stopped and denied states stay visible when collapsed.""", tool_groups)
+    crew_page("crew-toolcalls", "Grouped tool calls · fallback by operation label",
+        """Fallback state for grouped tool calls when no trusted Code Mode parent is recorded: the existing heuristic groups stay exactly as before, labelled Grouped by operation label. A mixed program of one Read, two Greps and one Glob counts as four calls; same-activity calls share an activity heading; source is excluded from the count; failures, stopped and denied states stay visible when collapsed. Trusted Code Mode runs are in crew-tool-groups; never regroup by proximity across workers, approvals, turns or retries.""", tool_groups)
+
+    # Trusted Code Mode groups (R1, Pass 624 design ahead pending W2/W11 capture)
+    tool_groups_trusted = (
+        """<div class="summary-strip"><span>U2 · Builder</span><span>Tool calls</span><span>Grouped by Code Mode run</span></div>"""
+        + """<p class="provider-sub"><b>Grouped by Code Mode run</b> · recorded parent mapping only; child rows are the run’s calls and are never matched by proximity.</p>"""
+        + """<details class="tool-group" open><summary>Code Mode run<span class="tool-pill">4 calls</span><span class="grow"></span><span class="tool-fail">1 failed · 1 denied</span><small class="tool-run">mcp__orbyn_engineering__orbyn_code_run</small></summary><div class="tool-children">"""
+        + tool_child("1 · orbyn_thread_list", "Succeeded", "ok", "12 ms")
+        + tool_child("2 · orbyn_thread_messages", "Succeeded", "ok", "18 ms")
+        + tool_child("3 · orbyn_thread_send", "Denied", "denied")
+        + tool_child("4 · orbyn_thread_wait", "Failed", "fail", "2 s")
+        + """<div class="draft-note">Children are the recorded CodeRunRecord.calls rows (index order). No provider child tool-call events exist, so child identities are service-minted <code>code-run:run_7c41e2:1</code>…<code>:4</code>; failures and denied states stay visible when the group is collapsed.</div></div></details>"""
+        + """<details class="tool-group"><summary>Code Mode run<span class="tool-pill">2 calls</span><span class="grow"></span><span class="tool-fail">1 denied</span><small class="tool-run">mcp__orbyn_engineering__orbyn_code_run</small></summary><div class="tool-children">"""
+        + tool_child("1 · orbyn_thread_send", "Denied", "denied")
+        + tool_child("2 · orbyn_thread_wait", "Succeeded", "ok", "9 ms")
+        + """</div></details>"""
+        + """<h3 class="provider-h">Other tool calls</h3>"""
+        + """<p class="provider-sub">Grouped by operation label · other tool calls; no trusted Code Mode parent is recorded for them.</p>"""
+        + """<details class="tool-group"><summary>Search files<span class="tool-pill">3 calls · same activity</span><span class="grow"></span></summary><div class="tool-children">"""
+        + tool_child("Grep focus trap in src", "1 match")
+        + tool_child("Grep Escape in src", "3 matches")
+        + tool_child("Grep trigger in src", "2 matches")
+        + """</div></details>"""
+        + """<div class="callout"><b>Trusted mapping</b><ul class="key-list"><li><span>A trusted group exists only when a recorded ToolCallStart in this thread is Orbyn’s bare or namespaced <code>orbyn_code_run</code> and its matching ToolCallResult reply JSON carries the recorded run’s <code>runId</code> (a resume call may match via <code>args.run_id</code>). No proximity, name-only or order guessing.</span></li><li><span>The parent heading is the safe label “Code Mode run” with the recorded parent tool name in small; the <code>N calls</code> pill uses <code>child_count</code> and children are the recorded <code>CodeRunRecord.calls</code> ordered by index, with duration (ms under a second, s above) and state <code>Succeeded</code> / <code>Failed</code> / <code>Denied</code> / <code>Running</code>. Each group carries its <code>run_id</code>; multiple parent calls for one run attach children only to the earliest matching parent so children are never duplicated.</span></li><li><span><code>trusted: true</code> is emitted only for matched groups. Ungrouped or orphan runs and unmatched parent events are omitted — no group — and keep the operation-label fallback. Zero-child runs are omitted; bounds are newest 20 runs, newest 2000 tool events and at most 200 children per group; groups follow parent event order (oldest first). Strict thread scope: only that thread’s runs and tool events, never cross-thread.</span></li><li><span>Failure summaries (<code>N failed · N denied</code>) stay visible when a group is collapsed; children never disappear silently.</span></li></ul></div>"""
+        + """<div class="callout"><b>Fallback stays heuristic</b><p>“Grouped by operation label · other tool calls; no trusted Code Mode parent is recorded for them.” then today’s heuristic groups exactly. Without a trusted map the fallback reads “Grouped by operation label: no trusted Code Mode parent mapping is recorded for this worker, so calls are never combined by proximity across workers, approvals, turns or retries. The program/source row is not counted as a call.” Loading and read-error variants are listed on crew-toolcalls. Never group by proximity; source is offered only for recorded, displayable code; no extra model call is needed. Timeline nests the same trusted child rows under a Code Mode run row at the parent call’s recorded time and adds no heuristic groups.</p></div>"""
+        + controls(("Fallback by operation label", "crew-toolcalls", "primary"), ("Timeline", "crew-timeline"), ("Session panel", "session-panel"), ("Activity", "crew-activity"))
+    )
+    crew_page("crew-tool-groups", "Grouped tool calls · Code Mode runs",
+        """Trusted grouped tool calls (crew-tool-groups, design ahead pending W2/W11 capture): with a trusted Code Mode parent map, each recorded Code Mode run is one expandable group — heading Code Mode run, N calls pill, parent tool name in small, failure summary N failed · N denied visible collapsed, child rows in index order (tool, duration, state Succeeded/Failed/Denied/Running), first trusted group expanded — labelled Grouped by Code Mode run with “Grouped by Code Mode run · recorded parent mapping only; child rows are the run’s calls and are never matched by proximity.” Fallback rows when trusted groups exist: “Grouped by operation label · other tool calls; no trusted Code Mode parent is recorded for them.” then today’s heuristic groups exactly. No heuristic regrouping; strict thread scope; bounded newest 20 runs/2000 events/200 children; zero-child and orphan runs omitted.""", tool_groups_trusted)
 
     # ---------------------------------------------------------------- Session search
     def result(where, when, snippet, kind="Reply"):
