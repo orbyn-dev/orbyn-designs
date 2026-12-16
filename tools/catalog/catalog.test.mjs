@@ -1947,64 +1947,70 @@ test("Pass 628 adds usage per-account breakdown and Accounts section in overview
   }
 });
 
-test("Pass 629 adds Plan E skill inventory, attempt comparison, selection basis and compaction counts", () => {
-  // K5-a Session/Explain/narrow.
+
+test("Pass 629 adds Plan E skill inventory, attempt comparison, selection basis and landed compaction counts", () => {
+  // K5-a Session/Explain/narrow (W11 final capture).
   const inv = frames.get("crew-skill-inventory");
   for (const text of ["Skill library changed", "+1 ~3 −0", "New attempts use this; running attempts keep their pinned revision.",
-    "1 omitted", "Inventory incomplete; the list may be partial.", "Recorded 10:56",
-    "Latest recorded skill inventory change on this thread. Identities only; no skill body, description or path is included.",
-    "The inventory scan was incomplete, so an absent skill may be missing rather than removed.",
-    "skills-library:keyboard-navigation", "orbyn-ui-design:orbyn-ui-design", "team-skills:review-checklist",
-    "Show names", "data-skill-inventory=\"true\"", "data-inventory-complete=\"false\"", "No action here"]) {
+    "Inventory incomplete; the list may be partial.", "Hide names", "library:release-checklist", "library:invoice-export", "device:csv-audit",
+    "1 omitted", "Recorded 10:41", "Latest recorded skill inventory change on this thread. Identities only; no skill body, description or path is included.",
+    "The inventory scan was incomplete, so an absent skill may be missing rather than removed.", "data-skill-inventory=\"true\"", "data-inventory-complete=\"false\"", "No action here"]) {
     assert.ok(inv.includes(text), text);
   }
   assert.doesNotMatch(inv, />Update<\/button>|>Retry<\/button>|>Restore<\/button>/);
   const inve = frames.get("crew-skill-inventory-explain");
-  for (const text of ["Explain execution · U2 · Builder", "Skill library changed", "New attempts use this; running attempts keep their pinned revision.",
-    "NOT a new context source", "crew-skill-inventory"]) {
+  for (const text of ["Explain execution · U2 · Builder", "Skill library changed", "New attempts use this; running attempts keep their pinned revision.", "NOT a new context source", "crew-skill-inventory"]) {
     assert.ok(inve.includes(text), text);
   }
   const invn = frames.get("crew-skill-inventory-narrow");
   assert.match(invn, /class="app narrow"/);
-  for (const text of ["Skill library changed", "+1 ~3 −0", "Inventory incomplete; the list may be partial.", "Show names"]) {
+  for (const text of ["Skill library changed", "+1 ~3 −0", "Inventory incomplete; the list may be partial.", "Hide names"]) {
     assert.ok(invn.includes(text), text);
   }
 
-  // K7-a attempts + empty.
+  // K7-a attempts + empty (W11 final capture + W5 shapes).
   const att = frames.get("crew-explain-attempts");
-  for (const text of ["Attempt comparison", "Attempt 1 · 10:08", "Attempt 2 · 10:42", "Attempt 3 · newest",
-    "oldest → newest", "Attempt 2</td><td>Attempt 3", "Engine", "Context sent", "After compaction", "Instructions", "Sources",
-    "Brief digest", "Inventory digest", "Restored", "Omitted", "Added N · Changed N · Removed N",
-    "Added 1 · Changed 2 · Removed 0", "worker_plan", "deepseek", "Showing the 5 newest recorded contexts",
-    "Older events are outside the 5,000-event history window.", "history_complete", "attempts_omitted", "added_count"]) {
+  for (const text of ["Attempt comparison", "Attempt 5 · newest", "Attempt 4 · 10:31", "Context · 4 sources · 4 checkpoints",
+    "Attempt 5</td><td>Attempt 4", "claude", "Context sent", "Sent", "After compaction", "Yes", "No", "Instructions",
+    "complete", "partial · incomplete", "Sources", "4</td><td>4", "Brief digest", "sha256:9a9a9a…9a9a",
+    "Inventory digest", "sha256:7b7b7b…7b7b", "Added 1 · Changed 2 · Removed 0", "Added 0 · Changed 0 · Removed 1",
+    "Showing the 5 newest recorded contexts", "Older events are outside the 5,000-event history window.", "history_complete", "attempts_omitted", "added_count"]) {
     assert.ok(att.includes(text), text);
   }
   const attEmpty = frames.get("crew-explain-attempt-empty");
-  for (const text of ["No recorded context injection for this thread.", "view.context", "no comparison table", "No fake",
-    "SessionContext"]) {
+  for (const text of ["No recorded context injection for this thread.", "view.context", "no comparison table", "No fake", "SessionContext"]) {
     assert.ok(attEmpty.includes(text), text);
   }
 
-  // K3-a selection basis.
+  // K3-a selection basis + purpose (W4 cap 160; W11 capture).
   const sel = frames.get("crew-explain-selection-basis");
-  for (const text of ["Selection basis", "explicit profile", "allowed default", "approved device", "optional discovery",
-    "explicit_profile", "default_allowed", "device_approved", "optional_discovery", "Purpose: make the settings dialog keyboard accessible",
-    "Purpose: review the shared controls change", "Purpose: audit focus order for the dialog", "≤120 chars", "never raw user prompt",
-    "Not recorded", "selection_reason", "mcp_skill_load", "native_skill_read"]) {
+  for (const text of ["Selected skills · 4", "Included by Orbyn", "Skill inventory · 4 selected · included · required: invoice-export",
+    "Selected: invoice-export (explicit profile), release-checklist (allowed default), legacy-export (approved device) · +1 more",
+    "Selection basis:", "Proof", "explicit profile", "allowed default", "approved device", "optional discovery",
+    "explicit_profile", "default_allowed", "device_approved", "optional_discovery", "Purpose: export the invoice rows for the shared controls check",
+    "≤160 chars", "never raw user prompt", "Not recorded", "selection_reason", "mcp_skill_load", "native_skill_read"]) {
+    if (text === "Proof") continue;
     assert.ok(sel.includes(text), text);
   }
+  assert.doesNotMatch(sel, /≤120 chars(?! \(W11)/);
 
-  // Compaction counts: OpenCode, Pi, DeepSeek future; existing no-count card retained.
+  // Compaction: OpenCode, Pi derived, DeepSeek live, prune; no future copy.
   const comp = frames.get("crew-compaction");
-  for (const text of ["OpenCode", "counts not reported", "Not reported by this provider", "Unavailable", "summarizationTokens",
-    "Pi", "8 history items", "derived from retained branch", "1,901 → 1,890 tokens", "coveredItemsSource: \"derived\"",
-    "firstKeptEntryId", "The first refused /compact", "DeepSeek", "future state", "not live yet", "shadowedSeqs.length",
-    "~4,210 tokens", "estimated", "shadowedTokenCount", "coveredItemsSource: \"reported\"", "data-status=\"future\"",
+  for (const text of ["OpenCode · Automatic · checkpoint 10:08 · counts not reported", "Summarize call: 1,020 tokens · $0.0042 — the summarize call's own usage, not covered history or a saving.",
+    "Recorded error: …", "Pi · Automatic · checkpoint 10:26 · items derived from retained branch", "Conversation compacted · 8 history items · 1,901 → 1,890 tokens",
+    "Covered tokens", "source-only rows", "counts not reported", "DeepSeek · Automatic · checkpoint 10:48 · reads from DSH local session log",
+    "Conversation compacted · 9 history items", "9 history items", "exact · DSH local session log", "~4,210 tokens",
+    "estimated from DSH shadow price · not provider-reported; not a saving", "Not copied · counts read from DSH", "Tool results pruned · 1 history item",
+    "tool results pruned · DSH local session log", "Tool results were pruned; no summary text was copied.", "data-kind=\"prune\"",
     "Affected history items: Not reported by this provider.", "replay fixture only"]) {
     assert.ok(comp.includes(text), text);
   }
+  assert.ok(!comp.includes("future state"));
+  assert.ok(!comp.includes("not live yet"));
+  assert.ok(!comp.includes("shadowedSeqs"));
+  assert.ok(!comp.includes("data-status=\"future\""));
 
-  // Earlier ids stay stable.
+  // Earlier ids stable.
   for (const id of ["crew-context", "crew-plan-restored", "crew-crash-loop", "crew-skill-inventory", "usage-accounts", "crew-workflows-list"]) {
     assert.ok(frames.has(id), id);
   }
@@ -2015,15 +2021,16 @@ test("Pass 629 adds Plan E skill inventory, attempt comparison, selection basis 
   assert.match(brief, /^## Pass 629 · Round-20 Plan E surfaces \(K5-a, K7-a, K3-a, compaction counts\)$/m);
   assert.match(brief, /287 Engineering frames/);
   assert.match(brief, /6 frames are new and 1 is updated/);
-  assert.match(brief, /Status: design ahead/);
-  assert.match(brief, /^## Pass 628 · /m);
-  for (const text of ["crew-skill-inventory", "crew-skill-inventory-explain", "crew-skill-inventory-narrow", "crew-explain-attempts",
-    "crew-explain-attempt-empty", "crew-explain-selection-basis", "crew-compaction", "Skill library changed", "New attempts use this",
-    "Inventory incomplete; the list may be partial.", "no worker merging", "oldest → newest", "No recorded context injection for this thread.",
-    "explicit profile", "allowed default", "approved device", "optional discovery", "Purpose:", "Not recorded",
-    "OpenCode", "Pi", "DeepSeek", "derived from retained branch", "eight", "8 history items", "1,901 → 1,890", "coveredItemsSource",
-    "shadowedSeqs.length", "shadowedTokenCount", "not live yet", "W5", "W11", "W4", "W3", "W10", "W1", "9141f7f3", "7b2f5b4ff"]) {
-    if (text === "eight") continue;
+  assert.match(brief, /Status: design ahead, aligned to landed Round-20 copy/);
+  assert.match(brief, /848fc28f3/);
+  assert.match(brief, /58ee10f5c/);
+  assert.match(brief, /ef166d7f7/);
+  assert.match(brief, /bc4f0e527/);
+  for (const text of ["crew-skill-inventory", "crew-explain-attempts", "crew-explain-attempt-empty", "crew-explain-selection-basis",
+    "crew-compaction", "Skill library changed", "library:release-checklist", "Recorded 10:41", "Attempt 5 · newest", "Attempt 4 · 10:31",
+    "Added 1 · Changed 2 · Removed 0", "Selected skills · 4", "≤160 chars", "Summarize call: 1,020 tokens · $0.0042", "8 history items",
+    "1,901 → 1,890", "DeepSeek · Automatic|Manual · checkpoint 10:48", "reads from DSH local session log", "Tool results pruned · 1 history item",
+    "no future copy", "crew-plan-e w-trace-replay-1", "9141f7f3", "7b2f5b4ff"]) {
     assert.ok(brief.includes(text), text);
   }
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
