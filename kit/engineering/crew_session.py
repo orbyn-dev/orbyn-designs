@@ -107,11 +107,11 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
     right = pane("builder", "U2 · Builder", "Working · Shared controls · Last activity 10:41 · Attempt 2", u2_transcript,
                  todos=todo_dock(False),
                  composer_html=composer("direct", "Message U2", "Message U2 directly…", u2_draft,
-                                         link("Stop U2", "crew-direct-stopped") + link("Queue for U2", "crew-direct-draft") + link("Steer U2", "crew-direct-draft", "primary"),
+                                         link("Stop U2", "crew-direct-stopped") + link("Queue for U2", "crew-direct-queue-edit") + link("Steer U2", "crew-direct-draft", "primary"),
                                          foot=icon("shield") + """Enter: Steer U2<span class="grow"></span>Queue explicit · Stop separate"""),
                  stats_html=u2_stats, actions=link("History", "crew-direct-stopped"), motion="type")
     page("crew-direct-draft", "Two conversations · drafts",
-         """Both panes keep their own draft and busy state. Typing in the U2 pane shows Steer U2 with Queue explicit and Stop reachable separately; Enter matches the visible primary action. Typing in the Chief pane never moves the U2 draft, and the reverse is also true.""",
+         """Both panes keep their own draft and busy state. Typing in the U2 pane shows Steer U2 with Queue explicit and Stop reachable separately; Enter matches the visible primary action. Typing in the Chief pane never moves the U2 draft, and the reverse is also true. Queue for U2 adds a queued direct message that can be edited or removed until it starts; accepted or delivered rows lose the controls, and a removed row reads Declined · Removed before it started. (see crew-direct-queue-edit and crew-direct-queue-removed).""",
          two(left, right))
 
     # Explicit quote and attachment routing
@@ -160,30 +160,83 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
          """Direct chat stays available for a reachable, authorized U2 while the Chief is offline. A direct message sends once to U2 without waking the Chief. A Chief-addressed message waits on its own route with durable queue status and is never rerouted.""",
          two(offline_left, offline_right))
 
-    # Stopped bot: parked queue, explicit Continue or Ask Chief about history
+    # ---------------------------------------------------------------- Direct-message queue: queued, edit, remove, settled (Pass 621)
+    def d_pill(label, tone):
+        return f"""<span class="crew-direct-pill {tone}">{label}</span>"""
+
+    def delivery(rows):
+        return """<div class="crew-delivery" role="list" aria-label="Delivery status" aria-live="polite">""" + rows + "</div>"
+
+    def delivery_row(status, label, tone, text, detail, actions="", editing=None):
+        act = f"""<span class="crew-delivery-actions">{actions}</span>""" if actions else ""
+        edit_html = (f"""<div class="crew-delivery-edit"><textarea aria-label="Edit queued message" rows="2">{editing}</textarea>"""
+                     f"""<div class="crew-delivery-actions"><button type="button">Cancel</button><button type="button" class="primary">Save</button></div></div>""") if editing is not None else ""
+        return (f"""<div class="crew-delivery-row" data-status="{status}" role="listitem">{d_pill(label, tone)}"""
+                f"""<span class="crew-delivery-text">{text}</span>{act}<small>{detail}</small>{edit_html}</div>""")
+
+    queue_actions = """<button type="button">Edit</button><button type="button">Remove</button>"""
+    QUEUE_BASIS = ("Queued rows are editable and removable only while they wait; accepted, delivered, declined and uncertain rows lose the controls. "
+                   "A removed message is Declined with “Removed before it started.” and never reads delivered; editing or removing a queued message never starts a run.")
+
+    # Stopped bot: queued messages stay editable/removable until they start
     stopped_left = pane("chief", "Chief of Staff", "Idle · Last reply finished · Goal active",
-                        chief_transcript + """<p class="say">U2 stopped. Two messages are parked in U2’s queue; nothing was sent. I’ll wait for your decision.</p>""",
+                        chief_transcript + """<p class="say">U2 stopped. Two messages wait in U2’s queue; nothing was sent. Edit or remove them while they are queued; I’ll wait for your decision.</p>""",
                         composer_html=chief_composer(), stats_html=chief_stats)
-    parked = ("""<div class="queue">"""
-              """<div class="queue-item"><div class="queue-body">Focus the dialog when it opens.<small>Parked · not sent · editable</small></div><div class="queue-actions"><button>Edit</button><button>Remove</button></div></div>"""
-              """<div class="queue-item"><div class="queue-body">Also check Escape returns focus to the trigger.<small>Parked · not sent · editable</small></div><div class="queue-actions"><button>Edit</button><button>Remove</button></div></div>"""
-              """</div><p class="draft-note">Editing or removing a parked item never starts a run. A one-shot child would stay read-only with no Continue and offer a new linked assignment instead.</p>""")
+    stopped_queue = delivery(
+        delivery_row("queued", "Queued", "wait", "Focus the dialog when it opens.", "Send · Queued for U2 · waiting for the bot slot. Edit and Remove are available while queued.", actions=queue_actions)
+        + delivery_row("queued", "Queued", "wait", "Also check Escape returns focus to the trigger.", "Send · Queued for U2 · waiting for the bot slot. Edit and Remove are available while queued.", actions=queue_actions)
+    ) + """<p class="draft-note">A stopped bot keeps queued messages editable and removable until they start. Removing one reads Declined · Removed before it started. and never delivered; editing or removing a queued message never starts a run. Controls disappear once a message is accepted, delivered or removed. A one-shot child stays read-only with no Continue and offers a new linked assignment instead.</p>"""
     stopped_right = pane("builder", "U2 · Builder", "Stopped · Changes kept · Attempt 2 · stopped 10:58", u2_transcript,
-                         banner="""<div class="pane-banner warn"><span><b>Replacement attempts are never used automatically.</b> This pane stays on U2’s history and its parked queue.</span></div>""",
+                         banner="""<div class="pane-banner warn"><span><b>Replacement attempts are never used automatically.</b> This pane stays on U2’s history and its queued messages.</span></div>""",
                          composer_html=composer("direct", "Continue U2", "Continue U2 with a new message…", "",
                                                  link("Ask Chief about history", "crew-direct-stopped") + link("Continue U2", "crew-direct-empty", "primary"),
-                                                 extra=parked,
-                                                 foot=icon("shield") + """Continue resumes this eligible session explicitly<span class="grow"></span>One-shot stays read-only"""),
+                                                 extra=stopped_queue,
+                                                 foot=icon("shield") + """Continue resumes this eligible session explicitly<span class="grow"></span>Edit/Remove while queued · one-shot stays read-only"""),
                          stats_html=u2_stats)
     page("crew-direct-stopped", "Two conversations · stopped bot",
-         """A stopped bot keeps its parked queue with edit and remove before dispatch. Continue resumes the same eligible session explicitly; a one-shot child stays read-only. There is no automatic redirect to a replacement attempt and no run starts from inspecting history.""",
+         """A stopped bot keeps its queued messages with Edit and Remove while they wait. Removing a queued message reads Declined · Removed before it started. and never delivered; editing or removing never starts a run. Continue resumes the same eligible session explicitly; a one-shot child stays read-only. There is no automatic redirect to a replacement attempt and no run starts from inspecting history.""",
          two(stopped_left, stopped_right))
+
+    # Direct queue: inline edit of a queued message; controls gone once accepted/delivered
+    queue_edit = delivery(
+        delivery_row("queued", "Queued", "wait", "Also check Escape returns focus to the trigger.", "Send · Queued for U2 · waiting for the bot slot. Edit and Remove are available while queued.", actions=queue_actions)
+        + delivery_row("queued", "Queued", "wait", "", "Send · Queued for U2 · waiting for the bot slot. Edit only while queued; Save replaces the waiting prompt and does not start a run.", editing="Focus the dialog when it opens; keep Escape returning to the trigger.")
+        + delivery_row("accepted", "Accepted", "info", "Check the fixture too.", "Send · Accepted for U2 · waiting for the run to start. Edit and Remove are gone once accepted.")
+        + delivery_row("delivered", "Delivered", "good", "Run the keyboard check first.", "Send · Delivered to U2.")
+    ) + f"""<p class="draft-note">{QUEUE_BASIS}</p>"""
+    queue_edit_pane = pane("builder", "U2 · Builder", "Working · Shared controls · Last activity 10:43 · Attempt 2", u2_transcript,
+                           composer_html=composer("direct", "Message U2", "Message U2 directly…", "Also check the migration notice.",
+                                                   link("Stop U2", "crew-direct-stopped") + link("Queue for U2", "crew-direct-queue-edit") + link("Steer U2", "crew-direct-queue-edit", "primary"),
+                                                   extra=queue_edit,
+                                                   foot=icon("shield") + """Direct to U2 · Edit and Remove only while queued<span class="grow"></span>Edit never starts a run"""),
+                           stats_html=u2_stats, motion="type")
+    page("crew-direct-queue-edit", "Direct queue · edit a queued message",
+         """A queued direct message shows status chip Queued, its text, Edit and Remove, and the ack detail “Queued for U2 · waiting for the bot slot.” Edit opens an inline textarea with Save and Cancel; only the waiting prompt changes, and nothing is sent until the message starts. Accepted and Delivered rows keep their status chips and ack details but have no edit or remove controls. Design ahead of the W11 queue UI; the W5 backend shape is PATCH/DELETE only while queued and returns Declined with “Removed before it started.” on removal.""",
+         single(queue_edit_pane))
+
+    # Direct queue: removed/declined row, uncertain and delivered rows
+    queue_removed = delivery(
+        delivery_row("queued", "Queued", "wait", "Run the keyboard check before 11:30.", "Send · Queued for U2 · waiting for the bot slot. Edit and Remove are available while queued.", actions=queue_actions)
+        + delivery_row("declined", "Declined", "bad", "Send · Removed before it started.", "Declined · Removed before it started. Never delivered; the message never started a turn. Edit and Remove are gone.")
+        + delivery_row("uncertain", "Uncertain", "wait", "Also check Escape returns focus.", "Send · Delivery uncertain · the bot may have received it. Check the conversation before sending again.")
+        + delivery_row("delivered", "Delivered", "good", "Check the fixture too.", "Send · Delivered to U2.")
+    ) + """<p class="draft-note">Removed rows read Declined · Removed before it started. and never Delivered; the queue item is gone and the turn never starts. Uncertain is not Delivered and not removed: check the conversation before sending again. Edit/Remove appear only on the queued row.</p>"""
+    queue_removed_pane = pane("builder", "U2 · Builder", "Working · Shared controls · Last activity 10:43 · Attempt 2", u2_transcript,
+                              composer_html=composer("direct", "Message U2", "Message U2 directly…", "",
+                                                      link("Stop U2", "crew-direct-stopped") + link("Queue for U2", "crew-direct-queue-removed") + link("Steer U2", "crew-direct-queue-removed", "primary"),
+                                                      extra=queue_removed,
+                                                      foot=icon("shield") + """Direct to U2 · removed messages are declined, never delivered"""),
+                              stats_html=u2_stats, motion="type")
+    page("crew-direct-queue-removed", "Direct queue · removed and settled messages",
+         """Removed queued message: Declined chip with “Send · Removed before it started.” and “Declined · Removed before it started. Never delivered; the message never started a turn.” Uncertain keeps its chip and “Delivery uncertain · the bot may have received it…” copy, never Delivered and never removed; Delivered keeps its chip. Edit/Remove appear only on the queued row. Design ahead of the W11 queue UI; W5 retries a declined message under the same client id and resets it to queued.""",
+         single(queue_removed_pane))
 
     # Narrow direct conversation
     narrow_switch = ("""<div class="narrow-switch" role="tablist" aria-label="Conversations">"""
                      """<a role="tab" aria-selected="false" href="#crew-direct-narrow">Chief of Staff · idle</a>"""
                      """<a role="tab" aria-selected="true" class="active" href="#crew-direct-narrow">U2 · Builder · working</a></div>""")
-    narrow_extra = (quote_chip + """<span class="attach-chip">focus-trace.png · 240 KB</span>""")
+    narrow_delivery = delivery(delivery_row("queued", "Queued", "wait", "Also check Escape returns focus.", "Send · Queued for U2 · waiting for the bot slot. Edit and Remove are available while queued.", actions=queue_actions))
+    narrow_extra = quote_chip + """<span class="attach-chip">focus-trace.png · 240 KB</span>""" + narrow_delivery
     narrow_pane = pane("builder", "U2 · Builder", "Working · Shared controls · Last activity 10:41", u2_transcript,
                        top=narrow_switch, todos=todo_dock(False),
                        composer_html=composer("direct", "Message U2", "Message U2 directly…", "Focus the dialog on open and keep Escape returning to the trigger.",
@@ -193,7 +246,7 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
                        stats_html=u2_stats + """<p class="draft-note">Chief of Staff draft kept separately. Switching panes preserves drafts, scroll, selection and attachments; opening history never starts a run.</p>""")
     narrow_body = NAV() + """<div class="crew-workspace">""" + narrow_pane + "</div>"
     page("crew-direct-narrow", "Two conversations · narrow",
-         """Narrow layout switches conversations with the top tabs. The recipient stays visible before typing and on Send; the quote and attachment stay on the direct route; changing recipients never moves attachments. Escape returns focus from the recipient selector to the composer.""",
+         """Narrow layout switches conversations with the top tabs. The recipient stays visible before typing and on Send; the quote and attachment stay on the direct route; changing recipients never moves attachments. A queued message keeps its status chip plus Edit and Remove above the composer; inline editing and removal stay in place and fit the 420 px sheet. Escape returns focus from the recipient selector to the composer.""",
          narrow_body, narrow=True)
 
     # ---------------------------------------------------------------- To-dos above the composer
@@ -344,6 +397,14 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
     def notices_section():
         return ("Monitoring notices", "1", notice_compact())
 
+    def deliverables_section():
+        rows = (
+            f"""<div class="deliverable-row">{face("builder", "", 24, halo=True)}<div class="deliverable-main"><b>src/features/settings/controls/keyboard.ts</b><small>Builder · revision e421c7 · Selected by person · 10:44</small><small>Verified by keyboard check for revision e421c7</small></div><div class="deliverable-end"><span class="pill sm good">Verified</span><button type="button" class="remove">Remove</button></div></div>"""
+            + f"""<div class="deliverable-row">{face("designer", "", 24, halo=True)}<div class="deliverable-main"><b>docs/shared-controls.md</b><small>Designer · revision e421c7 · Presented by Chief · 10:42</small><small>Current digest differs; flag stays until a new verified pass</small></div><div class="deliverable-end"><span class="pill sm wait">Changed</span><button type="button" class="remove">Remove</button></div></div>"""
+            + f"""<div class="deliverable-row">{face("builder", "", 24, halo=True)}<div class="deliverable-main"><b>fixtures/keyboard/missing.json</b><small>Builder · revision e421c7 · Selected by person · 10:41</small><small>Missing · last seen 10:41</small></div><div class="deliverable-end"><span class="pill sm bad">Missing</span><button type="button" class="remove">Remove</button></div></div>"""
+        )
+        return ("Deliverables", "3 · 1 verified · 1 changed · 1 missing", rows + """<p class="crew-q-note">Only selected final files; Present is in the task’s changed files. Presented files name the bot and revision and never imply every attempt or log is complete.</p><div class="controls">""" + link("View all deliverables", "crew-deliverables") + """</div>""")
+
     def panel_scrolled(sections, sub="Remember notifications · Atlas / main", foot=""):
         inner = "".join(sp_section(k, c, i) for k, c, i in sections)
         if foot:
@@ -376,10 +437,10 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         + sp_row("blue", "docs link check", "Running · 6 min · thread level", "6 min")
         + sp_fold("Show 9 more · 6 complete, 2 failed, 1 stopped")
     )
-    panel_html = session_panel(env_full, [("Workers", "3", workers_full), ("Shared tasks", "8 · 2 complete · 1 in progress · 5 blocked", tasks_full), ("Background jobs", "12 · 3 running · 9 settled", jobs_full), all_questions_section(), context_section(), notices_section()],
-                               note="23 activity rows → 10 shown. Folded by lowest hidden weight first: Shared tasks hides 4, Background jobs hides 9. Full counts stay in the headers; rows are never hard-truncated. Environment is always shown. Questions (when present) follows Background jobs, then Context (when present), then Monitoring notices; the lower sections scroll — see session-panel-questions.")
+    panel_html = session_panel(env_full, [("Workers", "3", workers_full), ("Shared tasks", "8 · 2 complete · 1 in progress · 5 blocked", tasks_full), ("Background jobs", "12 · 3 running · 9 settled", jobs_full), all_questions_section(), context_section(), notices_section(), deliverables_section()],
+                               note="23 activity rows → 10 shown. Folded by lowest hidden weight first: Shared tasks hides 4, Background jobs hides 9. Full counts stay in the headers; rows are never hard-truncated. Environment is always shown. Questions (when present) follows Background jobs, then Context (when present), Monitoring notices and Deliverables last; the lower sections scroll — see session-panel-questions.")
     page("session-panel", "Session panel · 3 workers, 8 tasks, 12 jobs",
-         """Thread-scoped session panel in the order Environment, Workers, Shared tasks, Background jobs, Questions (when present), Context (when present), Monitoring notices. Workers put attention first, then running, then waiting, then settled. Full counts stay visible when folded; above ten items the lower-weight section folds first, keeping up to four active rows. Questions renders only when the session view reports question rows; Context only for a trusted thread. Focus or hover a worker for mode, elapsed time and attributable usage; missing values stay Unknown. Escape returns focus to the trigger; switching threads clears the old selection.""",
+         """Thread-scoped session panel in the order Environment, Workers, Shared tasks, Background jobs, Questions (when present), Context (when present), Monitoring notices, Recovery (when present) and Deliverables last. Workers put attention first, then running, then waiting, then settled. Full counts stay visible when folded; above ten items the lower-weight section folds first, keeping up to four active rows. Questions renders only when the session view reports question rows; Context only for a trusted thread. Deliverables lists only selected final files with state pills and Remove; Present stays in the task’s changed files. Focus or hover a worker for mode, elapsed time and attributable usage; missing values stay Unknown. Escape returns focus to the trigger; switching threads clears the old selection.""",
          chat("chat-live") + panel_html)
 
     env_ten = ("""<dl class="sp-env"><dt>Execution host</dt><dd>Local service · this Mac</dd><dt>Runtime</dt><dd>DeepSeek Harness 0.3.0-rc.2 · bundled</dd><dt>Checkout</dt><dd>Atlas · main</dd></dl>""")
@@ -393,10 +454,10 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
                 + sp_row("good", "npm run build", "Complete · 1 min", "1 min")
                 + sp_row("good", "docs link check", "Complete · 38 s", "38 s")
                 + sp_row("bad", "lint workspace", "Failed · exit 1 · 12 s", "Failed"))
-    panel_ten = session_panel(env_ten, [("Workers", "2", workers_ten), ("Shared tasks", "3 · 1 complete · 1 in progress · 1 blocked", tasks_ten), ("Background jobs", "5 · 2 running · 3 settled", jobs_ten), all_questions_section(), context_section(), notices_section()],
-                              note="Ten activity rows: no section auto-folds. All rows stay visible with full counts; only above ten does folding begin. Questions, Context and Monitoring notices follow when present, in that order.")
+    panel_ten = session_panel(env_ten, [("Workers", "2", workers_ten), ("Shared tasks", "3 · 1 complete · 1 in progress · 1 blocked", tasks_ten), ("Background jobs", "5 · 2 running · 3 settled", jobs_ten), all_questions_section(), context_section(), notices_section(), deliverables_section()],
+                              note="Ten activity rows: no section auto-folds. All rows stay visible with full counts; only above ten does folding begin. Questions, Context, Monitoring notices and Deliverables follow when present, in that order.")
     page("session-panel-ten", "Session panel · ten items stay open",
-         """At ten activity rows nothing auto-folds: every row stays visible with the same full counts. Questions (when present), Context (when present) and Monitoring notices follow Background jobs. Above ten, eligible sections fold from the lowest hidden weight, lower section first on ties, keeping up to four active rows; folding stops within the visible budget without hard-truncating rows.""",
+         """At ten activity rows nothing auto-folds: every row stays visible with the same full counts. Questions (when present), Context (when present), Monitoring notices and Deliverables follow Background jobs in that order. Above ten, eligible sections fold from the lowest hidden weight, lower section first on ties, keeping up to four active rows; folding stops within the visible budget without hard-truncating rows.""",
          chat("chat-live") + panel_ten)
 
     narrow_workers = (sp_row("wait", "U3 · Reviewer", "Needs permission · 2 min", """<span class="wait">Attention</span>""")
@@ -407,18 +468,18 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
     narrow_jobs = (sp_row("blue", "npm test -- keyboard", "Running · 2 min · U2", "2 min")
                    + sp_fold("Show 11 more · 9 settled"))
     panel_narrow = session_panel("""<dl class="sp-env"><dt>Execution host</dt><dd>Local service · this Mac</dd><dt>Runtime</dt><dd>DeepSeek Harness 0.3.0-rc.2</dd></dl>""",
-                                 [("Workers", "3", narrow_workers), ("Shared tasks", "8 · 2 complete · 1 in progress · 5 blocked", narrow_tasks), ("Background jobs", "12 · 3 running · 9 settled", narrow_jobs), all_questions_section(), context_section(), notices_section()],
-                                 note="Narrow sheet: the panel stays within the 420 px window, sections wrap, counts stay visible when folded, and Escape returns focus to the session trigger. Questions, Context and Monitoring notices follow Background jobs when present.")
+                                 [("Workers", "3", narrow_workers), ("Shared tasks", "8 · 2 complete · 1 in progress · 5 blocked", narrow_tasks), ("Background jobs", "12 · 3 running · 9 settled", narrow_jobs), all_questions_section(), context_section(), notices_section(), deliverables_section()],
+                                 note="Narrow sheet: the panel stays within the 420 px window, sections wrap, counts stay visible when folded, and Escape returns focus to the session trigger. Questions, Context, Monitoring notices and Deliverables follow Background jobs when present.")
     page("session-panel-narrow", "Session panel · narrow",
-         """Narrow window: the thread-scoped panel opens as a sheet within bounds. Environment, Workers, Shared tasks, Background jobs, Questions (when present), Context (when present) and Monitoring notices stack in order; section counts stay visible when folded; the close control sits in the header and Escape returns focus to the trigger that opened it. Switching threads clears the old selection before showing new data.""",
+         """Narrow window: the thread-scoped panel opens as a sheet within bounds. Environment, Workers, Shared tasks, Background jobs, Questions (when present), Context (when present), Monitoring notices and Deliverables stack in order; section counts stay visible when folded; the close control sits in the header and Escape returns focus to the trigger that opened it. Switching threads clears the old selection before showing new data.""",
          chat("narrow-chat") + panel_narrow, narrow=True)
 
     order_panel = panel_scrolled(
-        [all_questions_section(), context_section(), notices_section()],
-        foot="Scrolled past Environment, Workers, Shared tasks and Background jobs. Questions follows Background jobs, before Context and Monitoring notices. Deliverables sits last (see crew-deliverables).",
+        [all_questions_section(), context_section(), notices_section(), deliverables_section()],
+        foot="Scrolled past Environment, Workers, Shared tasks and Background jobs. Questions follows Background jobs, before Context, Monitoring notices and Deliverables last (see crew-deliverables).",
     )
-    page("session-panel-questions", "Session panel · Questions, Context and notices",
-         """Session panel scrolled to the Questions section: Questions follows Background jobs, before Context and Monitoring notices. Rows carry Pending, Answered, Dismissed and Expired markers, Asked and Decided times, prompt header, question and advertised options, Multi-select, Other allowed and Secret flags, recorded choice labels for non-secret prompts, and worker/task links that open the bot pane or expand the shared task when both are in view. Secret answers and typed free text never appear; a link whose target is not in view stays plain text.""",
+    page("session-panel-questions", "Session panel · Questions, Context, notices and Deliverables",
+         """Session panel scrolled to the Questions section: Questions follows Background jobs, before Context, Monitoring notices and Deliverables last. Rows carry Pending, Answered, Dismissed and Expired markers, Asked and Decided times, prompt header, question and advertised options, Multi-select, Other allowed and Secret flags, recorded choice labels for non-secret prompts, and worker/task links that open the bot pane or expand the shared task when both are in view. Deliverables lists selected final files with state pills and Remove; Present stays in the task’s changed files. Secret answers and typed free text never appear; a link whose target is not in view stays plain text.""",
          chat("chat-live") + order_panel)
     # ---------------------------------------------------------------- Shared task details and ownership states
     task_detail = (
@@ -564,7 +625,7 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         foot="Deliverables sits last in the session panel, after Monitoring notices and recovery. The Chief does not present every touched file; presented file names carry the producing bot and revision.",
     )
     page("crew-deliverables", "Session panel · Deliverables",
-         """Session panel Deliverables section (upcoming UI; the W5 store and read model now exist): presented final files from task changed files with Verified, Presented, Changed, Missing and Moved state pills, producing bot and revision, and an evidence label. Present adds an unpresented changed file; Remove takes a presented file out. A presented file names its bot and revision and never implies every intermediate log, scratch file or attempt is complete; a changed, missing or moved file keeps its flag until a new verified pass.""",
+         """Session panel Deliverables section, last in the panel (implemented by W11 rounds 9–10; W5 store/read model landed): presented final files from task changed files with Verified, Presented, Changed, Missing and Moved state pills, producing bot and revision, and an evidence label. Remove is per row in the session panel; Present lives in the task’s changed files (app preview frame crew-task-deliverables, not a standalone page), and this matrix keeps a Present candidate in view. A presented file names its bot and revision and never implies every intermediate log, scratch file or attempt is complete; a changed, missing or moved file keeps its flag until a new verified pass.""",
          chat("chat-live") + deliverables_panel)
     # ---------------------------------------------------------------- Context injection rows per worker, attempt and checkpoint
     def ctx(name, origin, digest, detail, evidence, tone):
@@ -594,17 +655,63 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
     crew_page("crew-context", "Context inclusion · U2",
         """Explain → Context tab beside Questions, with per-worker, per-attempt, per-checkpoint rows: Available, Included by Orbyn, Confirmed by provider and Unknown evidence, source, origin, digest and the opaque-provider Context unavailable case. In the session panel, Context follows Questions; never turn delivery into proof that an instruction was followed.""", context)
 
-    # ---------------------------------------------------------------- Compaction checkpoints
+    # ---------------------------------------------------------------- Explain progress report, R2 compaction and recorded timeline (Pass 621)
+    def pr_pill(label, tone):
+        return f"""<span class="crew-pr-pill {tone}">{label}</span>"""
+
+    def pr_section(label, inner):
+        return f"""<div class="crew-pr-section"><div class="crew-pr-label">{label}</div>{inner}</div>"""
+
+    def progress_report_card():
+        return (
+            """<section class="crew-pr" aria-label="Progress report since previous checkpoint">"""
+            """<div class="crew-pr-head"><b>Since previous checkpoint</b><span class="crew-pr-chip">Loaded records only</span></div>"""
+            """<p class="crew-pr-sub">Previous committed checkpoint 10:08 · 18,100 → 10,420 tokens · 10:08 → 10:14 · 6 min</p>"""
+            + pr_section("Tools run", """<div class="crew-pr-value">3 calls</div><div class="crew-pr-chips"><span class="crew-pr-chip">Commands 2</span><span class="crew-pr-chip">Edits 1</span></div>""")
+            + pr_section("Files changed", """<ul class="crew-pr-list" aria-label="Changed files since previous checkpoint"><li class="crew-pr-file"><code class="crew-pr-path">src/features/settings/controls/narrow.ts</code><span class="crew-pr-meta">+18 −4</span></li><li class="crew-pr-file"><code class="crew-pr-path">docs/shared-controls.md</code><span class="crew-pr-meta">+22 −0</span></li></ul>""")
+            + pr_section("Checks and evidence", """<div class="crew-pr-value">1 passed · 1 failed</div><ul class="crew-pr-list" aria-label="Checks since previous checkpoint">""" + """<li class="crew-pr-check">""" + pr_pill("Passed", "good") + """<span class="crew-pr-check-label">npm test -- keyboard</span><span class="crew-pr-meta">10:10</span></li>""" + """<li class="crew-pr-check">""" + pr_pill("Failed", "bad") + """<span class="crew-pr-check-label">cargo test -p orbyn-core approval</span><span class="crew-pr-meta">10:12</span></li></ul>""")
+            + pr_section("Blockers and waits", """<ul class="crew-pr-list" aria-label="Blockers since previous checkpoint">""" + """<li class="crew-pr-blocker">""" + pr_pill("Approval", "wait") + """<span class="crew-pr-blocker-label">Approval pending · Run cargo test -p orbyn-core approval</span><span class="crew-pr-meta">10:13</span></li>""" + """<li class="crew-pr-blocker">""" + pr_pill("Question", "wait") + """<span class="crew-pr-blocker-label">Question pending · Command approval — Run cargo test -p orbyn-core approval in the worktree?</span><span class="crew-pr-meta">10:05</span></li>""" + """<li class="crew-pr-blocker">""" + pr_pill("Context", "wait") + """<span class="crew-pr-blocker-label">Instruction discovery incomplete</span><span class="crew-pr-meta">10:08</span></li>""" + """<li class="crew-pr-blocker">""" + pr_pill("Context", "wait") + """<span class="crew-pr-blocker-label">Context omitted · docs/CLAUDE.md</span><span class="crew-pr-meta">10:08</span></li></ul>""")
+            + pr_section("Worker plan changes", """<div class="crew-pr-value">Added 1 · Changed 3</div><ul class="crew-pr-list" aria-label="Worker plan changes since previous checkpoint">""" + """<li class="crew-pr-plan-row">""" + pr_pill("Changed", "wait") + """<span class="crew-pr-plan-text">Add the focus trap to the settings dialog</span><small class="crew-pr-muted">in progress → complete</small></li>""" + """<li class="crew-pr-plan-row">""" + pr_pill("Changed", "wait") + """<span class="crew-pr-plan-text">Update the keyboard handler for Escape</span><small class="crew-pr-muted">pending → in progress</small></li>""" + """<li class="crew-pr-plan-row">""" + pr_pill("Changed", "wait") + """<span class="crew-pr-plan-text">Verify Escape returns focus to the trigger</span><small class="crew-pr-muted">pending → complete</small></li>""" + """<li class="crew-pr-plan-row">""" + pr_pill("Added", "info") + """<span class="crew-pr-plan-text">Document shared controls</span><small class="crew-pr-muted">New worker to-do</small></li></ul>""" + """<p class="crew-pr-note">Latest worker plan: 5 complete · 1 in progress · 5 pending.</p>""" + """<p class="crew-pr-note">Bot-local to-dos only; not the Chief’s checklist or the shared task board.</p>""")
+            + """<p class="crew-pr-note">Read from this worker’s loaded transcript, events and checkpoints only; it never interrupts the run and is not a second board. Records that are not loaded stay Unknown, and missing counts are never filled in.</p>"""
+            + """</section>"""
+        )
+
+    TIMELINE_NOTE = "This timeline lists recorded checkpoints, context assembly and evidence events in event order. The report above derives from the same loaded records only; it never interrupts the run and is not a second board."
+
+    def timeline_rows(items):
+        return """<ul class="crew-timeline">""" + "".join(
+            f"""<li data-tone="{tone}"><b>{clock} · {label}</b><small>{detail}</small></li>""" for clock, label, detail, tone in items) + "</ul>"
+
+    timeline_full = [
+        ("10:08", "Compacting context", "In progress; not a committed checkpoint yet.", "attention"),
+        ("10:08", "Conversation compacted", "18,100 → 10,420 tokens", "neutral"),
+        ("10:08", "Context assembled", "7 sources · restored after compaction · instruction discovery incomplete", "neutral"),
+        ("10:09", "Plan updated", "11 items", "neutral"),
+        ("10:12", "Failed call", "Bash", "error"),
+        ("10:13", "Approval pending", "Run cargo test -p orbyn-core approval", "attention"),
+    ]
+
+    def report_shell(rows):
+        body = progress_report_card() + timeline_rows(rows) + f"""<p class="crew-explain-note">{TIMELINE_NOTE}</p>"""
+        return ("""<div class="crew-explain-shell"><div class="crew-explain-head">""" + face("builder", "", 24, halo=True)
+                + """<b>Explain execution · U2 · Builder</b><span class="grow"></span><small>Read-only · loaded records</small></div>"""
+                + """<div class="crew-explain-summary"><span>Context · 7 sources</span><span><b>5 questions</b></span><span>Checkpoint · 1</span></div>"""
+                + explain_tabs("Timeline")
+                + """<div class="crew-explain-body">""" + body + """</div></div>""")
+
+    # ---------------------------------------------------------------- Compaction checkpoints (R2 affected-history copy)
     compaction = (
-        """<p class="provider-sub">Compaction checkpoints. Only a committed checkpoint counts as an available summary; covered history is not net savings and a cancelled compaction is never complete.</p>"""
-        + """<div class="compaction"><b>Conversation compacted · 3 items covered · 18,100 → 10,420 tokens</b><small>U2 · Builder · attempt 2 · checkpoint 10:27:38</small><div class="compaction-grid"><div><small>Covered items</small><b>3 history items</b></div><div><small>Before</small><b>18,100 tokens</b></div><div><small>After</small><b>10,420 tokens</b></div><div><small>Checkpoint summary</small><b>Available · safe preview</b></div></div><p>Covered history describes what the summary replaced. The approximate token count is not a savings claim; never derive a saving from it. The safe preview holds 2 messages and 1 tool result and excludes hidden prompts and credentials.</p><div class="controls"><button>Open checkpoint preview</button><button>View source history</button></div></div>"""
-        + """<div class="compaction unavailable"><b>Conversation compacted · summary unavailable</b><small>4 items covered · before/after tokens Unavailable · the provider returned no safe summary. Not shown as zero, not shown as complete.</small></div>"""
-        + """<div class="compaction cancelled"><b>Compaction cancelled</b><small>Stopped before commit. No checkpoint was written; history remains available and readable. A cancelled compaction must never appear complete.</small></div>"""
-        + """<div class="callout"><b>What a checkpoint does not do</b><p>A checkpoint is not a second board and does not change the Chief’s plan or the worker’s to-do list. Reopening the conversation does not reissue tool calls. After compaction, missing required context, the current brief and a bounded set of relevant entries are restored selectively; unchanged material still present is skipped.</p></div>"""
-        + controls(("Context inclusion", "crew-context", "primary"), ("Monitoring", "crew-monitoring"), ("Task detail", "shared-task"))
+        """<p class="provider-sub">Compaction checkpoints. Only a committed checkpoint counts as an available summary; affected history is not net savings and a cancelled compaction is never complete.</p>"""
+        + """<div class="crew-explain-card" data-status="committed"><b>Conversation compacted · 18,100 → 10,420 tokens</b><small>Checkpoint 10:08</small><small>Affected history items: Not reported by this provider.</small><div class="crew-explain-grid"><div><small>Before</small><b>18,100 tokens</b></div><div><small>After</small><b>10,420 tokens</b></div><div><small>Checkpoint summary</small><b>Unavailable · the event carries no safe preview</b></div></div><p class="crew-explain-note">What the summary replaced is not a savings claim: its token count is not a saving and none is derived from it. When no affected-history count is reported, the row says “Not reported by this provider” — providers do not supply it and replay fixture fields are not live telemetry.</p></div>"""
+        + """<div class="crew-explain-card" data-status="committed"><b>Conversation compacted · 3 history items · 18,100 → 10,420 tokens</b><small>Checkpoint 10:26 · replay fixture only</small><div class="crew-explain-grid"><div><small>Affected history items</small><b>3 history items</b></div><div><small>Before</small><b>18,100 tokens</b></div><div><small>After</small><b>10,420 tokens</b></div><div><small>Checkpoint summary</small><b>Available · safe preview</b></div></div><p class="crew-explain-note">A covered count is shown only when the record carries one (replay or test data); live providers omit it and the row reads “Not reported by this provider”. The count is not live telemetry.</p></div>"""
+        + """<div class="crew-explain-card" data-status="cancelled"><b>Compaction cancelled</b><small>Stopped before commit. No checkpoint was written; history remains available and readable. A cancelled compaction is never complete.</small></div>"""
+        + """<div class="crew-explain-card" data-status="failed"><b>Compaction failed</b><small>No committed checkpoint was written. History remains available and readable.</small></div>"""
+        + """<div class="crew-explain-card" data-status="running"><b>Compacting context</b><small>In progress; not a committed checkpoint yet.</small></div>"""
+        + """<p class="crew-explain-note">A checkpoint is not a second board and does not change the Chief’s plan or the worker’s to-do list. Reopening the conversation reissues no tool calls.</p>"""
+        + controls(("Context inclusion", "crew-context", "primary"), ("Progress report", "crew-progress-report"), ("Task detail", "shared-task"))
     )
     crew_page("crew-compaction", "Compaction checkpoints",
-        """Compaction checkpoint states: covered items and before/after tokens, safe preview, unavailable summary and cancelled compaction. A checkpoint is never a savings claim or a completion indicator; only committed checkpoints count as available summaries.""", compaction)
+        """Compaction checkpoint states: a committed checkpoint reports before/after tokens and says “Affected history items: Not reported by this provider.” when no covered count is recorded; a replay/test record with a count is labelled as such; cancelled, failed and in-progress compactions never read complete. A checkpoint is never a savings claim or a completion indicator.""", compaction)
 
     # ---------------------------------------------------------------- Grouped tool calls by purpose
     def tool_child(name, state, cls="ok"):
@@ -697,20 +804,18 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
     crew_page("crew-history", "Worker history boundary",
         """Default to brief only; explicitly capture selected finished turns for continuation work at dispatch. Never include unfinished turns, later messages, another workspace or inherited authority; resolve policy and skills fresh.""", history)
 
-    # ---------------------------------------------------------------- Timeline checkpoints and progress reports
-    timeline = (
-        """<div class="summary-strip"><span>Worker <b>U2 · Builder</b></span><span>Attempt <b>2</b></span><span>Reports <b>4</b></span><span>Bot-local list</span></div>"""
-        + """<ul class="timeline">"""
-        + """<li class="ok"><b>10:05 · Progress report</b><small>Changed: mapped focus order in the settings dialog. Blocked: none. Evidence: 2 files read, 1 search.</small></li>"""
-        + """<li class="ok"><b>10:20 · Progress report</b><small>Changed: dialog focus trap added. Blocked: fixtures/keyboard.json needs permission. Evidence: diff preview.</small></li>"""
-        + """<li class="attn"><b>10:35 · Checkpoint</b><small>Changed: keyboard test added, not yet run. Blocked: awaiting approval. Evidence: candidate e421c7.</small></li>"""
-        + """<li class="ok"><b>10:41 · Progress report</b><small>Changed: keyboard check passes for e421c7. Blocked: none. Evidence: keyboard-check.log · 12 assertions.</small></li>"""
-        + """</ul>"""
-        + """<div class="callout"><b>Progress reports, not pings</b><p>For long jobs, show what changed since the previous report, what is blocked and which evidence arrived. Preserve bot-local lists; do not interrupt every few minutes or create a second board. Reports are milestone or scheduled review points (5-min quiet, 15-min possible stall), not routine noise.</p></div>"""
-        + controls(("Open verification", "verification-evidence", "primary"), ("Monitoring notices", "crew-monitoring"), ("Activity", "crew-activity"))
-    )
+    # ---------------------------------------------------------------- Timeline progress report and recorded timeline (Pass 621)
+    crew_page("crew-progress-report", "Worker Explain · Progress report",
+        """Explain → Timeline progress report card, derived only from this worker's loaded records: header “Since previous checkpoint” + “Loaded records only” chip; previous committed checkpoint 10:08 · 18,100 → 10,420 tokens · 10:08 → 10:14 · 6 min. Sections: Tools run (3 calls · Commands 2 · Edits 1); Files changed (narrow.ts +18 −4; docs/shared-controls.md +22 −0); Checks and evidence (1 passed · 1 failed: npm test -- keyboard 10:10, cargo test -p orbyn-core approval 10:12); Blockers and waits (pending approval and question, instruction discovery incomplete, context omitted docs/CLAUDE.md); Worker plan changes (Added 1 · Changed 3, bot-local rows; latest 5 complete · 1 in progress · 5 pending); footer says loaded records only, never interrupts the run, not a second board, missing or unloaded data stays Unknown. No prior committed checkpoint and no-activity-since states are honest empty copies; only committed compaction checkpoints count as the boundary.""",
+        report_shell(timeline_full[:2])
+        + """<div class="controls">""" + link("Recorded timeline", "crew-timeline", "primary") + link("Compaction", "crew-compaction") + link("Context", "crew-context") + """</div>""")
+
     crew_page("crew-timeline", "Timeline checkpoints and progress reports",
-        """Timeline checkpoints and progress reports that show what changed since the previous report, what is blocked and which evidence arrived. Preserve bot-local lists; never interrupt every few minutes or create a second board.""", timeline)
+        """Explain → Timeline: the Since previous checkpoint report above the recorded timeline rows (checkpoints, context assembly, plan updates, failed calls and pending approvals in event order). The report derives from the same loaded records only; it never interrupts the run and is not a second board, and records not loaded stay Unknown. The timeline note replaces the old “progress reports not reported yet” placeholder.""",
+        report_shell(timeline_full)
+        + """<div class="callout"><b>Progress reports, not pings</b><p>The report above is derived only from the loaded records: it never interrupts the run, makes a second board or fills missing counts. Records that are not loaded stay Unknown. The recorded timeline below keeps event order; a compact report sits above it for long worker runs.</p></div>"""
+        + controls(("Progress report", "crew-progress-report", "primary"), ("Compaction", "crew-compaction"), ("Monitoring", "crew-monitoring"), ("Activity", "crew-activity")))
+
     # ---------------------------------------------------------------- Project Crew · Team tab lost-connection state (Pass 619)
     def stale_row(title, detail, target, role, motion="rx-failure", face_size=28):
         return line(title, detail, "Open session", target, face(role, motion, face_size, halo=True))

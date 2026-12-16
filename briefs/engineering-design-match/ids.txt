@@ -130,6 +130,8 @@ preview
 launcher
 tray
 providers-index
+provider-setup-card
+provider-setup-card-rechecked
 provider-deepseek
 provider-deepseek-repair
 provider-antigravity
@@ -171,6 +173,8 @@ crew-direct-draft
 crew-direct-quote
 crew-direct-offline
 crew-direct-stopped
+crew-direct-queue-edit
+crew-direct-queue-removed
 crew-direct-narrow
 crew-todos-collapsed
 crew-todos-expanded
@@ -194,6 +198,7 @@ session-search
 crew-outline
 crew-questions
 crew-history
+crew-progress-report
 crew-timeline
 bot-motion-assigned
 bot-motion-reading

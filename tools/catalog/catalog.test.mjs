@@ -326,7 +326,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   check("Engineer Designs sections", sections.map(({ id }) => id));
   for (const { id, html: frame } of sections) {
     if (!expected.includes(id)) continue;
-    assert.match(frame, /<p>Pass 620\b/, id);
+    assert.match(frame, /<p>Pass 621\b/, id);
     assert.doesNotMatch(frame, /(?:Enable|Disable) for this project|Disable Futures|Keep enabled/i, id);
     if (["crew-futures-entry", "crew-futures-setup", "crew-futures-combine", "crew-futures-history"].includes(id)) {
       assert.match(frame, /Preview experiment/, id);
@@ -371,7 +371,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   assert.ok(toc, "Engineer Designs navigation is missing");
   check("Engineer Designs navigation", Array.from(toc.matchAll(/<a\b[^>]*\shref="#([^"]+)"/g), (m) => m[1]));
   const brief = read("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^## Futures .*Pass 620$/m);
+  assert.match(brief, /^## Futures .*Pass 621$/m);
   check("BRIEF.md interaction rows", tableIds(brief));
   check("ids.txt", read("briefs/engineering-design-match/ids.txt").split(/\r?\n/).map((id) => id.trim()));
 
@@ -392,7 +392,7 @@ test("Engineering gallery, navigation, brief and focused views use one current i
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
   for (const [id, frame] of frames) {
     assert.ok(brief.includes("engineer-designs.html#" + id + ")"), id);
-    assert.match(frame, /<p>Pass 620 ·/);
+    assert.match(frame, /<p>Pass 621 ·/);
     for (const [, dest] of frame.matchAll(/href="#([^"]+)"/g)) assert.ok(frames.has(dest), id + " → " + dest);
   }
   for (const artifact of ["engineer-designs-2", "engineering-phase-0", "crew-motion", "crew-designs"]) {
@@ -597,7 +597,8 @@ test("Chief of Staff keeps the default route and direct bot messages stay explic
   assert.match(frames.get("crew-direct-quote"), /Send to U2/);
   assert.match(frames.get("crew-direct-offline"), /Chief is offline[\s\S]*not rerouted to U2/s);
   assert.match(frames.get("crew-direct-offline"), /sends once without waking the Chief/);
-  assert.match(frames.get("crew-direct-stopped"), /Parked[\s\S]*Continue U2[\s\S]*Ask Chief about history/s);
+  assert.match(frames.get("crew-direct-stopped"), /Queued[\s\S]*Edit[\s\S]*Remove[\s\S]*Continue U2[\s\S]*Ask Chief about history/s);
+  assert.doesNotMatch(frames.get("crew-direct-stopped"), /Parked/);
   assert.match(frames.get("crew-direct-narrow"), /role="radiogroup" aria-label="Recipient for this message"/);
   assert.match(frames.get("crew-worker-record"), /Delegated by Chief of Staff.*Evidence.*href="#chat-chief-context">Ask Chief of Staff/s);
   assert.doesNotMatch(frames.get("crew-worker-record"), /textarea|>Send</);
@@ -903,4 +904,126 @@ test("Pass 620 syncs Questions, Deliverables, provider workspace and usage", () 
   assert.match(brief, /Session panel order is now Environment → Workers → Shared tasks → Background jobs → Questions/);
   assert.match(brief, /Deliverables.*upcoming/);
   assert.match(brief, /callout restyles, not page replacements/);
+});
+test("Pass 621 syncs the Explain progress report, setup card and direct queue", () => {
+  // Explain -> Timeline progress report card.
+  const report = frames.get("crew-progress-report");
+  for (const text of ["Since previous checkpoint", "Loaded records only", "Previous committed checkpoint 10:08 · 18,100 → 10,420 tokens · 10:08 → 10:14 · 6 min",
+    "Tools run", "3 calls", "Commands 2", "Edits 1", "Files changed", "src/features/settings/controls/narrow.ts", "+18 −4",
+    "docs/shared-controls.md", "+22 −0", "Checks and evidence", "1 passed · 1 failed", "npm test -- keyboard", "cargo test -p orbyn-core approval",
+    "Blockers and waits", "Approval pending · Run cargo test -p orbyn-core approval", "Question pending · Command approval — Run cargo test -p orbyn-core approval in the worktree?",
+    "Instruction discovery incomplete", "Context omitted · docs/CLAUDE.md", "Worker plan changes", "Added 1 · Changed 3",
+    "Add the focus trap to the settings dialog", "in progress → complete", "Document shared controls", "New worker to-do",
+    "Latest worker plan: 5 complete · 1 in progress · 5 pending.", "Bot-local to-dos only",
+    "never interrupts the run and is not a second board", "missing counts are never filled in"]) {
+    assert.ok(report.includes(text), text);
+  }
+  assert.match(report, /aria-selected="true" class="crew-explain-tab active">Timeline</);
+  assert.match(report, /aria-label="Progress report since previous checkpoint"/);
+  assert.match(report, /aria-label="Worker plan changes since previous checkpoint"/);
+
+  const timeline = frames.get("crew-timeline");
+  for (const text of ["Since previous checkpoint", "Conversation compacted", "Context assembled", "Plan updated", "Approval pending",
+    "This timeline lists recorded checkpoints, context assembly and evidence events in event order.", "never interrupts the run and is not a second board",
+    "Progress reports, not pings"]) {
+    assert.ok(timeline.includes(text), text);
+  }
+  assert.ok(timeline.includes('href="#crew-progress-report"'));
+
+  // R2 compaction row and replay-fixture honesty.
+  const compaction = frames.get("crew-compaction");
+  for (const text of ["Affected history items: Not reported by this provider.", "Conversation compacted · 18,100 → 10,420 tokens",
+    "Checkpoint 10:08", "Unavailable · the event carries no safe preview", "replay fixture only", "3 history items",
+    "not live telemetry", "Compaction cancelled", "Compaction failed", "Compacting context", "not a savings claim"]) {
+    assert.ok(compaction.includes(text), text);
+  }
+
+  // Provider index and recoverable setup cards.
+  const index = frames.get("providers-index");
+  for (const text of ["Recoverable setup card · Antigravity", "Needs recheck", "Authenticated", "Sign in", "Session expired at 10:42",
+    "unsent draft is kept and no second installation is started", "Installed providers appear below", ">In use</th>",
+    "Draft preservation across Recheck"]) {
+    assert.ok(index.includes(text), text);
+  }
+  assert.match(index, /<button type="button" class="pw-row-open" aria-label="Open Antigravity" disabled>/);
+  assert.match(index, /class="switch disabled" role="switch" aria-checked="false" aria-label="Use Antigravity" aria-disabled="true"/);
+  assert.match(index, /<button type="button" class="pw-row-open" aria-label="Open Codex">/);
+
+  const setup = frames.get("provider-setup-card");
+  for (const text of ["Recoverable setup card · Antigravity", "Needs recheck", "Installed is failing: Antigravity was not found. Another window may be installing it.",
+    "Use Locate executable to fix it here, or Recheck once another window has finished", "your unsent draft is kept and no second installation is started",
+    "Use and Open wait for Recheck", "Use Antigravity", "Open Antigravity", "Draft preservation across Recheck",
+    "Unsaved Config, Behavior and Connections editable state survives Recheck"]) {
+    assert.ok(setup.includes(text), text);
+  }
+  assert.match(setup, /<button type="button" class="primary">Locate executable<\/button>/);
+  assert.match(setup, /<button type="button" class="pw-row-open" aria-label="Open Antigravity" disabled>/);
+  assert.match(setup, /aria-label="Use Antigravity"[^>]*aria-disabled="true"/);
+  assert.match(setup, /aria-label="Open Codex">/);
+
+  const recovered = frames.get("provider-setup-card-rechecked");
+  for (const text of ["Recoverable setup card · Antigravity", "Ready", "Another window finished setting up Antigravity. Installed completed at 22:03.",
+    "The existing provider actions are enabled; open or use Antigravity from the list.", "Your unsent draft is kept and no second installation is started.",
+    "Recovered without a reload", "Draft preservation across Recheck"]) {
+    assert.ok(recovered.includes(text), text);
+  }
+  assert.match(recovered, /aria-label="Open Antigravity">/);
+  assert.match(recovered, /aria-label="Use Antigravity"/);
+  assert.doesNotMatch(recovered, /aria-label="Use Antigravity"[^>]*aria-disabled="true"/);
+  assert.match(recovered, /data-pw-setup-done="true"/);
+
+  // Direct-message queue: inline edit only while queued; controls gone once accepted; removed is Declined, never Delivered.
+  const qEdit = frames.get("crew-direct-queue-edit");
+  for (const text of ["Queued", "Edit", "Remove", "Edit queued message", "Cancel", "Save", "Queued for U2 · waiting for the bot slot.",
+    "Edit only while queued", "Accepted", "Accepted for U2 · waiting for the run to start. Edit and Remove are gone once accepted.",
+    "Delivered to U2.", "Edit and Remove only while queued", "Edit never starts a run"]) {
+    assert.ok(qEdit.includes(text), text);
+  }
+  assert.match(qEdit, /<textarea aria-label="Edit queued message" rows="2">Focus the dialog when it opens; keep Escape returning to the trigger\.<\/textarea>/);
+  assert.equal((qEdit.match(/>Edit<\/button>/g) ?? []).length, 1);
+  assert.equal((qEdit.match(/>Remove<\/button>/g) ?? []).length, 1);
+
+  const qRemoved = frames.get("crew-direct-queue-removed");
+  for (const text of ["Declined", "Send · Removed before it started.", "Declined · Removed before it started. Never delivered; the message never started a turn.",
+    "Uncertain", "Delivery uncertain · the bot may have received it. Check the conversation before sending again.",
+    "Delivered", "Delivered to U2.", "Removed rows read Declined · Removed before it started. and never Delivered", "Edit/Remove appear only on the queued row"]) {
+    assert.ok(qRemoved.includes(text), text);
+  }
+  assert.equal((qRemoved.match(/>Edit<\/button>/g) ?? []).length, 1);
+  assert.equal((qRemoved.match(/>Remove<\/button>/g) ?? []).length, 1);
+
+  const stopped = frames.get("crew-direct-stopped");
+  for (const text of ["Queued", "Edit", "Remove", "Continue U2", "Ask Chief about history", "Removed before it started.",
+    "never delivered", "queued messages"]) {
+    assert.ok(stopped.includes(text), text);
+  }
+  assert.doesNotMatch(stopped, /Parked/);
+  assert.doesNotMatch(stopped, /parked queue/);
+
+  const narrow = frames.get("crew-direct-narrow");
+  assert.match(narrow, /class="app narrow"/);
+  for (const text of ["Queued", "Edit", "Remove", "Queued for U2 · waiting for the bot slot."]) {
+    assert.ok(narrow.includes(text), text);
+  }
+  assert.match(frames.get("crew-direct-draft"), /crew-direct-queue-edit/);
+
+  // Session panel: Deliverables last, matching W11's landed order.
+  const panel = frames.get("session-panel");
+  assert.ok(panel.indexOf('aria-label="Monitoring notices"') < panel.indexOf('aria-label="Deliverables"'));
+  const panelQuestions = frames.get("session-panel-questions");
+  assert.ok(panelQuestions.indexOf('aria-label="Questions"') < panelQuestions.indexOf('aria-label="Context"'));
+  assert.ok(panelQuestions.indexOf('aria-label="Context"') < panelQuestions.indexOf('aria-label="Monitoring notices"'));
+  assert.ok(panelQuestions.indexOf('aria-label="Monitoring notices"') < panelQuestions.indexOf('aria-label="Deliverables"'));
+  for (const text of ["View all deliverables", "Only selected final files", "Verified", "Changed", "Missing"]) {
+    assert.ok(panelQuestions.includes(text), text);
+  }
+  assert.match(frames.get("session-panel-narrow"), /aria-label="Deliverables"/);
+  assert.match(frames.get("crew-deliverables"), /implemented by W11 rounds 9–10/);
+
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /Pass 621 · Late-surface sync: Timeline progress report, recoverable setup card and direct-message queue/);
+  assert.match(brief, /design ahead/i);
+  assert.match(brief, /pending final W5\/W11 shape/i);
+  assert.match(brief, /Removed before it started\./);
+  assert.match(brief, /Recoverable setup card/);
 });

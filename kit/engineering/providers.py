@@ -108,25 +108,92 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
     recheck = """<button>Recheck</button>"""
     refresh_models = """<button>Refresh models</button>"""
 
-    # ---------------------------------------------------------------- Providers index
-    index_rows = [
-        ("""<b>Codex</b><small>External CLI</small>""", """0.14.2 · found""", pill("Ready", "good"), """Work · account login""", """<b>gpt-6-astra</b><small>Effort Medium (advertised)</small>"""),
-        ("""<b>Claude Code</b><small>External CLI</small>""", """2.1.318 · found""", pill("Ready", "good"), """Personal · Claude login""", """<b>Sonnet 4.6</b><small>Effort High</small>"""),
-        ("""<b>Pi</b><small>External CLI</small>""", """0.9.4 · found""", pill("Ready", "good"), """Work · compatible endpoint""", """<b>example/atlas-coder-2</b><small>Thinking Off</small>"""),
-        ("""<b>DeepSeek Harness</b><small>Bundled runtime</small>""", """0.3.0-rc.2 · signed""", pill("Ready", "good"), """Work · native account""", """<b>deepseek-chat</b><small>Effort High</small>"""),
-        ("""<b>Antigravity</b><small>External CLI</small>""", """2.4.0 · installed""", pill("Installed · not usable", "wait"), """Sign in required""", """<b>—</b><small>First failing step: Authenticated</small>"""),
-        ("""<b>OpenCode</b><small>External server</small>""", """1.2.0 · reachable""", pill("Ready", "good"), """Work · compatible endpoint<small>and Personal · native login</small>""", """<b>atlas-coder-2</b><small>Variant balanced · Work</small>"""),
-        ("""<b>Custom adapter</b><small>acme-agent 1.4.2</small>""", """External · untested""", pill("Limited", "wait"), """Declared only""", """<b>acme-default</b><small>Default only · unverified</small>"""),
-    ]
+    # ---------------------------------------------------------------- Providers index and recoverable setup cards (Pass 621)
+    def provider_row(name, kind, open_id, disabled=False):
+        return (f"""<button type="button" class="pw-row-open" aria-label="Open {name}"{(' disabled' if disabled else '')}>"""
+                f"""<span class="pw-row-name"><b>{name}</b><small>{kind}</small></span></button>""")
+
+    def in_use(name, on=True, disabled=False):
+        cls = "switch" + (" on" if on else "") + (" disabled" if disabled else "")
+        dis = ' aria-disabled="true"' if disabled else ""
+        return f"""<span class="{cls}" role="switch" aria-checked="{str(on).lower()}" aria-label="Use {name}"{dis}></span>"""
+
+    def index_table(antigravity="sign_in"):
+        if antigravity == "install":
+            anti_runtime, anti_ready, anti_account, anti_model = "Not found", pill("Not ready", "wait"), "—", """<b>—</b><small>First failing step: Installed</small>"""
+        elif antigravity == "install_done":
+            anti_runtime, anti_ready, anti_account, anti_model = "2.4.0 · found", pill("Ready", "good"), "Signed in · <b>p•••@example.com</b>", """<b>antigravity-pro</b><small>Effort High</small>"""
+        else:
+            anti_runtime, anti_ready, anti_account, anti_model = "2.4.0 · installed", pill("Installed · not usable", "wait"), "Sign in required", """<b>—</b><small>First failing step: Authenticated</small>"""
+        anti_disabled = antigravity != "install_done"
+        rows = [
+            (provider_row("Codex", "External CLI", "provider-codex"), "0.14.2 · found", pill("Ready · session unverified", "good"), "Signed in · <b>w•••@example.com</b>", """<b>gpt-6-astra</b><small>Effort Medium (advertised)</small>""", in_use("Codex")),
+            (provider_row("Claude Code", "External CLI", "provider-claude"), "2.1.318 · found", pill("Ready · session unverified", "good"), "Signed in · <b>p•••@example.com</b>", """<b>Sonnet 4.6</b><small>Effort High</small>""", in_use("Claude Code")),
+            (provider_row("Pi", "External CLI", "provider-pi"), "0.9.4 · found", pill("Ready", "good"), "Signed in · <b>w•••@example.com</b>", """<b>example/atlas-coder-2</b><small>Thinking Off</small>""", in_use("Pi")),
+            (provider_row("DeepSeek Harness", "Bundled runtime", "provider-deepseek"), "0.3.0-rc.2 · bundled", pill("Ready", "good"), "Sign-in not required", """<b>deepseek-chat</b><small>Reasoning effort High</small>""", in_use("DeepSeek Harness")),
+            (provider_row("Antigravity", "External CLI", "provider-antigravity", anti_disabled), anti_runtime, anti_ready, anti_account, anti_model, in_use("Antigravity", antigravity == "install_done", anti_disabled)),
+            (provider_row("OpenCode", "External server", "provider-opencode"), "2.2.5 · reachable", pill("Ready", "good"), "Work · compatible endpoint<small>and Personal · native login</small>", """<b>atlas-coder-2</b><small>Variant balanced · Work</small>""", in_use("OpenCode")),
+            (provider_row("Custom adapter", "acme-agent 1.4.2", "provider-unknown"), "External · untested", pill("Limited", "wait"), "Declared only", """<b>acme-default</b><small>Default only · unverified</small>""", in_use("Custom adapter", False, True)),
+        ]
+        return pw_table(("Provider", "Runtime", "Readiness", "Account", "Default model", "In use"), rows, label="Providers")
+
+    index_note = """<div class="pw-note"><span aria-hidden="true">ⓘ</span><span>Installed providers appear below. Badges show verified features; “Not verified” isn’t confirmed yet.</span></div>"""
+    index_intro = """<p class="provider-sub">Choose a provider to configure its runtime, connections, models, behavior and usage. One readiness record per executable, profile, account and host is shared by Settings, Crew setup and the chat picker.</p>"""
+    draft_note = """<div class="callout"><b>Draft preservation across Recheck</b><p>Unsaved Config, Behavior and Connections editable state survives Recheck and model refresh while Settings → Providers stays mounted: Config target/edit mode/values/preview/conflict, the Behavior account default and role-default form, and the Connections endpoint/binding form. Explicit Save, Clear, Discard, Use default, Cancel and Close still discard; leaving Settings clears the in-memory drafts. Nothing resets silently.</p></div>"""
+
+    index_card_signin = (
+        """<section class="pw-setup-card" aria-label="Recoverable setup card · Antigravity">"""
+        """<div class="pw-account-head"><h3>Recoverable setup card · Antigravity</h3><span class="pill wait">Needs recheck</span><span class="pw-grow"></span><span class="pill muted">Authenticated</span></div>"""
+        """<p>Another window may finish setting up Antigravity. Authenticated is failing: Session expired at 10:42. Sign in again in your browser. Use Sign in to fix it here, or Recheck once another window has finished; your unsent draft is kept and no second installation is started.</p>"""
+        """<div class="pw-controls"><button type="button" class="primary">Sign in</button><button type="button">Recheck</button></div></section>"""
+    )
     index = (
-        """<p class="provider-sub">Choose a provider to configure its runtime, connections, models, behavior and usage. One readiness record per executable, profile, account and host is shared by Settings, Crew setup and the chat picker.</p>"""
-        + table(("Provider", "Runtime", "Readiness", "Account", "Default model"), index_rows)
-        + callout("Readiness is shared", """Settings, Crew setup and the chat picker show the same steps, first failing step and last probe. Locate executable appears only for external providers; DeepSeek Harness is bundled and offers Repair Orbyn instead.""", "", link("See the shared record", "provider-readiness-shared"))
-        + callout("Installed is not usable", """Antigravity’s app and executable exist on this Mac, but Orbyn cannot authenticate, list models or start a session. Its row shows the first failing step and the Sign in action.""", "warn", link("Open Antigravity", "provider-antigravity", "primary") + link("Readiness states", "provider-readiness-states"))
+        index_intro
+        + index_note
+        + index_card_signin
+        + index_table("sign_in")
+        + """<div class="callout"><b>Readiness is shared</b><p>Settings, Crew setup and the chat picker show the same steps, first failing step and last probe. While setup is failing, the recoverable setup card owns the recovery action (Sign in, Locate executable or Repair Orbyn) and Recheck; the row’s Use and Open wait for Recheck.</p><div class="controls">""" + link("See the shared record", "provider-readiness-shared") + link("Wait and recover", "provider-setup-card", "primary") + """</div></div>"""
+        + draft_note
         + controls(("Recheck all", "provider-readiness-states", "primary"), ("Add custom adapter", "provider-unknown"))
     )
     fix("providers-index", "Providers",
-        """The entry point for the six priority harnesses and a truthful limited adapter. Readiness, account and default model are visible before opening a provider. Installed is not usable; read the same record everywhere.""", index)
+        """The entry point for the six priority harnesses and a truthful limited adapter. A recoverable setup card sits above the list when the first failing step is install, executable or sign-in: wait pill, failing step and detail, the applicable action and Recheck; Use/Open stay disabled while the card waits, while ready providers keep their actions. Readiness, account and default model are visible before opening a provider; one record is shared everywhere.""", index)
+
+    setup_waiting = (
+        """<section class="pw-setup-card" aria-label="Recoverable setup card · Antigravity">"""
+        """<div class="pw-account-head"><h3>Recoverable setup card · Antigravity</h3><span class="pill wait">Needs recheck</span><span class="pw-grow"></span><span class="pill muted">Installed</span></div>"""
+        """<p>Another window may finish setting up Antigravity. Installed is failing: Antigravity was not found. Another window may be installing it. Use Locate executable to fix it here, or Recheck once another window has finished; your unsent draft is kept and no second installation is started.</p>"""
+        """<div class="pw-controls"><button type="button" class="primary">Locate executable</button><button type="button">Recheck</button></div></section>"""
+    )
+    setup_page = (
+        index_intro
+        + index_note
+        + setup_waiting
+        + index_table("install")
+        + """<div class="callout"><b>Use and Open wait for Recheck</b><p>While setup is failing, the card owns the recovery action. Antigravity’s row shows <b>Use Antigravity</b> disabled and <b>Open Antigravity</b> disabled; ready providers such as Codex keep their actions enabled. The card offers Locate executable here because Antigravity is external; DeepSeek Harness offers Repair Orbyn instead.</p><div class="controls">""" + link("After Recheck", "provider-setup-card-rechecked", "primary") + link("Shared readiness record", "provider-readiness-shared") + """</div></div>"""
+        + draft_note
+        + controls(("All providers", "providers-index"), ("Readiness states", "provider-readiness-states"))
+    )
+    fix("provider-setup-card", "Antigravity · Recoverable setup card",
+        """A recoverable setup card for an install/executable/sign-in failure: “Recoverable setup card · Antigravity”, wait pill “Needs recheck”, the failing step and detail, the applicable action (Locate executable / Sign in / Repair Orbyn) and Recheck. Another window may finish setup; Use/Open stay disabled while the card waits; ready rows keep their actions. The unsent draft is kept and no second installation is started. Light, Dark and Dim.""", setup_page)
+
+    setup_done = (
+        """<section class="pw-setup-card" data-pw-setup-done="true" aria-label="Recoverable setup card · Antigravity">"""
+        """<div class="pw-account-head"><h3>Recoverable setup card · Antigravity</h3><span class="pill good">Ready</span></div>"""
+        """<p>Another window finished setting up Antigravity. Installed completed at 22:03. The existing provider actions are enabled; open or use Antigravity from the list. Your unsent draft is kept and no second installation is started.</p>"""
+        """<div class="pw-controls"><button type="button">Recheck</button></div></section>"""
+    )
+    setup_done_page = (
+        index_intro
+        + index_note
+        + setup_done
+        + index_table("install_done")
+        + """<div class="callout ok"><b>Recovered without a reload</b><p>Recheck reads the shared readiness record again (one probe joined by every consumer) and refreshes the provider list. The same mounted card becomes the recovered state: Ready, with the recovery message and Recheck only; Antigravity’s <b>Use</b> and <b>Open</b> actions are enabled without a page reload and nothing is written automatically.</p><div class="controls">""" + link("Waiting state", "provider-setup-card") + link("Shared readiness record", "provider-readiness-shared") + """</div></div>"""
+        + draft_note
+        + controls(("All providers", "providers-index"), ("Readiness states", "provider-readiness-states"))
+    )
+    fix("provider-setup-card-rechecked", "Antigravity · Setup card after Recheck",
+        """The same mounted recoverable setup card after Recheck sees another window’s installation: pill Ready, “Another window finished setting up Antigravity. Installed completed at 22:03. The existing provider actions are enabled; open or use Antigravity from the list. Your unsent draft is kept and no second installation is started.” Recheck remains; Antigravity’s Use and Open are enabled without a reload or automatic write. Unsaved Config/Behavior/Connections drafts survive Recheck. Light, Dark and Dim.""", setup_done_page)
 
     # ---------------------------------------------------------------- DeepSeek Harness · Runtime and readiness
     deepseek_actions = refresh_models + recheck
