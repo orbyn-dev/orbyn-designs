@@ -646,8 +646,8 @@ def screens():
     crew("crew-setup", "Set up your team", "Chief of Staff coordinates the available roles. A missing worker does not block a new chat.",
          person("chief","Coordinates work · Local") + person("builder","Edits project files · Local") + person("reviewer","Provider connection required")
          + box("Reviewer needs a connection","Chief of Staff can continue without Reviewer.",("Return to chat","chat-live"),("Connect provider","sign-in","primary")))
-    crew("crew-activity", "Project activity", "Keep failed calls separate from the run outcome. In trusted local projects, expand a record under All to load it without leaving the activity list. Show loading, empty and retry states in place. Discard old records when the project changes.",
-         controls(("While you were away", "crew-return-briefing"))
+    crew("crew-activity", "Project activity", "Keep failed calls separate from the run outcome. In trusted local projects, load the briefing or a record only when expanded under All. Clear the briefing on collapse or loss of trust. Show loading, empty and retry states in place. Discard old records when the project changes.",
+         '<details><summary>While you were away</summary>' + line("Project briefing", "Two updates", "Inspect", "crew-return-briefing") + '</details>'
          + '<section aria-label="Crew records">'
          + '<details><summary>Continuity</summary>' + line("Builder", "Paused after a provider disconnect", "Inspect", "crew-continuity-fallback") + '</details>'
          + '<details><summary>Workspace access</summary>' + line("Builder", "Read access", "Inspect", "crew-workspaces-takeover") + '</details>'
