@@ -1613,7 +1613,7 @@ test("Pass 626 syncs F5 plan restore-once, crash-loop held state, reusable Crew 
     assert.ok(f5n.includes(text), text);
   }
   const f5e = frames.get("crew-plan-restore-explain");
-  for (const text of ["Restored after compaction", "Required restored: worker plan.", "Worker plan (restored once) · 8 items", "Orbyn plan restore",
+  for (const text of ["Restored after compaction", "Required restored: worker plan.", "Worker plan (restored once) · 8 items", "Orbyn plan restore", "612 bytes",
     "restore.plan_restored", "required_restored", "SessionContext.sources", "plan_items", "plan_unfinished", "plan_digest",
     "no plan is invented", "no plan is invented and the Chief’s checklist is not substituted"]) {
     assert.ok(f5e.includes(text), text);
