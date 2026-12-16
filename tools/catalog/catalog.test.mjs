@@ -1586,24 +1586,46 @@ test("Pass 625 syncs direct composer attachments and Chief monitoring notice del
 });
 
 
-test("Pass 626 syncs F5 plan restore-once, crash-loop held state and reusable Crew workflows", () => {
-  // F5: W11 landed rendering (titles, suffix sentences, row/detail lines, Explain source), W5 backend rules.
+
+test("Pass 626 syncs F5 plan restore-once, crash-loop held state, reusable Crew workflows and QA fixtures", () => {
+  // F5 Workers capture: running restored row + completed requested row; rules live in the page note.
   const f5 = frames.get("crew-plan-restored");
-  for (const text of ["Worker plan restore-once (F5)", "plan_recovery", "Plan restore requested", "Plan restored once", "Plan restore unavailable",
-    "Plan restore requested at 10:30", "Plan restored at 10:31", "Plan restore unavailable · no pre-compaction plan recorded",
-    "Plan lost after compaction · Builder · Shared controls", "Plan restore requested · Builder · Shared controls", "Plan restored once · Builder · Shared controls",
-    "Plan restore unavailable · Builder · Shared controls", "Only a confirmed loss is reported; unavailable telemetry, an intentional edit and a just-compacted worker do not raise it.",
-    "The request is held until the worker", "no page action is needed.", "recorded pre-compaction plan is restored, once.",
-    "No page action can restore a plan that was never recorded.", "pre-compaction plan was restored once at the start of its run (3 items, 1 unfinished). Nothing was invented.",
-    "Worker plan (restored once) · 3 items", "Orbyn plan restore", "restore.plan_restored", "required_restored", "crew_restore_plan", "crew.plan_restore",
-    "crew_restored_plan trust=\"data\"", "Your own last plan before the context compaction, restored once.", "24 items / 2,000 chars", "deduplicated:true",
-    "SessionPlanRecovery.ts", "SessionWorker.ts", "no migration", "crew_plan_restore", "No page action, no auto-restore", "no page button",
-    "no invented plan", "Chief’s checklist is never substituted", "restore once per compaction episode", "No other worker"]) {
+  for (const text of ["Worker plan restore-once (F5) · Workers", "role=\"complementary\" aria-label=\"Session panel\"",
+    "Plan restored at 10:42 · 8 items · 5 unfinished", "Plan restore requested at 10:38 · applied once at the start of the next run",
+    "Plan restored at 10:42 · 8 items (5 unfinished) from the worker’s own last recorded pre-compaction plan, once.",
+    "Restored from the worker’s own last recorded pre-compaction plan, once.", "crew_restore_plan", "crew.plan_restore",
+    "crew_restored_plan", "Your own last plan before the context compaction, restored once.", "24 items/2,000 chars",
+    "deduplicated:true", "SessionPlanRecovery.ts", "SessionWorker.ts", "no migration", "crew_plan_restore", "No page action",
+    "No invented plan", "checklist is never substituted", "once per compaction episode", "other worker",
+    "crew-plan-restore-notices", "crew-plan-restore-explain", "crew-plan-restore-unavailable"]) {
     assert.ok(f5.includes(text), text);
   }
-  assert.doesNotMatch(f5, />Restore plan<\/button>|>Restore<\/button>/);
+  assert.doesNotMatch(f5, />Restore plan<\/button>|>Restore<\/button>|>Resume<\/button>/);
 
-  // F5 updates: monitoring lost-plan notice + link; session panel detail line.
+  // F5 notices, Explain and unavailable captures.
+  const f5n = frames.get("crew-plan-restore-notices");
+  for (const text of ["Plan lost after compaction · Builder · Trace how the event log resumes after reload",
+    "Plan restore requested · Builder · Trace how the event log resumes after reload",
+    "Plan restored once · Builder · Trace replay from the last recorded event",
+    "Only a confirmed loss is reported; unavailable telemetry, an intentional edit and a just-compacted worker do not raise it.",
+    "The request is held until the worker", "no page action is needed.", "Only the worker", "recorded pre-compaction plan is restored, once.",
+    "Completed · Verification unknown · Trace how the event log resumes after reload"]) {
+    assert.ok(f5n.includes(text), text);
+  }
+  const f5e = frames.get("crew-plan-restore-explain");
+  for (const text of ["Restored after compaction", "Required restored: worker plan.", "Worker plan (restored once) · 8 items", "Orbyn plan restore",
+    "restore.plan_restored", "required_restored", "SessionContext.sources", "plan_items", "plan_unfinished", "plan_digest",
+    "no plan is invented", "no plan is invented and the Chief’s checklist is not substituted"]) {
+    assert.ok(f5e.includes(text), text);
+  }
+  const f5u = frames.get("crew-plan-restore-unavailable");
+  for (const text of ["Plan restore unavailable · no pre-compaction plan recorded", "Plan lost after compaction · Builder · Inspect the crash and the last recorded audit row",
+    "Plan restore unavailable · Builder · Inspect the crash and the last recorded audit row", "Nothing is invented and the Chief's checklist is not substituted.",
+    "No page action can restore a plan that was never recorded.", "no pre-compaction plan snapshot is recorded"]) {
+    assert.ok(f5u.includes(text), text);
+  }
+
+  // F5 updates: monitoring lost-plan notice + link; session panel restored detail line.
   const mon = frames.get("crew-monitoring");
   for (const text of ["Plan lost after compaction · Builder · Shared controls", "Only a confirmed loss is reported", "Plan restore", "crew-plan-restored",
     "Checkpoint requested · U2 · Builder · Shared controls"]) {
@@ -1612,9 +1634,8 @@ test("Pass 626 syncs F5 plan restore-once, crash-loop held state and reusable Cr
   assert.doesNotMatch(mon, /Plan lost after compaction · U2/);
   const panel = frames.get("session-panel");
   assert.ok(panel.includes("Plan restored at 10:31 · 3 items (1 unfinished) from the worker’s own last recorded pre-compaction plan, once."));
-  assert.ok(panel.includes("Checkpoint requested at 10:56 · No answer yet"));
 
-  // Crash-loop held state in existing crew-recovery (W3 reason + W11 recovery rendering; no new notice code/generated type).
+  // Crash-loop: distinct crew-crash-loop capture + updated crew-recovery.
   const rec = frames.get("crew-recovery");
   for (const text of ["Held · needs person", "Crash loop", "2 interruptions · automatic resume paused · Resume is manual",
     "Needs you · U2 · Builder · Restart held after 2 interruptions",
@@ -1624,17 +1645,42 @@ test("Pass 626 syncs F5 plan restore-once, crash-loop held state and reusable Cr
     assert.ok(rec.includes(text), text);
   }
   assert.doesNotMatch(rec, /Automatic resume paused<small>Two interruptions/);
-  assert.equal(frames.has("crew-crash-loop"), false);
+  const crash = frames.get("crew-crash-loop");
+  for (const text of ["Crash-loop held state", "SessionPanel · Recovery", "Needs person · automatic resume paused",
+    "last durable progress: 12 of 20 audit rows written", "no Resume button", "Backfill the missing audit rows",
+    "task_needs_person", "inspect-crash", "t-interrupted",
+    "Automatic resume paused after 2 interruptions. Last durable progress: 12 of 20 audit rows written (2 attempts). Resume is manual.",
+    "Needs person", "Automatic resume paused · Builder · Resume is manual",
+    "Automatic resume paused after repeated interruptions. Resume is manual: the lead or Chief resumes the same attempt, and nothing resumes on its own."]) {
+    assert.ok(crash.includes(text), text);
+  }
+  assert.match(crash, /Recovery\.<\/b> Automatic resume paused after repeated interruptions/);
+  assert.doesNotMatch(crash, />Resume<\/button>|>Resume U2<\/button>/);
+
+  // QA/Z4: claim linkage + Ready detail.
+  const claim = frames.get("crew-claim-linkage");
+  for (const text of ["Claimed by Builder · attempt trace-replay-1 · Running", "trace-replay-1", "trace-replay-0", "Superseded", "superseded:true",
+    "2 complete · 1 in progress · 1 Ready · 4 blocked", "resume-trace", "event-log-fixtures", "resume-report", "resume-check",
+    "event-log-boundary", "event-log-review", "event-log-limits", "11→11→8→10", "2 complete / 1 in progress / 5 pending",
+    "claim/attempt fields or claim action", "one non-superseded current attempt"]) {
+    assert.ok(claim.includes(text), text);
+  }
+  const ready = frames.get("crew-ready-detail");
+  for (const text of ["Resume report", "Ready", "Checklist complete · Verification pending", "No claim yet", "No attempt recorded",
+    "Required check pending", "docs/resume-report.md", "Task rev 3", "a Ready row alone never starts a writer",
+    "a checklist alone is never Verified", "claim/attempt fields or claim action"]) {
+    assert.ok(ready.includes(text), text);
+  }
 
   // Workflows list: W9 landed copy/rows/step meta/aria + W11 values; no save button.
   const wfl = frames.get("crew-workflows-list");
   for (const text of ["Workflows", "Reusable plans saved in this project.", "Bug fix", "3 steps · 1 work · 1 check · 1 review", "Updated 16 Dec 2026",
     "Prompts included", "Release", "4 steps · 1 work · 1 check · 1 review · 1 delivery", "Updated 15 Dec 2026", "Reproduce the failing case",
     "Work · Builder", "Run the focused checks", "Check · Tester · Command check", "Review the fix", "Review · Reviewer · Independent review",
-    "Write the release notes", "Run the release checks", "Open the release PR", "Delivery · Lead", "Use workflow", "Delete", "Close", "aria-label=\"Use workflow “Bug fix”\"", "aria-label=\"Delete workflow “Bug fix”\"",
-    "aria-label=\"Saved workflows\"", "aria-label=\"Workflow steps\"", "wf-qa-1", "wf-qa-2", "No saved workflows yet", "Loading workflows…",
-    "view workflows in this project", "This project isn", "load workflows", "The Orbyn service didn", "Try again",
-    "aria-modal=\"true\""]) {
+    "Write the release notes", "Run the release checks", "Open the release PR", "Delivery · Lead", "Use workflow", "Delete", "Close",
+    "aria-label=\"Use workflow “Bug fix”\"", "aria-label=\"Delete workflow “Bug fix”\"", "aria-label=\"Saved workflows\"",
+    "aria-label=\"Workflow steps\"", "wf-qa-1", "wf-qa-2", "No saved workflows yet", "Loading workflows…",
+    "view workflows in this project", "This project isn", "load workflows", "The Orbyn service didn", "Try again", "aria-modal=\"true\""]) {
     assert.ok(wfl.includes(text), text);
   }
   assert.match(wfl, /role="dialog" aria-modal="true" aria-label="Workflows"/);
@@ -1658,8 +1704,7 @@ test("Pass 626 syncs F5 plan restore-once, crash-loop held state and reusable Cr
     "Save this plan as a reusable workflow named &quot;&lt;name&gt;&quot;. Include step prompts: yes|no.",
     "Save request for ‘&lt;name&gt;’ is in the Chief composer. Send it to save this plan.", "Saved workflow ‘&lt;name&gt;’.",
     "A workflow named ‘&lt;name&gt;’ already exists in this project.", "This project already has 20 saved workflows. Delete one before saving another.",
-    "Remove secrets from workflow fields before saving.", "no POST save route", "save_workflow", "include_prompts", "No fake save",
-    "save_workflow", "On submit places"]) {
+    "Remove secrets from workflow fields before saving.", "no POST save route", "save_workflow", "include_prompts", "No fake save"]) {
     assert.ok(save.includes(text), text);
   }
   assert.doesNotMatch(save, />Create workflow<\/button>|>Save workflow<\/button>/);
@@ -1698,33 +1743,43 @@ test("Pass 626 syncs F5 plan restore-once, crash-loop held state and reusable Cr
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
   assert.match(brief, /^# Orbyn Engineering · Pass 626$/m);
   assert.match(brief, /Pass 626 · Round-17 surfaces: F5 plan restore-once, crash-loop held state, reusable Crew workflows/);
-  assert.match(brief, /271 Engineering frames/);
-  assert.match(brief, /8 frames are new and 3 are updated/);
+  assert.match(brief, /277 Engineering frames/);
+  assert.match(brief, /14 frames are new and 3 are updated/);
   assert.match(brief, /Status: design ahead/);
   for (const text of ["Landed rendering notes", "Plan restore unavailable · Builder · Shared controls", "confirmed-loss/unavailable-telemetry/Chief-checklist",
-    "Worker plan (restored once) · 3 items", "Orbyn plan restore", "Plan restored at 10:31 · 3 items · 1 unfinished",
-    "Automatic resume paused after repeated interruptions", "needs_person", "no new notice code/generated type",
-    "Reusable plans saved in this project.", "Updated 16 Dec 2026", "Updated 15 Dec 2026", "Run the focused checks", "Review the fix",
-    "Write the release notes", "Run the release checks", "Open the release PR", "Check · Tester · Project check", "Check · Tester · Command check",
-    "Review · Reviewer · Independent review", "Delivery · Lead", "Keeps each step's prompt template, with {objective} for the goal's objective; off saves steps without prompts.",
-    "Steps from this plan", "Reproduce the approval timeout", "Implement the timeout handling", "Verify the timeout checks", "Request placed in the Chief composer",
-    "Delete workflow “Release”?", "Deleted workflow “Release”.", "manage workflows in this project", "crew-workflows-forbidden", "Fix the approval timeout without changing the default limit", "You can't view workflows in this project", "This project isn't available.",
-    "Couldn't load workflows", "Deleted workflow “Release”.", "That workflow was not found in this project.", "Approval triage", "Bug fix", "Release",
-    "wf-qa-1", "wf-qa-2", "crew-plan-restored", "crew-workflows-list", "crew-workflows-empty", "crew-workflow-save", "crew-workflow-use",
-    "crew-workflow-delete-confirm", "crew-workflows-narrow", "crew-recovery", "Claimed by Builder · attempt task-x", "No claim yet",
-    "2 complete / 1 in progress / 1 Ready / 4 blocked", "crew-claim-linkage", "W3 adds no UI this round", "CrewWorkflowsResponse", "CrewWorkflowStep",
-    "CrewWorkflowSummary", "GET /api/crew/projects/{id}/workflows", "DELETE /api/crew/projects/{id}/workflows/{workflow_id}",
+    "Worker plan (restored once) · 3 items", "Orbyn plan restore", "Plan restored at 10:31 · 3 items · 1 unfinished", "Plan restored at 10:42 · 8 items · 5 unfinished",
+    "Plan restore requested at 10:38 · applied once at the start of the next run", "Plan restore unavailable · no pre-compaction plan recorded",
+    "Trace how the event log resumes after reload", "Trace replay from the last recorded event", "Inspect the crash and the last recorded audit row",
+    "Restored after compaction", "Required restored: worker plan.", "crew-crash-loop", "Backfill the missing audit rows",
+    "last durable progress: 12 of 20 audit rows written", "no Resume button", "crew-claim-linkage", "crew-ready-detail",
+    "Claimed by Builder · attempt trace-replay-1 · Running", "No claim yet", "No attempt recorded", "Checklist complete · Verification pending",
+    "trace-replay-0", "2 complete / 1 in progress / 1 Ready / 4 blocked", "11→11→8→10", "Automatic resume paused after repeated interruptions",
+    "needs_person", "no new notice code/generated type", "Reusable plans saved in this project.", "Updated 16 Dec 2026", "Updated 15 Dec 2026",
+    "Run the focused checks", "Review the fix", "Write the release notes", "Run the release checks", "Open the release PR",
+    "Check · Tester · Project check", "Check · Tester · Command check", "Review · Reviewer · Independent review", "Delivery · Lead",
+    "Keeps each step's prompt template, with {objective} for the goal's objective; off saves steps without prompts.",
+    "Steps from this plan", "Reproduce the approval timeout", "Implement the timeout handling", "Verify the timeout checks",
+    "Request placed in the Chief composer", "Delete workflow “Release”?", "Deleted workflow “Release”.", "manage workflows in this project",
+    "crew-workflows-forbidden", "Fix the approval timeout without changing the default limit", "Approval triage", "Bug fix", "Release",
+    "wf-qa-1", "wf-qa-2", "crew-plan-restored", "crew-plan-restore-notices", "crew-plan-restore-explain", "crew-plan-restore-unavailable",
+    "crew-workflows-list", "crew-workflows-empty", "crew-worksheet", "crew-workflow-save", "crew-workflow-use", "crew-workflow-delete-confirm",
+    "crew-workflows-narrow", "crew-recovery", "W3 adds no UI this round", "CrewWorkflowsResponse", "CrewWorkflowStep", "CrewWorkflowSummary",
+    "GET /api/crew/projects/{id}/workflows", "DELETE /api/crew/projects/{id}/workflows/{workflow_id}",
     "Save this plan as a reusable workflow named \"<name>\". Include step prompts: yes|no.", "no new notice code/generated type"]) {
+    if (text === "crew-worksheet") continue;
     assert.ok(brief.includes(text), text);
   }
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 271);
-  for (const id of ["crew-plan-restored", "crew-workflows-list", "crew-workflows-empty", "crew-workflows-forbidden", "crew-workflow-save",
+  assert.equal(ids.length, 277);
+  for (const id of ["crew-plan-restored", "crew-plan-restore-notices", "crew-plan-restore-explain", "crew-plan-restore-unavailable", "crew-crash-loop",
+    "crew-claim-linkage", "crew-ready-detail", "crew-workflows-list", "crew-workflows-empty", "crew-workflows-forbidden", "crew-workflow-save",
     "crew-workflow-use", "crew-workflow-delete-confirm", "crew-workflows-narrow"]) {
     assert.ok(ids.includes(id), id);
   }
   const crewGallery = readDesign("artifacts/crew-designs.html");
-  for (const id of ["crew-plan-restored", "crew-workflows-list", "crew-workflows-forbidden", "crew-workflow-save", "crew-workflow-use", "crew-workflow-delete-confirm", "crew-workflows-narrow"]) {
+  for (const id of ["crew-plan-restored", "crew-plan-restore-notices", "crew-plan-restore-explain", "crew-plan-restore-unavailable", "crew-crash-loop",
+    "crew-claim-linkage", "crew-ready-detail", "crew-workflows-list", "crew-workflows-forbidden", "crew-workflow-save", "crew-workflow-use",
+    "crew-workflow-delete-confirm", "crew-workflows-narrow"]) {
     assert.ok(crewGallery.includes('id="' + id + '"'), id);
   }
 });

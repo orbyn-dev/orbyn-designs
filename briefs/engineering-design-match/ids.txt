@@ -217,6 +217,12 @@ crew-deliverables
 crew-context
 crew-compaction
 crew-plan-restored
+crew-plan-restore-notices
+crew-plan-restore-explain
+crew-plan-restore-unavailable
+crew-crash-loop
+crew-claim-linkage
+crew-ready-detail
 crew-workflows-list
 crew-workflows-empty
 crew-workflows-forbidden
