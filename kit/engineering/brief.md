@@ -1,4 +1,4 @@
-# Orbyn Engineering · Pass 627
+# Orbyn Engineering · Pass 628
 
 Design reference for the rebuilt desktop workspace. These are illustrative states, not a release or verification record. Open [the gallery](../../artifacts/engineer-designs.html), select a frame, and switch Light, Dark or Dim. Replay restarts the active motion example. Reduce motion and the operating system preference both disable movement. Links simulate navigation without sending data or performing operations.
 
@@ -17,6 +17,38 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Quick jump, tray and archive settings | launcher, tray and archive |
 | Separate Crew setup, activity and status hubs | crew-team, crew-setup and inbox |
 | Settings presets and specialist pages | preferences, project-settings and account |
+
+## Pass 628 · Round-19 usage per-account breakdown
+
+Round 19 adds a per-account breakdown by engine family inside the **Tokens overview**: per-account rows with processed tokens (input/output/reasoning), cache reads + hit %, cost Estimated/Reported/Unpriced/Unavailable per currency, models list, coverage/source notes, a 4-account display fold, and a narrow layout. **2 frames are new and 2 are updated**; every earlier id stays stable. **281 Engineering frames** (279 + 2). **Status: design ahead** — W3’s proposed shape/copy is reflected; exact W3 values/DOM hooks and captures are pending (recheck/amend when they land). W11 Round 19 is a scroll reading-position fix in Transcript/timeline only — **no visible copy, state or `crew-*` frame change**; W9 workflow copy is unchanged (no frame); Pass 627 held-prompt/workflow/QA frames are unchanged. Evidence: `evidence/designs-pass628-addendum.md`.
+
+| Surface | New frames | Updated frames |
+|---|---|---|
+| Usage per-account breakdown (W3; design ahead) | `usage-accounts`, `usage-accounts-narrow` | `usage-overview`, `usage-overview-narrow` |
+| Round-19 scroll reading position (W11) | — (no visible copy/state/frame) | — |
+
+### Usage per-account breakdown (W3 proposal; captures pending)
+
+- **Placement (W3):** an **Accounts section inside the Tokens overview** (active tab Tokens / `usage-overview`), **not a new tab and not a fifth reading** — the four readings stay Tokens / Cost / Limits / Account billing; Accounts is a breakdown of measured usage, not a second billing surface and not `usage-billing`. `usage-overview` and `usage-overview-narrow` gain the same Accounts section (placed after Providers/Model-Day Breakdown, before Coverage in the app; this design overview places it before its final note/controls) + an `Accounts` link in the controls; `usage-cost`, `usage-billing`, `usage-coverage`, `usage-session` and limits frames are unchanged; no tab strip change. New `usage-accounts` is a focused frame of the same section (Tokens tab active); `usage-accounts-narrow` is its narrow layout. No new contract/route/TS; uses existing `EngineUsage.accounts: AccountUsage[]`.
+- **Section copy (W3):** heading **Accounts**; sub “Tokens and cost by provider account. Each engine family keeps its accounts apart; accounts are never combined across providers or currencies.”; summary strip **Families · Accounts · Currencies · Coverage notes** (design: Families 3 · Accounts 8 · Currencies USD, EUR · Coverage notes 4).
+- **Per engine family:** header = family name, account count, processed tokens + cost summary; table columns **Account | Processed tokens | Cache | Cost | Models | Coverage**.
+  - **Account:** raw account alias; empty alias → **Default account**; descriptor (provider instance / connection alias). Accounts are kept apart per engine family, never combined across providers.
+  - **Processed tokens:** total with **Input** and **Output**; reasoning is included in output and never added again.
+  - **Cache:** reads + hit % (`read ÷ (uncached input + reads + writes)`); writes shown only when > 0; hit **Unknown** when there is no input/cache split.
+  - **Cost:** per currency with explicit **Estimated** / **Reported** labels; both shown when present and **never added** (reported replaces only its own estimate); **Unpriced** tag + token count when `unpriced_tokens > 0`; **Unavailable** when no priced/reported/unpriced evidence — never `$0.00`; a real zero renders `$0.00`; currencies are never combined (USD and EUR keep separate subtotals, `costs_by_currency`).
+  - **Models:** count + first 3 names + `+N more`; full list in the title/aria-label.
+  - **Coverage:** `Coverage` + first note + `+N more` when account notes exist; `Engine notes` when only engine-level notes exist (AccountUsage.coverage exists but currently emits no account notes, so engine notes fallback is honest); `No caveat` when none are reported.
+  - **Fold:** top **4 accounts per engine**, button `Show all N accounts` / `Show fewer accounts`; hidden accounts stay counted in family totals and unpriced tokens; no account is dropped or merged. Models first 3 + `+N more`; coverage first note + `+N more`. Empty scope: `No account breakdown is reported for this scope.`; engine with none: `No account breakdown is reported for this engine.`
+- **Proposed fixture (design ahead; W3 exact values pending):** **Claude Code** — 3 accounts; 1,750,000 processed; `claude-work` 1,200,000 (4 models; USD Estimated `$1.80` + Reported `$2.10`; reads 600,000 · writes 50,000 · hit 60%; Coverage · Provider-reported usage +1 more), `claude-personal` 500,000 (EUR Estimated `€0.75` only; Engine notes · local scan), `claude-legacy` 50,000 (unknown split + Unpriced 50,000 tokens; hit Unknown; Coverage · Unknown attribution). **Codex** — 5 accounts; 2,900,000 processed; `codex` 1,400,000 (4 models; USD Estimated `$2.80` + Reported `$3.60`), `linux-ws` 900,000 (Unpriced 900,000; Engine notes · cache split partial), `codex-ci` 300,000 (Estimated `$0.40 USD`; No caveat), `codex-staging` 200,000 (**Unavailable** — no priced/reported/unpriced evidence, not `$0.00`; Engine notes · no cost evidence), hidden `codex-legacy` 100,000 (100,000 unpriced) counted in totals → `Showing 4 of 5 accounts` + `Show all 5 accounts`. **OpenCode** — 0 accounts → `No account breakdown is reported for this engine.` W3’s captured values (claude-work 1,200,000 4 models USD est+reported; claude-personal 500,000 EUR estimated only; claude-legacy 50,000 unknown/unpriced; codex 1,400,000 USD + linux-ws 900,000 unpriced) drive the fixture; design-ahead additions (claude-work style/cache/cost numbers, codex-ci/staging/legacy, OpenCode empty) will align to W3’s landed mock/captures.
+- **Narrow (`usage-accounts-narrow`, `usage-overview-narrow`):** same section heading/sub/summary/family rows and empty engine state; per-account cards stack (processed total + input/output/reasoning; cache reads/writes + hit %; Estimated/Reported per currency; Unpriced/Unavailable honesty; models count + first 3 + `+N more`; Coverage/Engine notes/No caveat); 4-of-5 fold + `Show all 5 accounts`; no sideways page scroll. W3 notes the app narrow table uses the existing `.usage-table` horizontal scroll + wrapped `.usage-data-table` cells; design stacks the same rows/copy for readability — align to W3 classes/capture.
+- **W3 contract fields assumed:** `EngineUsage.accounts?: AccountUsage[]`; `AccountUsage {account, tokens, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, reasoning_tokens, unknown_tokens, unpriced_tokens, estimated_cost, reported_cost, cost_currency, reported_currency, costs_by_currency, models, coverage}`. If W3 adds/changes fields, copy, DOM hooks, fold size or narrow classes, align in the follow-up.
+- **Round 19 non-usage:** W11 scroll reading-position fix is Transcript/timeline-only (same rows; only scrollTop/reading position across panel/disclosure reflow changes) — no visible copy/state/`crew-*` frame; W9 workflow copy unchanged (no frame). Pass 627 held-prompt/crash-loop/recovery and workflows/QA frames are unchanged.
+
+### Narrow and theme coverage
+
+- `usage-accounts-narrow` is a 420×704 narrow usage page; `usage-overview-narrow` gains the compact Accounts section; `usage-accounts` and `usage-overview` are full-width. Light/Dark/Dim sweeps cover the new + updated frames plus the existing narrow set.
+
+Inspect the new surfaces in the [Usage gallery](../../artifacts/engineer-designs-2.html#usage-accounts) and [narrow](../../artifacts/engineer-designs-2.html#usage-accounts-narrow); compare the existing [Usage overview](../../artifacts/engineer-designs-2.html#usage-overview) and [narrow overview](../../artifacts/engineer-designs-2.html#usage-overview-narrow).
 
 ## Pass 627 · Round-18 held queued prompt under a held/crash-loop task
 
@@ -448,7 +480,7 @@ Pass 618 adds 66 tracked frames and keeps every existing frame id stable. The fr
 | Surface | Frames | Where to inspect |
 |---|---|---|
 | Providers | providers-index, provider-deepseek, provider-deepseek-repair, provider-antigravity, provider-codex, provider-claude, provider-pi, provider-opencode, provider-connection-binding, provider-behavior, provider-behavior-variant, provider-antigravity-behavior, provider-config, provider-config-conflict, provider-usage, provider-unknown, provider-readiness-states, provider-readiness-shared, provider-narrow | [Providers gallery](../../artifacts/engineer-designs-2.html#providers-index) |
-| Usage | usage-overview, usage-session, chat-context-usage, usage-cost, usage-limits, usage-limits-providers, usage-billing, usage-coverage, usage-loading, usage-error, usage-overview-narrow | [Usage gallery](../../artifacts/engineer-designs-2.html#usage-overview) |
+| Usage | usage-overview, usage-session, chat-context-usage, usage-cost, usage-limits, usage-limits-providers, usage-billing, usage-coverage, usage-loading, usage-error, usage-overview-narrow, usage-accounts, usage-accounts-narrow | [Usage gallery](../../artifacts/engineer-designs-2.html#usage-overview) |
 | Crew sessions | crew-direct-empty, crew-direct-draft, crew-direct-quote, crew-direct-offline, crew-direct-stopped, crew-direct-narrow, crew-todos-collapsed, crew-todos-expanded, crew-todos-empty, crew-todos-complete, session-panel, session-panel-ten, session-panel-narrow, shared-task, shared-task-states, background-jobs, verification-evidence, crew-monitoring, crew-recovery, crew-deliverables, crew-context, crew-compaction, crew-toolcalls, session-search, crew-outline, crew-history, crew-timeline | [Crew Designs](../../artifacts/crew-designs.html#crew-direct-empty) |
 | Bot motion | bot-motion-assigned, bot-motion-reading, bot-motion-building, bot-motion-waiting, bot-motion-handoff, bot-motion-verified, bot-motion-failure, bot-motion-controls, bot-motion-spec | [Crew Motion](../../artifacts/crew-motion.html#bot-motion-assigned) |
 

@@ -326,7 +326,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   check("Engineer Designs sections", sections.map(({ id }) => id));
   for (const { id, html: frame } of sections) {
     if (!expected.includes(id)) continue;
-    assert.match(frame, /<p>Pass 627\b/, id);
+    assert.match(frame, /<p>Pass 628\b/, id);
     assert.doesNotMatch(frame, /(?:Enable|Disable) for this project|Disable Futures|Keep enabled/i, id);
     if (["crew-futures-entry", "crew-futures-setup", "crew-futures-combine", "crew-futures-history"].includes(id)) {
       assert.match(frame, /Preview experiment/, id);
@@ -371,7 +371,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   assert.ok(toc, "Engineer Designs navigation is missing");
   check("Engineer Designs navigation", Array.from(toc.matchAll(/<a\b[^>]*\shref="#([^"]+)"/g), (m) => m[1]));
   const brief = read("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^## Futures .*Pass 627$/m);
+  assert.match(brief, /^## Futures .*Pass 628$/m);
   check("BRIEF.md interaction rows", tableIds(brief));
   check("ids.txt", read("briefs/engineering-design-match/ids.txt").split(/\r?\n/).map((id) => id.trim()));
 
@@ -392,7 +392,7 @@ test("Engineering gallery, navigation, brief and focused views use one current i
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
   for (const [id, frame] of frames) {
     assert.ok(brief.includes("engineer-designs.html#" + id + ")"), id);
-    assert.match(frame, /<p>Pass 627 ·/);
+    assert.match(frame, /<p>Pass 628 ·/);
     for (const [, dest] of frame.matchAll(/href="#([^"]+)"/g)) assert.ok(frames.has(dest), id + " → " + dest);
   }
   for (const artifact of ["engineer-designs-2", "engineering-phase-0", "crew-motion", "crew-designs"]) {
@@ -1551,7 +1551,7 @@ test("Pass 625 syncs direct composer attachments and Chief monitoring notice del
 
   // Brief, W3 note and inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass 62[567]$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass 62[5678]$/m);
   assert.match(brief, /^## Pass 625 · /m);
   assert.match(brief, /Pass 625 · Round-16 surfaces: direct composer attachments and Chief monitoring notice delivery/);
   assert.match(brief, /263 Engineering frames/);
@@ -1741,7 +1741,7 @@ test("Pass 626 syncs F5 plan restore-once, crash-loop held state, reusable Crew 
 
   // Brief (incl. landed rendering notes) + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass 62[67]$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass 62[678]$/m);
   assert.match(brief, /^## Pass 626 · /m);
   assert.match(brief, /Pass 626 · Round-17 surfaces: F5 plan restore-once, crash-loop held state, reusable Crew workflows/);
   assert.match(brief, /277 Engineering frames/);
@@ -1833,7 +1833,7 @@ test("Pass 627 aligns held queued prompt under a held/crash-loop task and Pass 6
 
   // Brief + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass 627$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass 62[78]$/m);
   assert.match(brief, /^## Pass 627 · Round-18 held queued prompt under a held\/crash-loop task$/m);
   assert.match(brief, /279 Engineering frames/);
   assert.match(brief, /2 frames are new and 2 are updated/);
@@ -1850,11 +1850,84 @@ test("Pass 627 aligns held queued prompt under a held/crash-loop task and Pass 6
     assert.ok(brief.includes(text), text);
   }
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 279);
+  assert.ok(ids.length >= 279);
   assert.ok(ids.includes("crew-held-prompt"));
   assert.ok(ids.includes("crew-held-prompt-resumed"));
   const crewGallery = readDesign("artifacts/crew-designs.html");
   for (const id of ["crew-held-prompt", "crew-held-prompt-resumed", "crew-crash-loop", "crew-recovery"]) {
     assert.ok(crewGallery.includes('id="' + id + '"'), id);
+  }
+});
+
+
+test("Pass 628 adds usage per-account breakdown and Accounts section in overview", () => {
+  // Focused Accounts frame (section inside Tokens overview; active Tokens, not a new tab).
+  const acc = frames.get("usage-accounts");
+  assert.match(acc, /role="tab" aria-selected="true"[^>]*>Tokens</);
+  for (const text of ["Usage · Accounts", "Accounts", "Tokens and cost by provider account. Each engine family keeps its accounts apart; accounts are never combined across providers or currencies.",
+    "Families", "Accounts", "Currencies", "Coverage notes", "3 accounts", "1,750,000 processed tokens",
+    "USD Estimated", "$1.80", "USD Reported", "$2.10", "EUR Estimated", "€0.75", "50,000 unpriced tokens",
+    "claude-work", "1,200,000", "Reads 600,000", "writes 50,000", "hit 60%", "4 models", "+1 more",
+    "Provider-reported usage", "claude-personal", "€0.75 EUR", "Engine notes", "local scan",
+    "claude-legacy", "50,000 unpriced tokens", "Unpriced", "Unknown attribution", "Codex", "5 accounts", "2,900,000",
+    "codex-ci", "codex-staging", "Unavailable", "not $0.00", "Show all 5 accounts", "Showing 4 of 5 accounts",
+    "OpenCode", "No account breakdown is reported for this engine.", "costs_by_currency", "never combined", "$0.00",
+    "Default account", "No account breakdown is reported for this scope.", "Show fewer accounts", "W3 proposed shape"]) {
+    assert.ok(acc.includes(text), text);
+  }
+  assert.ok(acc.includes("Account</th><th scope=\"col\">Processed tokens</th><th scope=\"col\">Cache</th><th scope=\"col\">Cost</th><th scope=\"col\">Models</th><th scope=\"col\">Coverage"));
+  assert.ok(!acc.includes("href=\"#usage-accounts\" role=\"tab\""));
+
+  // Narrow Accounts frame.
+  const accn = frames.get("usage-accounts-narrow");
+  assert.match(accn, /class="app narrow"/);
+  for (const text of ["Usage · Accounts · Narrow", "Accounts", "Families", "Claude Code", "claude-work", "claude-personal", "claude-legacy",
+    "Codex", "codex", "linux-ws", "codex-ci", "codex-staging", "Show all 5 accounts", "Showing 4 of 5 accounts",
+    "No account breakdown is reported for this engine.", "Unavailable", "not $0.00", "€0.75 EUR", "4 models", "+1 more",
+    "Engine notes", "Coverage", "Tokens and cost by provider account."]) {
+    assert.ok(accn.includes(text), text);
+  }
+
+  // Existing overview frames gain the same Accounts section + Accounts link; other usage frames unchanged.
+  const ov = frames.get("usage-overview");
+  for (const text of ["Accounts</h3>", "Tokens and cost by provider account. Each engine family keeps its accounts apart; accounts are never combined across providers or currencies.",
+    "Families", "Currencies", "Coverage notes", "Claude Code", "Codex", "OpenCode", "No account breakdown is reported for this engine.",
+    "Show all N accounts", "usage-accounts", ">Accounts</a>", "Four readings stay separate"]) {
+    assert.ok(ov.includes(text), text);
+  }
+  const ovn = frames.get("usage-overview-narrow");
+  assert.match(ovn, /class="app narrow"/);
+  for (const text of ["Accounts</h3>", "Families", "Claude Code", "Codex", "OpenCode", "Show all 5 accounts",
+    "No account breakdown is reported for this engine.", "usage-accounts", ">Accounts</a>"]) {
+    assert.ok(ovn.includes(text), text);
+  }
+  for (const id of ["usage-cost", "usage-billing", "usage-coverage", "usage-session", "usage-limits", "usage-loading", "usage-error", "chat-context-usage"]) {
+    assert.ok(frames.has(id), id);
+    assert.ok(!frames.get(id).includes("No account breakdown is reported for this scope."), id);
+  }
+  assert.equal(frames.has("crew-held-prompt"), true);
+  assert.equal(frames.has("crew-workflows-list"), true);
+
+  // Brief + inventory.
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /^# Orbyn Engineering · Pass 628$/m);
+  assert.match(brief, /^## Pass 628 · Round-19 usage per-account breakdown$/m);
+  assert.match(brief, /281 Engineering frames/);
+  assert.match(brief, /2 frames are new and 2 are updated/);
+  assert.match(brief, /Status: design ahead/);
+  assert.match(brief, /^## Pass 627 · /m);
+  for (const text of ["usage-accounts", "usage-accounts-narrow", "usage-overview", "usage-overview-narrow", "Tokens overview", "not a new tab",
+    "EngineUsage.accounts", "AccountUsage", "costs_by_currency", "Default account", "Showing 4 of 5 accounts", "Show all 5 accounts",
+    "No account breakdown is reported for this engine.", "No account breakdown is reported for this scope.", "Coverage", "Engine notes",
+    "No caveat", "never combined", "W3", "W11 Round 19", "scroll reading-position", "Transcript/timeline", "no visible copy", "Pass 627"]) {
+    assert.ok(brief.includes(text), text);
+  }
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  assert.equal(ids.length, 281);
+  assert.ok(ids.includes("usage-accounts"));
+  assert.ok(ids.includes("usage-accounts-narrow"));
+  const usageGallery = readDesign("artifacts/engineer-designs-2.html");
+  for (const id of ["usage-accounts", "usage-accounts-narrow", "usage-overview", "usage-overview-narrow", "usage-billing", "usage-cost"]) {
+    assert.ok(usageGallery.includes('id="' + id + '"'), id);
   }
 });

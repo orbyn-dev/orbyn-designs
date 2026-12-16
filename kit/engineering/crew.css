@@ -153,6 +153,38 @@
 .app .context-meter circle + circle{stroke:var(--blue);stroke-linecap:round}
 .app .toolbar-meter{display:inline-flex;align-items:center;gap:6px}
 .app .usage-inline-link{border:0;background:none;padding:0;color:var(--blue);font:inherit;font-size:12px;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.app .usage-family{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 12px;background:var(--card)}
+.app .usage-family-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 3px}
+.app .usage-family-head h3{margin:0;font-size:13px}
+.app .usage-family-head small{color:var(--sub);font-size:11.5px}
+.app .usage-family-head .grow{flex:1}
+.app .usage-family-totals{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--sub);margin:0 0 8px}
+.app .usage-family-totals b{color:var(--ink)}
+.app .usage-account-table{margin:0}
+.app .usage-account-table th{font-size:11px;text-transform:none;letter-spacing:0;color:var(--sub)}
+.app .usage-account-table td{font-size:11.5px;vertical-align:top}
+.app .usage-account-table td:first-child b{white-space:nowrap}
+.app .usage-account-table th{white-space:nowrap}
+.app .usage-account-table td small{display:block;color:var(--sub);font-size:11px;margin-top:2px;line-height:1.4}
+.app .usage-account-table .tag{margin-right:3px}
+.app .usage-account-table .tag + small{display:inline}
+.app .usage-models{display:flex;gap:4px;flex-wrap:wrap}
+.app .usage-models .chip{font-size:10.5px}
+.app .usage-cap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--sub);margin:7px 0 0}
+.app .usage-cap button{font:inherit;font-size:11.5px;padding:3px 8px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.app .usage-account-card{border:1px solid var(--line);border-radius:8px;padding:7px 8px;margin:0 0 6px;background:var(--card)}
+.app .usage-account-card:last-of-type{margin-bottom:0}
+.app .usage-account-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 2px}
+.app .usage-account-head b{font-size:12px}
+.app .usage-account-card p{margin:2px 0;font-size:11.5px;line-height:1.45;overflow-wrap:anywhere}
+.app .usage-account-card small{display:block;color:var(--sub);font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+.app .usage-account-card .usage-models{margin:3px 0 0}
+.app .usage-account-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,.75fr);gap:10px;margin-top:3px}
+.app .usage-account-grid > div > small:first-child{display:block;color:var(--sub);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:1px}
+.app .usage-account-grid b{display:block;font-size:12px}
+.app .usage-account-grid b .tag{margin-right:3px}
+.app .usage-account-grid p{margin:2px 0 0;font-size:11.5px;line-height:1.45;overflow-wrap:anywhere}
+.app .usage-account-grid p small{display:block;color:var(--sub);font-size:11px;line-height:1.4}
 .app .context-strip .stat-strip{padding:0;border:0;margin:0}
 .app .context-pop{position:absolute;left:0;bottom:calc(100% + 4px);z-index:3;border:1px solid var(--border);border-radius:12px;background:var(--main);padding:10px 12px;margin:0;width:min(360px,100%);font-size:12px;line-height:1.5;box-shadow:var(--composer);overflow-wrap:anywhere}
 .app .context-pop b{display:block;font-size:13px;margin-bottom:3px}
@@ -623,6 +655,14 @@
   .app .provider-head .provider-actions .primary{flex:1}
   .app .provider-tabs,.app .usage-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-4px;margin-right:-4px;padding-left:4px;padding-right:4px}
   .app .provider-tabs button,.app .usage-tabs button{flex:none;font-size:12px;padding:6px 7px}
+  .app .usage-family{padding:9px 9px}
+  .app .usage-family-head{gap:4px}
+  .app .usage-family-head small{width:100%}
+  .app .usage-account-card{padding:7px}
+  .app .usage-account-grid{display:flex;flex-direction:column;gap:3px}
+  .app .usage-account-grid > div > small:first-child{display:inline;text-transform:none;letter-spacing:0;margin:0 4px 0 0}
+  .app .usage-account-grid b{display:inline;font-size:11.5px}
+  .app .usage-cap{gap:5px}
   .app .context-strip{width:calc(100% - 32px)}
   .app .reading{grid-template-columns:minmax(0,1fr)}
   .app .reading .reading-value{text-align:left;white-space:normal}
