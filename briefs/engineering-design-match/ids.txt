@@ -181,10 +181,14 @@ crew-direct-quote
 crew-direct-quote-bot
 crew-direct-quote-unavailable
 crew-direct-quote-chief
+crew-direct-attachments
+crew-direct-attachment-unsupported
+crew-direct-attachment-error
 crew-direct-offline
 crew-direct-stopped
 crew-direct-edit
 crew-direct-removed
+crew-direct-queued-attachments
 crew-direct-narrow
 crew-todos-collapsed
 crew-todos-expanded
@@ -204,6 +208,7 @@ crew-job-log-states
 crew-job-log-narrow
 verification-evidence
 crew-monitoring
+crew-monitoring-delivery
 crew-checkpoint-request
 crew-recovery
 crew-deliverables

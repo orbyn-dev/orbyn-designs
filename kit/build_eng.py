@@ -44,6 +44,7 @@ ICONS = {
     "focus": "M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15",
     "account": "M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12M15 9A3 3 0 1 1 9 9A3 3 0 1 1 15 9M6 18Q12 11 18 18",
     "plus": "M4 12H20M12 4V20",
+    "paperclip": "M21 11L12 20C8 24 3 19 7 15L16 6C19 3 22 7 19 10L11 18C9 20 7 18 9 16L17 8",
     "shield": "M12 2L21 6V12Q20 19 12 22Q4 19 3 12V6ZM8 12L11 15L16 10",
     "back": "M20 12H4M10 6L4 12L10 18",
     "refresh": "M21 4V10H15M21 10A9 9 0 1 0 20 16",
@@ -873,7 +874,7 @@ def build(filename, name, subset=None):
             title = escape(title)
             toc.append(f'<a href="#{key}">{title}</a>')
             options.append(f'<option value="{key}">{group} · {title}</option>')
-            sections.append(f'<section id="{key}"><h2>{title}</h2><p>Pass 624 · {escape(note)}</p>{body}</section>')
+            sections.append(f'<section id="{key}"><h2>{title}</h2><p>Pass 625 · {escape(note)}</p>{body}</section>')
     newline = "\n"
     html = f'''<!doctype html>
 <html lang="en" data-theme="light"><head><meta charset="utf-8">
@@ -903,7 +904,7 @@ def main():
     (BRIEF / "ids.txt").write_text("\n".join(ids) + "\n")
     brief = (SOURCE / "brief.md").read_text()
     for group, keys in GROUPS.items():
-        brief += f'\n## {group} · Pass 624\n\n| Frame | View | Interaction |\n|---|---|---|\n'
+        brief += f'\n## {group} · Pass 625\n\n| Frame | View | Interaction |\n|---|---|---|\n'
         for key in keys:
             title,note,_ = FRAMES[key]
             brief += f'| `{key}` | [{title}](../../artifacts/engineer-designs.html#{key}) | {note} |\n'

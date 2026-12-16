@@ -326,7 +326,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   check("Engineer Designs sections", sections.map(({ id }) => id));
   for (const { id, html: frame } of sections) {
     if (!expected.includes(id)) continue;
-    assert.match(frame, /<p>Pass 624\b/, id);
+    assert.match(frame, /<p>Pass 625\b/, id);
     assert.doesNotMatch(frame, /(?:Enable|Disable) for this project|Disable Futures|Keep enabled/i, id);
     if (["crew-futures-entry", "crew-futures-setup", "crew-futures-combine", "crew-futures-history"].includes(id)) {
       assert.match(frame, /Preview experiment/, id);
@@ -371,7 +371,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   assert.ok(toc, "Engineer Designs navigation is missing");
   check("Engineer Designs navigation", Array.from(toc.matchAll(/<a\b[^>]*\shref="#([^"]+)"/g), (m) => m[1]));
   const brief = read("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^## Futures .*Pass 624$/m);
+  assert.match(brief, /^## Futures .*Pass 625$/m);
   check("BRIEF.md interaction rows", tableIds(brief));
   check("ids.txt", read("briefs/engineering-design-match/ids.txt").split(/\r?\n/).map((id) => id.trim()));
 
@@ -392,7 +392,7 @@ test("Engineering gallery, navigation, brief and focused views use one current i
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
   for (const [id, frame] of frames) {
     assert.ok(brief.includes("engineer-designs.html#" + id + ")"), id);
-    assert.match(frame, /<p>Pass 624 ·/);
+    assert.match(frame, /<p>Pass 625 ·/);
     for (const [, dest] of frame.matchAll(/href="#([^"]+)"/g)) assert.ok(frames.has(dest), id + " → " + dest);
   }
   for (const artifact of ["engineer-designs-2", "engineering-phase-0", "crew-motion", "crew-designs"]) {
@@ -571,10 +571,11 @@ test("The workspace keeps Search chats, Focus and the file boundary reachable", 
 });
 
 test("Chief of Staff keeps the default route and direct bot messages stay explicit and addressed", () => {
-  // crew-direct-quote-unavailable is a single Chief-transcript frame (the unavailable recipient is not the active direct bot).
-  const directIds = new Set([...frames.keys()].filter(id => (id.startsWith("crew-direct-") && id !== "crew-direct-quote-unavailable") || id.startsWith("crew-todos-")));
+  // crew-direct-quote-unavailable is a single Chief-transcript frame; crew-direct-attachment-unsupported is a U3 file-only bot frame.
+  const directIds = new Set([...frames.keys()].filter(id => (id.startsWith("crew-direct-") && !["crew-direct-quote-unavailable", "crew-direct-attachment-unsupported"].includes(id)) || id.startsWith("crew-todos-")));
   for (const [id, frame] of frames) {
     assert.doesNotMatch(frame, /Solo ⌄|Team ⌄|Use Solo|New team chat|Message (?:Reviewer|Builder|QA|Researcher|Designer)/, id);
+    if (id === "crew-direct-attachment-unsupported") continue; // U3 file-only bot frame; asserted in Pass 625.
     let directComposers = 0;
     for (const [, composer] of frame.matchAll(/<div class="composer-box">([\s\S]*?)<\/textarea>/g)) {
       if (directIds.has(id)) {
@@ -1410,10 +1411,148 @@ test("Pass 624 syncs checkpoint request/ack, job log tail, Quote to bot and trus
     assert.ok(brief.includes(text), text);
   }
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 256);
+  assert.ok(ids.length >= 256);
   for (const id of ["crew-checkpoint-request", "crew-job-log", "crew-job-log-ended", "crew-job-log-unavailable", "crew-job-log-states", "crew-job-log-narrow",
     "crew-direct-quote-bot", "crew-direct-quote-unavailable", "crew-direct-quote-chief", "crew-tool-groups"]) {
     assert.ok(ids.includes(id), id);
   }
   assert.match(readDesign("artifacts/crew-designs.html"), /id="crew-tool-groups"/);
+});
+
+test("Pass 625 syncs direct composer attachments and Chief monitoring notice delivery", () => {
+  // Direct attachments: quote + image/file chips, per-recipient ownership, paperclip picker, finished-session composer.
+  const att = frames.get("crew-direct-attachments");
+  for (const text of ["Attach files", "aria-label=\"Attach files\"", "title=\"Attach files\"", "keyboard-focus.png", "Image · 240 KB",
+    "focus-trace.log", "File · 18 KB", "aria-label=\"Remove keyboard-focus.png\"", "aria-label=\"Remove focus-trace.log\"",
+    "title=\"Remove keyboard-focus.png\"", "U2 · Builder · 10:41", "Keep the Escape check in the same fixture.",
+    "Continue U2", "Send as new message", "Direct to U2 · sends once · no Chief turn", "Enter: Continue U2",
+    "Per-recipient ownership", "Switching recipient never moves, copies or clears", "Attachments stay in this direct draft; changing the recipient never moves them.",
+    "GET /api/crew/threads/{id}/bots/{bot_id}/attachments", "max_count 10", "10 MiB", "50 MiB", "80 MiB", "DirectBotAttachment",
+    "attachment_ids", "Chief draft unchanged", "Quote to Chief", "Ask Chief of Staff", "pane-actions",
+    "there is no prior + / Attach-context control to replace", "is shown only for the direct recipient", "no file icon",
+    "Send is the quote block + typed text with attachment_ids"]) {
+    assert.ok(att.includes(text), text);
+  }
+  assert.equal((att.match(/aria-label="Remove keyboard-focus\.png"/g) ?? []).length, 1);
+  assert.equal((att.match(/aria-label="Remove focus-trace\.log"/g) ?? []).length, 1);
+  assert.match(att, /<span class="attachment-thumb"[\s\S]*?keyboard-focus\.png/);
+  assert.match(att, /aria-label="Attach files" title="Attach files"/);
+  assert.doesNotMatch(att, />\+<\/svg>/);
+
+  // Unsupported: file-only bot, exact landed image alert, no image chip, valid file chip, picker still enabled.
+  const uns = frames.get("crew-direct-attachment-unsupported");
+  for (const text of ["File-only bot · image refused", "U3 · Reviewer", "supported:true", "kinds:['file']",
+    "Images can’t be sent to U3: This bot's engine can't take image attachments; it receives files as readable paths.",
+    "This bot's engine can't take image attachments. Attach files instead, or choose a bot that accepts images.",
+    "This bot's engine can't take image attachments; it receives files as readable paths.",
+    "Attachments can’t be sent to {bot}: {reason}", "focus-trace.log", "File · 18 KB",
+    "Review the dialog diff once the fixture passes.", "Continue U3", "Message U3 directly", "Ask Chief about U3",
+    "aria-label=\"Attach files\"", "aria-label=\"Remove focus-trace.log\"", "supported:false", "No fake support",
+    "No image chip was added", "nothing was uploaded", "primary stays usable", "role=\"alert\""]) {
+    assert.ok(uns.includes(text), text);
+  }
+  assert.doesNotMatch(uns, /keyboard-focus\.png/);
+  assert.doesNotMatch(uns, /aria-disabled="true"/);
+  assert.match(uns, /role="alert"><p>Images can’t be sent to U3: This bot's engine can't take image attachments; it receives files as readable paths\.<\/p>/);
+
+  // Error: service failure chip + Retry/Remove, exact landed alert, send disabled, exact limits/pre-enqueue validation.
+  const err = frames.get("crew-direct-attachment-error");
+  for (const text of ["Upload failed", "The service couldn’t store this file.", "An attachment didn’t upload. Retry or remove it before sending.",
+    "Retry focus-trace.log", "aria-label=\"Retry focus-trace.log\"", "aria-label=\"Remove focus-trace.log\"", "File · 18 KB",
+    "Waiting for attachments to finish uploading…", "A direct message can carry up to 10 attachments.", "Images can be up to 10 MiB.",
+    "Files can be up to 50 MiB.", "Attachments in one direct message can total up to 80 MiB.", "That attachment is not ready.",
+    "No message is queued.", "After validation passes", "bot disabled, profile not ready, steer unavailable", "Continue U2 disabled",
+    "keyboard-focus.png", "Image · 240 KB", "Keep the Escape check in the same fixture.", "Quote to Chief", "the primary is disabled"]) {
+    assert.ok(err.includes(text), text);
+  }
+  assert.match(err, /<button disabled>Send as new message<\/button><button disabled class="primary">Continue U2<\/button>/);
+  assert.doesNotMatch(err, /aria-label="Retry keyboard-focus\.png"/);
+
+  // Queued / edited / declined rows carry attachment snapshots as history (W9 exact labels, aria and fixture values).
+  const queued = frames.get("crew-direct-queued-attachments");
+  for (const text of ["Queued · not sent · editable", "Declined", "Review the attached spec", "Review the attached spec before the dialog check.",
+    "keyboard-spec.png", "Image · 240 KB", "File · 18 KB", "Queue · Removed before it started.",
+    "Declined · Removed before it started. · attachments released; snapshot kept as history", "DirectBotMessage.attachments",
+    "{id, name, mime, size, kind}", "no bytes, paths or secret text", "crew_attachments", "remove-before-start",
+    "That attachment is not ready.", "attachment-chip meta", "attachment-glyph", "no file icon", "Save", "Cancel", "Edit", "Remove",
+    "Attachments on the queued message", "Attachments on this queued message", "Attachments on this message",
+    "Attachments on the failed message", "Retry resends the same attachment ids under the same durable client id"]) {
+    assert.ok(queued.includes(text), text);
+  }
+  assert.ok((queued.match(/keyboard-spec\.png/g) ?? []).length >= 3);
+  assert.ok((queued.match(/focus-trace\.log/g) ?? []).length >= 3);
+  assert.doesNotMatch(queued, /aria-label="Remove keyboard-spec\.png"|aria-label="Remove focus-trace\.log"/);
+  assert.match(queued, /role="group" aria-label="Attachments on the queued message"[\s\S]*?keyboard-spec\.png/);
+  assert.match(queued, /role="group" aria-label="Attachments on this queued message"[\s\S]*?keyboard-spec\.png/);
+  assert.match(queued, /data-status="declined"[\s\S]*?role="group" aria-label="Attachments on this message"[\s\S]*?keyboard-spec\.png/);
+
+  // Narrow: quote + attachment chips + queued metadata chip fit at 420 px with the paperclip picker reachable.
+  const nar = frames.get("crew-direct-narrow");
+  assert.match(nar, /class="app narrow"/);
+  for (const text of ["aria-label=\"Attach files\"", "aria-label=\"Remove keyboard-focus.png\"", "aria-label=\"Remove focus-trace.log\"",
+    "Image · 240 KB", "File · 18 KB", "Queued · not sent · editable", "keyboard-focus.png", "Enter: Steer U2", "Message U2 directly",
+    "quote-chip", "attachment-thumb", "attachment-glyph"]) {
+    assert.ok(nar.includes(text), text);
+  }
+
+  // Monitoring delivery: Chief-thread SessionPanel "Monitoring record" from view.monitoring + honest copy.
+  const mon = frames.get("crew-monitoring-delivery");
+  for (const text of ["Monitoring record", "2 records · 1 delivered · 1 cleared", "role=\"complementary\" aria-label=\"Session panel\"",
+    "Chief of Staff · Add approval timeout handling · Shared controls",
+    "Monitoring notice delivered to Chief · Quiet worker · Builder · Shared controls",
+    "No meaningful result, changed artifact or check progress for 6 min. Delivered to the Chief’s run context at 04:40 UTC as data. Nothing was cancelled, stopped or retried; no auto-cancel.",
+    "at 04:40 UTC · delivered 1 · cleared 0 · active 1", "Delivered",
+    "Monitoring notice cleared · Quiet worker · Builder · Shared controls",
+    "No longer active; Orbyn did not cancel, stop or retry anything. It resolved on its own or through the worker’s progress.",
+    "at 04:46 UTC · delivered 0 · cleared 1 · active 0", "Cleared", "record.note",
+    "Delivered to the Chief’s run context as data. Nothing was cancelled, stopped, restarted or retried; recorded delivery does not prove the model used it.",
+    "Behind the record · W5 session read model", "ThreadSessionView.monitoring?: SessionMonitoringRecord[]",
+    "SessionMonitoringRecord {at, delivered[], cleared[], active_count, no_side_effects, note}",
+    "SessionMonitoringEntry {code, title, reason?, observed_at?}", "SessionMonitoringRecord.ts", "SessionMonitoringEntry.ts", "ThreadSessionView.ts",
+    "GET /api/crew/threads/{id}/session", "view.monitoring", "oldest first, max 20", "delivered max 8", "cleared max 32",
+    "omitted when empty", "Chief thread only", "no new Activity storage or board", "crew_monitoring_notices trust=\"data\" count=\"1\"",
+    "No auto-cancel · honest wording", "No auto-cancel", "does not prove the model used or acted on it",
+    "Suppressed still-active notices write no record", "malformed/non-schema-1", "no extra run or enqueue",
+    "Worker Explain can keep W11’s", "reachable review surface for QA/replay"]) {
+    assert.ok(mon.includes(text), text);
+  }
+  assert.doesNotMatch(mon, /Reachability caveat|ExplainPanel is currently mounted only|>Stop<\/button>|>Cancel<\/button>/);
+  const monFrame = frames.get("crew-monitoring");
+  for (const text of ["Monitoring delivery", "crew-monitoring-delivery", "Delivery to Chief is data, not action",
+    "Monitoring record", "ThreadSessionView.monitoring", "no_side_effects:true",
+    "recorded delivery does not prove the model used or acted on it", "Monitoring notice delivered to Chief",
+    "Checkpoint requested · U2 · Builder · Shared controls"]) {
+    assert.ok(monFrame.includes(text), text);
+  }
+
+  // Brief, W3 note and inventory.
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /^# Orbyn Engineering · Pass 625$/m);
+  assert.match(brief, /Pass 625 · Round-16 surfaces: direct composer attachments and Chief monitoring notice delivery/);
+  assert.match(brief, /261 Engineering frames/);
+  assert.match(brief, /Status: design ahead/);
+  assert.match(brief, /W3’s round-16 per-item workflows/);
+  assert.match(brief, /no frame was added for them/);
+  for (const text of ["Attach files", "Images can’t be sent to U3: This bot's engine can't take image attachments; it receives files as readable paths.",
+    "This bot's engine can't take image attachments. Attach files instead, or choose a bot that accepts images.",
+    "A direct message can carry up to 10 attachments.", "Images can be up to 10 MiB.", "Files can be up to 50 MiB.",
+    "Attachments in one direct message can total up to 80 MiB.", "That attachment is not ready.", "DirectBotAttachment",
+    "Attachments stay in this direct draft; changing the recipient never moves them.", "Image · 240 KB", "File · 18 KB",
+    "An attachment didn’t upload. Retry or remove it before sending.", "Waiting for attachments to finish uploading…",
+    "The service couldn’t store this file.", "Review the attached spec", "Attachments on the queued message",
+    "crew_monitoring_notices", "no auto-cancel", "Monitoring notice delivered to Chief", "Monitoring notice cleared",
+    "crew.monitoring", "Chief monitoring notices", "123 bytes · 1 items · included", "Included by Orbyn",
+    "Worker Explain", "view.monitoring", "5bc9ecbe3", "SessionMonitoringRecord", "crew-direct-attachments", "crew-monitoring-delivery"]) {
+    assert.ok(brief.includes(text), text);
+  }
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  assert.equal(ids.length, 261);
+  for (const id of ["crew-direct-attachments", "crew-direct-attachment-unsupported", "crew-direct-attachment-error",
+    "crew-direct-queued-attachments", "crew-monitoring-delivery"]) {
+    assert.ok(ids.includes(id), id);
+  }
+  const crewGallery = readDesign("artifacts/crew-designs.html");
+  assert.match(crewGallery, /id="crew-direct-attachments"/);
+  assert.match(crewGallery, /id="crew-monitoring-delivery"/);
+  assert.doesNotMatch(crewGallery, /id="crew-direct-attachment-unsupported"[\s\S]{0,200}?Pass 624/);
 });
