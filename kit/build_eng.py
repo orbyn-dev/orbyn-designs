@@ -684,12 +684,17 @@ def screens():
     crew("crew-setup", "Set up your team", "Chief of Staff coordinates the available roles. A missing worker does not block a new chat.",
          person("chief","Coordinates work · Local") + person("builder","Edits project files · Local") + person("reviewer","Provider connection required")
          + box("Reviewer needs a connection","Chief of Staff can continue without Reviewer.",("Return to chat","chat-live"),("Connect provider","sign-in","primary")))
-    crew("crew-activity", "Project activity", "Keep failed calls separate from the run outcome. Expand grouped reads for evidence.",
-         line("11:42　 Reviewer checked settings.ts", "Finished · two changes", "Inspect", "crew-worker-record",face("reviewer"))
+    crew("crew-activity", "Project activity", "Keep failed calls separate from the run outcome. In trusted local projects, load the briefing or a record only when expanded under All. Clear the briefing on collapse or loss of trust. Show loading, empty and retry states in place. Discard old records when the project changes.",
+         '<details><summary>While you were away</summary>' + line("Project briefing", "Two updates", "Inspect", "crew-return-briefing") + '</details>'
+         + '<section aria-label="Crew records">'
+         + '<details><summary>Continuity</summary>' + line("Builder", "Paused after a provider disconnect", "Inspect", "crew-continuity-fallback") + '</details>'
+         + '<details><summary>Workspace access</summary>' + line("Builder", "Read access", "Inspect", "crew-workspaces-takeover") + '</details>'
+         + '<details><summary>Compare evidence</summary>' + line("Notifications", "No winner", "Inspect", "crew-reality-compare") + '</details>'
+         + '<details><summary>Feature health</summary>' + line("Notification preferences", "At risk", "Inspect", "crew-feature-health") + '</details></section>'
+         + line("11:42　 Reviewer checked settings.ts", "Finished · two changes", "Inspect", "crew-worker-record",face("reviewer"))
          + line("11:38　 Builder updated preferences", "Finished · unverified", "Open run", "chat-complete",face("builder"))
          + '<details><summary>11:35　 Read 2 files</summary>' + line("settings.ts","11:35 · Read succeeded") + line("types.ts","11:34 · Read succeeded") + '</details>'
-         + line("11:31　 Test command failed","Exit 1 · Missing fixture", "Inspect","crew-feature-health",face("qa"))
-         + controls(("While away","crew-return-briefing"), ("Access","crew-workspaces-takeover"), ("Continuity","crew-continuity-fallback")))
+         + line("11:31　 Test command failed","Exit 1 · Missing fixture", "Inspect","crew-feature-health",face("qa")))
     view("Work", "work-reviews", "Keep notification preferences", "Inspect the change, checks and unresolved comments. Below 900 px, stack supporting details under the change with a divider and 16 px gutters.",
          '<div class="review-layout"><div><p>#84 · settings → main　 ·　 2 files changed</p><p>Keep an explicit choice when team defaults change.</p></div><div>'
          + line("3 checks passed","Latest revision · 4 minutes ago","Evidence","crew-verified")
