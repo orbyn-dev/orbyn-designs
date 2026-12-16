@@ -326,7 +326,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   check("Engineer Designs sections", sections.map(({ id }) => id));
   for (const { id, html: frame } of sections) {
     if (!expected.includes(id)) continue;
-    assert.match(frame, /<p>Pass 625\b/, id);
+    assert.match(frame, /<p>Pass 626\b/, id);
     assert.doesNotMatch(frame, /(?:Enable|Disable) for this project|Disable Futures|Keep enabled/i, id);
     if (["crew-futures-entry", "crew-futures-setup", "crew-futures-combine", "crew-futures-history"].includes(id)) {
       assert.match(frame, /Preview experiment/, id);
@@ -371,7 +371,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   assert.ok(toc, "Engineer Designs navigation is missing");
   check("Engineer Designs navigation", Array.from(toc.matchAll(/<a\b[^>]*\shref="#([^"]+)"/g), (m) => m[1]));
   const brief = read("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^## Futures .*Pass 625$/m);
+  assert.match(brief, /^## Futures .*Pass 626$/m);
   check("BRIEF.md interaction rows", tableIds(brief));
   check("ids.txt", read("briefs/engineering-design-match/ids.txt").split(/\r?\n/).map((id) => id.trim()));
 
@@ -392,7 +392,7 @@ test("Engineering gallery, navigation, brief and focused views use one current i
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
   for (const [id, frame] of frames) {
     assert.ok(brief.includes("engineer-designs.html#" + id + ")"), id);
-    assert.match(frame, /<p>Pass 625 ·/);
+    assert.match(frame, /<p>Pass 626 ·/);
     for (const [, dest] of frame.matchAll(/href="#([^"]+)"/g)) assert.ok(frames.has(dest), id + " → " + dest);
   }
   for (const artifact of ["engineer-designs-2", "engineering-phase-0", "crew-motion", "crew-designs"]) {
@@ -1551,7 +1551,8 @@ test("Pass 625 syncs direct composer attachments and Chief monitoring notice del
 
   // Brief, W3 note and inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass 625$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass 62[56]$/m);
+  assert.match(brief, /^## Pass 625 · /m);
   assert.match(brief, /Pass 625 · Round-16 surfaces: direct composer attachments and Chief monitoring notice delivery/);
   assert.match(brief, /263 Engineering frames/);
   assert.match(brief, /Status: design ahead/);
@@ -1571,7 +1572,7 @@ test("Pass 625 syncs direct composer attachments and Chief monitoring notice del
     assert.ok(brief.includes(text), text);
   }
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 263);
+  assert.ok(ids.length >= 263);
   for (const id of ["crew-direct-attachments", "crew-direct-attachment-unsupported", "crew-direct-attachment-error",
     "crew-direct-queued-attachments", "crew-direct-attachment-steer", "crew-monitoring-delivery", "crew-monitoring-context"]) {
     assert.ok(ids.includes(id), id);
@@ -1582,4 +1583,148 @@ test("Pass 625 syncs direct composer attachments and Chief monitoring notice del
   assert.match(crewGallery, /id="crew-monitoring-context"/);
   assert.match(crewGallery, /id="crew-direct-attachment-steer"/);
   assert.doesNotMatch(crewGallery, /id="crew-direct-attachment-unsupported"[\s\S]{0,200}?Pass 624/);
+});
+
+
+test("Pass 626 syncs F5 plan restore-once, crash-loop held state and reusable Crew workflows", () => {
+  // F5: W11 landed rendering (titles, suffix sentences, row/detail lines, Explain source), W5 backend rules.
+  const f5 = frames.get("crew-plan-restored");
+  for (const text of ["Worker plan restore-once (F5)", "plan_recovery", "Plan restore requested", "Plan restored once", "Plan restore unavailable",
+    "Plan restore requested at 10:30", "Plan restored at 10:31", "Plan restore unavailable · no pre-compaction plan recorded",
+    "Plan lost after compaction · Builder · Shared controls", "Plan restore requested · Builder · Shared controls", "Plan restored once · Builder · Shared controls",
+    "Plan restore unavailable · Builder · Shared controls", "Only a confirmed loss is reported; unavailable telemetry, an intentional edit and a just-compacted worker do not raise it.",
+    "The request is held until the worker", "no page action is needed.", "recorded pre-compaction plan is restored, once.",
+    "No page action can restore a plan that was never recorded.", "pre-compaction plan was restored once at the start of its run (3 items, 1 unfinished). Nothing was invented.",
+    "Worker plan (restored once) · 3 items", "Orbyn plan restore", "restore.plan_restored", "required_restored", "crew_restore_plan", "crew.plan_restore",
+    "crew_restored_plan trust=\"data\"", "Your own last plan before the context compaction, restored once.", "24 items / 2,000 chars", "deduplicated:true",
+    "SessionPlanRecovery.ts", "SessionWorker.ts", "no migration", "crew_plan_restore", "No page action, no auto-restore", "no page button",
+    "no invented plan", "Chief’s checklist is never substituted", "restore once per compaction episode", "No other worker"]) {
+    assert.ok(f5.includes(text), text);
+  }
+  assert.doesNotMatch(f5, />Restore plan<\/button>|>Restore<\/button>/);
+
+  // F5 updates: monitoring lost-plan notice + link; session panel detail line.
+  const mon = frames.get("crew-monitoring");
+  for (const text of ["Plan lost after compaction · Builder · Shared controls", "Only a confirmed loss is reported", "Plan restore", "crew-plan-restored",
+    "Checkpoint requested · U2 · Builder · Shared controls"]) {
+    assert.ok(mon.includes(text), text);
+  }
+  assert.doesNotMatch(mon, /Plan lost after compaction · U2/);
+  const panel = frames.get("session-panel");
+  assert.ok(panel.includes("Plan restored at 10:31 · 3 items (1 unfinished) from the worker’s own last recorded pre-compaction plan, once."));
+  assert.ok(panel.includes("Checkpoint requested at 10:56 · No answer yet"));
+
+  // Crash-loop held state in existing crew-recovery (W3 reason + W11 recovery rendering; no new notice code/generated type).
+  const rec = frames.get("crew-recovery");
+  for (const text of ["Held · needs person", "Crash loop", "2 interruptions · automatic resume paused · Resume is manual",
+    "Needs you · U2 · Builder · Restart held after 2 interruptions",
+    "Automatic resume paused after 2 interruptions. Last durable progress: focus order updated in the settings dialog; the keyboard fixture was interrupted at 10:58. Resume is manual.",
+    "needs_person", "task_needs_person", "no new notice code or generated type", "Resume U2", "Resume is manual",
+    "last_progress", "audit + existing flow/session fields"]) {
+    assert.ok(rec.includes(text), text);
+  }
+  assert.doesNotMatch(rec, /Automatic resume paused<small>Two interruptions/);
+  assert.equal(frames.has("crew-crash-loop"), false);
+
+  // Workflows list: W9 landed copy/rows/step meta/aria + W11 values; no save button.
+  const wfl = frames.get("crew-workflows-list");
+  for (const text of ["Workflows", "Reusable plans saved in this project.", "Bug fix", "3 steps · 1 work · 1 check · 1 review", "Updated 16 Dec 2026",
+    "Prompts included", "Release", "4 steps · 1 work · 1 check · 1 review · 1 delivery", "Updated 15 Dec 2026", "Reproduce the failing case",
+    "Work · Builder", "Run the focused checks", "Check · Tester · Command check", "Review the fix", "Review · Reviewer · Independent review",
+    "Write the release notes", "Run the release checks", "Open the release PR", "Delivery · Lead", "Use workflow", "Delete", "Close", "aria-label=\"Use workflow “Bug fix”\"", "aria-label=\"Delete workflow “Bug fix”\"",
+    "aria-label=\"Saved workflows\"", "aria-label=\"Workflow steps\"", "wf-qa-1", "wf-qa-2", "No saved workflows yet", "Loading workflows…",
+    "view workflows in this project", "This project isn", "load workflows", "The Orbyn service didn", "Try again",
+    "aria-modal=\"true\""]) {
+    assert.ok(wfl.includes(text), text);
+  }
+  assert.match(wfl, /role="dialog" aria-modal="true" aria-label="Workflows"/);
+  assert.doesNotMatch(wfl, />Save workflow<\/button>|>Save as workflow<\/button>|Steps preview · titles and roles only/);
+  const empty = frames.get("crew-workflows-empty");
+  for (const text of ["No saved workflows yet", "Save a plan as a workflow from a Chief to-do list to reuse it in this project.", "Close"]) {
+    assert.ok(empty.includes(text), text);
+  }
+  const forbidden = frames.get("crew-workflows-forbidden");
+  for (const text of ["view workflows in this project", "manage workflows in this project", "Close", "aria-label=\"Workflows forbidden\""]) {
+    assert.ok(forbidden.includes(text), text);
+  }
+
+  // Save dialog: landed helper/preview + no fake save; page note carries instruction/confirmation/validation.
+  const save = frames.get("crew-workflow-save");
+  for (const text of ["Save as workflow", "Chief saves this plan as a reusable workflow when you send the request. Nothing is saved until then.",
+    "Workflow name", "Approval triage", "1–80 characters on one line.", "Include step prompts",
+    "Keeps each step", "prompt template, with {objective} for the goal", "off saves steps without prompts.",
+    "Steps from this plan", "Reproduce the approval timeout", "Implement the timeout handling", "Verify the timeout checks",
+    "Chief assigns each saved step", "kind and role from this plan.", "Ask Chief to save", "Cancel",
+    "Save this plan as a reusable workflow named &quot;&lt;name&gt;&quot;. Include step prompts: yes|no.",
+    "Save request for ‘&lt;name&gt;’ is in the Chief composer. Send it to save this plan.", "Saved workflow ‘&lt;name&gt;’.",
+    "A workflow named ‘&lt;name&gt;’ already exists in this project.", "This project already has 20 saved workflows. Delete one before saving another.",
+    "Remove secrets from workflow fields before saving.", "no POST save route", "save_workflow", "include_prompts", "No fake save",
+    "save_workflow", "On submit places"]) {
+    assert.ok(save.includes(text), text);
+  }
+  assert.doesNotMatch(save, />Create workflow<\/button>|>Save workflow<\/button>/);
+
+  // Use dialog: landed Objective/target/helper/preview heading/instruction; no auto-run.
+  const use = frames.get("crew-workflow-use");
+  for (const text of ["Use workflow", "Nothing runs until you send the instruction in the Chief conversation.", "Bug fix", "3 steps",
+    "Objective", "Fix the approval timeout without changing the default limit",
+    "Your objective supplies the request. One line, up to 200 characters.", "Request placed in the Chief composer",
+    "Use the saved workflow", "for this goal", "Objective: Fix the approval timeout without changing the default limit",
+    "Put request in Chief composer", "Cancel", "Workflow request is in the Chief composer. Review and send it to start the plan.", "No auto-run",
+    "That workflow was not found in this project.", "Provide either steps or workflow_id, not both.", "Provide steps or workflow_id.",
+    "objective applies only when planning from a workflow.", "workflow_id", "no Person plan-from-workflow route"]) {
+    assert.ok(use.includes(text), text);
+  }
+  assert.doesNotMatch(use, />Start workflow<\/button>|>Run workflow<\/button>/);
+
+  // Delete confirm is the real Person DELETE; failure inline.
+  const del = frames.get("crew-workflow-delete-confirm");
+  for (const text of ["Delete workflow “Release”?", "This removes it for everyone in this project. Existing goals keep their plan.",
+    "Delete workflow", "Cancel", "danger", "Person-only · local-only", "no server confirmation copy", "second delete returns 404",
+    "DELETE /api/crew/projects/{id}/workflows/{workflow_id}", "failure shows the server message inline", "Deleted workflow “Release”."]) {
+    assert.ok(del.includes(text), text);
+  }
+  assert.match(del, /class="danger">Delete workflow<\/button>/);
+
+  // Narrow workflow sheet.
+  const wfn = frames.get("crew-workflows-narrow");
+  assert.match(wfn, /class="app narrow"/);
+  for (const text of ["Workflows", "Reusable plans saved in this project.", "Bug fix", "Release", "Use workflow", "Delete", "Steps",
+    "Close", "3 steps · 1 work · 1 check · 1 review", "Updated 16 Dec 2026", "Check · Tester · Command check"]) {
+    assert.ok(wfn.includes(text), text);
+  }
+
+  // Brief (incl. landed rendering notes) + inventory.
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /^# Orbyn Engineering · Pass 626$/m);
+  assert.match(brief, /Pass 626 · Round-17 surfaces: F5 plan restore-once, crash-loop held state, reusable Crew workflows/);
+  assert.match(brief, /271 Engineering frames/);
+  assert.match(brief, /8 frames are new and 3 are updated/);
+  assert.match(brief, /Status: design ahead/);
+  for (const text of ["Landed rendering notes", "Plan restore unavailable · Builder · Shared controls", "confirmed-loss/unavailable-telemetry/Chief-checklist",
+    "Worker plan (restored once) · 3 items", "Orbyn plan restore", "Plan restored at 10:31 · 3 items · 1 unfinished",
+    "Automatic resume paused after repeated interruptions", "needs_person", "no new notice code/generated type",
+    "Reusable plans saved in this project.", "Updated 16 Dec 2026", "Updated 15 Dec 2026", "Run the focused checks", "Review the fix",
+    "Write the release notes", "Run the release checks", "Open the release PR", "Check · Tester · Project check", "Check · Tester · Command check",
+    "Review · Reviewer · Independent review", "Delivery · Lead", "Keeps each step's prompt template, with {objective} for the goal's objective; off saves steps without prompts.",
+    "Steps from this plan", "Reproduce the approval timeout", "Implement the timeout handling", "Verify the timeout checks", "Request placed in the Chief composer",
+    "Delete workflow “Release”?", "Deleted workflow “Release”.", "manage workflows in this project", "crew-workflows-forbidden", "Fix the approval timeout without changing the default limit", "You can't view workflows in this project", "This project isn't available.",
+    "Couldn't load workflows", "Deleted workflow “Release”.", "That workflow was not found in this project.", "Approval triage", "Bug fix", "Release",
+    "wf-qa-1", "wf-qa-2", "crew-plan-restored", "crew-workflows-list", "crew-workflows-empty", "crew-workflow-save", "crew-workflow-use",
+    "crew-workflow-delete-confirm", "crew-workflows-narrow", "crew-recovery", "Claimed by Builder · attempt task-x", "No claim yet",
+    "2 complete / 1 in progress / 1 Ready / 4 blocked", "crew-claim-linkage", "W3 adds no UI this round", "CrewWorkflowsResponse", "CrewWorkflowStep",
+    "CrewWorkflowSummary", "GET /api/crew/projects/{id}/workflows", "DELETE /api/crew/projects/{id}/workflows/{workflow_id}",
+    "Save this plan as a reusable workflow named \"<name>\". Include step prompts: yes|no.", "no new notice code/generated type"]) {
+    assert.ok(brief.includes(text), text);
+  }
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  assert.equal(ids.length, 271);
+  for (const id of ["crew-plan-restored", "crew-workflows-list", "crew-workflows-empty", "crew-workflows-forbidden", "crew-workflow-save",
+    "crew-workflow-use", "crew-workflow-delete-confirm", "crew-workflows-narrow"]) {
+    assert.ok(ids.includes(id), id);
+  }
+  const crewGallery = readDesign("artifacts/crew-designs.html");
+  for (const id of ["crew-plan-restored", "crew-workflows-list", "crew-workflows-forbidden", "crew-workflow-save", "crew-workflow-use", "crew-workflow-delete-confirm", "crew-workflows-narrow"]) {
+    assert.ok(crewGallery.includes('id="' + id + '"'), id);
+  }
 });

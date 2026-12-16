@@ -216,6 +216,14 @@ crew-recovery
 crew-deliverables
 crew-context
 crew-compaction
+crew-plan-restored
+crew-workflows-list
+crew-workflows-empty
+crew-workflows-forbidden
+crew-workflow-save
+crew-workflow-use
+crew-workflow-delete-confirm
+crew-workflows-narrow
 crew-toolcalls
 crew-tool-groups
 session-search
