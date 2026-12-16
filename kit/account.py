@@ -1441,20 +1441,13 @@ SO_GROUP = ("Start over: delete an empty account", [
 
 groups = [
  ("account.orbyn.dev", [
-  ("overview", "Overview", "Plan, devices, protection and your apps at a glance. The only amber is what needs Sam: a missing recovery key. Planned, not built: recovery keys and recovery contacts come with Advanced protection and account recovery, which are Planned. Build this screen only when they exist (data-gated).", overview),
-  ("devices", "Devices", "Every trusted device across all four apps, with the apps each one runs. Removing one signs it out everywhere.", devices),
-  ("remove-device", "Remove a device", "Says what happens to the device and how it can come back. Planned, not built: recovery keys and recovery contacts come with Advanced protection and account recovery, which are Planned. Build this screen only when they exist (data-gated).", remove_dlg),
-  ("approve-sign-in", "Approve a new sign-in", "A new device asks a trusted one. Matching codes on both screens.", approve),
+  # Retired in the native redesign (2026-12): the standalone Overview, Devices, Remove a device,
+  # Approve a new sign-in, Recovery, Recover with a key, Connected apps, Plan and billing, Family
+  # and account-states frames. The interactive journey (account-journey) is the current Account
+  # portal design; kit/account_native_redesign.py records the sync. Data protection and Turn on
+  # Advanced protection stay: the orbyn.dev previews are built from them.
   ("protection", "Data protection", "One choice for the whole account. Standard by default; Advanced on every paid plan.", protection),
   ("advanced-flow", "Turn on Advanced protection", "Three steps: explain, save the recovery key, confirm on a trusted device. The confirm step states the backup limit; see pv-advanced-confirm. Planned, not built: recovery keys and recovery contacts come with Advanced protection and account recovery, which are Planned. Build this screen only when they exist (data-gated).", adv_flow),
-  ("recovery", "Recovery", "Trusted devices, a recovery key, a recovery contact and email, each with its status. Planned, not built: recovery keys and recovery contacts come with Advanced protection and account recovery, which are Planned. Build this screen only when they exist (data-gated).", recovery),
-  ("recover", "Recover with a key", "The error says exactly what is wrong with the key. Planned, not built: recovery keys and recovery contacts come with Advanced protection and account recovery, which are Planned. Build this screen only when they exist (data-gated).", recover_flow),
-  ("connected", "Connected apps and grants", "Every Orbyn app, outside agent, CLI and calendar that can use the account, with what it can do.", connected),
-  ("grant", "A grant in detail", "Toggles per permission and a log of what the app actually did.", grant_detail),
-  ("billing", "Plan and billing", "Free, Plus, Pro and Family on one page, with the current plan marked. Teams shows as Planned.", billing),
-  ("payment-failed", "Payment failed", "Says what still works, until when, and that nothing is deleted.", pay_failed),
-  ("family", "Family", "The organiser manages people and the plan, never what anyone stores.", family),
-  ("account-states", "Empty, loading and offline", "The account site needs a connection; the apps never do.", states),
  ]),
  DEL_GROUP,
  SU_GROUP,
@@ -1480,7 +1473,7 @@ groups = [
 
 open("/tmp/orbyn-designs-scratchpad/out/account.html", "w").write(page(
  "Orbyn Account Designs",
- "The surfaces every Orbyn app shares: account.orbyn.dev (devices, protection, recovery, connected apps and billing), the connected-app consent screen and the Orbyn launcher. Same tokens and components as the Planner and Engineer designs.",
+ "The surfaces every Orbyn app shares: account.orbyn.dev (overview, devices, linked apps, protection and deletion), the connected-app consent screen and the Orbyn launcher. Same tokens and components as the Planner and Engineer designs. The interactive journey is the current Account portal design; the detailed reference groups below cover forms, emails and edge states.",
  groups,
  "Sample data, not a real account. Windows drawn at 1160 by 700, phones at 390 by 780. Prices from the Monetization Plan: Free, Plus $4, Pro $12, Family $7, Teams later. Scroll each window sideways on a narrow screen.", css + PROT_CSS + EMAIL_CSS))
 print("ok")
