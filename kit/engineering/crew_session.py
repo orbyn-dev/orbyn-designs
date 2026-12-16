@@ -16,12 +16,13 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
                 f"""<button role="radio" aria-checked="{str(not direct).lower()}">Ask Chief about U2</button>"""
                 f"""<span class="route-hint">{hint}</span></div>""")
 
-    def composer(route, label, placeholder, draft, actions, *, extra="", foot="", attach=True):
+    def composer(route, label, placeholder, draft, actions, *, extra="", foot="", attach=True, status=""):
         left = glyph("plus", "Attach context", "chat-attachments") if attach else ""
+        st = f"""<p class="composer-status">{status}</p>""" if status else ""
         return (f"""<div class="pane-composer">{recipient_switch(route)}{extra}"""
                 f"""<div class="composer-box"><textarea aria-label="{label}" rows="2" placeholder="{placeholder}">{draft}</textarea>"""
                 f"""<div class="tools">{left}<span class="grow"></span>{actions}</div></div>"""
-                f"""<div class="foot">{foot}</div></div>""")
+                f"""{st}<div class="foot">{foot}</div></div>""")
 
     def chief_composer(draft="", actions=None, *, extra="", foot="", attach=True):
         act = actions if actions is not None else """<button disabled aria-label="Send to Chief of Staff">Send</button>"""
@@ -46,12 +47,13 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         out.append("</div>")
         return "".join(out)
 
-    def pane(role, name, status, transcript, *, todos="", composer_html="", stats_html="", actions="", banner="", motion="", top=""):
+    def pane(role, name, status, transcript, *, todos="", composer_html="", stats_html="", actions="", banner="", motion="", top="", footer_actions=""):
         act = f"""<div class="head-actions">{actions}</div>""" if actions else ""
+        foot = f"""<div class="pane-actions">{footer_actions}</div>""" if footer_actions else ""
         return (f"""<div class="crew-pane">""" + top + f"""<div class="pane-head">{face(role, motion, 28)}<div class="who"><b>{name}</b><small>{status}</small></div>{act}</div>"""
                 + banner
                 + f"""<div class="pane-scroll"><div class="pane-transcript">{transcript}</div></div>"""
-                + todos + composer_html + stats_html + "</div>")
+                + todos + composer_html + stats_html + foot + "</div>")
 
     def two(left, right):
         return NAV() + """<div class="crew-workspace split">""" + left + right + "</div>"
@@ -114,23 +116,22 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
          """Both panes keep their own draft and busy state. Typing in the U2 pane shows Steer U2 with Queue explicit and Stop reachable separately; Enter matches the visible primary action. Typing in the Chief pane never moves the U2 draft, and the reverse is also true. Queue for U2 adds a queued direct message that can be edited or removed until it starts; accepted or delivered rows lose the controls, and a removed row reads Declined · Removed before it started. (see crew-direct-edit and crew-direct-removed; old crew-direct-queue-edit/crew-direct-queue-removed hashes alias them).""",
          two(left, right))
 
-    # Explicit quote and attachment routing (Pass 624 adds Quote to {bot} / bot draft)
+    # Explicit quote and attachment routing (Pass 624; aligned to W9 landed quote captures)
     quote_chip = """<div class="quote-chip"><div><b>U2 · Builder · 10:41</b><small>“The keyboard check passes after the dialog fix. The trace is attached.”</small></div><button type="button" aria-label="Remove quote" title="Remove quote">×</button></div>"""
     u2_quote_chip = """<div class="quote-chip"><div><b>U2 · Builder · 10:41</b><small>“The keyboard check passes after the dialog fix. The trace is attached.”</small></div><button type="button" aria-label="Remove quote" title="Remove quote">×</button></div>"""
+    chief_quote_chip = """<div class="quote-chip"><div><b>Chief of Staff · 10:41</b><small>“U2 says the keyboard check passes. I’ll keep the evidence in the thread; the trace stays with U2.”</small></div><button type="button" aria-label="Remove quote" title="Remove quote">×</button></div>"""
+    QUOTE_FOOTER_ACTIONS = link("Quote to Chief", "crew-direct-quote") + link("Quote to U2", "crew-direct-quote-bot") + link("Ask Chief of Staff", "crew-direct-empty")
+    QUOTE_STATUS = "Stopped or finished · Continue resumes the same eligible session; a replacement attempt is never used automatically."
+    QUOTE_FOOT = icon("shield") + """Direct to U2 · sends once · no Chief turn<span class="grow"></span>Enter: Continue U2"""
+    QUOTE_SEND_ACTIONS = link("Send as new message", "crew-direct-quote-bot") + link("Continue U2", "crew-direct-quote-bot", "primary")
     chief_quote = (
         """<p class="user">Did the keyboard check pass?</p>"""
         """<p class="say">U2 says the keyboard check passes. I’ll keep the evidence in the thread; the trace stays with U2.</p>"""
         + person("builder", "Finished the keyboard check", "settle")
     )
-    def u2_quote_actions(primary="chief"):
-        chief = link("Quote to Chief", "crew-direct-quote", "primary" if primary == "chief" else "")
-        bot = link("Quote to U2", "crew-direct-quote-bot", "primary" if primary == "bot" else "")
-        return chief + bot
-
-    def u2_quote_reply(primary="chief"):
+    def u2_quote_reply():
         return ("""<div class="assign"><b>Assigned by Chief of Staff · Shared controls</b><small>Brief v3 · attempt 2 · acceptance: keyboard check passes for the current revision</small></div>"""
                 """<p class="say">The keyboard check passes after the dialog fix. The trace is attached.</p>"""
-                """<div class="controls">""" + u2_quote_actions(primary) + """</div>"""
                 """<p><span class="attach-chip">focus-trace.png · 240 KB</span></p>""")
 
     left = pane("chief", "Chief of Staff", "Idle · Last reply finished · Goal active", chief_quote,
@@ -138,80 +139,74 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
                                              extra=quote_chip,
                                              foot=icon("shield") + """Quoting U2 in your Chief draft<span class="grow"></span>U2’s attachment stays in its route"""),
                 stats_html=chief_stats)
-    right = pane("builder", "U2 · Builder", "Idle · Last reply 10:41 · Attempt 2", u2_quote_reply("chief"),
+    right = pane("builder", "U2 · Builder", "Idle · Last reply 10:41 · Attempt 2", u2_quote_reply(),
                  composer_html=composer("direct", "Message U2", "Message U2 directly…", "Can you attach the trace to the task?",
-                                         link("Send to U2", "crew-direct-quote", "primary"),
+                                         link("Send as new message", "crew-direct-quote") + link("Continue U2", "crew-direct-quote", "primary"),
                                          extra="""<span class="attach-chip">focus-trace.png · 240 KB</span><p class="draft-note">Attachment stays on the direct route. Changing the recipient never moves it automatically; variants regenerate only when a provider change requires it.</p>""",
-                                         foot=icon("shield") + """Direct to U2 · sends once · no Chief turn"""),
-                 stats_html=u2_stats, actions=link("History", "crew-direct-stopped"))
+                                         status=QUOTE_STATUS, foot=QUOTE_FOOT),
+                 stats_html=u2_stats, actions=link("History", "crew-direct-stopped"), footer_actions=QUOTE_FOOTER_ACTIONS)
     page("crew-direct-quote", "Two conversations · quote and attachment",
-         """Quoting a bot reply is explicit and addressed: <b>Quote to Chief</b> lands in the Chief draft, while <b>Quote to U2</b> lands in U2’s own direct draft (see crew-direct-quote-bot). U2 keeps its own draft and its attachment; changing recipients never moves attachments; image variants regenerate only after a provider change requires it. Nothing is sent automatically.""",
+         """Quoting a bot reply is explicit and addressed. Quote to Chief and Quote to U2 sit in the bot pane footer below the worker stats (the 760 px capture with the composer focused cuts them below the fold); <b>Quote to Chief</b> lands in the Chief draft, while <b>Quote to U2</b> lands in U2’s own direct draft (see crew-direct-quote-bot). U2 has a finished session, so its composer offers <b>Continue U2</b> (primary) and <b>Send as new message</b>; the footer hint reads “Direct to U2 · sends once · no Chief turn” and “Enter: Continue U2”. U2 keeps its own draft and its attachment; changing recipients never moves attachments; image variants regenerate only after a provider change requires it. Nothing is sent automatically.""",
          two(left, right))
 
-    # Quote to U2: the chosen bot’s independent draft gets the chip; the Chief draft is untouched.
+    # Quote to U2: the chosen bot’s independent finished-session draft gets the chip; the Chief draft is untouched.
     bot_quote_left = pane("chief", "Chief of Staff", "Idle · Last reply finished · Goal active", chief_quote,
                           composer_html=chief_composer("What changed in the fix, and did the check cover Escape?", link("Send", "crew-direct-quote-bot", "primary"),
                                                        foot=icon("shield") + """Chief draft unchanged · no quote inserted<span class="grow"></span>Quote to U2 stays in U2’s draft"""),
                           stats_html=chief_stats)
-    bot_quote_right = pane("builder", "U2 · Builder", "Idle · Last reply 10:41 · Attempt 2", u2_quote_reply("bot"),
-                           composer_html=composer("direct", "Message U2", "Message U2 directly…", "Can you attach the trace to the task?",
-                                                   link("Send to U2", "crew-direct-quote-bot", "primary"),
-                                                   extra=u2_quote_chip + """<p class="draft-note">Quote inserted in U2’s own direct draft. Your typed text is kept; remove the chip with ×; nothing is sent until Send to U2. The quote persists with the direct draft. Rechecking an unavailable recipient never inserts a quote or changes a draft (see crew-direct-quote-unavailable).</p>""",
-                                                   foot=icon("shield") + """Direct to U2 · sends once · no Chief turn"""),
-                           stats_html=u2_stats, actions=link("History", "crew-direct-stopped"))
+    bot_quote_right = pane("builder", "U2 · Builder", "Idle · Last reply 10:41 · Attempt 2", u2_quote_reply(),
+                           composer_html=composer("direct", "Message U2", "Message U2 directly…", "Keep the Escape check in the same fixture.",
+                                                   link("Send as new message", "crew-direct-quote-bot") + link("Continue U2", "crew-direct-quote-bot", "primary"),
+                                                   extra=u2_quote_chip + """<p class="draft-note">Quote inserted in U2’s own direct draft. Your typed text is kept; remove the chip with ×; nothing is sent until a send action. The quote persists with the direct draft. Rechecking an unavailable recipient never inserts a quote or changes a draft (see crew-direct-quote-unavailable).</p>""",
+                                                   status=QUOTE_STATUS, foot=QUOTE_FOOT),
+                           stats_html=u2_stats, actions=link("History", "crew-direct-stopped"), footer_actions=QUOTE_FOOTER_ACTIONS)
     page("crew-direct-quote-bot", "Two conversations · quote to U2",
-         """<b>Quote to {bot}</b> is explicit and addressed: choosing <b>Quote to U2</b> on U2’s reply focuses U2’s pane and inserts the quote chip into U2’s own direct composer draft, preserving existing typed text; the chip reads “U2 · Builder · 10:41” with the excerpt and a <b>Remove quote</b> ×. The Chief draft is untouched and keeps its own text. Recipient selector stays visible; <b>Send to U2</b> is primary; nothing is sent until Send; the quote persists in the direct draft store. <b>Quote to Chief</b> still targets the Chief draft (crew-direct-quote).""",
+         """<b>Quote to {bot}</b> is explicit and addressed: choosing <b>Quote to U2</b> from the bot pane footer focuses U2’s pane and inserts the quote chip into U2’s own direct composer draft, preserving existing typed text (`Keep the Escape check in the same fixture.`); the chip reads “U2 · Builder · 10:41” + excerpt with a <b>Remove quote</b> × (aria-label and title). U2 has a finished session, so the composer keeps its existing actions: <b>Continue U2</b> primary and <b>Send as new message</b> secondary, status “Stopped or finished · Continue resumes the same eligible session; a replacement attempt is never used automatically.”, hint “Direct to U2 · sends once · no Chief turn” and “Enter: Continue U2”; nothing sends until a send action. The Chief draft is untouched and keeps its own text. Quote to Chief / Quote to U2 / Ask Chief of Staff sit in the bot pane footer below WorkerStats (the 760 px capture with the composer focused cuts them below the fold — they are present and tested). The quote persists in the direct draft store. <b>Quote to Chief</b> still targets the Chief draft (crew-direct-quote).""",
          two(bot_quote_left, bot_quote_right))
-    # Quote to an unavailable bot: the U4 reply card in the Chief transcript holds the action and the inline alert.
+
+    # Quote to an unavailable bot: U4 not in the live bot list; result event pill still Done; alert inside the card.
     u4_alert = """<div class="callout alert" role="alert"><p>Couldn’t quote to U4: this bot isn’t available in this conversation. Your draft was not changed.</p></div>"""
     u4_card = (
-        """<div class="bot-result" role="group" aria-label="Bot reply from U4 · Reviewer">"""
-        + """<div class="bot-result-head">""" + face("reviewer", "", 22, halo=True) + """<b>U4 · Reviewer</b><small>10:38 · Retired · reply</small></div>"""
+        """<div class="bot-result" role="group" aria-label="Bot result from U4">"""
+        + """<div class="bot-result-head">""" + face("reviewer", "", 22, halo=True) + """<b>U4</b><span class="pill sm good">Done</span><span class="grow"></span><div class="bot-result-actions"><button type="button">Ask Chief of Staff</button><button type="button">Quote to U4</button>""" + link("Open session", "crew-direct-empty") + """</div></div>"""
         + u4_alert
-        + """<p class="say">“The keyboard flow looks right; one focus edge case remains for the dialog.”</p>"""
-        + """<div class="controls"><button type="button">Quote to U4</button><button type="button">Ask Chief about U4</button>""" + link("Open session", "crew-direct-empty") + """</div></div>"""
+        + """<p class="say">The dialog focus trap is in place. The keyboard fixture is still running.</p></div>"""
     )
     unavail_chief = (
-        """<p class="user">Did the keyboard check pass?</p>"""
-        """<p class="say">U4 is retired; its last reply stays in the thread for reference. U2 is still the active builder.</p>"""
+        """<p class="user">Make the notification controls shared across the team, with keyboard access.</p>"""
+        """<p class="say">I’ll have the Builder trace the keyboard fixture, then check the result.</p>"""
         + u4_card
+        + person("reviewer", "1 needs you · 1 queued · 1 inactive")
     )
-    unavail_left = pane("chief", "Chief of Staff", "Idle · Last reply finished · Goal active", unavail_chief,
+    unavail_pane = pane("chief", "Chief of Staff", "Idle · Last reply finished · Goal active", unavail_chief,
                         composer_html=chief_composer("What changed in the fix, and did the check cover Escape?", link("Send", "crew-direct-quote-unavailable", "primary"),
-                                                     foot=icon("shield") + """Chief draft unchanged · no quote inserted<span class="grow"></span>U4 is unavailable</span>"""),
+                                                     foot=icon("shield") + """Chief draft unchanged · no quote inserted<span class="grow"></span>U4 is not in the live bot list"""),
                         stats_html=chief_stats)
-    unavail_right = pane("builder", "U2 · Builder", "Idle · Last reply 10:41 · Attempt 2", u2_quote_reply("bot"),
-                         composer_html=composer("direct", "Message U2", "Message U2 directly…", "Can you attach the trace to the task?",
-                                                 link("Send to U2", "crew-direct-quote-unavailable", "primary"),
-                                                 foot=icon("shield") + """Direct to U2 · sends once · no Chief turn"""),
-                         stats_html=u2_stats, actions=link("History", "crew-direct-stopped"))
     page("crew-direct-quote-unavailable", "Two conversations · quote to unavailable U4",
-         """<b>Quote to U4</b> lives on U4’s reply card in the Chief transcript (beside <b>Ask Chief about U4</b> and <b>Open session</b>). Choosing it revalidates the recipient, opens no pane and inserts nothing: the inline alert renders inside the reply card directly under the header and above the body — “Couldn’t quote to U4: this bot isn’t available in this conversation. Your draft was not changed.” Existing U2, Chief and U4 drafts stay untouched and no request is sent. A retired U4 pane shows the same alert under its footer actions near the read-only composer; the reply-card state is the one mirrored here.""",
-         two(unavail_left, unavail_right))
+         """<b>Quote to U4</b> lives on U4’s result card in the Chief transcript, beside <b>Ask Chief of Staff</b> and <b>Open session</b>. U4’s result event still reads <b>Done</b> — the pill comes from the result event; U4 is simply not in the thread’s live bot list, so the quote is refused. Choosing it revalidates the recipient, opens no pane and inserts nothing: the inline alert renders inside the reply card directly under the header and above the body — “Couldn’t quote to U4: this bot isn’t available in this conversation. Your draft was not changed.” Existing U2, Chief and U4 drafts stay untouched and no request is sent. A retired U4 pane is the secondary state: the same alert renders under its footer actions near the read-only composer.""",
+         single(unavail_pane))
 
-    # Quote to U2 from a Chief reply: Quote to U2 beside Cite in your message; Chief draft untouched.
-    chief_quote_chip = """<div class="quote-chip"><div><b>Chief of Staff · 10:41</b><small>“U2 says the keyboard check passes. I’ll keep the evidence in the thread; the trace stays with U2.”</small></div><button type="button" aria-label="Remove quote" title="Remove quote">×</button></div>"""
+    # Quote to U2 from a Chief reply: hover actions Copy, Cite in your message, Quote to U2, Fork, Restore.
     chief_reply_card = (
         """<div class="bot-result" role="group" aria-label="Chief reply with quote actions">"""
         + """<div class="bot-result-head">""" + face("chief", "", 22, halo=True) + """<b>Chief of Staff</b><small>10:41 · Reply</small></div>"""
         + """<p class="say">U2 says the keyboard check passes. I’ll keep the evidence in the thread; the trace stays with U2.</p>"""
-        + """<div class="controls">""" + link("Cite in your message", "crew-direct-quote-chief") + link("Quote to U2", "crew-direct-quote-chief", "primary") + """</div></div>"""
+        + """<div class="reply-actions"><button type="button">Copy</button>""" + link("Cite in your message", "crew-direct-quote-chief") + """<button type="button" aria-label="Quote to U2" title="Quote to U2">Quote to U2</button><button type="button">Fork</button><button type="button">Restore</button></div></div>"""
     )
     quote_chief_left = pane("chief", "Chief of Staff", "Idle · Last reply finished · Goal active",
                             """<p class="user">Did the keyboard check pass?</p>""" + chief_reply_card,
                             composer_html=chief_composer("What changed in the fix, and did the check cover Escape?", link("Send", "crew-direct-quote-chief", "primary"),
                                                          foot=icon("shield") + """Chief draft unchanged · Cite in your message still targets this draft<span class="grow"></span>Quote to U2 stays in U2’s draft"""),
                             stats_html=chief_stats)
-    quote_chief_right = pane("builder", "U2 · Builder", "Idle · Last reply 10:41 · Attempt 2", u2_quote_reply("bot"),
-                             composer_html=composer("direct", "Message U2", "Message U2 directly…", "Can you attach the trace to the task?",
-                                                     link("Send to U2", "crew-direct-quote-chief", "primary"),
-                                                     extra=chief_quote_chip + """<p class="draft-note">Quote inserted from the Chief reply into U2’s own direct draft (author: Chief of Staff · 10:41). U2’s typed text is kept; remove the chip with ×; nothing is sent until Send to U2. Cite in your message still targets the Chief draft. The action appears only when a bot is chosen; an unavailable chosen bot shows the same inline alert (crew-direct-quote-unavailable).</p>""",
-                                                     foot=icon("shield") + """Direct to U2 · sends once · no Chief turn"""),
-                             stats_html=u2_stats, actions=link("History", "crew-direct-stopped"))
+    quote_chief_right = pane("builder", "U2 · Builder", "Idle · Last reply 10:41 · Attempt 2", u2_quote_reply(),
+                             composer_html=composer("direct", "Message U2", "Message U2 directly…", "Keep the Escape check in the same fixture.",
+                                                     link("Send as new message", "crew-direct-quote-chief") + link("Continue U2", "crew-direct-quote-chief", "primary"),
+                                                     extra=chief_quote_chip + """<p class="draft-note">Quote inserted from the Chief reply into U2’s own direct draft (author: Chief of Staff · 10:41). U2’s typed text is kept; remove the chip with ×; nothing is sent until a send action. Cite in your message still targets the Chief draft. Quote to U2 appears beside Cite only while a bot is chosen (hover actions: Copy, Cite in your message, Quote to U2, Fork, Restore); an unavailable chosen bot shows the same inline alert under the reply actions (crew-direct-quote-unavailable).</p>""",
+                                                     status=QUOTE_STATUS, foot=QUOTE_FOOT),
+                             stats_html=u2_stats, actions=link("History", "crew-direct-stopped"), footer_actions=QUOTE_FOOTER_ACTIONS)
     page("crew-direct-quote-chief", "Two conversations · quote a Chief reply to U2",
-         """With U2 chosen as the active bot, a Chief reply in the main transcript offers <b>Quote to U2</b> (icon action, aria-label/title “Quote to U2”) beside <b>Cite in your message</b>. Quote to U2 focuses U2’s pane and inserts the Chief excerpt into U2’s own direct draft — chip header “Chief of Staff · 10:41” + excerpt + <b>Remove quote</b> × — keeping U2’s typed text; U2’s existing draft and the Chief draft are untouched. <b>Cite in your message</b> stays and still targets the Chief draft. Nothing is sent until <b>Send to U2</b>; the action appears only when a bot is chosen (no bot chosen → no Quote to bot); an unavailable chosen bot shows the same inline alert under the reply actions (crew-direct-quote-unavailable).""",
+         """With U2 chosen as the active bot, a Chief reply in the main transcript shows hover actions <b>Copy</b>, <b>Cite in your message</b>, <b>Quote to U2</b> (icon action; aria-label/title “Quote to U2”), <b>Fork</b> and <b>Restore</b>. Quote to U2 focuses U2’s pane and inserts the Chief excerpt into U2’s own direct draft — chip header “Chief of Staff · 10:41” + excerpt + <b>Remove quote</b> × — keeping U2’s typed text (`Keep the Escape check in the same fixture.`); U2 has a finished session, so the composer offers <b>Continue U2</b> primary and <b>Send as new message</b> secondary, with the stopped/finished status and “Enter: Continue U2”. <b>Cite in your message</b> stays and still targets the Chief draft; the Chief draft and U2’s existing draft are untouched. Nothing is sent until a send action; Quote to U2 appears only when a bot is chosen (no bot chosen → no Quote to bot); an unavailable chosen bot shows the same inline alert under the reply actions (crew-direct-quote-unavailable). Quote actions sit in the bot pane footer below WorkerStats in the landed UI (cut below the fold in the 760 px focused capture).""",
          two(quote_chief_left, quote_chief_right))
-
     # Chief offline while direct chat stays available
     queue_chief = ("""<div class="queue"><div class="queue-item"><div class="queue-body">Ask U2 to finish the keyboard check before 11:30.<small>Waiting for Chief · durable queue status · not rerouted to U2</small></div><div class="queue-actions"><button>Edit</button><button>Remove</button></div></div></div>"""
                    """<p class="draft-note">Your text is kept in this durable queue item. It is not sent to U2 and does not wake the Chief.</p>""")

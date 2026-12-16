@@ -571,7 +571,8 @@ test("The workspace keeps Search chats, Focus and the file boundary reachable", 
 });
 
 test("Chief of Staff keeps the default route and direct bot messages stay explicit and addressed", () => {
-  const directIds = new Set([...frames.keys()].filter(id => id.startsWith("crew-direct-") || id.startsWith("crew-todos-")));
+  // crew-direct-quote-unavailable is a single Chief-transcript frame (the unavailable recipient is not the active direct bot).
+  const directIds = new Set([...frames.keys()].filter(id => (id.startsWith("crew-direct-") && id !== "crew-direct-quote-unavailable") || id.startsWith("crew-todos-")));
   for (const [id, frame] of frames) {
     assert.doesNotMatch(frame, /Solo ⌄|Team ⌄|Use Solo|New team chat|Message (?:Reviewer|Builder|QA|Researcher|Designer)/, id);
     let directComposers = 0;
@@ -594,7 +595,7 @@ test("Chief of Staff keeps the default route and direct bot messages stay explic
   assert.match(frames.get("crew-direct-empty"), /aria-label="Message Chief of Staff"[\s\S]*disabled aria-label="Send to Chief of Staff"[\s\S]*aria-label="Message U2"[\s\S]*Stop U2/s);
   assert.match(frames.get("crew-direct-draft"), /Stop U2[\s\S]*Queue for U2[\s\S]*Steer U2/s);
   assert.match(frames.get("crew-direct-quote"), /Quoting U2 in your Chief draft[\s\S]*Quote to Chief/s);
-  assert.match(frames.get("crew-direct-quote"), /Send to U2/);
+  assert.match(frames.get("crew-direct-quote"), /Send as new message[\s\S]*Continue U2/);
   assert.match(frames.get("crew-direct-offline"), /Chief is offline[\s\S]*not rerouted to U2/s);
   assert.match(frames.get("crew-direct-offline"), /sends once without waking the Chief/);
   assert.match(frames.get("crew-direct-stopped"), /Queued[\s\S]*Edit[\s\S]*Remove[\s\S]*Continue U2[\s\S]*Ask Chief about history/s);
@@ -1332,36 +1333,46 @@ test("Pass 624 syncs checkpoint request/ack, job log tail, Quote to bot and trus
   assert.match(frames.get("session-panel-ten"), /aria-label="Log for npm test -- keyboard"/);
   assert.match(frames.get("session-panel-questions"), /Checkpoint requested · U2 · Builder · Shared controls/);
 
-  // Quote to {bot}: both actions, bot draft chip, preserved text, unavailable reply card, Chief reply.
+  // Quote to {bot}: footer actions, finished-session composer, bot draft chip, unavailable result card, Chief reply.
   const quote = frames.get("crew-direct-quote");
-  for (const text of ["Quote to Chief", "Quote to U2", "U2 · Builder · 10:41", "U2’s own direct draft", "Quote to U2"]) {
+  for (const text of ["Quote to Chief", "Quote to U2", "U2 · Builder · 10:41", "U2’s own direct draft", "Continue U2", "Send as new message",
+    "Stopped or finished · Continue resumes the same eligible session; a replacement attempt is never used automatically.",
+    "Direct to U2 · sends once · no Chief turn", "Enter: Continue U2", "Quote to Chief", "Ask Chief of Staff", "pane-actions"]) {
     assert.ok(quote.includes(text), text);
   }
   const quoteBot = frames.get("crew-direct-quote-bot");
   for (const text of ["U2 · Builder · 10:41", "The keyboard check passes after the dialog fix. The trace is attached.",
-    "Remove quote", "Quote to U2", "Can you attach the trace to the task?", "What changed in the fix, and did the check cover Escape?",
-    "Send to U2", "Direct to U2 · sends once · no Chief turn", "Chief draft unchanged", "Quote inserted in U2’s own direct draft",
-    "Send to U2", "title=\"Remove quote\""]) {
+    "Remove quote", "Quote to U2", "Keep the Escape check in the same fixture.", "What changed in the fix, and did the check cover Escape?",
+    "Continue U2", "Send as new message", "Stopped or finished · Continue resumes the same eligible session; a replacement attempt is never used automatically.",
+    "Direct to U2 · sends once · no Chief turn", "Enter: Continue U2", "Chief draft unchanged", "Quote inserted in U2’s own direct draft",
+    "Quote to Chief", "Ask Chief of Staff", "title=\"Remove quote\"", "pane-actions"]) {
     assert.ok(quoteBot.includes(text), text);
   }
   assert.equal((quoteBot.match(/aria-label="Remove quote"/g) ?? []).length, 1);
   assert.equal((quoteBot.match(/aria-label="Remove quote" title="Remove quote"/g) ?? []).length, 1);
-  assert.match(quoteBot, /aria-label="Send to U2"|Send to U2/);
+  assert.doesNotMatch(quoteBot, />Send to U2<\/button>|Star the keyboard/);
+  assert.match(quoteBot, /aria-label="History"|>History</);
   const quoteUnavailable = frames.get("crew-direct-quote-unavailable");
   for (const text of ["Couldn’t quote to U4: this bot isn’t available in this conversation. Your draft was not changed.",
-    "Quote to U4", "Ask Chief about U4", "Open session", "U4 · Reviewer", "10:38 · Retired", "role=\"alert\"",
-    "Can you attach the trace to the task?", "What changed in the fix, and did the check cover Escape?"]) {
+    "Quote to U4", "Ask Chief of Staff", "Open session", "U4", ">Done<", "role=\"alert\"",
+    "The dialog focus trap is in place. The keyboard fixture is still running.", "What changed in the fix, and did the check cover Escape?",
+    "U4 is not in the live bot list", "Chief draft unchanged", "1 needs you · 1 queued · 1 inactive"]) {
     assert.ok(quoteUnavailable.includes(text), text);
   }
-  assert.doesNotMatch(quoteUnavailable, /Quote wasn’t applied/);
+  assert.doesNotMatch(quoteUnavailable, /Quote wasn’t applied|10:38 · Retired|Ask Chief about U4/);
   assert.match(quoteUnavailable, /role="alert"><p>Couldn’t quote to U4: this bot isn’t available in this conversation\. Your draft was not changed\.<\/p>/);
+  assert.match(quoteUnavailable, /bot-result-head[\s\S]*?<b>U4<\/b>[\s\S]*?>Done<[\s\S]*?Ask Chief of Staff[\s\S]*?Quote to U4[\s\S]*?Open session[\s\S]*?role="alert"[\s\S]*?The dialog focus trap is in place/);
   const quoteChief = frames.get("crew-direct-quote-chief");
   for (const text of ["Cite in your message", "Quote to U2", "Chief of Staff · 10:41", "U2 says the keyboard check passes.",
-    "Remove quote", "Can you attach the trace to the task?", "Send to U2", "Chief draft unchanged", "Quote inserted from the Chief reply into U2’s own direct draft"]) {
+    "Remove quote", "Keep the Escape check in the same fixture.", "Continue U2", "Send as new message",
+    "Stopped or finished · Continue resumes the same eligible session; a replacement attempt is never used automatically.",
+    "Direct to U2 · sends once · no Chief turn", "Enter: Continue U2", "Chief draft unchanged",
+    "Quote inserted from the Chief reply into U2’s own direct draft", "Copy", "Fork", "Restore", "aria-label=\"Quote to U2\" title=\"Quote to U2\"",
+    "pane-actions", "Quote to Chief", "Ask Chief of Staff"]) {
     assert.ok(quoteChief.includes(text), text);
   }
   assert.equal((quoteChief.match(/aria-label="Remove quote" title="Remove quote"/g) ?? []).length, 1);
-
+  assert.match(quoteChief, /<div class="reply-actions">[\s\S]*?Copy[\s\S]*?Cite in your message[\s\S]*?aria-label="Quote to U2"[\s\S]*?Fork[\s\S]*?Restore/);
   // Trusted tool groups, no-map fallback and Timeline nesting.
   const groups = frames.get("crew-tool-groups");
   for (const text of ["Grouped by Code Mode run", "Grouped by Code Mode run · recorded parent mapping only; child rows are the run’s calls and are never matched by proximity.",
