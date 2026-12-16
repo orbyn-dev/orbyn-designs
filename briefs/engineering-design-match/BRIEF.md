@@ -1,4 +1,4 @@
-# Orbyn Engineering · Pass 618
+# Orbyn Engineering · Pass 619
 
 Design reference for the rebuilt desktop workspace. These are illustrative states, not a release or verification record. Open [the gallery](../../artifacts/engineer-designs.html), select a frame, and switch Light, Dark or Dim. Replay restarts the active motion example. Reduce motion and the operating system preference both disable movement. Links simulate navigation without sending data or performing operations.
 
@@ -17,6 +17,21 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Quick jump, tray and archive settings | launcher, tray and archive |
 | Separate Crew setup, activity and status hubs | crew-team, crew-setup and inbox |
 | Settings presets and specialist pages | preferences, project-settings and account |
+
+## Pass 619 · Bot-motion reconciliation and Team connection states
+
+Focused reconciliation after W7 implemented Pass 618 against the frames. The design remains the source of truth; the app slice follows from this pass (W7 evidence: bot-motion-round1.md).
+
+| Item | Decision | Frames / tokens | App follow-up |
+|---|---|---|---|
+| Reading lean | 2° subtle and 4° expressive; 2 px shift toward the work; static alternative holds the 4° expressive lean | reading token; motion CSS `--rx-lean`; reading card | Current app gives 2° × 1.45 = 2.9° and 2.9 px. Set expressive reading lean to 4° and 2 px. |
+| Expressive halo | One halo opacity step 1 → 0.55 → 1, opacity only, on assigned, reading, building, waiting, handoff-recipient and verified; none on failure or the handoff sender | `haloStep` per reaction; motion CSS; visible halo on motion cards | Matches W7 implementation. No change. |
+| Waiting durable pose | Attentive pose raises and widens the eyes 2 px; the glance adds 2.5 px; static glance holds 4.5 px | waiting token; `rx-waiting`; `alt-glance`; durable waiting class | Matches W7. No change. |
+| Failure static alternative | Durable X-eyed failed face stays still; a lost-connection row keeps its last-known face (not X-eyed) and the connection row carries recovery | failure token; `face(failed=True)`; `bot-motion-failure` | Matches W7. No change. |
+| Handoff direction | Sender glances right in a horizontal lane and down in the vertical thread strip; recipient perks up; both faces visible only | handoff token; `rx-handoff-send-down`; vertical strip card in `bot-motion-handoff` | Add a direction for handoff (down in the strip) and a downward sender keyframe; keep right in lanes. |
+| Team tab lost connection | New frames `crew-team-offline` and `crew-team-disconnected`. Offline keeps “Offline · Reconnect to refresh sessions”, shows last activity from 10:41 and has no button (the online event refreshes automatically). Disconnected says “Disconnected”, “Can’t reach the Orbyn service”, last activity from 10:41, and offers Check again (checkConnectionNow). Unavailable keeps Retry; Refreshing has no action. Role pills: Offline and Status unavailable use waiting tone; Disconnected uses failed tone; Refreshing uses working tone. | `crew-team-offline`, `crew-team-disconnected` (Run states; also in Crew Motion); `bot-motion-failure` | Add the secondary “Showing last activity from 10:41.” / “Can’t reach the Orbyn service.” copy; map offline and unavailable role pills to waiting in botStatusTone; offline keeps no Check again button; keep Check again for service-down; update the trigger tests. |
+
+Inspect the reactions in [Crew Motion](../../artifacts/crew-motion.html#bot-motion-assigned) and the Team states in [Crew Designs](../../artifacts/crew-designs.html#crew-team-offline). All frames support Light, Dark and Dim; motion frames support Replay and Reduce motion; `bot-motion-controls` and `bot-motion-spec` carry the reconciled durable poses and halo rules. The 66 frames added in Pass 618 keep their ids.
 
 ## Pass 618 · Provider settings, usage, Crew sessions and bot motion
 
@@ -79,7 +94,7 @@ In chat-empty, the plus beside an empty project stays visible without hover. In 
 
 Closing the main desktop window hides it. Quitting checks edited tabs in every checkout, including background sessions. Cancel keeps all buffers open. Save all checks revisions, stops on conflict and preserves unsaved work. Discard applies to the listed edits only. Ordinary browser tabs use the browser’s own leave-page warning.
 
-Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Staff, Builder, Designer, Reviewer, QA and Researcher. Motion is additional information. A visible selected face at 28 px or larger can scan, type or inspect after 400 ms. In the existing Run states frames a handoff lasts 360 ms once per new event and a result settles for 180 ms; the proposed Bot motion reactions set handoff at 420 ms and verified success at 450 ms, to be implemented by the app slice. Waiting, hidden, historical and reduced-motion states stay still. Keep compact faces at 16 or 24 px legible with static expressions and text. Failure stays actionable without shaking or looping.
+Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Staff, Builder, Designer, Reviewer, QA and Researcher. Motion is additional information. A visible selected face at 28 px or larger can scan, type or inspect after 400 ms. In the existing Run states frames a handoff lasts 360 ms once per new event and a result settles for 180 ms; the Bot motion reactions set handoff at 420 ms and verified success at 450 ms. Pass 619 aligns durable poses with the app: waiting eyes are raised 2 px and widened, failed faces are X-eyed, reading leans 2° (4° expressive), expressive adds one halo opacity step, and handoff glances right in a lane or down in the vertical strip. Waiting, hidden, historical and reduced-motion states stay still. Keep compact faces at 16 or 24 px legible with static expressions and text. Failure stays actionable without shaking or looping.
 
 Reviews and Issues open the first matching record alongside a persistent 228–292 px queue from 1160 px. Preserve the query, filters, selection and scroll. Clear earlier controls as soon as a selection changes. Accept only the current host, tracker, project, item and request. Below 1160 px, Back restores the queue.
 
@@ -101,7 +116,7 @@ Below 320 CSS px at high zoom, let the whole conversation scroll vertically in C
 
 In Reviews, align the empty state and connection notices with the heading, at least 16 px from the list divider. Match this alignment in Issues. On desktop and phone, show “No open pull requests” on an empty Open tab. Reserve “No matching pull requests” for a search or filter. A failed request offers Retry instead.
 
-## Chat · Pass 618
+## Chat · Pass 619
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -134,7 +149,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `chat-long-prompts` | [Long chat · prompt navigation](../../artifacts/engineer-designs.html#chat-long-prompts) | The right edge reveals one vertical control for every prompt. Use the arrow keys to move one prompt at a time. |
 | `chat-git-checking` | [Git · checking repository](../../artifacts/engineer-designs.html#chat-git-checking) | The repository picker stays available while Git checks branches and remotes. Wait for a response before enabling actions. |
 
-## Run states · Pass 618
+## Run states · Pass 619
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -144,8 +159,10 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-stop` | [Stop failed](../../artifacts/engineer-designs.html#crew-stop) | State the remaining work and keep the failed stop visible until resolved. |
 | `crew-cancelled` | [Stopped](../../artifacts/engineer-designs.html#crew-cancelled) | Keep partial changes available for review. Do not mark them verified. |
 | `crew-verified` | [Verified](../../artifacts/engineer-designs.html#crew-verified) | Present actual successful checks separately from the result. |
+| `crew-team-offline` | [Project Crew · Offline](../../artifacts/engineer-designs.html#crew-team-offline) | Project Crew → Team tab while the device is offline: reviewed copy keeps “Offline · Reconnect to refresh sessions”, shows last activity from 10:41 and offers no button because sessions refresh when the device reconnects. Role cards use an Offline waiting pill and responsibility text instead of stale Working labels. Last-known faces keep their durable face and settle once, then still; reduced motion keeps them still. Light, Dark and Dim. |
+| `crew-team-disconnected` | [Project Crew · Disconnected](../../artifacts/engineer-designs.html#crew-team-disconnected) | Project Crew → Team tab when the service does not answer: reviewed copy names Disconnected, explains “Can’t reach the Orbyn service”, shows last activity from 10:41 and offers Check again. Offline has no button; unavailable sessions keep Retry. Last-known faces settle once and are never X-eyed; role-card faces stay static; reduced motion keeps them still. Light, Dark and Dim. |
 
-## Panels · Pass 618
+## Panels · Pass 619
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -157,7 +174,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `panel-closed` | [Files closed](../../artifacts/engineer-designs.html#panel-closed) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
 | `panel-mismatch` | [Pinned preview](../../artifacts/engineer-designs.html#panel-mismatch) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
 
-## Code · Pass 618
+## Code · Pass 619
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -179,7 +196,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `code-diff-error` | [Source Control](../../artifacts/engineer-designs.html#code-diff-error) | Retain the editor and isolate failures to the active tool. Use distinguishing checkout names. |
 | `code-diff-states` | [Changes](../../artifacts/engineer-designs.html#code-diff-states) | Retain the editor and isolate failures to the active tool. Use distinguishing checkout names. |
 
-## Startup · Pass 618
+## Startup · Pass 619
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -197,7 +214,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `clone` | [Clone repository](../../artifacts/engineer-designs.html#clone) | Confirm the destination before cloning. Resolve trust separately. |
 | `switch-project` | [Switch projects](../../artifacts/engineer-designs.html#switch-project) | Preserve the active checkout and branch context across switches. |
 
-## Crew · Pass 618
+## Crew · Pass 619
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -212,7 +229,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-return-briefing` | [While you were away](../../artifacts/engineer-designs.html#crew-return-briefing) | Open the supporting record from Activity and return to the same run. |
 | `crew-feature-health` | [Feature health](../../artifacts/engineer-designs.html#crew-feature-health) | Open the supporting record from Activity and return to the same run. |
 
-## Settings · Pass 618
+## Settings · Pass 619
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -227,7 +244,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `project-settings` | [Atlas](../../artifacts/engineer-designs.html#project-settings) | Manage the active checkout separately from account defaults. |
 | `account` | [Account and usage](../../artifacts/engineer-designs.html#account) | Show actual capacity and an actionable connection error near model selection. |
 
-## Work · Pass 618
+## Work · Pass 619
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -258,7 +275,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `inbox-resolved` | [Inbox · resolved](../../artifacts/engineer-designs.html#inbox-resolved) | Refresh a stale request without sending a duplicate answer. Move focus to the next item. |
 | `inbox-narrow` | [Inbox · ready](../../artifacts/engineer-designs.html#inbox-narrow) | Wrap long requests without displacing the action. |
 
-## Specialists · Pass 618
+## Specialists · Pass 619
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -269,7 +286,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `launcher` | [Search chats](../../artifacts/engineer-designs.html#launcher) | Resume a specific session, open a file or review a pending request without losing context. |
 | `tray` | [Orbyn Engineering](../../artifacts/engineer-designs.html#tray) | Resume a specific session, open a file or review a pending request without losing context. |
 
-## Providers · Pass 618
+## Providers · Pass 619
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -293,7 +310,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `provider-readiness-shared` | [One readiness record](../../artifacts/engineer-designs.html#provider-readiness-shared) | Settings, Crew setup and the chat picker read the same readiness record per executable, profile, account and host. Every surface shows the same failure, timestamp, capability and next action; one in-flight probe is shared. |
 | `provider-narrow` | [Antigravity · Narrow](../../artifacts/engineer-designs.html#provider-narrow) | Narrow layout keeps the first failing step, the required action and role capabilities reachable. Tabs scroll in one row; readiness steps and facts stack; nothing clips or scrolls sideways. |
 
-## Usage · Pass 618
+## Usage · Pass 619
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -309,7 +326,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `usage-overview-narrow` | [Usage · Narrow](../../artifacts/engineer-designs.html#usage-overview-narrow) | Narrow layout: tiles stack two across, long model labels wrap before the value, tabs scroll in one row, and no content clips or scrolls sideways. |
 | `chat-context-usage` | [Session stats and context meter](../../artifacts/engineer-designs.html#chat-context-usage) | The composer carries two different readings: current context occupancy for the next request and cumulative session usage. The session stats footer follows the selected session. Neither is spend, and neither replaces the Usage page. |
 
-## Crew session · Pass 618
+## Crew session · Pass 619
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -341,21 +358,21 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-history` | [Worker history boundary](../../artifacts/engineer-designs.html#crew-history) | Default to brief only; explicitly capture selected finished turns for continuation work at dispatch. Never include unfinished turns, later messages, another workspace or inherited authority; resolve policy and skills fresh. |
 | `crew-timeline` | [Timeline checkpoints and progress reports](../../artifacts/engineer-designs.html#crew-timeline) | Timeline checkpoints and progress reports that show what changed since the previous report, what is blocked and which evidence arrived. Preserve bot-local lists; never interrupt every few minutes or create a second board. |
 
-## Bot motion · Pass 618
+## Bot motion · Pass 619
 
 | Frame | View | Interaction |
 |---|---|---|
-| `bot-motion-assigned` | [Bot motion · Assigned](../../artifacts/engineer-designs.html#bot-motion-assigned) | Assigned a task: eyes brighten, a quick lift and an eager nod in 320 ms, once per new assignment. Subtle and Expressive variants; reduced motion uses a static bright-eyed pose and the assignment row. Preserves each bot’s own shape, colour and eyes. |
-| `bot-motion-reading` | [Bot motion · Reading or searching](../../artifacts/engineer-designs.html#bot-motion-reading) | Reading or searching: head leans toward the work and eyes scan twice in 600 ms, then settle into the focused pose. One reaction per read/search phase; tool events never restart it. Static leaned pose for reduced motion. |
+| `bot-motion-assigned` | [Bot motion · Assigned](../../artifacts/engineer-designs.html#bot-motion-assigned) | Assigned a task: eyes brighten, a quick lift and an eager nod in 320 ms, once per new assignment. Expressive adds one halo opacity step (1 → 0.55 → 1, no loop). Reduced motion uses a static bright-eyed pose and the assignment row. Preserves each bot’s own shape, colour and eyes. |
+| `bot-motion-reading` | [Bot motion · Reading or searching](../../artifacts/engineer-designs.html#bot-motion-reading) | Reading or searching: head leans 2 degrees (4 degrees expressive) and shifts 2 px toward the work while eyes scan twice in 600 ms, then settle. Expressive adds one halo opacity step. One reaction per read/search phase; tool events never restart it. Static 4-degree lean for reduced motion. |
 | `bot-motion-building` | [Bot motion · Building or testing](../../artifacts/engineer-designs.html#bot-motion-building) | Building or testing: two small concentrating dips in 480 ms, only on a meaningful phase change such as edit to build or test. Progress text animates independently; no restart per command or file write. |
-| `bot-motion-waiting` | [Bot motion · Waiting for a person](../../artifacts/engineer-designs.html#bot-motion-waiting) | Waiting for a person: one curious upward glance in 350 ms when an approval or question appears. Keep the approval and action visible; no repeated nudging or looping glance. Static attentive pose for reduced motion. |
-| `bot-motion-handoff` | [Bot motion · Handoff](../../artifacts/engineer-designs.html#bot-motion-handoff) | Handoff: the sender glances toward the recipient and the recipient perks up in 420 ms, only when both faces are visible. Preserve layout and scroll; one paired gesture per transfer. Static faces plus a handoff row for reduced motion. |
-| `bot-motion-verified` | [Bot motion · Verified success](../../artifacts/engineer-designs.html#bot-motion-verified) | Verified success: one small hop with smiling eyes in 450 ms, once per verified result. Checklist completion alone is insufficient; failed, stale or unverified results never celebrate. Static smiling pose for reduced motion; compact icons use a static check mark. |
-| `bot-motion-failure` | [Bot motion · Failure or quota](../../artifacts/engineer-designs.html#bot-motion-failure) | Failure, quota or lost connection: settle quietly in 180 ms and show a specific recovery action. No celebration, flashing or exaggerated distress; no looping failure performance. Static still face with recovery text for reduced motion. |
-| `bot-motion-controls` | [Bot face animations](../../artifacts/engineer-designs.html#bot-motion-controls) | Subtle, Expressive and Off; reduced motion wins. Identities, faces, colours and personalities are preserved. Twenty faces under synthetic load, static small icons, and the validation checks for reactions, load, layout shift and hidden work. |
-| `bot-motion-spec` | [Bot motion specification](../../artifacts/engineer-designs.html#bot-motion-spec) | Complete proposed motion spec: triggers, timings, easing, bounds, guards, dedupe by event and attempt, reduced-motion alternatives and the mapping from the current app reactions. Subtle, Expressive and Off; existing identities preserved. |
+| `bot-motion-waiting` | [Bot motion · Waiting for a person](../../artifacts/engineer-designs.html#bot-motion-waiting) | Waiting for a person: the durable attentive pose raises and widens the eyes 2 px; one curious glance adds 2.5 px upward in 350 ms when an approval or question appears. Expressive adds a 1 px head lift and one halo opacity step. Keep the approval and action visible; no repeated nudging or looping glance. Reduced motion holds a static attentive glance (eyes raised 4.5 px). |
+| `bot-motion-handoff` | [Bot motion · Handoff](../../artifacts/engineer-designs.html#bot-motion-handoff) | Handoff: the sender glances toward the recipient and the recipient perks up in 420 ms, only when both faces are visible. Direction follows the layout: right in a lane, down in the vertical thread strip. Expressive adds one halo opacity step on the recipient only. Preserve layout and scroll; one paired gesture per transfer. Static faces plus a handoff row for reduced motion. |
+| `bot-motion-verified` | [Bot motion · Verified success](../../artifacts/engineer-designs.html#bot-motion-verified) | Verified success: one small hop with smiling eyes in 450 ms, once per verified result. Expressive adds one halo opacity step. Checklist completion alone is insufficient; failed, stale or unverified results never celebrate. Static smiling pose for reduced motion; compact icons use a static check mark. |
+| `bot-motion-failure` | [Bot motion · Failure or quota](../../artifacts/engineer-designs.html#bot-motion-failure) | Failure, quota or lost connection: settle quietly in 180 ms and show a specific recovery action. The durable face does not change: an X-eyed failed face for a failed bot, or the last-known face for a stale session; no expressive halo step. No celebration, flashing or exaggerated distress; no looping failure performance. Reduced motion keeps the durable face still with the recovery text. |
+| `bot-motion-controls` | [Bot face animations](../../artifacts/engineer-designs.html#bot-motion-controls) | Subtle, Expressive and Off; reduced motion wins. Identities, faces, colours, halos and personalities are preserved; Pass 619 reconciles expressive halo, the waiting durable pose, the failure static alternative and reading lean. Twenty faces under synthetic load, static small icons, and validation checks for load, layout shift and hidden work. |
+| `bot-motion-spec` | [Bot motion specification](../../artifacts/engineer-designs.html#bot-motion-spec) | Complete motion spec: triggers, timings, easing, bounds, guards, dedupe by event and attempt, reduced-motion alternatives and the mapping from the current app reactions. Pass 619 reconciles reading, expressive halo, waiting, failure, handoff direction and Team-tab connection states. |
 
-## Futures · Pass 618
+## Futures · Pass 619
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -373,7 +390,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-futures-review` | [Review an experiment](../../artifacts/engineer-designs.html#crew-futures-review) | Compare consequences from the current plan. A preview never edits project files. |
 | `crew-futures-narrow` | [Narrow decision](../../artifacts/engineer-designs.html#crew-futures-narrow) | Compare consequences from the current plan. A preview never edits project files. |
 
-## Desktop quality · Pass 618
+## Desktop quality · Pass 619
 
 | Frame | View | Interaction |
 |---|---|---|

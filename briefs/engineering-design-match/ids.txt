@@ -32,6 +32,8 @@ crew-quota
 crew-stop
 crew-cancelled
 crew-verified
+crew-team-offline
+crew-team-disconnected
 panel-crew
 panel-resize
 panel-maximized

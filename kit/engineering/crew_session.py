@@ -1,8 +1,11 @@
 """Crew session, direct bot chat, to-dos, session panel and monitoring frames (Pass 618)."""
 
 
-def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_nav, icon, person):
+def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_nav, icon, person, panel):
     NAV = lambda: chat_nav(True, destination="crew-team", selected="crew-team")
+
+    def pill(text, tone=""):
+        return f"""<span class="pill {tone}">{text}</span>"""
 
     def recipient_switch(mode="direct"):
         direct = mode == "direct"
@@ -64,6 +67,9 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
 
     def page(key, title, note, content, narrow=False):
         add("Crew session", key, title, note, content, narrow=narrow)
+
+    def team_page(key, title, note, content):
+        add("Run states", key, title, note, panel(key, "Project Crew", content, "work", "crew-team"))
 
     # ---------------------------------------------------------------- Direct bot conversation: independent panes
     chief_transcript = (
@@ -550,3 +556,40 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
     )
     crew_page("crew-timeline", "Timeline checkpoints and progress reports",
         """Timeline checkpoints and progress reports that show what changed since the previous report, what is blocked and which evidence arrived. Preserve bot-local lists; never interrupt every few minutes or create a second board.""", timeline)
+    # ---------------------------------------------------------------- Project Crew · Team tab lost-connection state (Pass 619)
+    def stale_row(title, detail, target, role, motion="rx-failure", face_size=28):
+        return line(title, detail, "Open session", target, face(role, motion, face_size, halo=True))
+    team_offline = (
+        """<div class="summary-strip"><span>Project <b>Atlas</b></span><span>Connection <b>Offline</b></span><span>Last known <b>10:41</b></span></div>"""
+        + """<div class="callout warn" role="status"><b style="font-size:14px">Offline · Reconnect to refresh sessions</b><p>Showing last activity from 10:41. Sessions refresh automatically when the device reconnects.</p></div>"""
+        + """<h3 class="provider-h">Last activity</h3>"""
+        + stale_row("Shared controls", """Builder · Updated 10:41 · last known""", "crew-direct-empty", "builder")
+        + stale_row("Keyboard review", """Reviewer · Updated 10:38 · last known""", "crew-direct-empty", "reviewer")
+        + stale_row("Plan and assignments", """Chief of Staff · Updated 10:41 · last known""", "chat-live", "chief")
+        + """<h3 class="provider-h">Your crew</h3>"""
+        + line("Chief of Staff", """Coordinates assignments """ + pill("Offline", "wait"), "Edit", "crew-setup", face("chief", "", 28, halo=True))
+        + line("Builder", """Implements changes """ + pill("Offline", "wait"), "Edit", "crew-setup", face("builder", "", 28, halo=True))
+        + line("Reviewer", """Reviews the diff """ + pill("Offline", "wait"), "Edit", "crew-setup", face("reviewer", "", 28, halo=True))
+        + """<div class="callout"><b>What is last known</b><p>Role cards keep each role’s responsibility line instead of a stale Working label; there is no “Working now” section while live sessions are unavailable. Opening a last-known session shows history and never starts a run. Nothing here is marked current, complete or verified. Pending requests keep their own unavailable/Retry state.</p></div>"""
+        + """<div class="callout"><b>Connection states and reviewed copy</b><ul class="key-list"><li><b>Offline</b> — “Offline · Reconnect to refresh sessions”. Showing last activity from 10:41. No button: sessions refresh when the device reconnects. Role pill: Offline (waiting).</li><li><b>Disconnected</b> — “Disconnected”. “Can’t reach the Orbyn service. Showing last activity from 10:41.” Check again. Role pill: Disconnected (failed).</li><li><b>Refreshing</b> — “Refreshing sessions…”. Showing last activity from 10:41. No action. Role pill: Refreshing… (working).</li><li><b>Unavailable</b> — “Some sessions are unavailable.” Retry. Role pill: Status unavailable (waiting).</li></ul></div>"""
+        + controls(("Service down state", "crew-team-disconnected", "primary"), ("Team tab", "crew-team"), ("Failure motion", "bot-motion-failure"))
+    )
+    team_page("crew-team-offline", "Project Crew · Offline",
+        """Project Crew → Team tab while the device is offline: reviewed copy keeps “Offline · Reconnect to refresh sessions”, shows last activity from 10:41 and offers no button because sessions refresh when the device reconnects. Role cards use an Offline waiting pill and responsibility text instead of stale Working labels. Last-known faces keep their durable face and settle once, then still; reduced motion keeps them still. Light, Dark and Dim.""", team_offline)
+
+    team_disconnected = (
+        """<div class="summary-strip"><span>Project <b>Atlas</b></span><span>Connection <b>Disconnected</b></span><span>Last known <b>10:41</b></span></div>"""
+        + """<div class="callout alert" role="status"><div class="row"><b style="font-size:14px">Disconnected</b><span class="grow"></span><button class="primary">Check again</button></div><p>Can’t reach the Orbyn service. Showing last activity from 10:41. “Check again” probes the service now; sessions refresh when it answers.</p></div>"""
+        + """<h3 class="provider-h">Last activity</h3>"""
+        + stale_row("Shared controls", """Builder · Updated 10:41 · last known""", "crew-direct-empty", "builder")
+        + stale_row("Keyboard review", """Reviewer · Updated 10:38 · last known""", "crew-direct-empty", "reviewer")
+        + """<h3 class="provider-h">Your crew</h3>"""
+        + line("Chief of Staff", """Coordinates assignments """ + pill("Disconnected", "bad"), "Edit", "crew-setup", face("chief", "", 28, halo=True))
+        + line("Builder", """Implements changes """ + pill("Disconnected", "bad"), "Edit", "crew-setup", face("builder", "", 28, halo=True))
+        + line("Reviewer", """Reviews the diff """ + pill("Disconnected", "bad"), "Edit", "crew-setup", face("reviewer", "", 28, halo=True))
+        + """<div class="callout"><b>Reviewed action and copy</b><p><b>Check again</b> is the only connection-loss action in the Team tab; it calls <code>checkConnectionNow()</code> and matches the thread banner wording “Can’t reach the Orbyn service”. Offline has no button because the online event refreshes automatically; unavailable sessions keep Retry. No reinstall, no automatic retry loop, and last-known faces are never X-eyed because they are not known to have failed.</p></div>"""
+        + """<div class="callout"><b>Status tones and motion</b><ul class="key-list"><li>Disconnected uses the failed tone; Offline and Status unavailable use the waiting tone (unknown, recoverable); Refreshing uses the working tone.</li><li>Role-card faces stay static during a connection loss; only last-known session rows get one quiet failure settle per connection loss, then stay still. Reduced motion keeps them still.</li><li>App follow-up: <code>botStatusTone</code> currently maps offline, disconnected and unavailable to failed; map offline and unavailable to waiting while keeping disconnected failed.</li></ul></div>"""
+        + controls(("Offline state", "crew-team-offline", "primary"), ("Team tab", "crew-team"), ("Failure motion", "bot-motion-failure"))
+    )
+    team_page("crew-team-disconnected", "Project Crew · Disconnected",
+        """Project Crew → Team tab when the service does not answer: reviewed copy names Disconnected, explains “Can’t reach the Orbyn service”, shows last activity from 10:41 and offers Check again. Offline has no button; unavailable sessions keep Retry. Last-known faces settle once and are never X-eyed; role-card faces stay static; reduced motion keeps them still. Light, Dark and Dim.""", team_disconnected)

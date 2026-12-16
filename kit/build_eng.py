@@ -62,18 +62,24 @@ def glyph(name, label, target, cls=""):
     return f'<a class="{cls}" href="#{target}" aria-label="{label}" title="{label}">{icon(name)}</a>'
 
 
-def face(role, motion="", size=24, *, smile=False):
+def face(role, motion="", size=24, *, smile=False, halo=False, failed=False):
     name, _, path = ROLES[role]
     assert not motion or size >= 28 or motion in {"waiting", "done", "working"}
     visor = '<rect x="18" y="23" width="28" height="16" rx="8" fill="#06241955"/>' if role == "reviewer" else ""
     crown = '<circle cx="32" cy="5" r="3"/>' if role == "chief" else ""
     ink = "#202020" if role in ("qa", "chief") else "#fff"
+    halo_svg = (f'<circle class="halo" cx="32" cy="30" r="26" fill="var(--{role})" fill-opacity=".22"/>'
+                if halo else "")
     mouth = (f'<path class="mouth" d="M25 41Q32 47 39 41" fill="none" stroke="{ink}" '
              'stroke-width="2.8" stroke-linecap="round"/>') if smile else ""
+    if failed:
+        eyes = (f'<g class="eyes" fill="none" stroke="{ink}" stroke-width="2.6" stroke-linecap="round">'
+                '<path d="M22 28L28 36M28 28L22 36"/><path d="M36 28L42 36M42 28L36 36"/></g>')
+    else:
+        eyes = (f'<g class="eyes" fill="{ink}">'
+                '<rect x="23" y="27" width="5" height="10" rx="2.5"/><rect x="36" y="27" width="5" height="10" rx="2.5"/></g>')
     return (f'<svg class="face {motion}" width="{size}" height="{size}" viewBox="5 2 54 56" fill="var(--{role})" role="img" aria-label="{name}">'
-            f'{crown}<path d="{path}"/>{visor}<g class="eyes" fill="{ink}">'
-            '<rect x="23" y="27" width="5" height="10" rx="2.5"/><rect x="36" y="27" width="5" height="10" rx="2.5"/></g>'
-            f'{mouth}</svg>')
+            f'{halo_svg}{crown}<path d="{path}"/>{visor}{eyes}{mouth}</svg>')
 
 
 def person(role, action, motion=""):
@@ -783,7 +789,7 @@ def screens():
     usage_frames(add=add, panel=panel, link=link, glyph=glyph, face=face, line=line, box=box,
                  controls=controls, chat=chat, icon=icon)
     crew_session_frames(add=add, link=link, glyph=glyph, face=face, line=line, box=box, controls=controls,
-                        chat=chat, chat_nav=chat_nav, icon=icon, person=person)
+                        chat=chat, chat_nav=chat_nav, icon=icon, person=person, panel=panel)
     bot_motion_frames(add=add, link=link, face=face, controls=controls)
     futures(view)
 
@@ -858,7 +864,7 @@ def build(filename, name, subset=None):
             title = escape(title)
             toc.append(f'<a href="#{key}">{title}</a>')
             options.append(f'<option value="{key}">{group} · {title}</option>')
-            sections.append(f'<section id="{key}"><h2>{title}</h2><p>Pass 618 · {escape(note)}</p>{body}</section>')
+            sections.append(f'<section id="{key}"><h2>{title}</h2><p>Pass 619 · {escape(note)}</p>{body}</section>')
     newline = "\n"
     html = f'''<!doctype html>
 <html lang="en" data-theme="light"><head><meta charset="utf-8">
@@ -888,7 +894,7 @@ def main():
     (BRIEF / "ids.txt").write_text("\n".join(ids) + "\n")
     brief = (SOURCE / "brief.md").read_text()
     for group, keys in GROUPS.items():
-        brief += f'\n## {group} · Pass 618\n\n| Frame | View | Interaction |\n|---|---|---|\n'
+        brief += f'\n## {group} · Pass 619\n\n| Frame | View | Interaction |\n|---|---|---|\n'
         for key in keys:
             title,note,_ = FRAMES[key]
             brief += f'| `{key}` | [{title}](../../artifacts/engineer-designs.html#{key}) | {note} |\n'

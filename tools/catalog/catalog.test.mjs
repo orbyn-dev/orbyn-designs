@@ -326,7 +326,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   check("Engineer Designs sections", sections.map(({ id }) => id));
   for (const { id, html: frame } of sections) {
     if (!expected.includes(id)) continue;
-    assert.match(frame, /<p>Pass 618\b/, id);
+    assert.match(frame, /<p>Pass 619\b/, id);
     assert.doesNotMatch(frame, /(?:Enable|Disable) for this project|Disable Futures|Keep enabled/i, id);
     if (["crew-futures-entry", "crew-futures-setup", "crew-futures-combine", "crew-futures-history"].includes(id)) {
       assert.match(frame, /Preview experiment/, id);
@@ -371,7 +371,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   assert.ok(toc, "Engineer Designs navigation is missing");
   check("Engineer Designs navigation", Array.from(toc.matchAll(/<a\b[^>]*\shref="#([^"]+)"/g), (m) => m[1]));
   const brief = read("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^## Futures .*Pass 618$/m);
+  assert.match(brief, /^## Futures .*Pass 619$/m);
   check("BRIEF.md interaction rows", tableIds(brief));
   check("ids.txt", read("briefs/engineering-design-match/ids.txt").split(/\r?\n/).map((id) => id.trim()));
 
@@ -392,7 +392,7 @@ test("Engineering gallery, navigation, brief and focused views use one current i
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
   for (const [id, frame] of frames) {
     assert.ok(brief.includes("engineer-designs.html#" + id + ")"), id);
-    assert.match(frame, /<p>Pass 618 ·/);
+    assert.match(frame, /<p>Pass 619 ·/);
     for (const [, dest] of frame.matchAll(/href="#([^"]+)"/g)) assert.ok(frames.has(dest), id + " → " + dest);
   }
   for (const artifact of ["engineer-designs-2", "engineering-phase-0", "crew-motion", "crew-designs"]) {
@@ -642,4 +642,39 @@ test("The workspace keeps one Crew shortcut, a quiet failure and aligned destina
   assert.match(paused, /Builder paused.*Sonnet 4.6 · Usage limit reached.*Change model/s);
   assert.equal((paused.match(/role="img" aria-label="Builder"/g) ?? []).length, 1);
   assert.match(frames.get("code-editor"), /role="tablist" aria-label="Open files".*role="tab" aria-selected="false" tabindex="-1"/s);
+});
+
+test("Pass 619 reconciles bot motion and names the Team connection states", () => {
+  const offline = frames.get("crew-team-offline");
+  const offlineStatus = offline.match(/<div class="callout warn" role="status">([\s\S]*?)<\/div>/)[1];
+  assert.match(offlineStatus, /Offline · Reconnect to refresh sessions/);
+  assert.match(offlineStatus, /Showing last activity from 10:41/);
+  assert.doesNotMatch(offlineStatus, /Check again|<button/);
+  assert.match(offline, /pill wait">Offline</);
+  assert.match(offline, /settle once/);
+
+  const down = frames.get("crew-team-disconnected");
+  const downStatus = down.split("Last activity")[0];
+  assert.match(downStatus, /Disconnected/);
+  assert.match(downStatus, /Can’t reach the Orbyn service/);
+  assert.match(downStatus, /<button class="primary">Check again<\/button>/);
+  assert.match(down, /pill bad">Disconnected</);
+  assert.match(down, /never X-eyed/);
+
+  assert.match(frames.get("bot-motion-handoff"), /Handoff in the vertical strip/);
+  assert.match(frames.get("bot-motion-handoff"), /face rx-handoff-send-down/);
+  assert.match(frames.get("bot-motion-handoff"), /glances right|glances down|glance right|glance down/);
+  assert.match(frames.get("bot-motion-failure"), /class="face failed"/);
+  assert.match(frames.get("bot-motion-failure"), /class="eyes" fill="none" stroke="#fff"/);
+  assert.match(frames.get("bot-motion-failure"), /crew-team-offline/);
+  assert.match(frames.get("bot-motion-reading"), /4 degrees expressive/);
+  assert.doesNotMatch(frames.get("bot-motion-reading"), /Head leans 4 degrees toward the work pane/);
+  assert.match(frames.get("bot-motion-waiting"), /eyes raised 2 px/);
+  assert.match(frames.get("bot-motion-controls"), /halo opacity step \(1 → 0\.55 → 1\)/);
+
+  assert.match(engineering, /@keyframes rx-halo\{0%,100%\{opacity:1\}45%\{opacity:\.55\}\}/);
+  assert.match(engineering, /\.app \.face\.rx-handoff-send-down\{/);
+  assert.match(engineering, /\.app \.face\.alt-glance \.eyes\{transform:translateY\(-4\.5px\) scaleY\(1\.18\)\}/);
+  assert.match(engineering, /\.app \.face\.waiting \.eyes\{transform:translateY\(-2px\) scaleY\(1\.18\)\}/);
+  assert.doesNotMatch(engineering, /\.app \.face\.alt-quiet/);
 });

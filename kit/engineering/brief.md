@@ -1,4 +1,4 @@
-# Orbyn Engineering · Pass 618
+# Orbyn Engineering · Pass 619
 
 Design reference for the rebuilt desktop workspace. These are illustrative states, not a release or verification record. Open [the gallery](../../artifacts/engineer-designs.html), select a frame, and switch Light, Dark or Dim. Replay restarts the active motion example. Reduce motion and the operating system preference both disable movement. Links simulate navigation without sending data or performing operations.
 
@@ -17,6 +17,21 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Quick jump, tray and archive settings | launcher, tray and archive |
 | Separate Crew setup, activity and status hubs | crew-team, crew-setup and inbox |
 | Settings presets and specialist pages | preferences, project-settings and account |
+
+## Pass 619 · Bot-motion reconciliation and Team connection states
+
+Focused reconciliation after W7 implemented Pass 618 against the frames. The design remains the source of truth; the app slice follows from this pass (W7 evidence: bot-motion-round1.md).
+
+| Item | Decision | Frames / tokens | App follow-up |
+|---|---|---|---|
+| Reading lean | 2° subtle and 4° expressive; 2 px shift toward the work; static alternative holds the 4° expressive lean | reading token; motion CSS `--rx-lean`; reading card | Current app gives 2° × 1.45 = 2.9° and 2.9 px. Set expressive reading lean to 4° and 2 px. |
+| Expressive halo | One halo opacity step 1 → 0.55 → 1, opacity only, on assigned, reading, building, waiting, handoff-recipient and verified; none on failure or the handoff sender | `haloStep` per reaction; motion CSS; visible halo on motion cards | Matches W7 implementation. No change. |
+| Waiting durable pose | Attentive pose raises and widens the eyes 2 px; the glance adds 2.5 px; static glance holds 4.5 px | waiting token; `rx-waiting`; `alt-glance`; durable waiting class | Matches W7. No change. |
+| Failure static alternative | Durable X-eyed failed face stays still; a lost-connection row keeps its last-known face (not X-eyed) and the connection row carries recovery | failure token; `face(failed=True)`; `bot-motion-failure` | Matches W7. No change. |
+| Handoff direction | Sender glances right in a horizontal lane and down in the vertical thread strip; recipient perks up; both faces visible only | handoff token; `rx-handoff-send-down`; vertical strip card in `bot-motion-handoff` | Add a direction for handoff (down in the strip) and a downward sender keyframe; keep right in lanes. |
+| Team tab lost connection | New frames `crew-team-offline` and `crew-team-disconnected`. Offline keeps “Offline · Reconnect to refresh sessions”, shows last activity from 10:41 and has no button (the online event refreshes automatically). Disconnected says “Disconnected”, “Can’t reach the Orbyn service”, last activity from 10:41, and offers Check again (checkConnectionNow). Unavailable keeps Retry; Refreshing has no action. Role pills: Offline and Status unavailable use waiting tone; Disconnected uses failed tone; Refreshing uses working tone. | `crew-team-offline`, `crew-team-disconnected` (Run states; also in Crew Motion); `bot-motion-failure` | Add the secondary “Showing last activity from 10:41.” / “Can’t reach the Orbyn service.” copy; map offline and unavailable role pills to waiting in botStatusTone; offline keeps no Check again button; keep Check again for service-down; update the trigger tests. |
+
+Inspect the reactions in [Crew Motion](../../artifacts/crew-motion.html#bot-motion-assigned) and the Team states in [Crew Designs](../../artifacts/crew-designs.html#crew-team-offline). All frames support Light, Dark and Dim; motion frames support Replay and Reduce motion; `bot-motion-controls` and `bot-motion-spec` carry the reconciled durable poses and halo rules. The 66 frames added in Pass 618 keep their ids.
 
 ## Pass 618 · Provider settings, usage, Crew sessions and bot motion
 
@@ -79,7 +94,7 @@ In chat-empty, the plus beside an empty project stays visible without hover. In 
 
 Closing the main desktop window hides it. Quitting checks edited tabs in every checkout, including background sessions. Cancel keeps all buffers open. Save all checks revisions, stops on conflict and preserves unsaved work. Discard applies to the listed edits only. Ordinary browser tabs use the browser’s own leave-page warning.
 
-Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Staff, Builder, Designer, Reviewer, QA and Researcher. Motion is additional information. A visible selected face at 28 px or larger can scan, type or inspect after 400 ms. In the existing Run states frames a handoff lasts 360 ms once per new event and a result settles for 180 ms; the proposed Bot motion reactions set handoff at 420 ms and verified success at 450 ms, to be implemented by the app slice. Waiting, hidden, historical and reduced-motion states stay still. Keep compact faces at 16 or 24 px legible with static expressions and text. Failure stays actionable without shaking or looping.
+Faces use a diamond, block, squircle, shield, hexagon and cloud for Chief of Staff, Builder, Designer, Reviewer, QA and Researcher. Motion is additional information. A visible selected face at 28 px or larger can scan, type or inspect after 400 ms. In the existing Run states frames a handoff lasts 360 ms once per new event and a result settles for 180 ms; the Bot motion reactions set handoff at 420 ms and verified success at 450 ms. Pass 619 aligns durable poses with the app: waiting eyes are raised 2 px and widened, failed faces are X-eyed, reading leans 2° (4° expressive), expressive adds one halo opacity step, and handoff glances right in a lane or down in the vertical strip. Waiting, hidden, historical and reduced-motion states stay still. Keep compact faces at 16 or 24 px legible with static expressions and text. Failure stays actionable without shaking or looping.
 
 Reviews and Issues open the first matching record alongside a persistent 228–292 px queue from 1160 px. Preserve the query, filters, selection and scroll. Clear earlier controls as soon as a selection changes. Accept only the current host, tracker, project, item and request. Below 1160 px, Back restores the queue.
 
