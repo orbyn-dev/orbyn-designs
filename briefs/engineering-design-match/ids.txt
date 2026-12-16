@@ -184,6 +184,7 @@ crew-direct-quote-chief
 crew-direct-attachments
 crew-direct-attachment-unsupported
 crew-direct-attachment-error
+crew-direct-attachment-steer
 crew-direct-offline
 crew-direct-stopped
 crew-direct-edit

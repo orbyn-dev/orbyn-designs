@@ -1442,9 +1442,9 @@ test("Pass 625 syncs direct composer attachments and Chief monitoring notice del
   // Unsupported: file-only bot, exact landed image alert, no image chip, valid file chip, picker still enabled.
   const uns = frames.get("crew-direct-attachment-unsupported");
   for (const text of ["File-only bot · image refused", "U2 · Builder", "supported:true", "kinds:['file']",
-    "Images can’t be sent to U2: This bot's engine can't take image attachments; it receives files as readable paths.",
+    "Images can’t be sent to U2: This bot's engine can't take image attachments; files are delivered as readable paths.",
     "This bot's engine can't take image attachments. Attach files instead, or choose a bot that accepts images.",
-    "This bot's engine can't take image attachments; it receives files as readable paths.",
+    "This bot's engine can't take image attachments; files are delivered as readable paths.",
     "Attachments can’t be sent to {bot}: {reason}", "focus-trace.log", "File · 18 KB",
     "Keep the Escape check in the same fixture.", "Continue U2", "Message U2 directly", "Ask Chief about U2",
     "aria-label=\"Attach files\"", "aria-label=\"Remove focus-trace.log\"", "supported:false", "No fake support",
@@ -1453,7 +1453,7 @@ test("Pass 625 syncs direct composer attachments and Chief monitoring notice del
   }
   assert.doesNotMatch(uns, /keyboard-focus\.png/);
   assert.doesNotMatch(uns, /aria-disabled="true"/);
-  assert.match(uns, /role="alert"><p>Images can’t be sent to U2: This bot's engine can't take image attachments; it receives files as readable paths\.<\/p>/);
+  assert.match(uns, /role="alert"><p>Images can’t be sent to U2: This bot's engine can't take image attachments; files are delivered as readable paths\.<\/p>/);
 
   // Error: service failure chip + Retry/Remove, exact landed alert, send disabled, exact limits/pre-enqueue validation.
   const err = frames.get("crew-direct-attachment-error");
@@ -1485,6 +1485,18 @@ test("Pass 625 syncs direct composer attachments and Chief monitoring notice del
   assert.match(queued, /role="group" aria-label="Attachments on the queued message"[\s\S]*?keyboard-spec\.png/);
   assert.match(queued, /role="group" aria-label="Attachments on this queued message"[\s\S]*?keyboard-spec\.png/);
   assert.match(queued, /data-status="declined"[\s\S]*?role="group" aria-label="Attachments on this message"[\s\S]*?keyboard-spec\.png/);
+
+  // Steer is text-only with attachments: disabled Steer, exact alert, Queue stays enabled, chips/quote/text preserved.
+  const steer = frames.get("crew-direct-attachment-steer");
+  for (const text of ["Attachments can't ride a steer. Send or queue the message instead.", "Steer U2", "Queue for U2", "U2 · Builder",
+    "Working · Shared controls · Last activity 10:43 · Attempt 2", "keyboard-focus.png", "Image · 240 KB", "focus-trace.log", "File · 18 KB",
+    "Keep the Escape check in the same fixture.", "U2 · Builder · 10:41", "attachments_unsupported", "Queue keeps attachment_ids",
+    "Steer U2 disabled", "declined row", "removing the attachments re-enables Steer U2", "server 422", "nothing is silently dropped"]) {
+    assert.ok(steer.includes(text), text);
+  }
+  assert.match(steer, /<button type="button" disabled title="Steer is text-only; send or queue the message instead.">Steer U2<\/button>/);
+  assert.match(steer, /role="alert"><p>Attachments can't ride a steer\. Send or queue the message instead\.<\/p>/);
+  assert.match(steer, /<a class="primary" href="#crew-direct-attachment-steer">Queue for U2<\/a>/);
 
   // Narrow: quote + attachment chips + queued metadata chip fit at 420 px with the paperclip picker reachable.
   const nar = frames.get("crew-direct-narrow");
@@ -1540,12 +1552,12 @@ test("Pass 625 syncs direct composer attachments and Chief monitoring notice del
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
   assert.match(brief, /^# Orbyn Engineering · Pass 625$/m);
   assert.match(brief, /Pass 625 · Round-16 surfaces: direct composer attachments and Chief monitoring notice delivery/);
-  assert.match(brief, /262 Engineering frames/);
+  assert.match(brief, /263 Engineering frames/);
   assert.match(brief, /Status: design ahead/);
-  assert.match(brief, /6 frames are new and 2 are updated/);
+  assert.match(brief, /7 frames are new and 2 are updated/);
   assert.match(brief, /W3’s round-16 per-item workflows/);
   assert.match(brief, /no frame was added for them/);
-  for (const text of ["Attach files", "Images can’t be sent to U2: This bot's engine can't take image attachments; it receives files as readable paths.",
+  for (const text of ["Attach files", "Images can’t be sent to U2: This bot's engine can't take image attachments; files are delivered as readable paths.",
     "This bot's engine can't take image attachments. Attach files instead, or choose a bot that accepts images.",
     "A direct message can carry up to 10 attachments.", "Images can be up to 10 MiB.", "Files can be up to 50 MiB.",
     "Attachments in one direct message can total up to 80 MiB.", "That attachment is not ready.", "DirectBotAttachment",
@@ -1553,19 +1565,20 @@ test("Pass 625 syncs direct composer attachments and Chief monitoring notice del
     "An attachment didn’t upload. Retry or remove it before sending.", "Waiting for attachments to finish uploading…",
     "The service couldn’t store this file.", "Review the attached spec", "Attachments on the queued message",
     "crew_monitoring_notices", "no auto-cancel", "Monitoring notice delivered to Chief", "Monitoring notice cleared",
-    "crew.monitoring", "Chief monitoring notices", "123 bytes · 1 items · included", "Included by Orbyn", "crew-monitoring-context", "Report the resume behaviour", "Completed · Verification unknown · Trace how the event log resumes after reload", "a monitoring notice never starts work beyond the wake that already happened", "Sources 3", "sha256:9f2c4d8a…d7e8",
+    "crew.monitoring", "Chief monitoring notices", "123 bytes · 1 items · included", "Included by Orbyn", "crew-monitoring-context", "crew-direct-attachment-steer", "Attachments can't ride a steer. Send or queue the message instead.", "Report the resume behaviour", "Completed · Verification unknown · Trace how the event log resumes after reload", "a monitoring notice never starts work beyond the wake that already happened", "Sources 3", "sha256:9f2c4d8a…d7e8",
     "Worker Explain", "view.monitoring", "5bc9ecbe3", "SessionMonitoringRecord", "crew-direct-attachments", "crew-monitoring-delivery"]) {
     assert.ok(brief.includes(text), text);
   }
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 262);
+  assert.equal(ids.length, 263);
   for (const id of ["crew-direct-attachments", "crew-direct-attachment-unsupported", "crew-direct-attachment-error",
-    "crew-direct-queued-attachments", "crew-monitoring-delivery", "crew-monitoring-context"]) {
+    "crew-direct-queued-attachments", "crew-direct-attachment-steer", "crew-monitoring-delivery", "crew-monitoring-context"]) {
     assert.ok(ids.includes(id), id);
   }
   const crewGallery = readDesign("artifacts/crew-designs.html");
   assert.match(crewGallery, /id="crew-direct-attachments"/);
   assert.match(crewGallery, /id="crew-monitoring-delivery"/);
   assert.match(crewGallery, /id="crew-monitoring-context"/);
+  assert.match(crewGallery, /id="crew-direct-attachment-steer"/);
   assert.doesNotMatch(crewGallery, /id="crew-direct-attachment-unsupported"[\s\S]{0,200}?Pass 624/);
 });
