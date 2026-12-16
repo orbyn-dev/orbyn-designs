@@ -1495,17 +1495,17 @@ test("Pass 625 syncs direct composer attachments and Chief monitoring notice del
     assert.ok(nar.includes(text), text);
   }
 
-  // Monitoring delivery: Chief-thread SessionPanel "Monitoring record" from view.monitoring + honest copy.
+  // Monitoring delivery + Context: Chief-thread SessionPanel "Monitoring record" (view.monitoring), W11 captures.
   const mon = frames.get("crew-monitoring-delivery");
-  for (const text of ["Monitoring record", "2 records · 1 delivered · 1 cleared", "role=\"complementary\" aria-label=\"Session panel\"",
-    "Chief of Staff · Add approval timeout handling · Shared controls",
-    "Monitoring notice delivered to Chief · Quiet worker · Builder · Shared controls",
-    "No meaningful result, changed artifact or check progress for 6 min. Delivered to the Chief’s run context at 04:40 UTC as data. Nothing was cancelled, stopped or retried; no auto-cancel.",
-    "at 04:40 UTC · delivered 1 · cleared 0 · active 1", "Delivered",
-    "Monitoring notice cleared · Quiet worker · Builder · Shared controls",
+  for (const text of ["Monitoring record", "Monitoring notices", "role=\"complementary\" aria-label=\"Session panel\"",
+    "Explain how the event log resumes · orbyn-engineering · Trace how the event log resumes after reload",
+    "Monitoring notice delivered to Chief · Quiet worker · Builder · Report the resume behaviour",
+    "No meaningful result, changed artifact or check progress for 6 min. Delivered to the Chief’s run context at 10:40 as data. Nothing was cancelled, stopped or retried; no auto-cancel.",
+    "Delivered",
+    "Monitoring notice cleared · Completed · Verification unknown · Trace how the event log resumes after reload",
     "No longer active; Orbyn did not cancel, stop or retry anything. It resolved on its own or through the worker’s progress.",
-    "at 04:46 UTC · delivered 0 · cleared 1 · active 0", "Cleared", "record.note",
-    "Delivered to the Chief’s run context as data. Nothing was cancelled, stopped, restarted or retried; recorded delivery does not prove the model used it.",
+    "Cleared",
+    "Delivered to the Chief’s run context as data. Nothing was cancelled, stopped, restarted or retried; a monitoring notice never starts work beyond the wake that already happened. Recorded delivery does not prove the model used or acted on it.",
     "Behind the record · W5 session read model", "ThreadSessionView.monitoring?: SessionMonitoringRecord[]",
     "SessionMonitoringRecord {at, delivered[], cleared[], active_count, no_side_effects, note}",
     "SessionMonitoringEntry {code, title, reason?, observed_at?}", "SessionMonitoringRecord.ts", "SessionMonitoringEntry.ts", "ThreadSessionView.ts",
@@ -1513,12 +1513,23 @@ test("Pass 625 syncs direct composer attachments and Chief monitoring notice del
     "omitted when empty", "Chief thread only", "no new Activity storage or board", "crew_monitoring_notices trust=\"data\" count=\"1\"",
     "No auto-cancel · honest wording", "No auto-cancel", "does not prove the model used or acted on it",
     "Suppressed still-active notices write no record", "malformed/non-schema-1", "no extra run or enqueue",
-    "Worker Explain can keep W11’s", "reachable review surface for QA/replay"]) {
+    "Worker Explain can keep W11’s", "reachable review surface for QA/replay", "crew-monitoring-context",
+    "Mock sample values from W11", "after Monitoring notices and before Recovery and Deliverables"]) {
     assert.ok(mon.includes(text), text);
   }
-  assert.doesNotMatch(mon, /Reachability caveat|ExplainPanel is currently mounted only|>Stop<\/button>|>Cancel<\/button>/);
+  assert.doesNotMatch(mon, /at 04:40 UTC · delivered|Reachability caveat|ExplainPanel is currently mounted only|>Stop<\/button>|>Cancel<\/button>/);
+  const monCtx = frames.get("crew-monitoring-context");
+  for (const text of ["Chief monitoring notice · Context source", "Context", "Sources 3", "Chief monitoring notices",
+    "sha256:9f2c4d8a…d7e8", "Included by Orbyn", "Orbyn monitoring · 123 bytes · 1 items · included",
+    "AGENTS.md", "Orbyn context", "context.injection", "SessionContext.sources",
+    "Delivered to the Chief’s run context as data. Nothing was cancelled, stopped, restarted or retried; recorded delivery does not prove the model used it.",
+    "spoofed block", "recorded only when a service-written", "no new storage/board", "No auto-cancel",
+    "sources[]", "chief_monitoring_notices", "no contract or TS change"]) {
+    assert.ok(monCtx.includes(text), text);
+  }
+  assert.match(monCtx, /sources\[\]<\/code> row — kind <code>monitoring<\/code>, name <code>chief_monitoring_notices<\/code>/);
   const monFrame = frames.get("crew-monitoring");
-  for (const text of ["Monitoring delivery", "crew-monitoring-delivery", "Delivery to Chief is data, not action",
+  for (const text of ["Monitoring delivery", "crew-monitoring-delivery", "crew-monitoring-context", "Delivery to Chief is data, not action",
     "Monitoring record", "ThreadSessionView.monitoring", "no_side_effects:true",
     "recorded delivery does not prove the model used or acted on it", "Monitoring notice delivered to Chief",
     "Checkpoint requested · U2 · Builder · Shared controls"]) {
@@ -1529,8 +1540,9 @@ test("Pass 625 syncs direct composer attachments and Chief monitoring notice del
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
   assert.match(brief, /^# Orbyn Engineering · Pass 625$/m);
   assert.match(brief, /Pass 625 · Round-16 surfaces: direct composer attachments and Chief monitoring notice delivery/);
-  assert.match(brief, /261 Engineering frames/);
+  assert.match(brief, /262 Engineering frames/);
   assert.match(brief, /Status: design ahead/);
+  assert.match(brief, /6 frames are new and 2 are updated/);
   assert.match(brief, /W3’s round-16 per-item workflows/);
   assert.match(brief, /no frame was added for them/);
   for (const text of ["Attach files", "Images can’t be sent to U2: This bot's engine can't take image attachments; it receives files as readable paths.",
@@ -1541,18 +1553,19 @@ test("Pass 625 syncs direct composer attachments and Chief monitoring notice del
     "An attachment didn’t upload. Retry or remove it before sending.", "Waiting for attachments to finish uploading…",
     "The service couldn’t store this file.", "Review the attached spec", "Attachments on the queued message",
     "crew_monitoring_notices", "no auto-cancel", "Monitoring notice delivered to Chief", "Monitoring notice cleared",
-    "crew.monitoring", "Chief monitoring notices", "123 bytes · 1 items · included", "Included by Orbyn",
+    "crew.monitoring", "Chief monitoring notices", "123 bytes · 1 items · included", "Included by Orbyn", "crew-monitoring-context", "Report the resume behaviour", "Completed · Verification unknown · Trace how the event log resumes after reload", "a monitoring notice never starts work beyond the wake that already happened", "Sources 3", "sha256:9f2c4d8a…d7e8",
     "Worker Explain", "view.monitoring", "5bc9ecbe3", "SessionMonitoringRecord", "crew-direct-attachments", "crew-monitoring-delivery"]) {
     assert.ok(brief.includes(text), text);
   }
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 261);
+  assert.equal(ids.length, 262);
   for (const id of ["crew-direct-attachments", "crew-direct-attachment-unsupported", "crew-direct-attachment-error",
-    "crew-direct-queued-attachments", "crew-monitoring-delivery"]) {
+    "crew-direct-queued-attachments", "crew-monitoring-delivery", "crew-monitoring-context"]) {
     assert.ok(ids.includes(id), id);
   }
   const crewGallery = readDesign("artifacts/crew-designs.html");
   assert.match(crewGallery, /id="crew-direct-attachments"/);
   assert.match(crewGallery, /id="crew-monitoring-delivery"/);
+  assert.match(crewGallery, /id="crew-monitoring-context"/);
   assert.doesNotMatch(crewGallery, /id="crew-direct-attachment-unsupported"[\s\S]{0,200}?Pass 624/);
 });

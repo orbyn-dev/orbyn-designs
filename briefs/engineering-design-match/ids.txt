@@ -209,6 +209,7 @@ crew-job-log-narrow
 verification-evidence
 crew-monitoring
 crew-monitoring-delivery
+crew-monitoring-context
 crew-checkpoint-request
 crew-recovery
 crew-deliverables
