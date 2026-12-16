@@ -1490,13 +1490,14 @@ test("Pass 625 syncs direct composer attachments and Chief monitoring notice del
   const steer = frames.get("crew-direct-attachment-steer");
   for (const text of ["Attachments can't ride a steer. Send or queue the message instead.", "Steer U2", "Queue for U2", "U2 · Builder",
     "Working · Shared controls · Last activity 10:43 · Attempt 2", "keyboard-focus.png", "Image · 240 KB", "focus-trace.log", "File · 18 KB",
-    "Keep the Escape check in the same fixture.", "U2 · Builder · 10:41", "attachments_unsupported", "Queue keeps attachment_ids",
-    "Steer U2 disabled", "declined row", "removing the attachments re-enables Steer U2", "server 422", "nothing is silently dropped"]) {
+    "Keep the Escape check in the same fixture.", "U2 · Builder · 10:41", "attachments_unsupported", "Working · steer the running turn or queue behind it.",
+    "Direct to U2 · sends once · no Chief turn", "Enter: Steer U2 · Queue explicit · Stop separate", "Attachments stay in this direct draft; changing the recipient never moves them.",
+    "declined row", "removing the attachments re-enables Steer U2", "server 422", "nothing is silently dropped"]) {
     assert.ok(steer.includes(text), text);
   }
   assert.match(steer, /<button type="button" disabled title="Steer is text-only; send or queue the message instead.">Steer U2<\/button>/);
   assert.match(steer, /role="alert"><p>Attachments can't ride a steer\. Send or queue the message instead\.<\/p>/);
-  assert.match(steer, /<a class="primary" href="#crew-direct-attachment-steer">Queue for U2<\/a>/);
+  assert.match(steer, /<a class="" href="#crew-direct-attachment-steer">Queue for U2<\/a>/);
 
   // Narrow: quote + attachment chips + queued metadata chip fit at 420 px with the paperclip picker reachable.
   const nar = frames.get("crew-direct-narrow");
