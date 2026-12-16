@@ -267,6 +267,22 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `provider-readiness-shared` | [One readiness record](../../artifacts/engineer-designs.html#provider-readiness-shared) | Settings, Crew setup and the chat picker read the same readiness record per executable, profile, account and host. Every surface shows the same failure, timestamp, capability and next action; one in-flight probe is shared. |
 | `provider-narrow` | [Antigravity · Narrow](../../artifacts/engineer-designs.html#provider-narrow) | Narrow layout keeps the first failing step, the required action and role capabilities reachable. Tabs scroll in one row; readiness steps and facts stack; nothing clips or scrolls sideways. |
 
+## Usage · Pass 617
+
+| Frame | View | Interaction |
+|---|---|---|
+| `usage-overview` | [Usage](../../artifacts/engineer-designs.html#usage-overview) | Measured tokens from request-level evidence, with cache reads, reasoning and unknown splits shown honestly. Separate from cost, limits, account billing and the composer context meter. |
+| `usage-session` | [Usage · Session](../../artifacts/engineer-designs.html#usage-session) | Per-agent and per-session readings with context occupancy separated from cumulative usage. Unknown and measured zero stay distinct; Crew usage is never double-billed. Session cumulative usage is not the cost of one attempt. |
+| `usage-cost` | [Usage · Cost](../../artifacts/engineer-designs.html#usage-cost) | Measured tokens and estimated cost are separate readings. Prefer the request-reported charge; otherwise apply a versioned rate card and show provenance. Zero charge is different from missing pricing; currencies stay separate. |
+| `usage-limits` | [Usage · Limits](../../artifacts/engineer-designs.html#usage-limits) | Subscription and model quota windows with remaining amount, reset time, reporting window and source. Reuse the existing limits row pattern; never derive limits from token totals, never convert them into spend, and never show zero for a route that did not report. |
+| `usage-limits-providers` | [Usage · Limits · Other providers](../../artifacts/engineer-designs.html#usage-limits-providers) | Limits for providers beyond Claude and Codex: OpenCode’s reported allowance, Antigravity quota where reported, and explicit Not reported, Unavailable or Unknown states for Pi, DeepSeek direct API and limited adapters. |
+| `usage-billing` | [Usage · Account billing](../../artifacts/engineer-designs.html#usage-billing) | Provider-reported charges over the provider’s own window, reconciled against local records. Unmatched external use, delayed data and overlapping sources are shown separately; never added to local estimates or allocated to a bot. |
+| `usage-coverage` | [Usage · Coverage](../../artifacts/engineer-designs.html#usage-coverage) | Coverage and partial history: what is measured, what is an estimate, what is unknown or unavailable, and how imports, overlapping sources, changed rates and interrupted calls are handled without rewriting history. |
+| `usage-loading` | [Usage · Refreshing](../../artifacts/engineer-designs.html#usage-loading) | One in-flight request per source; last good values and timestamps stay visible; limits placeholder rows appear after 400 ms; nothing is inferred as zero while loading. |
+| `usage-error` | [Usage · Partial refresh failed](../../artifacts/engineer-designs.html#usage-error) | Keep last good values, timestamps and the answered sources when one source fails. Show stale state and a specific recovery, never zeros or a blank page. |
+| `usage-overview-narrow` | [Usage · Narrow](../../artifacts/engineer-designs.html#usage-overview-narrow) | Narrow layout: tiles stack two across, long model labels wrap before the value, tabs scroll in one row, and no content clips or scrolls sideways. |
+| `chat-context-usage` | [Session stats and context meter](../../artifacts/engineer-designs.html#chat-context-usage) | The composer carries two different readings: current context occupancy for the next request and cumulative session usage. The session stats footer follows the selected session. Neither is spend, and neither replaces the Usage page. |
+
 ## Futures · Pass 617
 
 | Frame | View | Interaction |

@@ -5,6 +5,7 @@ import json
 import re
 from engineering.quality import quality_frames
 from engineering.providers import provider_frames
+from engineering.usage import usage_frames
 from engineering.triage import triage
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -773,6 +774,8 @@ def screens():
         crew(key,title,"Open the supporting record from Activity and return to the same run.",content)
     provider_frames(add=add, panel=panel, link=link, glyph=glyph, face=face, line=line, box=box,
                     controls=controls, code_lines=code_lines, field=field, icon=icon)
+    usage_frames(add=add, panel=panel, link=link, glyph=glyph, face=face, line=line, box=box,
+                 controls=controls, chat=chat, icon=icon)
     futures(view)
 
 
@@ -868,7 +871,7 @@ def main():
     screens()
     quality_frames(add, chat, chat_nav, panel, link, glyph, face, line, box, controls, code_lines, icon)
     build("engineer-designs", "Orbyn Engineering")
-    build("engineer-designs-2", "Work and preferences", GROUPS["Work"] + GROUPS["Settings"] + GROUPS["Specialists"] + GROUPS["Desktop quality"] + GROUPS["Providers"])
+    build("engineer-designs-2", "Work and preferences", GROUPS["Work"] + GROUPS["Settings"] + GROUPS["Specialists"] + GROUPS["Desktop quality"] + GROUPS["Providers"] + GROUPS["Usage"])
     build("engineering-phase-0", "Startup and recovery", GROUPS["Startup"])
     build("crew-designs", "Project Crew", GROUPS["Crew"] + GROUPS["Futures"] + GROUPS["Run states"] + ["chat-approval", "chat-chief-context", "chat-chief-narrow", "crew-setup-narrow", "crew-evidence-missing"] + [key for key in FRAMES if key.startswith("inbox")])
     build("crew-motion", "Engineering motion", ["launch","chat-solo","chat-live","chat-approval","chat-restored","chat-complete","crew-bots"] + GROUPS["Run states"] + GROUPS["Panels"])
