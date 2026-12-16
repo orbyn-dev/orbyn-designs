@@ -960,6 +960,171 @@ section.frame{display:flex;flex-direction:column;gap:12px;scroll-margin-top:24px
 .pn-empty h2{font-size:16px;font-weight:500;line-height:22px;margin:0;color:var(--t1)}
 .pn-empty p{margin:0;font-size:13px;line-height:19px;color:var(--t3);max-width:30ch}
 .pn-empty .btn{margin-top:4px;height:32px}
+/* ===== Pass 622: Settings and account/auth (nf-5) ===== */
+.app.auth{background:var(--sidebar)}
+.auth-lights{position:absolute;top:14px;left:16px;z-index:2}
+.auth-wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px 16px;overflow:hidden}
+.pub{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;max-width:620px}
+.pub-eyebrow{font-family:var(--mono);font-size:11px;line-height:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);margin:0}
+.pub h1{font-size:30px;font-weight:500;line-height:38px;letter-spacing:-.02em;margin:0;color:var(--t1)}
+.pub p{font-size:14px;line-height:21px;color:var(--t3);margin:0;max-width:48ch}
+.pub-actions{display:flex;align-items:center;gap:8px;margin-top:2px}
+.pub-actions .btn,.pub-actions .ghost{height:36px;padding:0 16px;font-size:13px}
+.pub-actions .ghost{color:var(--t2)}
+.st-split{flex:1;min-height:0;display:grid;grid-template-columns:200px minmax(0,1fr);overflow:hidden}
+.st-time{display:inline-flex;align-items:center;justify-content:center;height:30px;min-width:58px;padding:0 8px;border-radius:8px;border:1px solid var(--btn-border);background:var(--main);font-family:var(--mono);font-size:11.5px;color:var(--t1)}
+.toggle.dim{opacity:.55}
+.st-nav{display:flex;flex-direction:column;gap:2px;padding:14px 12px 16px 24px;overflow:hidden}
+.st-nav .search-pill{margin:0 0 8px;width:auto}
+.st-nav .nav-item{min-height:32px;padding:0 10px;border-radius:8px;gap:8px}
+.st-nav .nav-item .ic{flex:none}
+.st-main{min-width:0;overflow:hidden;padding:14px 24px 16px 14px}
+.st-title{font-size:18px;font-weight:500;line-height:24px;letter-spacing:-.01em;margin:0 0 8px;color:var(--t1)}
+.st-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:500;line-height:18px;color:var(--t1);padding:12px 0 6px}
+.st-h span{font-size:11.5px;font-weight:400;color:var(--t3)}
+.st-card{background:var(--sunken);border-radius:12px;padding:0 14px}
+.st-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;border-bottom:1px solid var(--line);font-size:13px;color:var(--t2)}
+.st-row:last-child{border-bottom:0}
+.st-row .lbl{min-width:0;color:var(--t2)}
+.st-row .lbl small{display:block;font-size:11.5px;line-height:16px;color:var(--t3);margin-top:2px}
+.st-row .val{display:inline-flex;align-items:center;gap:6px;flex:none;font-size:13px;font-weight:500;color:var(--t1);text-align:right;white-space:nowrap}
+.st-row .val .t3{color:var(--t3);font-weight:400}
+.st-row .val.red{color:var(--danger)}
+.st-row .val .ghost{height:28px;padding:0 10px;font-size:12.5px;font-weight:500;color:var(--t2)}
+.st-row .val a{color:inherit;text-decoration:none}
+.st-note{font-size:12px;line-height:17px;color:var(--t3);margin:8px 0 0}
+.st-note.right{text-align:right;margin-top:10px}
+.st-actions{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.st-actions .grow{flex:1}
+.st-actions .btn,.st-actions .ghost{height:32px}
+.st-banner{display:flex;align-items:center;gap:8px;margin:8px 24px 0;padding:9px 12px;border-radius:12px;background:var(--warn-soft);color:var(--warn-text);font-size:12.5px;line-height:18px;flex:none}
+.st-banner .bd{width:7px;height:7px;border-radius:999px;background:var(--amber-solid);flex:none}
+.st-banner b{font-weight:500;color:var(--t1)}
+.st-banner .end{margin-left:auto;display:inline-flex;align-items:center;gap:6px;flex:none}
+.st-banner .btn,.st-banner .ghost{height:28px;padding:0 10px;font-size:12.5px}
+.st-pill{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;background:var(--chip);color:var(--t2);font-size:12px;font-weight:500;white-space:nowrap}
+.st-pill.on{background:var(--selected);color:var(--t1)}
+.st-link{background:none;border:0;padding:0;font:inherit;font-size:12px;line-height:18px;color:var(--t2);text-decoration:underline;text-underline-offset:2px;text-align:left}
+.cal-item{border-bottom:1px solid var(--line)}
+.cal-item:last-child{border-bottom:0}
+.cal-item .st-row{min-height:42px;border-bottom:0}
+.cal-l{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.cal-l .sw{width:8px;height:8px;border-radius:999px;flex:none}
+.cal-l b{font-weight:500;color:var(--t1);font-size:13px}
+.cal-l .sub{font-size:11.5px;color:var(--t3);margin-left:2px}
+.cal-r{display:inline-flex;align-items:center;gap:10px;flex:none}
+.cal-dots{display:inline-flex;align-items:center;gap:5px}
+.cal-dot{width:14px;height:14px;border-radius:999px;border:0;padding:0;flex:none}
+.cal-dot.on{box-shadow:0 0 0 2px var(--sunken),0 0 0 3.5px var(--t1)}
+.cal-feed{font-size:11.5px;line-height:16px;color:var(--t3);padding:0 0 8px}
+.cal-feed.err{color:var(--danger)}
+.tg-add{display:flex;align-items:center;gap:8px;background:var(--sunken);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.tg-fld{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.tg-fld .ac-field{height:34px;background:var(--main)}
+.tg-fld .ac-field.err{border-color:var(--danger-border)}
+.tg-sw{display:inline-flex;align-items:center;gap:5px;flex:none}
+.tg-sw button{width:16px;height:16px;border-radius:999px;border:0;padding:0;flex:none}
+.tg-sw button.on{box-shadow:0 0 0 2px var(--sunken),0 0 0 3.5px var(--t1)}
+.tg-add .btn{height:34px;padding:0 14px}
+.tg-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;border-bottom:1px solid var(--line);font-size:13px}
+.tg-row:last-child{border-bottom:0}
+.tg-name{display:inline-flex;align-items:center;gap:8px;min-width:0;color:var(--t1)}
+.tg-name .dot{width:8px;height:8px;border-radius:999px;flex:none}
+.tg-name b{font-weight:500}
+.tg-actions{display:inline-flex;align-items:center;gap:12px;flex:none;font-size:12px}
+.tg-actions .count{color:var(--t3)}
+.tg-gone{color:var(--t3)}
+.pv-head{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--t1);flex-wrap:wrap}
+.pv-head>.ic{color:var(--t3)}
+.pv-head .ac-st{margin-left:auto}
+.pv-text{font-size:12.5px;line-height:18px;color:var(--t2);margin:0}
+.pv-text .t3{color:var(--t3)}
+.pv-adv{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;color:var(--t3);font-size:12.5px;line-height:18px}
+.pv-adv b{font-weight:500;color:var(--t3);display:flex;align-items:center;gap:6px}
+.pv-adv small{display:block;font-size:11.5px;line-height:16px;color:var(--t3);margin-top:2px}
+.pv-radio{width:15px;height:15px;border-radius:999px;border:1.5px solid var(--line-strong);flex:none;margin-top:2px}
+.ac-card{width:360px;max-width:100%;background:var(--main);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-sheet);padding:24px;display:flex;flex-direction:column;gap:12px;position:relative;z-index:31}
+.ac-card.w420{width:420px}
+.ac-card.w440{width:440px}
+.ac-title{font-size:18px;font-weight:500;line-height:24px;letter-spacing:-.01em;margin:0;color:var(--t1)}
+.ac-form{display:flex;flex-direction:column;gap:6px}
+.ac-label{font-size:12px;font-weight:500;line-height:16px;color:var(--t2)}
+.ac-field{height:36px;display:flex;align-items:center;padding:0 12px;border-radius:10px;border:1px solid var(--btn-border);background:var(--main);font-size:13px;color:var(--t1);gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac-field.empty{color:var(--t3)}
+.ac-field.err{border-color:var(--danger-border)}
+.ac-field.mono{font-family:var(--mono);letter-spacing:.06em;font-size:13px}
+.app .ac-btn{height:36px;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;background:var(--primary);color:var(--on-accent);font-size:13px;font-weight:500;border:0;flex:none}
+.app .ac-btn.off{background:var(--selected);color:var(--t3)}
+.ac-passkey{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:10px;background:var(--sunken);flex:none}
+.ac-passkey>.ic{color:var(--t3);margin-top:2px}
+.ac-passkey .t{display:flex;align-items:center;gap:6px;font-size:12.5px;line-height:17px;font-weight:500;color:var(--t2);flex-wrap:wrap}
+.ac-passkey .n{display:block;font-size:11.5px;line-height:16px;color:var(--t3);margin-top:1px}
+.ac-step{display:flex;flex-direction:column;gap:6px}
+.ac-bars{display:flex;gap:4px}
+.ac-bars i{width:22px;height:3px;border-radius:2px;background:var(--line-strong)}
+.ac-bars i.on{background:var(--t1)}
+.ac-step small{font-size:12px;line-height:16px;color:var(--t3)}
+.ac-st{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:999px;background:var(--sunken);font-size:11.5px;font-weight:500;color:var(--t1);align-self:flex-start;flex:none}
+.ac-st i{width:6px;height:6px;border-radius:999px;background:var(--t1);flex:none}
+.ac-st.warn{background:var(--warn-soft);color:var(--warn-text)}
+.ac-st.warn i{background:var(--amber-solid)}
+.ac-st.err{background:var(--danger-soft);color:var(--danger)}
+.ac-st.err i{background:var(--danger)}
+.ac-st.neutral{color:var(--t2)}
+.ac-st.neutral i{background:var(--t3)}
+.ac-link{background:none;border:0;padding:0;font:inherit;font-size:12.5px;line-height:18px;color:var(--t1);text-decoration:underline;text-underline-offset:2px;text-align:left}
+.ac-link.quiet{color:var(--t3)}
+.ac-sep{color:var(--t3)}
+.app.phone .ac-sep{display:none}
+.app.phone .ac-row .ac-link:last-child{display:block;margin-top:2px}
+.ac-note{font-size:12px;line-height:17px;color:var(--t3);margin:0}
+.ac-error{font-size:12px;line-height:16px;color:var(--danger);margin:0}
+.ac-links{display:flex;flex-direction:column;gap:7px;align-items:flex-start}
+.ac-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;line-height:18px;color:var(--t2)}
+.ac-code{display:flex;align-items:center;justify-content:center;height:48px;border-radius:10px;border:1px solid var(--line-strong);background:var(--main);font-family:var(--mono);font-size:20px;letter-spacing:.12em;color:var(--t1);flex:none}
+.ac-bigcode{font-family:var(--mono);font-size:28px;line-height:36px;letter-spacing:.22em;color:var(--t1);text-align:center;padding:8px 0 4px}
+.ac-options{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ac-option{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:10px;background:var(--sunken);font-size:12.5px;line-height:18px;color:var(--t2)}
+.ac-option>.ic{color:var(--t3);flex:none;margin-top:2px}
+.ac-option b{font-weight:500;color:var(--t1)}
+.ac-option small{display:block;font-size:11.5px;line-height:16px;color:var(--t3);margin-top:2px}
+.ac-alert{width:24px;height:24px;border-radius:999px;display:grid;place-items:center;background:var(--danger-soft);color:var(--danger);flex:none}
+.ac-alert .ic{width:14px;height:14px}
+.ac-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:2px}
+.ac-actions .btn{height:32px}
+.ac-actions .grow{flex:1}
+.ac-choices{display:flex;flex-direction:column;gap:6px}
+.ac-choice{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--main);color:var(--t1)}
+.ac-choice.on{box-shadow:inset 0 0 0 1.5px var(--t1);border-color:transparent}
+.ac-choice .radio{width:15px;height:15px;border-radius:999px;border:1.5px solid var(--line-strong);flex:none;margin-top:2px;position:relative}
+.ac-choice.on .radio{border-color:var(--t1)}
+.ac-choice.on .radio::after{content:"";position:absolute;inset:3px;border-radius:999px;background:var(--t1)}
+.ac-choice .tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ac-choice b{font-size:13px;font-weight:500;line-height:18px}
+.ac-choice small{font-size:12px;line-height:16px;color:var(--t3)}
+.ac-warnline{display:flex;align-items:flex-start;gap:7px;font-size:12px;line-height:17px;color:var(--t3);margin:0}
+.ac-warnline .ic{color:var(--warn-text);flex:none;margin-top:2px}
+.ac-support{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;line-height:16px;color:var(--t3);margin-top:2px}
+.ac-support a{color:var(--t2);text-decoration:underline;text-underline-offset:2px}
+.ac-dl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;line-height:17px;color:var(--t3)}
+.ps-body{padding:0 16px 16px;overflow:hidden;flex:none}
+.ps-catrow{display:flex;align-items:center;justify-content:space-between;gap:8px;height:44px;padding:0 12px;border-radius:12px;background:var(--sunken);font-size:13px;color:var(--t1);margin-bottom:10px}
+.ps-catrow .lbl{color:var(--t3);font-size:12.5px}
+.ps-catrow .val{display:inline-flex;align-items:center;gap:4px;font-weight:500}
+.ps-catrow .val .ic{color:var(--t3)}
+.ps-cats{display:flex;flex-direction:column;padding:0 16px;flex:none}
+.ps-cat{display:flex;align-items:center;gap:8px;min-height:44px;border-bottom:1px solid var(--line);font-size:14px;color:var(--t1)}
+.ps-cat .ic{color:var(--t3);flex:none}
+.ps-cat .lbl{flex:1;min-width:0}
+.ps-cat .chev{color:var(--t3);flex:none}
+.ps-cat.on .lbl{font-weight:500}
+.ps-cat.on .chev{color:var(--t1)}
+.ps-body .st-card{border-radius:12px}
+.ps-body .st-row{min-height:48px}
+.ps-body .st-row .lbl small{font-size:12px}
+.ps-body .st-note{font-size:12px}
+.auth-phone{flex:1;display:flex;align-items:center;justify-content:center;padding:16px;overflow:hidden}
+.auth-phone .ac-card{width:358px;max-width:100%}
 </style>
 </head>
 <body>
@@ -993,14 +1158,20 @@ section.frame{display:flex;flex-direction:column;gap:12px;scroll-margin-top:24px
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></symbol>
   <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M15 6L9 12L15 18"/></symbol>
   <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9 6L15 12L9 18"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M16 8A4 4 0 1 1 8 8A4 4 0 1 1 16 8M4.5 20C4.5 16.4 7.9 14 12 14S19.5 16.4 19.5 20"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 3A9 9 0 1 1 12 21A9 9 0 1 1 12 3M12 7V12L15.5 14"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4H11L20 13L13 20ZM7 7.5H7.1"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3L20 6V11C20 16 16.5 19.5 12 21C7.5 19.5 4 16 4 11V6ZM9 12L11 14L15 10"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><path d="M15 9A4 4 0 1 1 7 9A4 4 0 1 1 15 9M11.8 11.8L20 20M16.8 16.8L18.8 14.8M14.3 14.3L16.3 12.3"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4V15M7 11L12 16L17 11M5 20H19"/></symbol>
 </svg>
 
 <div class="wrap">
   <header class="masthead">
     <div>
-      <p class="eyebrow">Orbyn Planner · Native feel · Pass 618–621</p>
+      <p class="eyebrow">Orbyn Planner · Native feel · Pass 618–622</p>
       <h1>Planner, in the native shell</h1>
-      <p class="lede">Planner native feel in four slices: the shell, shared controls, Lists and Today (Pass 618), the Tasks surfaces and the remaining Today states (Pass 619), the Calendar (Pass 620), and Projects, Completed, Notifications, Search, First run and the phone gaps (Pass 621), drawn on the Engineering native-feel baseline. Every frame follows the theme switch. Sample data; links do not navigate and nothing is sent.</p>
+      <p class="lede">Planner native feel in five slices: the shell, shared controls, Lists and Today (Pass 618), the Tasks surfaces and the remaining Today states (Pass 619), the Calendar (Pass 620), Projects, Completed, Notifications, Search, First run and the phone gaps (Pass 621), and Settings with the account and auth screens (Pass 622), drawn on the Engineering native-feel baseline. Every frame follows the theme switch. Sample data; links do not navigate and nothing is sent.</p>
     </div>
     <div class="theme"><span>Theme</span><div class="seg" role="group" aria-label="Theme" id="th">
       <button type="button" data-v="light" aria-pressed="true">Light</button>
@@ -1085,6 +1256,35 @@ section.frame{display:flex;flex-direction:column;gap:12px;scroll-margin-top:24px
     <li><a href="#nf-phone-task-panel">Phone task panel <code>nf-phone-task-panel</code></a></li>
     <li><a href="#nf-phone-lists-offline">Phone Lists offline <code>nf-phone-lists-offline</code></a></li>
     <li><a href="#nf-phone-lists-empty">Phone Lists empty <code>nf-phone-lists-empty</code></a></li>
+  </ul>
+  <ul class="index index-new" aria-label="Pass 622 frames">
+    <li><a href="#nf-settings-planning">Settings · Planning <code>nf-settings-planning</code></a></li>
+    <li><a href="#nf-settings-account">Settings · Account <code>nf-settings-account</code></a></li>
+    <li><a href="#nf-settings-account-local">Settings · Account, this device only <code>nf-settings-account-local</code></a></li>
+    <li><a href="#nf-settings-notifications">Settings · Notifications <code>nf-settings-notifications</code></a></li>
+    <li><a href="#nf-settings-notifications-blocked">Settings · Notifications blocked <code>nf-settings-notifications-blocked</code></a></li>
+    <li><a href="#nf-settings-connected-apps">Settings · Connected apps <code>nf-settings-connected-apps</code></a></li>
+    <li><a href="#nf-settings-calendars">Settings · Calendars <code>nf-settings-calendars</code></a></li>
+    <li><a href="#nf-settings-tags">Settings · Tags <code>nf-settings-tags</code></a></li>
+    <li><a href="#nf-settings-tags-error">Settings · Tags name taken <code>nf-settings-tags-error</code></a></li>
+    <li><a href="#nf-settings-privacy">Settings · Privacy <code>nf-settings-privacy</code></a></li>
+    <li><a href="#nf-settings-privacy-deletion">Settings · Privacy, deletion scheduled <code>nf-settings-privacy-deletion</code></a></li>
+    <li><a href="#nf-settings-export">Export your data <code>nf-settings-export</code></a></li>
+    <li><a href="#nf-settings-sign-out">Sign out <code>nf-settings-sign-out</code></a></li>
+    <li><a href="#nf-auth-landing">Landing <code>nf-auth-landing</code></a></li>
+    <li><a href="#nf-auth-invite">Create account · Invite <code>nf-auth-invite</code></a></li>
+    <li><a href="#nf-auth-sign-up">Create account · Email and password <code>nf-auth-sign-up</code></a></li>
+    <li><a href="#nf-auth-check-email">Create account · Check email <code>nf-auth-check-email</code></a></li>
+    <li><a href="#nf-auth-sign-in">Sign in <code>nf-auth-sign-in</code></a></li>
+    <li><a href="#nf-auth-two-factor">Two-factor code <code>nf-auth-two-factor</code></a></li>
+    <li><a href="#nf-auth-cant-sign-in">Can’t sign in? <code>nf-auth-cant-sign-in</code></a></li>
+    <li><a href="#nf-auth-start-over">Start over <code>nf-auth-start-over</code></a></li>
+    <li><a href="#nf-auth-deleted-account">This account was deleted <code>nf-auth-deleted-account</code></a></li>
+    <li><a href="#nf-auth-approve-device">Approve this device <code>nf-auth-approve-device</code></a></li>
+    <li><a href="#nf-auth-device-data-offer">Add this device’s planner? <code>nf-auth-device-data-offer</code></a></li>
+    <li><a href="#nf-phone-settings">Phone Settings <code>nf-phone-settings</code></a></li>
+    <li><a href="#nf-phone-settings-planning">Phone Settings · Planning <code>nf-phone-settings-planning</code></a></li>
+    <li><a href="#nf-phone-sign-in">Phone Sign in <code>nf-phone-sign-in</code></a></li>
   </ul>
   </nav>
 
@@ -6795,10 +6995,1265 @@ section.frame{display:flex;flex-direction:column;gap:12px;scroll-margin-top:24px
       </div>
     </section>
 
+    <section class="frame" id="nf-settings-planning">
+      <div class="frame-head"><h2>Settings · Planning</h2><span class="fid">nf-settings-planning · 1160 × 700</span></div>
+      <p class="note">Settings inside the native shell. The shell top row keeps the sync pill only (Settings has no page action); the sidebar keeps its normal navigation with Settings active in the footer. The page is a two-column split: the category column on the left (Find a setting, then Account, Planning, Notifications, Connected apps, Calendars, Tags, Privacy) and the chosen category on the right. Planning has the current shipped rows only: Your week (Week starts on, Days in the week view) and Appearance (Theme, Dark theme, which names both Dark and Dim while the menu marks the choice); the quiet note under it is the shipped InstallHint on the web. Old frames had Working days, Day starts and a Defaults group marked Planned — those are not in the current page. Rows are 44 px on soft cards with hairlines; a row value opens a 14 px popover (not drawn).</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><span class="count">4</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="pg">
+
+            <div class="st-split">
+            <div class="st-nav">
+              <button class="search-pill" type="button" aria-label="Find a setting"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Find a setting</span></button>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span class="lbl">Account</span></span>
+              <span class="nav-item on"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="lbl">Planning</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><span class="lbl">Connected apps</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendars</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg><span class="lbl">Tags</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span class="lbl">Privacy</span></span>
+            </div>
+              <div class="st-main">
+                <h1 class="st-title">Planning</h1>
+                <div class="st-h">Your week<span></span></div>
+                <div class="st-card">
+                  <div class="st-row"><span class="lbl">Week starts on</span><span class="val">Monday</span></div>
+                  <div class="st-row"><span class="lbl">Days in the week view</span><span class="val">7 days</span></div>
+                </div>
+                <div class="st-h">Appearance<span></span></div>
+                <div class="st-card">
+                  <div class="st-row"><span class="lbl">Theme</span><span class="val">Light</span></div>
+                  <div class="st-row"><span class="lbl">Dark theme</span><span class="val">Dark · Dim</span></div>
+                </div>
+                <p class="st-note">Orbyn Planner is coming as a desktop app. Until then it works in any modern browser, and your planner stays on this device.</p>
+              </div>
+            </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-settings-account">
+      <div class="frame-head"><h2>Settings · Account</h2><span class="fid">nf-settings-account · 1160 × 700</span></div>
+      <p class="note">Settings · Account, signed in. Planner keeps the local profile and session in-app: Name, Email, and This device with its sync state (<b>Synced now · local planner copy stays on this device.</b>) and a soft <b>Sign out</b>. Everything account-wide is handed off to Orbyn Account: <b>Devices</b> (<b>3 trusted devices across Orbyn</b>) and <b>Two-factor authentication</b> (<b>Authenticator app, passkeys and recovery codes</b>), each with <b>Manage in Orbyn Account ↗</b> opening account.orbyn.dev; the note names the sign-in and sign-up addresses there. Below, the Sync section shows where sync stands (<b>Synced · 3 devices</b>, <b>Last synced 09:30 · Live</b>) with <b>Sync now</b>; the other sync states and notes (offline, waiting for keys, quarantined, failed) are shipped and not drawn. The old Password / change-password rows and Sign out everywhere are not in the current Account page (password changes and sign-out everywhere live in Orbyn Account).</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><span class="count">4</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="pg">
+
+            <div class="st-split">
+            <div class="st-nav">
+              <button class="search-pill" type="button" aria-label="Find a setting"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Find a setting</span></button>
+              <span class="nav-item on"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span class="lbl">Account</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="lbl">Planning</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><span class="lbl">Connected apps</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendars</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg><span class="lbl">Tags</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span class="lbl">Privacy</span></span>
+            </div>
+              <div class="st-main">
+                <h1 class="st-title">Account</h1>
+                <div class="st-card">
+                  <div class="st-row"><span class="lbl">Name</span><span class="val">Sam Arden</span></div>
+                  <div class="st-row"><span class="lbl">Email</span><span class="val">sam@example.test</span></div>
+                  <div class="st-row"><span class="lbl">This device<small>Synced now · local planner copy stays on this device.</small></span><span class="val"><button class="btn ghost sm" type="button">Sign out</button></span></div>
+                </div>
+                <div class="st-h">Orbyn Account<span>account.orbyn.dev</span></div>
+                <div class="st-card">
+                  <div class="st-row"><span class="lbl">Devices<small>3 trusted devices across Orbyn</small></span><span class="val">Manage in Orbyn Account ↗</span></div>
+                  <div class="st-row"><span class="lbl">Two-factor authentication<small>Authenticator app, passkeys and recovery codes</small></span><span class="val">Manage in Orbyn Account ↗</span></div>
+                </div>
+                <p class="st-note">Orbyn Account handles sign-in (account.orbyn.dev/sign-in ↗) and creating an account (account.orbyn.dev/sign-up ↗).</p>
+                <div class="st-h">Sync<span></span></div>
+                <div class="st-card" style="padding:12px 14px;display:flex;flex-direction:column;gap:6px">
+                  <span role="status" style="font-size:13px;color:var(--t1)">Synced · 3 devices</span>
+                  <span class="t3" style="font-size:12px;color:var(--t3)">Last synced 09:30 · Live</span>
+                  <div><button class="btn ghost sm" type="button">Sync now</button></div>
+                </div>
+              </div>
+            </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-settings-account-local">
+      <div class="frame-head"><h2>Settings · Account, this device only</h2><span class="fid">nf-settings-account-local · 1160 × 700</span></div>
+      <p class="note">Settings · Account on a planner with no account: a soft card says <b>This device only</b> and <b>Your planner is saved on this device. An account keeps it on your other devices too.</b>, with a ghost <b>Create an account</b> and the primary <b>Sign in</b> beneath it. There is no Sign out, no Orbyn Account rows and no Sync section (nothing syncs). Create an account and Sign in open the auth screens over the planner (the overlay uses “Back to the planner” in place of “Use without an account”). The old frame’s separate “Use without an account” / local sign-in line is the same state; the current copy is above.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill">On this device</span>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><span class="count">4</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="pg">
+
+            <div class="st-split">
+            <div class="st-nav">
+              <button class="search-pill" type="button" aria-label="Find a setting"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Find a setting</span></button>
+              <span class="nav-item on"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span class="lbl">Account</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="lbl">Planning</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><span class="lbl">Connected apps</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendars</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg><span class="lbl">Tags</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span class="lbl">Privacy</span></span>
+            </div>
+              <div class="st-main">
+                <h1 class="st-title">Account</h1>
+                <div class="st-card" style="padding:14px;display:flex;flex-direction:column;gap:6px">
+                  <b style="font-size:13px;font-weight:500;color:var(--t1)">This device only</b>
+                  <span class="t3" style="font-size:12.5px;line-height:18px">Your planner is saved on this device. An account keeps it on your other devices too.</span>
+                </div>
+                <div class="st-actions" style="margin-top:12px"><button class="btn ghost" type="button">Create an account</button><button class="btn" type="button">Sign in</button></div>
+              </div>
+            </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-settings-notifications">
+      <div class="frame-head"><h2>Settings · Notifications</h2><span class="fid">nf-settings-notifications · 1160 × 700</span></div>
+      <p class="note">Settings · Notifications. Under the heading, <b>Reminders</b> is a soft card: <b>Remind me about tasks</b> with its browser permission (<b>Allowed in this browser</b> and the switch on, <b>On this device. Turning it on asks your browser for permission.</b>); then the three Planned rows (<b>Server push and email reminders</b>, <b>When someone changes a shared list</b>, <b>Daily summary email</b>), each <b>Planned</b> / <b>Not available yet.</b>; and the shipped line <b>Reminders only work while Orbyn Planner is open in a browser tab.</b> <b>Quiet hours</b> shows From 22:00 and Until 07:00 with the Allow reminders during quiet hours switch off (the default quiet window is 22:00–07:00). Sample uses the current en-GB defaults; the permission is a browser state, not a fixture.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><span class="count">4</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="pg">
+
+            <div class="st-split">
+            <div class="st-nav">
+              <button class="search-pill" type="button" aria-label="Find a setting"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Find a setting</span></button>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span class="lbl">Account</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="lbl">Planning</span></span>
+              <span class="nav-item on"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><span class="lbl">Connected apps</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendars</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg><span class="lbl">Tags</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span class="lbl">Privacy</span></span>
+            </div>
+              <div class="st-main">
+                <h1 class="st-title">Notifications</h1>
+                <div class="st-h">Reminders<span></span></div>
+                <div class="st-card">
+                  <div class="st-row" style="min-height:52px"><span class="lbl">Remind me about tasks<small>On this device. Turning it on asks your browser for permission.</small></span><span class="val"><span class="ac-st"><i></i>Allowed in this browser</span><span class="toggle on"><i></i></span></span></div>
+                  <div class="st-row"><span class="lbl">Server push and email reminders</span><span class="val"><span class="fr-badge">Planned</span><span class="t3">Not available yet.</span></span></div>
+                  <div class="st-row"><span class="lbl">When someone changes a shared list</span><span class="val"><span class="fr-badge">Planned</span><span class="t3">Not available yet.</span></span></div>
+                  <div class="st-row"><span class="lbl">Daily summary email</span><span class="val"><span class="fr-badge">Planned</span><span class="t3">Not available yet.</span></span></div>
+                </div>
+                <p class="st-note">Reminders only work while Orbyn Planner is open in a browser tab.</p>
+                <div class="st-h">Quiet hours<span></span></div>
+                <div class="st-card">
+                  <div class="st-row"><span class="lbl">Quiet hours</span><span class="val"><span class="t3" style="font-size:12px">From</span><span class="st-time">22:00</span><span class="t3" style="font-size:12px">Until</span><span class="st-time">07:00</span></span></div>
+                  <div class="st-row" style="min-height:52px"><span class="lbl">Allow reminders during quiet hours<small>Reminders still fire during quiet hours.</small></span><span class="val"><span class="toggle"><i></i></span></span></div>
+                </div>
+              </div>
+            </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-settings-notifications-blocked">
+      <div class="frame-head"><h2>Settings · Notifications, blocked</h2><span class="fid">nf-settings-notifications-blocked · 1160 × 700</span></div>
+      <p class="note">Settings · Notifications with notifications blocked in the browser. The shipped amber banner appears under the heading: <b>Notifications are blocked in your browser. Allow them in the site settings to get reminders.</b> The row says <b>Blocked in this browser.</b>, the state pill reads <b>Blocked in this browser</b> in amber and the switch shows on but cannot be changed (the source keeps it on for a blocked browser); Quiet hours and the Planned rows are unchanged. The other permission states — <b>Not asked yet</b>, <b>Waiting for your browser</b>, <b>This browser can’t show notifications.</b> — are shipped and not drawn.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><span class="count">4</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="pg">
+
+            <div class="st-split">
+            <div class="st-nav">
+              <button class="search-pill" type="button" aria-label="Find a setting"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Find a setting</span></button>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span class="lbl">Account</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="lbl">Planning</span></span>
+              <span class="nav-item on"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><span class="lbl">Connected apps</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendars</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg><span class="lbl">Tags</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span class="lbl">Privacy</span></span>
+            </div>
+              <div class="st-main">
+                <h1 class="st-title">Notifications</h1>
+                <div class="st-banner" style="margin:0 0 4px"><span class="bd"></span><span>Notifications are blocked in your browser. Allow them in the site settings to get reminders.</span></div>
+                <div class="st-h">Reminders<span></span></div>
+                <div class="st-card">
+                  <div class="st-row" style="min-height:52px"><span class="lbl">Remind me about tasks<small>Blocked in this browser.</small></span><span class="val"><span class="ac-st warn"><i></i>Blocked in this browser</span><span class="toggle on dim"><i></i></span></span></div>
+                  <div class="st-row"><span class="lbl">Server push and email reminders</span><span class="val"><span class="fr-badge">Planned</span><span class="t3">Not available yet.</span></span></div>
+                  <div class="st-row"><span class="lbl">When someone changes a shared list</span><span class="val"><span class="fr-badge">Planned</span><span class="t3">Not available yet.</span></span></div>
+                  <div class="st-row"><span class="lbl">Daily summary email</span><span class="val"><span class="fr-badge">Planned</span><span class="t3">Not available yet.</span></span></div>
+                </div>
+                <p class="st-note">Reminders only work while Orbyn Planner is open in a browser tab.</p>
+                <div class="st-h">Quiet hours<span></span></div>
+                <div class="st-card">
+                  <div class="st-row"><span class="lbl">Quiet hours</span><span class="val"><span class="t3" style="font-size:12px">From</span><span class="st-time">22:00</span><span class="t3" style="font-size:12px">Until</span><span class="st-time">07:00</span></span></div>
+                  <div class="st-row" style="min-height:52px"><span class="lbl">Allow reminders during quiet hours<small>Reminders still fire during quiet hours.</small></span><span class="val"><span class="toggle"><i></i></span></span></div>
+                </div>
+              </div>
+            </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-settings-connected-apps">
+      <div class="frame-head"><h2>Settings · Connected apps</h2><span class="fid">nf-settings-connected-apps · 1160 × 700</span></div>
+      <p class="note">Settings · Connected apps, one of the seven current categories. The shipped page has no rows yet: it says only <b>Nothing to set here yet.</b> Connected calendars are managed under Calendars; Google/Outlook account connection, sharing and other connected apps are Planned or not built and are not drawn (the old gallery had no Connected apps rows either; old first-run and sign-up mention the planned Google/Outlook connection).</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><span class="count">4</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="pg">
+
+            <div class="st-split">
+            <div class="st-nav">
+              <button class="search-pill" type="button" aria-label="Find a setting"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Find a setting</span></button>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span class="lbl">Account</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="lbl">Planning</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span></span>
+              <span class="nav-item on"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><span class="lbl">Connected apps</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendars</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg><span class="lbl">Tags</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span class="lbl">Privacy</span></span>
+            </div>
+              <div class="st-main">
+                <h1 class="st-title">Connected apps</h1>
+                <p style="font-size:13px;line-height:19px;color:var(--t3);margin:6px 0 0">Nothing to set here yet.</p>
+              </div>
+            </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-settings-calendars">
+      <div class="frame-head"><h2>Settings · Calendars</h2><span class="fid">nf-settings-calendars · 1160 × 700</span></div>
+      <p class="note">Settings · Calendars: one <b>Your calendars</b> list. Each row has the calendar’s colour swatch and name, the four colour choices (the current one ringed), <b>Rename</b> in place and a <b>Shown</b> / <b>Hidden</b> pill; a subscribed calendar adds <b>· subscribed</b> and its feed line. The sample shows the real failure state from the <code>week-sync-error</code> feed (<b>Couldn’t refresh · Retry</b> in red plus the reason, <b>The calendar’s server took too long to answer.</b>) and a healthy feed (<b>Refreshed 08:30</b>); the failed one is the only red. Under the list are <b>Subscribe to a calendar</b> (ghost) and <b>New calendar</b> (primary), then the shipped note about subscribed calendars being read once an hour in this browser. The New calendar and Subscribe forms (Name → Add calendar; Name + Subscribe by link → Subscribe, with its URL error) are shipped and not drawn. Old frames had a separate Subscribed group and a Planned “Use in other calendar apps” CalDAV / app-password block; neither is in the current page.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><span class="count">4</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="pg">
+            <div class="st-split">
+            <div class="st-nav">
+              <button class="search-pill" type="button" aria-label="Find a setting"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Find a setting</span></button>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span class="lbl">Account</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="lbl">Planning</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><span class="lbl">Connected apps</span></span>
+              <span class="nav-item on"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendars</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg><span class="lbl">Tags</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span class="lbl">Privacy</span></span>
+            </div>
+              <div class="st-main">
+                <h1 class="st-title">Calendars</h1>
+                <div class="st-h">Your calendars<span></span></div>
+                <div class="st-card">
+                  <div class="cal-item">
+                    <div class="st-row"><span class="cal-l"><span class="sw" style="background:var(--list-3)"></span><b>Personal</b></span><span class="cal-r"><span class="cal-dots" role="radiogroup" aria-label="Colour of Personal"><button class="cal-dot" type="button" aria-label="Blue" style="background:var(--list-1)"></button><button class="cal-dot" type="button" aria-label="Green" style="background:var(--list-2)"></button><button class="cal-dot on" type="button" aria-label="Purple" style="background:var(--list-3)"></button><button class="cal-dot" type="button" aria-label="Orange" style="background:var(--list-4)"></button></span><button class="btn ghost sm" type="button">Rename</button><span class="st-pill on">Shown</span></span></div>
+                  </div>
+                  <div class="cal-item">
+                    <div class="st-row"><span class="cal-l"><span class="sw" style="background:var(--list-1)"></span><b>Work</b></span><span class="cal-r"><span class="cal-dots" role="radiogroup" aria-label="Colour of Work"><button class="cal-dot on" type="button" aria-label="Blue" style="background:var(--list-1)"></button><button class="cal-dot" type="button" aria-label="Green" style="background:var(--list-2)"></button><button class="cal-dot" type="button" aria-label="Purple" style="background:var(--list-3)"></button><button class="cal-dot" type="button" aria-label="Orange" style="background:var(--list-4)"></button></span><button class="btn ghost sm" type="button">Rename</button><span class="st-pill on">Shown</span></span></div>
+                  </div>
+                  <div class="cal-item">
+                    <div class="st-row"><span class="cal-l"><span class="sw" style="background:var(--list-2)"></span><b>Family</b></span><span class="cal-r"><span class="cal-dots" role="radiogroup" aria-label="Colour of Family"><button class="cal-dot" type="button" aria-label="Blue" style="background:var(--list-1)"></button><button class="cal-dot on" type="button" aria-label="Green" style="background:var(--list-2)"></button><button class="cal-dot" type="button" aria-label="Purple" style="background:var(--list-3)"></button><button class="cal-dot" type="button" aria-label="Orange" style="background:var(--list-4)"></button></span><button class="btn ghost sm" type="button">Rename</button><span class="st-pill on">Shown</span></span></div>
+                  </div>
+                  <div class="cal-item">
+                    <div class="st-row"><span class="cal-l"><span class="sw" style="background:var(--list-4)"></span><b>Home</b></span><span class="cal-r"><span class="cal-dots" role="radiogroup" aria-label="Colour of Home"><button class="cal-dot" type="button" aria-label="Blue" style="background:var(--list-1)"></button><button class="cal-dot" type="button" aria-label="Green" style="background:var(--list-2)"></button><button class="cal-dot" type="button" aria-label="Purple" style="background:var(--list-3)"></button><button class="cal-dot on" type="button" aria-label="Orange" style="background:var(--list-4)"></button></span><button class="btn ghost sm" type="button">Rename</button><span class="st-pill on">Shown</span></span></div>
+                  </div>
+                  <div class="cal-item">
+                    <div class="st-row"><span class="cal-l"><span class="sw" style="background:var(--list-4)"></span><b>School holidays</b><span class="sub">· subscribed</span></span><span class="cal-r"><span class="cal-dots" role="radiogroup" aria-label="Colour of School holidays"><button class="cal-dot" type="button" aria-label="Blue" style="background:var(--list-1)"></button><button class="cal-dot" type="button" aria-label="Green" style="background:var(--list-2)"></button><button class="cal-dot" type="button" aria-label="Purple" style="background:var(--list-3)"></button><button class="cal-dot on" type="button" aria-label="Orange" style="background:var(--list-4)"></button></span><button class="btn ghost sm" type="button">Rename</button><span class="st-pill on">Shown</span></span></div>
+                    <div class="cal-feed err"><button class="st-link" type="button" style="color:var(--danger)">Couldn’t refresh · Retry</button> <span class="t3">The calendar’s server took too long to answer.</span></div>
+                  </div>
+                  <div class="cal-item">
+                    <div class="st-row"><span class="cal-l"><span class="sw" style="background:var(--list-2)"></span><b>Public holidays</b><span class="sub">· subscribed</span></span><span class="cal-r"><span class="cal-dots" role="radiogroup" aria-label="Colour of Public holidays"><button class="cal-dot" type="button" aria-label="Blue" style="background:var(--list-1)"></button><button class="cal-dot on" type="button" aria-label="Green" style="background:var(--list-2)"></button><button class="cal-dot" type="button" aria-label="Purple" style="background:var(--list-3)"></button><button class="cal-dot" type="button" aria-label="Orange" style="background:var(--list-4)"></button></span><button class="btn ghost sm" type="button">Rename</button><span class="st-pill on">Shown</span></span></div>
+                    <div class="cal-feed">Refreshed 08:30</div>
+                  </div>
+                </div>
+                <div class="st-actions"><span class="grow"></span><button class="btn ghost" type="button">Subscribe to a calendar</button><button class="btn" type="button">New calendar</button></div>
+                <p class="st-note">Subscribed calendars are read from their link in this browser, once an hour while Orbyn Planner is open. Some servers don’t allow that yet.</p>
+              </div>
+            </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-settings-tags">
+      <div class="frame-head"><h2>Settings · Tags</h2><span class="fid">nf-settings-tags · 1160 × 700</span></div>
+      <p class="note">Settings · Tags. The <b>Add tag</b> row on top: a <b>New tag</b> field, the four content colours (Blue selected) and <b>Add</b>, disabled until a name is typed. The live tags are task-count rows with their colour dot, name, <b>Rename</b> and <b>Delete</b>; the count is tasks that are not deleted. <b>Deleting a tag hides it. You can restore it for 30 days.</b> Then <b>Deleted tags</b> with the day each went and <b>Restore</b>: <b>Restoring a tag puts it back on its tasks. Deleted tags are kept for 30 days.</b> The sample is the <code>task-panel-tags</code> tags (errands, bug, email) plus a deleted <b>travel</b> to show that state; the Deleted tags section is hidden when nothing is deleted. Deleting keeps the tag on its tasks underneath (the shipped note); Rename edits in place and a colour dot opens the colour picker — neither state is drawn; the empty state is <code>nf-settings-tags-empty</code>.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><span class="count">4</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="pg">
+            <div class="st-split">
+            <div class="st-nav">
+              <button class="search-pill" type="button" aria-label="Find a setting"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Find a setting</span></button>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span class="lbl">Account</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="lbl">Planning</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><span class="lbl">Connected apps</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendars</span></span>
+              <span class="nav-item on"><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg><span class="lbl">Tags</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span class="lbl">Privacy</span></span>
+            </div>
+              <div class="st-main">
+                <h1 class="st-title">Tags</h1>
+                <div class="tg-add">
+                  <div class="tg-fld"><div class="ac-field empty">New tag</div></div>
+                  <span class="tg-sw" role="radiogroup" aria-label="Tag colour"><button type="button" class="on" aria-label="Blue" style="background:var(--list-1)"></button><button type="button" aria-label="Green" style="background:var(--list-2)"></button><button type="button" aria-label="Purple" style="background:var(--list-3)"></button><button type="button" aria-label="Orange" style="background:var(--list-4)"></button></span>
+                  <button class="btn" type="button" disabled>Add</button>
+                </div>
+                <div class="st-card">
+                  <div class="tg-row"><span class="tg-name"><span class="dot" style="background:var(--list-2)"></span><b>errands</b></span><span class="tg-actions"><span class="count">0 tasks</span><button class="st-link" type="button">Rename</button><button class="st-link" type="button">Delete</button></span></div>
+                  <div class="tg-row"><span class="tg-name"><span class="dot" style="background:var(--list-4)"></span><b>bug</b></span><span class="tg-actions"><span class="count">1 task</span><button class="st-link" type="button">Rename</button><button class="st-link" type="button">Delete</button></span></div>
+                  <div class="tg-row"><span class="tg-name"><span class="dot" style="background:var(--list-1)"></span><b>email</b></span><span class="tg-actions"><span class="count">1 task</span><button class="st-link" type="button">Rename</button><button class="st-link" type="button">Delete</button></span></div>
+                </div>
+                <p class="st-note">Deleting a tag hides it. You can restore it for 30 days.</p>
+                <div class="st-h">Deleted tags<span></span></div>
+                <div class="st-card">
+                  <div class="tg-row"><span class="tg-name tg-gone"><span class="dot" style="background:var(--list-3);opacity:.5"></span><b style="font-weight:400">travel</b></span><span class="tg-actions"><span class="count">Deleted 3 Nov</span><button class="st-link" type="button">Restore</button></span></div>
+                </div>
+                <p class="st-note">Restoring a tag puts it back on its tasks. Deleted tags are kept for 30 days.</p>
+              </div>
+            </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-settings-tags-error">
+      <div class="frame-head"><h2>Settings · Tags, name taken</h2><span class="fid">nf-settings-tags-error · 1160 × 700</span></div>
+      <p class="note">Settings · Tags with a duplicate name in the Add row: <b>bug</b> is typed and already exists (names compare without regard to capitals), so the field takes the error border, the line under it says <b>You already have a tag called bug.</b>, and <b>Add</b> stays disabled until the name changes. The rest of the page is unchanged. Other shipped states not drawn: the empty page (<b>No tags yet.</b> and its sentence), no deleted tags heading, a colour-picker row, inline rename and the restored toast.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><span class="count">4</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="pg">
+            <div class="st-split">
+            <div class="st-nav">
+              <button class="search-pill" type="button" aria-label="Find a setting"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Find a setting</span></button>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span class="lbl">Account</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="lbl">Planning</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><span class="lbl">Connected apps</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendars</span></span>
+              <span class="nav-item on"><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg><span class="lbl">Tags</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span class="lbl">Privacy</span></span>
+            </div>
+              <div class="st-main">
+                <h1 class="st-title">Tags</h1>
+                <div class="tg-add">
+                  <div class="tg-fld"><div class="ac-field err">bug</div><span class="ac-error" role="alert">You already have a tag called bug.</span></div>
+                  <span class="tg-sw" role="radiogroup" aria-label="Tag colour"><button type="button" class="on" aria-label="Blue" style="background:var(--list-1)"></button><button type="button" aria-label="Green" style="background:var(--list-2)"></button><button type="button" aria-label="Purple" style="background:var(--list-3)"></button><button type="button" aria-label="Orange" style="background:var(--list-4)"></button></span>
+                  <button class="btn" type="button" disabled>Add</button>
+                </div>
+                <div class="st-card">
+                  <div class="tg-row"><span class="tg-name"><span class="dot" style="background:var(--list-2)"></span><b>errands</b></span><span class="tg-actions"><span class="count">0 tasks</span><button class="st-link" type="button">Rename</button><button class="st-link" type="button">Delete</button></span></div>
+                  <div class="tg-row"><span class="tg-name"><span class="dot" style="background:var(--list-4)"></span><b>bug</b></span><span class="tg-actions"><span class="count">1 task</span><button class="st-link" type="button">Rename</button><button class="st-link" type="button">Delete</button></span></div>
+                  <div class="tg-row"><span class="tg-name"><span class="dot" style="background:var(--list-1)"></span><b>email</b></span><span class="tg-actions"><span class="count">1 task</span><button class="st-link" type="button">Rename</button><button class="st-link" type="button">Delete</button></span></div>
+                </div>
+                <p class="st-note">Deleting a tag hides it. You can restore it for 30 days.</p>
+                <div class="st-h">Deleted tags<span></span></div>
+                <div class="st-card">
+                  <div class="tg-row"><span class="tg-name tg-gone"><span class="dot" style="background:var(--list-3);opacity:.5"></span><b style="font-weight:400">travel</b></span><span class="tg-actions"><span class="count">Deleted 3 Nov</span><button class="st-link" type="button">Restore</button></span></div>
+                </div>
+                <p class="st-note">Restoring a tag puts it back on its tasks. Deleted tags are kept for 30 days.</p>
+              </div>
+            </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-settings-privacy">
+      <div class="frame-head"><h2>Settings · Privacy</h2><span class="fid">nf-settings-privacy · 1160 × 700</span></div>
+      <p class="note">Settings · Privacy, read-only summary. <b>Data protection</b> has the current verified state: <b>Standard protection</b> with a <b>Verified</b> pill and <b>Confirmed by your devices. Last change 5 Nov.</b>; the standard text says the planner is encrypted on your devices and that the recovery copy, account recovery, server push and email reminders and Advanced protection are Planned. <b>Advanced protection</b> is the disabled radio row with the shipped explanation (switching deletes Orbyn’s copy at once; pre-switch backups and key rotation are Planned). <b>Manage protection in Orbyn Account ↗</b> hands off to account.orbyn.dev/protection. <b>Your data</b>: <b>Export your data</b> (<b>Planner as open files</b>) with <b>Export…</b>, and <b>Delete account</b> (<b>Deletes your Orbyn account across every app</b>) as the red link to account.orbyn.dev/delete-account; Delete account is hidden when signed out. The source Verified pill is green; the design uses the neutral ink pill under the pass 618 status-colour rule (flagged). Other shipped protection states — Confirming, Not set, Can’t confirm (with its reasons), loading and couldn’t-check, the changed-on-another-device banner and the Confirm dialog — are not drawn; the export dialog is <code>nf-settings-export</code> and the scheduled-deletion state is <code>nf-settings-privacy-deletion</code>.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><span class="count">4</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="pg">
+            <div class="st-split">
+            <div class="st-nav">
+              <button class="search-pill" type="button" aria-label="Find a setting"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Find a setting</span></button>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span class="lbl">Account</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="lbl">Planning</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><span class="lbl">Connected apps</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendars</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg><span class="lbl">Tags</span></span>
+              <span class="nav-item on"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span class="lbl">Privacy</span></span>
+            </div>
+              <div class="st-main">
+                <h1 class="st-title">Privacy</h1>
+                <div class="st-h">Data protection<span>Read-only summary</span></div>
+                <div class="st-card" style="padding:12px 14px;display:flex;flex-direction:column;gap:6px">
+                  <div class="pv-head"><svg class="ic sm" aria-hidden="true"><use href="#i-shield"/></svg><b style="font-weight:500">Standard protection</b><span class="ac-st"><i></i>Verified</span></div>
+                  <span class="pv-text">Confirmed by your devices. Last change 5 Nov.<br><span class="t3">Your planner is encrypted on your devices. Right now only your trusted devices hold your keys, and Orbyn holds no copy of them. Standard’s recovery copy, account recovery and server push and email reminders are <span class="fr-badge" style="margin-right:0">Planned</span>, and so is Advanced protection.</span></span>
+                </div>
+                <div class="st-card" style="margin-top:8px">
+                  <div class="pv-adv"><span class="pv-radio"></span><div><b>Advanced protection <span class="fr-badge">Planned</span></b><small>Advanced is <span class="fr-badge" style="margin-right:0">Planned</span>. When it ships: switching from Standard deletes Orbyn’s copy of your keys at once; server backups made before the switch may keep a copy until the keys are rotated, which is Planned. An account that starts on Advanced never had one.</small></div></div>
+                </div>
+                <div class="st-actions" style="justify-content:flex-end"><button class="btn ghost" type="button">Manage protection in Orbyn Account ↗</button></div>
+                <div class="st-h">Your data<span></span></div>
+                <div class="st-card">
+                  <div class="st-row"><span class="lbl">Export your data<small>Planner as open files</small></span><span class="val"><button class="btn ghost sm" type="button">Export…</button></span></div>
+                  <div class="st-row"><span class="lbl">Delete account<small>Deletes your Orbyn account across every app</small></span><span class="val red">Delete account ↗</span></div>
+                </div>
+              </div>
+            </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-settings-privacy-deletion">
+      <div class="frame-head"><h2>Settings · Privacy, deletion scheduled</h2><span class="fid">nf-settings-privacy-deletion · 1160 × 700</span></div>
+      <p class="note">Settings · Privacy while the account is scheduled for deletion. The amber <b>Deletion scheduled</b> banner runs across the sheet under the top row (it cannot be dismissed): <b>Your Orbyn account and everything in it will be deleted on Saturday 14 November, in 7 days.</b> with <b>Cancel deletion</b>; the countdown is the shipped one (it becomes “tomorrow at … UTC, in 23 hours” or “today at …, in 5 hours” nearer the time). In Your data, the Delete account link is replaced by <b>Deletion scheduled for Saturday 14 November</b> / <b>Everything still works until then. Cancel any time.</b> and a second <b>Cancel deletion</b>; if cancelling fails both buttons say <b>Try again</b> and the row shows <b>Couldn’t cancel deletion. Nothing changed, so it is still scheduled.</b> (not drawn). Amber is used because keeping the account needs the person to act. The sample date is 14 November 2026, seven days after the pinned day. The account site’s paused-device state (old <code>del-frozen-devices</code>) is the account site, not Planner.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><span class="count">4</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="pg">
+            <div class="st-banner" role="status" aria-label="Account deletion"><span class="bd"></span><b>Deletion scheduled</b><span>Your Orbyn account and everything in it will be deleted on Saturday 14 November, in 7 days.</span><span class="end"><button class="btn" type="button">Cancel deletion</button></span></div>
+            <div class="st-split">
+            <div class="st-nav">
+              <button class="search-pill" type="button" aria-label="Find a setting"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Find a setting</span></button>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span class="lbl">Account</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="lbl">Planning</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><span class="lbl">Connected apps</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendars</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg><span class="lbl">Tags</span></span>
+              <span class="nav-item on"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span class="lbl">Privacy</span></span>
+            </div>
+              <div class="st-main">
+                <h1 class="st-title">Privacy</h1>
+                <div class="st-h">Data protection<span>Read-only summary</span></div>
+                <div class="st-card" style="padding:12px 14px;display:flex;flex-direction:column;gap:6px">
+                  <div class="pv-head"><svg class="ic sm" aria-hidden="true"><use href="#i-shield"/></svg><b style="font-weight:500">Standard protection</b><span class="ac-st"><i></i>Verified</span></div>
+                  <span class="pv-text">Confirmed by your devices. Last change 5 Nov.<br><span class="t3">Your planner is encrypted on your devices. Right now only your trusted devices hold your keys, and Orbyn holds no copy of them. Standard’s recovery copy, account recovery and server push and email reminders are <span class="fr-badge" style="margin-right:0">Planned</span>, and so is Advanced protection.</span></span>
+                </div>
+                <div class="st-card" style="margin-top:8px">
+                  <div class="pv-adv"><span class="pv-radio"></span><div><b>Advanced protection <span class="fr-badge">Planned</span></b><small>Advanced is <span class="fr-badge" style="margin-right:0">Planned</span>. When it ships: switching from Standard deletes Orbyn’s copy of your keys at once; server backups made before the switch may keep a copy until the keys are rotated, which is Planned. An account that starts on Advanced never had one.</small></div></div>
+                </div>
+                <div class="st-actions" style="justify-content:flex-end"><button class="btn ghost" type="button">Manage protection in Orbyn Account ↗</button></div>
+                <div class="st-h">Your data<span></span></div>
+                <div class="st-card">
+                  <div class="st-row"><span class="lbl">Export your data<small>Planner as open files</small></span><span class="val"><button class="btn ghost sm" type="button">Export…</button></span></div>
+                  <div class="st-row" style="min-height:56px"><span class="lbl"><b style="font-weight:500;color:var(--t1);font-size:13px">Deletion scheduled for Saturday 14 November</b><small>Everything still works until then. Cancel any time.</small></span><span class="val"><button class="btn sm" type="button">Cancel deletion</button></span></div>
+                </div>
+              </div>
+            </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-settings-export">
+      <div class="frame-head"><h2>Settings · Export your data</h2><span class="fid">nf-settings-export · 1160 × 700</span></div>
+      <p class="note">The Export your data dialog over Privacy on the current scrim. Two formats as radio rows: <b>JSON</b> (selected) — <b>Everything in your planner, as one file, including events, tags and the trash. Settings stay on this device.</b> — and <b>Calendar (.ics)</b> — <b>Events, and tasks with a due date, for other calendar apps.</b> The warning is one shipped string and is shown in every state: <b>The exported file isn’t encrypted. Anyone who gets it can read it, including the addresses of calendars you subscribe to, which can be private links. Keep it somewhere safe.</b> Cancel closes and returns focus to Export…; Export saves a file named <code>orbyn-planner-YYYY-MM-DD.json</code> (or .ics) from what is on this device and sends nothing. The busy (Exporting…), downloaded (Downloaded file · size / Done), failed (Couldn’t export your data. Nothing was changed. / Try again) states are shipped and not drawn. The dialog is 440 px wide for the long warning; the source uses the default authcard width.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><span class="count">4</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="pg">
+            <div class="st-split">
+            <div class="st-nav">
+              <button class="search-pill" type="button" aria-label="Find a setting"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Find a setting</span></button>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span class="lbl">Account</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="lbl">Planning</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><span class="lbl">Connected apps</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendars</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg><span class="lbl">Tags</span></span>
+              <span class="nav-item on"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span class="lbl">Privacy</span></span>
+            </div>
+              <div class="st-main">
+                <h1 class="st-title">Privacy</h1>
+                <div class="st-h">Data protection<span>Read-only summary</span></div>
+                <div class="st-card" style="padding:12px 14px;display:flex;flex-direction:column;gap:6px">
+                  <div class="pv-head"><svg class="ic sm" aria-hidden="true"><use href="#i-shield"/></svg><b style="font-weight:500">Standard protection</b><span class="ac-st"><i></i>Verified</span></div>
+                  <span class="pv-text">Confirmed by your devices. Last change 5 Nov.<br><span class="t3">Your planner is encrypted on your devices. Right now only your trusted devices hold your keys, and Orbyn holds no copy of them. Standard’s recovery copy, account recovery and server push and email reminders are <span class="fr-badge" style="margin-right:0">Planned</span>, and so is Advanced protection.</span></span>
+                </div>
+                <div class="st-card" style="margin-top:8px">
+                  <div class="pv-adv"><span class="pv-radio"></span><div><b>Advanced protection <span class="fr-badge">Planned</span></b><small>Advanced is <span class="fr-badge" style="margin-right:0">Planned</span>. When it ships: switching from Standard deletes Orbyn’s copy of your keys at once; server backups made before the switch may keep a copy until the keys are rotated, which is Planned. An account that starts on Advanced never had one.</small></div></div>
+                </div>
+                <div class="st-actions" style="justify-content:flex-end"><button class="btn ghost" type="button">Manage protection in Orbyn Account ↗</button></div>
+                <div class="st-h">Your data<span></span></div>
+                <div class="st-card">
+                  <div class="st-row"><span class="lbl">Export your data<small>Planner as open files</small></span><span class="val"><button class="btn ghost sm" type="button">Export…</button></span></div>
+                  <div class="st-row"><span class="lbl">Delete account<small>Deletes your Orbyn account across every app</small></span><span class="val red">Delete account ↗</span></div>
+                </div>
+              </div>
+            </div>
+            </div>
+          </main>
+            <div class="nt-scrim">
+              <div class="ac-card w440" role="dialog" aria-modal="true" aria-label="Export your data">
+                <h1 class="ac-title">Export your data</h1>
+                <div class="ac-choices" role="radiogroup" aria-label="Format">
+                  <div class="ac-choice on"><span class="radio"></span><span class="tx"><b>JSON</b><small>Everything in your planner, as one file, including events, tags and the trash. Settings stay on this device.</small></span></div>
+                  <div class="ac-choice"><span class="radio"></span><span class="tx"><b>Calendar (.ics)</b><small>Events, and tasks with a due date, for other calendar apps.</small></span></div>
+                </div>
+                <p class="ac-warnline"><svg class="ic sm" aria-hidden="true"><use href="#i-alert"/></svg><span>The exported file isn’t encrypted. Anyone who gets it can read it, including the addresses of calendars you subscribe to, which can be private links. Keep it somewhere safe.</span></p>
+                <div class="ac-actions"><button class="btn ghost" type="button">Cancel</button><button class="btn" type="button">Export</button></div>
+              </div>
+            </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-settings-sign-out">
+      <div class="frame-head"><h2>Settings · Sign out</h2><span class="fid">nf-settings-sign-out · 1160 × 700</span></div>
+      <p class="note">The Sign out dialog over Settings · Account on the current scrim. It asks <b>Remove this account’s planner from this browser?</b> and explains the three ways: <b>Remove</b> deletes this browser’s lists, tasks and unsent changes (other devices keep theirs); <b>Keep on this browser</b> leaves them here unencrypted, opening again only for the same account; <b>Cancel</b> closes. Cancel has initial focus; Remove is the red danger button. If this is the account’s only trusted device the shipped warning <b>This is your only trusted device. Removing its planner here can’t be undone: lists only this device can open will be lost.</b> appears above the actions (not shown here with three trusted devices). The dialog is 440 px wide; the source uses the default authcard width.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><span class="count">4</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="pg">
+            <div class="st-split">
+            <div class="st-nav">
+              <button class="search-pill" type="button" aria-label="Find a setting"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Find a setting</span></button>
+              <span class="nav-item on"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span class="lbl">Account</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="lbl">Planning</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><span class="lbl">Connected apps</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendars</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg><span class="lbl">Tags</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span class="lbl">Privacy</span></span>
+            </div>
+              <div class="st-main">
+                <h1 class="st-title">Account</h1>
+                <div class="st-card">
+                  <div class="st-row"><span class="lbl">Name</span><span class="val">Sam Arden</span></div>
+                  <div class="st-row"><span class="lbl">Email</span><span class="val">sam@example.test</span></div>
+                  <div class="st-row"><span class="lbl">This device<small>Synced now · local planner copy stays on this device.</small></span><span class="val"><button class="btn ghost sm" type="button">Sign out</button></span></div>
+                </div>
+                <div class="st-h">Orbyn Account<span>account.orbyn.dev</span></div>
+                <div class="st-card">
+                  <div class="st-row"><span class="lbl">Devices<small>3 trusted devices across Orbyn</small></span><span class="val">Manage in Orbyn Account ↗</span></div>
+                  <div class="st-row"><span class="lbl">Two-factor authentication<small>Authenticator app, passkeys and recovery codes</small></span><span class="val">Manage in Orbyn Account ↗</span></div>
+                </div>
+                <p class="st-note">Orbyn Account handles sign-in (account.orbyn.dev/sign-in ↗) and creating an account (account.orbyn.dev/sign-up ↗).</p>
+              </div>
+            </div>
+            </div>
+          </main>
+            <div class="nt-scrim">
+              <div class="ac-card w440" role="dialog" aria-modal="true" aria-label="Sign out">
+                <h1 class="ac-title">Sign out</h1>
+                <p class="pv-text" style="font-size:13px">Remove this account’s planner from this browser?</p>
+                <p class="ac-note">Remove deletes its lists, tasks and any changes not yet sent from this browser; your other devices keep theirs. Keep leaves them here, and they open again only when this same account signs in. It stays on this browser unencrypted.</p>
+                <div class="ac-actions"><button class="btn ghost" type="button">Cancel</button><button class="btn ghost" type="button">Keep on this browser</button><button class="btn danger" type="button">Remove</button></div>
+              </div>
+            </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-auth-landing">
+      <div class="frame-head"><h2>Sign in · Landing</h2><span class="fid">nf-auth-landing · 1160 × 700</span></div>
+      <p class="note">The signed-out landing page: a full-page public screen with no sidebar, top row or tab bar (the window lights are device chrome). The eyebrow is <b>Orbyn Planner</b>; the heading is <b>Your tasks and calendar, in one calm place</b>; the paragraph reads <b>Plan your day, keep lists, and share them with the people you live and work with. Simple enough for anyone, from a shopping list to a product launch.</b> <b>See how it works</b> opens the product page (ghost), <b>Get started</b> begins sign-up (primary), and the quiet <b>Sign in</b> link goes to sign-in. When auth is opened over the planner instead (from Settings · Account), the same screens show with “Back to the planner” in place of “Use without an account”; this is the standalone signed-out page.</p>
+      <div class="stage">
+        <div class="app auth" data-th="light">
+          <span class="lights auth-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div class="auth-wrap">
+            <div class="pub">
+              <p class="pub-eyebrow">Orbyn Planner</p>
+              <h1>Your tasks and calendar,<br>in one calm place</h1>
+              <p>Plan your day, keep lists, and share them with the people you live and work with. Simple enough for anyone, from a shopping list to a product launch.</p>
+              <div class="pub-actions"><button class="btn ghost" type="button">See how it works</button><button class="btn" type="button">Get started</button></div>
+              <button class="ac-link quiet" type="button">Sign in</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-auth-invite">
+      <div class="frame-head"><h2>Create an account · 1 of 4 · Invite code</h2><span class="fid">nf-auth-invite · 1160 × 700</span></div>
+      <p class="note">Sign-up step 1 of 4: Orbyn is invite-only, and the invite code comes before any email so an error can never reveal anything about an email. Four progress bars with <b>Step 1 of 4 · Invite code</b>; heading <b>Orbyn is invite-only for now</b>; <b>Invite code</b> field (grouped in fours, <b>Paste it with or without dashes.</b>, here filled <b>K7QM-R4TW-9XPD-2ABC</b> so Continue is enabled); <b>Continue</b>; <b>Already have an account? Sign in</b>; quiet <b>Use without an account</b>. The code is checked without being spent and only used when the account is made. Shipped states not drawn: the empty default with Continue off, <b>Checking…</b>, <b>This invite code didn’t work. Check it and try again.</b> under the field, <b>Too many tries. Try again later.</b>, <b>Couldn’t check the code. Nothing was changed.</b> and the Try again label.</p>
+      <div class="stage">
+        <div class="app auth" data-th="light">
+          <span class="lights auth-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div class="auth-wrap">
+            <form class="ac-card" aria-label="Sign up with an invite">
+                <div class="ac-step"><span class="ac-bars"><i class="on"></i><i></i><i></i><i></i></span><small>Step 1 of 4 · Invite code</small></div>
+              <h1 class="ac-title">Orbyn is invite-only for now</h1>
+              <div class="ac-form"><span class="ac-label">Invite code</span><div class="ac-field mono">K7QM-R4TW-9XPD-2ABC</div></div>
+              <p class="ac-note">Paste it with or without dashes.</p>
+              <button class="ac-btn" type="button">Continue</button>
+              <div class="ac-row">Already have an account? <button class="ac-link" type="button">Sign in</button></div>
+              <button class="ac-link quiet" type="button">Use without an account</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-auth-sign-up">
+      <div class="frame-head"><h2>Create an account · 2 of 4 · Email and password</h2><span class="fid">nf-auth-sign-up · 1160 × 700</span></div>
+      <p class="note">Sign-up step 2 of 4: <b>Step 2 of 4 · Email and password</b>, the <b>Invite accepted</b> status, and <b>Create your account</b>. Fields: <b>Name (optional)</b> (placeholder <b>What should we call you?</b>, here Sam Arden), <b>Email</b> (sam@example.test) and <b>Password</b> (masked). The note says <b>Your password never leaves this device. Orbyn checks it without ever seeing it. We email a code to confirm your address.</b> <b>Continue with a passkey</b> is the Planned, unavailable choice; the primary is <b>Continue with a password</b>, enabled once an email and an 8-character password are present. Shipped states not drawn: the invite-refused banner with <b>Back to the form</b>, a weak password, <b>Creating your account…</b>, the account error and the no-memory screen.</p>
+      <div class="stage">
+        <div class="app auth" data-th="light">
+          <span class="lights auth-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div class="auth-wrap">
+            <form class="ac-card" aria-label="Create your account">
+                <div class="ac-step"><span class="ac-bars"><i class="on"></i><i class="on"></i><i></i><i></i></span><small>Step 2 of 4 · Email and password</small></div>
+              <span class="ac-st"><i></i>Invite accepted</span>
+              <h1 class="ac-title">Create your account</h1>
+              <div class="ac-form"><span class="ac-label">Name (optional)</span><div class="ac-field">Sam Arden</div></div>
+              <div class="ac-form"><span class="ac-label">Email</span><div class="ac-field">sam@example.test</div></div>
+              <div class="ac-form"><span class="ac-label">Password</span><div class="ac-field">••••••••••</div></div>
+              <p class="ac-note">Your password never leaves this device. Orbyn checks it without ever seeing it. We email a code to confirm your address.</p>
+                <div class="ac-passkey"><svg class="ic sm" aria-hidden="true"><use href="#i-key"/></svg><div><span class="t">Continue with a passkey <span class="fr-badge">Planned</span></span><span class="n">Not available yet.</span></div></div>
+              <button class="ac-btn" type="button">Continue with a password</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-auth-check-email">
+      <div class="frame-head"><h2>Create an account · 3 of 4 · Check your email</h2><span class="fid">nf-auth-check-email · 1160 × 700</span></div>
+      <p class="note">Sign-up step 3 of 4: no account or session exists until the emailed code is right. <b>Step 3 of 4 · Check your email</b>; heading <b>Check your inbox</b>; <b>Enter the 8-character code we emailed to sam@example.test. It works for 30 minutes.</b> One large centred code field grouped like <b>K7QM-R4TW</b> (paste in any case, with or without the hyphen or spaces); <b>Verify</b>; <b>Send a new code in 0:42</b> (a fresh code can be asked for after a minute; three an hour); <b>Wrong address? Change email</b> returns to the form with the name and email kept. Shipped states not drawn: the wrong-code error <b>That code isn’t right. Use the code in the newest email.</b>, the several-codes amber banner and muted resend, <b>Checking…</b>, the invite-refused banner with Back to the form, and the keys-lost branch that opens Start over.</p>
+      <div class="stage">
+        <div class="app auth" data-th="light">
+          <span class="lights auth-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div class="auth-wrap">
+            <form class="ac-card" aria-label="Check your inbox">
+                <div class="ac-step"><span class="ac-bars"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><small>Step 3 of 4 · Check your email</small></div>
+              <h1 class="ac-title">Check your inbox</h1>
+              <p class="ac-note" style="font-size:12.5px">Enter the 8-character code we emailed to sam@example.test. It works for 30 minutes.</p>
+              <div class="ac-code" role="group" aria-label="8-character code">K7QM-R4TW</div>
+              <button class="ac-btn" type="button">Verify</button>
+              <span class="ac-note">Send a new code in 0:42</span>
+              <div class="ac-row">Wrong address? <button class="ac-link" type="button">Change email</button></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-auth-sign-in">
+      <div class="frame-head"><h2>Sign in</h2><span class="fid">nf-auth-sign-in · 1160 × 700</span></div>
+      <p class="note">The Sign in screen: <b>Sign in</b>; <b>Email</b> (sam@example.test) and <b>Password</b> (masked); the primary <b>Sign in</b>; the Planned <b>Sign in with a passkey</b> block; <b>New here? Create an account · Forgot your password?</b> (the second opens Can’t sign in?); and the quiet <b>Use without an account</b> when it is the standalone page — over the planner it reads <b>Back to the planner</b>. With a correct password and two-factor on, the card becomes <code>nf-auth-two-factor</code>; the “Sign in to a different account?” keys-on-this-browser dialog, wrong-password and ended-sign-in errors, <b>Signing in…</b> and the no-memory/crypto notices are shipped and not drawn.</p>
+      <div class="stage">
+        <div class="app auth" data-th="light">
+          <span class="lights auth-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div class="auth-wrap">
+            <form class="ac-card" aria-label="Sign in">
+              <h1 class="ac-title">Sign in</h1>
+              <div class="ac-form"><span class="ac-label">Email</span><div class="ac-field">sam@example.test</div></div>
+              <div class="ac-form"><span class="ac-label">Password</span><div class="ac-field">••••••••••</div></div>
+              <button class="ac-btn" type="button">Sign in</button>
+                <div class="ac-passkey"><svg class="ic sm" aria-hidden="true"><use href="#i-key"/></svg><div><span class="t">Sign in with a passkey <span class="fr-badge">Planned</span></span><span class="n">Not available yet.</span></div></div>
+              <div class="ac-row"><span>New here? <button class="ac-link" type="button">Create an account</button> <span class="ac-sep">·</span> <button class="ac-link" type="button">Forgot your password?</button></span></div>
+              <button class="ac-link quiet" type="button">Use without an account</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-auth-two-factor">
+      <div class="frame-head"><h2>Sign in · Two-factor code</h2><span class="fid">nf-auth-two-factor · 1160 × 700</span></div>
+      <p class="note">The second step of a sign-in when the account has two-factor on: the password was right and the sign-in waits for a code. <b>Enter your code</b>; <b>Enter the six-digit code from your authenticator app.</b>; <b>Code</b> field (placeholder 123456, here filled 418207 so Continue is enabled); <b>Continue</b>; <b>Use a recovery code · Cancel</b> — recovery switches the copy to <b>Enter one of your recovery codes. Each works once.</b>, the label to <b>Recovery code</b>, the placeholder to <b>XXXXX-XXXXX</b> and the link to <b>Use a code from the app</b> (not drawn). A wrong code keeps the sign-in open with the shipped error; anything else returns to the password step. Signing in to a different account with keys already in this browser shows the <b>Sign in to a different account?</b> dialog instead (not drawn).</p>
+      <div class="stage">
+        <div class="app auth" data-th="light">
+          <span class="lights auth-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div class="auth-wrap">
+            <form class="ac-card" aria-label="Two-factor code">
+              <h1 class="ac-title">Enter your code</h1>
+              <p class="ac-note" style="font-size:12.5px">Enter the six-digit code from your authenticator app.</p>
+              <div class="ac-form"><span class="ac-label">Code</span><div class="ac-field mono" style="letter-spacing:.2em">418207</div></div>
+              <button class="ac-btn" type="button">Continue</button>
+              <div class="ac-row"><button class="ac-link" type="button">Use a recovery code</button> · <button class="ac-link quiet" type="button">Cancel</button></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-auth-cant-sign-in">
+      <div class="frame-head"><h2>Can’t sign in?</h2><span class="fid">nf-auth-cant-sign-in · 1160 × 700</span></div>
+      <p class="note">Can’t sign in?, opened from <b>Forgot your password?</b> (or the old footer link). The 420 px card starts with <b>Back to sign in</b>; heading <b>Can’t sign in?</b>; the shipped sentence <b>You need your password to sign in today. Recovering without it is Planned.</b> Four option rows: <b>Use a passkey</b> (Planned), <b>Approve from a trusted device</b> (available — sign in with your password here first, then approve this device from one you already trust), <b>Recover with your email and phone</b> (Planned) and <b>Use a recovery key or contact</b> (Planned); the footer repeats that account recovery, recovery keys and recovery contacts are Planned and signing in needs your password until then. The options show the Planned pill and Not available yet where the source marks them; the approve row has its note instead. The old gallery’s recovery-start and account-recovery flows are old-only here.</p>
+      <div class="stage">
+        <div class="app auth" data-th="light">
+          <span class="lights auth-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div class="auth-wrap">
+            <div class="ac-card w420" role="group" aria-label="Can’t sign in?">
+              <button class="btn ghost sm" type="button" style="align-self:flex-start;gap:4px"><svg class="ic sm" aria-hidden="true"><use href="#i-left"/></svg>Back to sign in</button>
+              <h1 class="ac-title">Can’t sign in?</h1>
+              <p class="ac-note" style="font-size:12.5px">You need your password to sign in today. Recovering without it is Planned.</p>
+              <ul class="ac-options">
+                <li class="ac-option"><svg class="ic sm" aria-hidden="true"><use href="#i-key"/></svg><span><b>Use a passkey</b> <span style="white-space:nowrap"><span class="fr-badge">Planned</span> <span class="t3">Not available yet.</span></span></span></li>
+                <li class="ac-option"><svg class="ic sm" aria-hidden="true"><use href="#i-check"/></svg><span><b>Approve from a trusted device</b><small>Sign in with your password here first, then approve this device from one you already trust.</small></span></li>
+                <li class="ac-option"><svg class="ic sm" aria-hidden="true"><use href="#i-bell"/></svg><span><b>Recover with your email and phone</b> <span style="white-space:nowrap"><span class="fr-badge">Planned</span> <span class="t3">Not available yet.</span></span></span></li>
+                <li class="ac-option"><svg class="ic sm" aria-hidden="true"><use href="#i-shield"/></svg><span><b>Use a recovery key or contact</b> <span style="white-space:nowrap"><span class="fr-badge">Planned</span> <span class="t3">Not available yet.</span></span></span></li>
+              </ul>
+              <p class="ac-note">Account recovery with your email and phone, recovery keys and recovery contacts are Planned. Until then, signing in needs your password.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-auth-start-over">
+      <div class="frame-head"><h2>Start over</h2><span class="fid">nf-auth-start-over · 1160 × 700</span></div>
+      <p class="note">Start over, shown when the account was created but this browser couldn’t keep its keys (the keys-lost branch of sign-up; also reached from the keys-not-saved state). The 440 px alert card: red alert disc; <b>Your account was created, but this browser can’t keep its keys</b>; <b>sam@example.test now has an Orbyn account, but its keys couldn’t be held in this browser, so you can’t use it here.</b>; <b>Nothing is stored in the account yet, so nothing is lost. You can delete this empty account and sign up again.</b>; the primary <b>Start over</b> (sending <b>Sending…</b> while it asks); the helper <b>If this account can be deleted this way, we’ll email sam@example.test a link. It only works because the account is empty.</b>; and <b>Something else wrong? Email hello@orbyn.dev Copy address</b>. Start over sends the link and moves to the shipped <b>Check your email</b> state for the empty-account link (24-hour, one use, resend countdown) — not drawn; the error and Copy address / Copied states are also not drawn. Old <code>p-recovery-start</code> is the older recovery copy; the current Start over replaces it.</p>
+      <div class="stage">
+        <div class="app auth" data-th="light">
+          <span class="lights auth-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div class="auth-wrap">
+            <div class="ac-card w440" role="alert" aria-label="Your account was created, but this browser can’t keep its keys">
+              <span class="ac-alert"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg></span>
+              <h1 class="ac-title">Your account was created, but this browser can’t keep its keys</h1>
+              <p class="pv-text" style="font-size:13px">sam@example.test now has an Orbyn account, but its keys couldn’t be held in this browser, so you can’t use it here.</p>
+              <p class="ac-note" style="font-size:12.5px">Nothing is stored in the account yet, so nothing is lost. You can delete this empty account and sign up again.</p>
+              <button class="ac-btn" type="button">Start over</button>
+              <p class="ac-note">If this account can be deleted this way, we’ll email sam@example.test a link. It only works because the account is empty.</p>
+              <div class="ac-support">Something else wrong? Email <a href="mailto:hello@orbyn.dev">hello@orbyn.dev</a> <button class="st-link" type="button" style="display:inline-flex;align-items:center;gap:3px"><svg class="ic sm" aria-hidden="true"><use href="#i-copy"/></svg>Copy address</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-auth-deleted-account">
+      <div class="frame-head"><h2>This account was deleted</h2><span class="fid">nf-auth-deleted-account · 1160 × 700</span></div>
+      <p class="note">This account was deleted, in the choose phase: the account’s data on Orbyn’s servers is gone, and the copy on this browser is the only one left. The 440 px card: <b>This account was deleted</b>; <b>sam@example.test was deleted on Saturday 14 November. Its data on Orbyn’s servers is gone and can’t be restored.</b> (the day is the shipped deletion-day format); <b>A copy is still on this browser, and it’s the only one left. Export it first if you want to keep anything. Nothing else opens until you choose.</b>; the primary <b>Export what’s on this browser</b> (download icon) and the red ghost <b>Remove it now</b>; and <b>Removing it deletes this browser’s copy for good.</b> Export writes <code>orbyn-planner-YYYY-MM-DD.json</code> (Downloaded … · size, Export again, Remove it now — not drawn); removing shows <b>Removing its copy from this browser</b> with a progress bar and then the final screen with <b>Create a new account</b> / <b>Sign in with another account</b> (not drawn); the export-failed and remove-failed states are also shipped and not drawn. This screen appears over everything once the engine says the account was deleted; there is no planner bar or tab bar.</p>
+      <div class="stage">
+        <div class="app auth" data-th="light">
+          <span class="lights auth-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div class="auth-wrap">
+            <div class="ac-card w440" role="group" aria-label="This account was deleted">
+              <h1 class="ac-title">This account was deleted</h1>
+              <p class="pv-text" style="font-size:13px">sam@example.test was deleted on Saturday 14 November. Its data on Orbyn’s servers is gone and can’t be restored.</p>
+              <p class="ac-note" style="font-size:12.5px">A copy is still on this browser, and it’s the only one left. Export it first if you want to keep anything. Nothing else opens until you choose.</p>
+              <button class="ac-btn" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-download"/></svg>Export what’s on this browser</button>
+              <button class="btn ghost" type="button" style="width:100%;height:36px;justify-content:center;color:var(--danger)">Remove it now</button>
+              <p class="ac-note">Removing it deletes this browser’s copy for good.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-auth-approve-device">
+      <div class="frame-head"><h2>Approve this device</h2><span class="fid">nf-auth-approve-device · 1160 × 700</span></div>
+      <p class="note">Approve this device, the compare phase of adding a device or connecting encrypted data on an untrusted browser: the new device shows a 6-digit code and this trusted one must show the same. The 360 px card: <b>Approve this device</b>; <b>The other device should show the same 6 digits. Only if they are identical, choose They match.</b>; the 6 digits grouped as <b>418 207</b> in mono; <b>Cancel</b> (ghost) and <b>They match</b> (primary); quiet <b>Type the code instead</b> (opens a field for the digits) and <b>Sign out</b>. Shipped states not drawn: the waiting screen with “Waiting for the other device to confirm…” and email approval, the trusted “This device is trusted.” with Continue, and the closed/expired states with Start again or Back to the planner. The old account-designs approve-sign-in is the account site’s version of the same handoff; this frame is Planner’s waiting screen.</p>
+      <div class="stage">
+        <div class="app auth" data-th="light">
+          <span class="lights auth-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div class="auth-wrap">
+            <div class="ac-card" role="group" aria-label="Approve this device">
+              <h1 class="ac-title">Approve this device</h1>
+              <p class="ac-note" style="font-size:12.5px">The other device should show the same 6 digits. Only if they are identical, choose They match.</p>
+              <div class="ac-bigcode">418 207</div>
+              <div class="ac-actions" style="justify-content:center"><button class="btn ghost" type="button">Cancel</button><button class="btn" type="button">They match</button></div>
+              <button class="ac-link quiet" type="button" style="align-self:center">Type the code instead</button>
+              <button class="ac-link quiet" type="button" style="align-self:center">Sign out</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-auth-device-data-offer">
+      <div class="frame-head"><h2>Add this device’s planner?</h2><span class="fid">nf-auth-device-data-offer · 1160 × 700</span></div>
+      <p class="note">The device-data offer, asked once after signing in on a browser that already had a local-only planner: <b>Add this device’s planner to your account?</b> — <b>3 tasks, 2 events, 1 project made here before you signed in. Adding them syncs them to your other devices. Keeping them separate leaves them on this device, and you can open them after you sign out.</b> — with <b>Keep separate</b> (ghost) and <b>Add to account</b> (primary). It is a modal over the planner on the current scrim, here over Today; Add to account moves the local planner into the account so it syncs, Keep separate leaves it device-only and still opens after signing out, and the answer is remembered per account and browser. Shown only when the device holds something the account does not; a second account on the same browser is asked again. The error line on a failed move is shipped and not drawn.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+              <button class="btn" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg>New task</button>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><span class="count">4</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+<main class="sheet">
+            <div class="content">
+              <div class="page-head"><h1>Good morning</h1><span class="page-sub">Saturday 7 November · 3 events, 4 tasks</span></div>
+              <div class="stats">
+                <div class="stat"><span class="stat-label">Today</span><b class="stat-value">6</b></div>
+                <div class="stat"><span class="stat-label">Overdue</span><b class="stat-value warn">1</b></div>
+                <div class="stat"><span class="stat-label">Coming up</span><b class="stat-value">11</b></div>
+                <div class="stat"><span class="stat-label">Done today</span><b class="stat-value">1</b></div>
+              </div>
+              <div class="today-cols">
+                <section class="blk" aria-label="Today">
+                  <div class="blk-head"><b>Today</b><span class="meta">Sat 7 Nov</span></div>
+                  <ul class="rows">
+                    <li class="trow"><span class="time">09:00</span><span class="sw" style="background:var(--ev-1)"></span><span class="what">Team planning: spring launch</span><span class="meta">Room 3</span></li>
+                    <li class="trow"><span class="time">12:00</span><span class="check"></span><span class="what">Send the launch brief to Priya</span><span class="meta">Work</span></li>
+                    <li class="trow"><span class="time">13:00</span><span class="sw" style="background:var(--ev-2)"></span><span class="what">Lunch with Maya</span><span class="meta">1 h</span></li>
+                    <li class="trow"><span class="time">15:00</span><span class="sw" style="background:var(--ev-3)"></span><span class="what">Book club</span><span class="meta">Library</span></li>
+                    <li class="trow"><span class="time">17:00</span><span class="check"></span><span class="what">Fix the sign-up email bug</span><span class="meta">Work</span></li>
+                    <li class="trow"><span class="time">Any</span><span class="check"></span><span class="what">Pick up dry cleaning</span><span class="meta">Errands</span></li>
+                    <li class="trow done"><span class="time">Any</span><span class="check on"></span><span class="what">Reply to the school about the trip</span><span class="meta">Done</span></li>
+                  </ul>
+                  <div class="blk-head over"><b>Overdue</b><span class="meta">1</span></div>
+                  <ul class="rows">
+                    <li class="trow overdue"><span class="time">Fri</span><span class="check"></span><span class="what">Review the Q2 budget</span><span class="meta">1 day late</span></li>
+                  </ul>
+                </section>
+                <aside class="blk" aria-label="Next 7 days and progress">
+                  <div class="blk-head"><b>Next 7 days</b></div>
+                  <ul class="week">
+                    <li><span class="day">Sun 8</span><span class="val">Birthday candles</span></li>
+                    <li><span class="day">Mon 9</span><span class="val">3 tasks · 1 event</span></li>
+                    <li><span class="day">Tue 10</span><span class="val">2 tasks · 1 event</span></li>
+                    <li><span class="day">Wed 11</span><span class="val">Send the deposit</span></li>
+                    <li><span class="day">Thu 12</span><span class="val">Prepare the launch slides</span></li>
+                    <li><span class="day">Fri 13</span><span class="val">Dentist 15:00</span></li>
+                  </ul>
+                  <div class="blk-head prog-head"><b>Progress</b></div>
+                  <div class="progress">
+                    <div class="p-row"><span>Spring launch</span><span class="meta">70% · goal today</span></div>
+                    <div class="meter"><i style="width:70%"></i></div>
+                  </div>
+                </aside>
+              </div>
+            </div>
+          </main>
+          </main>
+          <div class="nt-scrim">
+            <div class="ac-card w440" role="dialog" aria-modal="true" aria-label="Add this device’s planner">
+              <h1 class="ac-title">Add this device’s planner to your account?</h1>
+              <p class="ac-note" style="font-size:12.5px">3 tasks, 2 events, 1 project made here before you signed in. Adding them syncs them to your other devices. Keeping them separate leaves them on this device, and you can open them after you sign out.</p>
+              <div class="ac-actions"><button class="btn ghost" type="button">Keep separate</button><button class="btn" type="button">Add to account</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-phone-settings">
+      <div class="frame-head"><h2>Phone · Settings</h2><span class="fid">nf-phone-settings · 390 × 730</span></div>
+      <p class="note">Phone Settings, the category list below 560 px: the page title <b>Settings</b>, <b>Find a setting</b>, and the seven categories as 44 px rows with their icons and a chevron; the current one (<b>Planning</b>) is marked. This is the list the Category row opens on the phone (old <code>p-narrow-settings-480-list</code>). Settings is not a tab, so no tab-bar item is selected; it is reached from the round menu on Today. The search filters the categories as you type; a layout with no match is shipped and not drawn.</p>
+      <div class="stage">
+        <div class="app phone" data-th="light">
+          <div class="p-status"><span>9:41</span><svg class="p-st" viewBox="0 0 46 12" aria-hidden="true"><g fill="currentColor"><rect x="0" y="7.5" width="2.4" height="4.5" rx=".8"/><rect x="3.8" y="5.5" width="2.6" height="6.5" rx=".8"/><rect x="7.6" y="3.5" width="2.4" height="8.5" rx=".8"/><rect x="11.4" y="1.5" width="2.4" height="10.5" rx=".8"/></g><path d="M19 5.2Q22.6 1.8 26.2 5.2M20.6 7.6Q22.6 5.7 24.6 7.6M21.8 9.8H23.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><rect x="31" y="1.5" width="11.5" height="9" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.1"/><rect x="32.8" y="3.3" width="7.4" height="5.4" rx="1" fill="currentColor"/><rect x="43.4" y="4.6" width="1.2" height="2.8" rx=".6" fill="currentColor"/></svg></div>
+          <div class="p-body">
+            <div class="p-title"><h1>Settings</h1></div>
+            <button class="search-pill p-search" type="button" aria-label="Find a setting"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Find a setting</span></button>
+            <div class="ps-cats">
+              <span class="ps-cat"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span class="lbl">Account</span><svg class="ic sm chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+              <span class="ps-cat on"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="lbl">Planning</span><svg class="ic sm chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+              <span class="ps-cat"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><svg class="ic sm chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+              <span class="ps-cat"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><span class="lbl">Connected apps</span><svg class="ic sm chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+              <span class="ps-cat"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendars</span><svg class="ic sm chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+              <span class="ps-cat"><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg><span class="lbl">Tags</span><svg class="ic sm chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+              <span class="ps-cat"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span class="lbl">Privacy</span><svg class="ic sm chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+            </div>
+              <nav class="p-tabbar" aria-label="Tabs">
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Today</span>
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Tasks</span>
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Calendar</span>
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>Lists</span>
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Search</span>
+              </nav>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-phone-settings-planning">
+      <div class="frame-head"><h2>Phone · Settings · Planning</h2><span class="fid">nf-phone-settings-planning · 390 × 730</span></div>
+      <p class="note">Phone Settings, a category page (Planning). Below 560 px the category column becomes one <b>Category</b> row above the page (<b>Planning ›</b>), which opens the category list (<code>nf-phone-settings</code>). The content is the same Planning page: Your week (Week starts on Monday, Days in the week view 7 days), Appearance (Theme Light, Dark theme Dark · Dim) and the web install note. Rows are 48 px on the phone; the same popovers open from each row. No tab-bar item is selected, as on the list. The phone Account, Notifications, Calendars, Tags and Privacy pages use the same Category row and share the desktop content and copy; they are not drawn separately.</p>
+      <div class="stage">
+        <div class="app phone" data-th="light">
+          <div class="p-status"><span>9:41</span><svg class="p-st" viewBox="0 0 46 12" aria-hidden="true"><g fill="currentColor"><rect x="0" y="7.5" width="2.4" height="4.5" rx=".8"/><rect x="3.8" y="5.5" width="2.6" height="6.5" rx=".8"/><rect x="7.6" y="3.5" width="2.4" height="8.5" rx=".8"/><rect x="11.4" y="1.5" width="2.4" height="10.5" rx=".8"/></g><path d="M19 5.2Q22.6 1.8 26.2 5.2M20.6 7.6Q22.6 5.7 24.6 7.6M21.8 9.8H23.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><rect x="31" y="1.5" width="11.5" height="9" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.1"/><rect x="32.8" y="3.3" width="7.4" height="5.4" rx="1" fill="currentColor"/><rect x="43.4" y="4.6" width="1.2" height="2.8" rx=".6" fill="currentColor"/></svg></div>
+          <div class="p-body">
+            <div class="p-title"><h1>Settings</h1></div>
+            <div class="ps-body">
+              <div class="ps-catrow"><span class="lbl">Category</span><span class="val">Planning <svg class="ic sm" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></div>
+              <div class="st-h">Your week<span></span></div>
+              <div class="st-card">
+                <div class="st-row"><span class="lbl">Week starts on</span><span class="val">Monday</span></div>
+                <div class="st-row"><span class="lbl">Days in the week view</span><span class="val">7 days</span></div>
+              </div>
+              <div class="st-h">Appearance<span></span></div>
+              <div class="st-card">
+                <div class="st-row"><span class="lbl">Theme</span><span class="val">Light</span></div>
+                <div class="st-row"><span class="lbl">Dark theme</span><span class="val">Dark · Dim</span></div>
+              </div>
+              <p class="st-note">Orbyn Planner is coming as a desktop app. Until then it works in any modern browser, and your planner stays on this device.</p>
+            </div>
+              <nav class="p-tabbar" aria-label="Tabs">
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Today</span>
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Tasks</span>
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Calendar</span>
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>Lists</span>
+                <span class="tab"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Search</span>
+              </nav>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-phone-sign-in">
+      <div class="frame-head"><h2>Phone · Sign in</h2><span class="fid">nf-phone-sign-in · 390 × 730</span></div>
+      <p class="note">Sign in on a phone: the auth pages are full screen with no top row, sidebar or tab bar; the status bar is device chrome. The same 358 px card, copy and fields as desktop Sign in sit centred on the page background (Email, Password, Sign in, the Planned passkey block, Create an account · Forgot your password?, Use without an account). The other auth steps — landing, invite, sign-up, check email, two-factor, Can’t sign in?, Start over and the deleted-account screen — use the same full-screen public layout on phone and are not drawn separately; the old <code>fr-phone</code> and account-designs narrow frames are the inventory. The sign-in layout has no tab bar because no tab is reachable while signed out.</p>
+      <div class="stage">
+        <div class="app phone auth" data-th="light">
+          <div class="p-status"><span>9:41</span><svg class="p-st" viewBox="0 0 46 12" aria-hidden="true"><g fill="currentColor"><rect x="0" y="7.5" width="2.4" height="4.5" rx=".8"/><rect x="3.8" y="5.5" width="2.6" height="6.5" rx=".8"/><rect x="7.6" y="3.5" width="2.4" height="8.5" rx=".8"/><rect x="11.4" y="1.5" width="2.4" height="10.5" rx=".8"/></g><path d="M19 5.2Q22.6 1.8 26.2 5.2M20.6 7.6Q22.6 5.7 24.6 7.6M21.8 9.8H23.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><rect x="31" y="1.5" width="11.5" height="9" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.1"/><rect x="32.8" y="3.3" width="7.4" height="5.4" rx="1" fill="currentColor"/><rect x="43.4" y="4.6" width="1.2" height="2.8" rx=".6" fill="currentColor"/></svg></div>
+          <div class="auth-phone">
+            <form class="ac-card" aria-label="Sign in">
+              <h1 class="ac-title">Sign in</h1>
+              <div class="ac-form"><span class="ac-label">Email</span><div class="ac-field">sam@example.test</div></div>
+              <div class="ac-form"><span class="ac-label">Password</span><div class="ac-field">••••••••••</div></div>
+              <button class="ac-btn" type="button">Sign in</button>
+              <div class="ac-passkey"><svg class="ic sm" aria-hidden="true"><use href="#i-key"/></svg><div><span class="t">Sign in with a passkey <span class="fr-badge">Planned</span></span><span class="n">Not available yet.</span></div></div>
+              <div class="ac-row"><span>New here? <button class="ac-link" type="button">Create an account</button> <span class="ac-sep">·</span> <button class="ac-link" type="button">Forgot your password?</button></span></div>
+              <button class="ac-link quiet" type="button">Use without an account</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <footer>
-    <p class="foot">Frame sizes: desktop <code>1160 × 700</code> (1162 × 702 with the 1 px frame), phone <code>390 × 730</code> of app under the 50 px status bar (390 × 780 with the frame), as the existing match kit crops them. Pass 618 is the accepted shell, Lists and Today baseline; Pass 619 adds the Tasks and remaining Today frames; Pass 620 adds the Calendar; Pass 621 adds Projects, Completed and deleted, Notifications, Search, First run and the phone gaps on the same tokens, from the Engineering baseline at <code>27ddd6529</code>. Only the theme switch and native hover, focus and press states are interactive.</p>
+    <p class="foot">Frame sizes: desktop <code>1160 × 700</code> (1162 × 702 with the 1 px frame), phone <code>390 × 730</code> of app under the 50 px status bar (390 × 780 with the frame), as the existing match kit crops them. Pass 618 is the accepted shell, Lists and Today baseline; Pass 619 adds the Tasks and remaining Today frames; Pass 620 adds the Calendar; Pass 621 adds Projects, Completed and deleted, Notifications, Search, First run and the phone gaps; Pass 622 adds Settings (all seven categories and the core account states) and the signed-out auth, two-factor, start-over, deleted-account and device-approval screens, on the same tokens, from the Engineering baseline at <code>27ddd6529</code>. Only the theme switch and native hover, focus and press states are interactive.</p>
   </footer>
 </div>
 
