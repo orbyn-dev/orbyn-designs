@@ -1844,7 +1844,7 @@ test("Pass 627 aligns held queued prompt under a held/crash-loop task and Pass 6
     "no held-task Resume", "no Resume button", "prompt is preserved", "no page Resume button",
     "Resume is manual: the lead or Chief resumes the same attempt", "crew_resume", "crew-crash-loop", "crew-recovery",
     "QA v3 gap 6", "0 panel Resume", "aria-only", "W9", "8abc7ce3", "tool-groups", "thread_id, groups: []",
-    "140→442", "21c", "composer disclosure/panel reflow", "Transcript unchanged", "kept 204", "UI suppresses Resume",
+    "140→442", "21c", "composer disclosure/panel reflow", "Transcript unchanged", "Lead decision", "204 + UI suppression", "no fake 409", "no backend guard", "no API-refusal frame", "real endpoint releases held queued messages", "never resumes a held task",
     "edaa9b5f0", "Inspect the crash and the last recorded audit row", "enabled **Resume**", "W5 shape", "no prompt-task link",
     "1 complete · 2 pending"]) {
     assert.ok(brief.includes(text), text);
