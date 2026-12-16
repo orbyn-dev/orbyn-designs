@@ -139,10 +139,17 @@ provider-pi
 provider-opencode
 provider-connection-binding
 provider-behavior
+provider-behavior-stale
 provider-behavior-variant
 provider-antigravity-behavior
+provider-role-defaults
 provider-config
 provider-config-conflict
+provider-config-recovered
+provider-config-unsupported
+provider-executable
+provider-executable-missing
+provider-executable-conflict
 provider-usage
 provider-unknown
 provider-readiness-states
@@ -172,6 +179,7 @@ crew-todos-complete
 session-panel
 session-panel-ten
 session-panel-narrow
+session-panel-questions
 shared-task
 shared-task-states
 background-jobs
@@ -184,6 +192,7 @@ crew-compaction
 crew-toolcalls
 session-search
 crew-outline
+crew-questions
 crew-history
 crew-timeline
 bot-motion-assigned

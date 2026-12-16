@@ -185,7 +185,8 @@ def usage_frames(add, panel, link, glyph, face, line, box, controls, chat, icon)
 
     # ---------------------------------------------------------------- Loading and refresh
     loading = (
-        """<div class="callout" role="status"><b>Refreshing usage…</b><p>One request is in flight per source. Last good values stay visible with their timestamp; nothing is replaced by zeros. A source that has not answered keeps its last read.</p></div>"""
+        """<p class="provider-sub">App alignment: a callout restyle of the existing page, not a page replacement. The scan line, tiles and legacy chart stay in place and keep their last-good values; the design below shows those kept values as tiles and readings.</p>"""
+        + """<div class="callout" role="status"><b>Refreshing usage…</b><p>One request is in flight per source. Last good values stay visible with their timestamp; nothing is replaced by zeros. A source that has not answered keeps its last read.</p></div>"""
         + """<div class="summary-strip"><span>Last good read <b>11:58</b></span><span>Refresh started <b>12:01</b></span><span>Coverage <b>1 of 2 answered</b></span></div>"""
         + """<div class="stat-grid">"""
         + stat("Total tokens", """1,200""", """Last good value · 11:58 · Measured""")
@@ -199,11 +200,12 @@ def usage_frames(add, panel, link, glyph, face, line, box, controls, chat, icon)
         + controls(("See partial failure", "usage-error"), ("Provider readiness", "provider-readiness-states"))
     )
     page("usage-loading", "Usage · Refreshing",
-        """One in-flight request per source; last good values and timestamps stay visible; limits placeholder rows appear after 400 ms; nothing is inferred as zero while loading.""", loading, active="usage-overview")
+        """One in-flight request per source; last good values and timestamps stay visible; limits placeholder rows appear after 400 ms; nothing is inferred as zero while loading. App alignment: the pending state is a callout above the kept scan line, tiles and legacy chart, not a replacement page; the design keeps the same values as tiles and readings.""", loading, active="usage-overview")
 
     # ---------------------------------------------------------------- Error and partial refresh
     error = (
-        """<div class="callout alert" role="alert"><b>Some sources didn’t answer</b><p>Measured tokens below are from the last good read at 11:42. Codex limits could not be refreshed; its last good value is shown with its timestamp. No value is replaced by zero.</p></div>"""
+        """<p class="provider-sub">App alignment: a callout restyle of the existing page, not a page replacement. The scan line, tiles and legacy chart stay in place; Retry is inline in the alert. The design below shows the kept last-good values as tiles and readings.</p>"""
+        + """<div class="callout alert" role="alert"><b>Some sources didn’t answer</b><p>Measured tokens below are from the last good read at 11:42. Codex limits could not be refreshed: the connection timed out. No value is replaced by zero. <button type="button" class="usage-inline-link">Retry</button></p></div>"""
         + """<div class="summary-strip"><span>Last good read <b>11:42</b></span><span>Attempt <b>12:01</b></span><span>Coverage <b>1 of 2 sources</b></span></div>"""
         + """<div class="stat-grid">"""
         + stat("Total tokens", """1,200""", """Last good · 11:42 · Measured""")
@@ -217,7 +219,7 @@ def usage_frames(add, panel, link, glyph, face, line, box, controls, chat, icon)
         + controls(("Retry", "usage-loading", "primary"), ("Provider readiness states", "provider-readiness-states"), ("Back to overview", "usage-overview"))
     )
     page("usage-error", "Usage · Partial refresh failed",
-        """Keep last good values, timestamps and the answered sources when one source fails. Show stale state and a specific recovery, never zeros or a blank page.""", error, active="usage-overview")
+        """Keep last good values, timestamps and the answered sources when one source fails. Show stale state and a specific recovery, never zeros or a blank page. App alignment: the alert is a callout above the kept scan line, tiles and legacy chart, with an inline Retry; the design keeps the same kept values as tiles and readings.""", error, active="usage-overview")
 
     # ---------------------------------------------------------------- Narrow usage overview
     narrow = (
@@ -238,18 +240,27 @@ def usage_frames(add, panel, link, glyph, face, line, box, controls, chat, icon)
     # ---------------------------------------------------------------- Composer context meter versus cumulative usage
     chat_live = chat("chat-live")
     assert """<div class="composer ">""" in chat_live
+    ring = ("""<button type="button" class="context-meter" aria-label="Context 34% used, 43,520 of 128,000 tokens. Compact the conversation" """
+            """title="Context 34% used, 43,520 of 128,000 tokens. Compact the conversation"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">"""
+            """<circle cx="12" cy="12" r="9.75" pathLength="100"></circle><circle cx="12" cy="12" r="9.75" pathLength="100" stroke-dasharray="34 100"></circle></svg>"""
+            """<span aria-hidden="true">34%</span></button>""")
+    tools_head, tools_sep, tools_tail = chat_live.partition("""<div class="tools">""")
+    assert tools_sep
+    tools_tail = tools_tail.replace("""<span class="grow"></span>""", """<span class="grow"></span>""" + ring, 1)
+    chat_live = tools_head + tools_sep + tools_tail
     strip = (
         """<div class="context-strip">"""
-        """<button class="context-meter" aria-expanded="true" aria-controls="context-usage-pop">Context <b>34%</b><span class="meter"><i style="width:34%"></i></span></button>"""
-        """<span class="stat-strip">Session <b>8,049,685 tokens</b> · <b>85.87%</b> cache hit · <b>~65</b> tok/s · <b>6</b> turns · <b>141</b> steps</span>"""
+        """<button type="button" class="context-strip-meter" aria-expanded="true" aria-controls="context-usage-pop" aria-label="Two readings: context 34% used, session 8,049,685 tokens">Context <b>34%</b><span class="context-strip-bar" aria-hidden="true"><i style="width:34%"></i></span></button>"""
+        """<span class="context-strip-stats">Session <b>8,049,685 tokens</b> · <b>85.87%</b> cache hit · <b>~65</b> tok/s · <b>6</b> turns · <b>141</b> steps</span>"""
         + link("Usage", "usage-session")
         + """<div class="context-pop" id="context-usage-pop" role="note">"""
           """<b>Two different readings</b>"""
           """<div class="context-row"><span>Context occupancy — current prompt and conversation: 43,520 of 128,000 tokens. Not cumulative and not spending.</span><strong>34%</strong></div>"""
           """<div class="context-row"><span>Session usage — cumulative across every model call in this session, including cache reads and output. It never estimates a remaining allowance.</span><strong>8,049,685</strong></div>"""
-          """<small>Opens on hover or keyboard focus; Escape closes. The compact meter stays in the composer; the full breakdown is in Usage.</small>"""
+          """<small>Cumulative across every model call in this session, including cache reads and output. It never estimates a remaining allowance.</small>"""
+          """<small>Opens on hover or keyboard focus; Escape closes. The compact ring stays in the composer toolbar and compacts the conversation; the full breakdown is in Usage.</small>"""
         + """</div></div>"""
     )
     add("Usage", "chat-context-usage", "Session stats and context meter",
-        """The composer carries two different readings: current context occupancy for the next request and cumulative session usage. The session stats footer follows the selected session. Neither is spend, and neither replaces the Usage page.""",
+        """The composer carries two different readings above the box: current context occupancy for the next request and cumulative session usage, with the full two-reading popover. The existing compact ring/compact action stays in the composer toolbar in addition to the strip: the ring opens the compact action, the strip opens the readings; both show the same context share. The session stats follow the selected session. Neither is spend, and neither replaces the Usage page.""",
         chat_live.replace("""<div class="composer ">""", strip + """<div class="composer ">"""))

@@ -61,6 +61,46 @@ def table(headers, rows):
     return f"""<div class="table-wrap"><table class="data-table"><thead><tr>{h}</tr></thead><tbody>{body}</tbody></table></div>"""
 
 
+def pw_table(headers, rows, label=""):
+    """App-style provider workspace table: first cell is a row header, no wrapper title."""
+    h = "".join(f"""<th scope="col">{x}</th>""" for x in headers)
+    body = ""
+    for row in rows:
+        cells = ""
+        for i, c in enumerate(row):
+            if i == 0:
+                cells += f"""<th scope="row">{c}</th>"""
+            else:
+                cells += f"<td>{c}</td>"
+        body += f"<tr>{cells}</tr>"
+    aria = f' aria-label="{label}"' if label else ""
+    return f"""<div class="pw-table-wrap"><table class="pw-table"{aria}><thead><tr>{h}</tr></thead><tbody>{body}</tbody></table></div>"""
+
+
+def pw_facts(items):
+    return """<div class="pw-facts">""" + "".join(f"""<div><small>{k}</small><b>{v}</b></div>""" for k, v in items) + "</div>"
+
+
+def pw_code(text):
+    return f"""<code class="pw-code">{text}</code>"""
+
+
+def selection_layers(account_selection="", *, project_applied=False, project_selection="", harness_selection=""):
+    """The five selection layers applied over each other: turn override -> pinned -> project role -> account default -> harness default."""
+    higher = project_applied or bool(account_selection)
+    rows = (
+        ("""<b>Turn override</b>""", pill("Not applied", "muted"), "—", "no turn override is set"),
+        ("""<b>Pinned assignment</b>""", pill("Not applied", "muted"), "—", "no pinned assignment is set"),
+        ("""<b>Project role</b>""", pill("Applied", "good") if project_applied else pill("Not applied", "muted"),
+         project_selection or "—", "reviewer · project role default" if project_applied else "no project role default is set"),
+        ("""<b>Account default</b>""", pill("Applied", "good") if (account_selection and not project_applied) else pill("Not applied", "muted"),
+         account_selection or "—", "a higher layer takes precedence over the account default" if project_applied else ("—" if account_selection else "no account default is set")),
+        ("""<b>Harness default</b>""", pill("Applied", "good") if not higher else pill("Not applied", "muted"),
+         harness_selection or "—", "a higher layer takes precedence over the harness default" if higher else "no higher layer applies"),
+    )
+    return pw_table(("Layer", "Applied", "Selection", "Note"), rows, label="Selection layers")
+
+
 def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lines, field, icon):
     def fix(key, title, note, content, narrow=False):
         add("Providers", key, title, note, panel(key, title, content, "providers"), narrow=narrow)
@@ -217,68 +257,82 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
 
     # ---------------------------------------------------------------- Claude Code · Behavior and prompt modifiers
     claude = (
-        head("CC", """External CLI · 2.1.318 · Local service on this Mac""", "Ready", "good", recheck)
+        head("CC", """External CLI · 2.1.318 · Local service on this Mac""", "Ready · session unverified", "good", """<button>Locate executable</button>""" + recheck)
         + tabs("Behavior")
-        + """<div class="summary-strip"><span>Active login <b>Personal · Claude login (native)</b></span><span>Backend <b>Anthropic API via Claude Code</b></span><span>Alias <b>Sonnet 4.6</b> → resolved <b>sonnet-4.6</b></span></div>"""
-        + facts([
-            ("Effective source", """Claude Code settings · managed policy → project → user"""),
-            ("Environment overrides", """None detected for model or effort"""),
+        + """<div class="summary-strip"><span>Account <b>Claude Code · p•••@example.com</b></span><span>Effective model <b>Sonnet 4.6</b></span><span>Readback <b>not confirmed by the provider</b></span></div>"""
+        + pw_facts([
+            ("Effective selection", """Sonnet 4.6 · high"""),
+            ("Saved account default", """generation sha256:b48ebaff"""),
+            ("Readback", """not confirmed by the provider"""),
+            ("Applies", """Next turn (a turn override applies now when no run is active)"""),
+            ("Role fit", """Chat · Chief · Crew roles"""),
+            ("Active login", """Signed in · p•••@example.com"""),
+            ("Backend", """Anthropic API via Claude Code"""),
             ("Model alias", """Sonnet 4.6"""),
-            ("Resolved model", """sonnet-4.6 (reported by the CLI)"""),
-            ("Last read", """11:58 · 2 min ago"""),
-            ("Role fit", """Chat · Chief · Builder · Reviewer · QA · Researcher"""),
+            ("Resolved model", """sonnet-4.6"""),
+            ("Effective source", """Claude Code’s own settings; precedence is not read by Orbyn"""),
+            ("Environment overrides", """Not reported by the service"""),
+            ("Last read", """18:16 · live"""),
         ])
-        + """<h3 class="provider-h">Native effort</h3>"""
-        + table(("Control", "Requested", "Sent", "Confirmed", "Applies"), [
-            ("""<b>Effort</b><small>Offered for Sonnet 4.6: Default, Low, Medium, High, Max</small>""", """High""", """effort=high""", pill("High", "good"), """Next turn"""),
-        ])
-        + callout("Effort belongs to the current model", """Switching to another Claude model recomputes the offered effort values before anything is sent. A saved value the new model does not offer stays visible and asks for a replacement; it is never silently clamped. A running attempt is not changed silently.""", "", link("Behavior contract", "provider-behavior"))
-        + """<h3 class="provider-h">Prompt modifiers</h3>"""
-        + table(("Modifier", "Kind", "Requested", "Sent", "Confirmed"), [
-            ("""<b>ultracode</b>""", """Prompt text<small>Not a native setting</small>""", """On""", """Included in prompt text""", """Not reportable"""),
-            ("""<b>ultrathink</b>""", """Prompt text<small>Not a native setting</small>""", """Off""", """Not sent""", """Not reportable"""),
-        ])
-        + callout("Keep prompt modifiers separate from native settings", """ultracode and ultrathink are prompt text and never appear as a confirmed effort or variant. An earlier mapping translated ultracode into an effort argument and treated ultrathink as prompt text; that mapping is removed so the two cannot be confused.""", "warn")
-        + """<h3 class="provider-h">Connections and backend</h3>"""
-        + table(("Connection", "State", "Backend", "Credential and note"), [
-            ("""<b>Personal · Claude login</b><small>Native login</small>""", pill("Active", "good"), """Anthropic API via Claude Code""", """Session held by Claude Code; Orbyn stores no credential for native login."""),
-            ("""<b>Work · API key</b><small>Direct API</small>""", pill("Stored", "muted"), """Direct Anthropic API""", """Key alias work-key in the Orbyn secret store; bound to api.example.com."""),
-            ("""<b>Cloud profile</b><small>Supported cloud backend</small>""", pill("Configured", "muted"), """Supported cloud backend""", """Orbyn reads the profile alias only; the provider holds the credential."""),
-        ])
-        + callout("Precedence is checked on every read", """The active login, backend, alias and resolved model come from Claude Code. A direct API key or cloud backend is shown with its own alias and never copied from another account.""", "", link("Add another account", "provider-opencode") + link("Shared readiness record", "provider-readiness-shared"))
+        + """<h3 class="pw-h">Requested, sent and confirmed</h3>"""
+        + pw_table(("Control", "Requested", "Sent", "Confirmed", "Offered", "Applies"), [
+            ("""<b>Model</b><small>model</small>""", """Sonnet 4.6""", pw_code("model=sonnet-4.6"), pill("Unconfirmed", "wait"), """<small>Offered: Default, Sonnet 4.6, Opus 4.6 · Advertised default: Sonnet 4.6</small>""", """Next turn"""),
+            ("""<b>Effort</b><small>effort</small>""", """High""", pw_code("effort=high"), pill("Unconfirmed", "wait"), """<small>Offered: Default, Low, Medium, High, Max · Advertised default: High</small>""", """Next turn"""),
+        ], label="Requested, sent and confirmed values")
+        + """<p class="pw-muted">Requested is the saved Orbyn-only account default; Sent and Confirmed come from the last actual turn for this connection and stay absent until a turn has run. Confirmed follows the engine’s declared readback; Unconfirmed means the provider did not report the applied value.</p>"""
+        + """<h3 class="pw-h">Selection layers</h3>"""
+        + selection_layers("Sonnet 4.6 · high", harness_selection="Sonnet 4.6 · High")
+        + callout("Unconfirmed is a visible state, not a failure", """The provider did not report the applied value, so the value stays visible and reads Unconfirmed. Orbyn re-reads model controls after a model change and discards stale responses; it does not claim a value the provider did not confirm.""", "warn")
+        + callout("Effort belongs to the current model", """Switching to another Claude model recomputes the offered effort values before anything is sent. A changed model drops the saved effort and options unless new ones are stated; a higher layer replaces all three, so a model switch never inherits a lower layer’s effort. A running attempt is not changed silently.""", "", link("Behavior contract", "provider-behavior"))
+        + """<h3 class="pw-h">Prompt modifiers</h3>"""
+        + pw_table(("Modifier", "Kind", "Requested", "Sent", "Confirmed"), [
+            ("""<b>ultracode</b>""", """<b>Prompt text</b><small>Not a native setting</small>""", """Not set""", """Not sent""", pill("Not reportable", "muted")),
+            ("""<b>ultrathink</b>""", """<b>Prompt text</b><small>Not a native setting</small>""", """Not set""", """Not sent""", pill("Not reportable", "muted")),
+        ], label="Prompt modifiers")
+        + callout("Keep prompt modifiers separate from native settings", """ultracode and ultrathink are prompt text and never appear as a confirmed effort or variant. Orbyn never injects them from a saved setting; they reach a model only when a person types them in a prompt.""", "warn")
+        + callout("Only provider-native controls appear", """Effort is a provider-native enumeration. A thinking toggle, numeric budget, variant or service tier appears only where the model declares it. Permissions, MCP and tool controls appear only when the provider supports them. Not offered by this adapter: none listed.""", "warn", link("Project role defaults", "provider-role-defaults") + link("Shared readiness record", "provider-readiness-shared"))
     )
     fix("provider-claude", "Claude Code · Behavior",
-        """Identify the active login, direct API or supported cloud backend, alias, resolved model and precedence. Show effort applicable to that model and keep prompt modifiers separate from native settings.""", claude)
+        """Identify the active login, backend, alias and resolved model, then show requested/sent/confirmed values with Model and Offered columns and the five selection layers. Unconfirmed is visible; effort belongs to the current model and prompt modifiers stay separate from native settings.""", claude)
 
     # ---------------------------------------------------------------- Pi · provider + model pair, Off and Minimal
     pi = (
-        head("PI", """External CLI · 0.9.4 · Compatible endpoint""", "Ready", "good", recheck)
+        head("PI", """External CLI · 0.9.4 · Local service on this Mac""", "Ready", "good", recheck)
         + tabs("Behavior")
-        + """<div class="summary-strip"><span>Pair <b>example / atlas-coder-2</b></span><span>Auth reference <b>Work · API key via secret store</b></span><span>Thinking map <b>read from the model</b></span></div>"""
-        + facts([
+        + """<div class="summary-strip"><span>Account <b>Pi · w•••@example.com</b></span><span>Effective model <b>example/atlas-coder-2</b></span><span>Readback <b>declared by the capability matrix</b></span></div>"""
+        + pw_facts([
+            ("Effective selection", """example/atlas-coder-2 · max"""),
+            ("Saved account default", """generation sha256:b2549f1"""),
+            ("Readback", """declared by the capability matrix"""),
+            ("Applies", """Next turn (a turn override applies now when no run is active)"""),
+            ("Role fit", """Chat · Chief · Crew roles"""),
             ("Provider", """example"""),
-            ("Endpoint", """https://api.example.com/v1"""),
+            ("Endpoint", """Not reported by the service"""),
             ("Model", """atlas-coder-2"""),
             ("Pair", """Provider and model are selected together; changing one re-reads the other."""),
-            ("Auth reference", """Work · API key via secret store (not in public settings)"""),
-            ("Last refresh", """11:52 · 2 min ago"""),
+            ("Auth reference", """Provider’s own login; no secret in Orbyn"""),
+            ("Last refresh", """18:16 · just now"""),
         ])
-        + """<h3 class="provider-h">Thinking for this model</h3>"""
-        + table(("Control", "Requested", "Sent", "Confirmed", "Applies"), [
-            ("""<b>Thinking</b><small>Offered: Default, Off, Minimal, Low, Medium, High</small>""", """Off""", """thinking=off""", pill("Off", "good"), """Next turn"""),
-        ])
+        + """<h3 class="pw-h">Requested, sent and confirmed</h3>"""
+        + pw_table(("Control", "Requested", "Sent", "Confirmed", "Offered", "Applies"), [
+            ("""<b>Model</b><small>model</small>""", """example/atlas-coder-2""", """Not sent yet""", pill("Not checked", "muted"), """<small>Offered: Default, example/atlas-coder-2, example/atlas-mini · Advertised default: example/atlas-coder-2</small>""", """Next turn"""),
+            ("""<b>Thinking effort</b><small>effort</small>""", """Max""", """Not sent — replacement requested""", pill("Not checked", "muted"), """<small>Offered: Default, Off, Minimal, Low, Medium, High · Advertised default: High</small>""", """Next turn"""),
+        ], label="Requested, sent and confirmed values")
+        + """<p class="pw-muted">Requested is the saved Orbyn-only account default; Sent and Confirmed come from the last actual turn for this connection and stay absent until a turn has run. Confirmed follows the engine’s declared readback; Unconfirmed means the provider did not report the applied value.</p>"""
+        + """<h3 class="pw-h">Selection layers</h3>"""
+        + selection_layers("example/atlas-coder-2 · max", harness_selection="example/atlas-coder-2 · High")
+        + callout("Saved choice Max isn’t offered for example/atlas-coder-2", """<span class="pill wait">Replacement required</span> Max stays preserved and visible; Orbyn does not downgrade it to High and the service never silently falls back to the harness default. Choose an offered value below (or move to a model that offers it) and save; the choice is kept until you change it.""", "warn", """<button type="button">Choose a replacement</button>""" + """<button type="button">See thinking map</button>""")
         + callout("Off is not Default, and Minimal is not Low", """Default omits the value or sends the advertised default sentinel. Off sends the explicit disabled value. Minimal is preserved as its own value and never merged into Low. A provider that does not offer a value cannot receive it.""", "", link("Other providers", "provider-behavior-variant"))
-        + """<h3 class="provider-h">Saved choice not offered by this model</h3>"""
-        + callout("Saved choice Max isn’t offered for atlas-coder-2 on this provider", """Max stays preserved and visible. Orbyn will not downgrade it to High. Choose a replacement before sending, or move to a model that offers Max. The choice is kept until you change it.""", "warn", link("Choose replacement", "provider-pi", "primary") + link("See thinking map", "provider-pi"))
-        + table(("Model on example", "Thinking values", "Exclusions"), [
+        + """<h3 class="pw-h">Thinking for this model</h3>"""
+        + pw_table(("Model on example", "Thinking values", "Exclusions"), [
             ("""<b>atlas-coder-2</b><small>Current</small>""", """Default · Off · Minimal · Low · Medium · High""", """Max excluded"""),
             ("""<b>atlas-mini</b>""", """Default · Off · Low · High""", """Minimal and Medium excluded"""),
             ("""<b>atlas-reasoner</b>""", """Default · Minimal · Low · Medium · High""", """Max excluded"""),
-        ])
-        + callout("A pair change re-reads the map", """Changing the provider or model re-reads the offered thinking values before anything is sent. A saved choice that the new pair does not offer is preserved visibly until replaced; stale model responses are discarded.""", "", """<button>Recheck thinking map</button>""" + link("Connection binding", "provider-connection-binding"))
+        ], label="Thinking values per model")
+        + callout("A pair change re-reads the map", """Changing the provider or model re-reads the offered thinking values before anything is sent. A saved choice that the new pair does not offer is preserved visibly until replaced; stale model responses are discarded.""", "", """<button>Recheck thinking map</button>""" + link("Connection binding", "provider-connection-binding") + link("Project role defaults", "provider-role-defaults"))
     )
     fix("provider-pi", "Pi · Behavior",
-        """Provider and model are one pair. Show thinking values per model, preserve Off and Minimal, respect per-model exclusions and keep an unavailable saved choice visible until it is replaced.""", pi)
+        """Provider and model are one pair. Show requested/sent/confirmed values with Model and Offered columns and the five selection layers; keep Off and Minimal, respect per-model exclusions and preserve an unavailable saved Max visibly with Replacement required until it is replaced.""", pi)
 
     # ---------------------------------------------------------------- OpenCode · Connections and multiple accounts
     add_account = """<div class="controls"><button>Native login</button><button>API key</button><button>Cloud profile</button><button>Compatible endpoint</button></div>"""
@@ -347,120 +401,334 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
     behavior = (
         head("DSH", """Bundled runtime · Orbyn-owned ACP profile · Local service on this Mac""", "Ready", "good", recheck)
         + tabs("Behavior")
-        + """<div class="summary-strip"><span>Account <b>Work · native</b></span><span>Model <b>deepseek-chat</b></span><span>Readback <b>model controls reported by ACP</b></span></div>"""
-        + table(("Control", "Requested", "Sent", "Confirmed", "Applies"), [
-            ("""<b>Reasoning effort</b><small>Offered: Default, Off, Low, Medium, High, Max</small>""", """High""", """reasoning_effort=high""", pill("High", "good"), """Next turn"""),
-            ("""<b>Reasoning budget</b><small>Range 1,024 – 16,384 for this model</small>""", """8,192 tokens""", """budget=8192""", pill("Unconfirmed", "wait"), """Next turn"""),
-            ("""<b>MCP servers</b><small>Only offered when the provider supports tool controls</small>""", """Project servers (2)""", """Not sent yet""", pill("Not checked", "muted"), """After restart"""),
+        + """<div class="summary-strip"><span>Account <b>DeepSeek Harness</b></span><span>Effective model <b>deepseek-chat</b></span><span>Readback <b>declared by the capability matrix</b></span></div>"""
+        + pw_facts([
+            ("Effective selection", """deepseek-chat · high"""),
+            ("Saved account default", """generation sha256:a4dae2ca"""),
+            ("Readback", """declared by the capability matrix"""),
+            ("Applies", """Next turn (a turn override applies now when no run is active)"""),
+            ("Role fit", """Chat only"""),
         ])
-        + callout("Unconfirmed is a visible state, not a failure", """The provider did not report the applied reasoning budget, so the value stays visible and reads Unconfirmed. Orbyn re-reads model controls after a model change and discards stale responses; it does not claim a value the provider did not confirm.""", "warn")
-        + callout("Model switch invalidates effort", """The saved effort Max was set on deepseek-reasoner. deepseek-chat offers Default, Off, Low, Medium and High, not Max. Max is preserved and visible; Orbyn requests a replacement before sending instead of silently sending High.""", "warn", link("Choose a replacement", "provider-pi", "primary") + link("Behavior variants", "provider-behavior-variant"))
-        + callout("Default and Off are different", """Default omits the value or sends the advertised default sentinel. Off sends the explicit disabled value. The selector keeps them as separate options, and explicit Off is never collapsed into Default.""", "", link("Pi Off and Minimal", "provider-pi"))
-        + callout("Only provider-native controls appear", """Effort is a provider-native enumeration. A thinking toggle, numeric budget, variant or service tier appears only where the model declares it. Permissions, MCP and tool controls appear only when the provider supports them. No unsupported control is shown as available.""", "", link("Config ownership", "provider-config"))
-        + controls(("Re-read controls", "provider-behavior", "primary"), ("Review model options", "provider-codex"))
+        + """<h3 class="pw-h">Requested, sent and confirmed</h3>"""
+        + pw_table(("Control", "Requested", "Sent", "Confirmed", "Offered", "Applies"), [
+            ("""<b>Model</b><small>model</small>""", """deepseek-chat""", pw_code("model=deepseek-chat"), pill("deepseek-chat", "good"), """<small>Offered: Default, deepseek-chat, deepseek-reasoner · Advertised default: deepseek-chat</small>""", """Next turn"""),
+            ("""<b>Reasoning effort</b><small>config:reasoning_effort</small>""", """High""", pw_code("effort=high"), pill("High", "good"), """<small>Offered: Default, Off, Low, Medium, High · Advertised default: High</small>""", """Next turn"""),
+        ], label="Requested, sent and confirmed values")
+        + """<p class="pw-muted">Requested is the saved Orbyn-only account default; Sent and Confirmed come from the last actual turn for this connection and stay absent until a turn has run. Confirmed follows the engine’s declared readback; Unconfirmed means the provider did not report the applied value. Service notes: The control claims for this runtime version are unverified.</p>"""
+        + """<h3 class="pw-h">Selection layers</h3>"""
+        + selection_layers("deepseek-chat · high", harness_selection="deepseek-chat · High")
+        + callout("Model switch invalidates effort", """Switching models recomputes the offered values before anything is sent. A changed model drops the saved effort and options unless new ones are stated; a higher layer replaces all three, so a model switch never inherits a lower layer’s effort.""", "", "")
+        + callout("Default and Off are different", """Default clears the saved value (or sends the advertised default sentinel). Off sends the explicit disabled value. The selector keeps them separate, and explicit Off is never collapsed into Default.""", "", link("Pi Off and Minimal", "provider-pi"))
+        + callout("Only provider-native controls appear", """Effort is a provider-native enumeration. A thinking toggle, numeric budget, variant or service tier appears only where the model declares it. Permissions, MCP and tool controls appear only when the provider supports them. Not offered by this adapter: none listed.""", "warn", link("Config ownership", "provider-config") + link("Project role defaults", "provider-role-defaults"))
+        + """<h3 class="pw-h">Account default</h3>"""
+        + """<div class="pw-box"><b>Orbyn-only account default for DeepSeek Harness</b><p>Saves only Orbyn’s own default for this connection; provider files stay untouched. A changed model drops the saved effort and options unless you state new ones here. Effort Default clears it; Off stays explicit. The next turn uses the saved default unless a higher layer (turn override, pinned assignment or project role) applies.</p><div class="pw-inline-form"><label class="pw-field">Account default model<select><option>deepseek-chat</option><option>deepseek-reasoner</option></select></label><label class="pw-field">Account default reasoning effort<select><option>Default</option><option>Off</option><option>Low</option><option>Medium</option><option selected>High</option></select></label><div class="pw-controls"><button type="button" class="primary">Save account default</button><button type="button">Clear</button></div></div></div>"""
+        + callout("Project role defaults", """A project role default applies when no turn override or pinned assignment exists: turn override → pinned assignment → project role → account default → harness default. Manage the compact project role table and add or replace a role default in its own frame.""", "", link("Edit project role defaults", "provider-role-defaults", "primary"))
     )
     fix("provider-behavior", "DeepSeek Harness · Behavior",
-        """Show requested, sent and confirmed values separately. Explicit Off is different from Default. Applying now, next turn or after restart is stated per control. A model switch invalidates effort instead of silently substituting max for high.""", behavior)
+        """Show requested, sent and confirmed values with Model, Offered and Applies columns, then the five selection layers. Explicit Off is different from Default. Applying now, next turn or after restart is stated per control. The account default editor writes only Orbyn’s default; project role defaults are managed separately.""", behavior)
+
+    # ---------------------------------------------------------------- DeepSeek Harness · Behavior: stale write reload
+    stale_behavior = (
+        head("DSH", """Bundled runtime · Orbyn-owned ACP profile · Local service on this Mac""", "Ready", "good", recheck)
+        + tabs("Behavior")
+        + """<div class="summary-strip"><span>Account <b>DeepSeek Harness</b></span><span>Effective model <b>deepseek-chat</b></span><span>Readback <b>declared by the capability matrix</b></span></div>"""
+        + pw_facts([
+            ("Effective selection", """deepseek-chat · high"""),
+            ("Saved account default", """generation sha256:changed · re-read after the refusal"""),
+            ("Readback", """declared by the capability matrix"""),
+            ("Applies", """Next turn (a turn override applies now when no run is active)"""),
+            ("Role fit", """Chat only"""),
+        ])
+        + """<h3 class="pw-h">Requested, sent and confirmed</h3>"""
+        + pw_table(("Control", "Requested", "Sent", "Confirmed", "Offered", "Applies"), [
+            ("""<b>Model</b><small>model</small>""", """deepseek-chat""", pw_code("model=deepseek-chat"), pill("deepseek-chat", "good"), """<small>Offered: Default, deepseek-chat, deepseek-reasoner · Advertised default: deepseek-chat</small>""", """Next turn"""),
+            ("""<b>Reasoning effort</b><small>config:reasoning_effort</small>""", """High""", pw_code("effort=high"), pill("High", "good"), """<small>Offered: Default, Off, Low, Medium, High · Advertised default: High</small>""", """Next turn"""),
+        ], label="Requested, sent and confirmed values")
+        + """<p class="pw-muted">Requested is the saved Orbyn-only account default; Sent and Confirmed come from the last actual turn for this connection and stay absent until a turn has run. Confirmed follows the engine’s declared readback; Unconfirmed means the provider did not report the applied value.</p>"""
+        + """<h3 class="pw-h">Selection layers</h3>"""
+        + selection_layers("deepseek-chat · high", harness_selection="deepseek-chat · High")
+        + """<h3 class="pw-h">Account default</h3>"""
+        + """<div class="pw-box"><b>Orbyn-only account default for DeepSeek Harness</b><p>Saves only Orbyn’s own default for this connection; provider files stay untouched. A changed model drops the saved effort and options unless you state new ones here. Effort Default clears it; Off stays explicit.</p><div class="pw-inline-form"><label class="pw-field">Account default model<select><option selected>deepseek-chat</option><option>deepseek-reasoner</option></select></label><label class="pw-field">Account default reasoning effort<select><option>Default</option><option>Off</option><option>Low</option><option>Medium</option><option selected>High</option></select></label><div class="pw-controls"><button type="button" class="primary">Save account default</button><button type="button">Clear</button></div></div></div>"""
+        + callout("Account default wasn’t saved", """The saved model choice changed since it was read. The new view is shown; review it and save again. Nothing was written by the refused save; the reloaded generation is now shown, and a second save sends the fresh expected generation.""", "alert", "", "alert")
+        + """<p class="pw-muted">A 409 model_generation_stale re-reads the view and discards the refused write. A second save after reviewing the reloaded values succeeds; no silent overwrite and no preference write happens on the refusal.</p>"""
+    )
+    fix("provider-behavior-stale", "DeepSeek Harness · Behavior after a stale save",
+        """A 409 model_generation_stale on Save account default writes nothing, re-reads the view and shows “Account default wasn’t saved · The saved model choice changed since it was read. The new view is shown; review it and save again.” The reloaded generation is visible and a second save sends the fresh expected generation.""", stale_behavior)
     # ---------------------------------------------------------------- OpenCode · Behavior: named variant and service tier
     variant = (
-        head("OC", """Work · compatible endpoint · api.example.com""", "Ready", "good", recheck)
+        head("OC", """External server · 2.2.5 · Local service on this Mac""", "Ready", "good", recheck)
         + tabs("Behavior")
-        + """<div class="summary-strip"><span>Account <b>Work · compatible endpoint</b></span><span>Model <b>atlas-coder-2</b></span><span>Readback <b>variant reported; custom unconfirmed</b></span></div>"""
-        + table(("Control", "Requested", "Sent", "Confirmed", "Applies"), [
-            ("""<b>Variant</b><small>Named, plus user-defined IDs. Preserved through storage and execution.</small>""", """team-review<small>Custom ID</small>""", """variant=team-review""", pill("Unconfirmed", "wait"), """Next turn"""),
-            ("""<b>Service tier</b><small>A separate field, not part of the variant</small>""", """priority""", """service_tier=priority""", pill("priority", "good"), """Next turn"""),
+        + """<div class="chips" role="group" aria-label="Account"><button type="button" class="chip ok" aria-pressed="true">Work</button><button type="button" class="chip" aria-pressed="false">Personal</button></div>"""
+        + """<div class="summary-strip"><span>Account <b>Work · w•••@example.com</b></span><span>Effective model <b>atlas-coder-2</b></span><span>Readback <b>declared by the capability matrix</b></span></div>"""
+        + pw_facts([
+            ("Effective selection", """atlas-coder-2 · team-review"""),
+            ("Saved account default", """generation sha256:b2717d92"""),
+            ("Readback", """declared by the capability matrix"""),
+            ("Applies", """Next turn (a turn override applies now when no run is active)"""),
+            ("Role fit", """Chat · Chief · Crew roles"""),
         ])
-        + field("Custom variant ID", "team-review")
-        + """<p class="provider-sub">Custom variant IDs are stored and sent as entered. An endpoint may ignore an unknown variant; Orbyn re-reads the offered options before sending and labels a value Unconfirmed when the endpoint does not report the applied one.</p>"""
-        + controls(("Save variant", "provider-behavior-variant", "primary"), ("Remove custom variant", "provider-behavior-variant"))
-        + callout("Controls and prices belong to the account", """On Personal (p•••@example.com) the same model atlas-coder-2 offers variants balanced and fast, with context 128k and different prices. Switching accounts does not copy a variant or tier. Work keeps variant balanced, fast or deep plus custom IDs.""", "warn", link("Compare accounts", "provider-opencode"))
-        + callout("Variant is not effort", """Where the model also exposes a reasoning effort, that control stays separate from the variant and the service tier. Each field has its own requested, sent, confirmed and applies value.""", "", link("Pi thinking map", "provider-pi") + link("Config ownership", "provider-config"))
+        + """<h3 class="pw-h">Requested, sent and confirmed</h3>"""
+        + pw_table(("Control", "Requested", "Sent", "Confirmed", "Offered", "Applies"), [
+            ("""<b>Model</b><small>model</small>""", """atlas-coder-2""", pw_code("model=atlas-coder-2"), pill("atlas-coder-2", "good"), """<small>Offered: Default, atlas-coder-2, atlas-mini · Advertised default: atlas-coder-2</small>""", """Next turn"""),
+            ("""<b>Variant</b><small>effort</small>""", """team-review (not offered)""", pw_code("effort=team-review"), pill("Unconfirmed", "wait"), """<small>Offered: Default, balanced, fast, deep · Advertised default: balanced</small>""", """Next turn"""),
+            ("""<b>Service tier</b><small>service_tier</small>""", """Default""", """Default (omitted or sentinel)""", pill("Standard", "good"), """<small>Offered: Default, Standard, priority · Advertised default: Standard</small>""", """Next turn"""),
+        ], label="Requested, sent and confirmed values")
+        + """<p class="pw-muted">Requested is the saved Orbyn-only account default; Sent and Confirmed come from the last actual turn for this connection and stay absent until a turn has run. Confirmed follows the engine’s declared readback; Unconfirmed means the provider did not report the applied value.</p>"""
+        + """<h3 class="pw-h">Selection layers</h3>"""
+        + selection_layers("atlas-coder-2 · team-review", harness_selection="atlas-coder-2 · balanced")
+        + callout("Saved choice team-review isn’t offered for atlas-coder-2", """<span class="pill wait">Replacement required</span> team-review stays preserved and visible; Orbyn does not downgrade it to balanced and the service never silently falls back to the harness default. Choose an offered value below (or move to a model that offers it) and save; the choice is kept until you change it.""", "warn", """<button type="button">Choose a replacement</button>""" + """<button type="button">See thinking map</button>""")
+        + callout("Controls and prices belong to the account", """On another account the same model ID can offer different variants, context and prices. Switching accounts does not copy a variant or tier. Prices are not reported by the service in this view.""", "warn", link("Compare accounts", "provider-opencode"))
+        + callout("Variant is not effort", """Where the model also exposes a reasoning effort, that control stays separate from the variant and the service tier. Each field has its own requested, sent, confirmed and applies value.""", "", link("Pi thinking map", "provider-pi") + link("Project role defaults", "provider-role-defaults"))
     )
     fix("provider-behavior-variant", "OpenCode · Behavior",
-        """Variant and service tier are separate fields. Preserve user-defined variant IDs, show custom variants as unconfirmed when the endpoint does not report them, and keep controls per account and model.""", variant)
+        """Variant and service tier are separate fields with Model/Offered columns and the five selection layers. Preserve a saved variant the model no longer offers: show it as Unconfirmed with Replacement required, never silently downgraded; keep controls per account and model.""", variant)
 
     # ---------------------------------------------------------------- Antigravity · Behavior after sign-in
     anti_behavior = (
         head("AG", """External CLI · ~/.local/bin/agy · v2.4.0""", "Ready", "good", recheck)
         + tabs("Behavior")
-        + """<div class="summary-strip"><span>Account <b>Personal · Antigravity sign-in</b></span><span>Model <b>antigravity-pro</b></span><span>Readback <b>effort not reported by ACP</b></span></div>"""
-        + table(("Control", "Requested", "Sent", "Confirmed", "Applies"), [
-            ("""<b>Effort</b><small>Offered for antigravity-pro: Default, Low, Medium, High</small>""", """High""", """effort=high""", pill("Unconfirmed", "wait"), """Next turn"""),
+        + """<div class="summary-strip"><span>Account <b>Antigravity · p•••@example.com</b></span><span>Effective model <b>antigravity-pro</b></span><span>Readback <b>not confirmed by the provider</b></span></div>"""
+        + pw_facts([
+            ("Effective selection", """antigravity-pro · high"""),
+            ("Saved account default", """generation sha256:4c30f789"""),
+            ("Readback", """not confirmed by the provider"""),
+            ("Applies", """Next turn (a turn override applies now when no run is active)"""),
+            ("Role fit", """Chat only"""),
         ])
-        + callout("A CLI command is not an ACP option", """The CLI’s effort command does not establish that the ACP option applies. ACP did not return the applied effort, so Orbyn shows Unconfirmed and re-reads after the next turn. It never presents the CLI value as confirmed.""", "warn")
+        + """<h3 class="pw-h">Requested, sent and confirmed</h3>"""
+        + pw_table(("Control", "Requested", "Sent", "Confirmed", "Offered", "Applies"), [
+            ("""<b>Model</b><small>model</small>""", """antigravity-pro""", pw_code("model=antigravity-pro"), pill("antigravity-pro", "good"), """<small>Offered: Default, antigravity-pro, antigravity-fast · Advertised default: antigravity-pro</small>""", """Next turn"""),
+            ("""<b>Thought level</b><small>effort</small>""", """High""", pw_code("effort=high"), pill("Unconfirmed", "wait"), """<small>Offered: Default, Low, Medium, High · Advertised default: High</small>""", """Next turn"""),
+        ], label="Requested, sent and confirmed values")
+        + """<p class="pw-muted">Requested is the saved Orbyn-only account default; Sent and Confirmed come from the last actual turn for this connection and stay absent until a turn has run. Confirmed follows the engine’s declared readback; Unconfirmed means the provider did not report the applied value.</p>"""
+        + """<h3 class="pw-h">Selection layers</h3>"""
+        + selection_layers("antigravity-pro · high", harness_selection="antigravity-pro · High")
+        + callout("A CLI command is not an ACP option", """The CLI’s effort command does not establish that the ACP option applies. The matrix declares Confirmed, but the reasoning option has no stable option id, so the applied value cannot be read back; Orbyn shows Unconfirmed (lead decision) and re-reads after the next turn. It never presents the CLI value as confirmed.""", "warn")
         + callout("Effort is scoped to the current model", """Switching to antigravity-fast, which offers Default, Low and Medium, recomputes the offered values. High is not offered there, so it stays preserved and asks for a replacement before sending. Effort refreshes after every model switch.""", "warn", link("Sign-in state", "provider-antigravity", "primary") + link("Limits and quota", "usage-limits-providers"))
         + callout("What this adapter does not declare", """Antigravity exposes no provider-native MCP or tool controls through this ACP option. Orbyn shows what it can verify and does not copy controls from another engine. Quota appears in Limits only where the provider reports it.""", "", link("Role capabilities", "provider-antigravity"))
     )
     fix("provider-antigravity-behavior", "Antigravity · Behavior",
-        """After sign-in, effort is scoped to the current model and refreshed after switching. ACP does not report the applied effort, so show Unconfirmed; never treat the CLI effort command as proof of the ACP option.""", anti_behavior)
+        """After sign-in, effort is scoped to the current model and refreshed after switching. The matrix declares Confirmed but there is no stable option id, so show Unconfirmed; never treat the CLI effort command as proof of the ACP option.""", anti_behavior)
+
+    # ---------------------------------------------------------------- Project role defaults (compact editor)
+    role_defaults = (
+        head("PI", """External CLI · 0.9.4 · Local service on this Mac""", "Ready", "good", recheck)
+        + tabs("Behavior")
+        + """<div class="summary-strip"><span>Account <b>Pi · w•••@example.com</b></span><span>Effective model <b>example/atlas-coder-2</b></span><span>Readback <b>declared by the capability matrix</b></span></div>"""
+        + pw_facts([
+            ("Project", """Atlas"""),
+            ("Saved role defaults", """3"""),
+            ("Layer preview", """reviewer · project role applied"""),
+            ("Applies", """turn override → pinned assignment → project role → account default → harness default"""),
+        ])
+        + """<h3 class="pw-h">Project role defaults</h3>"""
+        + """<p class="pw-muted">A project role default applies when no turn override or pinned assignment exists: turn override → pinned assignment → project role → account default → harness default. A higher layer supplies its own model, effort and options. Values are validated against Pi’s model list.</p>"""
+        + """<div class="pw-inline-form"><label class="pw-field">Role default project<select><option selected>Atlas</option><option>Beta</option></select></label><label class="pw-field">Layer preview role<select><option>No role (project role not applied)</option><option selected>reviewer</option><option>builder</option><option>chief</option></select></label></div>"""
+        + pw_table(("Role", "Provider", "Saved selection", "Actions"), [
+            ("""<b>reviewer</b> """ + pill("Layer preview", "good"), """example""", """atlas-coder-2 · high""", """<button type="button">Remove…</button>"""),
+            ("""<b>builder</b> """ + pill("Replacement required", "wait"), """example""", """atlas-coder-2 · max""", """<button type="button">Remove…</button>"""),
+            ("""<b>chief</b>""", """example""", """atlas-coder-2 · low""", """<button type="button">Remove…</button>"""),
+        ], label="Project role defaults")
+        + callout("Saved choice Max isn’t offered for example/atlas-coder-2", """<span class="pill wait">Replacement required</span> Max stays preserved and visible; Orbyn does not downgrade it to High and the service never silently falls back to the harness default. With Layer preview role set to builder, the behavior table shows the saved role layer as Unconfirmed and asks for a replacement; the choice is kept until changed.""", "warn", """<button type="button">Choose a replacement</button>""" + """<button type="button">See thinking map</button>""")
+        + """<div class="pw-box"><b>Add or replace a role default</b><p>Saving replaces the selection for that role: example · Pi. A bad slug is refused before any request.</p><div class="pw-inline-form"><label class="pw-field">Role slug<input value="builder" spellCheck="false" placeholder="reviewer"></label><label class="pw-field">Role default model<select><option>atlas-coder-2</option><option>atlas-mini</option></select></label><label class="pw-field">Role default effort<select><option>Default</option><option>Off</option><option>Minimal</option><option>Low</option><option>Medium</option><option>High</option></select></label><div class="pw-controls"><button type="button" class="primary">Save role default</button></div></div></div>"""
+        + """<p class="pw-muted">Turn overrides and pinned assignments belong to threads and Crew and stay read-only here. Saving or removing a role default re-reads the behavior view and the role list; nothing else changes. Changing the layer preview role adds the project role layer to the behavior read.</p>"""
+        + callout("Layer preview shows a saved role as applied", """With reviewer selected, the project role layer is applied and the account default is not; the behavior table and selection layers show that readback. Clear the preview role to see the account default and harness default in effect.""", "", link("Back to Pi behavior", "provider-pi", "primary"))
+    )
+    fix("provider-role-defaults", "Pi · Project role defaults",
+        """Compact project role-defaults editor at the end of Behavior: project selector and layer preview role, a role table (role, provider, saved selection, Remove), and an add-or-replace form for role slug, model and effort. A saved selection the model no longer offers stays preserved and reads Replacement required (here Max on atlas-coder-2); it is never silently downgraded. Turn overrides and pinned assignments stay read-only here.""", role_defaults)
 
     # ---------------------------------------------------------------- Config ownership
-    config_preview = code_lines([
-        """// Keep this comment: team review settings""",
-        """{""",
-        """  "model": "example/atlas-coder-2",""",
-        """-  "variant": "balanced",""",
-        """+  "variant": "team-review",""",
-        """  "provider": { "example": { "options": { "baseURL": "https://api.example.com/v1" } } },""",
-        """  "x-unknown-field": { "keep": true }""",
-        """}""",
-    ])
+    def cfg_facts():
+        return pw_facts([
+            ("Effective source", """Orbyn defaults + profile work"""),
+            ("Profile path", """~/.codex/config.toml"""),
+            ("Locks", """None reported"""),
+            ("Overrides", """Active profile work overrides base values"""),
+            ("Compatibility", """Supported TOML · preview and validate available"""),
+            ("Prior version", """Not recorded by this service"""),
+        ])
+
     config = (
-        head("OC", """Work · compatible endpoint · api.example.com""", "Ready", "good", """<button>Reset to Orbyn defaults</button>""")
+        head("CX", """External CLI · 0.14.2 · Local service on this Mac""", "Ready", "good", recheck)
         + tabs("Config")
         + callout("Ownership is an explicit choice", """Orbyn-only defaults is the safe default: Orbyn applies model, effort and variant in its own session and never edits provider files. Editing a supported profile is deliberate and always previewed before writing.""", "", "")
-        + """<div class="history-boundary"><label><input type="radio" name="ownership" checked><span><b>Edit supported profile</b><small>~/.config/opencode/opencode.json · supported · preview, validate, write atomically.</small></span></label><label><input type="radio" name="ownership"><span><b>Orbyn-only defaults</b><small>Provider files stay untouched; Orbyn applies the saved values itself.</small></span></label></div>"""
-        + """<h3 class="provider-h">Effective configuration</h3>"""
-        + facts([
-            ("Effective source", """Orbyn defaults + profile work"""),
-            ("Profile path", """~/.config/opencode/opencode.json"""),
-            ("Locks", """model and variant managed by the Work account default"""),
-            ("Overrides", """None in user settings"""),
-            ("Compatibility", """Supported profile · preview and validate available"""),
-            ("Prior version", """v3 · saved 11:52 · recoverable"""),
-        ])
-        + """<h3 class="provider-h">Preview changes</h3>"""
-        + """<div class="box"><b>~/.config/opencode/opencode.json</b><p>Comments and unknown fields are preserved. Orbyn validates before writing. A failed validation or write leaves the file unchanged and keeps the prior version available.</p>""" + config_preview + """</div>"""
-        + controls(("Preview changes", "provider-config", "primary"), ("Reset to Orbyn defaults", "provider-config"), ("Open profile file", "provider-config-conflict"))
-        + callout("Write rules for a supported profile", """Re-read before writing. Detect conflicts and show both versions. Preserve comments and unknown fields. Validate. Write atomically. Recover the prior version on failure. No silent global edits. When editing is unsupported, offer Open native configuration instead and leave the file to the provider.""", "", link("See a conflict", "provider-config-conflict") + link("Readiness", "provider-readiness-shared"))
+        + """<div class="history-boundary"><label><input type="radio" name="ownership"><span><b>Orbyn-only defaults</b><small>Provider files stay untouched; Orbyn applies the saved values itself.</small></span></label><label><input type="radio" name="ownership" checked><span><b>Edit supported profile</b><small>~/.codex/config.toml · supported · preview, validate, write atomically.</small></span></label></div>"""
+        + """<p class="pw-muted">Edit a managed key below, then preview before writing. Nothing is written until you apply the preview.</p>"""
+        + """<h3 class="pw-h">Effective configuration</h3>"""
+        + cfg_facts()
+        + pw_table(("Key", "Effective", "Source", "Orbyn default", "Profile value", "Overridden or locked"), [
+            ("""<b>Model</b><small>model</small>""", """<b>gpt-6-mini</b>""", """Profile work""", """gpt-6-mini""", """gpt-6-mini""", """—"""),
+            ("""<b>Reasoning effort</b><small>model_reasoning_effort</small>""", """<b>medium</b>""", """Profile work""", """medium""", """medium""", """—"""),
+        ], label="Effective configuration")
+        + """<h3 class="pw-h">Edit managed keys</h3>"""
+        + """<div class="pw-box"><b>~/.codex/config.toml</b><p>Only Orbyn-managed keys are shown; every other key, table and comment stays untouched and is never echoed here. Clear a value to remove that key from the profile.</p><div class="pw-inline-form"><label class="pw-field">Model (model)<input value="gpt-6-max" spellCheck="false"><small>Effective now: gpt-6-mini. Empty removes the key from the profile.</small></label><label class="pw-field">Reasoning effort (model_reasoning_effort)<input value="medium" spellCheck="false"><small>Effective now: medium. Empty removes the key from the profile.</small></label></div></div>"""
+        + """<div class="pw-controls"><button type="button" class="primary">Preview changes</button><button type="button">Reset to Orbyn defaults</button><button type="button" disabled>Open profile file</button><span class="pw-muted">Opening a file in an editor isn’t available from this service yet; the profile path is shown above.</span></div>"""
+        + """<p class="pw-muted" role="status">1 managed key changed in the draft; nothing is written until the preview is applied.</p>"""
+        + """<h3 class="pw-h">Preview changes</h3>"""
+        + """<div class="pw-box"><b>~/.codex/config.toml</b><p>1 managed key would change. Nothing is written yet.</p>"""
+        + pw_table(("Key", "Profile before", "Profile after", "Effective before", "Effective after"), [
+            ("""<b>Model</b><small>model</small>""", """gpt-6-mini""", """<b>gpt-6-max</b>""", """gpt-6-mini""", """<b>gpt-6-max</b>"""),
+        ], label="Preview changes")
+        + """<div class="pw-tags"><span class="pill sm good">Comments preserved</span><span class="pill sm good">Unknown fields preserved</span></div><div class="pw-controls"><button type="button" class="primary">Apply changes</button><button type="button">Discard preview</button></div></div>"""
+        + callout("Write rules for a supported profile", """Re-read before writing. Detect conflicts and show both versions. Preserve comments and unknown fields. Validate. Write atomically. Recover the prior version on failure. No silent global edits. When editing is unsupported, offer Open native configuration instead and leave the file to the provider.""", "", link("See a conflict", "provider-config-conflict") + link("Unsupported profile", "provider-config-unsupported"))
     )
-    fix("provider-config", "OpenCode · Config ownership",
-        """Orbyn-only defaults are the safe default. Deliberately edit a supported profile only with preview, effective source, locks and overrides; preserve comments and unknown fields, validate, write atomically and recover the prior version.""", config)
+    fix("provider-config", "Codex · Config ownership",
+        """Orbyn-only defaults are the safe default. Deliberately edit a supported Codex profile through managed-key fields and a preview table; preserve comments and unknown fields, validate, write atomically and recover the prior version. Open profile file is disabled with the reason; the prior version is not recorded by this service.""", config)
 
-    # ---------------------------------------------------------------- Config conflict and recovery
+    # ---------------------------------------------------------------- Config conflict, recovery and unsupported profile
     conflict = (
-        head("OC", """Work · compatible endpoint · api.example.com""", "Needs review", "wait", """<button>Discard preview</button>""")
+        head("CX", """External CLI · 0.14.2 · Local service on this Mac""", "Needs review", "wait", """<button>Discard preview</button>""")
         + tabs("Config")
-        + callout("opencode.json changed on disk at 11:57", """Orbyn re-read the file before saving. Nothing was written. Your preview is kept beside the disk version so you can compare them; comments and unknown fields stay untouched.""", "alert")
-        + """<div class="task-detail"><div class="task-meta"><h3>Conflict: variant differs</h3>""" + pill("Not written", "wait") + """</div><div class="task-grid">"""
-        + """<div><b>On disk · 11:57</b><small>Changed by another window</small>""" + code_lines([
-            """{""",
-            """  "model": "example/atlas-coder-2",""",
-            """  "variant": "fast",""",
-            """  "x-unknown-field": { "keep": true }""",
-            """}""",
-        ]) + """</div>"""
-        + """<div><b>Your preview · 11:58</b><small>Not written to disk</small>""" + code_lines([
-            """{""",
-            """  "model": "example/atlas-coder-2",""",
-            """  "variant": "team-review",""",
-            """  "x-unknown-field": { "keep": true }""",
-            """}""",
-        ]) + """</div></div></div>"""
-        + facts([
-            ("Last read", """11:54"""),
-            ("Disk changed", """11:57"""),
+        + callout("~/.codex/config.toml changed on disk", """Orbyn re-read the file before saving. Your preview is kept beside the disk version so you can compare them; comments and unknown fields stay untouched. The profile file changed since it was read. Nothing was written; re-read it and try again.""", "alert")
+        + """<div class="pw-box"><b>Conflict: model differs</b> """ + pill("Not written", "wait")
+        + """<div class="pw-config-grid"><div><b>On disk</b><small>Read again after the conflict</small><code>model = "gpt-6-mini"</code></div><div><b>Your preview · not written</b><small>Kept beside the disk version</small><code>model = "gpt-6-max"</code></div></div>"""
+        + pw_facts([
+            ("Last read", """generation sha256:codex-7f3a"""),
+            ("Disk generation", """sha256:codex-disk"""),
+            ("Your preview", """Kept · not written"""),
             ("Comments", """Preserved"""),
-            ("Unknown fields", """Preserved (x-unknown-field)"""),
-            ("Prior Orbyn version", """v3 · 11:52 · restore available"""),
+            ("Unknown fields", """Preserved · never echoed"""),
+            ("Prior version", """Not recorded by this service"""),
             ("Writes", """None yet"""),
         ])
-        + controls(("Re-read and compare", "provider-config-conflict", "primary"), ("Keep my version", "provider-config"), ("Restore previous version", "provider-config"), ("Discard preview", "provider-config"))
-        + callout("Recover the prior version", """If a write fails or validation rejects the file, the profile stays as it was and the last Orbyn-written version v3 can be restored. Restoring is a separate confirmed action; it never runs automatically.""", "", link("Back to config ownership", "provider-config"))
+        + """</div>"""
+        + """<div class="pw-controls"><button type="button" class="primary">Re-read and compare</button><button type="button">Keep my version</button><button type="button" disabled>Restore previous version</button><button type="button">Discard preview</button><span class="pw-muted">Restoring the prior version isn’t available from this service yet; only the prior generation is reported.</span></div>"""
+        + callout("Recover the prior version", """A refused write leaves the profile as it was. The service reports the prior generation after a successful write, but it does not keep a snapshot to restore yet, so restoring is not offered here and never runs automatically.""", "warn")
+        + callout("What each action does", """<b>Re-read and compare</b> re-reads the profile, re-previews against the fresh generation and clears the conflict; nothing is written. <b>Keep my version</b> re-reads and previews, then writes your draft against the fresh generation; it sends no preference write. <b>Discard preview</b> drops the draft and sends nothing. <b>Restore previous version</b> is disabled because the service keeps no snapshot.""", "", link("Config ownership", "provider-config"))
     )
-    fix("provider-config-conflict", "OpenCode · Profile conflict",
-        """Re-read before writing. Keep the user’s edits and the file on disk, show both, and offer restore of the prior version. Comments and unknown fields stay untouched; no write happens on a conflict.""", conflict)
+    fix("provider-config-conflict", "Codex · Profile conflict",
+        """Re-read before writing. Keep the user’s edits and the file on disk, show both managed-key lines, and state what Re-read and compare, Keep my version, Discard preview and the disabled Restore previous version each do. Comments and unknown fields stay untouched; no write happens on a conflict; the prior version is not recorded.""", conflict)
 
+    recovered = (
+        head("CX", """External CLI · 0.14.2 · Local service on this Mac""", "Ready", "good", recheck)
+        + tabs("Config")
+        + callout("Profile updated atomically", """The profile was updated atomically. Prior generation: sha256:codex-disk. Restoring a prior version isn’t available from this service yet.""", "ok")
+        + pw_facts([
+            ("Effective source", """Orbyn defaults + profile work"""),
+            ("Effective model", """gpt-6-max"""),
+            ("Reasoning effort", """medium"""),
+            ("Prior generation", """sha256:codex-disk · restore not available from this service yet"""),
+            ("Writes", """1 managed key applied against generation sha256:codex-disk"""),
+        ])
+        + pw_table(("Key", "Profile before", "Profile after", "Effective before", "Effective after"), [
+            ("""<b>Model</b><small>model</small>""", """gpt-6-mini""", """<b>gpt-6-max</b>""", """gpt-6-mini""", """<b>gpt-6-max</b>"""),
+        ], label="Applied changes")
+        + """<p class="pw-muted">Comment and unknown-field preservation are reported by the service; unknown fields are never echoed. A new preview reads the profile again at its new generation. Restoring the prior version stays disabled until the service keeps a snapshot.</p>"""
+        + callout("Conflict cleared", """After Re-read and compare, the conflict is cleared and the preview is prepared against the current profile. After Keep my version, the draft is written against the fresh generation and the prior generation is reported; no preference write is sent.""", "", link("Back to config ownership", "provider-config", "primary") + link("See a conflict", "provider-config-conflict"))
+    )
+    fix("provider-config-recovered", "Codex · Profile updated",
+        """Conflict-resolved state after Keep my version: the profile is updated atomically, the prior generation is reported, the restore control stays unavailable because no snapshot exists, and unknown fields are never echoed. Re-read and compare clears a conflict by re-reading and re-previewing without writing.""", recovered)
+
+    unsupported = (
+        head("OC", """External server · 2.2.5 · Local service on this Mac""", "Ready", "good", recheck)
+        + tabs("Config")
+        + callout("Orbyn-only defaults are in effect; this provider’s profile is not edited", """OpenCode keeps its own profile and does not accept managed writes from Orbyn. <b>Open native configuration:</b> ~/.config/opencode/opencode.json. Orbyn leaves the file to the provider and writes nothing here.""", "warn")
+        + """<div class="pw-controls"><button type="button" disabled>Open profile file</button><button type="button" disabled>Preview changes</button><button type="button" disabled>Reset to Orbyn defaults</button><span class="pw-muted">Opening a file in an editor isn’t available from this service yet; the profile path is shown above.</span></div>"""
+        + """<h3 class="pw-h">Effective configuration</h3>"""
+        + pw_facts([
+            ("Effective source", """Orbyn defaults"""),
+            ("Profile path", """~/.config/opencode/opencode.json"""),
+            ("Locks", """Not managed by Orbyn"""),
+            ("Overrides", """Provider’s own configuration"""),
+            ("Compatibility", """Unsupported profile · provider’s own configuration"""),
+            ("Prior version", """Not recorded by this service"""),
+        ])
+        + pw_table(("Key", "Effective", "Source", "Orbyn default", "Profile value", "Overridden or locked"), [
+            ("""<b>Model</b><small>model</small>""", """<b>atlas-coder-2</b>""", """Orbyn default""", """atlas-coder-2""", """Provider-owned""", """—"""),
+            ("""<b>Variant</b><small>variant</small>""", """<b>balanced</b>""", """Orbyn default""", """balanced""", """Provider-owned""", """—"""),
+        ], label="Effective configuration")
+        + callout("What remains true for an unsupported profile", """Orbyn applies its own model, effort and variant values to its sessions; provider files stay untouched. The provider’s own settings or configuration file is the place to edit; no write, preview or reset happens here.""", "", link("Config ownership rules", "provider-config") + link("OpenCode behavior", "provider-behavior-variant"))
+    )
+    fix("provider-config-unsupported", "OpenCode · Config not edited",
+        """OpenCode keeps its own configuration: Orbyn-only defaults apply, the profile is not edited, Open profile file / Preview / Reset are disabled with reasons, and the native configuration path is named. Unsupported profiles truthfully explain what remains in effect.""", unsupported)
+
+    # ---------------------------------------------------------------- Chosen executable: notice and Locate dialog
+    def dialog_frame(key, title, note, provider_title, provider_content, dialog_html):
+        body = panel(key, provider_title, provider_content, "providers") + f"""<div class="dialog-backdrop">{dialog_html}</div>"""
+        add("Providers", key, title, note, body)
+
+    def locate_dialog(current_path, source_label, pills, path_value, explanation="", result_callout="", failure_callout="", use_default=True, engine_name="Antigravity"):
+        pill_html = "".join(pills)
+        expl = f"""<p>{explanation}</p>""" if explanation else ""
+        use_default_attr = "" if use_default else " disabled"
+        return ("""<div class="provider-dialog" role="dialog" aria-label="Locate executable">"""
+                """<h3>Locate executable</h3>"""
+                + f"""<p>Choose the executable {engine_name} should run. Orbyn validates the path, reports a missing or non-executable file instead of hiding it, and never switches paths silently. A connection inherits its base engine’s override until it saves its own.</p>"""
+                + f"""<div class="pw-box"><b>Current executable</b><p>{current_path} · {source_label}</p><div class="pw-tags">{pill_html}</div>{expl}</div>"""
+                + failure_callout + result_callout
+                + f"""<div class="pw-field"><label>Executable path</label><input class="mono" value="{path_value}" spellCheck="false" aria-label="Executable path"><small>Use an absolute path. A missing or non-executable file is saved and explained; it is never replaced silently.</small></div>"""
+                + """<p class="pw-muted"><b>Use default</b> clears the override and falls back to a base override, instance program or the product default. Changing an executable does not change models, effort or credentials.</p>"""
+                + f"""<div class="provider-dialog-foot"><button type="button">Close</button><button type="button">Recheck</button><button type="button"{use_default_attr}>Use default</button><button type="button" class="primary">Save executable</button></div></div>""")
+
+    # Saved and usable override: Runtime notice plus the Locate dialog with a chosen, working executable.
+    exe_page = (
+        head("AG", """External CLI · ~/.local/bin/agy · v2.4.0""", "Ready", "good", """<button>Change executable</button>""" + recheck)
+        + tabs("Runtime")
+        + callout("Using a chosen executable", """Antigravity runs from <b>~/.local/bin/agy</b> instead of the discovered path. The file was found and runs. A connection inherits its base engine’s override until it saves its own.""", "", """<span class="pill sm good">Executable found</span>""")
+        + pw_facts([
+            ("Runtime source", """Chosen executable"""),
+            ("Executable", """~/.local/bin/agy"""),
+            ("Version", """2.4.0"""),
+            ("Last probe", """18:16 · 1 min ago"""),
+        ])
+        + callout("Chosen executable overrides discovery", """Use default clears the override and falls back to a base override, instance program or the product default. A broken override stays saved, is explained here, and is never replaced silently.""", "", link("Change state", "provider-executable-missing"))
+    )
+    exe_dialog = locate_dialog(
+        "~/.local/bin/agy", "External executable · chosen by you",
+        ["""<span class="pill sm good">Executable found</span>""", """<span class="pill sm wait">Chosen override</span>"""],
+        "/Users/dev/.local/bin/agy", "The file was found and runs.",
+        result_callout="""<div class="callout ok" role="note"><b>Executable saved</b><p>Recheck to probe the runtime, models and readiness with the chosen file.</p></div>""",
+    )
+    dialog_frame("provider-executable", "Locate executable · saved override",
+        """Chosen executable, saved and usable: the Runtime page shows the “Using a chosen executable” notice with the Executable found pill and Change executable; the Locate executable dialog reads the current executable as chosen by you, shows Executable found and Chosen override, and confirms “Executable saved · Recheck to probe the runtime, models and readiness with the chosen file”. Use default clears the override; Close, Recheck, Use default and Save executable stay reachable. A connection inherits its base engine’s override until it saves its own.""",
+        "Antigravity · Runtime", exe_page, exe_dialog)
+
+    missing_page = (
+        head("CX", """External CLI · 0.14.2 · Local service on this Mac""", "Not ready", "bad", """<button>Locate executable</button>""" + recheck)
+        + tabs("Runtime")
+        + callout("Chosen executable isn’t usable", """<b>~/bin/old-codex</b> is saved for Codex. No executable exists at /Users/dev/bin/old-codex. Orbyn keeps the saved choice, reports the problem in readiness and never falls back to another path silently; choose a different file or use the default.""", "alert", """<button type="button" class="primary">Locate executable</button>""")
+        + pw_facts([
+            ("Last probe", """18:15 · 1 min ago"""),
+            ("Runtime source", """External executable"""),
+            ("Executable", """~/bin/old-codex"""),
+            ("First failing step", """Installed"""),
+            ("Evidence", """Live probe"""),
+        ])
+        + """<h3 class="pw-h">Readiness</h3>"""
+        + steps([("Installed", "fail", "Failed · No executable exists at /Users/dev/bin/old-codex.", "First failing step"), ("Reachable", "unknown", "Not checked."), ("Authenticated", "unknown", "Not checked."), ("Model available", "unknown", "Not checked."), ("Able to start a session", "unknown", "Not checked.")], label="Readiness steps")
+    )
+    missing_dialog = locate_dialog(
+        "~/bin/old-codex", "External executable · chosen by you",
+        ["""<span class="pill sm bad">Missing</span>""", """<span class="pill sm wait">Chosen override</span>"""],
+        "/Users/dev/bin/old-codex", "No executable exists at /Users/dev/bin/old-codex.",
+        result_callout="""<div class="callout warn" role="note"><b>Saved, but not usable yet</b><p>~/bin/old-codex was saved. No executable exists at /Users/dev/bin/old-codex. Readiness and the provider list now name the chosen path; fix it, choose another file, or use the default.</p></div>""", engine_name="Codex",
+    )
+    dialog_frame("provider-executable-missing", "Locate executable · missing override",
+        """Saved but unusable override: the Codex Runtime page shows the “Chosen executable isn’t usable” alert naming ~/bin/old-codex, Not ready with the first failing step Installed, and Locate executable; the dialog shows Missing and Chosen override with “Saved, but not usable yet”. The saved choice is kept and explained; Orbyn never falls back to another path silently. Fix it, choose another file, or Use default.""",
+        "Codex · Runtime", missing_page, missing_dialog)
+
+    conflict_page = (
+        head("AG", """External CLI · ~/.local/bin/agy · v2.4.0""", "Ready", "good", """<button>Change executable</button>""" + recheck)
+        + tabs("Runtime")
+        + callout("Using a chosen executable", """Antigravity runs from <b>~/.local/bin/agy</b> instead of the discovered path. The file was found and runs. A connection inherits its base engine’s override until it saves its own.""", "", """<span class="pill sm good">Executable found</span>""")
+        + pw_facts([
+            ("Runtime source", """Chosen executable"""),
+            ("Executable", """~/.local/bin/agy"""),
+            ("Version", """2.4.0"""),
+            ("Last probe", """18:16 · 1 min ago"""),
+        ])
+    )
+    conflict_dialog = locate_dialog(
+        "~/.local/bin/agy", "External executable · chosen by you",
+        ["""<span class="pill sm good">Executable found</span>""", """<span class="pill sm wait">Chosen override</span>"""],
+        "/Users/dev/.local/bin/agy", "The current choice was reloaded from the service; no executable was changed.",
+        failure_callout="""<div class="callout alert" role="alert"><b>Executable wasn’t saved</b><p>Another window changed the chosen executable. The current choice is reloaded; review it and try again.</p></div>""",
+    )
+    dialog_frame("provider-executable-conflict", "Locate executable · conflict",
+        """Executable conflict: saving hits 409 executable_conflict, so the dialog says “Executable wasn’t saved · Another window changed the chosen executable. The current choice is reloaded; review it and try again.” The Current executable box shows the reloaded choice; the path field keeps the attempted path for review. Close, Recheck, Use default and Save executable stay available; nothing is switched silently.""",
+        "Antigravity · Runtime", conflict_page, conflict_dialog)
+
+    # ---------------------------------------------------------------- Provider Usage area
     # ---------------------------------------------------------------- Provider Usage area
     usage_tab_link = link("Open full Usage", "usage-overview", "primary") + link("Limits", "usage-limits") + link("Account billing", "usage-billing")
     provider_usage = (

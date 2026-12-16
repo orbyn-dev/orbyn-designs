@@ -326,7 +326,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   check("Engineer Designs sections", sections.map(({ id }) => id));
   for (const { id, html: frame } of sections) {
     if (!expected.includes(id)) continue;
-    assert.match(frame, /<p>Pass 619\b/, id);
+    assert.match(frame, /<p>Pass 620\b/, id);
     assert.doesNotMatch(frame, /(?:Enable|Disable) for this project|Disable Futures|Keep enabled/i, id);
     if (["crew-futures-entry", "crew-futures-setup", "crew-futures-combine", "crew-futures-history"].includes(id)) {
       assert.match(frame, /Preview experiment/, id);
@@ -371,7 +371,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   assert.ok(toc, "Engineer Designs navigation is missing");
   check("Engineer Designs navigation", Array.from(toc.matchAll(/<a\b[^>]*\shref="#([^"]+)"/g), (m) => m[1]));
   const brief = read("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^## Futures .*Pass 619$/m);
+  assert.match(brief, /^## Futures .*Pass 620$/m);
   check("BRIEF.md interaction rows", tableIds(brief));
   check("ids.txt", read("briefs/engineering-design-match/ids.txt").split(/\r?\n/).map((id) => id.trim()));
 
@@ -392,7 +392,7 @@ test("Engineering gallery, navigation, brief and focused views use one current i
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
   for (const [id, frame] of frames) {
     assert.ok(brief.includes("engineer-designs.html#" + id + ")"), id);
-    assert.match(frame, /<p>Pass 619 ·/);
+    assert.match(frame, /<p>Pass 620 ·/);
     for (const [, dest] of frame.matchAll(/href="#([^"]+)"/g)) assert.ok(frames.has(dest), id + " → " + dest);
   }
   for (const artifact of ["engineer-designs-2", "engineering-phase-0", "crew-motion", "crew-designs"]) {
@@ -730,4 +730,177 @@ test("Pass 619 places shared readiness in the chat picker and Crew setup", () =>
   const shared = frames.get("provider-readiness-shared");
   assert.match(shared, /href="#picker-readiness"/);
   assert.match(shared, /href="#crew-setup-readiness"/);
+});
+
+test("Pass 620 syncs Questions, Deliverables, provider workspace and usage", () => {
+  // Session panel order: Environment -> Workers -> Shared tasks -> Background jobs -> Questions -> Context -> Monitoring notices.
+  const panel = frames.get("session-panel");
+  const order = ["Environment", "Workers", "Shared tasks", "Background jobs", "Questions", "Context", "Monitoring notices"];
+  const at = order.map((label) => panel.indexOf('aria-label="' + label + '"'));
+  assert.ok(at.every((index) => index >= 0), JSON.stringify(at));
+  assert.deepEqual([...at].sort((a, b) => a - b), at);
+
+  // Session-panel Questions section with links and every marker/flag.
+  const panelQuestions = frames.get("session-panel-questions");
+  for (const text of ["Pending", "Answered", "Dismissed", "Expired", "Asked 19:21", "Decided 19:18", "Command approval",
+    "Run the test command in the worktree?", "Allow once", "Multi-select", "Other allowed", "Secret · answer never shown",
+    "No options advertised.", "Recorded choice: Focus order, Escape closes.", "Secret · answer never shown",
+    "Worker U2 · Builder", "Task T-controls", "Task T-keyboard", "Answered · secret prompt; the answer value is masked and never shown."]) {
+    assert.ok(panelQuestions.includes(text), text);
+  }
+  assert.match(panelQuestions, /<section class="sp-section" aria-label="Questions">/);
+  assert.ok(panelQuestions.indexOf('aria-label="Questions"') < panelQuestions.indexOf('aria-label="Context"'));
+  assert.ok(panelQuestions.indexOf('aria-label="Context"') < panelQuestions.indexOf('aria-label="Monitoring notices"'));
+
+  // Worker Explain -> Questions tab: read-only, worker metadata plain, all states and honest answer copy.
+  const crewQuestions = frames.get("crew-questions");
+  for (const text of ["Explain execution · U2 · Builder", "Context · 7 sources", "5 questions", "5 · 1 pending · 2 answered · 2 closed",
+    "Worker questions", "Worker thread w-build", "Task T-controls", "Task T-keyboard", "Read-only recorded questions",
+    "Answered · secret prompt; the answer value is masked and never shown.", "Expired without a recorded answer.",
+    "Dismissed · recorded choice: Keep enabled."]) {
+    assert.ok(crewQuestions.includes(text), text);
+  }
+  for (const tab of ["Context", "Questions", "Compaction", "Tool calls", "Outline", "Timeline", "Search", "History"]) {
+    assert.ok(crewQuestions.includes(">" + tab + "</button>"), tab);
+  }
+  assert.match(crewQuestions, /aria-selected="true" class="crew-explain-tab active">Questions</);
+  assert.doesNotMatch(crewQuestions, /button[^>]*>\s*(?:Answer|Dismiss|Re-ask)\b/i);
+
+  // Context keeps its detailed evidence rows inside the Explain Context tab beside Questions.
+  const context = frames.get("crew-context");
+  assert.match(context, /aria-selected="true" class="crew-explain-tab active">Context</);
+  assert.ok(context.includes('>Questions</button>'));
+  assert.ok(context.includes("Context · 6 sources · 3 questions"));
+  assert.ok(context.includes('href="#crew-questions"'));
+
+  // Transcript outline stays distinct from the recorded Questions tab and links to it.
+  const outline = frames.get("crew-outline");
+  assert.ok(outline.includes('href="#crew-questions"'));
+  assert.match(outline, /Distinct from the recorded engine Questions tab/);
+
+  // Deliverables: all five states, bot/revision, evidence, Present/Remove, guarantee; no fabricated Unavailable copy.
+  const deliverables = frames.get("crew-deliverables");
+  assert.match(deliverables, /<section class="sp-section" aria-label="Deliverables">/);
+  for (const text of ["Verified", "Presented", "Changed", "Missing", "Moved", "Builder · revision e421c7",
+    "Designer · revision e421c7", "Reviewer · revision e421c7", "Evidence: keyboard check passed for e421c7",
+    "Evidence: current digest differs from the presented digest", "Evidence: missing · last seen 10:41", "Evidence: none recorded for this task and revision",
+    "moved to docs/review/keyboard.md · same digest", "src/features/settings/controls/dialog.ts",
+    "What a deliverable guarantees", "never implies every intermediate log, scratch file or attempt is complete",
+    "Deliverables sits last in the session panel"]) {
+    assert.ok(deliverables.includes(text), text);
+  }
+  assert.match(deliverables, />Present</);
+  assert.match(deliverables, />Remove</);
+  assert.doesNotMatch(deliverables, /Unavailable · this service version has no deliverables store/);
+
+  // Provider Behavior: requested/sent/confirmed with Model + Offered + Applies, then the five selection layers.
+  const behavior = frames.get("provider-behavior");
+  for (const text of ["Requested, sent and confirmed", ">Offered</th>", ">Applies</th>", "Selection layers", "Turn override",
+    "Pinned assignment", "Project role", "Account default", "Harness default", "model=deepseek-chat",
+    "Offered: Default, deepseek-chat, deepseek-reasoner · Advertised default: deepseek-chat", "Edit project role defaults"]) {
+    assert.ok(behavior.includes(text), text);
+  }
+  assert.match(behavior, /aria-label="Requested, sent and confirmed values"/);
+  assert.match(behavior, /aria-label="Selection layers"/);
+
+  const stale = frames.get("provider-behavior-stale");
+  for (const text of ["Account default wasn’t saved", "The saved model choice changed since it was read. The new view is shown; review it and save again.", "generation sha256:changed", "Selection layers"]) {
+    assert.ok(stale.includes(text), text);
+  }
+  assert.match(stale, /role="alert"/);
+
+  const pi = frames.get("provider-pi");
+  for (const text of ["Replacement required", "Saved choice Max isn’t offered for example/atlas-coder-2",
+    "Offered: Default, Off, Minimal, Low, Medium, High", "Not sent — replacement requested", "Selection layers"]) {
+    assert.ok(pi.includes(text), text);
+  }
+  const variant = frames.get("provider-behavior-variant");
+  for (const text of ["team-review (not offered)", "effort=team-review", "Service tier", "Variant is not effort", "Replacement required", "Selection layers"]) {
+    assert.ok(variant.includes(text), text);
+  }
+  const claude = frames.get("provider-claude");
+  for (const text of ["Prompt modifiers", "ultracode", "ultrathink", "Not reportable", "Unconfirmed", "Selection layers"]) {
+    assert.ok(claude.includes(text), text);
+  }
+  const antigravity = frames.get("provider-antigravity-behavior");
+  for (const text of ["Thought level", "A CLI command is not an ACP option", "Selection layers", "Unconfirmed"]) {
+    assert.ok(antigravity.includes(text), text);
+  }
+
+  // Role defaults: compact project + layer preview + role table + add/replace + saved unavailable state.
+  const roleDefaults = frames.get("provider-role-defaults");
+  for (const text of ["Project role defaults", "Role default project", "Layer preview role", "Remove…",
+    "Add or replace a role default", "Role slug", "Save role default", "Replacement required", "atlas-coder-2 · max",
+    "Layer preview"]) {
+    assert.ok(roleDefaults.includes(text), text);
+  }
+  assert.match(roleDefaults, /aria-label="Project role defaults"/);
+  assert.match(roleDefaults, /class="value"[^>]*>builder<|<input value="builder"/);
+
+  // Config: supported Codex profile, conflict actions, recovered and unsupported states.
+  const config = frames.get("provider-config");
+  for (const text of ["Codex", "Edit managed keys", "model_reasoning_effort", "gpt-6-max", "Apply changes", "Comments preserved",
+    "Unknown fields preserved", "Open profile file", "Opening a file in an editor isn’t available from this service yet"]) {
+    assert.ok(config.includes(text), text);
+  }
+  const conflict = frames.get("provider-config-conflict");
+  for (const text of ["~/.codex/config.toml changed on disk", "Conflict: model differs", "Not written", "On disk",
+    "model = &quot;gpt-6-mini&quot;".replaceAll("&quot;", '"'), "Your preview · not written", "Re-read and compare",
+    "Keep my version", "Discard preview", "Restore previous version", "What each action does",
+    "Not recorded by this service", "None yet"]) {
+    assert.ok(conflict.includes(text), text);
+  }
+  assert.match(conflict, /<button type="button" disabled>Restore previous version<\/button>/);
+  assert.match(conflict, /restoring is not offered here and never runs automatically/);
+  const recovered = frames.get("provider-config-recovered");
+  for (const text of ["Profile updated atomically", "Prior generation: sha256:codex-disk", "Restoring a prior version isn’t available from this service yet"]) {
+    assert.ok(recovered.includes(text), text);
+  }
+  const unsupported = frames.get("provider-config-unsupported");
+  for (const text of ["OpenCode keeps its own profile", "Open native configuration", "~/.config/opencode/opencode.json",
+    "Orbyn-only defaults are in effect", "Unsupported profile · provider’s own configuration"]) {
+    assert.ok(unsupported.includes(text), text);
+  }
+
+  // Executable: saved/usable, missing/not usable, conflict, and the Runtime notice.
+  const executable = frames.get("provider-executable");
+  for (const text of ["Using a chosen executable", "Executable found", "Chosen override", "Executable saved",
+    "Locate executable", "Executable path", "Save executable", "Use default", "Change executable"]) {
+    assert.ok(executable.includes(text), text);
+  }
+  const exeMissing = frames.get("provider-executable-missing");
+  for (const text of ["Chosen executable isn’t usable", "~/bin/old-codex", "Saved, but not usable yet", "Missing",
+    "First failing step", "Not ready", "Locate executable"]) {
+    assert.ok(exeMissing.includes(text), text);
+  }
+  const exeConflict = frames.get("provider-executable-conflict");
+  for (const text of ["Executable wasn’t saved", "Another window changed the chosen executable. The current choice is reloaded; review it and try again.",
+    "Current executable", "Chosen override"]) {
+    assert.ok(exeConflict.includes(text), text);
+  }
+
+  // Usage: strip + compact ring; loading/error are callout restyles with the app copy.
+  const contextUsage = frames.get("chat-context-usage");
+  for (const text of ["context-strip-meter", "context-strip-bar", "context-strip-stats", 'class="context-meter"',
+    "Compact the conversation", "compact ring stays in the composer toolbar", "Two different readings",
+    "Cumulative across every model call in this session"]) {
+    assert.ok(contextUsage.includes(text), text);
+  }
+  assert.match(contextUsage, /<svg viewBox="0 0 24 24" width="16" height="16"/);
+  const loading = frames.get("usage-loading");
+  for (const text of ["Refreshing usage…", "One request is in flight per source.", "App alignment: a callout restyle"]) {
+    assert.ok(loading.includes(text), text);
+  }
+  const error = frames.get("usage-error");
+  for (const text of ["Some sources didn’t answer", "Measured tokens below are from the last good read at 11:42.",
+    "No value is replaced by zero.", "usage-inline-link", "App alignment: a callout restyle"]) {
+    assert.ok(error.includes(text), text);
+  }
+
+  // Brief carries the Pass 620 decisions and intentional differences.
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /Pass 620 · Late-surface sync/);
+  assert.match(brief, /Session panel order is now Environment → Workers → Shared tasks → Background jobs → Questions/);
+  assert.match(brief, /Deliverables.*upcoming/);
+  assert.match(brief, /callout restyles, not page replacements/);
 });

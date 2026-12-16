@@ -248,6 +248,115 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
     def sp_fold(text):
         return f"""<button class="sp-fold"><span class="chev" aria-hidden="true">›</span>{text}</button>"""
 
+    # ---------------------------------------------------------------- Question/answer outline (Pass 620)
+    QUESTION_NOTE = ("Recorded engine question requests only; injected context, retries and tool output are never treated as "
+                     "questions. Only advertised option labels are shown as choices; typed free text and secret answers never "
+                     "appear, and no answer is fabricated.")
+    QUESTION_SUMMARY = "5 · 1 pending · 2 answered · 2 closed"
+
+    def q_marker(label, tone):
+        return f"""<span class="pill sm {tone}">{label}</span>"""
+
+    def q_prompt(header, question, options=(), *, multi=False, other=False, secret=False):
+        if options:
+            opts = """<ul class="crew-q-options">""" + "".join(f"<li>{o}</li>" for o in options) + "</ul>"
+        else:
+            opts = """<span class="crew-q-muted">No options advertised.</span>"""
+        flags = []
+        if multi:
+            flags.append("""<span class="crew-q-flag">Multi-select</span>""")
+        if other:
+            flags.append("""<span class="crew-q-flag">Other allowed</span>""")
+        if secret:
+            flags.append("""<span class="crew-q-flag secret">Secret · answer never shown</span>""")
+        head = f"""<b class="crew-q-header">{header}</b>""" if header else ""
+        flag_html = f"""<div class="crew-q-flags">{''.join(flags)}</div>""" if flags else ""
+        secret_note = ("""<small class="crew-q-muted">No answer value or choice is surfaced for this secret prompt.</small>"""
+                       if secret else "")
+        return f"""<li class="crew-q-prompt">{head}<p class="crew-q-question">{question}</p>{opts}{flag_html}{secret_note}</li>"""
+
+    def q_row(state, marker, tone, asked, decided, worker, task, prompts, answer, answer_tone="", note=""):
+        times = f"Asked {asked}" + (f" · Decided {decided}" if decided is not None else "")
+        links = f"""<span class="crew-q-links">{worker}{task}</span>""" if (worker or task) else ""
+        note_html = f"""<small class="crew-q-muted">{note}</small>""" if note else ""
+        return (f"""<li class="crew-q-row" data-state="{state}"><div class="crew-q-head">{q_marker(marker, tone)}"""
+                f"""<span class="crew-q-times">{times}</span>{links}</div><ol class="crew-q-prompts">{prompts}</ol>"""
+                f"""<div class="crew-q-answer {answer_tone}">{answer}</div>{note_html}</li>""")
+
+    def question_rows(linked=True):
+        """Five recorded U2 questions covering Pending, Answered, Dismissed and Expired.
+
+        The session panel links rows to the worker bot pane and shared task when both are in view; the
+        worker Explain tab keeps the same worker/task as plain metadata (the worker is the panel subject).
+        """
+        if linked:
+            w = """<button type="button" class="crew-q-link">Worker U2 · Builder</button>"""
+            t1 = """<button type="button" class="crew-q-link">Task T-controls</button>"""
+            t2 = """<button type="button" class="crew-q-link">Task T-keyboard</button>"""
+        else:
+            w = """<span class="crew-q-meta">Worker thread w-build</span>"""
+            t1 = """<span class="crew-q-meta">Task T-controls</span>"""
+            t2 = """<span class="crew-q-meta">Task T-keyboard</span>"""
+        label_note = "Only advertised option labels are recorded; typed free text is never shown."
+        return (
+            q_row("pending", "Pending", "wait", "19:21", None, w, t1,
+                  q_prompt("Command approval", "Run the test command in the worktree?",
+                           ("Allow once", "Always allow this command", "Deny")),
+                  "Awaiting answer.", "wait")
+            + q_row("answered", "Answered", "good", "19:17", "19:18", w, t2,
+                    q_prompt("Scope", "Which keyboard checks should run for this revision?",
+                             ("Focus order", "Escape closes", "Dialog returns focus"), multi=True, other=True),
+                    "Recorded choice: Focus order, Escape closes.", "good", label_note)
+            + q_row("answered", "Answered", "good", "19:16", "19:16", w, t1,
+                    q_prompt("Access code", "Enter the passcode to unlock the fixture.", secret=True),
+                    "Answered · secret prompt; the answer value is masked and never shown.", "good")
+            + q_row("expired", "Expired", "muted", "19:08", "Unknown", w, t2,
+                    q_prompt("Review", "Which review path should the docs take?", ("Design review", "Docs review")),
+                    "Expired without a recorded answer.", "muted")
+            + q_row("dismissed", "Dismissed", "muted", "19:02", "19:03", w, t1,
+                    q_prompt("Duplicate check", "Should the old keyboard fixture stay enabled?", ("Keep enabled", "Disable")),
+                    "Dismissed · recorded choice: Keep enabled.", "muted", label_note)
+        )
+
+    def questions_inner(linked=True, summary=False):
+        summary_html = f"""<div class="crew-q-summary">{QUESTION_SUMMARY}</div>""" if summary else ""
+        label = "Questions" if linked else "Worker questions"
+        return (summary_html + f"""<ul class="crew-q-list" aria-label="{label}">""" + question_rows(linked) + "</ul>"
+                + f"""<p class="crew-q-note">{QUESTION_NOTE}</p>""")
+
+    def all_questions_section():
+        return ("Questions", QUESTION_SUMMARY, questions_inner(linked=True, summary=False))
+
+    def context_compact():
+        return ("""<div class="sp-row"><span class="dot good" aria-hidden="true"></span><div class="sp-main"><b>AGENTS.md</b>"""
+                """<small>Workspace instructions · sha256:9f2c…41be · Confirmed by provider</small></div></div>"""
+                + """<div class="sp-row"><span class="dot blue" aria-hidden="true"></span><div class="sp-main"><b>UI skill · SKILL.md</b>"""
+                  """<small>Skill library · revision 7 · Included by Orbyn</small></div></div>""")
+
+    def context_section():
+        return ("Context", "2 sources", context_compact())
+
+    def notice_compact():
+        return ("""<div class="callout warn"><b>Unexpected overlap · U2 and U3</b><p>Both wrote """
+                """<code>src/features/settings/controls/keyboard.ts</code>. The new write is held; nothing was deleted or stopped. """
+                """Resolve with one owner or a path split.</p></div>""")
+
+    def notices_section():
+        return ("Monitoring notices", "1", notice_compact())
+
+    def panel_scrolled(sections, sub="Remember notifications · Atlas / main", foot=""):
+        inner = "".join(sp_section(k, c, i) for k, c, i in sections)
+        if foot:
+            inner += f"""<p class="sp-foot">{foot}</p>"""
+        return ("""<div class="session-panel" role="complementary" aria-label="Session panel"><div class="sp-head"><div class="sp-title"><b>Session</b>"""
+                + f"""<small>{sub}</small></div><button aria-label="Close session panel">×</button></div><div class="sp-scroll">""" + inner + "</div></div>")
+
+    def explain_tabs(active="Questions"):
+        names = ("Context", "Questions", "Compaction", "Tool calls", "Outline", "Timeline", "Search", "History")
+        return ("""<div class="crew-explain-tabs" role="tablist" aria-label="Execution details">"""
+                + "".join(f"""<button type="button" role="tab" aria-selected="{str(n == active).lower()}" """
+                          f"""class="crew-explain-tab{' active' if n == active else ''}">{n}</button>""" for n in names) + "</div>")
+
     workers_full = (
         sp_row("wait", "U3 · Reviewer", "Needs permission to read fixtures/keyboard.json · 2 min", """<span class="wait">Attention</span>""")
         + sp_row("blue", "U2 · Builder", "Working · Keyboard check · 12 min · Local", """<span class="blue">Running</span>""", True)
@@ -267,10 +376,10 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         + sp_row("blue", "docs link check", "Running · 6 min · thread level", "6 min")
         + sp_fold("Show 9 more · 6 complete, 2 failed, 1 stopped")
     )
-    panel_html = session_panel(env_full, [("Workers", "3", workers_full), ("Shared tasks", "8 · 2 complete · 1 in progress · 5 blocked", tasks_full), ("Background jobs", "12 · 3 running · 9 settled", jobs_full)],
-                               note="23 activity rows → 10 shown. Folded by lowest hidden weight first: Shared tasks hides 4, Background jobs hides 9. Full counts stay in the headers; rows are never hard-truncated. Environment is always shown.")
+    panel_html = session_panel(env_full, [("Workers", "3", workers_full), ("Shared tasks", "8 · 2 complete · 1 in progress · 5 blocked", tasks_full), ("Background jobs", "12 · 3 running · 9 settled", jobs_full), all_questions_section(), context_section(), notices_section()],
+                               note="23 activity rows → 10 shown. Folded by lowest hidden weight first: Shared tasks hides 4, Background jobs hides 9. Full counts stay in the headers; rows are never hard-truncated. Environment is always shown. Questions (when present) follows Background jobs, then Context (when present), then Monitoring notices; the lower sections scroll — see session-panel-questions.")
     page("session-panel", "Session panel · 3 workers, 8 tasks, 12 jobs",
-         """Thread-scoped session panel in the order Environment, Workers, Shared tasks, Background jobs. Workers put attention first, then running, then waiting, then settled. Full counts stay visible when folded; above ten items the lower-weight section folds first, keeping up to four active rows. Focus or hover a worker for mode, elapsed time and attributable usage; missing values stay Unknown. Escape returns focus to the trigger; switching threads clears the old selection.""",
+         """Thread-scoped session panel in the order Environment, Workers, Shared tasks, Background jobs, Questions (when present), Context (when present), Monitoring notices. Workers put attention first, then running, then waiting, then settled. Full counts stay visible when folded; above ten items the lower-weight section folds first, keeping up to four active rows. Questions renders only when the session view reports question rows; Context only for a trusted thread. Focus or hover a worker for mode, elapsed time and attributable usage; missing values stay Unknown. Escape returns focus to the trigger; switching threads clears the old selection.""",
          chat("chat-live") + panel_html)
 
     env_ten = ("""<dl class="sp-env"><dt>Execution host</dt><dd>Local service · this Mac</dd><dt>Runtime</dt><dd>DeepSeek Harness 0.3.0-rc.2 · bundled</dd><dt>Checkout</dt><dd>Atlas · main</dd></dl>""")
@@ -284,10 +393,10 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
                 + sp_row("good", "npm run build", "Complete · 1 min", "1 min")
                 + sp_row("good", "docs link check", "Complete · 38 s", "38 s")
                 + sp_row("bad", "lint workspace", "Failed · exit 1 · 12 s", "Failed"))
-    panel_ten = session_panel(env_ten, [("Workers", "2", workers_ten), ("Shared tasks", "3 · 1 complete · 1 in progress · 1 blocked", tasks_ten), ("Background jobs", "5 · 2 running · 3 settled", jobs_ten)],
-                              note="Ten activity rows: no section auto-folds. All rows stay visible with full counts; only above ten does folding begin.")
+    panel_ten = session_panel(env_ten, [("Workers", "2", workers_ten), ("Shared tasks", "3 · 1 complete · 1 in progress · 1 blocked", tasks_ten), ("Background jobs", "5 · 2 running · 3 settled", jobs_ten), all_questions_section(), context_section(), notices_section()],
+                              note="Ten activity rows: no section auto-folds. All rows stay visible with full counts; only above ten does folding begin. Questions, Context and Monitoring notices follow when present, in that order.")
     page("session-panel-ten", "Session panel · ten items stay open",
-         """At ten activity rows nothing auto-folds: every row stays visible with the same full counts. Above ten, eligible sections fold from the lowest hidden weight, lower section first on ties, keeping up to four active rows; folding stops within the visible budget without hard-truncating rows.""",
+         """At ten activity rows nothing auto-folds: every row stays visible with the same full counts. Questions (when present), Context (when present) and Monitoring notices follow Background jobs. Above ten, eligible sections fold from the lowest hidden weight, lower section first on ties, keeping up to four active rows; folding stops within the visible budget without hard-truncating rows.""",
          chat("chat-live") + panel_ten)
 
     narrow_workers = (sp_row("wait", "U3 · Reviewer", "Needs permission · 2 min", """<span class="wait">Attention</span>""")
@@ -298,11 +407,19 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
     narrow_jobs = (sp_row("blue", "npm test -- keyboard", "Running · 2 min · U2", "2 min")
                    + sp_fold("Show 11 more · 9 settled"))
     panel_narrow = session_panel("""<dl class="sp-env"><dt>Execution host</dt><dd>Local service · this Mac</dd><dt>Runtime</dt><dd>DeepSeek Harness 0.3.0-rc.2</dd></dl>""",
-                                 [("Workers", "3", narrow_workers), ("Shared tasks", "8 · 2 complete · 1 in progress · 5 blocked", narrow_tasks), ("Background jobs", "12 · 3 running · 9 settled", narrow_jobs)],
-                                 note="Narrow sheet: the panel stays within the 420 px window, sections wrap, counts stay visible when folded, and Escape returns focus to the session trigger.")
+                                 [("Workers", "3", narrow_workers), ("Shared tasks", "8 · 2 complete · 1 in progress · 5 blocked", narrow_tasks), ("Background jobs", "12 · 3 running · 9 settled", narrow_jobs), all_questions_section(), context_section(), notices_section()],
+                                 note="Narrow sheet: the panel stays within the 420 px window, sections wrap, counts stay visible when folded, and Escape returns focus to the session trigger. Questions, Context and Monitoring notices follow Background jobs when present.")
     page("session-panel-narrow", "Session panel · narrow",
-         """Narrow window: the thread-scoped panel opens as a sheet within bounds. Environment, Workers, Shared tasks and Background jobs stack in order; section counts stay visible when folded; the close control sits in the header and Escape returns focus to the trigger that opened it. Switching threads clears the old selection before showing new data.""",
+         """Narrow window: the thread-scoped panel opens as a sheet within bounds. Environment, Workers, Shared tasks, Background jobs, Questions (when present), Context (when present) and Monitoring notices stack in order; section counts stay visible when folded; the close control sits in the header and Escape returns focus to the trigger that opened it. Switching threads clears the old selection before showing new data.""",
          chat("narrow-chat") + panel_narrow, narrow=True)
+
+    order_panel = panel_scrolled(
+        [all_questions_section(), context_section(), notices_section()],
+        foot="Scrolled past Environment, Workers, Shared tasks and Background jobs. Questions follows Background jobs, before Context and Monitoring notices. Deliverables sits last (see crew-deliverables).",
+    )
+    page("session-panel-questions", "Session panel · Questions, Context and notices",
+         """Session panel scrolled to the Questions section: Questions follows Background jobs, before Context and Monitoring notices. Rows carry Pending, Answered, Dismissed and Expired markers, Asked and Decided times, prompt header, question and advertised options, Multi-select, Other allowed and Secret flags, recorded choice labels for non-secret prompts, and worker/task links that open the bot pane or expand the shared task when both are in view. Secret answers and typed free text never appear; a link whose target is not in view stays plain text.""",
+         chat("chat-live") + order_panel)
     # ---------------------------------------------------------------- Shared task details and ownership states
     task_detail = (
         """<div class="task-detail"><div class="task-meta"><h3>Shared controls</h3><span class="pill info">In progress</span><span class="chip">Task rev 4</span><span class="chip">Candidate e421c7</span></div>"""
@@ -420,19 +537,35 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
     crew_page("crew-recovery", "Recovery",
         """Restart recovery keeps last durable progress, reconciles unknown writes first, suppresses crash loops and resumes the same attempt explicitly. A recoverable setup card rechecks an existing provider after another window finishes setup, preserves the unsent draft and never reinstalls.""", recovery)
 
-    # ---------------------------------------------------------------- Explicit deliverables
-    deliverables = (
-        """<div class="task-detail"><div class="task-meta"><h3>Deliverables · 3 files</h3><span class="pill good">Presented</span><span class="chip">Candidate e421c7</span></div>"""
-        + """<p><b>Chief of Staff · final summary.</b> Shared controls are verified on e421c7. The docs changed after the keyboard check; re-run the docs check before release.</p>"""
-        + """<div class="deliverable">""" + face("builder", "", 24) + """<div class="deliverable-body"><b>src/features/settings/controls/keyboard.ts</b><small>Builder · revision e421c7 · verified by keyboard check</small></div><span class="pill good">Verified</span></div>"""
-        + """<div class="deliverable">""" + face("designer", "", 24) + """<div class="deliverable-body"><b>docs/shared-controls.md</b><small>Designer · revision e421c7 · changed since verification</small></div><span class="pill wait">Changed</span></div>"""
-        + """<div class="deliverable">""" + face("builder", "", 24) + """<div class="deliverable-body"><b>fixtures/keyboard/missing.json</b><small>Missing · moved or deleted after presentation · last seen 10:41</small></div><span class="pill bad">Missing</span></div>"""
-        + """<p class="provider-sub">Only selected final files are presented, each with its producing bot and revision. Moved, missing or changed files are flagged; intermediate logs stay in Activity. The Chief does not present every touched file.</p>"""
-        + """<div class="controls">""" + link("Open changes", "work-diff", "primary") + link("Verification evidence", "verification-evidence") + link("Activity", "crew-activity") + """</div></div>"""
-        + """<div class="callout"><b>What a deliverable guarantees</b><p>A presented file names the bot that produced it and the revision it was checked against. It never implies every intermediate log, scratch file or attempt is complete. A changed or missing file keeps its flag until a new verified pass.</p></div>"""
+    # ---------------------------------------------------------------- Deliverables in the session panel
+    def spill(text, tone=""):
+        return f"""<span class="pill sm {tone}">{text}</span>"""
+
+    def deliverable_row(producer, path, evidence, state, tone, action="Remove"):
+        return (f"""<div class="deliverable-row"><div class="deliverable-main"><b>{path}</b><small>{producer}</small>"""
+                f"""<small>{evidence}</small></div><div class="deliverable-end">{spill(state, tone)}"""
+                f"""<button type="button" class="remove">{action}</button></div></div>""")
+
+    deliverables_inner = (
+        """<p class="crew-q-note" style="margin:0 0 4px">Selected final files from this session’s tasks. Present a changed file to add it; Remove takes it out. Intermediate logs stay in Activity.</p>"""
+        + """<div class="deliverable-subhead">Presented</div>"""
+        + deliverable_row("Builder · revision e421c7", "src/features/settings/controls/keyboard.ts", "Evidence: keyboard check passed for e421c7", "Verified", "good")
+        + deliverable_row("Designer · revision e421c7", "docs/shared-controls.md", "Evidence: current digest differs from the presented digest", "Changed", "wait")
+        + deliverable_row("Builder · revision e421c7", "src/features/settings/controls/focus.ts", "Evidence: none recorded for this task and revision", "Presented", "info")
+        + deliverable_row("Builder · revision e421c7", "fixtures/keyboard/missing.json", "Evidence: missing · last seen 10:41", "Missing", "bad")
+        + deliverable_row("Reviewer · revision e421c7", "docs/keyboard.md", "Evidence: moved to docs/review/keyboard.md · same digest", "Moved", "wait")
+        + """<div class="deliverable-subhead">Changed file not presented · Shared controls</div>"""
+        + """<div class="deliverable-candidate"><div class="deliverable-main"><b>src/features/settings/controls/dialog.ts</b>"""
+          """<small>Builder · revision e421c7 · changed file from the task</small></div><button type="button">Present</button></div>"""
+        + """<div class="deliverable-callout"><b>What a deliverable guarantees</b>A presented file names the bot that produced it and the revision it was checked against. It never implies every intermediate log, scratch file or attempt is complete. Changed, missing or moved files keep their flag until a new verified pass. Only files from a task’s changed files can be presented; intermediate logs stay in Activity.</div>"""
     )
-    crew_page("crew-deliverables", "Explicit deliverables",
-        """Selected final files presented with producing bot and revision. Moved, missing or changed files are flagged; intermediate logs stay in Activity; no deliverable implies the whole run is verified.""", deliverables)
+    deliverables_panel = panel_scrolled(
+        [("Deliverables", "5 presented · 1 available", deliverables_inner)],
+        foot="Deliverables sits last in the session panel, after Monitoring notices and recovery. The Chief does not present every touched file; presented file names carry the producing bot and revision.",
+    )
+    page("crew-deliverables", "Session panel · Deliverables",
+         """Session panel Deliverables section (upcoming UI; the W5 store and read model now exist): presented final files from task changed files with Verified, Presented, Changed, Missing and Moved state pills, producing bot and revision, and an evidence label. Present adds an unpresented changed file; Remove takes a presented file out. A presented file names its bot and revision and never implies every intermediate log, scratch file or attempt is complete; a changed, missing or moved file keeps its flag until a new verified pass.""",
+         chat("chat-live") + deliverables_panel)
     # ---------------------------------------------------------------- Context injection rows per worker, attempt and checkpoint
     def ctx(name, origin, digest, detail, evidence, tone):
         return (f"""<div class="ctx-row"><div><div class="ctx-name"><b>{name}</b><span class="ctx-digest">{digest}</span></div><small>{origin}</small><small>{detail}</small></div><div class="ctx-evidence"><span class="tag {tone}">{evidence}</span></div></div>""")
@@ -445,15 +578,21 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         + ctx("Provider context · opaque", "Provider-owned prompt · acme-agent 1.4.2", "not available", "Context unavailable. This provider reports no context inventory, so Orbyn makes no claim about what it included.", "Unknown", "unavailable")
     )
     context = (
-        """<div class="summary-strip"><span>Worker <b>U2 · Builder</b></span><span>Attempt <b>2</b></span><span>Checkpoint <b>10:27:38</b></span><span>Scope <b>This worker</b></span></div>"""
+        """<div class="crew-explain-shell"><div class="crew-explain-head">""" + face("builder", "", 24, halo=True)
+        + """<b>Explain execution · U2 · Builder</b><span class="grow"></span><small>Context · 6 sources · 3 questions · 1 checkpoint · Read-only</small></div>"""
+        + explain_tabs("Context")
+        + """<div class="crew-explain-body">"""
+        + """<div class="summary-strip"><span>Worker <b>U2 · Builder</b></span><span>Attempt <b>2</b></span><span>Checkpoint <b>10:27:38</b></span><span>Scope <b>This worker</b></span></div>"""
         + """<div class="chips"><span class="chip ok">U2 · attempt 2</span>""" + link("U3 · attempt 1", "crew-context") + link("Compare U2 and U3", "crew-context") + """</div>"""
         + """<div class="task-detail">""" + context_rows + """</div>"""
         + """<div class="callout"><b>Evidence levels</b><ul class="key-list"><li><b>Available</b>: present in the worker’s environment or catalog; not observed as loaded.</li><li><b>Included by Orbyn</b>: assembled into the request by Orbyn; no provider receipt.</li><li><b>Confirmed by provider</b>: the provider reported delivery; still does not prove the model followed an instruction.</li><li><b>Unknown</b>: the provider reports nothing; shown as Context unavailable without treating it as a missing skill.</li></ul></div>"""
         + """<div class="callout"><b>What is stored and shown</b><p>Source name, origin, revision or digest and evidence level, attached to the thread, worker, attempt and checkpoint. Raw hidden prompts, credentials and private file contents are never shown. Repeated unchanged sources collapse; changes after handoff or compaction are shown once so the Chief can compare brief and skill delivery before accepting a review.</p></div>"""
         + controls(("Compaction checkpoint", "crew-compaction", "primary"), ("Monitoring", "crew-monitoring"), ("Worker history", "crew-history"))
+        + """</div></div>"""
+        + """<div class="callout"><b>Context tab beside Questions</b><p>The Explain panel lists Context first and Questions second; the session panel lists Questions before Context. Context rows are evidence and never prove an instruction was followed; Questions are recorded engine question requests, never tool output, injected instructions or retries.</p><div class="controls">""" + link("Open Questions tab", "crew-questions", "primary") + link("Session panel order", "session-panel-questions") + """</div></div>"""
     )
     crew_page("crew-context", "Context inclusion · U2",
-        """Per-worker, per-attempt, per-checkpoint context rows with Available, Included by Orbyn, Confirmed by provider and Unknown evidence. Show source, origin, digest and the opaque-provider Context unavailable case; never turn delivery into proof that an instruction was followed.""", context)
+        """Explain → Context tab beside Questions, with per-worker, per-attempt, per-checkpoint rows: Available, Included by Orbyn, Confirmed by provider and Unknown evidence, source, origin, digest and the opaque-provider Context unavailable case. In the session panel, Context follows Questions; never turn delivery into proof that an instruction was followed.""", context)
 
     # ---------------------------------------------------------------- Compaction checkpoints
     compaction = (
@@ -525,10 +664,26 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         + """<li><a href="#crew-outline"><span class="outline-marker">Failed</span><span class="outline-q"><b>Failed check · keyboard.spec.ts</b><small>Exit 1 at 10:31 · preserved as a failure marker; not a question.</small></span></a></li>"""
         + """</ul>"""
         + """<div class="callout"><b>Outline rules</b><p>Show the first human question and a settled answer preview. Preserve failure and approval markers. Never turn injected instructions, retries or tool output into a user question. Jumping to an older turn keeps the current draft and scroll position and does not reissue tool calls.</p></div>"""
-        + controls(("Search this session", "session-search", "primary"), ("Open the thread", "chat-live"), ("Verification", "verification-evidence"))
+        + controls(("Search this session", "session-search", "primary"), ("Recorded questions", "crew-questions"), ("Open the thread", "chat-live"), ("Verification", "verification-evidence"))
     )
     crew_page("crew-outline", "Question and answer outline",
-        """Outline of human questions and settled answers with approval and failure markers preserved. Jump to older turns without loading the transcript; never promote injected instructions, retries or tool output into user questions.""", outline)
+        """Transcript-derived outline of human questions and settled answers with approval and failure markers preserved. Jump to older turns without loading the transcript; never promote injected instructions, retries or tool output into user questions. Distinct from the recorded engine Questions tab (crew-questions); neither double-counts the other.""", outline)
+
+    # ---------------------------------------------------------------- Worker Explain: recorded Questions tab
+    questions_page = (
+        """<div class="crew-explain-shell"><div class="crew-explain-head">""" + face("builder", "", 24, halo=True)
+        + """<b>Explain execution · U2 · Builder</b><span class="grow"></span><small>Read-only · recorded questions</small></div>"""
+        + """<div class="crew-explain-summary"><span>Context · 7 sources</span><span><b>5 questions</b></span><span>Checkpoint · 1</span></div>"""
+        + explain_tabs("Questions")
+        + """<div class="crew-explain-body">"""
+        + """<div class="callout"><b>Read-only recorded questions</b><p>This tab lists the selected worker’s recorded engine question requests and never answers, dismisses or re-asks. Existing approval and question cards remain the answering surface; typed free text and secret answers never appear here. Worker and task stay plain metadata on this tab; the session panel Questions section links to both.</p><div class="controls">""" + link("Session panel Questions", "session-panel-questions", "primary") + link("Transcript outline", "crew-outline") + """</div></div>"""
+        + f"""<div class="crew-q-summary">{QUESTION_SUMMARY}</div>"""
+        + """<ul class="crew-q-list" aria-label="Worker questions">""" + question_rows(linked=False) + """</ul>"""
+        + f"""<p class="crew-q-note">{QUESTION_NOTE}</p>"""
+        + """</div></div>"""
+    )
+    crew_page("crew-questions", "Worker Explain · Questions",
+        """Worker Explain → Questions tab: recorded engine question requests for the selected worker only, with Pending, Answered, Dismissed and Expired markers, Asked and Decided times, prompt header, question and advertised options, Multi-select, Other allowed and “Secret · answer never shown” flags, recorded choice labels for non-secret prompts, and honest secret/free-text answer copy. Read-only: no answer, dismiss or re-ask controls. Worker and task stay plain metadata here; the session panel Questions section links them. Stale or missing rows are never invented.""", questions_page)
 
     # ---------------------------------------------------------------- Worker history boundary
     history = (
