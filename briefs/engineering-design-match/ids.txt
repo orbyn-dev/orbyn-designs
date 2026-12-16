@@ -152,6 +152,9 @@ provider-role-defaults
 provider-config
 provider-config-conflict
 provider-config-recovered
+provider-config-restored
+provider-config-restore-confirm
+provider-config-restore-errors
 provider-config-unsupported
 provider-executable
 provider-executable-missing

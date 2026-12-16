@@ -326,7 +326,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   check("Engineer Designs sections", sections.map(({ id }) => id));
   for (const { id, html: frame } of sections) {
     if (!expected.includes(id)) continue;
-    assert.match(frame, /<p>Pass 622\b/, id);
+    assert.match(frame, /<p>Pass 623\b/, id);
     assert.doesNotMatch(frame, /(?:Enable|Disable) for this project|Disable Futures|Keep enabled/i, id);
     if (["crew-futures-entry", "crew-futures-setup", "crew-futures-combine", "crew-futures-history"].includes(id)) {
       assert.match(frame, /Preview experiment/, id);
@@ -371,7 +371,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   assert.ok(toc, "Engineer Designs navigation is missing");
   check("Engineer Designs navigation", Array.from(toc.matchAll(/<a\b[^>]*\shref="#([^"]+)"/g), (m) => m[1]));
   const brief = read("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^## Futures .*Pass 622$/m);
+  assert.match(brief, /^## Futures .*Pass 623$/m);
   check("BRIEF.md interaction rows", tableIds(brief));
   check("ids.txt", read("briefs/engineering-design-match/ids.txt").split(/\r?\n/).map((id) => id.trim()));
 
@@ -392,7 +392,7 @@ test("Engineering gallery, navigation, brief and focused views use one current i
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
   for (const [id, frame] of frames) {
     assert.ok(brief.includes("engineer-designs.html#" + id + ")"), id);
-    assert.match(frame, /<p>Pass 622 ·/);
+    assert.match(frame, /<p>Pass 623 ·/);
     for (const [, dest] of frame.matchAll(/href="#([^"]+)"/g)) assert.ok(frames.has(dest), id + " → " + dest);
   }
   for (const artifact of ["engineer-designs-2", "engineering-phase-0", "crew-motion", "crew-designs"]) {
@@ -848,7 +848,7 @@ test("Pass 620 syncs Questions, Deliverables, provider workspace and usage", () 
   for (const text of ["~/.codex/config.toml changed on disk", "Conflict: model differs", "Not written", "On disk",
     "model = &quot;gpt-6-mini&quot;".replaceAll("&quot;", '"'), "Your preview · not written", "Re-read and compare",
     "Keep my version", "Discard preview", "Restore previous version", "What each action does",
-    "Snapshot written 22:31", "None yet"]) {
+    "Snapshot written 02:00", "None yet"]) {
     assert.ok(conflict.includes(text), text);
   }
   assert.match(conflict, /<button type="button">Restore previous version<\/button>/);
@@ -857,8 +857,8 @@ test("Pass 620 syncs Questions, Deliverables, provider workspace and usage", () 
   assert.match(conflict, /Person-only and local-only/);
   assert.match(conflict, /Kept for <b>7 days<\/b>/);
   const recovered = frames.get("provider-config-recovered");
-  for (const text of ["Profile updated atomically", "Prior generation: sha256:codex-disk", "A private snapshot of the replaced bytes was written at 22:31",
-    "snapshot now holds the replaced bytes", "restores over generation sha256:codex-9e4b"]) {
+  for (const text of ["Your version was written · 1 change", "The file was re-read before writing; comments and unknown fields were preserved.",
+    "Snapshot written 02:00", "restores over generation sha256:codex-2b"]) {
     assert.ok(recovered.includes(text), text);
   }
   assert.match(recovered, /<button type="button">Restore previous version<\/button>/);
@@ -1097,9 +1097,9 @@ test("Pass 622 syncs needs-choice, restore snapshot, queue ids and narrow gaps",
   assert.doesNotMatch(config, /Not recorded by this service/);
 
   const conflict = frames.get("provider-config-conflict");
-  for (const text of ["Snapshot written 22:31 · sha256:7c1e…9a2d · restores over generation sha256:codex-disk",
+  for (const text of ["Snapshot written 02:00 · sha256:cf3d…3ad3 · restores over generation sha256:codex-disk",
     "Previous version · restore available after Re-read", "Restore is Person-only and local-only",
-    "confirmation names 22:31", "409 config_conflict", "409 config_locked", "404 no_previous_version",
+    "confirmation names the snapshot time", "409 config_conflict", "409 config_locked", "404 no_previous_version",
     "422 previous_unreadable", "A successful restore removes the snapshot", "never runs automatically",
     "Re-read and compare", "Keep my version", "Discard preview"]) {
     assert.ok(conflict.includes(text), text);
@@ -1109,8 +1109,8 @@ test("Pass 622 syncs needs-choice, restore snapshot, queue ids and narrow gaps",
   assert.doesNotMatch(conflict, /restoring is not offered here/);
 
   const recovered = frames.get("provider-config-recovered");
-  for (const text of ["A private snapshot of the replaced bytes was written at 22:31 (sha256:7c1e…9a2d)",
-    "Snapshot", "restores over generation sha256:codex-9e4b", "snapshot now holds the replaced bytes",
+  for (const text of ["Your version was written · 1 change", "The file was re-read before writing; comments and unknown fields were preserved.",
+    "Snapshot written 02:00", "restores over generation sha256:codex-2b",
     "Previous version · snapshot available", "409 config_conflict", "Person-only and local-only"]) {
     assert.ok(recovered.includes(text), text);
   }
@@ -1134,8 +1134,119 @@ test("Pass 622 syncs needs-choice, restore snapshot, queue ids and narrow gaps",
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
   assert.match(brief, /Pass 622 · Needs-choice selection, Restore previous version and queue-id alignment/);
-  assert.match(brief, /design ahead pending the final W10 route shape/i);
+  assert.match(brief, /landed in Pass 623/i);
   assert.match(brief, /crew-direct-queue-edit. and .crew-direct-queue-removed. remain as gallery hash aliases/);
   assert.match(brief, /Choose effort\/model for Chief of Staff before saving\./);
   assert.match(brief, /crew-progress-report-narrow/);
+});
+
+test("Pass 623 syncs the landed Restore previous version surface", () => {
+  // Config: snapshot facts, box, enabled Restore and the two W9 write-rules callouts.
+  const config = frames.get("provider-config");
+  for (const text of ["Previous version · snapshot available", "Previous version", "Written 22:31", "sha256 7c1e…9a2d",
+    "restores over generation sha256:codex-7f3a", "Snapshot written 22:31 · sha256:7c1e…9a2d · restores over generation sha256:codex-7f3a",
+    "Restore", "Person-only · local-only · confirm names 22:31 · enabled", "Person-only · local-only · confirm names 22:31 · one snapshot · 7 days",
+    "One private snapshot per profile", "Kept for <b>7 days</b>", "Restore is Person-only and local-only", "409 config_conflict", "409 config_locked",
+    "404 no_previous_version", "422 previous_unreadable", "it never runs automatically", "Write rules for a supported profile",
+    "If the file changes on disk", "Readiness states", "Shared readiness record", "gpt-6-mini", "gpt-6-max", "gpt-6-astra", "Active profile",
+    "Profile file", "1 managed key would change", "Apply changes", "Discard preview", "Open profile file"]) {
+    assert.ok(config.includes(text), text);
+  }
+  assert.match(config, /<button type="button">Restore previous version<\/button>/);
+  assert.doesNotMatch(config, /disabled>Restore previous version/);
+  assert.equal((config.match(/>Restore previous version<\/button>/g) ?? []).length, 1);
+  assert.doesNotMatch(config, /Not recorded by this service|Restoring the prior version isn|restore not available|restoring is not offered/i);
+  assert.match(config, /name="ownership-config"/);
+
+  // Conflict: another Orbyn write keeps a snapshot over the disk generation; Restore lives in the conflict row only.
+  const conflict = frames.get("provider-config-conflict");
+  for (const text of ["Snapshot written 02:00 · sha256:cf3d…3ad3 · restores over generation sha256:codex-disk",
+    "On disk · sha256:codex-disk", "Previous version · restore available after Re-read", "Restore is Person-only and local-only", "Write rules for a supported profile",
+    "If the file changes on disk",
+    "confirmation names the snapshot time", "Re-read and compare", "Keep my version", "Discard preview", "Recover the prior version",
+    "If the file changed outside Orbyn", "No snapshot · the profile changed outside Orbyn",
+    "No snapshot matches this profile generation", "A snapshot for an older generation is dropped when the file changes outside Orbyn", "None yet"]) {
+    assert.ok(conflict.includes(text), text);
+  }
+  assert.equal((conflict.match(/>Restore previous version<\/button>/g) ?? []).length, 1);
+  assert.doesNotMatch(conflict, /disabled>Restore previous version/);
+  assert.doesNotMatch(conflict, /<b>What each action does<\/b>/);
+
+  // Recovered: a normal Config state after Keep my version, snapshot over the new generation sha256:codex-2b.
+  const recovered = frames.get("provider-config-recovered");
+  for (const text of ["Your version was written · 1 change", "The file was re-read before writing; comments and unknown fields were preserved.",
+    "Snapshot written 02:00 · sha256:cf3d…17fe · restores over generation sha256:codex-2b",
+    "Previous version · snapshot available", "restores over generation sha256:codex-2b", "gpt-6-max", "Write rules for a supported profile",
+    "If the file changes on disk"]) {
+    assert.ok(recovered.includes(text), text);
+  }
+  assert.match(recovered, /<button type="button">Restore previous version<\/button>/);
+  assert.equal((recovered.match(/>Restore previous version<\/button>/g) ?? []).length, 1);
+  assert.match(recovered, /name="ownership-recovered"/);
+  assert.doesNotMatch(recovered, /<b>Profile updated atomically<\/b>|<b>Conflict cleared<\/b>|Prior generation:/);
+
+  // Confirmation dialog: names the snapshot time, warns about stale generations, buttons Cancel / Restore version.
+  const confirm = frames.get("provider-config-restore-confirm");
+  for (const text of ["Restore the version from 22:31?", "The current profile (~/.codex/config.toml) will be replaced by the snapshot taken at 22:31 (sha256 7c1e…9a2d).",
+    "The snapshot is removed after a successful restore; a stale generation is refused without writing anything. Comments and unknown fields in the snapshot are restored exactly.",
+    "Restore re-reads the profile and sends generation sha256:codex-7f3a as expected_generation. Nothing runs automatically.",
+    "Cancel", "Restore version", "dialog-backdrop", "Previous version · snapshot available", "Edit managed keys", "Preview changes",
+    "Reset to Orbyn defaults", "Open profile file"]) {
+    assert.ok(confirm.includes(text), text);
+  }
+  assert.match(confirm, /role="dialog" aria-modal="true" aria-label="Restore the version from 22:31\?"/);
+  assert.match(confirm, /<button type="button" class="danger">Restore version<\/button>/);
+  assert.doesNotMatch(confirm, /aria-label="Close"|<button type="button" class="primary">Edit supported profile<\/button>/);
+  assert.match(confirm, /name="ownership-confirm" checked/);
+
+  // Restored: notice with prior/restored generations and changes, snapshot consumed, no Restore action.
+  const restored = frames.get("provider-config-restored");
+  for (const text of ["Restored the version from 22:31",
+    "The previous profile version was restored atomically. Prior generation: sha256:codex-7f3a. Restored generation: sha256:codex-9e4b. 2 managed keys changed back to the snapshot. The snapshot was removed after the restore; comments and unknown fields were restored exactly. Nothing else changed.",
+    "No snapshot · nothing to restore", "Not available · no snapshot", "gpt-6-astra", "high", "Edit supported profile",
+    "Reset to Orbyn defaults", "Write rules for a supported profile", "If the file changes on disk", "Edit managed keys", "Preview changes"]) {
+    assert.ok(restored.includes(text), text);
+  }
+  assert.doesNotMatch(restored, />Restore previous version<\/button>|>Restore version<\/button>|<b>Previous version · snapshot available<\/b>|restores over generation|<button type="button" class="primary">Edit supported profile<\/button>/);
+  assert.match(restored, /name="ownership-restored" checked/);
+
+  // Error reference (design-only): W9 suffix copy and live W10 service messages.
+  const errors = frames.get("provider-config-restore-errors");
+  for (const text of ["Restore wasn’t applied", "Claude managed policy settings lock <code>model</code>. Orbyn cannot restore a different value for it here.",
+    "Nothing was written; the snapshot is kept. The profile was re-read.", "Restore refusal states", "409 config_conflict", "409 config_locked",
+    "409 config_locks_unknown", "404 no_previous_version", "422 previous_unreadable", "422 unsupported", "422 invalid",
+    "Nothing was written; your unsent draft and preview are kept. The profile and snapshot were re-read; review the current values before trying again.",
+    "Nothing was written; the snapshot is no longer offered.", "Nothing was written; the snapshot was removed.", "No restore was attempted.",
+    "Nothing was written; the profile was re-read.", "Restore is never automatic"]) {
+    assert.ok(errors.includes(text), text);
+  }
+  assert.match(errors, /<button type="button">Restore previous version<\/button>/);
+  assert.equal((errors.match(/>Restore previous version<\/button>/g) ?? []).length, 1);
+  assert.match(errors, /name="ownership-errors" checked/);
+  assert.ok(errors.includes("Edit managed keys") && errors.includes("Preview changes"));
+
+  // Unsupported: no snapshot and Restore not offered.
+  const unsupported = frames.get("provider-config-unsupported");
+  for (const text of ["No snapshot · Orbyn never edits an unsupported profile", "Not offered · provider profile is not edited"]) {
+    assert.ok(unsupported.includes(text), text);
+  }
+  assert.doesNotMatch(unsupported, />Restore previous version<\/button>/);
+
+  // Pass 623 brief and inventory.
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /Pass 623 · Restore previous profile version: landed surface sync/);
+  assert.match(brief, /implemented in W9 round 13 and verified against its code and captures/i);
+  assert.match(brief, /Restore the version from 22:31\?/);
+  assert.match(brief, /Restore wasn’t applied/);
+  assert.match(brief, /cf3d…3ad3/);
+  assert.match(brief, /cf3d…17fe/);
+  assert.match(brief, /choose Edit supported profile/);
+  assert.match(brief, /codex-2b/);
+  assert.match(brief, /What each action does/);
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  assert.equal(ids.length, 246);
+  for (const id of ["provider-config-restore-confirm", "provider-config-restored", "provider-config-restore-errors"]) {
+    assert.ok(ids.includes(id), id);
+  }
+  assert.match(readDesign("artifacts/engineer-designs-2.html"), /id="provider-config-restore-errors"/);
 });

@@ -518,6 +518,9 @@
 .app .provider-dialog-foot button{min-height:30px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:var(--main);font-size:12px}
 .app .provider-dialog-foot button.primary{background:var(--button);color:var(--button-ink);border-color:transparent}
 .app .provider-dialog-foot button:disabled{opacity:.48}
+.app .provider-dialog-head{display:flex;align-items:center;gap:8px}
+.app .provider-dialog-head h3{flex:1;margin:0}
+.app .provider-dialog-foot button.danger{background:var(--bad);color:#fff;border-color:transparent}
 
 /* Narrow and responsive */
 @container(max-width:860px){
