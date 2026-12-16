@@ -179,7 +179,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-worker-record` | [Reviewer · settings.ts](../../artifacts/engineer-designs.html#crew-worker-record) | Delegated work is read-only. Ask Chief of Staff returns to the parent draft with this review attached. |
 | `crew-bots` | [Bot identities](../../artifacts/engineer-designs.html#crew-bots) | Each role has its own silhouette. The selected worker can animate at 28 px or larger. Compact identities stay still. |
 | `crew-setup` | [Set up your team](../../artifacts/engineer-designs.html#crew-setup) | Chief of Staff coordinates the available roles. A missing worker does not block a new chat. |
-| `crew-activity` | [Project activity](../../artifacts/engineer-designs.html#crew-activity) | Keep failed calls separate from the run outcome. Expand grouped reads for evidence. |
+| `crew-activity` | [Project activity](../../artifacts/engineer-designs.html#crew-activity) | Keep failed calls separate from the run outcome. In trusted local projects, expand a record under All to load it without leaving the activity list. Show loading, empty and retry states in place. Discard old records when the project changes. |
 | `crew-continuity-fallback` | [Continuity](../../artifacts/engineer-designs.html#crew-continuity-fallback) | Open the supporting record from Activity and return to the same run. |
 | `crew-workspaces-takeover` | [Workspace access](../../artifacts/engineer-designs.html#crew-workspaces-takeover) | Open the supporting record from Activity and return to the same run. |
 | `crew-reality-compare` | [Compare evidence](../../artifacts/engineer-designs.html#crew-reality-compare) | Open the supporting record from Activity and return to the same run. |
