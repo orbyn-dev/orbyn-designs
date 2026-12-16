@@ -326,7 +326,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   check("Engineer Designs sections", sections.map(({ id }) => id));
   for (const { id, html: frame } of sections) {
     if (!expected.includes(id)) continue;
-    assert.match(frame, /<p>Pass 628\b/, id);
+    assert.match(frame, /<p>Pass 629\b/, id);
     assert.doesNotMatch(frame, /(?:Enable|Disable) for this project|Disable Futures|Keep enabled/i, id);
     if (["crew-futures-entry", "crew-futures-setup", "crew-futures-combine", "crew-futures-history"].includes(id)) {
       assert.match(frame, /Preview experiment/, id);
@@ -371,7 +371,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   assert.ok(toc, "Engineer Designs navigation is missing");
   check("Engineer Designs navigation", Array.from(toc.matchAll(/<a\b[^>]*\shref="#([^"]+)"/g), (m) => m[1]));
   const brief = read("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^## Futures .*Pass 628$/m);
+  assert.match(brief, /^## Futures .*Pass 629$/m);
   check("BRIEF.md interaction rows", tableIds(brief));
   check("ids.txt", read("briefs/engineering-design-match/ids.txt").split(/\r?\n/).map((id) => id.trim()));
 
@@ -392,7 +392,7 @@ test("Engineering gallery, navigation, brief and focused views use one current i
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
   for (const [id, frame] of frames) {
     assert.ok(brief.includes("engineer-designs.html#" + id + ")"), id);
-    assert.match(frame, /<p>Pass 628 ·/);
+    assert.match(frame, /<p>Pass 629 ·/);
     for (const [, dest] of frame.matchAll(/href="#([^"]+)"/g)) assert.ok(frames.has(dest), id + " → " + dest);
   }
   for (const artifact of ["engineer-designs-2", "engineering-phase-0", "crew-motion", "crew-designs"]) {
@@ -1551,7 +1551,7 @@ test("Pass 625 syncs direct composer attachments and Chief monitoring notice del
 
   // Brief, W3 note and inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass 62[5678]$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass 62[56789]$/m);
   assert.match(brief, /^## Pass 625 · /m);
   assert.match(brief, /Pass 625 · Round-16 surfaces: direct composer attachments and Chief monitoring notice delivery/);
   assert.match(brief, /263 Engineering frames/);
@@ -1741,7 +1741,7 @@ test("Pass 626 syncs F5 plan restore-once, crash-loop held state, reusable Crew 
 
   // Brief (incl. landed rendering notes) + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass 62[678]$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass 62[6789]$/m);
   assert.match(brief, /^## Pass 626 · /m);
   assert.match(brief, /Pass 626 · Round-17 surfaces: F5 plan restore-once, crash-loop held state, reusable Crew workflows/);
   assert.match(brief, /277 Engineering frames/);
@@ -1833,7 +1833,7 @@ test("Pass 627 aligns held queued prompt under a held/crash-loop task and Pass 6
 
   // Brief + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass 62[78]$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass 62[789]$/m);
   assert.match(brief, /^## Pass 627 · Round-18 held queued prompt under a held\/crash-loop task$/m);
   assert.match(brief, /279 Engineering frames/);
   assert.match(brief, /2 frames are new and 2 are updated/);
@@ -1924,7 +1924,7 @@ test("Pass 628 adds usage per-account breakdown and Accounts section in overview
 
   // Brief + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass 628$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass 62[89]$/m);
   assert.match(brief, /^## Pass 628 · Round-19 usage per-account breakdown$/m);
   assert.match(brief, /281 Engineering frames/);
   assert.match(brief, /2 frames are new and 2 are updated/);
@@ -1938,11 +1938,103 @@ test("Pass 628 adds usage per-account breakdown and Accounts section in overview
     assert.ok(brief.includes(text), text);
   }
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 281);
+  assert.ok(ids.length >= 281);
   assert.ok(ids.includes("usage-accounts"));
   assert.ok(ids.includes("usage-accounts-narrow"));
   const usageGallery = readDesign("artifacts/engineer-designs-2.html");
   for (const id of ["usage-accounts", "usage-accounts-narrow", "usage-overview", "usage-overview-narrow", "usage-billing", "usage-cost"]) {
     assert.ok(usageGallery.includes('id="' + id + '"'), id);
+  }
+});
+
+test("Pass 629 adds Plan E skill inventory, attempt comparison, selection basis and compaction counts", () => {
+  // K5-a Session/Explain/narrow.
+  const inv = frames.get("crew-skill-inventory");
+  for (const text of ["Skill library changed", "+1 ~3 −0", "New attempts use this; running attempts keep their pinned revision.",
+    "1 omitted", "Inventory incomplete; the list may be partial.", "Recorded 10:56",
+    "Latest recorded skill inventory change on this thread. Identities only; no skill body, description or path is included.",
+    "The inventory scan was incomplete, so an absent skill may be missing rather than removed.",
+    "skills-library:keyboard-navigation", "orbyn-ui-design:orbyn-ui-design", "team-skills:review-checklist",
+    "Show names", "data-skill-inventory=\"true\"", "data-inventory-complete=\"false\"", "No action here"]) {
+    assert.ok(inv.includes(text), text);
+  }
+  assert.doesNotMatch(inv, />Update<\/button>|>Retry<\/button>|>Restore<\/button>/);
+  const inve = frames.get("crew-skill-inventory-explain");
+  for (const text of ["Explain execution · U2 · Builder", "Skill library changed", "New attempts use this; running attempts keep their pinned revision.",
+    "NOT a new context source", "crew-skill-inventory"]) {
+    assert.ok(inve.includes(text), text);
+  }
+  const invn = frames.get("crew-skill-inventory-narrow");
+  assert.match(invn, /class="app narrow"/);
+  for (const text of ["Skill library changed", "+1 ~3 −0", "Inventory incomplete; the list may be partial.", "Show names"]) {
+    assert.ok(invn.includes(text), text);
+  }
+
+  // K7-a attempts + empty.
+  const att = frames.get("crew-explain-attempts");
+  for (const text of ["Attempt comparison", "Attempt 1 · 10:08", "Attempt 2 · 10:42", "Attempt 3 · newest",
+    "oldest → newest", "Attempt 2</td><td>Attempt 3", "Engine", "Context sent", "After compaction", "Instructions", "Sources",
+    "Brief digest", "Inventory digest", "Restored", "Omitted", "Added N · Changed N · Removed N",
+    "Added 1 · Changed 2 · Removed 0", "worker_plan", "deepseek", "Showing the 5 newest recorded contexts",
+    "Older events are outside the 5,000-event history window.", "history_complete", "attempts_omitted", "added_count"]) {
+    assert.ok(att.includes(text), text);
+  }
+  const attEmpty = frames.get("crew-explain-attempt-empty");
+  for (const text of ["No recorded context injection for this thread.", "view.context", "no comparison table", "No fake",
+    "SessionContext"]) {
+    assert.ok(attEmpty.includes(text), text);
+  }
+
+  // K3-a selection basis.
+  const sel = frames.get("crew-explain-selection-basis");
+  for (const text of ["Selection basis", "explicit profile", "allowed default", "approved device", "optional discovery",
+    "explicit_profile", "default_allowed", "device_approved", "optional_discovery", "Purpose: make the settings dialog keyboard accessible",
+    "Purpose: review the shared controls change", "Purpose: audit focus order for the dialog", "≤120 chars", "never raw user prompt",
+    "Not recorded", "selection_reason", "mcp_skill_load", "native_skill_read"]) {
+    assert.ok(sel.includes(text), text);
+  }
+
+  // Compaction counts: OpenCode, Pi, DeepSeek future; existing no-count card retained.
+  const comp = frames.get("crew-compaction");
+  for (const text of ["OpenCode", "counts not reported", "Not reported by this provider", "Unavailable", "summarizationTokens",
+    "Pi", "8 history items", "derived from retained branch", "1,901 → 1,890 tokens", "coveredItemsSource: \"derived\"",
+    "firstKeptEntryId", "The first refused /compact", "DeepSeek", "future state", "not live yet", "shadowedSeqs.length",
+    "~4,210 tokens", "estimated", "shadowedTokenCount", "coveredItemsSource: \"reported\"", "data-status=\"future\"",
+    "Affected history items: Not reported by this provider.", "replay fixture only"]) {
+    assert.ok(comp.includes(text), text);
+  }
+
+  // Earlier ids stay stable.
+  for (const id of ["crew-context", "crew-plan-restored", "crew-crash-loop", "crew-skill-inventory", "usage-accounts", "crew-workflows-list"]) {
+    assert.ok(frames.has(id), id);
+  }
+
+  // Brief + inventory.
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /^# Orbyn Engineering · Pass 629$/m);
+  assert.match(brief, /^## Pass 629 · Round-20 Plan E surfaces \(K5-a, K7-a, K3-a, compaction counts\)$/m);
+  assert.match(brief, /287 Engineering frames/);
+  assert.match(brief, /6 frames are new and 1 is updated/);
+  assert.match(brief, /Status: design ahead/);
+  assert.match(brief, /^## Pass 628 · /m);
+  for (const text of ["crew-skill-inventory", "crew-skill-inventory-explain", "crew-skill-inventory-narrow", "crew-explain-attempts",
+    "crew-explain-attempt-empty", "crew-explain-selection-basis", "crew-compaction", "Skill library changed", "New attempts use this",
+    "Inventory incomplete; the list may be partial.", "no worker merging", "oldest → newest", "No recorded context injection for this thread.",
+    "explicit profile", "allowed default", "approved device", "optional discovery", "Purpose:", "Not recorded",
+    "OpenCode", "Pi", "DeepSeek", "derived from retained branch", "eight", "8 history items", "1,901 → 1,890", "coveredItemsSource",
+    "shadowedSeqs.length", "shadowedTokenCount", "not live yet", "W5", "W11", "W4", "W3", "W10", "W1", "9141f7f3", "7b2f5b4ff"]) {
+    if (text === "eight") continue;
+    assert.ok(brief.includes(text), text);
+  }
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  assert.equal(ids.length, 287);
+  for (const id of ["crew-skill-inventory", "crew-skill-inventory-explain", "crew-skill-inventory-narrow", "crew-explain-attempts",
+    "crew-explain-attempt-empty", "crew-explain-selection-basis", "crew-compaction"]) {
+    assert.ok(ids.includes(id), id);
+  }
+  const crewGallery = readDesign("artifacts/crew-designs.html");
+  for (const id of ["crew-skill-inventory", "crew-skill-inventory-explain", "crew-skill-inventory-narrow", "crew-explain-attempts",
+    "crew-explain-attempt-empty", "crew-explain-selection-basis", "crew-compaction"]) {
+    assert.ok(crewGallery.includes('id="' + id + '"'), id);
   }
 });

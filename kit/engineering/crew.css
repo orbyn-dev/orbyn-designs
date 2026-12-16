@@ -179,6 +179,24 @@
 .app .usage-account-card p{margin:2px 0;font-size:11.5px;line-height:1.45;overflow-wrap:anywhere}
 .app .usage-account-card small{display:block;color:var(--sub);font-size:11px;line-height:1.45;overflow-wrap:anywhere}
 .app .usage-account-card .usage-models{margin:3px 0 0}
+.app .skill-inventory{border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin:0 0 10px;background:var(--card)}
+.app .skill-inventory-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.app .skill-inventory-head b{font-size:12.5px}
+.app .skill-inventory-counts{font-variant-numeric:tabular-nums;font-size:12px;font-weight:600;white-space:nowrap}
+.app .skill-inventory-guidance{margin:3px 0 0;font-size:11.5px;color:var(--sub);line-height:1.45}
+.app .skill-inventory details{margin:5px 0 0}
+.app .skill-inventory summary{cursor:pointer;font-size:11.5px;color:var(--sub)}
+.app .skill-inventory-names{display:flex;flex-direction:column;gap:3px;margin:5px 0 0}
+.app .skill-inventory-names > div{display:flex;align-items:flex-start;gap:5px;flex-wrap:wrap;font-size:11.5px;line-height:1.45}
+.app .skill-inventory-names small{flex:none;min-width:58px;color:var(--sub);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em}
+.app .skill-inventory-names code{overflow-wrap:anywhere}
+.app .skill-inventory-note{margin:4px 0 0;font-size:11.5px;color:var(--sub)}
+.app .attempt-picker{display:flex;gap:5px;flex-wrap:wrap;margin:2px 0 8px}
+.app .attempt-picker button{font:inherit;font-size:11.5px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.app .attempt-picker button[aria-pressed="true"]{background:var(--sel);border-color:var(--sel);font-weight:600}
+.app .attempt-compare td:first-child{white-space:nowrap;color:var(--sub);font-size:11px}
+.app .attempt-compare td{vertical-align:top;font-size:11.5px;overflow-wrap:anywhere}
+.app .data-table td code{word-break:keep-all;overflow-wrap:normal}
 .app .usage-account-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,.75fr);gap:10px;margin-top:3px}
 .app .usage-account-grid > div > small:first-child{display:block;color:var(--sub);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:1px}
 .app .usage-account-grid b{display:block;font-size:12px}
@@ -659,6 +677,12 @@
   .app .usage-family-head{gap:4px}
   .app .usage-family-head small{width:100%}
   .app .usage-account-card{padding:7px}
+  .app .skill-inventory{padding:7px 8px}
+  .app .skill-inventory-names > div{display:block}
+  .app .skill-inventory-names small{display:block;margin-bottom:1px}
+  .app .skill-inventory-names code{display:block;margin-bottom:2px}
+  .app .attempt-picker{gap:4px}
+  .app .attempt-compare{display:block;overflow-x:auto}
   .app .usage-account-grid{display:flex;flex-direction:column;gap:3px}
   .app .usage-account-grid > div > small:first-child{display:inline;text-transform:none;letter-spacing:0;margin:0 4px 0 0}
   .app .usage-account-grid b{display:inline;font-size:11.5px}

@@ -218,6 +218,12 @@ crew-recovery
 crew-deliverables
 crew-context
 crew-compaction
+crew-skill-inventory
+crew-skill-inventory-explain
+crew-skill-inventory-narrow
+crew-explain-attempts
+crew-explain-attempt-empty
+crew-explain-selection-basis
 crew-plan-restored
 crew-plan-restore-notices
 crew-plan-restore-explain

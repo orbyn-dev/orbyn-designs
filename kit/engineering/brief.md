@@ -1,4 +1,4 @@
-# Orbyn Engineering · Pass 628
+# Orbyn Engineering · Pass 629
 
 Design reference for the rebuilt desktop workspace. These are illustrative states, not a release or verification record. Open [the gallery](../../artifacts/engineer-designs.html), select a frame, and switch Light, Dark or Dim. Replay restarts the active motion example. Reduce motion and the operating system preference both disable movement. Links simulate navigation without sending data or performing operations.
 
@@ -17,6 +17,51 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Quick jump, tray and archive settings | launcher, tray and archive |
 | Separate Crew setup, activity and status hubs | crew-team, crew-setup and inbox |
 | Settings presets and specialist pages | preferences, project-settings and account |
+
+## Pass 629 · Round-20 Plan E surfaces (K5-a, K7-a, K3-a, compaction counts)
+
+Round 20 adds the accepted Plan E disclosure slices: a compact Skill library changed row (K5-a), Explain attempt comparison (K7-a), skill selection basis + bounded purpose (K3-a), and engine-specific compaction count states for OpenCode, Pi and DeepSeek (future) in the existing Compaction checkpoints frame. **6 frames are new and 1 is updated**; every earlier id stays stable. **287 Engineering frames** (281 + 6). **Status: design ahead** — W5 landed the K5-a/K7-a read-model shapes, W11 sent proposed ids/copy and is confirming captures, W3 sent Pi/OpenCode/DeepSeek compaction-count definitions (Pi landing now; OpenCode W10; DeepSeek/DSH future only), and K3-a awaits W4’s final selection_basis/purpose shape. Evidence: evidence/designs-pass629-addendum.md.
+
+| Surface | New frames | Updated frames |
+|---|---|---|
+| K5-a Skill library changed (Session/Explain) | crew-skill-inventory, crew-skill-inventory-explain, crew-skill-inventory-narrow | — |
+| K7-a Explain attempt comparison | crew-explain-attempts, crew-explain-attempt-empty | — |
+| K3-a selection basis + purpose | crew-explain-selection-basis | — |
+| Compaction counts (OpenCode/Pi/DeepSeek future) | — | crew-compaction |
+
+### K5-a — Skill library changed (W5 read model + W11/lead final copy)
+
+- **Read model (W5):** ThreadSessionView.skill_inventory?: SessionSkillInventory | null (new TS SessionSkillInventory.ts); selected thread’s own latest valid skill.inventory custom event; no worker merging; raw event stays in the transcript. Fields: at, added[], removed[], changed[], added_omitted, removed_omitted, changed_omitted, inventory_complete, note. Identities are origin:name metadata only; lists capped at 20 each; omitted counts include producer omissions + beyond-cap identities. Latest valid event wins; malformed ignored; valid empty-list completeness change surfaced; no valid event → none.
+- **Copy (W11/lead final):** row **Skill library changed · +N ~N −N** (totals = listed + omitted; design shows +1 ~3 −0 with 1 omitted changed identity); expandable names list with per-group N omitted and recorded time; inventory_complete:false note **Inventory incomplete; the list may be partial.**; guidance **New attempts use this; running attempts keep their pinned revision**; **no action/button**. Expanded body carries W5’s note verbatim: “Latest recorded skill inventory change on this thread. Identities only; no skill body, description or path is included. Omitted counts mean more identities changed than are listed.” + incomplete suffix “The inventory scan was incomplete, so an absent skill may be missing rather than removed.”
+- **Surfaces:** crew-skill-inventory is the **primary Chief/person Session row**; crew-skill-inventory-explain is a derived/reused Explain Context view of view.skill_inventory (or the raw event when loaded) — **not a new context source**: K5-a is Session-only in the read model (no SessionContext.skill_inventory); workers normally have no skill.inventory (they keep their own pins). crew-skill-inventory-narrow stacks the Session and Explain rows at 420 px; counts/guidance/note/names wrap; no action; no sideways scroll. No Chief prompt injection (Phase 1); no dismissal/ack state; no content. W5’s suggested long-form “Skill inventory changed · N added…” was only a suggestion; W11/lead wording above is final.
+
+### K7-a — Explain attempt comparison (W5 read model + W11 copy)
+
+- **Read model (W5):** SessionContext.attempts?: SessionContextAttempt[] — newest 5 recorded context-injection attempts for that thread, ordered oldest → newest (latest attempt is last and matches the current Context fields); SessionContext.history_complete: boolean; SessionContext.attempts_omitted: number (older valid attempts in the scanned tail beyond the cap; lower bound when history is incomplete). SessionContextAttempt = {attempt_id?, at, engine?, context_sent, after_compaction, instructions_state?, instructions_complete, omitted?, required_restored?, source_count, brief_digest?, inventory_digest?, added_count, changed_count, removed_count} (W5 added the recorded instruction-diff counts for W11). Metadata only; no bodies/source rows; no new route/migration/SessionNotice.
+- **Frames:** crew-explain-attempts — selector **oldest → newest**: Attempt 1 · 10:08, Attempt 2 · 10:42, Attempt 3 · newest (newest last/current; latest reading default; select one earlier to compare; time format pending W5/W11); metadata rows **Attempt, At, Engine, Context sent, After compaction, Instructions (state/complete + omitted), Sources, Brief digest, Inventory digest, Restored, Omitted, Added N · Changed N · Removed N**; provider-confirmation-unknown/delivery-is-not-use note; history_complete:false/attempts_omitted notes **Showing the 5 newest recorded contexts** + **Older events are outside the 5,000-event history window.** crew-explain-attempt-empty — empty state **No recorded context injection for this thread.** (W5: empty only when view.context is absent; attempts is never empty when SessionContext exists); no fake attempt 1/digests/table/history claim.
+
+### K3-a — selection basis + bounded purpose (W4 pending; W11 proposal)
+
+- **Frame crew-explain-selection-basis:** skill receipts/context injection rows with basis labels **explicit profile** (explicit_profile), **allowed default** (default_allowed), **approved device** (device_approved), **optional discovery** (optional_discovery), plus optional **Purpose: …** — one line, redacted/secret-scanned, ≤120 chars proposed (W11; W3 design earlier said ≤160 — final cap pending W4/W5/W11), **never raw user prompt**; missing purpose not filled in. Legacy receipts without basis/purpose read **Not recorded** (never infer a basis from the delivery channel); selection_reason stays the delivery channel (mcp_skill_load/native_skill_read) for compatibility. Metadata only; no content/body; no new route/migration (Phase 1). Pending W4: final field names/wire shape, cap, and whether receipts, context rows, or both display.
+
+### Compaction counts — crew-compaction updated (W3/W10/W1; W11 not rendering)
+
+- **OpenCode (W10):** context.compacted has no beforeTokens/afterTokens and no coveredItems/coveredItemsSource/coveredTokens → Before/After **Unavailable**, Affected history items **Not reported by this provider**, Covered tokens **Not reported by this provider**; no derive, no 0; summarizationTokens/summarizationCostUsd are the summarize call, not covered history; label **not reported**.
+- **Pi (W3, landing):** context.compacted { trigger, beforeTokens?, afterTokens?, summary?, coveredItems, coveredItemsSource: "derived" }, no coveredTokens. Real fixture: first /compact refused (errorMessage; no covered fields) → not a count; second succeeds with firstKeptEntryId → **8 history items** (derived from retained branch; active-branch entries before firstKeptEntryId including metadata entries — not a message-only count), **1,901 → 1,890 tokens**, covered tokens **Not reported by this provider**; absent/unresolved count → **Not reported by this provider**; label **derived**.
+- **DeepSeek/DSH (W1/DSH):** **future state — not live yet** (DSH ACP sends no compaction events; only if ACP forwarding lands): exact items coveredItemsSource: "reported" via shadowedSeqs.length; covered tokens ~N tokens **estimated** via shadowedTokenCount heuristic — not provider-reported tokens and never a savings claim; label **exact/reported items, estimated tokens**. Frame card is marked data-status="future" and “not live yet”.
+- **Labels convention (W3):** exact/reported items → coveredItemsSource: "reported"; derived → Pi items; estimated only for DSH tokens; not reported when absent. Existing no-count and replay/test cards remain; no new Explain Compaction id (W11 says compaction counts are not W11-rendered; W3 cited crew-compaction).
+
+### Non-frame coordination
+
+- QA copy deck sent to qa-baseline with the above strings/frames and unsettled items (K5-a final wording settled by W5/W11 as above; K7-a added counts landed; K3-a cap/fields pending W4; Pi/OpenCode/DeepSeek compaction labels/values pending W3/W10/W1 landed DOM).
+- W9: no workflow change in Round 20 (Pass 628 workflow frames stay at 9141f7f3); W11 Round-19 scroll fix 7b2f5b4ff is Transcript-only (no frame).
+
+### Narrow and theme coverage
+
+- crew-skill-inventory-narrow is 420×704; the other new frames and crew-compaction are full-width. Light/Dark/Dim sweeps cover the 6 new + 1 updated frames plus the existing narrow set.
+
+Inspect the new surfaces in [Crew Designs](../../artifacts/crew-designs.html#crew-skill-inventory), [attempts](../../artifacts/crew-designs.html#crew-explain-attempts), [selection basis](../../artifacts/crew-designs.html#crew-explain-selection-basis), and [compaction checkpoints](../../artifacts/crew-designs.html#crew-compaction).
+
 
 ## Pass 628 · Round-19 usage per-account breakdown
 
