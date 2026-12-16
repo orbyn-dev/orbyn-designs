@@ -1997,14 +1997,16 @@ test("Pass 629 adds Plan E skill inventory, attempt comparison, selection basis 
   // Compaction: OpenCode, Pi derived, DeepSeek live, prune; no future copy.
   const comp = frames.get("crew-compaction");
   for (const text of ["OpenCode · Automatic · checkpoint 10:08 · counts not reported", "Summarize call: 1,020 tokens · $0.0042 — the summarize call's own usage, not covered history or a saving.",
-    "Recorded error: …", "Pi · Automatic · checkpoint 10:26 · items derived from retained branch", "Conversation compacted · 8 history items · 1,901 → 1,890 tokens",
-    "Covered tokens", "source-only rows", "counts not reported", "DeepSeek · Automatic · checkpoint 10:48 · reads from DSH local session log",
+    "Recorded error: …", "Pi · Manual · checkpoint 10:26 · items derived from retained branch", "Conversation compacted · 8 history items · 1,901 → 1,890 tokens",
+    "Covered tokens", "source-only rows", "counts not reported", "Pi · Manual · checkpoint 10:26 · counts not reported", "retained branch source only; no item count derived",
+    "data-kind=\"source-only\"", "DeepSeek · Automatic · checkpoint 10:48 · reads from DSH local session log",
     "Conversation compacted · 9 history items", "9 history items", "exact · DSH local session log", "~4,210 tokens",
     "estimated from DSH shadow price · not provider-reported; not a saving", "Not copied · counts read from DSH", "Tool results pruned · 1 history item",
     "tool results pruned · DSH local session log", "Tool results were pruned; no summary text was copied.", "data-kind=\"prune\"",
     "Affected history items: Not reported by this provider.", "replay fixture only"]) {
     assert.ok(comp.includes(text), text);
   }
+  assert.ok(!comp.includes("Pi · Automatic"));
   assert.ok(!comp.includes("future state"));
   assert.ok(!comp.includes("not live yet"));
   assert.ok(!comp.includes("shadowedSeqs"));
@@ -2025,11 +2027,14 @@ test("Pass 629 adds Plan E skill inventory, attempt comparison, selection basis 
   assert.match(brief, /848fc28f3/);
   assert.match(brief, /58ee10f5c/);
   assert.match(brief, /ef166d7f7/);
-  assert.match(brief, /bc4f0e527/);
+  assert.match(brief, /a0611132f/);
+  assert.match(brief, /c2e184cd1/);
+  assert.match(brief, /7667de040/);
+  assert.match(brief, /cb992a2e7/);
   for (const text of ["crew-skill-inventory", "crew-explain-attempts", "crew-explain-attempt-empty", "crew-explain-selection-basis",
     "crew-compaction", "Skill library changed", "library:release-checklist", "Recorded 10:41", "Attempt 5 · newest", "Attempt 4 · 10:31",
     "Added 1 · Changed 2 · Removed 0", "Selected skills · 4", "≤160 chars", "Summarize call: 1,020 tokens · $0.0042", "8 history items",
-    "1,901 → 1,890", "DeepSeek · Automatic|Manual · checkpoint 10:48", "reads from DSH local session log", "Tool results pruned · 1 history item",
+    "1,901 → 1,890", "Pi · Manual", "counts not reported", "DeepSeek · Automatic", "checkpoint 10:48", "reads from DSH local session log", "Tool results pruned · 1 history item",
     "no future copy", "crew-plan-e w-trace-replay-1", "9141f7f3", "7b2f5b4ff"]) {
     assert.ok(brief.includes(text), text);
   }
