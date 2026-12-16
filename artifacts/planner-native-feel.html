@@ -466,6 +466,11 @@ section.frame{display:flex;flex-direction:column;gap:12px;scroll-margin-top:24px
 .tp-foot{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:10px;flex:none}
 .tp-foot .btn.ghost{color:var(--danger)}
 .tp-foot .btn.ghost:hover{background:var(--danger-soft)}
+.tp-loading{display:flex;align-items:center;flex:none;padding:2px 0 8px;font-size:12.5px;line-height:18px;color:var(--t3)}
+.tp-loading .spin{margin-right:6px}
+.compact-loading{padding:18px 2px;font-size:13px;line-height:19px;color:var(--t3)}
+.task-panel .error-card{margin-top:2px;max-width:none;width:100%}
+.tp-foot .btn.ghost:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .tp-meta{font-size:12px;color:var(--t3)}
 .tp-path{font-size:12px;color:var(--t3);margin-left:2px}
 
@@ -631,6 +636,8 @@ section.frame{display:flex;flex-direction:column;gap:12px;scroll-margin-top:24px
     <li><a href="#nf-task-panel-reminder">Panel reminder <code>nf-task-panel-reminder</code></a></li>
     <li><a href="#nf-task-panel-status">Panel status <code>nf-task-panel-status</code></a></li>
     <li><a href="#nf-task-panel-tags">Panel tags <code>nf-task-panel-tags</code></a></li>
+    <li><a href="#nf-task-panel-loading">Panel loading <code>nf-task-panel-loading</code></a></li>
+    <li><a href="#nf-task-panel-error">Panel error <code>nf-task-panel-error</code></a></li>
     <li><a href="#nf-new-task">New task <code>nf-new-task</code></a></li>
     <li><a href="#nf-new-task-due">New task due <code>nf-new-task-due</code></a></li>
     <li><a href="#nf-today-all-day">Today all-day <code>nf-today-all-day</code></a></li>
@@ -1356,7 +1363,7 @@ section.frame{display:flex;flex-direction:column;gap:12px;scroll-margin-top:24px
         </div>
       </div>
     </section>
-+    <section class="frame" id="nf-tasks-list">
+    <section class="frame" id="nf-tasks-list">
       <div class="frame-head"><h2>Tasks · List</h2><span class="fid">nf-tasks-list · 1160 × 700</span></div>
       <p class="note">Tasks in the List view, with the same seven-open sample as the old frame. The shell top row owns the page action <b>Add a task</b>; the page keeps its heading and open count, <b>View options</b>, the List / Board view pills, the three filter chips and Search tasks. Rows are 44 px: checkbox, Task, List with its colour, Due and Priority. Overdue dates are the only amber; Blocked is a word; <b>Reply to the school about the trip</b> is done today, so it stays in place struck through and is not counted in the group. The add field keeps the current placeholder.</p>
       <div class="stage">
@@ -1474,7 +1481,7 @@ section.frame{display:flex;flex-direction:column;gap:12px;scroll-margin-top:24px
       </div>
     </section>
 
-+    <section class="frame" id="nf-tasks-board">
+    <section class="frame" id="nf-tasks-board">
       <div class="frame-head"><h2>Tasks · Board</h2><span class="fid">nf-tasks-board · 1160 × 700</span></div>
       <p class="note">The Board view of the same sample. Lanes are quiet soft fills; cards separate by a hairline, not a shadow. Lanes follow the task’s status: To do, In progress, Blocked and Done (Done lists the task finished today; “Show completed tasks” is off by default). A checklist bar shows the steps done — <b>Launch brief</b> is 3 of 5. The <b>…</b> button shows on hover or focus; Alt+← / Alt+→ move a focused card one lane, as the hint says. Amber on a due time means overdue or due within the hour; a later time today is plain text.</p>
       <div class="stage">
@@ -1701,7 +1708,7 @@ section.frame{display:flex;flex-direction:column;gap:12px;scroll-margin-top:24px
       </div>
     </section>
 
-+    <section class="frame" id="nf-task-panel">
+    <section class="frame" id="nf-task-panel">
       <div class="frame-head"><h2>Task panel</h2><span class="fid">nf-task-panel · 1160 × 700</span></div>
       <p class="note">The Task panel opens beside the Tasks page at 420 px (the page keeps its 480 px column and switches to the compact table: list above due, no Priority column). The chosen row is filled in the list. The panel holds the editable title and checkbox, Due, List, Tags, Priority, Repeat, Reminder, Status and Project as hairline rows, then Checklist, Notes and Delete / Complete. The title and notes save as you type; changes to the rows apply as you pick. The Project row appears because the sample has a project; Section appears only for a project with sections.</p>
       <div class="stage">
@@ -2544,7 +2551,172 @@ section.frame{display:flex;flex-direction:column;gap:12px;scroll-margin-top:24px
       </div>
     </section>
 
-+    <section class="frame" id="nf-new-task">
+    <section class="frame" id="nf-task-panel-loading">
+      <div class="frame-head"><h2>Task panel · Loading</h2><span class="fid">nf-task-panel-loading · 1160 × 700</span></div>
+      <p class="note">The panel while the planner is still being read, matching <code>TaskPanelState</code>. Nothing appears for the first 400 ms; then the head is a 220 × 16 px skeleton, <b>Loading this task</b> shows with the spinner, and the five rows the shipped state names — Due, List, Priority, Repeat, Reminder — carry 90 px skeleton bars. There is no Tags, Status, Project, Checklist or Notes row in this state, and no footer. The compact page shows its shipped loading line <b>Loading tasks</b> under the Tasks heading, with no toolbar or table, and the top-row <b>Add a task</b> is disabled until the planner is ready, as New task is in <code>nf-today-loading</code>. Top row, sidebar, 44 px offset and the 420 px panel geometry are the same as <code>nf-task-panel</code>.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+              <button class="btn" type="button" disabled><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg>Add a task</button>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><span class="count">4</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="panel-layout">
+              <div class="tasks-compact">
+                <div class="compact-head"><h1>Tasks</h1></div>
+                <div class="compact-loading" role="status">Loading tasks</div>
+              </div>
+          <aside class="task-panel" role="complementary" aria-label="Task" aria-busy="true">
+            <div class="tp-head">
+              <span class="check" aria-hidden="true"></span>
+              <span class="skel" style="width:220px;height:16px"></span>
+            </div>
+            <div class="tp-loading" role="status"><span class="spin" aria-hidden="true"></span>Loading this task</div>
+            <div class="tp-props">
+              <div class="tp-row"><span class="lbl">Due</span><span class="skel" style="width:90px;height:10px"></span></div>
+              <div class="tp-row"><span class="lbl">List</span><span class="skel" style="width:90px;height:10px"></span></div>
+              <div class="tp-row"><span class="lbl">Priority</span><span class="skel" style="width:90px;height:10px"></span></div>
+              <div class="tp-row"><span class="lbl">Repeat</span><span class="skel" style="width:90px;height:10px"></span></div>
+              <div class="tp-row"><span class="lbl">Reminder</span><span class="skel" style="width:90px;height:10px"></span></div>
+            </div>
+          </aside>
+            </div>
+          </main>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-task-panel-error">
+      <div class="frame-head"><h2>Task panel · Couldn’t open</h2><span class="fid">nf-task-panel-error · 1160 × 700</span></div>
+      <p class="note">Once the planner has been read and the task is not in it, the panel says why in the shipped words: <b>Couldn’t open this task</b>, the sentence <b>It may have been deleted on another device, or your connection dropped. Your other tasks are fine.</b>, and <b>Close</b> (ghost) with <b>Try again</b> (primary). The compact page is unchanged and the top-row <b>Add a task</b> stays enabled, because the planner is ready; no row is filled because the task is not in the list. Red appears only as the alert disc in the soft notice (the source uses a red-ringed card); the words and actions are unchanged. Close closes the panel; Try again re-checks the task.</p>
+      <div class="stage">
+        <div class="app" data-th="light">
+          <header class="topbar">
+            <div class="bar-left">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon-btn dim" type="button" aria-label="Forward" title="Forward"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="bar-main">
+              <span class="grow"></span>
+              <span class="sync-pill"><svg class="ic" aria-hidden="true"><use href="#i-check2"/></svg>Synced · 3 devices</span>
+              <button class="btn" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg>Add a task</button>
+            </div>
+          </header>
+          <aside class="sidebar">
+            <button class="search-pill" type="button" aria-label="Search or add"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Search or add</span><kbd>⌘K</kbd></button>
+            <nav class="nav" aria-label="Planner">
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Today</span></span>
+              <span class="nav-item on" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Tasks</span><span class="count amber">4 due</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Calendar</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Lists</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projects</span></span>
+              <span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><span class="count">4</span></span>
+            </nav>
+            <div class="sb-foot"><span class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></span></div>
+          </aside>
+          <main class="sheet">
+            <div class="panel-layout">
+              <div class="tasks-compact">
+                <div class="compact-head"><h1>Tasks</h1><span class="page-sub">7 open</span><span class="grow"></span><button class="btn ghost sm vo-btn" type="button">View options <svg class="ic sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></div>
+                <div class="toolbar"><div class="view-pills" role="radiogroup" aria-label="View"><span class="vpill on">List</span><span class="vpill">Board</span></div><span class="grow"></span><button class="filter-chip" type="button">Filters</button><button class="search-tasks icon-only" type="button" aria-label="Search tasks"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg></button></div>
+                <div class="tbl-head compact" aria-hidden="true"><span></span><span>Task</span><span>Due</span></div>
+              <div class="t-group">
+                <div class="g-head warn"><b>Overdue</b><span class="meta">1</span></div>
+                <ul class="g-rows">
+              <li class="tr2 compact">
+                <span class="c-check"><span class="check"></span></span>
+                <span class="c-task"><button class="tt2" type="button">Review the Q2 budget</button><span class="listline"><span class="dot" style="background:var(--list-1)"></span>Work</span></span>
+                <span class="due2 amber">Overdue 1d</span>
+              </li>
+                </ul>
+              </div>
+              <div class="t-group">
+                <div class="g-head"><b>Today (planned or due)</b><span class="meta">3</span></div>
+                <ul class="g-rows">
+              <li class="tr2 compact">
+                <span class="c-check"><span class="check"></span></span>
+                <span class="c-task"><button class="tt2" type="button">Send the launch brief to Priya</button><span class="listline"><span class="dot" style="background:var(--list-1)"></span>Work</span></span>
+                <span class="due2">Today 12:00</span>
+              </li>
+              <li class="tr2 compact">
+                <span class="c-check"><span class="check"></span></span>
+                <span class="c-task"><button class="tt2" type="button">Fix the sign-up email bug</button><span class="listline"><span class="dot" style="background:var(--list-1)"></span>Work</span></span>
+                <span class="due2">Today 17:00</span>
+              </li>
+              <li class="tr2 compact">
+                <span class="c-check"><span class="check"></span></span>
+                <span class="c-task"><button class="tt2" type="button">Book a table for the book club</button><span class="listline"><span class="dot" style="background:var(--list-3)"></span>Book club · Blocked</span></span>
+                <span class="due2">Today</span>
+              </li>
+              <li class="tr2 compact done">
+                <span class="c-check"><span class="check on"></span></span>
+                <span class="c-task"><button class="tt2" type="button">Reply to the school about the trip</button><span class="listline"><span class="dot" style="background:var(--list-1)"></span>Work</span></span>
+                <span class="due2">Today</span>
+              </li>
+                </ul>
+              </div>
+              <div class="t-group">
+                <div class="g-head"><b>Next week</b><span class="meta">3</span></div>
+                <ul class="g-rows">
+              <li class="tr2 compact">
+                <span class="c-check"><span class="check"></span></span>
+                <span class="c-task"><button class="tt2" type="button">Choose kitchen tiles</button><span class="listline"><span class="dot" style="background:var(--list-4)"></span>Home renovation</span></span>
+                <span class="due2">Mon 9</span>
+              </li>
+              <li class="tr2 compact">
+                <span class="c-check"><span class="check"></span></span>
+                <span class="c-task"><button class="tt2" type="button">Prepare the launch slides</button><span class="listline"><span class="dot" style="background:var(--list-1)"></span>Work</span></span>
+                <span class="due2">Thu 12</span>
+              </li>
+              <li class="tr2 compact">
+                <span class="c-check"><span class="check"></span></span>
+                <span class="c-task"><button class="tt2" type="button">Book the dentist</button><span class="listline"><span class="dot" style="background:var(--list-2)"></span>Errands</span></span>
+                <span class="due2">Fri 13</span>
+              </li>
+                </ul>
+              </div>
+                <div class="quick-add"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg><span class="ph">Add a task: Call Sam tomorrow 3pm #work !high</span></div>
+              </div>
+          <aside class="task-panel" role="complementary" aria-label="Task">
+            <div class="error-card" role="alert">
+              <span class="error-icon"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg></span>
+              <div class="error-copy">
+                <b>Couldn’t open this task</b>
+                <p>It may have been deleted on another device, or your connection dropped. Your other tasks are fine.</p>
+                <div class="error-actions"><button class="btn ghost" type="button">Close</button><button class="btn" type="button">Try again</button></div>
+              </div>
+            </div>
+          </aside>
+            </div>
+          </main>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame" id="nf-new-task">
       <div class="frame-head"><h2>New task</h2><span class="fid">nf-new-task · 1160 × 700</span></div>
       <p class="note">The New task dialog over the Tasks page. The modal covers the whole app with the current scrim (16% in Light, 50% in Dark and Dim) and keeps the page behind it. Title and Due lead; List, Repeat, Reminder, Priority and Project follow. Due is the typeable line with a calendar button (words like “tomorrow 3pm” are read as you type); the other choices are the same values as the panel. Cancel closes; Add task is the one primary button and is enabled once the title has words. Project appears because the sample has a project; Section appears only when the chosen project has sections.</p>
       <div class="stage">
@@ -2861,7 +3033,7 @@ section.frame{display:flex;flex-direction:column;gap:12px;scroll-margin-top:24px
       </div>
     </section>
 
-+    <section class="frame" id="nf-today-all-day">
+    <section class="frame" id="nf-today-all-day">
       <div class="frame-head"><h2>Today · All-day events</h2><span class="fid">nf-today-all-day · 1160 × 700</span></div>
       <p class="note">All-day events sit in their own <b>All day</b> group above timed items, ordered by start date and then multi-day before single-day. A day of a longer event keeps its full title with a muted “· day 3 of 4”; the week column says “· day 4 of 4” for Sun 8. The day and the week are from the current <code>today-all-day</code> sample (Today 8, Overdue 1, Coming up 11, Done today 1). The list scrolls inside the page while Next 7 days and Progress stay put; the bottom of the list is below the fold here. <b>Flag:</b> “All day” and the overnight “Until 06:00” do not fit the 44 px Today time column; this frame widens it to 76 px for every row so the times stay on one line and aligned.</p>
       <div class="stage">
