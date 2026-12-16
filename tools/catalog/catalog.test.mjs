@@ -1861,22 +1861,26 @@ test("Pass 627 aligns held queued prompt under a held/crash-loop task and Pass 6
 
 
 
+
 test("Pass 628 adds usage per-account breakdown and Accounts section in overview", () => {
-  // Rich-state Accounts frame: W3 landed copy/DOM + rich fixture (fold, EUR, reported, unknown, $0.00, Unavailable, coverage/engine notes).
+  // Rich-state Accounts frame: W3 exact rich fixture values + landed copy/DOM.
   const acc = frames.get("usage-accounts");
   assert.match(acc, /role="tab" aria-selected="true"[^>]*>Tokens</);
   for (const text of ["Usage · Accounts", "Accounts", "Tokens and cost by provider account. Each engine family keeps its accounts apart; accounts are never combined across providers or currencies.",
     "Families", "Accounts", "Currencies", "Coverage notes", "Accounts for Claude", "data-engine=\"Claude\"", "data-account=\"claude-work\"",
-    "6,020,000 tokens · 5 accounts · 4 models", "claude-work", "Claude account", "4,250,000", "Input 120,000 · Output 90,000",
-    "4,000,000 read", "96.15% hit · 40,000 write", "Estimated", "$4.25 USD", "Reported", "4 models", "+1 more",
-    "Coverage", "Provider-reported usage", "+1 more", "claude-personal", "1,500,000", "1,000,000 read", "76.92% hit",
-    "€4.80 EUR", "Engine notes", "1 engine note · see Coverage &", "claude-staging", "200,000", "Unavailable",
-    "No rate card or reported charge in this window", "claude-legacy", "50,000 tokens with an unknown split · counted in total, not in input",
-    "Unknown hit", "Unpriced", "50,000 tokens with no rate or reported charge", "Show all 5 accounts", "Showing 4 of 5 accounts",
-    "Estimated $0.00 USD measured zero", "Codex", "4,200,000 tokens · 2 accounts · 1 model", "Accounts for Codex", "codex", "1,800,000",
-    "$2.10 USD", "linux-ws", "2,400,000", "$2.80 USD", "No caveat", "none reported for this account",
-    "OpenCode", "No account breakdown is reported for this engine.", "costs_by_currency", "Currencies are never combined", "$0.00",
-    "Default account", "No account breakdown is reported for this scope.", "Show fewer accounts", "W3 landed copy/DOM", "rich-state component fixture"]) {
+    "1,750,000 tokens · 5 accounts · 4 models", "claude-work", "1,200,000", "Input 300,000 · Output 100,000",
+    "20,000 reasoning · included in output, not added again", "700,000 read", "63.64% hit · 100,000 write",
+    "Estimated", "$1.20 USD", "Reported", "$1.05 USD", "4 models", "claude-sonnet-4-5", "claude-opus-4-1", "claude-haiku-4-5", "+1 more",
+    "Coverage", "Account rate card version changed mid-window.", "claude-personal", "500,000", "250,000 read", "55.56% hit",
+    "€0.42 EUR", "Engine notes", "1 engine note · see Coverage &", "claude-legacy", "50,000", "Input 0 · Output 0",
+    "50,000 tokens with an unknown split · counted in total, not in input", "0 read", "Unknown hit", "Unpriced",
+    "50,000 tokens with no rate or reported charge", "Unavailable", "no model attribution", "claude-bonus", "0% hit", "$0.00 USD",
+    "claude-haiku-4-5", "Show all 5 accounts", "Showing 4 of 5 accounts", "claude-dormant", "Two legacy rows carry unavailable attribution.",
+    "Codex", "2,300,000 tokens · 2 accounts · 1 model", "Accounts for Codex", "codex", "1,400,000", "Input 400,000 · Output 200,000",
+    "800,000 read", "66.67% hit", "$2.10 USD", "linux-ws", "900,000", "500,000 read", "62.50% hit",
+    "900,000 tokens with no rate or reported charge", "No caveat", "none reported for this account", "No price sheet for this account.",
+    "OpenCode", "No account breakdown is reported for this engine.", "costs_by_currency", "Currencies are never combined",
+    "Default account", "No account breakdown is reported for this scope.", "Show fewer accounts", "fe5b6c4c0", "Exact rich fixture values"]) {
     assert.ok(acc.includes(text), text);
   }
   assert.ok(acc.includes("Account</th><th scope=\"col\">Processed tokens</th><th scope=\"col\">Cache</th><th scope=\"col\">Cost</th><th scope=\"col\">Models</th><th scope=\"col\">Coverage"));
@@ -1886,10 +1890,11 @@ test("Pass 628 adds usage per-account breakdown and Accounts section in overview
   // Narrow rich Accounts frame.
   const accn = frames.get("usage-accounts-narrow");
   assert.match(accn, /class="app narrow"/);
-  for (const text of ["Usage · Accounts · Narrow", "Accounts", "Families", "Claude", "claude-work", "4,250,000", "96.15% hit",
-    "Estimated $4.25 USD", "Reported $4.25 USD", "claude-personal", "€4.80 EUR", "claude-staging", "Unavailable",
-    "No rate card or reported charge in this window", "claude-legacy", "50,000 tokens with an unknown split", "Unpriced",
-    "Show all 5 accounts", "Codex", "codex", "1,800,000", "linux-ws", "2,400,000", "No caveat",
+  for (const text of ["Usage · Accounts · Narrow", "Accounts", "Families", "Claude", "1,750,000 tokens · 5 accounts · 4 models",
+    "claude-work", "1,200,000", "63.64% hit", "Estimated $1.20 USD", "Reported $1.05 USD", "Account rate card version changed mid-window.",
+    "claude-personal", "€0.42 EUR", "claude-legacy", "Unpriced", "50,000 tokens with an unknown split", "Unavailable", "no model attribution",
+    "claude-bonus", "$0.00 USD", "Show all 5 accounts", "claude-dormant", "Two legacy rows carry unavailable attribution.",
+    "Codex", "2,300,000 tokens · 2 accounts · 1 model", "codex", "1,400,000", "linux-ws", "900,000", "No price sheet for this account.",
     "No account breakdown is reported for this engine.", "design proposal for a follow-up CSS change", "usage-table"]) {
     assert.ok(accn.includes(text), text);
   }
@@ -1928,7 +1933,8 @@ test("Pass 628 adds usage per-account breakdown and Accounts section in overview
   for (const text of ["usage-accounts", "usage-accounts-narrow", "usage-overview", "usage-overview-narrow", "Tokens overview", "not a new tab",
     "EngineUsage.accounts", "AccountUsage", "costs_by_currency", "Default account", "Showing 4 of 5 accounts", "Show all 5 accounts",
     "No account breakdown is reported for this engine.", "No account breakdown is reported for this scope.", "Coverage", "Engine notes",
-    "No caveat", "never combined", "W3", "W11 Round 19", "scroll reading-position", "Transcript/timeline", "no visible copy", "Pass 627"]) {
+    "No caveat", "never combined", "fe5b6c4c0", "1,750,000", "claude-dormant", "W3", "W11 Round 19", "scroll reading-position",
+    "Transcript/timeline", "no visible copy", "Pass 627"]) {
     assert.ok(brief.includes(text), text);
   }
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
