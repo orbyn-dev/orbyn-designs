@@ -2585,6 +2585,13 @@ test("Pass 636 adds Codex Config permission editing, prior-gap narrow coverage, 
   const c1 = frames.get("provider-config");
   for (const t of ["Approval policy (approval_policy)","Sandbox mode (sandbox_mode)","Approval policy</b>","Sandbox mode</b>"]) assert.ok(c1.includes(t), "provider-config refreshed: "+t);
   assert.ok(frames.get("provider-config-ownership-isolated").includes("Approval policy (approval_policy)"));
+  const own = frames.get("provider-config-ownership");
+  for (const t of ["Approval policy (approval_policy)","Sandbox mode (sandbox_mode)","Codex admin requirements lock model and both permission keys","Approval policy (approval_policy)<select disabled","Sandbox mode (sandbox_mode)<select disabled","never","read-only"]) assert.ok(own.includes(t), "ownership: "+t);
+  for (const id of ["provider-config-ownership-readonly","provider-config-ownership-fallback","provider-config-ownership-narrow"]) {
+    const f = frames.get(id);
+    assert.ok(f.includes("Approval policy (approval_policy)"), id+" approval");
+    assert.ok(f.includes("Sandbox mode (sandbox_mode)"), id+" sandbox");
+  }
   const codexPointer = frames.get("provider-mcp-permissions");
   assert.ok(codexPointer.includes("Config edits model, effort and Codex approval and sandbox permissions; MCP settings are preserved there, not edited."));
   assert.ok(frames.get("provider-mcp-permissions-empty").includes("Config edits model, effort and Codex approval and sandbox permissions; MCP settings are preserved there, not edited."));
@@ -2604,7 +2611,7 @@ test("Pass 636 adds Codex Config permission editing, prior-gap narrow coverage, 
   assert.match(brief, /^# Orbyn Engineering · Pass 636$/m);
   assert.match(brief, /^## Pass 636 · Round-27 design/m);
   assert.match(brief, /396 Engineering frames/);
-  assert.match(brief, /24 frames are new and 9 existing frames are updated/);
+  assert.match(brief, /24 frames are new and 13 existing frames are updated/);
   assert.match(brief, /^## Pass 635 · /m);
   for (const t of ["provider-codex-policy-edit","provider-codex-policy-validation","provider-codex-policy-preview","provider-codex-policy-applied","provider-codex-policy-restore","provider-codex-policy-locked","provider-codex-policy-fallback","provider-codex-policy-structured","provider-codex-policy-empty","provider-codex-policy-missing","provider-codex-policy-narrow","crew-direct-failed-start-narrow","plugins-hub-error-narrow","plugins-detail-error-narrow","crew-g13-engine-warning","MCP editing deferred","approval_policy","sandbox_mode","config_structured_value","config_locks_unknown","config_read_only","The profile does not exist yet; saving a value creates it.","W4 capability baseline","2.1.351","0.178.0","#3280","handoffAttempt","designs-pass636-addendum.md"]) assert.ok(brief.includes(t), "brief: "+t);
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);

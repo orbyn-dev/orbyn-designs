@@ -899,8 +899,12 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
     OW_NO_LOCAL = "No local Codex admin requirements lock these values. " + OW_MDM
     OW_LOCK_MODEL = "Codex admin requirements lock model. Orbyn cannot change it here."
     OW_LOCKED_MODEL_INPUT = """<label class="pw-field">Model (model)<input value="gpt-6-mini" disabled aria-describedby="ow-lock-model"><small id="ow-lock-model">Locked by Codex admin requirements · """ + OW_LOCK_MODEL + """</small></label>"""
+    OW_LOCK_APPROVAL = "Codex admin requirements lock &#96;approval_policy&#96;. Orbyn cannot change it here."
+    OW_LOCK_SANDBOX = "Codex admin requirements lock &#96;sandbox_mode&#96;. Orbyn cannot change it here."
+    OW_LOCKED_APPROVAL_INPUT = """<label class="pw-field">Approval policy (approval_policy)<select disabled aria-describedby="ow-lock-approval"><option selected>never</option></select><small id="ow-lock-approval">Locked by Codex admin requirements · """ + OW_LOCK_APPROVAL + """</small></label>"""
+    OW_LOCKED_SANDBOX_INPUT = """<label class="pw-field">Sandbox mode (sandbox_mode)<select disabled aria-describedby="ow-lock-sandbox"><option selected>read-only</option></select><small id="ow-lock-sandbox">Locked by Codex admin requirements · """ + OW_LOCK_SANDBOX + """</small></label>"""
     OW_EDITABLE_EFFORT_INPUT = """<label class="pw-field">Reasoning effort (model_reasoning_effort)<input value="medium" spellCheck="false"><small>Effective now: medium. Editable; admin defaults do not lock it.</small></label>"""
-    OW_DISABLED_INPUTS = """<label class="pw-field">Model (model)<input value="gpt-6-mini" disabled><small>Locked by Codex admin requirements</small></label><label class="pw-field">Reasoning effort (model_reasoning_effort)<input value="medium" disabled><small>Managed key is non-editable in this view</small></label>"""
+    OW_DISABLED_INPUTS = """<label class="pw-field">Model (model)<input value="gpt-6-mini" disabled><small>Locked by Codex admin requirements</small></label><label class="pw-field">Reasoning effort (model_reasoning_effort)<input value="medium" disabled><small>Managed key is non-editable in this view</small></label><label class="pw-field">Approval policy (approval_policy)<select disabled><option selected>on-request</option></select><small>Managed key is non-editable in this view</small></label><label class="pw-field">Sandbox mode (sandbox_mode)<select disabled><option selected>workspace-write</option></select><small>Managed key is non-editable in this view</small></label>"""
     OW_READONLY_BOX_READONLY = """<h3 class="pw-h">Managed keys</h3><div class="pw-box"><b>~/.codex/config.toml</b><p>Read-only here: every managed key is non-editable. There is no ownership choice, Edit, Apply, Preview or Reset in this view; a direct write is refused with 409 config_read_only / config_locks_unknown and nothing is written.</p><div class="pw-inline-form">""" + OW_DISABLED_INPUTS + """</div></div>"""
     OW_READONLY_BOX_FALLBACK = """<h3 class="pw-h">Managed keys</h3><div class="pw-box"><b>~/.codex/config.toml</b><p>Read-only here: every managed key is non-editable. There is no ownership choice, Edit, Apply, Preview or Reset in this view; a direct write is refused with 409 config_read_only and nothing is written.</p><div class="pw-inline-form">""" + OW_DISABLED_INPUTS + """</div></div>"""
 
@@ -910,20 +914,20 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
 
     ownership_page = (
         codex_top(True, "ownership", """<div class="pw-ownership-shared">""" + callout("Shared Codex config", OW_SHARED, "warn") + """</div>""")
-        + """<div class="pw-ownership-lock">""" + callout("Codex admin requirements lock one key", OW_LOCK_MODEL, "warn") + """</div>"""
+        + """<div class="pw-ownership-lock">""" + callout("Codex admin requirements lock model and both permission keys", """Codex admin requirements lock &#96;model&#96;, &#96;approval_policy&#96; and &#96;sandbox_mode&#96;. Orbyn cannot change them here. Reasoning effort stays editable; admin defaults do not lock it. Permission edits are refused with 409 config_locked. """ + OW_LOCK_MODEL + " " + OW_LOCK_APPROVAL + " " + OW_LOCK_SANDBOX, "warn") + """</div>"""
         + pw_facts([
             ("Profile path", """~/.codex/config.toml"""),
             ("Shared config", """Yes — used by Codex connections without an isolated home"""),
             ("Isolated home", """No — this connection uses the shared Codex config"""),
-            ("Locks", """Codex admin requirements lock model; reasoning effort stays editable"""),
+            ("Locks", """Codex admin requirements lock model, approval_policy and sandbox_mode (never / read-only); reasoning effort stays editable"""),
             ("Read-only", """No — unmanaged keys can be edited; locked keys are never written"""),
-            ("Admin defaults", """model gpt-6-astra, reasoning effort high — explicit profile values override them; these keys stay editable"""),
+            ("Admin defaults", """model gpt-6-astra, reasoning effort high, approval policy never, sandbox mode read-only — explicit profile values override them where editable; permissions are locked"""),
             ("Prior version", SNAP_PRIOR),
             ("Restore", SNAP_RESTORE),
         ])
         + """<h3 class="pw-h">Edit managed keys</h3><div class="pw-box"><b>~/.codex/config.toml</b><p>Shared file: only Orbyn-managed keys are shown; every other key, table and comment stays untouched and is never echoed here. Editing a shared config can change Codex connections that use it.</p><div class="pw-inline-form">"""
-        + OW_LOCKED_MODEL_INPUT + OW_EDITABLE_EFFORT_INPUT
-        + """</div></div><div class="pw-controls"><button type="button" class="primary">Preview changes</button><button type="button">Reset to Orbyn defaults</button><span class="pw-muted">Locked keys are never written; preview and reset cannot bypass a lock. Only the editable key is written.</span></div>"""
+        + OW_LOCKED_MODEL_INPUT + OW_EDITABLE_EFFORT_INPUT + OW_LOCKED_APPROVAL_INPUT + OW_LOCKED_SANDBOX_INPUT
+        + """</div></div><div class="pw-controls"><button type="button" class="primary">Preview changes</button><button type="button">Reset to Orbyn defaults</button><span class="pw-muted">Locked keys are never written; preview and reset cannot bypass a lock. Only editable keys are written.</span></div>"""
         + callout("Admin managed defaults are not locks", OW_MANAGED)
         + callout("Cloud-managed or macOS MDM requirements", OW_MDM)
         + rules_callouts
