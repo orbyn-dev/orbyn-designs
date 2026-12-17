@@ -2420,7 +2420,10 @@ test("Pass 633 adds G11 completion honesty, plugin details, K9 facts, R2 copy an
   const k9 = frames.get("crew-restore-context-recorded-facts");
   for (const text of ["Approvals", "data-restore-group=\"approvals\"", "data-restore-kind=\"approval\"", "Allowed · Command", "Approval allowed by person at 10:06 · Run keyboard fixture", "Recorded approval", "Select Approval approval:appr-restore-1", "approval:approval:appr-restore-1", "Verification", "data-restore-group=\"verification\"", "data-restore-kind=\"verification\"", "keyboard · Pass", "npm test -- keyboard · Pass · e421c7", "Verification evidence", "Select Verification evidence:ev-restore-1", "verification:evidence:ev-restore-1", "Other recorded items", "no raw prompt", "Messages → Decisions → Approvals → Verification → Compaction summary → Tool results → Worker plan (F5) → Instruction files → Other recorded items"]) assert.ok(k9.includes(text), text);
   const k9e = frames.get("crew-explain-restored-recorded-facts");
-  for (const text of ["<b>Approval</b>", "<b>Verification</b>", "ref approval:appr-restore-1", "label Allowed · Command", "ref evidence:ev-restore-1", "label keyboard · Pass", "source Recorded approval", "source Verification evidence", "no raw approval payload", "no tool call is replayed", "same kind labels", "no new note"]) assert.ok(k9e.includes(text), text);
+  for (const text of ["<b>Assistant message</b>", "<b>Decision</b>", "<b>Approval</b>", "<b>Verification</b>", "message:m-restore-assistant-1", "decision:decision:d-restore-1", "approval:appr-restore-1", "evidence:ev-restore-1", "sha256:b2b2…", "sha256:d4d4…", "sha256:e1e1…", "sha256:f2f2…", "2,304 bytes · delivered 10:53", "420 bytes · delivered 10:53", "860 bytes · delivered 10:53", "Allowed · Command", "keyboard · Pass", "4 items · 4,364 bytes", "data-restore-items=\"explain\"", "data-restore-kind=\"approval\"", "data-restore-kind=\"verification\"", "no source line and no per-row note", "RESTORE_SELECTION_IDS"]) assert.ok(k9e.includes(text), text);
+  assert.ok(!k9e.includes("source Recorded approval"));
+  assert.ok(!k9e.includes("source Verification evidence"));
+  assert.ok(!k9e.includes("bounded fact preview"));
   assert.ok(!k9e.includes("<b>Restored item · Approval</b>"));
   assert.ok(frames.get("crew-restore-context").includes("Messages"));
 
