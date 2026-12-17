@@ -107,6 +107,8 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
 
     recheck = """<button>Recheck</button>"""
     refresh_models = """<button>Refresh models</button>"""
+    SHARED_BASE = """<div class="pw-ownership-shared">""" + callout("Shared Codex config", "This is the shared Codex config used by Codex connections without their own isolated home. Edits here can change those other connections.", "warn") + """</div>"""
+    NO_LOCAL_BASE = callout("No local admin file", "No local Codex admin requirements lock these values. Cloud-managed or macOS MDM requirements are not read by this service.")
 
     # ---------------------------------------------------------------- Providers index and recoverable setup cards (Pass 621)
     def provider_row(name, kind, open_id, disabled=False):
@@ -675,9 +677,9 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
                 ], label="Effective configuration")
                 + """<ul class="pw-key-list"><li>The active profile work overrides base values; an edit goes to whichever sets the key.</li></ul>""")
 
-    def codex_edit(model_value="gpt-6-max", effort_value="medium", model_eff="gpt-6-mini", effort_eff="medium"):
+    def codex_edit(model_value="gpt-6-max", effort_value="medium", model_eff="gpt-6-mini", effort_eff="medium", path="~/.codex/config.toml"):
         return ("""<h3 class="pw-h">Edit managed keys</h3>"""
-                + """<div class="pw-box"><b>~/.codex/config.toml</b><p>Only Orbyn-managed keys are shown; every other key, table and comment stays untouched and is never echoed here. Clear a value to remove that key from the profile.</p><div class="pw-inline-form">"""
+                + f"""<div class="pw-box"><b>{path}</b><p>Only Orbyn-managed keys are shown; every other key, table and comment stays untouched and is never echoed here. Clear a value to remove that key from the profile.</p><div class="pw-inline-form">"""
                 + f"""<label class="pw-field">Model (model)<input value="{model_value}" spellCheck="false"><small>Effective now: {model_eff}. Empty removes the key from the profile.</small></label>"""
                 + f"""<label class="pw-field">Reasoning effort (model_reasoning_effort)<input value="{effort_value}" spellCheck="false"><small>Effective now: {effort_eff}. Empty removes the key from the profile.</small></label></div></div>"""
                 + """<div class="pw-controls"><button type="button" class="primary">Preview changes</button><button type="button">Reset to Orbyn defaults</button><button type="button" disabled>Open profile file</button><span class="pw-muted">Opening a file in an editor isn’t available from this service yet; the profile path is shown above.</span></div>""")
@@ -705,12 +707,13 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
     SNAP_RESTORE = """Person-only · local-only · confirm names 22:31 · enabled"""
 
     config = (
-        codex_top(True, "config")
+        codex_top(True, "config", SHARED_BASE)
         + codex_effective(CFG_MODEL, CFG_EFFORT, SNAP_PRIOR, SNAP_RESTORE)
         + codex_edit()
         + codex_preview()
         + """<h3 class="pw-h">Previous version</h3>"""
         + snapshot_box("sha256:codex-7f3a")
+        + NO_LOCAL_BASE
         + rules_callouts
     )
     fix("provider-config", "Codex · Config ownership",
@@ -722,6 +725,7 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
     conflict = (
         head("CX", """External CLI · 0.14.2 · Local service on this Mac""", "Needs review", "wait", """<button>Discard preview</button>""")
         + tabs("Config")
+        + SHARED_BASE
         + callout("~/.codex/config.toml changed on disk", """Orbyn re-read the file before saving. Your preview is kept beside the disk version so you can compare them; comments and unknown fields stay untouched. The profile file changed since it was read. Nothing was written; re-read it and try again.""", "alert")
         + """<div class="pw-box"><b>Conflict: model differs</b> """ + pill("Not written", "wait")
         + """<div class="pw-config-grid"><div><b>On disk · sha256:codex-disk</b><small>Read again after the conflict</small><code>model = "gpt-6-mini"</code></div><div><b>Your preview · not written</b><small>Kept beside the disk version</small><code>model = "gpt-6-max"</code></div></div>"""
@@ -739,6 +743,7 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         + snapshot_box("sha256:codex-disk", title="Previous version · restore available after Re-read", sha=CONFLICT_SHA, written=CONFLICT_TIME, show_action=False)
         + """<div class="pw-controls"><button type="button" class="primary">Re-read and compare</button><button type="button">Keep my version</button><button type="button">Restore previous version</button><button type="button">Discard preview</button><span class="pw-muted">Restore is Person-only and local-only; confirmation names the snapshot time; a stale generation returns 409 config_conflict and writes nothing.</span></div>"""
         + callout("Recover the prior version", """A refused write leaves the profile as it was. A successful write or reset captures one private snapshot of the exact replaced bytes for 7 days, and Restore previous version is enabled when that snapshot matches the current profile generation. Restore re-reads the profile first, refuses a stale generation with 409 config_conflict, validates the snapshot and writes atomically; it is Person-only and local-only, asks for confirmation naming the snapshot time, and never runs automatically. A snapshot for an older generation is dropped when the file changes outside Orbyn.""", "warn")
+        + NO_LOCAL_BASE
         + rules_callouts
         + callout("If the file changed outside Orbyn", """A conflict caused by another Orbyn write keeps a snapshot that matches the new disk generation: the box above is shown, Restore previous version sits in the row, and the facts read “Snapshot written {T} · sha256:{short} · restores over generation sha256:codex-disk”. If the file changed outside Orbyn instead, W10 prunes the snapshot: no Previous version box, Prior version reads “No snapshot · the profile changed outside Orbyn”, Restore is hidden, and the row keeps Re-read and compare / Keep my version / Discard preview with the note “No snapshot matches this profile generation; a snapshot from an older generation is dropped when the file changes outside Orbyn.”""".replace("{T}", CONFLICT_TIME).replace("{short}", CONFLICT_SHA), "", "")
     )
@@ -748,31 +753,34 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
     RECOVERED_TIME = "02:00"
     RECOVERED_SHA = "cf3d…17fe"
     recovered = (
-        codex_top(True, "recovered", callout("Your version was written · 1 change", """The file was re-read before writing; comments and unknown fields were preserved.""", "ok"))
+        codex_top(True, "recovered", SHARED_BASE + callout("Your version was written · 1 change", """The file was re-read before writing; comments and unknown fields were preserved.""", "ok"))
         + codex_effective(REC_MODEL, REC_EFFORT, f"""Snapshot written {RECOVERED_TIME} · sha256:{RECOVERED_SHA} · restores over generation sha256:codex-2b""", f"""Person-only · local-only · confirm names {RECOVERED_TIME} · enabled""")
         + codex_edit("gpt-6-max", "high", "gpt-6-max", "high")
         + """<h3 class="pw-h">Previous version</h3>"""
         + snapshot_box("sha256:codex-2b", sha=RECOVERED_SHA, written=RECOVERED_TIME)
+        + NO_LOCAL_BASE
         + rules_callouts
     )
     fix("provider-config-recovered", "Codex · Profile updated",
         """Recovered state after Keep my version (now also an app preview id): a normal Config state over the new generation sha256:codex-2b. Notice “Your version was written · 1 change” + “The file was re-read before writing; comments and unknown fields were preserved.”; effective Model gpt-6-max (Active profile; Orbyn default gpt-6-astra; profile gpt-6-max) and Reasoning effort high; edit fields Model gpt-6-max / Reasoning effort high; facts Prior version “Snapshot written {T} · sha256:{short} · restores over generation sha256:codex-2b”, Restore “Person-only · local-only · confirm names {T} · enabled”. Previous version box (written {T}, sha256 {short}, restores over generation sha256:codex-2b, Restore enabled) with the write rules and disk-change callouts. No “What each action does” callout and no stale Conflict cleared callout; the snapshot is of the replaced disk bytes and is consumed only by a restore. Matches W9 round 13.""" .replace("{T}", RECOVERED_TIME).replace("{short}", RECOVERED_SHA), recovered)
 
     restored = (
-        codex_top(True, "restored", callout("Restored the version from 22:31", """The previous profile version was restored atomically. Prior generation: sha256:codex-7f3a. Restored generation: sha256:codex-9e4b. 2 managed keys changed back to the snapshot. The snapshot was removed after the restore; comments and unknown fields were restored exactly. Nothing else changed.""", "ok"))
+        codex_top(True, "restored", SHARED_BASE + callout("Restored the version from 22:31", """The previous profile version was restored atomically. Prior generation: sha256:codex-7f3a. Restored generation: sha256:codex-9e4b. 2 managed keys changed back to the snapshot. The snapshot was removed after the restore; comments and unknown fields were restored exactly. Nothing else changed.""", "ok"))
         + codex_effective(RES_MODEL, RES_EFFORT, """No snapshot · nothing to restore""", """Not available · no snapshot""")
         + codex_edit("gpt-6-astra", "high", "gpt-6-astra", "high")
+        + NO_LOCAL_BASE
         + rules_callouts
     )
     fix("provider-config-restored", "Codex · Previous version restored",
         """Successful restore (`provider-config-restored`): notice “Restored the version from 22:31” with “The previous profile version was restored atomically. Prior generation: sha256:codex-7f3a. Restored generation: sha256:codex-9e4b. 2 managed keys changed back to the snapshot. The snapshot was removed after the restore; comments and unknown fields were restored exactly. Nothing else changed.” Restore only runs from Edit supported profile, so the re-read view stays in edit mode: Model gpt-6-astra and Reasoning effort high; edit fields gpt-6-astra / high; facts Prior version “No snapshot · nothing to restore” and Restore “Not available · no snapshot”; no Previous version box and no Restore action (hidden when no snapshot exists). The write rules and disk-change callouts stay. No automatic follow-up; a new snapshot is kept only after the next successful write or reset.""", restored)
 
     confirm_page = (
-        codex_top(True, "confirm")
+        codex_top(True, "confirm", SHARED_BASE)
         + codex_effective(CFG_MODEL, CFG_EFFORT, SNAP_PRIOR, SNAP_RESTORE)
         + codex_edit("gpt-6-mini", "medium", "gpt-6-mini", "medium")
         + """<h3 class="pw-h">Previous version</h3>"""
         + snapshot_box("sha256:codex-7f3a")
+        + NO_LOCAL_BASE
         + rules_callouts
     )
     confirm_frame("provider-config-restore-confirm", "Codex · Restore previous version",
@@ -781,11 +789,12 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
 
     restore_alert = callout("Restore wasn’t applied", """Claude managed policy settings lock <code>model</code>. Orbyn cannot restore a different value for it here. Nothing was written; the snapshot is kept. The profile was re-read.""", "alert")
     errors_page = (
-        codex_top(True, "errors", restore_alert)
+        codex_top(True, "errors", SHARED_BASE + restore_alert)
         + codex_effective(CFG_MODEL, CFG_EFFORT, SNAP_PRIOR, SNAP_RESTORE)
         + codex_edit("gpt-6-mini", "medium", "gpt-6-mini", "medium")
         + """<h3 class="pw-h">Previous version</h3>"""
         + snapshot_box("sha256:codex-7f3a")
+        + NO_LOCAL_BASE
         + rules_callouts
         + """<h3 class="pw-h">Restore refusal states</h3>"""
         + """<p class="pw-muted">Every refusal shows the inline alert “Restore wasn’t applied” with the service message and the suffix below, re-reads the Config view and snapshot metadata, keeps the unsent draft and preview, and never retries automatically. The snapshot is offered again only if the refreshed view still has <code>previous</code> for its generation.</p>"""
@@ -825,6 +834,111 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
     )
     fix("provider-config-unsupported", "OpenCode · Config not edited",
         """OpenCode keeps its own configuration: Orbyn-only defaults apply, the profile is not edited, Open profile file / Preview / Reset are disabled with reasons, and the native configuration path is named. Facts read Prior version “No snapshot · Orbyn never edits an unsupported profile” and Restore “Not offered · provider profile is not edited”; no Restore action is shown. Unsupported profiles truthfully explain what remains in effect.""", unsupported)
+
+    # ---------------------------------------------------------------- Round-22 Config ownership: honest state combinations (Pass 631; W10 copy, W9 UI pending)
+    OW_SHARED = "This is the shared Codex config used by Codex connections without their own isolated home. Edits here can change those other connections."
+    OW_READONLY = "Codex admin requirements exist but could not be read, so Orbyn cannot tell whether they lock these values. Edits are refused until they can be read."
+    OW_FALLBACK = "This connection's own Codex home could not be isolated; this is the shared Codex config, so Orbyn will not edit it here to avoid changing other Codex connections."
+    OW_ISOLATED = "This connection has its own isolated Codex home; edits here do not change the shared Codex config or other Codex connections."
+    OW_MANAGED = "Codex admin requirements set new-thread defaults: model gpt-6-astra, reasoning effort high; explicit profile values override them, so these keys stay editable."
+    OW_MDM = "Cloud-managed or macOS MDM requirements are not read by this service."
+    OW_NO_LOCAL = "No local Codex admin requirements lock these values. " + OW_MDM
+    OW_LOCK_MODEL = "Codex admin requirements lock model. Orbyn cannot change it here."
+    OW_LOCKED_MODEL_INPUT = """<label class="pw-field">Model (model)<input value="gpt-6-mini" disabled aria-describedby="ow-lock-model"><small id="ow-lock-model">Locked by Codex admin requirements · """ + OW_LOCK_MODEL + """</small></label>"""
+    OW_EDITABLE_EFFORT_INPUT = """<label class="pw-field">Reasoning effort (model_reasoning_effort)<input value="medium" spellCheck="false"><small>Effective now: medium. Editable; admin defaults do not lock it.</small></label>"""
+    OW_DISABLED_INPUTS = """<label class="pw-field">Model (model)<input value="gpt-6-mini" disabled><small>Locked by Codex admin requirements</small></label><label class="pw-field">Reasoning effort (model_reasoning_effort)<input value="medium" disabled><small>Managed key is non-editable in this view</small></label>"""
+    OW_READONLY_BOX_READONLY = """<h3 class="pw-h">Managed keys</h3><div class="pw-box"><b>~/.codex/config.toml</b><p>Read-only here: every managed key is non-editable. There is no ownership choice, Edit, Apply, Preview or Reset in this view; a direct write is refused with 409 config_read_only / config_locks_unknown and nothing is written.</p><div class="pw-inline-form">""" + OW_DISABLED_INPUTS + """</div></div>"""
+    OW_READONLY_BOX_FALLBACK = """<h3 class="pw-h">Managed keys</h3><div class="pw-box"><b>~/.codex/config.toml</b><p>Read-only here: every managed key is non-editable. There is no ownership choice, Edit, Apply, Preview or Reset in this view; a direct write is refused with 409 config_read_only and nothing is written.</p><div class="pw-inline-form">""" + OW_DISABLED_INPUTS + """</div></div>"""
+
+    def codex_config_head(notice=""):
+        return (head("CX", """External CLI · 0.14.2 · Local service on this Mac""", "Ready", "good", recheck)
+                + tabs("Config") + notice)
+
+    ownership_page = (
+        codex_top(True, "ownership", """<div class="pw-ownership-shared">""" + callout("Shared Codex config", OW_SHARED, "warn") + """</div>""")
+        + """<div class="pw-ownership-lock">""" + callout("Codex admin requirements lock one key", OW_LOCK_MODEL, "warn") + """</div>"""
+        + pw_facts([
+            ("Profile path", """~/.codex/config.toml"""),
+            ("Shared config", """Yes — used by Codex connections without an isolated home"""),
+            ("Isolated home", """No — this connection uses the shared Codex config"""),
+            ("Locks", """Codex admin requirements lock model; reasoning effort stays editable"""),
+            ("Read-only", """No — unmanaged keys can be edited; locked keys are never written"""),
+            ("Admin defaults", """model gpt-6-astra, reasoning effort high — explicit profile values override them; these keys stay editable"""),
+            ("Prior version", SNAP_PRIOR),
+            ("Restore", SNAP_RESTORE),
+        ])
+        + """<h3 class="pw-h">Edit managed keys</h3><div class="pw-box"><b>~/.codex/config.toml</b><p>Shared file: only Orbyn-managed keys are shown; every other key, table and comment stays untouched and is never echoed here. Editing a shared config can change Codex connections that use it.</p><div class="pw-inline-form">"""
+        + OW_LOCKED_MODEL_INPUT + OW_EDITABLE_EFFORT_INPUT
+        + """</div></div><div class="pw-controls"><button type="button" class="primary">Preview changes</button><button type="button">Reset to Orbyn defaults</button><span class="pw-muted">Locked keys are never written; preview and reset cannot bypass a lock. Only the editable key is written.</span></div>"""
+        + callout("Admin managed defaults are not locks", OW_MANAGED)
+        + callout("Cloud-managed or macOS MDM requirements", OW_MDM)
+        + rules_callouts
+    )
+    fix("provider-config-ownership", "Codex · Config ownership · shared and admin-locked",
+        """Round-22 design-ahead from W10 locked states; W9 UI alignment in progress. **Honest combination:** shared base (shared=true, shared_warning=SHARED_BASE_WARNING) + per-key admin lock (model editable=false, locked_value gpt-6-mini, locked_by Codex admin requirements, reason exact) + managed-defaults note (not a lock). No isolated-home callout and no no-local-file note in this state (mutually exclusive with admin locks/shared base per W10). Placement: Settings → Providers → Config ownership only; no connections or Crew setup visible change. Shared warning warn callout; per-key lock callout + disabled model input with locked_by/reason; effort editable; Preview/Reset never bypass locks. Hooks: .pw-ownership-shared, .pw-ownership-lock. W9 captures pending; align DOM/copy when landed.""",
+        ownership_page)
+
+    isolated_page = (
+        codex_top(True, "isolated", callout("Isolated Codex home", OW_ISOLATED, "ok"))
+        + callout("No local admin file", OW_NO_LOCAL)
+        + pw_facts([
+            ("Profile path", """~/.codex-work/config.toml"""),
+            ("Shared config", """No — this connection has its own isolated Codex home"""),
+            ("Isolated home", """Yes — edits here do not change the shared Codex config"""),
+            ("Locks", """None reported"""),
+            ("Read-only", """No — unmanaged keys can be edited; locked keys are never written"""),
+            ("Admin defaults", """No local Codex admin requirements lock these values; cloud-managed or macOS MDM requirements are not read by this service"""),
+            ("Prior version", SNAP_PRIOR),
+            ("Restore", SNAP_RESTORE),
+        ])
+        + codex_edit(path="~/.codex-work/config.toml")
+        + """<div class="pw-controls"><button type="button" class="primary">Preview changes</button><button type="button">Reset to Orbyn defaults</button><span class="pw-muted">Edits here do not change the shared Codex config or other Codex connections.</span></div>"""
+        + rules_callouts
+    )
+    fix("provider-config-ownership-isolated", "Codex · Config ownership · isolated home",
+        """Round-22 design-ahead, isolated-state combination: shared=false, no shared warning; ISOLATED_NOTE + no-local-file note; no admin locks; editable managed keys; facts read Shared config No — own isolated Codex home / Isolated home Yes / Locks None reported / Read-only No. No shared warning, no fallback alert, no per-key lock. Hooks: existing ConfigArea + facts; W9 capture pending (preview id -isolated if W9 adds it).""",
+        isolated_page)
+
+    readonly_page = (
+        codex_config_head("""<div class="pw-ownership-shared">""" + callout("Shared Codex config", OW_SHARED, "warn") + """</div>"""
+                          + """<div class="pw-ownership-readonly" data-config-ownership="readonly">""" + callout("Codex admin requirements could not be read", OW_READONLY, "alert") + """</div>""")
+        + pw_facts([
+            ("Profile path", """~/.codex/config.toml"""),
+            ("Shared config", """Yes — used by Codex connections without an isolated home"""),
+            ("Isolated home", """No — this connection uses the shared Codex config"""),
+            ("Read-only", """Yes — edits are refused; all managed keys are non-editable"""),
+            ("Locks", """Unknown — admin requirements exist but could not be read"""),
+            ("Refusal", """409 config_read_only / config_locks_unknown — nothing is written"""),
+            ("Admin defaults", """Not applied while admin requirements are unreadable"""),
+        ])
+        + OW_READONLY_BOX_READONLY
+        + callout("Cloud-managed or macOS MDM requirements", OW_MDM)
+        + rules_callouts
+    )
+    fix("provider-config-ownership-readonly", "Codex · Config ownership · read-only (admin unreadable)",
+        """Round-22 design-ahead, read-only unreadable-admin combination (W10 corrections): base Codex has shared=true + shared_warning=SHARED_BASE_WARNING even when read-only/locks_unknown (shared is independent of locks), so the shared warning callout is shown with the unreadable alert; read_only=true, locks_unknown=true, all managed keys editable=false; exact UNREADABLE_REASON alert (role=alert); plain facts Read-only Yes — edits are refused; all managed keys are non-editable / Locks Unknown — admin requirements exist but could not be read / Refusal 409 config_read_only / config_locks_unknown — nothing is written; no ownership radio, no Edit/Apply/Preview/Reset; disabled inputs; managed defaults not applied; no no-local note (admin exists); Cloud-managed/MDM caveat shown; nothing written. Hook .pw-ownership-readonly. W9 interim landed aligned (ae3f619aa); readonly names both refusal codes (config_read_only / config_locks_unknown) per QA/W9; fallback remains config_read_only; captures re-render pending W10 rebase.""",
+        readonly_page)
+
+    fallback_page = (
+        codex_config_head("""<div class="pw-ownership-readonly pw-ownership-fallback" data-config-ownership="fallback">""" + callout("Shared fallback · read-only", OW_FALLBACK, "alert") + """</div>""")
+        + pw_facts([
+            ("Profile path", """~/.codex/config.toml"""),
+            ("Shared config", """Yes — this is the shared Codex config"""),
+            ("Isolated home", """No — this connection's own Codex home could not be isolated"""),
+            ("Read-only", """Yes — edits are refused; all managed keys are non-editable"""),
+            ("Locks", """None reported"""),
+            ("Refusal", """409 config_read_only — nothing is written"""),
+        ])
+        + OW_READONLY_BOX_FALLBACK
+        + rules_callouts
+    )
+    fix("provider-config-ownership-fallback", "Codex · Config ownership · shared fallback read-only",
+        """Round-22 design-ahead, shared-fallback read-only combination (W10 corrections): shared=true, warning/reason=SHARED_FALLBACK_REASON, read_only=true, locks_unknown=false (facts Locks: None reported — locks_unknown=false); this connection's own Codex home could not be isolated, so Orbyn will not edit the shared config here to avoid changing other Codex connections; 409 config_read_only; no ownership radio, no Edit/Apply/Preview/Reset; disabled inputs; no isolated/no-local notes; nothing written. Hook .pw-ownership-readonly. W9 capture pending (preview id -fallback if W9 adds it); align DOM/copy when landed.""",
+        fallback_page)
+
+    fix("provider-config-ownership-narrow", "Codex · Config ownership · narrow",
+        """Narrow 420 px design-ahead for Config ownership read-only: alert, facts and disabled fields stack; reason next to locked key; no sideways scroll; Light/Dark/Dim. Hook .pw-ownership-readonly. W9 narrow capture pending; align copy/DOM when landed.""",
+        readonly_page, narrow=True)
 
     # ---------------------------------------------------------------- Chosen executable: notice and Locate dialog
     def dialog_frame(key, title, note, provider_title, provider_content, dialog_html):

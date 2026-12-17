@@ -1355,6 +1355,166 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         """Narrow 420 px S10/S4: selected-thread Session stats wraps to two columns; worker detail progress line and five stats wrap to two columns; no sideways scroll; focus/scroll to worker detail; no Turns; reduced motion unchanged. data-session-progress=present. W9 after-21 narrow capture pending.""",
         NAV() + """<div class="crew-workspace">""" + session_panel("""<dl class="sp-env"><dt>Execution host</dt><dd>Local service · this Mac</dd><dt>Runtime</dt><dd>DeepSeek Harness 0.3.0-rc.2</dd></dl>""", [("Session stats", "", stats_present), ("Workers", "1", sp_row("blue", "U2 · Builder", "Working · Keyboard check · 12 min", """<span class="blue">Running</span>""", True) + prog_present)], note="Narrow: Session stats and worker statistics wrap to two columns; no sideways scroll; existing Context/Elapsed/Permission mode kept.") + """</div>""", narrow=True)
 
+    # ---------------------------------------------------------------- Pass 631 Round-22: composer controls (main #3521 voice + #3531 Team/Solo)
+    CC_MIC = """<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>"""
+    CC_STOP = """<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.8" fill="currentColor"/></svg>"""
+
+    def cc_tray(caption="Listening for Chief of Staff…", primary="Stop & send", *, error=False, disabled=False):
+        err = " voice-tray-error" if error else ""
+        return (f"""<div class="voice-tray" role="status" aria-live="polite" aria-label="Streaming Voice capture">"""
+                f"""<span class="voice-vad" aria-hidden="true"></span><span class="voice-wave" aria-hidden="true">▁▃▅▇▅▃▁</span>"""
+                f"""<span class="voice-caption{err}">{caption}</span><span class="grow"></span>"""
+                f"""<button type="button" class="primary" data-voice-tray-primary{(' disabled' if disabled else '')}>{primary}</button>"""
+                f"""<button type="button">Dismiss</button></div>""")
+
+    def cc_bar(mode="team", *, team_disabled=False, voice="ready", draft="", tray=""):
+        team_sel = "true" if (mode == "team" and not team_disabled) else "false"
+        solo_sel = "true" if (mode == "solo" or team_disabled) else "false"
+        team_dis = " disabled" if team_disabled else ""
+        team_title = "Set up Crew for this project to use Team mode" if team_disabled else "Chief of Staff with Project Crew delegation"
+        solo_title = "Direct chat with Chief of Staff only"
+        if voice == "ready":
+            vdis, pressed, glyph, vtitle = "", "false", CC_MIC, "Talk to Chief of Staff (Option+Space)"
+        elif voice == "listening":
+            vdis, pressed, glyph, vtitle = "", "true", CC_STOP, "Talk to Chief of Staff (Option+Space)"
+        elif voice == "desktop":
+            vdis, pressed, glyph, vtitle = " disabled", "false", CC_MIC, "Open the desktop app to use Streaming Voice"
+        else:
+            vdis, pressed, glyph, vtitle = " disabled", "false", CC_MIC, "Enable Streaming Voice in Plugins"
+        return ("""<div class="pane-composer cc-demo"><div class="composer-box">""" + tray
+                + f"""<textarea aria-label="Message Chief of Staff" rows="2" placeholder="Ask Chief of Staff…">{draft}</textarea>"""
+                + """<div class="tools"><button type="button" class="cc-attach" aria-label="Attach files" title="Attach files">＋</button><span class="grow"></span>"""
+                + f"""<span class="crew-tseg" role="tablist" aria-label="Reply scope"><button type="button" role="tab" aria-selected="{team_sel}" title="{team_title}"{team_dis}>Team</button><button type="button" role="tab" aria-selected="{solo_sel}" title="{solo_title}">Solo</button></span>"""
+                + """<span class="composer-chief" title="Chief of Staff">""" + face("chief", "", 24) + """</span>"""
+                + f"""<button type="button" class="voice-composer-btn" aria-label="Talk to Chief of Staff" aria-pressed="{pressed}" title="{vtitle}"{vdis}>{glyph}</button>"""
+                + """<button type="button" class="cc-send primary" aria-label="Send">Send</button></div></div></div>""")
+
+    def cc_card(title, body, note=""):
+        n = f"""<p class="provider-sub">{note}</p>""" if note else ""
+        return f"""<div class="cc-card"><div class="cc-card-head"><b>{title}</b></div>{body}{n}</div>"""
+
+    cc_cards = (
+        cc_card("Team mode · Streaming Voice ready",
+            cc_bar("team", voice="ready", draft="Check dark mode too"),
+            "Composer bar keeps Attach files · Team | Solo (role=tablist aria-label Reply scope) · Chief face · voice mic · Send. Team title: Chief of Staff with Project Crew delegation; Solo title: Direct chat with Chief of Staff only. Voice label: Talk to Chief of Staff; title: Talk to Chief of Staff (Option+Space).")
+        + cc_card("Solo mode · Streaming Voice listening",
+            cc_bar("solo", voice="listening", draft="", tray=cc_tray("Listening for Chief of Staff…", "Stop & send")),
+            "Solo selected; active mic becomes the stop square (aria-pressed=true). ComposerVoiceTray sits above the field with VAD dot, waveform, caption, Stop & send and Dismiss; capture is decoupled from Computer Use.")
+        + cc_card("Voice disabled · Team disabled when Crew is not ready",
+            cc_bar("solo", team_disabled=True, voice="desktop", draft="", tray=cc_tray("Enable Streaming Voice in Plugins", "Send", disabled=True)),
+            "Voice disabled titles: Open the desktop app to use Streaming Voice (no person key) or Enable Streaming Voice in Plugins (voice off); the button is disabled in both. Team disabled title: Set up Crew for this project to use Team mode; Team is skipped by arrow keys and Solo is selected.")
+        + cc_card("Voice tray states",
+            cc_tray("Couldn’t start the microphone. Check Microphone permission in System Settings.", "Send", error=True)
+            + cc_tray("Sending…", "Send", disabled=True)
+            + cc_tray("Send the summary when I stop.", "Send"),
+            "Tray caption falls back to Listening for Chief of Staff…, Sending… while thinking, service error text (role=alert/inline), or partial/final transcript; primary action is Send when idle/sendable and Stop & send while listening; Dismiss clears the tray. Nothing is sent until Send or Stop & send.")
+    )
+    crew_page("crew-composer-controls", "Composer controls · Team/Solo + Streaming Voice",
+        """Round-22 Pass 631 design-ahead, source-derived from origin/main 0c79f1498: main #3521 ComposerVoiceButton + ComposerVoiceTray (web/src/features/voice/ui/ComposerVoiceControls.tsx) and main #3531 ThreadModeToggle + Chief of Staff with Project Crew delegation title (web/src/features/thread/crew/mode/ThreadModeToggle.tsx). Closes the audit gaps G3/G4 with a focused component reference: Team | Solo segmented control paired with the Chief face in the composer bar (role=tablist aria-label Reply scope; titles Chief of Staff with Project Crew delegation / Direct chat with Chief of Staff only; Team disabled with Set up Crew for this project to use Team mode; arrow keys move tabs and skip disabled Team), voice mic (label Talk to Chief of Staff; title Talk to Chief of Staff (Option+Space) when ready; Open the desktop app to use Streaming Voice / Enable Streaming Voice in Plugins when disabled; stop square + aria-pressed while listening), and tray (VAD dot, waveform, Listening for Chief of Staff…, Sending…, partial/final transcript, service error, Send / Stop & send, Dismiss). Existing chat/crew-direct/session-panel frames still show the pre-control composer; this adds the focused reference; updating every composer-bearing frame is a follow-up if lead wants full-surface visual sync. New ids stable; Light/Dark/Dim/narrow; no new motion (existing transitions only). W11/QA capture pending.""",
+        """<div class="cc-cards">""" + cc_cards + """</div>""")
+    crew_page("crew-composer-controls-narrow", "Composer controls · narrow",
+        """Narrow 420 px: Team | Solo toggle, Chief face, voice mic and Send wrap within the composer bar; tray caption/actions stack without sideways scroll; disabled titles stay reachable via title/aria; no new motion. Source-derived from origin/main; W11/QA capture pending.""",
+        """<div class="cc-cards">"""
+        + cc_card("Team mode · voice ready", cc_bar("team", voice="ready", draft="Check dark mode too"), "Reply scope Team | Solo in the narrow composer bar; Titles preserved.")
+        + cc_card("Solo · listening", cc_bar("solo", voice="listening", tray=cc_tray("Listening for Chief of Staff…", "Stop & send")), "Tray wraps above the field; Stop & send and Dismiss stay reachable.")
+        + cc_card("Voice disabled", cc_bar("solo", team_disabled=True, voice="off", tray=cc_tray("Enable Streaming Voice in Plugins", "Send", disabled=True)), "Disabled titles explain how to enable voice or Crew.")
+        + """</div>""", narrow=True)
+
+
+    # ---------------------------------------------------------------- Pass 631 Round-22: Plugins hub + Streaming Voice (source-derived from main 0c79f1498)
+    def plugin_page(key, title, note, content, narrow=False):
+        nav = chat_nav(True, destination="plugins", selected="plugins", extra=link("Plugins", "plugins-hub", "active"))
+        bar = f"""<div class="bar"><span class="sub wide">Atlas　 /　 Plugins</span><strong>{title}</strong><span class="grow"></span>""" + link("Return to session", "chat-live") + """</div>"""
+        body = nav + f"""<div class="workarea">{bar}<div class="scroll"><div class="plugins-page">{content}</div></div></div>"""
+        add("Plugins", key, title, note, body, narrow=narrow)
+
+    def pg_badge(text, tone="muted"):
+        return f"""<span class="pg-badge {tone}">{text}</span>"""
+
+    def pg_toggle(on, label):
+        return f"""<span class="pg-toggle" role="switch" aria-checked="{str(on).lower()}" aria-label="{label}"><span class="pg-knob" aria-hidden="true"></span></span>"""
+
+    def pg_card(name, desc, badge, badge_tone, on, action="Configure"):
+        return (f"""<article class="plugin-card" aria-label="{name}"><div class="plugin-card-top"><div class="plugin-card-identity">"""
+                f"""<span class="plugin-icon-box" aria-hidden="true">▣</span><div class="plugin-card-headings"><div class="plugin-card-title-row"><h3>{name}</h3>{pg_badge(badge, badge_tone)}</div>"""
+                f"""<p class="plugin-card-desc">{desc}</p></div></div></div><div class="plugin-card-foot"><div class="plugins-grant-actions">{pg_toggle(on, 'Enable ' + name)}<span class="plugin-status-label">{'On' if on else 'Off'}</span></div>"""
+                f"""<button type="button" class="plugin-open">{action}</button></div></article>""")
+
+    def pg_quick(name, meta):
+        return f"""<a class="plugin-quick-card" href="#plugins-hub"><span class="plugin-quick-copy"><strong>{name}</strong><span>{meta}</span></span><span aria-hidden="true">→</span></a>"""
+
+    builtin_cards = (
+        pg_card("Streaming Voice", "Always-available speech-to-Chief-of-Staff capture (built-in or OS-native).", "Built-in", "muted", True)
+        + pg_card("Snap Shot", "Instant region & window screenshot capture into chat.", "Built-in", "muted", True)
+        + pg_card("Browser & Page Checks", "Governed browser profiles, CDP inspection, and page checks.", "Built-in", "muted", True)
+        + pg_card("Semantic Code (sem)", "Structural code entity search, semantic diffs, and impact analysis.", "Built-in", "muted", True)
+        + pg_card("Code Mode (PTC)", "Programmatic tool calling script execution sandbox.", "Built-in", "muted", False)
+        + pg_card("Devices & Simulators", "iOS Simulator and Android emulator automation and previews.", "Built-in", "muted", True)
+    )
+    beta_cards = (
+        pg_card("Computer Use", "Screen observation, click-through guidance overlays, and consented desktop actions.", "Beta", "warn", False)
+        + pg_card("Labs", "Experimental opt-in capabilities and preview workflows.", "Beta", "warn", False)
+    )
+    installed_quicks = pg_quick("MCP Servers", "2 configured") + pg_quick("Connectors", "2 installed") + pg_quick("Provider Plugins", "2 installed")
+    installed_cards = (
+        pg_card("GitHub", "External MCP server configured in Claude.", "MCP", "muted", True, "Open")
+        + pg_card("postgres-dev", "External MCP server configured in Codex.", "MCP", "muted", False, "Open")
+        + pg_card("Linear", "Linear issue tracker connector.", "Connector", "muted", True, "Open")
+        + pg_card("OpenBot AG-UI", "OpenBot AG-UI protocol connector.", "Connector", "muted", True, "Open")
+        + pg_card("orbyn-skills", "Antigravity plugin orbyn-skills.", "Antigravity", "muted", True, "Open")
+        + pg_card("vercel-plugin", "Claude plugin vercel-plugin.", "Claude", "muted", True, "Open")
+    )
+    hub_body = (
+        """<header class="plugins-header"><div class="plugins-title-block"><h1>Plugins</h1><p class="plugins-subtitle">Manage built-in capabilities, experimental beta features, and installed extensions.</p></div>"""
+        """<div class="plugins-header-actions"><button type="button">Refresh</button><button type="button" class="primary">Add plugin</button></div></header>"""
+        """<div class="plugins-toolbar"><div class="plugins-tabs" role="tablist" aria-label="Plugin groups">"""
+        """<button type="button" role="tab" aria-selected="true">All <span class="plugins-tab-count">14</span></button><button type="button" role="tab" aria-selected="false">Built-in <span class="plugins-tab-count">6</span></button><button type="button" role="tab" aria-selected="false">Beta <span class="plugins-tab-count">2</span></button><button type="button" role="tab" aria-selected="false">Installed <span class="plugins-tab-count">6</span></button></div>"""
+        """<span class="plugins-search-wrap"><input type="search" aria-label="Filter plugins" placeholder="Filter plugins…"></span></div>"""
+        """<section class="plugins-section" aria-label="Built-in"><div class="plugins-section-head"><h2>Built-in</h2><span class="plugins-section-count">6</span></div><div class="plugins-grid">""" + builtin_cards + """</div></section>"""
+        """<section class="plugins-section" aria-label="Beta"><div class="plugins-section-head"><h2>Beta</h2><span class="plugins-section-count">2</span></div><div class="plugins-grid">""" + beta_cards + """</div></section>"""
+        """<section class="plugins-section" aria-label="Installed & External"><div class="plugins-section-head"><h2>Installed &amp; External</h2><span class="plugins-section-count">6</span></div>"""
+        """<div class="plugins-quick-links">""" + installed_quicks + """</div>"""
+        """<div class="plugins-grid">""" + installed_cards + """</div></section>"""
+    )
+    plugin_page("plugins-hub", "Plugins hub",
+        """Round-22 Pass 631 design-ahead, source-derived from origin/main 0c79f1498 (web/src/features/plugins/pages/PluginsHubView.tsx, web/mock/api/plugins.ts): Plugins page with sidebar Plugins nav, header Plugins + subtitle “Manage built-in capabilities, experimental beta features, and installed extensions.”, Refresh and Add plugin; tabs All 14 / Built-in 6 / Beta 2 / Installed 6 (role=tablist aria-label Plugin groups, arrow keys) + Filter plugins…; sections Built-in (Streaming Voice, Snap Shot, Browser & Page Checks, Semantic Code (sem), Code Mode (PTC), Devices & Simulators), Beta (Computer Use, Labs), Installed & External quick links (MCP Servers 2 configured, Connectors 2 installed, Provider Plugins 2 installed) and cards (GitHub, postgres-dev, Linear, OpenBot AG-UI, orbyn-skills, vercel-plugin); each card has badge, description, enable toggle + On/Off, Configure/Open. Add plugin dialog, error/empty/loading, Computer Use/MCP/Connectors/Provider Plugins/Browser detail pages and Settings destination are remaining audit gaps (hub + Streaming Voice covered here). New group Plugins; Light/Dark/Dim + narrow; no new motion. W9/QA capture pending.""",
+        hub_body)
+    plugin_page("plugins-hub-narrow", "Plugins hub · narrow",
+        """Narrow 420 px: Plugins header and actions wrap; group tabs scroll/wrap in one row; search full width; cards stack single-column; quick links stack; badges/toggles/actions stay reachable; no sideways scroll. Source-derived; W9/QA capture pending.""",
+        hub_body, narrow=True)
+
+    def pg_detail_body(*, failed=False, retry=False):
+        if failed:
+            pill = """<span class="pill sm bad">Check failed</span>"""
+            kv = ("""<div class="plugins-kv-item"><span>Ready</span><strong>Failed to load</strong></div><div class="plugins-kv-item"><span>Model installed</span><strong>Failed to load</strong></div>"""
+                  """<div class="plugins-kv-item"><span>Model name</span><strong class="mono">—</strong></div><div class="plugins-kv-item"><span>Listening</span><strong>Unavailable</strong></div>""")
+            err = """<div class="plugins-banner plugins-banner-err" role="alert"><span>Couldn’t check voice readiness.</span><button type="button">Retry</button></div>"""
+        else:
+            pill = """<span class="pill sm good">Ready</span>"""
+            kv = ("""<div class="plugins-kv-item"><span>Ready</span><strong>Yes</strong></div><div class="plugins-kv-item"><span>Model installed</span><strong>Installed</strong></div>"""
+                  """<div class="plugins-kv-item"><span>Model name</span><strong class="mono">sherpa-onnx-streaming-zipformer-en</strong></div><div class="plugins-kv-item"><span>Listening</span><strong>Idle</strong></div>""")
+            err = ""
+        return (
+            """<header class="plugins-detail-head"><div class="plugins-crumb-bar"><nav class="plugins-crumbs" aria-label="Breadcrumb"><a href="#plugins-hub">Plugins</a><span aria-hidden="true">/</span><span aria-current="page">Streaming Voice</span></nav><button type="button">← Back to Plugins</button></div>"""
+            """<div class="plugins-detail-title-row"><div class="plugins-detail-title-left"><span class="plugin-icon-box" aria-hidden="true">▣</span><div class="plugins-title-block"><div class="plugin-card-title-row"><h1>Streaming Voice</h1>""" + pg_badge("Built-in", "muted") + """</div><p class="plugins-subtitle">Always-available speech-to-Chief-of-Staff capture (built-in or OS-native).</p></div></div>"""
+            """<span class="plugins-grant-actions">""" + pg_toggle(True, "Enable Streaming Voice") + """<span class="plugin-status-label">On</span></span></div></header>"""
+            """<div class="plugins-stack"><div class="plugins-banner" role="status"><span>Streaming Voice is always enable-able and decoupled from Computer Use (Beta) — talking to Chief of Staff works even when Computer Use is Off.</span></div>"""
+            """<section class="plugins-detail-card" aria-label="Speech engine and readiness"><div class="plugins-card-head"><h2>Speech engine &amp; readiness</h2><div class="plugins-grant-actions">""" + pill + """<button type="button">Refresh status</button></div></div>"""
+            """<div class="plugins-form-row"><label class="plugins-field">Speech engine<select aria-label="Speech engine"><option selected>Built-in sherpa</option><option>OS-native</option></select></label></div>"""
+            """<div class="plugins-kv-grid">""" + kv + """</div>""" + err + """</section>"""
+            """<section class="plugins-detail-card" aria-label="Shortcut and behavior"><h2>Shortcut &amp; capture behavior</h2><div class="plugins-form-row"><label class="plugins-field">Shortcut<input class="mono" type="text" value="Option+Space" aria-label="Shortcut"></label><button type="button" class="primary">Save shortcut</button></div>"""
+            """<div class="setting-list"><div class="setting-line"><b>Floating Voice Pill</b><small>Show the compact floating voice indicator while dictating.</small>""" + pg_toggle(True, "Floating Voice Pill") + """</div>"""
+            """<div class="setting-line"><b>Spoken replies (OS TTS)</b><small>Read Chief of Staff replies aloud using operating-system speech synthesis.</small>""" + pg_toggle(False, "Spoken replies (OS TTS)") + """</div>"""
+            """<div class="setting-line"><b>Include active window by default</b><small>Attach active window context alongside your voice prompt when available.</small>""" + pg_toggle(False, "Include active window by default") + """</div></div></section></div>"""
+        )
+    plugin_page("plugins-streaming-voice", "Plugins · Streaming Voice",
+        """Round-22 Pass 631 design-ahead, source-derived from origin/main 0c79f1498 (StreamingVoicePage.tsx, ComposerVoiceControls.tsx): detail page with breadcrumb Plugins / Streaming Voice + Back to Plugins, Built-in badge, description, Enable Streaming Voice toggle On; banner “Streaming Voice is always enable-able and decoupled from Computer Use (Beta) — talking to Chief of Staff works even when Computer Use is Off.”; Speech engine & readiness with Ready pill + Refresh status, Speech engine (Built-in sherpa / OS-native), Ready Yes, Model installed Installed, Model name sherpa-onnx-streaming-zipformer-en, Listening Idle; Shortcut & capture behavior with Shortcut Option+Space + Save shortcut, Floating Voice Pill On, Spoken replies (OS TTS) Off, Include active window by default Off. Fix #3523: default mock settles Ready and never shows Check failed; genuine failure still shows Check failed/Failed to load/Retry (see plugins-streaming-voice-failed). Captures pending; Computer Use/MCP/Browser detail pages remain audit gaps.""",
+        pg_detail_body(failed=False))
+    plugin_page("plugins-streaming-voice-failed", "Plugins · Streaming Voice · failed readiness",
+        """Round-22 Pass 631 design-ahead: genuine readiness failure on Streaming Voice — Check failed pill, Failed to load for Ready/Model installed, Model name —, Listening Unavailable, error alert “Couldn’t check voice readiness.” + Retry; no Check failed on the default mock after fix #3523, and a later success clears it. Source-derived; captures pending.""",
+        pg_detail_body(failed=True))
+
+
     # ---------------------------------------------------------------- F5 worker plan restore-once (Pass 626; W5 shape, W11 captures reviewed)
     f5_worker_rows = (
         sp_row("blue", "U2 · Builder", "Working · Shared controls · 12 min<br>Plan restored at 10:42 · 8 items · 5 unfinished", """<span class="blue">Running</span>""", True)
@@ -1709,19 +1869,22 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         """Project Crew → Team tab when the service does not answer: reviewed copy names Disconnected, explains “Can’t reach the Orbyn service”, shows last activity from 10:41 and offers Check again. Offline has no button; unavailable sessions keep Retry. Last-known faces settle once and are never X-eyed; role-card faces stay static; reduced motion keeps them still. Light, Dark and Dim.""", team_disconnected)
 
     # ---------------------------------------------------------------- Crew setup and settings needs-choice selection (Pass 622)
-    def crew_choice_table(*, with_responsibility=True, width="840"):
+    def crew_choice_table(*, with_responsibility=True, width="840", mode="needs"):
         roles = [
-            ("chief", "Chief of Staff", "Coordinates work", "sonnet-4.6", "needs", False),
+            ("chief", "Chief of Staff", "Coordinates work", "sonnet-4.6", "needs" if mode == "needs" else "unsupported", False),
             ("builder", "Builder", "Implements changes", "Provider default · Codex", "High", True),
             ("reviewer", "Reviewer", "Reviews the diff", "Provider default · Claude SDK", "High", False),
-            ("researcher", "Researcher", "Finds supporting evidence", "Provider default · OpenCode", "Default", False),
+            ("researcher", "Researcher", "Finds supporting evidence", "Provider default · OpenCode", "Provider default", False),
         ]
         rows = ""
         for role, name, duty, model, effort, isolated in roles:
             if effort == "needs":
                 effort_cell = ("""<div class="effort-needs"><span class="cell-select"><span>Choose effort</span></span>"""
-                               """<span class="needs-choice" role="status">Choose effort/model</span>"""
-                               """<span class="effort-note">Legacy value: Extra high — not offered</span></div>""")
+                               """<span class="needs-choice" role="status" title="Saved legacy effort: Extra high">Choose effort/model</span>"""
+                               """<span class="effort-note">Legacy value: Extra high — not offered · hover title: Saved legacy effort: Extra high</span></div>""")
+            elif effort == "unsupported":
+                effort_cell = ("""<div class="effort-needs"><span class="cell-select"><span>Extra high (unsupported)</span></span>"""
+                               """<span class="effort-note">Saved effort not offered; select options: Provider default, Extra high (unsupported)</span></div>""")
             else:
                 effort_cell = f"""<span class="cell-select"><span>{effort}</span></span>"""
             iso = (f"""<span class="switch on" role="switch" aria-checked="true" aria-label="Isolated worktree for {name}"></span>"""
@@ -1737,7 +1900,7 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
                 f"""<th scope="col">Isolated</th><th scope="col">Enabled</th></tr></thead><tbody>{rows}</tbody></table></div>""")
 
     choice_callout = (
-        """<div class="callout"><b>Live offered effort options</b><p>For Chief of Staff, <code>sonnet-4.6</code> on Claude SDK offers Provider default, Low, Medium, High, Max and Ultracode. “Extra high” is not among them, so it shows as needs-choice instead of being silently remapped to High or Max. The effort control reads “Choose effort” with the “Choose effort/model” status, and choosing an offered value writes a v2 selection record and clears the status. A bot whose model disappeared from the live list reads “Provider default” with the same “Choose effort/model” status and blocks Save the same way. Ordinary legacy bots with no record keep the six-label picker and migration path.</p></div>"""
+        """<div class="callout"><b>Live offered effort options</b><p>For Chief of Staff, <code>sonnet-4.6</code> on Claude SDK offers Provider default, Low, Medium, High, Max and Ultracode. “Extra high” is not among them, so it shows as needs-choice instead of being silently remapped to High or Max. The effort control reads “Choose effort” with the “Choose effort/model” status, and choosing an offered value writes a v2 selection record and clears the status. A bot whose model disappeared from the live list reads “Provider default” with the same “Choose effort/model” status and blocks Save the same way. Safe legacy migration writes a v2 record for legacy-only bots (no visible copy). The unchanged six-label picker remains only as a compatibility fallback when there is no v2 view and no live v2 offered ids — immediately after a model/provider switch before reload/save, when selection routes/models are unavailable, or engines whose effort option is engine-level non-“effort” (such as DeepSeek config:reasoning_effort).</p></div>"""
     )
     choice_save_callout = (
         """<div class="callout warn"><b>Save is blocked naming the bot</b><p>Save team setup refuses while any enabled bot needs a choice and shows the inline alert “Choose effort/model for Chief of Staff before saving.” No profile write and no v2 record is saved until every blocked bot has a chosen value; a later save failure keeps the draft. Selecting a value saves after the profile save as a v2 record.</p></div>"""
@@ -1784,6 +1947,38 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
     add("Crew", "crew-settings-needs-choice", "Crew settings · Default roster needs-choice",
         """Crew settings with global scope: “Applying settings for All projects”, badge “Applies to projects using global defaults”, and the Default team template. Chief of Staff’s default-roster row shows the same needs-choice state — “Choose effort” + “Choose effort/model” status and legacy “Extra high” not offered; live offered ids are Provider default, Low, Medium, High, Max and Ultracode. Choosing a live effort immediately PUTs a v2 global default-roster record and clears the status; an unoffered value is refused with the service message instead of being dropped; a project override uses the project routes. Light, Dark and Dim.""",
         settings_choice)
+
+    unsupported_callout = (
+        """<div class="callout"><b>Saved effort not offered on the live list</b><p>A saved effort the live list does not offer stays visible as <code>Extra high (unsupported)</code> — it is never silently remapped or dropped. The select’s option order is now <b>Provider default</b>, then <b>Extra high (unsupported)</b> (previously unsupported first, then Default); choosing Provider default is the explicit way to clear it. The static six-label picker remains only as a compatibility fallback when there is no v2 view and no live v2 offered ids (immediately after a model/provider switch before reload/save, when selection routes/models are unavailable, or engines whose effort option is engine-level non-“effort” such as DeepSeek config:reasoning_effort).</p></div>"""
+    )
+    def choice_shell(table_html, callout_html="", error=""):
+        return (chat_nav(True, destination="crew-team", selected="crew-team")
+                + """<div class="workarea"><div class="team-bar"><span class="sub">Crew</span><span class="sep">/</span><span class="sub">Atlas</span><span class="sep">/</span><strong>Team setup</strong><span class="grow"></span><button type="button">Cancel</button></div>"""
+                + """<div class="team-setup-scroll"><div class="team-setup">"""
+                + """<div class="team-banner">""" + face("chief", "", 28, halo=True)
+                + """<div class="banner-copy"><b>Chief of Staff proposal</b><small>Detected Claude SDK, Codex and OpenCode on this device. Review the suggested roles for Atlas.</small></div>"""
+                + """<div class="banner-actions"><button type="button">Re-scan</button><button type="button" class="primary">Save team setup</button></div></div>"""
+                + """<div class="team-card"><div class="team-card-head"><h3>Team roles</h3><span class="grow"></span><button type="button">+ Add role</button></div>"""
+                + """<div class="team-goal"><b>Goal</b><span>Ship shared notification controls with keyboard access. Checks: tests, keyboard, docs.</span></div>"""
+                + error + table_html + """</div>""" + callout_html + unsupported_callout
+                + """<div class="controls">""" + link("Crew settings default roster", "crew-settings-needs-choice", "primary") + link("Crew setup needs-choice", "crew-setup-needs-choice") + """</div></div></div></div>""")
+    add("Crew", "crew-setup-unsupported", "Team setup · Saved effort not offered",
+        """Round-22 W2 legacy-selection retirement (visible effort-column changes; Crew setup + Settings › Crew only): a saved effort not offered by the live list shows “Extra high (unsupported)” (existing copy) and the select option order is now “Provider default” then “Extra high (unsupported)” (previously unsupported first, then Default); empty option is “Provider default” (was legacy “Default”); live advertised labels replace the static six-label list where a v2 view or live v2 offered ids exist; compatibility fallback remains only when neither exists (model/provider switch before reload/save, selection routes/models unavailable, engine-level non-effort engines like DeepSeek config:reasoning_effort). No layout/header/column changes; no new Save block claimed. Hover title on ambiguous legacy: Saved legacy effort: Extra high (on crew-setup-needs-choice). W2 branch not committed at build time; align/capture when hash lands.""",
+        choice_shell(crew_choice_table(mode="unsupported")))
+    settings_unsupported = (
+        chat_nav(True, destination="crew-team", selected="crew-team")
+        + """<div class="workarea"><div class="team-bar"><span class="sub">Crew</span><span class="sep">/</span><strong>Crew settings</strong><span class="grow"></span>""" + link("Back to Crew", "crew-team") + """</div>"""
+        + """<div class="team-setup-scroll"><div class="team-setup">"""
+        + """<p class="settings-sub">Set default team roles and behavior for new threads, or customize individual projects.</p>"""
+        + """<div class="settings-scope"><span>Applying settings for</span><span class="value">All projects</span><span class="pill good">Applies to projects using global defaults</span><span class="grow"></span><span>Choose a specific project to edit a per-project override</span></div>"""
+        + """<div class="team-card"><div class="team-card-head"><h3>Default team template</h3><span class="grow"></span><small class="provider-sub" style="margin:0">Global default roster · applies to projects using global defaults</small></div>"""
+        + crew_choice_table(with_responsibility=False, mode="unsupported")
+        + """</div>""" + unsupported_callout
+        + """<div class="controls">""" + link("Crew setup unsupported", "crew-setup-unsupported", "primary") + link("Crew settings needs-choice", "crew-settings-needs-choice") + """</div></div></div></div>"""
+    )
+    add("Crew", "crew-settings-unsupported", "Crew settings · Saved effort not offered",
+        """Round-22 W2 legacy-selection retirement (Settings › Crew Default team template, effort column only): saved effort not offered shows “Extra high (unsupported)”; option order “Provider default” then “Extra high (unsupported)”; empty option “Provider default” (was legacy “Default”); live advertised labels replace static six-label list where v2/live ids exist; compatibility fallback only when neither exists. No layout/header/column change; Crew settings still PUTs v2 immediately on effort pick (no copy). W2 branch not committed at build time; align/capture when hash lands.""",
+        settings_unsupported)
 
     crew_page("crew-progress-report-narrow", "Worker Explain · Progress report · narrow",
         """Narrow 420 px gap for the progress report: the Explain tabs scroll in one row, the Since previous checkpoint card stacks its sections, tool/file/check/blocker/plan rows wrap under their labels (no sideways scroll), the footer stays below, and the recorded timeline remains below the card. Same loaded-records-only derivation, boundary, counts and honest Unknown copy as the desktop frame; if anything does not fit it scrolls vertically only.""",
