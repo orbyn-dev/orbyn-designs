@@ -140,6 +140,9 @@ provider-setup-card-narrow
 provider-setup-card-rechecked-narrow
 provider-deepseek
 provider-deepseek-repair
+provider-deepseek-repair-dialog
+provider-deepseek-repair-narrow
+provider-deepseek-repair-dialog-narrow
 provider-antigravity
 provider-codex
 provider-claude
@@ -220,6 +223,8 @@ provider-codex-mcp-structured-narrow
 provider-codex-mcp-empty-narrow
 provider-codex-mcp-remove-narrow
 provider-codex-mcp-rename-narrow
+update-unavailable
+update-unavailable-narrow
 provider-executable
 provider-executable-missing
 provider-executable-conflict
@@ -236,6 +241,7 @@ usage-cost-older-narrow
 usage-limits
 usage-limits-providers
 usage-billing
+usage-billing-narrow
 usage-coverage
 usage-loading
 usage-error
