@@ -367,9 +367,9 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
             body += '<div data-policy-notes="true">' + notes + '</div>'
         return '<section class="pw-native-policy"' + attrs + '>' + body + '</section>'
 
-    def np_pointer():
+    def np_pointer(note="Config edits model and effort only; MCP and permission settings are preserved there, not edited."):
         return ('<div class="pw-native-policy-pointer"><button type="button" class="pw-link-button" data-open-config="true">Open Config</button>'
-                '<p class="pw-muted">Config edits model and effort only; MCP and permission settings are preserved there, not edited.</p></div>')
+                '<p class="pw-muted">' + note + '</p></div>')
 
     def np_row(kind, rows_html, attrs=""):
         return '<div data-policy-row="' + kind + '"' + attrs + '>' + rows_html + '</div>'
@@ -707,7 +707,7 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
                 + f"""<div class="history-boundary"><label><input type="radio" name="ownership-{name}"{own_orbyn}><span><b>Orbyn-only defaults</b><small>Provider files stay untouched; Orbyn applies the saved values itself.</small></span></label><label><input type="radio" name="ownership-{name}"{own_edit}><span><b>Edit supported profile</b><small>~/.codex/config.toml · supported · preview, validate, write atomically.</small></span></label></div>"""
                 + f"""<p class="pw-muted">{note}</p>""")
 
-    def codex_effective(model, effort, prior, restore):
+    def codex_effective(model, effort, prior, restore, approval=("on-request", "Profile file", "—", "on-request", "—"), sandbox=("workspace-write", "Profile file", "—", "workspace-write", "—")):
         return ("""<h3 class="pw-h">Effective configuration</h3>"""
                 + pw_facts([
                     ("Effective source", """Orbyn defaults + profile work"""),
@@ -721,14 +721,21 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
                 + pw_table(("Key", "Effective", "Source", "Orbyn default", "Profile value", "Overridden or locked"), [
                     ("""<b>Model</b><small>model</small>""", f"""<b>{model[0]}</b>""", f"""{model[1]}""", f"""{model[2]}""", f"""{model[3]}""", f"""{model[4]}"""),
                     ("""<b>Reasoning effort</b><small>model_reasoning_effort</small>""", f"""<b>{effort[0]}</b>""", f"""{effort[1]}""", f"""{effort[2]}""", f"""{effort[3]}""", f"""{effort[4]}"""),
+                    ("""<b>Approval policy</b><small>approval_policy</small>""", f"""<b>{approval[0]}</b>""", f"""{approval[1]}""", f"""{approval[2]}""", f"""{approval[3]}""", f"""{approval[4]}"""),
+                    ("""<b>Sandbox mode</b><small>sandbox_mode</small>""", f"""<b>{sandbox[0]}</b>""", f"""{sandbox[1]}""", f"""{sandbox[2]}""", f"""{sandbox[3]}""", f"""{sandbox[4]}"""),
                 ], label="Effective configuration")
-                + """<ul class="pw-key-list"><li>The active profile work overrides base values; an edit goes to whichever sets the key.</li></ul>""")
+                + """<ul class="pw-key-list"><li>The active profile work overrides base values; an edit goes to whichever sets the key.</li><li>MCP keys are preserved by Config ownership; they are not edited here and are never echoed in this view.</li></ul>""")
 
-    def codex_edit(model_value="gpt-6-max", effort_value="medium", model_eff="gpt-6-mini", effort_eff="medium", path="~/.codex/config.toml"):
+    def codex_edit(model_value="gpt-6-max", effort_value="medium", model_eff="gpt-6-mini", effort_eff="medium", path="~/.codex/config.toml", approval_value="on-request", sandbox_value="workspace-write", approval_eff="on-request", sandbox_eff="workspace-write"):
+        def _sel(options, value):
+            return "".join("<option" + (" selected" if o == value else "") + ">" + o + "</option>" for o in options)
         return ("""<h3 class="pw-h">Edit managed keys</h3>"""
                 + f"""<div class="pw-box"><b>{path}</b><p>Only Orbyn-managed keys are shown; every other key, table and comment stays untouched and is never echoed here. Clear a value to remove that key from the profile.</p><div class="pw-inline-form">"""
                 + f"""<label class="pw-field">Model (model)<input value="{model_value}" spellCheck="false"><small>Effective now: {model_eff}. Empty removes the key from the profile.</small></label>"""
-                + f"""<label class="pw-field">Reasoning effort (model_reasoning_effort)<input value="{effort_value}" spellCheck="false"><small>Effective now: {effort_eff}. Empty removes the key from the profile.</small></label></div></div>"""
+                + f"""<label class="pw-field">Reasoning effort (model_reasoning_effort)<input value="{effort_value}" spellCheck="false"><small>Effective now: {effort_eff}. Empty removes the key from the profile.</small></label>"""
+                + f"""<label class="pw-field">Approval policy (approval_policy)<select>{_sel(["Not set", "untrusted", "on-request", "never"], approval_value)}</select><small>Effective now: {approval_eff}. Choosing Not set sends null to clear the key.</small></label>"""
+                + f"""<label class="pw-field">Sandbox mode (sandbox_mode)<select>{_sel(["Not set", "read-only", "workspace-write", "danger-full-access"], sandbox_value)}</select><small>Effective now: {sandbox_eff}. Choosing Not set sends null to clear the key.</small></label>"""
+                + """</div></div>"""
                 + """<div class="pw-controls"><button type="button" class="primary">Preview changes</button><button type="button">Reset to Orbyn defaults</button><button type="button" disabled>Open profile file</button><span class="pw-muted">Opening a file in an editor isn’t available from this service yet; the profile path is shown above.</span></div>""")
 
     def codex_preview():
@@ -892,8 +899,12 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
     OW_NO_LOCAL = "No local Codex admin requirements lock these values. " + OW_MDM
     OW_LOCK_MODEL = "Codex admin requirements lock model. Orbyn cannot change it here."
     OW_LOCKED_MODEL_INPUT = """<label class="pw-field">Model (model)<input value="gpt-6-mini" disabled aria-describedby="ow-lock-model"><small id="ow-lock-model">Locked by Codex admin requirements · """ + OW_LOCK_MODEL + """</small></label>"""
+    OW_LOCK_APPROVAL = "Codex admin requirements lock &#96;approval_policy&#96;. Orbyn cannot change it here."
+    OW_LOCK_SANDBOX = "Codex admin requirements lock &#96;sandbox_mode&#96;. Orbyn cannot change it here."
+    OW_LOCKED_APPROVAL_INPUT = """<label class="pw-field">Approval policy (approval_policy)<select disabled aria-describedby="ow-lock-approval"><option selected>never</option></select><small id="ow-lock-approval">Locked by Codex admin requirements · """ + OW_LOCK_APPROVAL + """</small></label>"""
+    OW_LOCKED_SANDBOX_INPUT = """<label class="pw-field">Sandbox mode (sandbox_mode)<select disabled aria-describedby="ow-lock-sandbox"><option selected>read-only</option></select><small id="ow-lock-sandbox">Locked by Codex admin requirements · """ + OW_LOCK_SANDBOX + """</small></label>"""
     OW_EDITABLE_EFFORT_INPUT = """<label class="pw-field">Reasoning effort (model_reasoning_effort)<input value="medium" spellCheck="false"><small>Effective now: medium. Editable; admin defaults do not lock it.</small></label>"""
-    OW_DISABLED_INPUTS = """<label class="pw-field">Model (model)<input value="gpt-6-mini" disabled><small>Locked by Codex admin requirements</small></label><label class="pw-field">Reasoning effort (model_reasoning_effort)<input value="medium" disabled><small>Managed key is non-editable in this view</small></label>"""
+    OW_DISABLED_INPUTS = """<label class="pw-field">Model (model)<input value="gpt-6-mini" disabled><small>Locked by Codex admin requirements</small></label><label class="pw-field">Reasoning effort (model_reasoning_effort)<input value="medium" disabled><small>Managed key is non-editable in this view</small></label><label class="pw-field">Approval policy (approval_policy)<select disabled><option selected>on-request</option></select><small>Managed key is non-editable in this view</small></label><label class="pw-field">Sandbox mode (sandbox_mode)<select disabled><option selected>workspace-write</option></select><small>Managed key is non-editable in this view</small></label>"""
     OW_READONLY_BOX_READONLY = """<h3 class="pw-h">Managed keys</h3><div class="pw-box"><b>~/.codex/config.toml</b><p>Read-only here: every managed key is non-editable. There is no ownership choice, Edit, Apply, Preview or Reset in this view; a direct write is refused with 409 config_read_only / config_locks_unknown and nothing is written.</p><div class="pw-inline-form">""" + OW_DISABLED_INPUTS + """</div></div>"""
     OW_READONLY_BOX_FALLBACK = """<h3 class="pw-h">Managed keys</h3><div class="pw-box"><b>~/.codex/config.toml</b><p>Read-only here: every managed key is non-editable. There is no ownership choice, Edit, Apply, Preview or Reset in this view; a direct write is refused with 409 config_read_only and nothing is written.</p><div class="pw-inline-form">""" + OW_DISABLED_INPUTS + """</div></div>"""
 
@@ -903,20 +914,20 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
 
     ownership_page = (
         codex_top(True, "ownership", """<div class="pw-ownership-shared">""" + callout("Shared Codex config", OW_SHARED, "warn") + """</div>""")
-        + """<div class="pw-ownership-lock">""" + callout("Codex admin requirements lock one key", OW_LOCK_MODEL, "warn") + """</div>"""
+        + """<div class="pw-ownership-lock">""" + callout("Codex admin requirements lock model and both permission keys", """Codex admin requirements lock &#96;model&#96;, &#96;approval_policy&#96; and &#96;sandbox_mode&#96;. Orbyn cannot change them here. Reasoning effort stays editable; admin defaults do not lock it. Permission edits are refused with 409 config_locked. """ + OW_LOCK_MODEL + " " + OW_LOCK_APPROVAL + " " + OW_LOCK_SANDBOX, "warn") + """</div>"""
         + pw_facts([
             ("Profile path", """~/.codex/config.toml"""),
             ("Shared config", """Yes — used by Codex connections without an isolated home"""),
             ("Isolated home", """No — this connection uses the shared Codex config"""),
-            ("Locks", """Codex admin requirements lock model; reasoning effort stays editable"""),
+            ("Locks", """Codex admin requirements lock model, approval_policy and sandbox_mode (never / read-only); reasoning effort stays editable"""),
             ("Read-only", """No — unmanaged keys can be edited; locked keys are never written"""),
-            ("Admin defaults", """model gpt-6-astra, reasoning effort high — explicit profile values override them; these keys stay editable"""),
+            ("Admin defaults", """model gpt-6-astra, reasoning effort high, approval policy never, sandbox mode read-only — explicit profile values override them where editable; permissions are locked"""),
             ("Prior version", SNAP_PRIOR),
             ("Restore", SNAP_RESTORE),
         ])
         + """<h3 class="pw-h">Edit managed keys</h3><div class="pw-box"><b>~/.codex/config.toml</b><p>Shared file: only Orbyn-managed keys are shown; every other key, table and comment stays untouched and is never echoed here. Editing a shared config can change Codex connections that use it.</p><div class="pw-inline-form">"""
-        + OW_LOCKED_MODEL_INPUT + OW_EDITABLE_EFFORT_INPUT
-        + """</div></div><div class="pw-controls"><button type="button" class="primary">Preview changes</button><button type="button">Reset to Orbyn defaults</button><span class="pw-muted">Locked keys are never written; preview and reset cannot bypass a lock. Only the editable key is written.</span></div>"""
+        + OW_LOCKED_MODEL_INPUT + OW_EDITABLE_EFFORT_INPUT + OW_LOCKED_APPROVAL_INPUT + OW_LOCKED_SANDBOX_INPUT
+        + """</div></div><div class="pw-controls"><button type="button" class="primary">Preview changes</button><button type="button">Reset to Orbyn defaults</button><span class="pw-muted">Locked keys are never written; preview and reset cannot bypass a lock. Only editable keys are written.</span></div>"""
         + callout("Admin managed defaults are not locks", OW_MANAGED)
         + callout("Cloud-managed or macOS MDM requirements", OW_MDM)
         + rules_callouts
@@ -1137,7 +1148,7 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
                 + pw_facts([("MCP servers", "3 servers"), ("Scope", "Config file"), ("Source", "Codex config.toml")])
                 + '<ul class="pw-native-policy-list" aria-label="MCP servers reported by the provider"><li data-mcp-server="filesystem" data-transport="stdio"><b>filesystem</b><small>stdio</small></li><li data-mcp-server="linear" data-transport="sse"><b>linear</b><small>sse</small></li><li data-mcp-server="notion" data-transport="http"><b>notion</b><small>http</small></li></ul>',
                 ' data-mcp-count="3" data-mcp-scope="config" data-mcp-omitted="0"')
-            + np_pointer(),
+            + np_pointer("Config edits model, effort and Codex approval and sandbox permissions; MCP settings are preserved there, not edited."),
             config_pointer="true", notes='<p class="pw-muted">Cloud-managed or macOS MDM requirements are not read by this service.</p>')
     )
     fix("provider-mcp-permissions", "Codex · Behavior · Permissions & MCP (read-only)",
@@ -1205,7 +1216,7 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
             + np_row("source", pw_facts([("Source", "Codex config.toml")]))
             + np_row("permissions", '<h4 class="pw-h">Permissions &amp; approval</h4>' + pw_facts([("Source", "Codex config.toml"), ("Approval policy", "Not configured"), ("Sandbox", "Not configured")]) + '<p class="pw-muted">Reported as not configured in Codex config.toml; Orbyn does not guess a policy value.</p>', ' data-permissions-configured="false"')
             + np_row("mcp", '<h4 class="pw-h">MCP servers</h4>' + pw_facts([("MCP servers", "0 servers"), ("Scope", "Config file"), ("Source", "Codex config.toml")]) + '<p class="pw-muted">No MCP servers are configured in Codex config.toml.</p>', ' data-mcp-count="0" data-mcp-scope="config" data-mcp-omitted="0"')
-            + np_pointer(),
+            + np_pointer("Config edits model, effort and Codex approval and sandbox permissions; MCP settings are preserved there, not edited."),
             config_pointer="true", notes='<p class="pw-muted">Readable config with no keys reads 0 servers / Not configured; a missing Codex config.toml reads Not reported. Cloud-managed or macOS MDM requirements are not read by this service.</p>')
     )
     fix("provider-mcp-permissions-empty", "Codex · Behavior · Permissions & MCP empty (reported none)",
@@ -1214,6 +1225,326 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
     fix("provider-mcp-permissions-narrow", "Codex · Behavior · Permissions & MCP · narrow",
         """Narrow 420 px Codex Behavior Permissions & MCP: summary strip; section heading + Read-only + Not editable here; facts and MCP server list (names/transports) wrap; Open Config button + exact note stay reachable; no editable controls; no page sideways scroll. Align W9 narrow capture.""",
         mcp_codex_frame, narrow=True)
+
+
+    # ---------------------------------------------------------------- Pass 636 Round-27: Codex Config-tab permission editing (W10 freeze: approval_policy + sandbox_mode closed keys; MCP editing deferred)
+    POLICY_PATH = "~/.codex/config.toml"
+    POLICY_APPROVAL = ["Not set", "untrusted", "on-request", "never"]
+    POLICY_SANDBOX = ["Not set", "read-only", "workspace-write", "danger-full-access"]
+    POLICY_PREV = SNAP_PRIOR
+    POLICY_RESTORE = SNAP_RESTORE
+
+    def policy_select(label, key, options, value, *, disabled=False, note=""):
+        opts = "".join("<option" + (" selected" if o == value else "") + ">" + o + "</option>" for o in options)
+        dis = " disabled" if disabled else ""
+        return ('<label class="pw-field">' + label + '<select' + dis + '>' + opts + '</select>'
+                + ('<small>' + note + '</small>' if note else '') + '</label>')
+
+    def policy_input(label, key, value, *, disabled=False, note="", placeholder="Not set in profile"):
+        dis = " disabled" if disabled else ""
+        val = ' value="' + value + '"' if value else ''
+        return ('<label class="pw-field">' + label + '<input' + dis + val + ' placeholder="' + placeholder + '" spellCheck="false">'
+                + ('<small>' + note + '</small>' if note else '') + '</label>')
+
+    def policy_row(label, key, effective, source, default, profile, over):
+        return ('<b>' + label + '</b><small>' + key + '</small>', effective, source, default, profile, over)
+
+    def policy_effective(rows, *, prior=POLICY_PREV, restore=POLICY_RESTORE, locks="None reported", overrides="Active profile work overrides base values", path=POLICY_PATH):
+        return ('<h3 class="pw-h">Effective configuration</h3>'
+                + pw_facts([
+                    ("Effective source", """Orbyn defaults + profile work"""),
+                    ("Profile path", path),
+                    ("Locks", locks),
+                    ("Overrides", overrides),
+                    ("Compatibility", """Supported TOML · preview and validate available"""),
+                    ("Prior version", prior),
+                    ("Restore", restore),
+                ])
+                + pw_table(("Key", "Effective", "Source", "Orbyn default", "Profile value", "Overridden or locked"), rows, label="Effective configuration")
+                + """<ul class="pw-key-list"><li>The active profile work overrides base values; an edit goes to whichever sets the key.</li><li>MCP keys are preserved by Config ownership; they are not edited here and are never echoed in this view.</li></ul>""")
+
+    def policy_box(inner, *, path=POLICY_PATH, intro="", note="", controls=True, controls_note="", preview_disabled=False):
+        ctrls = ""
+        if controls:
+            pdis = " disabled" if preview_disabled else ""
+            ctrls = ('<div class="pw-controls"><button type="button" class="primary"' + pdis + '>Preview changes</button><button type="button">Reset to Orbyn defaults</button><button type="button" disabled>Open profile file</button>'
+                     + ('<span class="pw-muted">' + controls_note + '</span>' if controls_note else '') + '</div>')
+        return ('<h3 class="pw-h">Edit managed keys</h3><div class="pw-box"><b>' + path + '</b><p>' + intro + '</p>'
+                + ('<p class="pw-muted">' + note + '</p>' if note else '')
+                + '<div class="pw-inline-form">' + inner + '</div></div>' + ctrls)
+
+    # ---------------------------------------------------------------- Pass 636 Round-27: Codex Config-tab permission editing states (W10 freeze; W9 UI alignment pending)
+    POLICY_EDIT_FIELDS = (
+        policy_input("Model (model)", "model", "gpt-6-mini", note="Effective now: gpt-6-mini. Empty removes the key from the profile.")
+        + policy_input("Reasoning effort (model_reasoning_effort)", "model_reasoning_effort", "medium", note="Effective now: medium. Empty removes the key from the profile.")
+        + policy_select("Approval policy (approval_policy)", "approval_policy", POLICY_APPROVAL, "on-request", note="Allowed values: untrusted, on-request, never. Choose Not set to remove the key.")
+        + policy_select("Sandbox mode (sandbox_mode)", "sandbox_mode", POLICY_SANDBOX, "workspace-write", note="Allowed values: read-only, workspace-write, danger-full-access. Choose Not set to remove the key.")
+    )
+    POLICY_EFFECTIVE_CURRENT = (
+        policy_row("Model", "model", "gpt-6-mini", "Active profile", "gpt-6-astra", "gpt-6-mini", "gpt-6-astra (Profile file)")
+        + policy_row("Reasoning effort", "model_reasoning_effort", "medium", "Profile file", "medium", "medium", "—")
+        + policy_row("Approval policy", "approval_policy", "on-request", "Profile file", "—", "on-request", "—")
+        + policy_row("Sandbox mode", "sandbox_mode", "workspace-write", "Profile file", "—", "workspace-write", "—")
+    )
+    codex_policy_edit = (
+        codex_top(True, "policy-edit", SHARED_BASE)
+        + policy_effective(POLICY_EFFECTIVE_CURRENT)
+        + policy_box(POLICY_EDIT_FIELDS, intro="Only Orbyn-managed keys are shown; every other key, table and comment stays untouched and is never echoed here. Clear a value to remove that key from the profile.", controls_note="", preview_disabled=True)
+        + """<h3 class="pw-h">Previous version</h3>""" + snapshot_box("sha256:codex-7f3a")
+        + NO_LOCAL_BASE
+        + rules_callouts
+        + callout("What this edit covers", """Config edits model, reasoning effort and Codex approval and sandbox permissions only. MCP settings are preserved there, not edited; they are never echoed, added, removed or rotated in this view. Approval policy and sandbox mode are closed lists (untrusted/on-request/never and read-only/workspace-write/danger-full-access); any other value is refused before writing.""")
+    )
+    fix("provider-codex-policy-edit", "Codex · Config · permission editing (edit form)",
+        """Round-27 Pass 636 design-ahead aligned to W10 freeze (Config tab Codex; approval_policy + sandbox_mode closed selects; MCP editing deferred; Behavior stays read-only with Codex pointer note). Edit form: ownership Edit supported profile; shared Codex config warning; effective table 4 keys (Model, Reasoning effort, Approval policy, Sandbox mode); edit box with Model/Reasoning effort inputs + Approval policy select (Not set/untrusted/on-request/never; pending never) + Sandbox mode select (Not set/read-only/workspace-write/danger-full-access; pending read-only); effective now notes; Preview changes / Reset to Orbyn defaults; previous version snapshot; No local admin file; rules; What this edit covers (MCP preserved, not edited; closed lists). No new route/contract/TS; existing Config DOM hooks unchanged (W9 UI pending). No secrets; writes only via Preview → Apply. W9 scenario/captures/DOM hooks pending; align copy/DOM when landed.""",
+        codex_policy_edit)
+
+    # validation errors — server/client refusal, nothing written
+    codex_policy_validation = (
+        codex_top(True, "policy-validation", SHARED_BASE)
+        + """<div class="callout alert" role="alert"><b>Couldn't preview the change</b><p>Codex approval_policy must be one of: untrusted, on-request, never.</p><p>Nothing was written; the profile and its generation are unchanged. Fix the value and preview again.</p></div>"""
+        + policy_effective(POLICY_EFFECTIVE_CURRENT)
+        + policy_box(
+            policy_input("Model (model)", "model", "gpt-6-mini", note="Effective now: gpt-6-mini. Kept; not the error.")
+            + policy_input("Reasoning effort (model_reasoning_effort)", "model_reasoning_effort", "medium", note="Effective now: medium. Kept; not the error.")
+            + policy_select("Approval policy (approval_policy)", "approval_policy", POLICY_APPROVAL, "never", note="Refused: not one of untrusted, on-request, never.")
+            + policy_select("Sandbox mode (sandbox_mode)", "sandbox_mode", POLICY_SANDBOX, "read-only", note="Refused: not one of read-only, workspace-write, danger-full-access."),
+            intro="Your edits are kept in the form so you can fix them; the request was refused before any write. Nothing was written and no snapshot changed.",
+            controls=False)
+        + """<h3 class="pw-h">Previous version</h3>""" + snapshot_box("sha256:codex-7f3a")
+        + NO_LOCAL_BASE
+        + rules_callouts
+        + callout("Server validation messages (400 invalid_input)", """<ul class="key-list"><li><span><b>Unknown approval value:</b> Codex approval_policy must be one of: untrusted, on-request, never.</span></li><li><span><b>Unknown sandbox value:</b> Codex sandbox_mode must be one of: read-only, workspace-write, danger-full-access.</span></li><li><span><b>Unknown key:</b> Orbyn does not edit &#96;x&#96; in the Codex profile.</span></li><li><span><b>Empty value:</b> The value for &#96;approval_policy&#96; is empty. Clear the key instead. (use null to clear)</span></li><li><span><b>Duplicate key:</b> &#96;approval_policy&#96; is listed twice.</span></li></ul><p>Client may mirror the two allowed-list messages; the server refuses unknown keys/values, empty strings and duplicates. A structured value is a separate 409 refusal (see provider-codex-policy-structured).</p>""")
+    )
+    fix("provider-codex-policy-validation", "Codex · Config · permission editing · validation errors",
+        """Round-27 Pass 636 design-ahead aligned to W10 freeze: Config tab Codex validation refusal — nothing written. Alert role=alert: The profile was not written + exact Codex approval_policy must be one of: untrusted, on-request, never. and Codex sandbox_mode must be one of: read-only, workspace-write, danger-full-access.; edits kept in form; effective table unchanged; no snapshot change. Callout lists exact 400 messages: unknown key Orbyn does not edit x in the Codex profile.; empty The value for approval_policy is empty. Clear the key instead.; duplicate approval_policy is listed twice.; allowed-list messages; client mirror allowed-list; structured 409 separate. No write occurred; no new route/contract; W9 UI/DOM/captures pending; align.""",
+        codex_policy_validation)
+
+    # preview / confirm for permission changes
+    codex_policy_preview = (
+        codex_top(True, "policy-preview", SHARED_BASE)
+        + policy_effective(POLICY_EFFECTIVE_CURRENT)
+        + """<h3 class="pw-h">Preview changes</h3><div class="pw-box"><b>~/.codex/config.toml</b><p>2 managed keys would change. Nothing is written yet.</p>"""
+        + pw_table(("Key", "Profile before", "Profile after", "Effective before", "Effective after"), [
+            ("""<b>Approval policy</b><small>approval_policy</small>""", """on-request""", """<b>never</b>""", """on-request""", """<b>never</b>"""),
+            ("""<b>Sandbox mode</b><small>sandbox_mode</small>""", """workspace-write""", """<b>read-only</b>""", """workspace-write""", """<b>read-only</b>"""),
+        ], label="Preview changes")
+        + """<div class="pw-tags"><span class="pill sm good">Comments preserved</span><span class="pill sm good">Unknown fields preserved</span></div><div class="pw-controls"><button type="button" class="primary">Apply changes</button><button type="button">Discard preview</button></div></div>"""
+        + """<p class="pw-muted">Model and reasoning effort are unchanged in this preview. Apply sends edits approval_policy=never and sandbox_mode=read-only with expected_generation from the re-read profile; a concurrent change is refused as 409 config_conflict and nothing is written.</p>"""
+        + """<h3 class="pw-h">Previous version</h3>""" + snapshot_box("sha256:codex-7f3a")
+        + NO_LOCAL_BASE
+        + rules_callouts
+    )
+    fix("provider-codex-policy-preview", "Codex · Config · permission editing · preview / confirm",
+        """Round-27 Pass 636 design-ahead aligned to W10 freeze: Config tab Codex preview/confirm for permission edits — 2 managed keys would change (Approval policy on-request → never; Sandbox mode workspace-write → read-only); effective before/after; Comments/Unknown fields/MCP preserved tags; Apply changes / Discard preview; nothing written until Apply; expected_generation + 409 config_conflict note. Existing Config DOM hooks unchanged; W9 UI/captures pending; align preview DOM/hooks/copy. No secrets; MCP preserved/not edited.""",
+        codex_policy_preview)
+
+    # applied + previous-version restore
+    POLICY_EFFECTIVE_APPLIED = (
+        policy_row("Model", "model", "gpt-6-mini", "Active profile", "gpt-6-astra", "gpt-6-mini", "gpt-6-astra (Profile file)")
+        + policy_row("Reasoning effort", "model_reasoning_effort", "medium", "Profile file", "medium", "medium", "—")
+        + policy_row("Approval policy", "approval_policy", "never", "Profile file", "—", "never", "—")
+        + policy_row("Sandbox mode", "sandbox_mode", "read-only", "Profile file", "—", "read-only", "—")
+    )
+    POLICY_EDIT_APPLIED = (
+        policy_input("Model (model)", "model", "gpt-6-mini", note="Effective now: gpt-6-mini. Empty removes the key from the profile.")
+        + policy_input("Reasoning effort (model_reasoning_effort)", "model_reasoning_effort", "medium", note="Effective now: medium. Empty removes the key from the profile.")
+        + policy_select("Approval policy (approval_policy)", "approval_policy", POLICY_APPROVAL, "never", note="Allowed values: untrusted, on-request, never. Choose Not set to remove the key.")
+        + policy_select("Sandbox mode (sandbox_mode)", "sandbox_mode", POLICY_SANDBOX, "read-only", note="Allowed values: read-only, workspace-write, danger-full-access. Choose Not set to remove the key.")
+    )
+    codex_policy_applied = (
+        codex_top(True, "policy-applied", SHARED_BASE + callout("Written · 2 changes", """The profile was updated atomically. Comments and unknown fields were preserved.""", "ok"))
+        + policy_effective(POLICY_EFFECTIVE_APPLIED, prior="""Snapshot written 22:36 · sha256:9b3f…4e2a · restores over generation sha256:codex-7f3a""", restore="""Person-only · local-only · confirm names 22:36 · enabled""")
+        + policy_box(POLICY_EDIT_APPLIED, intro="Readback after the write: approval policy never and sandbox mode read-only are effective from the active profile. Only Orbyn-managed keys are shown; MCP settings and other keys are untouched.", controls_note="Nothing further is written until you preview and apply again.")
+        + """<h3 class="pw-h">Previous version</h3>""" + snapshot_box("sha256:codex-7f3a", title="Previous version · snapshot available", sha="9b3f…4e2a", written="22:36")
+        + NO_LOCAL_BASE
+        + rules_callouts
+    )
+    fix("provider-codex-policy-applied", "Codex · Config · permission editing · applied",
+        """Round-27 Pass 636 design-ahead aligned to W10 freeze: Config tab Codex applied state after permission write — ok notice Your version was written · 2 changes; comments/unknown fields/MCP preserved; effective table readback Approval policy never, Sandbox mode read-only (source Profile file); edit form readback values; new previous-version snapshot written 22:36 · sha256 9b3f…4e2a · restores over generation sha256:codex-8a1c; Restore previous version enabled; no further writes. W9 UI/captures/hooks pending; align. No secrets; MCP preserved.""",
+        codex_policy_applied)
+
+    POLICY_EFFECTIVE_RESTORED = (
+        policy_row("Model", "model", "gpt-6-astra", "Active profile", "gpt-6-astra", "gpt-6-astra", "—")
+        + policy_row("Reasoning effort", "model_reasoning_effort", "high", "Profile file", "medium", "high", "—")
+        + policy_row("Approval policy", "approval_policy", "untrusted", "Profile file", "—", "untrusted", "—")
+        + policy_row("Sandbox mode", "sandbox_mode", "read-only", "Profile file", "—", "read-only", "—")
+    )
+    codex_policy_restore = (
+        codex_top(True, "policy-restore", SHARED_BASE + callout("Restored the version from 22:31", """The previous profile version was restored atomically. Prior generation: sha256:codex-7f3a. Restored generation: sha256:codex-9e4b. 4 managed keys changed back to the snapshot. The snapshot was removed after the restore; comments and unknown fields were restored exactly. Nothing else changed.""", "ok"))
+        + policy_effective(POLICY_EFFECTIVE_RESTORED, prior="""No snapshot · nothing to restore""", restore="""Not available · no snapshot""")
+        + policy_box(
+            policy_input("Model (model)", "model", "gpt-6-astra", note="Effective now: gpt-6-astra. Empty removes the key from the profile.")
+            + policy_input("Reasoning effort (model_reasoning_effort)", "model_reasoning_effort", "high", note="Effective now: high. Empty removes the key from the profile.")
+            + policy_select("Approval policy (approval_policy)", "approval_policy", POLICY_APPROVAL, "untrusted", note="Allowed values: untrusted, on-request, never. Choose Not set to remove the key.")
+            + policy_select("Sandbox mode (sandbox_mode)", "sandbox_mode", POLICY_SANDBOX, "read-only", note="Allowed values: read-only, workspace-write, danger-full-access. Choose Not set to remove the key."),
+            intro="Restored readback: model gpt-6-astra, reasoning effort high, approval policy untrusted and sandbox mode read-only are effective again. Restore re-reads the profile first and sends expected_generation; a stale generation, admin lock, unreadable admin file or fallback refuses without writing.",
+            controls_note="Nothing further is written until you preview and apply again.")
+        + callout("Restore confirmation and rules", """<b>Restore the version from 22:31?</b> The current profile (~/.codex/config.toml) is replaced by the snapshot taken at 22:31 (sha256 7c1e…9a2d); the snapshot is removed after a successful restore. Restore re-reads the profile and sends generation sha256:codex-7f3a as expected_generation; the restored generation is sha256:codex-9e4b; nothing runs automatically. A stale generation is refused without writing; current admin locks/unreadable/fallback still refuse restore; the structured value, if any, is restored exactly.""")
+        + NO_LOCAL_BASE
+        + rules_callouts
+    )
+    fix("provider-codex-policy-restore", "Codex · Config · permission editing · previous-version restore",
+        """Round-27 Pass 636 design-ahead aligned to W10 freeze: Config tab Codex previous-version restore of approval/sandbox — ok notice Restored the version from 22:36; effective readback Approval policy on-request, Sandbox mode workspace-write; no snapshot after restore; Restore confirmation copy (snapshot 22:36 · sha256 9b3f…4e2a · expected_generation sha256:codex-8a1c; stale/lock/unreadable/fallback refusal; structured preserved); comments/unknown/MCP restored exactly; previous-version snapshot unchanged semantics. W9 UI/captures pending; align confirm dialog DOM/copy (existing provider-config-restore-confirm dialog may be reused). No secrets.""",
+        codex_policy_restore)
+
+
+    # ---------------------------------------------------------------- Pass 636 Round-27: Config permission editing — locked/admin, fallback, structured
+    POLICY_LOCKED_EFFECTIVE = (
+        policy_row("Model", "model", "gpt-6-mini", "Active profile", "gpt-6-astra", "gpt-6-mini", "gpt-6-astra (Profile file)")
+        + policy_row("Reasoning effort", "model_reasoning_effort", "medium", "Profile file", "medium", "medium", "—")
+        + policy_row("Approval policy", "approval_policy", "never", "Managed policy", "—", "—", "Locked by Codex admin requirements")
+        + policy_row("Sandbox mode", "sandbox_mode", "read-only", "Managed policy", "—", "—", "Locked by Codex admin requirements")
+    )
+    codex_policy_locked = (
+        codex_top(True, "policy-locked", SHARED_BASE + """<div class="pw-ownership-lock">""" + callout("Codex admin requirements lock approval_policy and sandbox_mode", """Both permission keys are non-editable. A preview or write that changes &#96;approval_policy&#96; is refused with 409 config_locked. The same applies to &#96;sandbox_mode&#96;. Model and reasoning effort keep their existing lock rules and stay editable unless directly locked.""", "warn") + """</div>""")
+        + policy_effective(POLICY_LOCKED_EFFECTIVE, locks="Codex admin requirements lock approval_policy and sandbox_mode; model and reasoning effort stay editable", overrides="No permission overrides; admin requirements set the permission values")
+        + policy_box(
+            policy_input("Model (model)", "model", "gpt-6-mini", note="Editable; admin defaults do not lock it.")
+            + policy_input("Reasoning effort (model_reasoning_effort)", "model_reasoning_effort", "medium", note="Editable; admin defaults do not lock it.")
+            + policy_select("Approval policy (approval_policy)", "approval_policy", POLICY_APPROVAL, "never", disabled=True, note="Locked by Codex admin requirements")
+            + policy_select("Sandbox mode (sandbox_mode)", "sandbox_mode", POLICY_SANDBOX, "read-only", disabled=True, note="Locked by Codex admin requirements"),
+            intro="Admin requirements lock both permission keys; their values are not editable here. Model and reasoning effort remain editable and are written normally. Locked keys are never written.",
+            controls_note="Locked keys are never written; preview and reset cannot bypass a lock. Only editable keys are written.")
+        + callout("Refusals and limits", """<ul class="key-list"><li><span><b>Permission edit:</b> 409 config_locked with the exact sentence naming the key: Codex admin requirements lock &#96;approval_policy&#96;. Orbyn cannot change it here. (and the same form for &#96;sandbox_mode&#96;).</span></li><li><span><b>Admin file unreadable/invalid:</b> the whole file is refused as 409 config_locks_unknown — Codex admin requirements exist but could not be read, so Orbyn cannot tell whether they lock these values. Edits are refused until they can be read. Nothing was changed. No values are shown as editable and nothing is written.</span></li><li><span><b>Shared fallback / forced read-only:</b> 409 config_read_only; see provider-codex-policy-fallback.</span></li><li><span><b>Other editable keys:</b> a preview/write that changes only editable keys (model/effort) can still succeed; preview never bypasses a lock, and reset cannot write locked permission keys.</span></li></ul>""")
+        + callout("Cloud-managed or macOS MDM requirements", OW_MDM)
+        + rules_callouts
+    )
+    fix("provider-codex-policy-locked", "Codex · Config · permission editing · admin/MDM locked",
+        """Round-27 Pass 636 design-ahead aligned to W10 freeze: Config tab Codex admin/MDM locked — both permission keys editable=false, locked_by Codex admin requirements; Approval policy locked_value never (direct admin value), Sandbox mode locked_value read-only (direct admin value); model/effort stay editable (admin defaults not locks); disabled selects with locked values never/read-only and notes Locked by Codex admin requirements; preview/reset cannot bypass locks; 409 config_locked exact sentence naming the key (Codex admin requirements lock the key. Orbyn cannot change it here.); admin unreadable whole-file 409 config_locks_unknown; shared fallback 409 config_read_only; editable keys still writable. W9 UI/hooks/captures pending; align.""",
+        codex_policy_locked)
+
+    POLICY_FALLBACK_EFFECTIVE = (
+        policy_row("Model", "model", "gpt-6-mini", "Profile file", "gpt-6-astra", "gpt-6-mini", "—")
+        + policy_row("Reasoning effort", "model_reasoning_effort", "medium", "Profile file", "medium", "medium", "—")
+        + policy_row("Approval policy", "approval_policy", "on-request", "Profile file", "—", "on-request", "—")
+        + policy_row("Sandbox mode", "sandbox_mode", "workspace-write", "Profile file", "—", "workspace-write", "—")
+    )
+    codex_policy_fallback = (
+        codex_config_head("""<div class="pw-ownership-readonly pw-ownership-fallback" data-config-ownership="fallback">""" + callout("Shared fallback · read-only", OW_FALLBACK, "alert") + """</div>""")
+        + policy_effective(POLICY_FALLBACK_EFFECTIVE, prior="No snapshot · nothing to restore", restore="Not available · shared fallback read-only", locks="None reported", overrides="No profile values; shared fallback is read-only")
+        + """<h3 class="pw-h">Managed keys</h3><div class="pw-box"><b>~/.codex/config.toml</b><p>Read-only here: every managed key is non-editable, including approval policy and sandbox mode. There is no ownership choice, Edit, Apply, Preview or Reset in this view; a direct write is refused with 409 config_read_only and nothing is written.</p><div class="pw-inline-form">"""
+        + policy_input("Model (model)", "model", "gpt-6-mini", disabled=True, note="Read-only here · 409 config_read_only.")
+        + policy_input("Reasoning effort (model_reasoning_effort)", "model_reasoning_effort", "medium", disabled=True, note="Read-only here · 409 config_read_only.")
+            + policy_select("Approval policy (approval_policy)", "approval_policy", POLICY_APPROVAL, "never", disabled=True, note="Locked by Codex admin requirements")
+        + policy_select("Sandbox mode (sandbox_mode)", "sandbox_mode", POLICY_SANDBOX, "workspace-write", disabled=True, note="Read-only here · 409 config_read_only.")
+        + """</div></div>"""
+        + rules_callouts
+        + callout("Refusal and reason", """409 config_read_only — This connection's own Codex home could not be isolated; this is the shared Codex config, so Orbyn will not edit it here to avoid changing other Codex connections. Nothing was changed.""")
+        + callout("MCP settings", """MCP settings are preserved and never edited here; the shared fallback refusal covers every managed key. Config does not add, remove, rename or rotate MCP servers, commands, arguments, URLs, environment or headers.""")
+    )
+    fix("provider-codex-policy-fallback", "Codex · Config · permission editing · shared fallback read-only",
+        """Round-27 Pass 636 design-ahead aligned to W10 freeze: Config tab Codex shared fallback read-only (connection's own Codex home could not be isolated; shared=true, read_only=true, locks_unknown=false) — alert Shared fallback · read-only + reason; all four managed keys disabled incl. approval_policy/sandbox_mode; no ownership choice/Edit/Apply/Preview/Reset; 409 config_read_only; facts; MCP preserved; no secrets. Existing config ownership fallback copy + new permission keys. W9 UI/hooks/captures pending; align.""",
+        codex_policy_fallback)
+
+    POLICY_STRUCTURED_EFFECTIVE = (
+        policy_row("Model", "model", "gpt-6-mini", "Active profile", "gpt-6-astra", "gpt-6-mini", "gpt-6-astra (Profile file)")
+        + policy_row("Reasoning effort", "model_reasoning_effort", "medium", "Profile file", "medium", "medium", "—")
+        + policy_row("Approval policy", "approval_policy", "Not reported", "Provider default", "—", "—", "Locked by Codex config.toml · Structured value")
+        + policy_row("Sandbox mode", "sandbox_mode", "workspace-write", "Profile file", "—", "workspace-write", "read-only (Profile base)")
+    )
+    codex_policy_structured = (
+        codex_top(True, "policy-structured", SHARED_BASE + """<div class="callout" role="note"><b>Structured approval_policy preserved</b><p>Codex config.toml sets approval_policy to a structured value; Orbyn preserves it untouched and cannot edit it. Other managed keys remain editable; reset preserves the structured value.</p></div>""")
+        + policy_effective(POLICY_STRUCTURED_EFFECTIVE, locks="Codex config.toml sets approval_policy to a structured value; that key is non-editable; other keys stay editable", overrides="Sandbox mode profile value overrides base; structured approval_policy is preserved untouched")
+        + policy_box(
+            policy_input("Model (model)", "model", "gpt-6-mini", note="Effective now: gpt-6-mini. Editable.")
+            + policy_input("Reasoning effort (model_reasoning_effort)", "model_reasoning_effort", "medium", note="Effective now: medium. Editable.")
+            + policy_select("Approval policy (approval_policy)", "approval_policy", ["Not set", "untrusted", "on-request", "never", "Structured value"], "Structured value", disabled=True, note="Locked by Codex config.toml; it cannot be edited here.")
+            + policy_select("Sandbox mode (sandbox_mode)", "sandbox_mode", POLICY_SANDBOX, "workspace-write", note="Allowed values: read-only, workspace-write, danger-full-access. Choose Not set to remove the key."),
+            intro="Approval policy is a structured TOML value; Orbyn cannot edit it and does not echo its contents. Sandbox mode and the other managed keys stay editable. Reset removes only managed keys and preserves the structured value.",
+            controls_note="Structured approval_policy is never written; preview, apply and reset preserve it untouched. Only editable keys are written.")
+        + callout("Structured value rules", """<ul class="key-list"><li><span><b>Read:</b> a structured approval_policy no longer fails the read; it is preserved untouched and shown as non-editable (locked_by=Codex config.toml, locked_value=Structured value; effective value absent).</span></li><li><span><b>Edit refusal:</b> 409 config_structured_value — The Codex profile sets &#96;approval_policy&#96; to a structured value Orbyn cannot edit. Edit it in the provider's own configuration.</span></li><li><span><b>Other keys:</b> sandbox mode and model/effort remain editable; reset removes only managed model/effort/approval/sandbox keys and preserves the structured value, MCP and comments.</span></li></ul>""")
+        + """<h3 class="pw-h">Previous version</h3>""" + snapshot_box("sha256:codex-7f3a")
+        + NO_LOCAL_BASE
+        + rules_callouts
+    )
+    fix("provider-codex-policy-structured", "Codex · Config · permission editing · structured approval_policy",
+        """Round-27 Pass 636 design-ahead aligned to W10 freeze: Config tab Codex structured approval_policy — read succeeds, preserved untouched, non-editable (locked_by Codex config.toml, locked_value Structured value; effective absent); alert The profile was not written + exact 409 structured refusal sentence; approval select disabled Structured value — not editable; sandbox + model/effort editable; reset preserves structured value/MCP/comments; W9 note Locked by Codex config.toml / Structured value — not editable; 409 config_structured_value; W9 UI/hooks/captures pending; align.""",
+        codex_policy_structured)
+
+
+    # ---------------------------------------------------------------- Pass 636 Round-27: Config permission editing — empty, missing + narrow coverage
+    POLICY_UNSET_EFFECTIVE = (
+        policy_row("Model", "model", "Not set", "Provider default", "—", "—", "—")
+        + policy_row("Reasoning effort", "model_reasoning_effort", "Not set", "Provider default", "—", "—", "—")
+        + policy_row("Approval policy", "approval_policy", "Not set", "Provider default", "—", "—", "—")
+        + policy_row("Sandbox mode", "sandbox_mode", "Not set", "Provider default", "—", "—", "—")
+    )
+    POLICY_UNSET_FIELDS = (
+        policy_input("Model (model)", "model", "", note="Effective now: provider default. Empty removes the key from the profile.")
+        + policy_input("Reasoning effort (model_reasoning_effort)", "model_reasoning_effort", "", note="Effective now: provider default. Empty removes the key from the profile.")
+        + policy_select("Approval policy (approval_policy)", "approval_policy", POLICY_APPROVAL, "Not set", note="Allowed values: untrusted, on-request, never. Choose Not set to remove the key.")
+        + policy_select("Sandbox mode (sandbox_mode)", "sandbox_mode", POLICY_SANDBOX, "Not set", note="Allowed values: read-only, workspace-write, danger-full-access. Choose Not set to remove the key.")
+    )
+    codex_policy_empty = (
+        codex_top(True, "policy-empty", "")
+        + pw_facts([
+            ("Profile path", POLICY_PATH),
+            ("Profile exists", """Yes — readable"""),
+            ("Generation", """hash from the readable profile"""),
+            ("Locks", """None reported"""),
+        ])
+        + policy_effective(POLICY_UNSET_EFFECTIVE, prior="No snapshot · nothing to restore", restore="Not available · no snapshot", overrides="No profile values; provider defaults apply")
+        + policy_box(POLICY_UNSET_FIELDS, intro="This profile exists and is readable, but none of the managed keys are set. Choose values and preview; choosing a value writes the active profile when it sets the key, otherwise base. Choosing Not set sends null to clear the key.", controls_note="Editable: the profile exists; saving a value updates it. Nothing is written until you apply the preview.")
+        + """<h3 class="pw-h">Previous version</h3><div class="pw-box"><b>Previous version · no snapshot</b><p>No successful write or reset has recorded a snapshot for this profile. Restore previous version is not available until a write records one.</p></div>"""
+        + NO_LOCAL_BASE
+        + rules_callouts
+    )
+    fix("provider-codex-policy-empty", "Codex · Config · permission editing · empty (readable, keys unset)",
+        """Round-27 Pass 636 design-ahead aligned to W10 freeze: Config tab Codex readable empty profile (exists=true, generation hash) — approval_policy/sandbox_mode + model/effort unset; select current Not set (profile ?? profile_base ?? ""); effective absent / source provider_default / profile absent; all four managed keys EDITABLE (correcting earlier read-only assumption); choosing value sends edits, Not set sends null; no missing note; reset/clear semantics; W9 UI/hooks/captures pending; align.""",
+        codex_policy_empty)
+
+    codex_policy_missing = (
+        codex_top(True, "policy-missing", """<div class="callout" role="note"><b>The profile does not exist yet</b><p>The profile does not exist yet; saving a value creates it.</p><p>All four managed keys are editable with expected_generation absent; a readable empty config is different (exists true) and has no missing note.</p></div>""")
+        + pw_facts([
+            ("Profile path", POLICY_PATH),
+            ("Profile exists", """No"""),
+            ("Generation", """absent (expected_generation: "absent")"""),
+            ("Locks", """None reported"""),
+            ("Write mode", """Apply creates the file; a concurrent create is refused as 409 config_conflict"""),
+            ("Prior version", """No snapshot · nothing to restore"""),
+            ("Restore", """Not available · no snapshot"""),
+        ])
+        + policy_effective(POLICY_UNSET_EFFECTIVE, prior="No snapshot · nothing to restore", restore="Not available · no snapshot", overrides="No profile file; provider defaults apply")
+        + policy_box(POLICY_UNSET_FIELDS, intro="No local Codex config file exists. All managed keys are editable and start Not set. Saving a value creates the profile; comments and unknown fields are preserved for an existing file.", note="The profile does not exist yet; saving a value creates it.", controls_note="Editable: Apply with expected_generation absent creates the file. Nothing is written until you apply the preview.")
+        + NO_LOCAL_BASE
+        + rules_callouts
+    )
+    fix("provider-codex-policy-missing", "Codex · Config · permission editing · missing (no local file)",
+        """Round-27 Pass 636 design-ahead aligned to W10 freeze: Config tab Codex missing profile (exists=false, generation absent) — note exact The profile does not exist yet; saving a value creates it.; all four managed keys editable; selects Not set; effective absent/provider_default/profile absent; expected_generation absent; save creates file; concurrent create 409 config_conflict; no missing note for readable empty; W9 UI/hooks/captures pending; align.""",
+        codex_policy_missing)
+
+    # narrow coverage for new Config permission-editing states (fields/errors/preview table/disabled selects/missing note)
+    fix("provider-codex-policy-narrow", "Codex · Config · permission editing · narrow",
+        """Narrow 420 px: Config permission edit form — effective facts/table and fields (Model, Reasoning effort, Approval policy select, Sandbox mode select) stack; Preview/Reset controls and snapshot/restore wrap; no sideways scroll; Light/Dark/Dim. Same copy/hooks as provider-codex-policy-edit.""",
+        codex_policy_edit, narrow=True)
+    fix("provider-codex-policy-validation-narrow", "Codex · Config · permission editing · validation · narrow",
+        """Narrow 420 px: validation refusal — role=alert message and both exact allowed-list sentences wrap; edits kept; callout lists wrap; no sideways scroll; Light/Dark/Dim. Same copy/hooks as provider-codex-policy-validation.""",
+        codex_policy_validation, narrow=True)
+    fix("provider-codex-policy-preview-narrow", "Codex · Config · permission editing · preview · narrow",
+        """Narrow 420 px: preview/confirm — before/after differences wrap/stack; Apply/Discard reachable; preserved tags wrap; no sideways scroll; Light/Dark/Dim. Same copy/hooks as provider-codex-policy-preview.""",
+        codex_policy_preview, narrow=True)
+    fix("provider-codex-policy-applied-narrow", "Codex · Config · permission editing · applied · narrow",
+        """Narrow 420 px: applied state — written notice, readback table and previous-version restore stack/wrap; no sideways scroll; Light/Dark/Dim. Same copy/hooks as provider-codex-policy-applied.""",
+        codex_policy_applied, narrow=True)
+    fix("provider-codex-policy-restore-narrow", "Codex · Config · permission editing · restore · narrow",
+        """Narrow 420 px: previous-version restored — restored notice, readback and confirmation copy wrap; no snapshot row readable; no sideways scroll; Light/Dark/Dim. Same copy/hooks as provider-codex-policy-restore.""",
+        codex_policy_restore, narrow=True)
+    fix("provider-codex-policy-locked-narrow", "Codex · Config · permission editing · locked · narrow",
+        """Narrow 420 px: admin/MDM locked — lock callout, disabled permission selects, editable model/effort fields and refusal list wrap; no sideways scroll; Light/Dark/Dim. Same copy/hooks as provider-codex-policy-locked.""",
+        codex_policy_locked, narrow=True)
+    fix("provider-codex-policy-fallback-narrow", "Codex · Config · permission editing · fallback · narrow",
+        """Narrow 420 px: shared fallback read-only — fallback alert, disabled fields and facts wrap; no controls; no sideways scroll; Light/Dark/Dim. Same copy/hooks as provider-codex-policy-fallback.""",
+        codex_policy_fallback, narrow=True)
+    fix("provider-codex-policy-structured-narrow", "Codex · Config · permission editing · structured · narrow",
+        """Narrow 420 px: structured approval_policy — refusal alert, disabled approval select, editable sandbox/other fields and structured-value rules wrap; no sideways scroll; Light/Dark/Dim. Same copy/hooks as provider-codex-policy-structured.""",
+        codex_policy_structured, narrow=True)
+    fix("provider-codex-policy-empty-narrow", "Codex · Config · permission editing · empty · narrow",
+        """Narrow 420 px: readable empty profile — Not set fields/selects and facts wrap; editable; no missing note; no sideways scroll; Light/Dark/Dim. Same copy/hooks as provider-codex-policy-empty.""",
+        codex_policy_empty, narrow=True)
+    fix("provider-codex-policy-missing-narrow", "Codex · Config · permission editing · missing · narrow",
+        """Narrow 420 px: missing profile — missing note (The profile does not exist yet; saving a value creates it.), Not set fields/selects and facts wrap; editable; no sideways scroll; Light/Dark/Dim. Same copy/hooks as provider-codex-policy-missing.""",
+        codex_policy_missing, narrow=True)
 
 
     # ---------------------------------------------------------------- Chosen executable: notice and Locate dialog
