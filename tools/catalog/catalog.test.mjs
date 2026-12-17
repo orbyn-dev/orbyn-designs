@@ -326,7 +326,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   check("Engineer Designs sections", sections.map(({ id }) => id));
   for (const { id, html: frame } of sections) {
     if (!expected.includes(id)) continue;
-    assert.match(frame, /<p>Pass 63[012345]\b/, id);
+    assert.match(frame, /<p>Pass 63[0123456]\b/, id);
     assert.doesNotMatch(frame, /(?:Enable|Disable) for this project|Disable Futures|Keep enabled/i, id);
     if (["crew-futures-entry", "crew-futures-setup", "crew-futures-combine", "crew-futures-history"].includes(id)) {
       assert.match(frame, /Preview experiment/, id);
@@ -371,7 +371,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   assert.ok(toc, "Engineer Designs navigation is missing");
   check("Engineer Designs navigation", Array.from(toc.matchAll(/<a\b[^>]*\shref="#([^"]+)"/g), (m) => m[1]));
   const brief = read("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^## Futures .*Pass 63[012345]$/m);
+  assert.match(brief, /^## Futures .*Pass 63[0123456]$/m);
   check("BRIEF.md interaction rows", tableIds(brief));
   check("ids.txt", read("briefs/engineering-design-match/ids.txt").split(/\r?\n/).map((id) => id.trim()));
 
@@ -392,7 +392,7 @@ test("Engineering gallery, navigation, brief and focused views use one current i
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
   for (const [id, frame] of frames) {
     assert.ok(brief.includes("engineer-designs.html#" + id + ")"), id);
-    assert.match(frame, /<p>Pass 63[012345] ·/);
+    assert.match(frame, /<p>Pass 63[0123456] ·/);
     for (const [, dest] of frame.matchAll(/href="#([^"]+)"/g)) assert.ok(frames.has(dest), id + " → " + dest);
   }
   for (const artifact of ["engineer-designs-2", "engineering-phase-0", "crew-motion", "crew-designs"]) {
@@ -576,7 +576,7 @@ test("Chief of Staff keeps the default route and direct bot messages stay explic
   for (const [id, frame] of frames) {
     assert.doesNotMatch(frame, /Solo ⌄|Team ⌄|Use Solo|New team chat|Message (?:Reviewer|Builder|QA|Researcher|Designer)/, id);
     if (id === "crew-direct-attachment-unsupported") continue; // U3 file-only bot frame; asserted in Pass 625.
-    if (id === "crew-direct-failed-start") continue; // R16 delivery-state catalogue, asserted in Pass 634 (no direct composer pane).
+    if (id === "crew-direct-failed-start" || id === "crew-direct-failed-start-narrow") continue; // R16 delivery-state catalogue, asserted in Pass 634/636 (no direct composer pane).
     let directComposers = 0;
     for (const [, composer] of frame.matchAll(/<div class="composer-box">([\s\S]*?)<\/textarea>/g)) {
       if (directIds.has(id)) {
@@ -1552,7 +1552,7 @@ test("Pass 625 syncs direct composer attachments and Chief monitoring notice del
 
   // Brief, W3 note and inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (62[56789]|63[012345])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (62[56789]|63[0123456])$/m);
   assert.match(brief, /^## Pass 625 · /m);
   assert.match(brief, /Pass 625 · Round-16 surfaces: direct composer attachments and Chief monitoring notice delivery/);
   assert.match(brief, /263 Engineering frames/);
@@ -1742,7 +1742,7 @@ test("Pass 626 syncs F5 plan restore-once, crash-loop held state, reusable Crew 
 
   // Brief (incl. landed rendering notes) + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (62[6789]|63[012345])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (62[6789]|63[0123456])$/m);
   assert.match(brief, /^## Pass 626 · /m);
   assert.match(brief, /Pass 626 · Round-17 surfaces: F5 plan restore-once, crash-loop held state, reusable Crew workflows/);
   assert.match(brief, /277 Engineering frames/);
@@ -1834,7 +1834,7 @@ test("Pass 627 aligns held queued prompt under a held/crash-loop task and Pass 6
 
   // Brief + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (62[789]|63[012345])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (62[789]|63[0123456])$/m);
   assert.match(brief, /^## Pass 627 · Round-18 held queued prompt under a held\/crash-loop task$/m);
   assert.match(brief, /279 Engineering frames/);
   assert.match(brief, /2 frames are new and 2 are updated/);
@@ -1925,7 +1925,7 @@ test("Pass 628 adds usage per-account breakdown and Accounts section in overview
 
   // Brief + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (62[89]|63[012345])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (62[89]|63[0123456])$/m);
   assert.match(brief, /^## Pass 628 · Round-19 usage per-account breakdown$/m);
   assert.match(brief, /281 Engineering frames/);
   assert.match(brief, /2 frames are new and 2 are updated/);
@@ -2020,7 +2020,7 @@ test("Pass 629 adds Plan E skill inventory, attempt comparison, selection basis 
 
   // Brief + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (629|63[012345])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (629|63[0123456])$/m);
   assert.match(brief, /^## Pass 629 · Round-20 Plan E surfaces \(K5-a, K7-a, K3-a, compaction counts\)$/m);
   assert.match(brief, /287 Engineering frames/);
   assert.match(brief, /6 frames are new and 1 is updated/);
@@ -2134,7 +2134,7 @@ test("Pass 630 adds K9-a restore context and S10/S4 session progress", () => {
   for (const id of ["crew-context", "crew-compaction", "crew-skill-inventory", "usage-accounts", "crew-workflows-list"]) assert.ok(frames.has(id), id);
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (63[012345])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (63[0123456])$/m);
   assert.match(brief, /^## Pass 630 · Round-21 K9-a Restore context \+ S10\/S4 session progress$/m);
   assert.match(brief, /(300|309) Engineering frames/);
   assert.match(brief, /13 frames are new and 4 are updated/);
@@ -2236,7 +2236,7 @@ test("Pass 631 adds Round-22 audit coverage: Config ownership, composer controls
   for (const text of ["Check failed", "Failed to load", "Couldn’t check voice readiness.", "Retry", "Unavailable", "Model name", "—"]) assert.ok(failed.includes(text), text);
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (63[12345])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (63[123456])$/m);
   assert.match(brief, /^## Pass 631 · Round-22 design sync audit \+ landed gaps \(composer controls, Config ownership, Plugins hub\/Streaming Voice\)$/m);
   assert.match(brief, /313 Engineering frames/);
   assert.match(brief, /13 frames are new and 9 updated/);
@@ -2363,7 +2363,7 @@ test("Pass 632 closes Round-23 audit gaps and design-aheads Round-23 slices", ()
   assert.ok(frames.get("provider-models-capabilities-narrow").includes("pw-table-wrap"));
   assert.ok(frames.get("provider-models-capabilities-narrow").includes("no page sideways scroll and no stacked cards"));
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (632|633|634|635)$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (632|633|634|635|636)$/m);
   assert.match(brief, /^## Pass 632 · Round-23 design-sync gaps/m);
   assert.match(brief, /342 Engineering frames/);
   assert.match(brief, /29 frames are new and 76 existing frames are updated/);
@@ -2437,7 +2437,7 @@ test("Pass 633 adds G11 completion honesty, plugin details, K9 facts, R2 copy an
   for (const text of ["Composer · t-interrupted", "crew-tseg", "voice-composer-btn", "Talk to Chief of Staff (Option+Space)", "Chief of Staff with Project Crew delegation", "Ask before changes", "Recovery is manual", "no Resume button"]) assert.ok(crash.includes(text), text);
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (633|634|635)$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (633|634|635|636)$/m);
   assert.match(brief, /^## Pass 633 · Round-24 design/m);
   assert.match(brief, /363 Engineering frames/);
   assert.match(brief, /21 frames are new and 2 existing frames are updated/);
@@ -2451,7 +2451,7 @@ test("Pass 633 adds G11 completion honesty, plugin details, K9 facts, R2 copy an
 
 test("Pass 634 adds provider Permissions & MCP, R16 failed start, plugins overview error and G11 Phase 2 fallback", () => {
   const codex = frames.get("provider-mcp-permissions");
-  for (const text of ["Permissions &amp; MCP", "Read-only", "Not editable here", "data-policy-section=\"mcp-permissions\"", "data-owner=\"user\"", "data-read-only=\"true\"", "data-locks-unknown=\"false\"", "data-config-pointer=\"true\"", "data-admin-managed=\"false\"", "You (user-owned profile)", "Codex config.toml", "data-policy-row=\"owner\"", "data-policy-row=\"source\"", "Approval policy", "on-request", "Sandbox", "workspace-write", "data-policy-row=\"permissions\"", "data-permissions-configured=\"true\"", "data-policy-row=\"mcp\"", "data-mcp-count=\"3\"", "data-mcp-scope=\"config\"", "data-mcp-omitted=\"0\"", "data-mcp-server=\"filesystem\"", "data-transport=\"stdio\"", "data-mcp-server=\"linear\"", "data-transport=\"sse\"", "data-mcp-server=\"notion\"", "data-transport=\"http\"", "data-open-config=\"true\"", "Open Config", "Config edits model and effort only; MCP and permission settings are preserved there, not edited.", "Cloud-managed or macOS MDM requirements are not read by this service."]) assert.ok(codex.includes(text), text);
+  for (const text of ["Permissions &amp; MCP", "Read-only", "Not editable here", "data-policy-section=\"mcp-permissions\"", "data-owner=\"user\"", "data-read-only=\"true\"", "data-locks-unknown=\"false\"", "data-config-pointer=\"true\"", "data-admin-managed=\"false\"", "You (user-owned profile)", "Codex config.toml", "data-policy-row=\"owner\"", "data-policy-row=\"source\"", "Approval policy", "on-request", "Sandbox", "workspace-write", "data-policy-row=\"permissions\"", "data-permissions-configured=\"true\"", "data-policy-row=\"mcp\"", "data-mcp-count=\"3\"", "data-mcp-scope=\"config\"", "data-mcp-omitted=\"0\"", "data-mcp-server=\"filesystem\"", "data-transport=\"stdio\"", "data-mcp-server=\"linear\"", "data-transport=\"sse\"", "data-mcp-server=\"notion\"", "data-transport=\"http\"", "data-open-config=\"true\"", "Open Config", "Config edits model, effort and Codex approval and sandbox permissions; MCP settings are preserved there, not edited.", "Cloud-managed or macOS MDM requirements are not read by this service."]) assert.ok(codex.includes(text), text);
   const claudeM = frames.get("provider-mcp-permissions-claude");
   for (const text of ["data-owner=\"user\"", "data-config-pointer=\"true\"", "Claude settings.json", "data-policy-row=\"owner\"", "data-policy-row=\"source\"", "Default mode", "acceptEdits", "Allow rules", "4 rules", "Deny rules", "1 rule", "Ask rules", "2 rules", "Additional directories", "1 directory", "Project .mcp.json", "data-mcp-scope=\"project\"", "atlas-docs", "data-transport=\"http\"", "design-files", "data-transport=\"stdio\"", "data-mcp-omitted=\"0\"", "data-open-config=\"true\"", "Config edits model and effort only; MCP and permission settings are preserved there, not edited."]) assert.ok(claudeM.includes(text), text);
   const locked = frames.get("provider-mcp-permissions-locked");
@@ -2473,7 +2473,7 @@ test("Pass 634 adds provider Permissions & MCP, R16 failed start, plugins overvi
   assert.ok(!absent.includes("data-open-config"));
   assert.ok(!absent.includes("data-policy-row="));
   const empty = frames.get("provider-mcp-permissions-empty");
-  for (const text of ["data-owner=\"user\"", "data-config-pointer=\"true\"", "data-policy-row=\"permissions\"", "data-permissions-configured=\"false\"", "Not configured", "Reported as not configured in Codex config.toml; Orbyn does not guess a policy value.", "data-policy-row=\"mcp\"", "data-mcp-count=\"0\"", "0 servers", "No MCP servers are configured in Codex config.toml.", "data-open-config=\"true\"", "Config edits model and effort only; MCP and permission settings are preserved there, not edited."]) assert.ok(empty.includes(text), text);
+  for (const text of ["data-owner=\"user\"", "data-config-pointer=\"true\"", "data-policy-row=\"permissions\"", "data-permissions-configured=\"false\"", "Not configured", "Reported as not configured in Codex config.toml; Orbyn does not guess a policy value.", "data-policy-row=\"mcp\"", "data-mcp-count=\"0\"", "0 servers", "No MCP servers are configured in Codex config.toml.", "data-open-config=\"true\"", "Config edits model, effort and Codex approval and sandbox permissions; MCP settings are preserved there, not edited."]) assert.ok(empty.includes(text), text);
   for (const id of ["provider-pi", "provider-behavior", "provider-behavior-stale", "provider-behavior-variant", "provider-antigravity-behavior", "provider-role-defaults"]) {
     const f = frames.get(id);
     assert.ok(f.includes("Permissions &amp; MCP"), id + " section");
@@ -2514,14 +2514,14 @@ test("Pass 634 adds provider Permissions & MCP, R16 failed start, plugins overvi
   assert.ok(!g11p2.includes("QA probe pending"));
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (634|635)$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (634|635|636)$/m);
   assert.match(brief, /^## Pass 634 · Round-25 design/m);
   assert.match(brief, /372 Engineering frames/);
   assert.match(brief, /9 frames are new and 9 existing frames are updated/);
   assert.match(brief, /^## Pass 633 · /m);
   for (const text of ["provider-mcp-permissions", "provider-mcp-permissions-claude", "provider-mcp-permissions-locked", "provider-mcp-permissions-unknown", "provider-mcp-permissions-absent", "provider-mcp-permissions-empty", "provider-mcp-permissions-narrow", "crew-direct-failed-start", "crew-explain-delegated-work", "plugins-overview-error", "plugins-hub-error", "plugins-detail-error", "Not started", "Delivery uncertain", "data-direct-failure", "data-plugins-error", "Not editable here", "Permissions & MCP", "config_pointer", "native_policy", "W11", "W10", "W9", "W5", "W2", "G11 Phase 2", "K9"]) assert.ok(brief.includes(text), text);
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 372);
+  assert.ok(ids.length >= 372);
   for (const id of ["provider-mcp-permissions", "provider-mcp-permissions-claude", "provider-mcp-permissions-locked", "provider-mcp-permissions-unknown", "provider-mcp-permissions-absent", "provider-mcp-permissions-empty", "provider-mcp-permissions-narrow", "crew-direct-failed-start", "crew-explain-delegated-work"]) assert.ok(ids.includes(id), id);
   for (const id of ["provider-claude", "provider-pi", "provider-behavior", "provider-behavior-stale", "provider-behavior-variant", "provider-antigravity-behavior", "provider-role-defaults", "plugins-hub-error", "plugins-detail-error", "plugins-browser", "crew-attachment-declined"]) assert.ok(frames.has(id), id);
 });
@@ -2543,14 +2543,72 @@ test("Pass 635 amends G11 dedicated Explain row and records K9/R16 no-visual cha
   for (const text of ["Not started · The message was not dispatched: The bot session could not be reached.", 'data-status="declined" data-direct-failure="not-started"', "Delivery uncertain · The bot session did not confirm the run.", 'data-status="uncertain"', "Local composer · same declined POST", "Retry"]) assert.ok(r16.includes(text), text);
   assert.ok(!r16.includes("reason_code"));
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass 635$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (635|636)$/m);
   assert.match(brief, /^## Pass 635 · Round-26 design/m);
   assert.match(brief, /372 Engineering frames/);
   assert.match(brief, /0 frames are new and 1 existing frame is updated/);
   assert.match(brief, /^## Pass 634 · /m);
   for (const text of ["crew-explain-delegated-work", "kind: delegated_work", "delegatedWorkEvidence.ts", "data-delegated-work-state", "data-delegated-work-counts", "deterministic fallback", "w-build", "K9 dialog a11y", "aria-describedby", "aria-expanded", "aria-live", "no frame or frame-note", "DirectBotMessage.reason_code", "not_dispatched", "run_unconfirmed", "removed_before_start", "wire/model-only", "R16 distinct failed-start backend state", "designs-pass635-addendum.md", "Narrow coverage follow-up", "plugins", "account-sync", "7 QA follow-up gaps", "W11", "W10", "QA"]) assert.ok(brief.includes(text), text);
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 372);
+  assert.ok(ids.length >= 372);
   assert.equal(ids.filter((id) => id === "crew-explain-delegated-work").length, 1);
   assert.ok(!ids.includes("crew-explain-delegated-work-narrow"));
+});
+
+
+test("Pass 636 adds Codex Config permission editing, prior-gap narrow coverage, G13 warning and W4/W5 audit", () => {
+  const cfg = ["provider-codex-policy-edit","provider-codex-policy-validation","provider-codex-policy-preview","provider-codex-policy-applied","provider-codex-policy-restore","provider-codex-policy-locked","provider-codex-policy-fallback","provider-codex-policy-structured","provider-codex-policy-empty","provider-codex-policy-missing"];
+  for (const id of cfg) assert.ok(frames.has(id), id);
+  const nar = ["provider-codex-policy-narrow","provider-codex-policy-validation-narrow","provider-codex-policy-preview-narrow","provider-codex-policy-applied-narrow","provider-codex-policy-restore-narrow","provider-codex-policy-locked-narrow","provider-codex-policy-fallback-narrow","provider-codex-policy-structured-narrow","provider-codex-policy-empty-narrow","provider-codex-policy-missing-narrow"];
+  for (const id of nar) assert.match(frames.get(id), /class="app narrow"/, id);
+  const edit = frames.get("provider-codex-policy-edit");
+  for (const t of ["Approval policy (approval_policy)","Sandbox mode (sandbox_mode)","Not set","untrusted","on-request","never","read-only","workspace-write","danger-full-access","Preview changes","Reset to Orbyn defaults","Shared Codex config","MCP keys are preserved","What this edit covers","gpt-6-mini","medium"]) assert.ok(edit.includes(t), "edit: "+t);
+  const val = frames.get("provider-codex-policy-validation");
+  for (const t of ['role="alert"',"Couldn't preview the change","Codex approval_policy must be one of: untrusted, on-request, never.","Codex sandbox_mode must be one of: read-only, workspace-write, danger-full-access.","Orbyn does not edit &#96;x&#96; in the Codex profile.","The value for &#96;approval_policy&#96; is empty. Clear the key instead.","&#96;approval_policy&#96; is listed twice.","Nothing was written"]) assert.ok(val.includes(t), "validation: "+t);
+  const prev = frames.get("provider-codex-policy-preview");
+  for (const t of ["2 managed keys would change. Nothing is written yet.","Profile before","Profile after","Apply changes","Discard preview","MCP preserved","409 config_conflict","Approval policy","Sandbox mode"]) assert.ok(prev.includes(t), "preview: "+t);
+  const app = frames.get("provider-codex-policy-applied");
+  for (const t of ["Written · 2 changes","Snapshot written 22:36","Restore previous version","never","read-only","sha256:9b3f…4e2a"]) assert.ok(app.includes(t), "applied: "+t);
+  const res = frames.get("provider-codex-policy-restore");
+  for (const t of ["Restored the version from 22:31","expected_generation","No snapshot · nothing to restore","Restore the version from 22:31?","sha256:codex-9e4b","untrusted","read-only","4 managed keys changed back to the snapshot"]) assert.ok(res.includes(t), "restore: "+t);
+  const lock = frames.get("provider-codex-policy-locked");
+  for (const t of ["Locked by Codex admin requirements","never","read-only","config_locked","config_locks_unknown","config_read_only","Codex admin requirements exist but could not be read, so Orbyn cannot tell whether they lock these values. Edits are refused until they can be read. Nothing was changed.","Codex admin requirements lock &#96;approval_policy&#96;. Orbyn cannot change it here.","disabled"]) assert.ok(lock.includes(t), "locked: "+t);
+  const fb = frames.get("provider-codex-policy-fallback");
+  for (const t of ["Shared fallback · read-only","409 config_read_only","no ownership choice","disabled","Nothing was changed."]) assert.ok(fb.includes(t), "fallback: "+t);
+  const st = frames.get("provider-codex-policy-structured");
+  for (const t of ["The Codex profile sets &#96;approval_policy&#96; to a structured value Orbyn cannot edit. Edit it in the provider's own configuration.","Structured value","Locked by Codex config.toml","config_structured_value","Structured value","disabled"]) assert.ok(st.includes(t), "structured: "+t);
+  const em = frames.get("provider-codex-policy-empty");
+  for (const t of ["Not set","provider default","Profile exists","Editable"]) assert.ok(em.includes(t), "empty: "+t);
+  assert.ok(!em.includes("does not exist yet"));
+  const mi = frames.get("provider-codex-policy-missing");
+  for (const t of ["The profile does not exist yet; saving a value creates it.","expected_generation: \"absent\"","Profile exists","No","Not set","Editable"]) assert.ok(mi.includes(t), "missing: "+t);
+  const c1 = frames.get("provider-config");
+  for (const t of ["Approval policy (approval_policy)","Sandbox mode (sandbox_mode)","Approval policy</b>","Sandbox mode</b>"]) assert.ok(c1.includes(t), "provider-config refreshed: "+t);
+  assert.ok(frames.get("provider-config-ownership-isolated").includes("Approval policy (approval_policy)"));
+  const codexPointer = frames.get("provider-mcp-permissions");
+  assert.ok(codexPointer.includes("Config edits model, effort and Codex approval and sandbox permissions; MCP settings are preserved there, not edited."));
+  assert.ok(frames.get("provider-mcp-permissions-empty").includes("Config edits model, effort and Codex approval and sandbox permissions; MCP settings are preserved there, not edited."));
+  assert.ok(frames.get("provider-mcp-permissions-claude").includes("Config edits model and effort only; MCP and permission settings are preserved there, not edited."));
+  // prior-gap narrow frames
+  for (const id of ["crew-direct-failed-start-narrow","plugins-hub-error-narrow","plugins-detail-error-narrow"]) assert.match(frames.get(id), /class="app narrow"/, id);
+  const r16n = frames.get("crew-direct-failed-start-narrow");
+  for (const t of ["Not started · The message was not dispatched: The bot session could not be reached.","Delivery uncertain · The bot session did not confirm the run.","data-direct-failure=\"not-started\"","keyboard-focus.png","Local composer · same declined POST"]) assert.ok(r16n.includes(t), "r16 narrow: "+t);
+  const hubn = frames.get("plugins-hub-error-narrow");
+  for (const t of ["data-plugins-error=\"overview\"","Couldn't load plugins. The plugin service did not answer.","Retry","plugins-tab-count"]) assert.ok(hubn.includes(t), "hub narrow: "+t);
+  const detn = frames.get("plugins-detail-error-narrow");
+  for (const t of ["data-plugins-error=\"detail\"","Enable Snap Shot","disabled aria-disabled=\"true\" data-disabled=\"true\"","Snap Shot desktop capture requires the Orbyn desktop app"]) assert.ok(detn.includes(t), "detail narrow: "+t);
+  // G13
+  const g13 = frames.get("crew-g13-engine-warning");
+  for (const t of ["engine.warning","Engine warning","retired-model is not available, so this turn runs on fallback-model.","The engine reported a warning.","handoffAttempt","No fallback when unset","NoSilentModelSwap"]) assert.ok(g13.includes(t), "g13: "+t);
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /^# Orbyn Engineering · Pass 636$/m);
+  assert.match(brief, /^## Pass 636 · Round-27 design/m);
+  assert.match(brief, /396 Engineering frames/);
+  assert.match(brief, /24 frames are new and 9 existing frames are updated/);
+  assert.match(brief, /^## Pass 635 · /m);
+  for (const t of ["provider-codex-policy-edit","provider-codex-policy-validation","provider-codex-policy-preview","provider-codex-policy-applied","provider-codex-policy-restore","provider-codex-policy-locked","provider-codex-policy-fallback","provider-codex-policy-structured","provider-codex-policy-empty","provider-codex-policy-missing","provider-codex-policy-narrow","crew-direct-failed-start-narrow","plugins-hub-error-narrow","plugins-detail-error-narrow","crew-g13-engine-warning","MCP editing deferred","approval_policy","sandbox_mode","config_structured_value","config_locks_unknown","config_read_only","The profile does not exist yet; saving a value creates it.","W4 capability baseline","2.1.351","0.178.0","#3280","handoffAttempt","designs-pass636-addendum.md"]) assert.ok(brief.includes(t), "brief: "+t);
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  assert.equal(ids.length, 396);
+  for (const id of [...cfg, ...nar, "crew-direct-failed-start-narrow","plugins-hub-error-narrow","plugins-detail-error-narrow","crew-g13-engine-warning"]) assert.ok(ids.includes(id), "id: "+id);
+  for (const id of ["crew-g13-engine-warning-narrow","plugins-hub-error-narrow-x"]) assert.ok(!ids.includes(id), id);
 });
