@@ -20,13 +20,14 @@ The main gallery replaces the previous Engineering collection. The second volume
 
 ## Pass 631 · Round-22 design sync audit + landed gaps (composer controls, Config ownership, Plugins hub/Streaming Voice)
 
-Round 22 is **audit + Pass 631 frames only for real visible changes**. The audit (evidence/round22-design-sync-audit.md) checks rounds 15–21 against design coverage on main (Pass 629) and PR #1049 (Pass 630) and lists missing frames/states. **9 frames are new and 0 updated; every earlier id stays stable. 309 Engineering frames** (300 + 9). **Status: design-ahead/source-derived; W9/W10 Config ownership UI + captures pending; W2 legacy-selection retirement not landed as visible copy; Plugins Computer Use/MCP/Browser detail pages remain audit gaps.** Branch feat/pass-631-design-sync from cc66a00f; Draft PR base feat/pass-630-restore-context (stacked on #1049; retarget main after #1049 lands). Evidence: evidence/designs-pass631-addendum.md, evidence/round22-design-sync-audit.md.
+Round 22 is **audit + Pass 631 frames only for real visible changes**. The audit (evidence/round22-design-sync-audit.md) checks rounds 15–21 against design coverage on main (Pass 629) and PR #1049 (Pass 630) and lists missing frames/states. **13 frames are new and 3 updated; every earlier id stays stable. 313 Engineering frames** (300 + 13). **Status: design-ahead/source-derived; W9/W10 Config ownership UI + captures pending (W9 aligning to these frames); W2 legacy-selection effort-column changes reflected (Crew setup + Settings › Crew; W2 PR #3537 / 8392cbd2d, evidence round22-legacy-selection-retirement.md); Plugins Computer Use/MCP/Browser detail pages remain audit gaps.** Branch feat/pass-631-design-sync from cc66a00f; Draft PR base feat/pass-630-restore-context (stacked on #1049; retarget main after #1049 lands). Evidence: evidence/designs-pass631-addendum.md, evidence/round22-design-sync-audit.md.
 
 | Surface | New frames | Updated frames |
 |---|---|---|
-| Config ownership (W10 copy; W9 UI pending) | provider-config-ownership, provider-config-ownership-readonly, provider-config-ownership-narrow | — |
+| Config ownership (W10 copy; W9 UI pending) | provider-config-ownership, provider-config-ownership-readonly, provider-config-ownership-fallback, provider-config-ownership-isolated, provider-config-ownership-narrow | — |
 | Composer controls (main #3521 voice + #3531 Team/Solo) | crew-composer-controls, crew-composer-controls-narrow | — |
 | Plugins hub + Streaming Voice (main 0c79f1498, source-derived) | plugins-hub, plugins-hub-narrow, plugins-streaming-voice, plugins-streaming-voice-failed | — |
+| Legacy selection effort column (W2 Round-22; lead-visible copy) | crew-setup-unsupported, crew-settings-unsupported | crew-setup-needs-choice, crew-settings-needs-choice, crew-setup-narrow |
 
 ### Config ownership (Settings → Providers → Config ownership only; W10 copy, W9 UI pending)
 
@@ -37,8 +38,8 @@ Round 22 is **audit + Pass 631 frames only for real visible changes**. The audit
 - **Shared fallback read-only:** exact copy **This connection's own Codex home could not be isolated; this is the shared Codex config, so Orbyn will not edit it here to avoid changing other Codex connections.** 409 config_read_only.
 - **Isolated instance:** shared=false, no warning, editable; **This connection has its own isolated Codex home; edits here do not change the shared Codex config or other Codex connections.**
 - **Managed defaults (not locks):** **Codex admin requirements set new-thread defaults: model gpt-6-astra, reasoning effort high; explicit profile values override them, so these keys stay editable.**
-- **No local admin file:** **No local Codex admin requirements lock these values. Cloud-managed or macOS MDM requirements are not read by this service.**
-- **Frames:** provider-config-ownership (shared + per-key lock + managed defaults + isolated + no-local notes); provider-config-ownership-readonly (read-only locked + shared fallback + 409 refusal + disabled fields/controls); provider-config-ownership-narrow (420). Align DOM/copy with W9 when its UI lands; captures pending.
+- **No local admin file:** **No local Codex admin requirements lock these values. Cloud-managed or macOS MDM requirements are not read by this service.** (isolated/no-admin state; not shown alongside admin locks per W10/W9).
+- **Honest state combinations (W9 alignment):** W10 fields make these mutually exclusive — shared base + per-key lock + managed defaults (no isolated/no-local callout); isolated home + no-local note, editable; unreadable admin → read-only alert; shared fallback → fallback alert/read-only. Frames: provider-config-ownership (shared + per-key lock + managed defaults; no isolated/no-local callout); provider-config-ownership-isolated (isolated home + no-local note, editable; shared=false); provider-config-ownership-readonly (unreadable admin: read_only + locks_unknown + exact alert, plain facts Read-only Yes — edits are refused; all managed keys are non-editable / Locks Unknown — admin requirements exist but could not be read / Refusal 409 config_read_only; no ownership radio/Edit/Apply/Preview/Reset; disabled inputs; nothing written); provider-config-ownership-fallback (own Codex home could not be isolated; shared config read-only; exact fallback alert; 409 config_read_only; no ownership radio/controls; disabled inputs); provider-config-ownership-narrow (420 read-only). Shared warning is a warn callout; read-only/fallback are alert callouts. Hooks: .pw-ownership-shared, .pw-ownership-lock, .pw-ownership-readonly. W9 preview ids: provider-config-ownership, -readonly, -narrow (+ -fallback, -isolated if added). Align DOM/copy/captures when W9's stacked UI lands; W10 final strings may still change.
 
 ### Composer controls (main #3521 ComposerVoiceButton/tray + main #3531 Team/Solo toggle)
 
@@ -55,7 +56,17 @@ Round 22 is **audit + Pass 631 frames only for real visible changes**. The audit
 - **plugins-streaming-voice:** breadcrumb Plugins / Streaming Voice + Back to Plugins; Built-in badge; description **Always-available speech-to-Chief-of-Staff capture (built-in or OS-native).**; Enable Streaming Voice On; banner **Streaming Voice is always enable-able and decoupled from Computer Use (Beta) — talking to Chief of Staff works even when Computer Use is Off.**; Speech engine & readiness (Ready pill + Refresh status; Speech engine Built-in sherpa / OS-native; Ready Yes; Model installed Installed; Model name sherpa-onnx-streaming-zipformer-en; Listening Idle); Shortcut & capture behavior (Shortcut Option+Space + Save shortcut; Floating Voice Pill On; Spoken replies (OS TTS) Off; Include active window by default Off).
 - **plugins-streaming-voice-failed:** genuine failure: Check failed pill; Ready/Model installed Failed to load; Model name —; Listening Unavailable; error **Couldn’t check voice readiness.** + Retry; fix #3523 keeps the default mock at Ready and never Check failed; later success clears.
 - **Remaining audit gaps (not covered by this pass):** Computer Use, MCP, Connectors, Provider Plugins and Browser profiles detail pages; Add plugin dialog; loading/error/empty hub states; Settings destination; updating every existing composer-bearing frame for voice/Team-Solo; R16 queued-failed attachments; R19 usage pagination/EUR/Unavailable-$0/org reconciliation; S10 measured_zero; K8 scope-hint row; W2 legacy selection retirement; per-account favourites (not landed).
-- **Legacy selection (W2):** branch feat/crew-selection-legacy-retirement has background migration edits only (useLegacySelectionMigration.ts; CrewProjectSetup/CrewSettingsPage hook) with no visible copy/layout change yet; amend Pass 631 if W2 lands visible picker copy/state. Per-account favourites: not landed; deferred.
+### Legacy selection effort column (W2 visible changes; Crew setup + Settings › Crew only)
+
+- **Scope (W2):** visible changes only in Crew setup (CrewProjectSetup/CrewSetupRoleTable effort column) and Settings › Crew (CrewSettingsPage/CrewTemplateTable effort column); no provider-settings, Chief composer or new-chat picker changes; no layout/header/column changes; no new banner/empty state. CrewSettingsPage effort picks still PUT v2 immediately; CrewProjectSetup saves v2 on Save then re-reads the profile; safe legacy migration itself has no visible copy.
+- **1. Empty option and live labels:** when a bot has a v2 selection view (after safe legacy migration or existing v2/global record) or live v2 offered effort ids, the effort select’s empty option is **Provider default** (was legacy **Default**) and options are live advertised labels (e.g. Claude: Provider default, Low, Medium, High, Max, Ultracode; Codex: Provider default, Low, Medium, High, Extra high where offered) instead of the static six-label list. Frames: Researcher row shows Provider default; crew-setup-narrow effort options now Provider default, Low, Medium, High, Max, Ultracode.
+- **2. Saved unsupported effort:** a saved effort not offered by the live list shows **Extra high (unsupported)** (existing copy); option order is now **Provider default**, then **Extra high (unsupported)** (previously unsupported first, then Default). New frames: crew-setup-unsupported, crew-settings-unsupported (table shows Extra high (unsupported) + callout option order/fallback).
+- **3. Ambiguous legacy:** no visible copy change (“Choose effort/model” status; empty option “Choose effort”); added hover-only title **Saved legacy effort: Extra high** on the status — the only new string. Updated crew-setup-needs-choice/crew-settings-needs-choice.
+- **4. Compatibility fallback:** unchanged legacy six-label picker remains only when no v2 view exists and no live v2 offered ids — immediately after a model/provider switch before reload/save, when selection routes/models are unavailable, or engines whose effort option is engine-level non-“effort” (DeepSeek config:reasoning_effort); the six-label path is not fully removed.
+- **5. No other copy:** Crew settings picks PUT v2 immediately; Crew setup saves v2 on Save then re-reads profile; migration has no visible copy.
+- **Map:** crew-setup-needs-choice, crew-settings-needs-choice, crew-setup-narrow updated; crew-setup-unsupported, crew-settings-unsupported new; provider-role-defaults unchanged (provider settings not in scope). **W2 PR #3537 (8392cbd2d)** landed the branch; evidence round22-legacy-selection-retirement.md; QA browser checks on 8392cbd2d pending; amend only if a visible copy/label differs from W2 message. Per-account favourites not landed; deferred.
+
+
 
 ### Round-22 audit (evidence/round22-design-sync-audit.md)
 
@@ -65,10 +76,10 @@ Round 22 is **audit + Pass 631 frames only for real visible changes**. The audit
 
 ### Verification
 
-- python3 -B kit/build_eng.py: **Built 309 Engineering frames and four focused views.**
-- Inventory: 309 ids; crew-designs.html 147 (+2 composer), engineer-designs.html 309 (full; +9 incl. Plugins group + providers), engineer-designs-2.html 105 (+3 provider), crew-motion.html 31, engineering-phase-0.html 13.
-- npm test: 50 pass / 0 fail after Pass 631 test (title regexes allow Pass 631; Pass 630 ids >=300; Pass 631 ids 309).
-- Captures: 9 new frames x Light/Dark/Dim + narrowed set (16 narrow incl. 3 new); 0 overflow; PNGs in evidence/shots-p631/ (generated during Pass 631 verification).
+- python3 -B kit/build_eng.py: **Built 313 Engineering frames and four focused views.**
+- Inventory: 313 ids; crew-designs.html 149 (+2 composer, +2 legacy selection), engineer-designs.html 313 (full; +13 incl. Plugins group + providers + legacy selection), engineer-designs-2.html 107 (+5 provider: shared, readonly, fallback, isolated, narrow), crew-motion.html 31, engineering-phase-0.html 13.
+- npm test: 50 pass / 0 fail after Pass 631 test update (title regexes allow Pass 631; Pass 630 ids >=300; Pass 631 ids 313).
+- Captures: 14 frames x Light/Dark/Dim + 17 narrow frames x 3 (includes W2 amendment; 11 new + 3 updated); 0 overflow; 81 PNGs in evidence/shots-p631/.
 - Reduced motion: no new motion (existing dialog/disclosure only); Light/Dark/Dim + narrow reviewed for composer controls, Config ownership and Plugins hub/Streaming Voice.
 - Evidence: evidence/designs-pass631-addendum.md, evidence/round22-design-sync-audit.md; capture logs p631-sweep-*.txt / p631-narrow-*.txt.
 

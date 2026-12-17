@@ -1869,19 +1869,22 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         """Project Crew → Team tab when the service does not answer: reviewed copy names Disconnected, explains “Can’t reach the Orbyn service”, shows last activity from 10:41 and offers Check again. Offline has no button; unavailable sessions keep Retry. Last-known faces settle once and are never X-eyed; role-card faces stay static; reduced motion keeps them still. Light, Dark and Dim.""", team_disconnected)
 
     # ---------------------------------------------------------------- Crew setup and settings needs-choice selection (Pass 622)
-    def crew_choice_table(*, with_responsibility=True, width="840"):
+    def crew_choice_table(*, with_responsibility=True, width="840", mode="needs"):
         roles = [
-            ("chief", "Chief of Staff", "Coordinates work", "sonnet-4.6", "needs", False),
+            ("chief", "Chief of Staff", "Coordinates work", "sonnet-4.6", "needs" if mode == "needs" else "unsupported", False),
             ("builder", "Builder", "Implements changes", "Provider default · Codex", "High", True),
             ("reviewer", "Reviewer", "Reviews the diff", "Provider default · Claude SDK", "High", False),
-            ("researcher", "Researcher", "Finds supporting evidence", "Provider default · OpenCode", "Default", False),
+            ("researcher", "Researcher", "Finds supporting evidence", "Provider default · OpenCode", "Provider default", False),
         ]
         rows = ""
         for role, name, duty, model, effort, isolated in roles:
             if effort == "needs":
                 effort_cell = ("""<div class="effort-needs"><span class="cell-select"><span>Choose effort</span></span>"""
-                               """<span class="needs-choice" role="status">Choose effort/model</span>"""
-                               """<span class="effort-note">Legacy value: Extra high — not offered</span></div>""")
+                               """<span class="needs-choice" role="status" title="Saved legacy effort: Extra high">Choose effort/model</span>"""
+                               """<span class="effort-note">Legacy value: Extra high — not offered · hover title: Saved legacy effort: Extra high</span></div>""")
+            elif effort == "unsupported":
+                effort_cell = ("""<div class="effort-needs"><span class="cell-select"><span>Extra high (unsupported)</span></span>"""
+                               """<span class="effort-note">Saved effort not offered; select options: Provider default, Extra high (unsupported)</span></div>""")
             else:
                 effort_cell = f"""<span class="cell-select"><span>{effort}</span></span>"""
             iso = (f"""<span class="switch on" role="switch" aria-checked="true" aria-label="Isolated worktree for {name}"></span>"""
@@ -1897,7 +1900,7 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
                 f"""<th scope="col">Isolated</th><th scope="col">Enabled</th></tr></thead><tbody>{rows}</tbody></table></div>""")
 
     choice_callout = (
-        """<div class="callout"><b>Live offered effort options</b><p>For Chief of Staff, <code>sonnet-4.6</code> on Claude SDK offers Provider default, Low, Medium, High, Max and Ultracode. “Extra high” is not among them, so it shows as needs-choice instead of being silently remapped to High or Max. The effort control reads “Choose effort” with the “Choose effort/model” status, and choosing an offered value writes a v2 selection record and clears the status. A bot whose model disappeared from the live list reads “Provider default” with the same “Choose effort/model” status and blocks Save the same way. Ordinary legacy bots with no record keep the six-label picker and migration path.</p></div>"""
+        """<div class="callout"><b>Live offered effort options</b><p>For Chief of Staff, <code>sonnet-4.6</code> on Claude SDK offers Provider default, Low, Medium, High, Max and Ultracode. “Extra high” is not among them, so it shows as needs-choice instead of being silently remapped to High or Max. The effort control reads “Choose effort” with the “Choose effort/model” status, and choosing an offered value writes a v2 selection record and clears the status. A bot whose model disappeared from the live list reads “Provider default” with the same “Choose effort/model” status and blocks Save the same way. Safe legacy migration writes a v2 record for legacy-only bots (no visible copy). The unchanged six-label picker remains only as a compatibility fallback when there is no v2 view and no live v2 offered ids — immediately after a model/provider switch before reload/save, when selection routes/models are unavailable, or engines whose effort option is engine-level non-“effort” (such as DeepSeek config:reasoning_effort).</p></div>"""
     )
     choice_save_callout = (
         """<div class="callout warn"><b>Save is blocked naming the bot</b><p>Save team setup refuses while any enabled bot needs a choice and shows the inline alert “Choose effort/model for Chief of Staff before saving.” No profile write and no v2 record is saved until every blocked bot has a chosen value; a later save failure keeps the draft. Selecting a value saves after the profile save as a v2 record.</p></div>"""
@@ -1944,6 +1947,38 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
     add("Crew", "crew-settings-needs-choice", "Crew settings · Default roster needs-choice",
         """Crew settings with global scope: “Applying settings for All projects”, badge “Applies to projects using global defaults”, and the Default team template. Chief of Staff’s default-roster row shows the same needs-choice state — “Choose effort” + “Choose effort/model” status and legacy “Extra high” not offered; live offered ids are Provider default, Low, Medium, High, Max and Ultracode. Choosing a live effort immediately PUTs a v2 global default-roster record and clears the status; an unoffered value is refused with the service message instead of being dropped; a project override uses the project routes. Light, Dark and Dim.""",
         settings_choice)
+
+    unsupported_callout = (
+        """<div class="callout"><b>Saved effort not offered on the live list</b><p>A saved effort the live list does not offer stays visible as <code>Extra high (unsupported)</code> — it is never silently remapped or dropped. The select’s option order is now <b>Provider default</b>, then <b>Extra high (unsupported)</b> (previously unsupported first, then Default); choosing Provider default is the explicit way to clear it. The static six-label picker remains only as a compatibility fallback when there is no v2 view and no live v2 offered ids (immediately after a model/provider switch before reload/save, when selection routes/models are unavailable, or engines whose effort option is engine-level non-“effort” such as DeepSeek config:reasoning_effort).</p></div>"""
+    )
+    def choice_shell(table_html, callout_html="", error=""):
+        return (chat_nav(True, destination="crew-team", selected="crew-team")
+                + """<div class="workarea"><div class="team-bar"><span class="sub">Crew</span><span class="sep">/</span><span class="sub">Atlas</span><span class="sep">/</span><strong>Team setup</strong><span class="grow"></span><button type="button">Cancel</button></div>"""
+                + """<div class="team-setup-scroll"><div class="team-setup">"""
+                + """<div class="team-banner">""" + face("chief", "", 28, halo=True)
+                + """<div class="banner-copy"><b>Chief of Staff proposal</b><small>Detected Claude SDK, Codex and OpenCode on this device. Review the suggested roles for Atlas.</small></div>"""
+                + """<div class="banner-actions"><button type="button">Re-scan</button><button type="button" class="primary">Save team setup</button></div></div>"""
+                + """<div class="team-card"><div class="team-card-head"><h3>Team roles</h3><span class="grow"></span><button type="button">+ Add role</button></div>"""
+                + """<div class="team-goal"><b>Goal</b><span>Ship shared notification controls with keyboard access. Checks: tests, keyboard, docs.</span></div>"""
+                + error + table_html + """</div>""" + callout_html + unsupported_callout
+                + """<div class="controls">""" + link("Crew settings default roster", "crew-settings-needs-choice", "primary") + link("Crew setup needs-choice", "crew-setup-needs-choice") + """</div></div></div></div>""")
+    add("Crew", "crew-setup-unsupported", "Team setup · Saved effort not offered",
+        """Round-22 W2 legacy-selection retirement (visible effort-column changes; Crew setup + Settings › Crew only): a saved effort not offered by the live list shows “Extra high (unsupported)” (existing copy) and the select option order is now “Provider default” then “Extra high (unsupported)” (previously unsupported first, then Default); empty option is “Provider default” (was legacy “Default”); live advertised labels replace the static six-label list where a v2 view or live v2 offered ids exist; compatibility fallback remains only when neither exists (model/provider switch before reload/save, selection routes/models unavailable, engine-level non-effort engines like DeepSeek config:reasoning_effort). No layout/header/column changes; no new Save block claimed. Hover title on ambiguous legacy: Saved legacy effort: Extra high (on crew-setup-needs-choice). W2 branch not committed at build time; align/capture when hash lands.""",
+        choice_shell(crew_choice_table(mode="unsupported")))
+    settings_unsupported = (
+        chat_nav(True, destination="crew-team", selected="crew-team")
+        + """<div class="workarea"><div class="team-bar"><span class="sub">Crew</span><span class="sep">/</span><strong>Crew settings</strong><span class="grow"></span>""" + link("Back to Crew", "crew-team") + """</div>"""
+        + """<div class="team-setup-scroll"><div class="team-setup">"""
+        + """<p class="settings-sub">Set default team roles and behavior for new threads, or customize individual projects.</p>"""
+        + """<div class="settings-scope"><span>Applying settings for</span><span class="value">All projects</span><span class="pill good">Applies to projects using global defaults</span><span class="grow"></span><span>Choose a specific project to edit a per-project override</span></div>"""
+        + """<div class="team-card"><div class="team-card-head"><h3>Default team template</h3><span class="grow"></span><small class="provider-sub" style="margin:0">Global default roster · applies to projects using global defaults</small></div>"""
+        + crew_choice_table(with_responsibility=False, mode="unsupported")
+        + """</div>""" + unsupported_callout
+        + """<div class="controls">""" + link("Crew setup unsupported", "crew-setup-unsupported", "primary") + link("Crew settings needs-choice", "crew-settings-needs-choice") + """</div></div></div></div>"""
+    )
+    add("Crew", "crew-settings-unsupported", "Crew settings · Saved effort not offered",
+        """Round-22 W2 legacy-selection retirement (Settings › Crew Default team template, effort column only): saved effort not offered shows “Extra high (unsupported)”; option order “Provider default” then “Extra high (unsupported)”; empty option “Provider default” (was legacy “Default”); live advertised labels replace static six-label list where v2/live ids exist; compatibility fallback only when neither exists. No layout/header/column change; Crew settings still PUTs v2 immediately on effort pick (no copy). W2 branch not committed at build time; align/capture when hash lands.""",
+        settings_unsupported)
 
     crew_page("crew-progress-report-narrow", "Worker Explain · Progress report · narrow",
         """Narrow 420 px gap for the progress report: the Explain tabs scroll in one row, the Since previous checkpoint card stacks its sections, tool/file/check/blocker/plan rows wrap under their labels (no sideways scroll), the footer stays below, and the recorded timeline remains below the card. Same loaded-records-only derivation, boundary, counts and honest Unknown copy as the desktop frame; if anything does not fit it scrolls vertically only.""",

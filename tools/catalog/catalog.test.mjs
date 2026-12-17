@@ -1045,7 +1045,7 @@ test("Pass 622 syncs needs-choice, restore snapshot, queue ids and narrow gaps",
     assert.ok(setup.includes(text), text);
   }
   assert.match(setup, /<p class="field-error" role="alert">Choose effort\/model for Chief of Staff before saving\.<\/p>/);
-  assert.match(setup, /<span class="needs-choice" role="status">Choose effort\/model<\/span>/);
+  assert.match(setup, /<span class="needs-choice" role="status"[^>]*>Choose effort\/model<\/span>/);
   assert.match(setup, /<span class="cell-select"><span>Choose effort<\/span><\/span>/);
   assert.match(setup, /aria-label="Team roles"/);
 
@@ -1058,7 +1058,7 @@ test("Pass 622 syncs needs-choice, restore snapshot, queue ids and narrow gaps",
     "A project override uses the project selection routes instead", "Default mode for new threads"]) {
     assert.ok(settings.includes(text), text);
   }
-  assert.match(settings, /<span class="needs-choice" role="status">Choose effort\/model<\/span>/);
+  assert.match(settings, /<span class="needs-choice" role="status"[^>]*>Choose effort\/model<\/span>/);
   assert.match(settings, /aria-label="Team roles"/);
 
   // Narrow gaps: progress report and narrow setup card states.
@@ -2165,18 +2165,32 @@ test("Pass 631 adds Round-22 audit coverage: Config ownership, composer controls
   const own = frames.get("provider-config-ownership");
   for (const text of ["Codex · Config ownership · shared and admin-locked", "Shared Codex config", "This is the shared Codex config used by Codex connections without their own isolated home. Edits here can change those other connections.",
     "Codex admin requirements lock model. Orbyn cannot change it here.", "Locked by Codex admin requirements", "Shared config", "Isolated home",
-    "Codex admin requirements set new-thread defaults: model gpt-6-astra, reasoning effort high; explicit profile values override them, so these keys stay editable.",
-    "This connection has its own isolated Codex home; edits here do not change the shared Codex config or other Codex connections.",
-    "No local Codex admin requirements lock these values. Cloud-managed or macOS MDM requirements are not read by this service."]) assert.ok(own.includes(text), text);
+    "Codex admin requirements set new-thread defaults: model gpt-6-astra, reasoning effort high; explicit profile values override them, so these keys stay editable."]) assert.ok(own.includes(text), text);
   assert.ok(own.includes('value="gpt-6-mini" disabled'));
+  assert.ok(!own.includes("Isolated instance"));
+  assert.ok(!own.includes("No local Codex admin requirements lock these values."));
+  assert.ok(!own.includes("This connection's own Codex home could not be isolated"));
+  const iso = frames.get("provider-config-ownership-isolated");
+  for (const text of ["Codex · Config ownership · isolated home", "Isolated Codex home", "This connection has its own isolated Codex home; edits here do not change the shared Codex config or other Codex connections.",
+    "No local Codex admin requirements lock these values. Cloud-managed or macOS MDM requirements are not read by this service.", "Shared config", "No — this connection has its own isolated Codex home",
+    "Isolated home", "Yes — edits here do not change the shared Codex config", "Locks", "None reported", "Read-only", "No — unmanaged keys can be edited", "Preview changes", "Reset to Orbyn defaults"]) assert.ok(iso.includes(text), text);
+  assert.ok(!iso.includes("This is the shared Codex config used by Codex connections"));
   const ro = frames.get("provider-config-ownership-readonly");
   for (const text of ["Codex · Config ownership · read-only", "Codex admin requirements could not be read", "Codex admin requirements exist but could not be read, so Orbyn cannot tell whether they lock these values. Edits are refused until they can be read.",
-    "read_only=true; all keys editable=false", "locks_unknown=true", "409 config_read_only", "This connection's own Codex home could not be isolated; this is the shared Codex config, so Orbyn will not edit it here to avoid changing other Codex connections.",
-    "Preview changes", "Reset to Orbyn defaults", "No local Codex admin requirements lock these values."]) assert.ok(ro.includes(text), text);
-  assert.ok(ro.includes('class="primary" disabled>Preview changes'));
+    "pw-ownership-readonly", "Read-only", "Yes — edits are refused; all managed keys are non-editable", "Locks", "Unknown — admin requirements exist but could not be read", "409 config_read_only — nothing is written",
+    "no ownership choice, Edit, Apply, Preview or Reset", "nothing is written", "Admin defaults"]) assert.ok(ro.includes(text), text);
+  assert.ok(!ro.includes("Ownership is an explicit choice"));
+  assert.ok(!ro.includes("No local Codex admin requirements lock these values."));
+  const fb = frames.get("provider-config-ownership-fallback");
+  for (const text of ["Codex · Config ownership · shared fallback read-only", "Shared fallback · read-only", "This connection's own Codex home could not be isolated; this is the shared Codex config, so Orbyn will not edit it here to avoid changing other Codex connections.",
+    "pw-ownership-readonly", "Yes — this is the shared Codex config", "No — this connection's own Codex home could not be isolated", "Read-only", "Yes — edits are refused; all managed keys are non-editable", "409 config_read_only — nothing is written",
+    "no ownership choice, Edit, Apply, Preview or Reset", "nothing is written"]) assert.ok(fb.includes(text), text);
+  assert.ok(!fb.includes("Ownership is an explicit choice"));
+  assert.ok(!fb.includes("Isolated instance"));
   const roNarrow = frames.get("provider-config-ownership-narrow");
   assert.match(roNarrow, /class="app narrow"/);
   assert.ok(roNarrow.includes("Codex · Config ownership · narrow"));
+  assert.ok(roNarrow.includes("pw-ownership-readonly"));
 
   const comp = frames.get("crew-composer-controls");
   for (const text of ["Composer controls · Team/Solo + Streaming Voice", "Team mode · Streaming Voice ready", "Solo mode · Streaming Voice listening",
@@ -2213,8 +2227,8 @@ test("Pass 631 adds Round-22 audit coverage: Config ownership, composer controls
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
   assert.match(brief, /^# Orbyn Engineering · Pass 631$/m);
   assert.match(brief, /^## Pass 631 · Round-22 design sync audit \+ landed gaps \(composer controls, Config ownership, Plugins hub\/Streaming Voice\)$/m);
-  assert.match(brief, /309 Engineering frames/);
-  assert.match(brief, /9 frames are new and 0 updated/);
+  assert.match(brief, /313 Engineering frames/);
+  assert.match(brief, /13 frames are new and 3 updated/);
   assert.match(brief, /round22-design-sync-audit\.md/);
   assert.match(brief, /^## Pass 630 · /m);
   for (const text of ["provider-config-ownership", "provider-config-ownership-readonly", "provider-config-ownership-narrow", "crew-composer-controls", "crew-composer-controls-narrow",
@@ -2224,13 +2238,28 @@ test("Pass 631 adds Round-22 audit coverage: Config ownership, composer controls
     "This connection's own Codex home could not be isolated; this is the shared Codex config, so Orbyn will not edit it here to avoid changing other Codex connections.",
     "Chief of Staff with Project Crew delegation", "Talk to Chief of Staff (Option+Space)", "Streaming Voice capture", "Stop & send",
     "Manage built-in capabilities, experimental beta features, and installed extensions.", "sherpa-onnx-streaming-zipformer-en", "Couldn’t check voice readiness.",
-    "Computer Use, MCP, Connectors, Provider Plugins and Browser profiles detail pages", "Legacy selection (W2)", "per-account favourites", "G1", "G11"]) {
+    "Computer Use, MCP, Connectors, Provider Plugins and Browser profiles detail pages", "Legacy selection effort column", "Saved legacy effort: Extra high", "Extra high (unsupported)", "Provider default",
+    "crew-setup-unsupported", "crew-settings-unsupported", "crew-setup-narrow", "provider-config-ownership-isolated", "provider-config-ownership-fallback", "Honest state combinations", "W2 PR #3537", "8392cbd2d", "per-account favourites", "G1", "G11"]) {
     assert.ok(brief.includes(text), text);
   }
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 309);
+  assert.equal(ids.length, 313);
   for (const id of ["provider-config-ownership", "provider-config-ownership-readonly", "provider-config-ownership-narrow", "crew-composer-controls", "crew-composer-controls-narrow",
-    "plugins-hub", "plugins-hub-narrow", "plugins-streaming-voice", "plugins-streaming-voice-failed"]) assert.ok(ids.includes(id), id);
+    "plugins-hub", "plugins-hub-narrow", "plugins-streaming-voice", "plugins-streaming-voice-failed", "crew-setup-unsupported", "crew-settings-unsupported", "provider-config-ownership-fallback", "provider-config-ownership-isolated"]) assert.ok(ids.includes(id), id);
+  // W2 Round-22 legacy selection visible changes (Crew setup + Settings › Crew only).
+  const su = frames.get("crew-setup-unsupported");
+  for (const text of ["Extra high (unsupported)", "Provider default", "Saved effort not offered; select options: Provider default, Extra high (unsupported)", "option order is now", "compatibility fallback", "DeepSeek config:reasoning_effort"]) assert.ok(su.includes(text), text);
+  const ss = frames.get("crew-settings-unsupported");
+  for (const text of ["Crew settings · Saved effort not offered", "Extra high (unsupported)", "Provider default", "Default team template"]) assert.ok(ss.includes(text), text);
+  const sc = frames.get("crew-setup-needs-choice");
+  for (const text of ["title=\"Saved legacy effort: Extra high\"", "Provider default", "Choose effort/model", "Legacy value: Extra high — not offered"]) assert.ok(sc.includes(text), text);
+  assert.ok(!sc.includes(">Default<"));
+  const stc = frames.get("crew-settings-needs-choice");
+  for (const text of ["title=\"Saved legacy effort: Extra high\"", "Provider default", "Choose effort/model"]) assert.ok(stc.includes(text), text);
+  assert.ok(!stc.includes(">Default<"));
+  const sn = frames.get("crew-setup-narrow");
+  for (const text of ["<option>Provider default</option>", "<option>Max</option>", "<option>Ultracode</option>"]) assert.ok(sn.includes(text), text);
+  assert.ok(!sn.includes("<option>Default</option>"));
   for (const id of ["crew-restore-context", "crew-explain-restored", "crew-session-progress", "session-panel", "crew-compaction", "crew-skill-inventory", "usage-accounts", "crew-held-prompt", "crew-workflows-list", "bot-motion-assigned", "crew-bots", "provider-config", "provider-config-restored"]) assert.ok(frames.has(id), id);
   const crewGallery = readDesign("artifacts/crew-designs.html");
   for (const id of ["crew-composer-controls", "crew-composer-controls-narrow", "session-panel", "crew-restore-context"]) assert.ok(crewGallery.includes('id="' + id + '"'), id);

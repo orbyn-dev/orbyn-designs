@@ -86,6 +86,8 @@ crew-return-briefing
 crew-feature-health
 crew-setup-needs-choice
 crew-settings-needs-choice
+crew-setup-unsupported
+crew-settings-unsupported
 crew-setup-readiness
 crew-setup-readiness-recheck
 crew-setup-readiness-narrow
@@ -157,7 +159,9 @@ provider-config-restore-confirm
 provider-config-restore-errors
 provider-config-unsupported
 provider-config-ownership
+provider-config-ownership-isolated
 provider-config-ownership-readonly
+provider-config-ownership-fallback
 provider-config-ownership-narrow
 provider-executable
 provider-executable-missing

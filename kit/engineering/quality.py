@@ -132,7 +132,7 @@ def quality_frames(add, chat, chat_nav, panel, link, glyph, face, line, box, con
         ("crew-setup-narrow", "Team · Atlas", "Stack long role names above switches. Preserve one vertical scroll owner.",
          ''.join(f'<section class="setup-role"><header>{face(role)}<strong>{label}</strong></header>'
                  f'<label>Model<select aria-label="{label} model"><option>Codex · Default</option><option>Claude · Default</option></select></label>'
-                 f'<label>Effort<select aria-label="{label} effort"><option>Medium</option><option>High</option></select></label>'
+                 f'<label>Effort<select aria-label="{label} effort"><option>Provider default</option><option>Low</option><option>Medium</option><option>High</option><option>Max</option><option>Ultracode</option></select></label>'
                  + (f'<label>Isolated<input type="checkbox" role="switch" aria-label="Isolated worktree for {label}" checked></label>'
                     if role == "builder" else '<span>Read-only</span>')
                  + f'<label>Enabled<input type="checkbox" role="switch" aria-label="Enable {label}" checked></label></section>'
