@@ -36,7 +36,7 @@ def usage_frames(add, panel, link, glyph, face, line, box, controls, chat, icon)
         + """<tr><td><b>Codex</b></td><td>2 accounts · 1 model</td><td>4,200,000</td><td>USD Estimated $4.90</td><td>No caveat</td></tr>"""
         + """<tr><td><b>OpenCode</b></td><td>1 account · 1 model</td><td>1,100,000</td><td>USD Estimated $0.90</td><td>No caveat</td></tr>"""
         + """<tr><td><b>Grok</b></td><td>1 account · 1 model</td><td>900,000</td><td>USD Estimated $1.35</td><td>No caveat</td></tr>"""
-        + """<tr><td><b>Grok Build (Cursor)</b></td><td>1 account · 1 model</td><td>650,000</td><td>Unpriced 650,000 tokens</td><td>No caveat</td></tr>"""
+        + """<tr><td><b>Grok Build (Cursor)</b></td><td>1 account · 1 model</td><td>650,000</td><td>Unpriced 650,000 tokens · <b>$12.40 billed</b></td><td>No caveat</td></tr>"""
         + """<tr><td><b>Pi</b></td><td>1 account · 1 model</td><td>450,000</td><td>Unpriced 450,000 tokens</td><td>No caveat</td></tr>"""
         + """</tbody></table>"""
         + """<p class="provider-sub">App default mock (6 families · 8 accounts · USD · 0 coverage notes; every row No caveat; no fold). Estimated and Reported stay separate and are never added; Unpriced is never $0.00; currencies are never combined. Accounts are rendered only on Tokens (not Cost); top 4 accounts per family fold behind <b>Show all N accounts</b>. Rich states (EUR, reported, unknown, $0.00, Unavailable, Show all 5 accounts) are in usage-accounts; full section copy/DOM in W3 landed UI.</p>"""
@@ -72,8 +72,8 @@ def usage_frames(add, panel, link, glyph, face, line, box, controls, chat, icon)
         + """<p class="provider-sub">Measured from provider-reported request-level usage. This is not an estimate and it is never converted into spend.</p>"""
         + """<div class="stat-grid">"""
         + stat("Total tokens", """1,200""", """Measured · 1 request · input + output""")
-        + stat("Input", """1,000""", """Uncached 400 · cache read 600""")
-        + stat("Output", """200""", """Includes 50 reasoning tokens""")
+        + stat("Estimated cost", """$16.65""", """API estimate · some usage is unpriced""")
+        + stat("Account statement", """$12.40""", """Reported by provider""")
         + stat("Cache hit", """60%""", """Cache reads ÷ (uncached input + cache reads + cache writes)""")
         + """</div>"""
         + """<table class="data-table"><thead><tr><th scope="col">Layer</th><th scope="col">Tokens</th><th scope="col">Evidence</th></tr></thead><tbody>"""
@@ -212,26 +212,47 @@ def usage_frames(add, panel, link, glyph, face, line, box, controls, chat, icon)
     page("usage-limits-providers", "Usage · Limits · Other providers",
         """Limits for providers beyond Claude and Codex: OpenCode’s reported allowance, Antigravity quota where reported, and explicit Not reported, Unavailable or Unknown states for Pi, DeepSeek direct API and limited adapters.""", providers_limits, active="usage-limits")
 
-    # ---------------------------------------------------------------- Account billing (Pass 638 Round-31: W3 landed copy truth; org reporting not connected)
-    def billing_page(*, connected_zero=False):
+    # ---------------------------------------------------------------- Account billing (Pass 639 Round-32: W3 partial-read state; org reporting not connected)
+    def billing_page(*, state="absent"):
+        partial = state in {"partial_known", "partial_zero"}
+        connected = state in {"connected_zero", "partial_known", "partial_zero"}
+        summary_value = "Reported events" if state == "connected_zero" else ("Partial read" if partial else "Not connected")
+        local_window = "19 Nov – 18 Dec 2026" if partial else "1–31 Dec 2026"
         summary = (
             '<div class="summary-strip">'
-            + '<span>Account statement <b>' + ('Reported events' if connected_zero else 'Not connected') + '</b></span>'
-            + '<span>Local window <b>1–31 Dec 2026</b></span>'
+            + '<span>Account statement <b>' + summary_value + '</b></span>'
+            + '<span>Local window <b>' + local_window + '</b></span>'
             + '<span>Last refresh <b>11:58</b></span></div>'
         )
-        sub = """<p class="provider-sub">Account billing is the provider’s own reported charges for the selected window. It is separate from local estimates and is never added to them. Organization reporting is not connected.</p>"""
+        base_sub = "Account billing is the provider’s own reported charges for the selected window. It is separate from local estimates and is never added to them. "
+        if partial:
+            sub_text = base_sub + "Account read covers 13–18 Dec 2026 and does not cover the full selected window, so reported events are partial. Organization reporting is not connected."
+        else:
+            sub_text = base_sub + "Organization reporting is not connected."
+        sub = '<p class="provider-sub">' + sub_text + '</p>'
+        if state == "connected_zero":
+            account_card = stat("Account billing", "$0.00", "Provider-reported charges in this window; never added to local estimates")
+        elif state == "partial_known":
+            account_card = stat("Account billing", "$5.00", "Partial read (13–18 Dec 2026); reported events known so far; never added to local estimates")
+        elif state == "partial_zero":
+            account_card = stat("Account billing", "Partial read", "No reported events in the account read window (13–18 Dec 2026); a complete zero is not claimed")
+        else:
+            account_card = stat("Account billing", "Not connected", "No account statement in this window; organization reporting is not connected")
         cards = (
             '<div class="stat-grid">'
             + stat("Local measured", "1,200", "estimated cost $0.0020 · from request-level evidence, history and imports")
-            + (stat("Account billing", "$0.00", "Provider-reported charges in this window; never added to local estimates") if connected_zero else stat("Account billing", "Not connected", "No account statement in this window; organization reporting is not connected"))
+            + account_card
             + '</div>'
         )
-        statement_row = (
-            '<tr><td><b>Grok Build (Cursor) account statement</b></td><td><b>$0.00</b></td><td>' + tag("Reported", "reported") + ' Provider-reported charges in this window; shown separately and never added to local estimates.</td></tr>'
-            if connected_zero else
-            '<tr><td><b>Account statement</b></td><td>Not reported</td><td>' + tag("Not connected", "unavailable") + ' No provider account statement in this window.</td></tr>'
-        )
+        partial_cell = '<span class="tag unknown usage-tag usage-tag-unknown">Partial</span> Read 13–18 Dec 2026; selected window 19 Nov – 18 Dec 2026. Reported events are partial and never added to local estimates.'
+        if state == "connected_zero":
+            statement_row = '<tr><td><b>Grok Build (Cursor) account statement</b></td><td><b>$0.00</b></td><td>' + tag("Reported", "reported") + ' Provider-reported charges in this window; shown separately and never added to local estimates.</td></tr>'
+        elif state == "partial_known":
+            statement_row = '<tr><td><b>Grok Build (Cursor) account statement (partial)</b></td><td><b>$5.00</b></td><td>' + partial_cell + '</td></tr>'
+        elif state == "partial_zero":
+            statement_row = '<tr><td><b>Grok Build (Cursor) account statement (partial)</b></td><td><b>Not complete</b></td><td>' + partial_cell + '</td></tr>'
+        else:
+            statement_row = '<tr><td><b>Account statement</b></td><td>Not reported</td><td>' + tag("Not connected", "unavailable") + ' No provider account statement in this window.</td></tr>'
         table = (
             '<table class="data-table"><thead><tr><th scope="col">Row</th><th scope="col">Amount</th><th scope="col">Handling</th></tr></thead><tbody>'
             + '<tr><td><b>Local measured requests</b></td><td>$0.0020 <small>1,200 tokens</small></td><td>From this device, local history and imported devices. Estimated from the rate card; no reported charge in this window.</td></tr>'
@@ -246,9 +267,9 @@ def usage_frames(add, panel, link, glyph, face, line, box, controls, chat, icon)
         return summary + sub + cards + table + callouts + controls(("Cost", "usage-cost", "primary"), ("Usage overview", "usage-overview"))
 
     page("usage-billing", "Usage · Account billing",
-        """Pass 638 Round-31 aligned to W3 landed UsageBilling.tsx copy truth (branch audit/r31-usage-billing; no structural redesign; org reporting not connected). Absent/current state: summary Account statement · Not connected; Local window 1–31 Dec 2026; Last refresh 11:58; sub Account billing is the provider’s own reported charges for the selected window... Organization reporting is not connected.; cards Local measured 1,200 / Account billing Not connected; table Account statement Not reported + always-shown Organization reporting Not connected; never $0.00 for absent; callouts/wording exact; controls Cost/Usage overview. Connected-zero state shown in usage-billing-narrow. Old own-window, synced-window and delayed-data copy and unconditional org copy removed; org reporting explicitly not implemented/not connected. Packaged capture blocked until W1 bundle; W3 landed hash/PR follow-up.""", billing_page(connected_zero=False), active="usage-billing")
+        """Pass 639 Round-32 aligned to W3 partial-read copy (branch audit/r32-billing-followups; landed hash/PR pending): partial-read state main — read 13–18 Dec 2026, selected 19 Nov – 18 Dec 2026, known $5.00. Summary Account statement Partial read; Local window 19 Nov – 18 Dec 2026; Last refresh 11:58; sub with Account read covers 13–18 Dec 2026 and does not cover the full selected window, so reported events are partial. + Organization reporting is not connected.; cards Local measured 1,200 / Account billing $5.00 + note Partial read (13–18 Dec 2026); reported events known so far; never added to local estimates; table Grok Build (Cursor) account statement (partial) $5.00 [Partial] Read 13–18 Dec 2026; selected window 19 Nov – 18 Dec 2026. Reported events are partial and never added to local estimates.; Organization reporting Not connected; callouts/controls unchanged. Partial zero state (Partial read / Not complete / no $0.00) supported in code and noted; absent state strings unchanged from Pass 638 (not shown in the two frames; connected-zero in usage-billing-narrow; audit note/tests). No $0.00 for partial zero. Current f8d986f25/R31 billing baseline verified; W3 landed hash/tests pending.""", billing_page(state="partial_known"), active="usage-billing")
     page("usage-billing-narrow", "Usage · Account billing · narrow",
-        """Pass 638 Round-31 new narrow frame for W3 landed copy: connected-zero state — summary Account statement · Reported events; Local window 1–31 Dec 2026; Last refresh 11:58; Account billing card $0.00; table Grok Build (Cursor) account statement $0.00 [Reported]; Organization reporting Not connected [Not connected]; Local measured 1,200; exact sub/callouts/controls. No $0.00 for absent state (see usage-billing); no org total claimed; org strictly not connected. App responsive layout is the same component at narrow width; values wrap, no sideways scroll; Light/Dark/Dim.""", billing_page(connected_zero=True), narrow=True, active="usage-billing")
+        """Pass 639 Round-32 narrow connected-zero legacy state (no read metadata): summary Account statement Reported events; Local window 1–31 Dec 2026; Last refresh 11:58; sub without coverage sentence (legacy/no-read keeps Pass 638 behavior); Account billing card $0.00; table Grok Build (Cursor) account statement $0.00 [Reported] Provider-reported charges in this window; shown separately and never added to local estimates.; Organization reporting Not connected; Local measured 1,200; callouts/controls unchanged. Partial known state is usage-billing; partial-zero supported and never shows $0.00; absent strings unchanged from Pass 638.""", billing_page(state="connected_zero"), narrow=True, active="usage-billing")
 
     # ---------------------------------------------------------------- Coverage, partial history and unknown vs zero
     coverage = (
@@ -321,7 +342,7 @@ def usage_frames(add, panel, link, glyph, face, line, box, controls, chat, icon)
         + """<div class="usage-family"><div class="usage-family-head"><h3>Codex</h3><small>4,200,000 tokens · 2 accounts · 1 model</small></div><div class="usage-family-totals"><span>USD est <b>$4.90</b></span></div></div>"""
         + """<div class="usage-family"><div class="usage-family-head"><h3>OpenCode</h3><small>1,100,000 tokens · 1 account · 1 model</small></div><div class="usage-family-totals"><span>USD est <b>$0.90</b></span></div></div>"""
         + """<div class="usage-family"><div class="usage-family-head"><h3>Grok</h3><small>900,000 tokens · 1 account · 1 model</small></div><div class="usage-family-totals"><span>USD est <b>$1.35</b></span></div></div>"""
-        + """<div class="usage-family"><div class="usage-family-head"><h3>Grok Build (Cursor)</h3><small>650,000 tokens · 1 account · 1 model</small></div><div class="usage-family-totals"><span>Unpriced <b>650,000</b> tokens</span></div></div>"""
+        + """<div class="usage-family"><div class="usage-family-head"><h3>Grok Build (Cursor)</h3><small>650,000 tokens · 1 account · 1 model</small></div><div class="usage-family-totals"><span>Unpriced <b>650,000</b> tokens · <b>$5.00 billed · partial</b></span></div></div>"""
         + """<div class="usage-family"><div class="usage-family-head"><h3>Pi</h3><small>450,000 tokens · 1 account · 1 model</small></div><div class="usage-family-totals"><span>Unpriced <b>450,000</b> tokens</span></div></div>"""
         + """<p class="provider-sub">Default mock: 6 families · 8 accounts · USD · 0 coverage notes; every row No caveat; no fold. Rich states (EUR, reported, unknown, $0.00, Unavailable, Show all 5 accounts) are in usage-accounts. App narrow uses the existing .usage-table horizontal scroll for the Accounts table; overview keeps its compact rows.</p>"""
     )
@@ -329,6 +350,8 @@ def usage_frames(add, panel, link, glyph, face, line, box, controls, chat, icon)
         """<div class="summary-strip"><span>Window <b>8–14 Dec 2026</b></span><span>Last refresh <b>11:58</b></span></div>"""
         + """<div class="stat-grid">"""
         + stat("Total tokens", """1,200""", """Measured · 1 request""")
+        + stat("Estimated cost", """$16.65""", """API estimate · some usage is unpriced""")
+        + stat("Account statement", """$5.00""", """Partial read; reported events only""")
         + stat("Cache hit", """60%""", """Reads ÷ (uncached + reads + writes)""")
         + """</div>"""
         + """<div class="reading"><div class="reading-main"><b>Input</b><small>Uncached 400 · cache read 600 · cache write Unavailable (not reported)</small></div><div class="reading-value">1,000</div></div>"""

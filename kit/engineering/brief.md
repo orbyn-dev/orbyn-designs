@@ -1,4 +1,4 @@
-# Orbyn Engineering · Pass 638
+# Orbyn Engineering · Pass 639
 
 Design reference for the rebuilt desktop workspace. These are illustrative states, not a release or verification record. Open [the gallery](../../artifacts/engineer-designs.html), select a frame, and switch Light, Dark or Dim. Replay restarts the active motion example. Reduce motion and the operating system preference both disable movement. Links simulate navigation without sending data or performing operations.
 
@@ -17,6 +17,35 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Quick jump, tray and archive settings | launcher, tray and archive |
 | Separate Crew setup, activity and status hubs | crew-team, crew-setup and inbox |
 | Settings presets and specialist pages | preferences, project-settings and account |
+
+## Pass 639 · Round-32 design alignment (Maintenance no-channel + billing partial-read)
+
+Round 32 aligns the Maintenance no-channel build UI (W10 backend + W11 UI) and W3's billing partial-read/label changes. **6 existing frames are updated; earlier ids stay stable. 423 Engineering frames.** Branch feat/pass-639-round32 from design main 0dcf9410 (Pass 638 merged + #1058 capture follow-up). Evidence: evidence/designs-pass639-addendum.md.
+
+**Status:** aligned to W11 final Maintenance DOM/hooks (Draft PR #3633 head 21acdde30; browser-verified; QA WIP probe PASS; full web running), W10 expected API contract (no-channel build reports unconfigured:true + blocked_reason This build has no update channel.; legacy exact-copy fallback also handled), W3 in-progress r32-billing diff (partial-read billed_read; landed hash/PR pending), and W1 root cause/legacy behavior. Pass 638 follow-up #1058 state verified (design main 0dcf9410; 72 PNGs/24 frames/8 narrow; 15 refreshed; 57 tests; evidence §1-§19).
+
+| Frame | Change |
+|---|---|
+| update-unavailable, update-unavailable-narrow | W11 no-channel Maintenance: root data-update-state="unavailable"; App updates row Updates aren't set up for this build.; Version 0.1.0 · not checked yet + disabled Check for updates; muted note This build has no update channel. directly after Version; Update track Stable Current + Nightly both dimmed/disabled (radiogroup data-update-track="unavailable", rows data-track=stable/nightly aria-checked/aria-disabled/tabindex=-1; no Beta/Planned/banners); Background checks On disabled + note On; with no update channel no check runs and no update is offered.; no callout/error/Retry/up-to-date/Download/Restart. Existing Semantic VCS (sem) card + PluginAliasBanner (existing app chrome) omitted from frame and noted. |
+| usage-billing | Partial-read known $5.00: read 13–18 Dec 2026, selected 19 Nov – 18 Dec 2026; summary Account statement Partial read; Local window 19 Nov – 18 Dec 2026; sub Account read covers 13–18 Dec 2026 and does not cover the full selected window, so reported events are partial. Organization reporting is not connected.; card $5.00 with partial note; row Grok Build (Cursor) account statement (partial) $5.00 [Partial] handling; org Not connected; callouts/controls unchanged. Partial-zero state supported (Partial read / Not complete / no $0.00); absent strings unchanged from Pass 638. |
+| usage-billing-narrow | Connected-zero legacy state unchanged (no read metadata): Account statement Reported events; Local window 1–31 Dec 2026; sub without coverage sentence; card/row $0.00 [Reported]; org Not connected. |
+| usage-overview | Account statement third stat: $12.40, note Reported by provider (order Total tokens, Estimated cost, Account statement, Cache hit); Grok Build (Cursor) family row appends $12.40 billed. |
+| usage-overview-narrow | Partial Cursor: Account statement $5.00, note Partial read; reported events only; Grok Build (Cursor) family row appends $5.00 billed · partial; partial-zero maps to partial read in tests/audit. |
+
+**R32 files/copy:** W11 Maintenance.tsx/UpdateTrack.tsx/SettingRow.tsx/workspace.ts noUpdateChannel = app.unconfigured true OR blocked_reason/error exact no-channel copy; W10 fixes release.yml empty-string pubkey/endpoint (Some("") vs None) so API reports unconfigured:true + blocked_reason This build has no update channel.; W3 billed_read {since, until, fetched_at, complete} partial logic, UsageView Account statement stat/provider rows, usage-limits audit note only; W1 f8d986f25 pre-R32 packaged app currently shows error banner Couldn't check for updates. This build has no update channel. + Retry + 0.1.0 · up to date and no Updates aren't set up row — recorded honestly; R32 fix required for packaged no-channel state.
+
+**Not verified / follow-up:** W10/W3 final heads/PR/tests pending (Draft PR provisional; amend on delta); W11 section captures now in evidence/round32-shots/update-unavailable-section-*.png (App updates section visible; existing Semantic VCS (sem) card + PluginAliasBanner omitted from frame and noted); W11 full-page shots were top-only (App updates below fold); W1 run 50134558592 (f8d986f25, pre-R32) in progress; no W1 UI PNGs; signed/notarized/Gatekeeper/SmartScreen, two-signed-version update UI, live DeepSeek turn, Windows/macOS x64 clean-machine, final-run macOS artifact, production pin null remain blocked/follow-up.
+
+### Verification
+
+- python3 -B kit/build_eng.py -> Built 423 Engineering frames and four focused views.
+- npm test -> 58 pass / 0 fail after Pass 639 test (title regexes allow Pass 639; earlier ids >=; Pass 639 asserts update-unavailable/new DOM, usage-billing partial/connected-zero legacy, usage-overview labels/rows, brief/counts; Pass 638 assertions updated for R32 billing).
+- Captures: 6 changed frames x Light/Dark/Dim = 18 PNGs in evidence/shots-p639/ (0 overflow; 3 narrow = 9 PNGs; logs p639-all-*.txt); inspected update-unavailable/narrow, usage-billing/narrow, usage-overview/narrow.
+- Pass 638 follow-up evidence/PNG state verified (§1). Packaged captures: W1 control R31/R32 legacy; no final-run arm64 yet; no W1 UI PNGs.
+- No app code; ids stable; 423 frames; 57 -> 58 tests.
+
+Inspect: [Maintenance update unavailable](../artifacts/engineer-designs.html#update-unavailable), [billing partial](../artifacts/engineer-designs.html#usage-billing), [billing narrow](../artifacts/engineer-designs.html#usage-billing-narrow), [usage overview](../artifacts/engineer-designs.html#usage-overview), [usage overview narrow](../artifacts/engineer-designs.html#usage-overview-narrow).
+
 
 ## Pass 638 · Round-31 design verification (readiness/repair/update + usage-billing copy alignment)
 
