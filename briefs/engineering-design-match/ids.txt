@@ -156,6 +156,9 @@ provider-config-restored
 provider-config-restore-confirm
 provider-config-restore-errors
 provider-config-unsupported
+provider-config-ownership
+provider-config-ownership-readonly
+provider-config-ownership-narrow
 provider-executable
 provider-executable-missing
 provider-executable-conflict
@@ -237,6 +240,8 @@ crew-session-progress
 crew-session-progress-held
 crew-session-progress-absent
 crew-session-progress-narrow
+crew-composer-controls
+crew-composer-controls-narrow
 crew-plan-restored
 crew-plan-restore-notices
 crew-plan-restore-explain
@@ -262,6 +267,10 @@ crew-history
 crew-progress-report
 crew-timeline
 crew-progress-report-narrow
+plugins-hub
+plugins-hub-narrow
+plugins-streaming-voice
+plugins-streaming-voice-failed
 bot-motion-assigned
 bot-motion-reading
 bot-motion-building

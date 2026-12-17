@@ -1,4 +1,4 @@
-# Orbyn Engineering · Pass 630
+# Orbyn Engineering · Pass 631
 
 Design reference for the rebuilt desktop workspace. These are illustrative states, not a release or verification record. Open [the gallery](../../artifacts/engineer-designs.html), select a frame, and switch Light, Dark or Dim. Replay restarts the active motion example. Reduce motion and the operating system preference both disable movement. Links simulate navigation without sending data or performing operations.
 
@@ -17,6 +17,63 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Quick jump, tray and archive settings | launcher, tray and archive |
 | Separate Crew setup, activity and status hubs | crew-team, crew-setup and inbox |
 | Settings presets and specialist pages | preferences, project-settings and account |
+
+## Pass 631 · Round-22 design sync audit + landed gaps (composer controls, Config ownership, Plugins hub/Streaming Voice)
+
+Round 22 is **audit + Pass 631 frames only for real visible changes**. The audit (evidence/round22-design-sync-audit.md) checks rounds 15–21 against design coverage on main (Pass 629) and PR #1049 (Pass 630) and lists missing frames/states. **9 frames are new and 0 updated; every earlier id stays stable. 309 Engineering frames** (300 + 9). **Status: design-ahead/source-derived; W9/W10 Config ownership UI + captures pending; W2 legacy-selection retirement not landed as visible copy; Plugins Computer Use/MCP/Browser detail pages remain audit gaps.** Branch feat/pass-631-design-sync from cc66a00f; Draft PR base feat/pass-630-restore-context (stacked on #1049; retarget main after #1049 lands). Evidence: evidence/designs-pass631-addendum.md, evidence/round22-design-sync-audit.md.
+
+| Surface | New frames | Updated frames |
+|---|---|---|
+| Config ownership (W10 copy; W9 UI pending) | provider-config-ownership, provider-config-ownership-readonly, provider-config-ownership-narrow | — |
+| Composer controls (main #3521 voice + #3531 Team/Solo) | crew-composer-controls, crew-composer-controls-narrow | — |
+| Plugins hub + Streaming Voice (main 0c79f1498, source-derived) | plugins-hub, plugins-hub-narrow, plugins-streaming-voice, plugins-streaming-voice-failed | — |
+
+### Config ownership (Settings → Providers → Config ownership only; W10 copy, W9 UI pending)
+
+- **Scope:** W10 locked states; W9 owns UI/DOM/captures; placement Settings → Providers → Config ownership only — no connections or Crew setup visible change. New error 409 config_read_only; existing config_locked/config_locks_unknown.
+- **Shared warning:** shared=true, editing allowed; exact copy **This is the shared Codex config used by Codex connections without their own isolated home. Edits here can change those other connections.**
+- **Per-key admin lock:** editable=false, locked_value, locked_by **Codex admin requirements**; reason **Codex admin requirements lock model. Orbyn cannot change it here.** Model input disabled; effort editable; preview/reset never bypass locks.
+- **Read-only locked (unreadable/invalid admin file):** read_only=true, locks_unknown=true, all keys editable=false; exact reason **Codex admin requirements exist but could not be read, so Orbyn cannot tell whether they lock these values. Edits are refused until they can be read.** Preview/Reset disabled; nothing written; 409 config_read_only.
+- **Shared fallback read-only:** exact copy **This connection's own Codex home could not be isolated; this is the shared Codex config, so Orbyn will not edit it here to avoid changing other Codex connections.** 409 config_read_only.
+- **Isolated instance:** shared=false, no warning, editable; **This connection has its own isolated Codex home; edits here do not change the shared Codex config or other Codex connections.**
+- **Managed defaults (not locks):** **Codex admin requirements set new-thread defaults: model gpt-6-astra, reasoning effort high; explicit profile values override them, so these keys stay editable.**
+- **No local admin file:** **No local Codex admin requirements lock these values. Cloud-managed or macOS MDM requirements are not read by this service.**
+- **Frames:** provider-config-ownership (shared + per-key lock + managed defaults + isolated + no-local notes); provider-config-ownership-readonly (read-only locked + shared fallback + 409 refusal + disabled fields/controls); provider-config-ownership-narrow (420). Align DOM/copy with W9 when its UI lands; captures pending.
+
+### Composer controls (main #3521 ComposerVoiceButton/tray + main #3531 Team/Solo toggle)
+
+- **Source-derived from origin/main 0c79f1498:** ComposerVoiceButton + ComposerVoiceTray (web/src/features/voice/ui/ComposerVoiceControls.tsx) and ThreadModeToggle (web/src/features/thread/crew/mode/ThreadModeToggle.tsx). Closes audit gaps G3/G4 with a focused component reference; existing chat/crew-direct/session-panel frames still show the pre-control composer (updating every composer-bearing frame is a follow-up if lead wants full-surface sync).
+- **Team/Solo:** segmented control paired with the Chief face in the composer bar; role=tablist aria-label **Reply scope**; titles **Chief of Staff with Project Crew delegation** / **Direct chat with Chief of Staff only**; Team disabled title **Set up Crew for this project to use Team mode**; arrow keys move tabs and skip disabled Team; Solo selected when Team is unavailable.
+- **Voice button:** label **Talk to Chief of Staff**; title **Talk to Chief of Staff (Option+Space)** when ready; **Open the desktop app to use Streaming Voice** (no person key) or **Enable Streaming Voice in Plugins** (voice off) when disabled; active listening shows a stop square with aria-pressed=true.
+- **Tray:** role=status aria-label **Streaming Voice capture**; VAD dot, waveform, caption fallback **Listening for Chief of Staff…**, **Sending…**, service error text, or partial/final transcript; primary **Send** when idle/sendable or **Stop & send** while listening; **Dismiss**; nothing sent until Send or Stop & send; decoupled from Computer Use.
+- **Frames:** crew-composer-controls (Team ready, Solo listening + tray, voice/Team disabled, tray states), crew-composer-controls-narrow (420). Light/Dark/Dim; no new motion; W11/QA capture pending.
+
+### Plugins hub + Streaming Voice (main 0c79f1498, source-derived; remaining gaps noted)
+
+- **Source:** PluginsHubView.tsx, StreamingVoicePage.tsx, web/mock/api/plugins.ts, PluginDetailChrome.tsx.
+- **plugins-hub:** sidebar Plugins nav; Plugins title + **Manage built-in capabilities, experimental beta features, and installed extensions.**; Refresh, Add plugin; tabs All 14 / Built-in 6 / Beta 2 / Installed 6 + Filter plugins…; Built-in (Streaming Voice, Snap Shot, Browser & Page Checks, Semantic Code (sem), Code Mode (PTC), Devices & Simulators); Beta (Computer Use, Labs); Installed & External quick links (MCP Servers 2 configured, Connectors 2 installed, Provider Plugins 2 installed) + cards (GitHub, postgres-dev, Linear, OpenBot AG-UI, orbyn-skills, vercel-plugin); card badges/descriptions/toggles/On-Off/Configure-Open. plugins-hub-narrow (420).
+- **plugins-streaming-voice:** breadcrumb Plugins / Streaming Voice + Back to Plugins; Built-in badge; description **Always-available speech-to-Chief-of-Staff capture (built-in or OS-native).**; Enable Streaming Voice On; banner **Streaming Voice is always enable-able and decoupled from Computer Use (Beta) — talking to Chief of Staff works even when Computer Use is Off.**; Speech engine & readiness (Ready pill + Refresh status; Speech engine Built-in sherpa / OS-native; Ready Yes; Model installed Installed; Model name sherpa-onnx-streaming-zipformer-en; Listening Idle); Shortcut & capture behavior (Shortcut Option+Space + Save shortcut; Floating Voice Pill On; Spoken replies (OS TTS) Off; Include active window by default Off).
+- **plugins-streaming-voice-failed:** genuine failure: Check failed pill; Ready/Model installed Failed to load; Model name —; Listening Unavailable; error **Couldn’t check voice readiness.** + Retry; fix #3523 keeps the default mock at Ready and never Check failed; later success clears.
+- **Remaining audit gaps (not covered by this pass):** Computer Use, MCP, Connectors, Provider Plugins and Browser profiles detail pages; Add plugin dialog; loading/error/empty hub states; Settings destination; updating every existing composer-bearing frame for voice/Team-Solo; R16 queued-failed attachments; R19 usage pagination/EUR/Unavailable-$0/org reconciliation; S10 measured_zero; K8 scope-hint row; W2 legacy selection retirement; per-account favourites (not landed).
+- **Legacy selection (W2):** branch feat/crew-selection-legacy-retirement has background migration edits only (useLegacySelectionMigration.ts; CrewProjectSetup/CrewSettingsPage hook) with no visible copy/layout change yet; amend Pass 631 if W2 lands visible picker copy/state. Per-account favourites: not landed; deferred.
+
+### Round-22 audit (evidence/round22-design-sync-audit.md)
+
+- **Covered (rounds 15–21):** direct composer/quote/attachments (partial states noted), tool groups, checkpoint request/ack, job log, monitoring delivery, workflows, plan restore, crash-loop/held prompt, bot faces/motion (102 faces/30 loops; Pass 618/619 bot-motion-* + crew-bots; preview is dev-only), usage accounts (partial states), K5-a/K7-a/K3-a, compaction counts (crew-compaction; W9 Explain Compaction), K9-a and S10/S4 (Pass 630 on PR #1049 only; not main).
+- **Gaps found/closed/remaining:** G1 Pass 630 not on main (merge #1049); G2 Plugins UI — hub + Streaming Voice now covered (Pass 631), Computer Use/MCP/Browser detail + Add plugin/empty/error remain; G3/G4 composer voice/tray + Team/Solo closed by Pass 631 focused frames; G5 R16 attachments queued-failed/cap; G6 R19 usage Show older/EUR/Unavailable-$0/org reconciliation/coverage empty; G7 S10 measured_zero; G8 K8 scope-hint row (backend-only); G9 workflows a11y behavior-only; G10 bot faces matrix not a frame; G11 Round-22 Codex ownership (design-ahead covered here; W9 UI/captures pending), W2 legacy selection, per-account favourites, usage billing, K8 read, background selection pending.
+- **W9/W10/W2 status at Pass 631:** W10 copy/states received (this pass); W9 UI/captures not landed at build time; W2 background migration only; W3 usage billing/favourites not landed; QA confirmed no Round-22 visible copy as of 14:25.
+
+### Verification
+
+- python3 -B kit/build_eng.py: **Built 309 Engineering frames and four focused views.**
+- Inventory: 309 ids; crew-designs.html 147 (+2 composer), engineer-designs.html 309 (full; +9 incl. Plugins group + providers), engineer-designs-2.html 105 (+3 provider), crew-motion.html 31, engineering-phase-0.html 13.
+- npm test: 50 pass / 0 fail after Pass 631 test (title regexes allow Pass 631; Pass 630 ids >=300; Pass 631 ids 309).
+- Captures: 9 new frames x Light/Dark/Dim + narrowed set (16 narrow incl. 3 new); 0 overflow; PNGs in evidence/shots-p631/ (generated during Pass 631 verification).
+- Reduced motion: no new motion (existing dialog/disclosure only); Light/Dark/Dim + narrow reviewed for composer controls, Config ownership and Plugins hub/Streaming Voice.
+- Evidence: evidence/designs-pass631-addendum.md, evidence/round22-design-sync-audit.md; capture logs p631-sweep-*.txt / p631-narrow-*.txt.
+
+Inspect the new surfaces in [Composer controls](../../artifacts/crew-designs.html#crew-composer-controls), [Plugins hub](../../artifacts/engineer-designs.html#plugins-hub), [Streaming Voice](../../artifacts/engineer-designs.html#plugins-streaming-voice), [Config ownership](../../artifacts/engineer-designs-2.html#provider-config-ownership), and [Config ownership read-only](../../artifacts/engineer-designs-2.html#provider-config-ownership-readonly).
+
 
 ## Pass 630 · Round-21 K9-a Restore context + S10/S4 session progress
 

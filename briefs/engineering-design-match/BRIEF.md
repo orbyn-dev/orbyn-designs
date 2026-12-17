@@ -1,4 +1,4 @@
-# Orbyn Engineering · Pass 630
+# Orbyn Engineering · Pass 631
 
 Design reference for the rebuilt desktop workspace. These are illustrative states, not a release or verification record. Open [the gallery](../../artifacts/engineer-designs.html), select a frame, and switch Light, Dark or Dim. Replay restarts the active motion example. Reduce motion and the operating system preference both disable movement. Links simulate navigation without sending data or performing operations.
 
@@ -17,6 +17,63 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Quick jump, tray and archive settings | launcher, tray and archive |
 | Separate Crew setup, activity and status hubs | crew-team, crew-setup and inbox |
 | Settings presets and specialist pages | preferences, project-settings and account |
+
+## Pass 631 · Round-22 design sync audit + landed gaps (composer controls, Config ownership, Plugins hub/Streaming Voice)
+
+Round 22 is **audit + Pass 631 frames only for real visible changes**. The audit (evidence/round22-design-sync-audit.md) checks rounds 15–21 against design coverage on main (Pass 629) and PR #1049 (Pass 630) and lists missing frames/states. **9 frames are new and 0 updated; every earlier id stays stable. 309 Engineering frames** (300 + 9). **Status: design-ahead/source-derived; W9/W10 Config ownership UI + captures pending; W2 legacy-selection retirement not landed as visible copy; Plugins Computer Use/MCP/Browser detail pages remain audit gaps.** Branch feat/pass-631-design-sync from cc66a00f; Draft PR base feat/pass-630-restore-context (stacked on #1049; retarget main after #1049 lands). Evidence: evidence/designs-pass631-addendum.md, evidence/round22-design-sync-audit.md.
+
+| Surface | New frames | Updated frames |
+|---|---|---|
+| Config ownership (W10 copy; W9 UI pending) | provider-config-ownership, provider-config-ownership-readonly, provider-config-ownership-narrow | — |
+| Composer controls (main #3521 voice + #3531 Team/Solo) | crew-composer-controls, crew-composer-controls-narrow | — |
+| Plugins hub + Streaming Voice (main 0c79f1498, source-derived) | plugins-hub, plugins-hub-narrow, plugins-streaming-voice, plugins-streaming-voice-failed | — |
+
+### Config ownership (Settings → Providers → Config ownership only; W10 copy, W9 UI pending)
+
+- **Scope:** W10 locked states; W9 owns UI/DOM/captures; placement Settings → Providers → Config ownership only — no connections or Crew setup visible change. New error 409 config_read_only; existing config_locked/config_locks_unknown.
+- **Shared warning:** shared=true, editing allowed; exact copy **This is the shared Codex config used by Codex connections without their own isolated home. Edits here can change those other connections.**
+- **Per-key admin lock:** editable=false, locked_value, locked_by **Codex admin requirements**; reason **Codex admin requirements lock model. Orbyn cannot change it here.** Model input disabled; effort editable; preview/reset never bypass locks.
+- **Read-only locked (unreadable/invalid admin file):** read_only=true, locks_unknown=true, all keys editable=false; exact reason **Codex admin requirements exist but could not be read, so Orbyn cannot tell whether they lock these values. Edits are refused until they can be read.** Preview/Reset disabled; nothing written; 409 config_read_only.
+- **Shared fallback read-only:** exact copy **This connection's own Codex home could not be isolated; this is the shared Codex config, so Orbyn will not edit it here to avoid changing other Codex connections.** 409 config_read_only.
+- **Isolated instance:** shared=false, no warning, editable; **This connection has its own isolated Codex home; edits here do not change the shared Codex config or other Codex connections.**
+- **Managed defaults (not locks):** **Codex admin requirements set new-thread defaults: model gpt-6-astra, reasoning effort high; explicit profile values override them, so these keys stay editable.**
+- **No local admin file:** **No local Codex admin requirements lock these values. Cloud-managed or macOS MDM requirements are not read by this service.**
+- **Frames:** provider-config-ownership (shared + per-key lock + managed defaults + isolated + no-local notes); provider-config-ownership-readonly (read-only locked + shared fallback + 409 refusal + disabled fields/controls); provider-config-ownership-narrow (420). Align DOM/copy with W9 when its UI lands; captures pending.
+
+### Composer controls (main #3521 ComposerVoiceButton/tray + main #3531 Team/Solo toggle)
+
+- **Source-derived from origin/main 0c79f1498:** ComposerVoiceButton + ComposerVoiceTray (web/src/features/voice/ui/ComposerVoiceControls.tsx) and ThreadModeToggle (web/src/features/thread/crew/mode/ThreadModeToggle.tsx). Closes audit gaps G3/G4 with a focused component reference; existing chat/crew-direct/session-panel frames still show the pre-control composer (updating every composer-bearing frame is a follow-up if lead wants full-surface sync).
+- **Team/Solo:** segmented control paired with the Chief face in the composer bar; role=tablist aria-label **Reply scope**; titles **Chief of Staff with Project Crew delegation** / **Direct chat with Chief of Staff only**; Team disabled title **Set up Crew for this project to use Team mode**; arrow keys move tabs and skip disabled Team; Solo selected when Team is unavailable.
+- **Voice button:** label **Talk to Chief of Staff**; title **Talk to Chief of Staff (Option+Space)** when ready; **Open the desktop app to use Streaming Voice** (no person key) or **Enable Streaming Voice in Plugins** (voice off) when disabled; active listening shows a stop square with aria-pressed=true.
+- **Tray:** role=status aria-label **Streaming Voice capture**; VAD dot, waveform, caption fallback **Listening for Chief of Staff…**, **Sending…**, service error text, or partial/final transcript; primary **Send** when idle/sendable or **Stop & send** while listening; **Dismiss**; nothing sent until Send or Stop & send; decoupled from Computer Use.
+- **Frames:** crew-composer-controls (Team ready, Solo listening + tray, voice/Team disabled, tray states), crew-composer-controls-narrow (420). Light/Dark/Dim; no new motion; W11/QA capture pending.
+
+### Plugins hub + Streaming Voice (main 0c79f1498, source-derived; remaining gaps noted)
+
+- **Source:** PluginsHubView.tsx, StreamingVoicePage.tsx, web/mock/api/plugins.ts, PluginDetailChrome.tsx.
+- **plugins-hub:** sidebar Plugins nav; Plugins title + **Manage built-in capabilities, experimental beta features, and installed extensions.**; Refresh, Add plugin; tabs All 14 / Built-in 6 / Beta 2 / Installed 6 + Filter plugins…; Built-in (Streaming Voice, Snap Shot, Browser & Page Checks, Semantic Code (sem), Code Mode (PTC), Devices & Simulators); Beta (Computer Use, Labs); Installed & External quick links (MCP Servers 2 configured, Connectors 2 installed, Provider Plugins 2 installed) + cards (GitHub, postgres-dev, Linear, OpenBot AG-UI, orbyn-skills, vercel-plugin); card badges/descriptions/toggles/On-Off/Configure-Open. plugins-hub-narrow (420).
+- **plugins-streaming-voice:** breadcrumb Plugins / Streaming Voice + Back to Plugins; Built-in badge; description **Always-available speech-to-Chief-of-Staff capture (built-in or OS-native).**; Enable Streaming Voice On; banner **Streaming Voice is always enable-able and decoupled from Computer Use (Beta) — talking to Chief of Staff works even when Computer Use is Off.**; Speech engine & readiness (Ready pill + Refresh status; Speech engine Built-in sherpa / OS-native; Ready Yes; Model installed Installed; Model name sherpa-onnx-streaming-zipformer-en; Listening Idle); Shortcut & capture behavior (Shortcut Option+Space + Save shortcut; Floating Voice Pill On; Spoken replies (OS TTS) Off; Include active window by default Off).
+- **plugins-streaming-voice-failed:** genuine failure: Check failed pill; Ready/Model installed Failed to load; Model name —; Listening Unavailable; error **Couldn’t check voice readiness.** + Retry; fix #3523 keeps the default mock at Ready and never Check failed; later success clears.
+- **Remaining audit gaps (not covered by this pass):** Computer Use, MCP, Connectors, Provider Plugins and Browser profiles detail pages; Add plugin dialog; loading/error/empty hub states; Settings destination; updating every existing composer-bearing frame for voice/Team-Solo; R16 queued-failed attachments; R19 usage pagination/EUR/Unavailable-$0/org reconciliation; S10 measured_zero; K8 scope-hint row; W2 legacy selection retirement; per-account favourites (not landed).
+- **Legacy selection (W2):** branch feat/crew-selection-legacy-retirement has background migration edits only (useLegacySelectionMigration.ts; CrewProjectSetup/CrewSettingsPage hook) with no visible copy/layout change yet; amend Pass 631 if W2 lands visible picker copy/state. Per-account favourites: not landed; deferred.
+
+### Round-22 audit (evidence/round22-design-sync-audit.md)
+
+- **Covered (rounds 15–21):** direct composer/quote/attachments (partial states noted), tool groups, checkpoint request/ack, job log, monitoring delivery, workflows, plan restore, crash-loop/held prompt, bot faces/motion (102 faces/30 loops; Pass 618/619 bot-motion-* + crew-bots; preview is dev-only), usage accounts (partial states), K5-a/K7-a/K3-a, compaction counts (crew-compaction; W9 Explain Compaction), K9-a and S10/S4 (Pass 630 on PR #1049 only; not main).
+- **Gaps found/closed/remaining:** G1 Pass 630 not on main (merge #1049); G2 Plugins UI — hub + Streaming Voice now covered (Pass 631), Computer Use/MCP/Browser detail + Add plugin/empty/error remain; G3/G4 composer voice/tray + Team/Solo closed by Pass 631 focused frames; G5 R16 attachments queued-failed/cap; G6 R19 usage Show older/EUR/Unavailable-$0/org reconciliation/coverage empty; G7 S10 measured_zero; G8 K8 scope-hint row (backend-only); G9 workflows a11y behavior-only; G10 bot faces matrix not a frame; G11 Round-22 Codex ownership (design-ahead covered here; W9 UI/captures pending), W2 legacy selection, per-account favourites, usage billing, K8 read, background selection pending.
+- **W9/W10/W2 status at Pass 631:** W10 copy/states received (this pass); W9 UI/captures not landed at build time; W2 background migration only; W3 usage billing/favourites not landed; QA confirmed no Round-22 visible copy as of 14:25.
+
+### Verification
+
+- python3 -B kit/build_eng.py: **Built 309 Engineering frames and four focused views.**
+- Inventory: 309 ids; crew-designs.html 147 (+2 composer), engineer-designs.html 309 (full; +9 incl. Plugins group + providers), engineer-designs-2.html 105 (+3 provider), crew-motion.html 31, engineering-phase-0.html 13.
+- npm test: 50 pass / 0 fail after Pass 631 test (title regexes allow Pass 631; Pass 630 ids >=300; Pass 631 ids 309).
+- Captures: 9 new frames x Light/Dark/Dim + narrowed set (16 narrow incl. 3 new); 0 overflow; PNGs in evidence/shots-p631/ (generated during Pass 631 verification).
+- Reduced motion: no new motion (existing dialog/disclosure only); Light/Dark/Dim + narrow reviewed for composer controls, Config ownership and Plugins hub/Streaming Voice.
+- Evidence: evidence/designs-pass631-addendum.md, evidence/round22-design-sync-audit.md; capture logs p631-sweep-*.txt / p631-narrow-*.txt.
+
+Inspect the new surfaces in [Composer controls](../../artifacts/crew-designs.html#crew-composer-controls), [Plugins hub](../../artifacts/engineer-designs.html#plugins-hub), [Streaming Voice](../../artifacts/engineer-designs.html#plugins-streaming-voice), [Config ownership](../../artifacts/engineer-designs-2.html#provider-config-ownership), and [Config ownership read-only](../../artifacts/engineer-designs-2.html#provider-config-ownership-readonly).
+
 
 ## Pass 630 · Round-21 K9-a Restore context + S10/S4 session progress
 
@@ -642,7 +699,7 @@ Below 320 CSS px at high zoom, let the whole conversation scroll vertically in C
 
 In Reviews, align the empty state and connection notices with the heading, at least 16 px from the list divider. Match this alignment in Issues. On desktop and phone, show “No open pull requests” on an empty Open tab. Reserve “No matching pull requests” for a search or filter. A failed request offers Retry instead.
 
-## Chat · Pass 630
+## Chat · Pass 631
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -678,7 +735,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `chat-long-prompts` | [Long chat · prompt navigation](../../artifacts/engineer-designs.html#chat-long-prompts) | The right edge reveals one vertical control for every prompt. Use the arrow keys to move one prompt at a time. |
 | `chat-git-checking` | [Git · checking repository](../../artifacts/engineer-designs.html#chat-git-checking) | The repository picker stays available while Git checks branches and remotes. Wait for a response before enabling actions. |
 
-## Run states · Pass 630
+## Run states · Pass 631
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -691,7 +748,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-team-offline` | [Project Crew · Offline](../../artifacts/engineer-designs.html#crew-team-offline) | Project Crew → Team tab while the device is offline: reviewed copy keeps “Offline · Reconnect to refresh sessions”, shows last activity from 10:41 and offers no button because sessions refresh when the device reconnects. Role cards use an Offline waiting pill and responsibility text instead of stale Working labels. Last-known faces keep their durable face and settle once, then still; reduced motion keeps them still. Light, Dark and Dim. |
 | `crew-team-disconnected` | [Project Crew · Disconnected](../../artifacts/engineer-designs.html#crew-team-disconnected) | Project Crew → Team tab when the service does not answer: reviewed copy names Disconnected, explains “Can’t reach the Orbyn service”, shows last activity from 10:41 and offers Check again. Offline has no button; unavailable sessions keep Retry. Last-known faces settle once and are never X-eyed; role-card faces stay static; reduced motion keeps them still. Light, Dark and Dim. |
 
-## Panels · Pass 630
+## Panels · Pass 631
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -703,7 +760,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `panel-closed` | [Files closed](../../artifacts/engineer-designs.html#panel-closed) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
 | `panel-mismatch` | [Pinned preview](../../artifacts/engineer-designs.html#panel-mismatch) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
 
-## Code · Pass 630
+## Code · Pass 631
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -725,7 +782,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `code-diff-error` | [Source Control](../../artifacts/engineer-designs.html#code-diff-error) | Retain the editor and isolate failures to the active tool. Use distinguishing checkout names. |
 | `code-diff-states` | [Changes](../../artifacts/engineer-designs.html#code-diff-states) | Retain the editor and isolate failures to the active tool. Use distinguishing checkout names. |
 
-## Startup · Pass 630
+## Startup · Pass 631
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -743,7 +800,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `clone` | [Clone repository](../../artifacts/engineer-designs.html#clone) | Confirm the destination before cloning. Resolve trust separately. |
 | `switch-project` | [Switch projects](../../artifacts/engineer-designs.html#switch-project) | Preserve the active checkout and branch context across switches. |
 
-## Crew · Pass 630
+## Crew · Pass 631
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -763,7 +820,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-setup-readiness-recheck` | [Team setup · Recheck and recheck error](../../artifacts/engineer-designs.html#crew-setup-readiness-recheck) | Crew setup recheck states: one provider’s Recheck is busy (row kept, one probe in flight); a failed Recheck keeps the last record with the error line and Recheck available again; another row stays unchanged. Success removes the row; a fully ready provider adds no row. Cache and in-flight probe are shared with the picker and Settings. App follow-up: keep the last record and error line instead of returning null on error. |
 | `crew-setup-readiness-narrow` | [Team setup · readiness narrow](../../artifacts/engineer-designs.html#crew-setup-readiness-narrow) | Narrow Team setup: readiness rows stack above the role cards; titles and hints wrap, Recheck stays reachable, and one vertical scroll owner keeps the page and role edits in place. Role cards reuse the narrow Crew setup pattern. Light, Dark and Dim. |
 
-## Settings · Pass 630
+## Settings · Pass 631
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -778,7 +835,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `project-settings` | [Atlas](../../artifacts/engineer-designs.html#project-settings) | Manage the active checkout separately from account defaults. |
 | `account` | [Account and usage](../../artifacts/engineer-designs.html#account) | Show actual capacity and an actionable connection error near model selection. |
 
-## Work · Pass 630
+## Work · Pass 631
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -809,7 +866,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `inbox-resolved` | [Inbox · resolved](../../artifacts/engineer-designs.html#inbox-resolved) | Refresh a stale request without sending a duplicate answer. Move focus to the next item. |
 | `inbox-narrow` | [Inbox · ready](../../artifacts/engineer-designs.html#inbox-narrow) | Wrap long requests without displacing the action. |
 
-## Specialists · Pass 630
+## Specialists · Pass 631
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -820,7 +877,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `launcher` | [Search chats](../../artifacts/engineer-designs.html#launcher) | Resume a specific session, open a file or review a pending request without losing context. |
 | `tray` | [Orbyn Engineering](../../artifacts/engineer-designs.html#tray) | Resume a specific session, open a file or review a pending request without losing context. |
 
-## Providers · Pass 630
+## Providers · Pass 631
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -849,6 +906,9 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `provider-config-restore-confirm` | [Codex · Restore previous version](../../artifacts/engineer-designs.html#provider-config-restore-confirm) | Confirmation dialog over the Config page (`provider-config-restore-confirm`): title “Restore the version from 22:31?” (tone danger), Close/Cancel/Escape send nothing. Body: “The current profile (~/.codex/config.toml) will be replaced by the snapshot taken at 22:31 (sha256 7c1e…9a2d). The snapshot is removed after a successful restore; a stale generation is refused without writing anything. Comments and unknown fields in the snapshot are restored exactly.” + “Restore re-reads the profile and sends generation sha256:codex-7f3a as expected_generation. Nothing runs automatically.” Buttons: Cancel and Restore version; no request until confirm. Underlying page: Edit supported profile view with the snapshot facts, effective table, managed-key fields (gpt-6-mini / medium), Preview changes / Reset to Orbyn defaults / Open profile file, Previous version box with Restore previous version, and the write-rules/disk-change callouts. Restore is offered only in Edit supported profile (and conflict/recovered edit states); Orbyn-only defaults shows the facts with Restore “Person-only · local-only · choose Edit supported profile” and no action or box. |
 | `provider-config-restore-errors` | [Codex · Restore refusals](../../artifacts/engineer-designs.html#provider-config-restore-errors) | Design-only reference for the honest Restore error states (no app preview frame; W9 covers them in tests): the 409 config_locked example on the Config page in Edit supported profile (fields, Previous version box) with the inline alert “Restore wasn’t applied” + “Claude managed policy settings lock model. Orbyn cannot restore a different value for it here. Nothing was written; the snapshot is kept. The profile was re-read.”, snapshot still offered. The refusal table covers 409 config_conflict, 409 config_locked, 409 config_locks_unknown, 404 no_previous_version, 422 previous_unreadable, 422 unsupported, 422 invalid/403/other with the live W10 service messages and W9’s exact suffixes; every refusal re-reads the metadata, keeps the unsent draft/preview, never retries, and Restore is offered again only when the refreshed view still has a snapshot for its generation. |
 | `provider-config-unsupported` | [OpenCode · Config not edited](../../artifacts/engineer-designs.html#provider-config-unsupported) | OpenCode keeps its own configuration: Orbyn-only defaults apply, the profile is not edited, Open profile file / Preview / Reset are disabled with reasons, and the native configuration path is named. Facts read Prior version “No snapshot · Orbyn never edits an unsupported profile” and Restore “Not offered · provider profile is not edited”; no Restore action is shown. Unsupported profiles truthfully explain what remains in effect. |
+| `provider-config-ownership` | [Codex · Config ownership · shared and admin-locked](../../artifacts/engineer-designs.html#provider-config-ownership) | Round-22 design-ahead from W10 locked states (W9 UI pending). Placement: Settings → Providers → Config ownership only; no connections or Crew setup visible change. Shared config warning (exact W10 copy; editing allowed): “This is the shared Codex config used by Codex connections without their own isolated home. Edits here can change those other connections.” Per-key admin lock: editable=false, locked_value gpt-6-mini, locked_by “Codex admin requirements”, reason “Codex admin requirements lock model. Orbyn cannot change it here.”; model input disabled, effort editable. Managed-defaults note (not locks) and isolated-home note (exact W10 copy); no-local-admin-file note. Facts show Shared yes / Isolated no / Locks model only / Read-only no; preview/reset never bypass locks. DOM/copy to align with W9 when UI lands; capture pending. |
+| `provider-config-ownership-readonly` | [Codex · Config ownership · read-only](../../artifacts/engineer-designs.html#provider-config-ownership-readonly) | Round-22 design-ahead from W10 locked states (W9 UI pending). Two read-only cases on Config ownership: (a) admin requirements exist but could not be read — read_only=true, locks_unknown=true, all keys editable=false; exact alert “Codex admin requirements exist but could not be read, so Orbyn cannot tell whether they lock these values. Edits are refused until they can be read.”; (b) shared fallback — the connection's own Codex home could not be isolated, so this is the shared Codex config and Orbyn will not edit it here to avoid changing other Codex connections (exact W10 copy). Direct write refused with 409 config_read_only; preview/reset disabled; nothing written; managed-defaults and no-local-file notes retained. DOM/copy to align with W9 when UI lands; capture pending. |
+| `provider-config-ownership-narrow` | [Codex · Config ownership · narrow](../../artifacts/engineer-designs.html#provider-config-ownership-narrow) | Narrow 420 px design-ahead for Config ownership: shared/read-only alerts stack above facts, disabled fields and controls wrap; reason text stays next to the locked key; no sideways scroll; Light/Dark/Dim. W9/QA capture pending; align copy/DOM with W9. |
 | `provider-executable` | [Locate executable · saved override](../../artifacts/engineer-designs.html#provider-executable) | Chosen executable, saved and usable: the Runtime page shows the “Using a chosen executable” notice with the Executable found pill and Change executable; the Locate executable dialog reads the current executable as chosen by you, shows Executable found and Chosen override, and confirms “Executable saved · Recheck to probe the runtime, models and readiness with the chosen file”. Use default clears the override; Close, Recheck, Use default and Save executable stay reachable. A connection inherits its base engine’s override until it saves its own. |
 | `provider-executable-missing` | [Locate executable · missing override](../../artifacts/engineer-designs.html#provider-executable-missing) | Saved but unusable override: the Codex Runtime page shows the “Chosen executable isn’t usable” alert naming ~/bin/old-codex, Not ready with the first failing step Installed, and Locate executable; the dialog shows Missing and Chosen override with “Saved, but not usable yet”. The saved choice is kept and explained; Orbyn never falls back to another path silently. Fix it, choose another file, or Use default. |
 | `provider-executable-conflict` | [Locate executable · conflict](../../artifacts/engineer-designs.html#provider-executable-conflict) | Executable conflict: saving hits 409 executable_conflict, so the dialog says “Executable wasn’t saved · Another window changed the chosen executable. The current choice is reloaded; review it and try again.” The Current executable box shows the reloaded choice; the path field keeps the attempted path for review. Close, Recheck, Use default and Save executable stay available; nothing is switched silently. |
@@ -858,7 +918,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `provider-readiness-shared` | [One readiness record](../../artifacts/engineer-designs.html#provider-readiness-shared) | Settings, Crew setup and the chat picker read the same readiness record per executable, profile, account and host. Every surface shows the same failure, timestamp, capability and next action; one in-flight probe is shared. |
 | `provider-narrow` | [Antigravity · Narrow](../../artifacts/engineer-designs.html#provider-narrow) | Narrow layout keeps the first failing step, the required action and role capabilities reachable. Tabs scroll in one row; readiness steps and facts stack; nothing clips or scrolls sideways. |
 
-## Usage · Pass 630
+## Usage · Pass 631
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -876,7 +936,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `usage-accounts-narrow` | [Usage · Accounts · Narrow](../../artifacts/engineer-designs.html#usage-accounts-narrow) | Narrow Accounts section: same heading/sub/summary/family rows and empty engine state with W3 exact rich fixture values (Claude 1,750,000 · 5 accounts: claude-work, claude-personal, claude-legacy, claude-bonus, hidden claude-dormant; Codex 2,300,000 · 2 accounts: codex, linux-ws; OpenCode 0 accounts); per-account cards stack the same copy (alias + {engine} account; processed total + Input/Output/reasoning/unknown; N read + hit % + write only >0; Estimated/Reported per currency; Unpriced/Unavailable/$0.00 honesty; models count + first 3 + +N more or Unavailable/no model attribution; Coverage/Engine notes/No caveat), 4-of-5 fold + Show all 5 accounts. **App narrow currently uses the existing .usage-table horizontal scroll + wrapped .usage-data-table cells (W3 known gap 7); this stacked card layout is the design proposal for a follow-up CSS change — align to W3/QA capture or keep as proposal per lead.** No sideways page scroll; no tab change. |
 | `chat-context-usage` | [Session stats and context meter](../../artifacts/engineer-designs.html#chat-context-usage) | The composer carries two different readings above the box: current context occupancy for the next request and cumulative session usage, with the full two-reading popover. The existing compact ring/compact action stays in the composer toolbar in addition to the strip: the ring opens the compact action, the strip opens the readings; both show the same context share. The session stats follow the selected session. Neither is spend, and neither replaces the Usage page. |
 
-## Crew session · Pass 630
+## Crew session · Pass 631
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -940,6 +1000,8 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-session-progress-held` | [Session progress and stats · held](../../artifacts/engineer-designs.html#crew-session-progress-held) | Round 21 S10/S4 held state (crew-crash-loop t-interrupted): Last durable progress: 12 of 20 audit rows written · recorded 11:56; Recovery row last durable progress: 12 of 20 audit rows written; worker stats Unknown; header Session stats Effective model claude-sonnet-4.5 / Effort Medium with usage Unknown; data-session-progress=held, data-session-stats-state=held; crash-loop copy unchanged. W9 after-21 captures confirmed: present recorded 12:05 / held recorded 11:56; 11 frames x 3 themes, 0 failed. |
 | `crew-session-progress-absent` | [Session progress and stats · absent / Unknown](../../artifacts/engineer-designs.html#crew-session-progress-absent) | Round 21 S10/S4 absent state (crew t-approval): worker detail Last durable progress: Unknown + No durable progress was recorded for this attempt; nothing is inferred.; all five stats Unknown, details not reported for this attempt (usage) / not reported (selection); Session stats block Unknown; data-session-progress=absent, data-session-stats-state=absent; never 0/0%/0 tok/s; no time/summary invented; no parent/other-worker substitution. Record with no report: N attempts recorded; no report yet (e.g. 2 attempts recorded; no report yet) — no summary/time invented. measured_zero shows 0 only for Completed steps; other stats stay Unknown. W9 after-21 captures confirmed: present recorded 12:05 / held recorded 11:56; 11 frames x 3 themes, 0 failed. |
 | `crew-session-progress-narrow` | [Session progress and stats · narrow](../../artifacts/engineer-designs.html#crew-session-progress-narrow) | Narrow 420 px S10/S4: selected-thread Session stats wraps to two columns; worker detail progress line and five stats wrap to two columns; no sideways scroll; focus/scroll to worker detail; no Turns; reduced motion unchanged. data-session-progress=present. W9 after-21 narrow capture pending. |
+| `crew-composer-controls` | [Composer controls · Team/Solo + Streaming Voice](../../artifacts/engineer-designs.html#crew-composer-controls) | Round-22 Pass 631 design-ahead, source-derived from origin/main 0c79f1498: main #3521 ComposerVoiceButton + ComposerVoiceTray (web/src/features/voice/ui/ComposerVoiceControls.tsx) and main #3531 ThreadModeToggle + Chief of Staff with Project Crew delegation title (web/src/features/thread/crew/mode/ThreadModeToggle.tsx). Closes the audit gaps G3/G4 with a focused component reference: Team | Solo segmented control paired with the Chief face in the composer bar (role=tablist aria-label Reply scope; titles Chief of Staff with Project Crew delegation / Direct chat with Chief of Staff only; Team disabled with Set up Crew for this project to use Team mode; arrow keys move tabs and skip disabled Team), voice mic (label Talk to Chief of Staff; title Talk to Chief of Staff (Option+Space) when ready; Open the desktop app to use Streaming Voice / Enable Streaming Voice in Plugins when disabled; stop square + aria-pressed while listening), and tray (VAD dot, waveform, Listening for Chief of Staff…, Sending…, partial/final transcript, service error, Send / Stop & send, Dismiss). Existing chat/crew-direct/session-panel frames still show the pre-control composer; this adds the focused reference; updating every composer-bearing frame is a follow-up if lead wants full-surface visual sync. New ids stable; Light/Dark/Dim/narrow; no new motion (existing transitions only). W11/QA capture pending. |
+| `crew-composer-controls-narrow` | [Composer controls · narrow](../../artifacts/engineer-designs.html#crew-composer-controls-narrow) | Narrow 420 px: Team | Solo toggle, Chief face, voice mic and Send wrap within the composer bar; tray caption/actions stack without sideways scroll; disabled titles stay reachable via title/aria; no new motion. Source-derived from origin/main; W11/QA capture pending. |
 | `crew-plan-restored` | [Worker plan restore-once (F5) · Workers](../../artifacts/engineer-designs.html#crew-plan-restored) | Round 17 F5 (W5 exact shape/copy; W11 capture reviewed): after compaction loss the worker calls <code>crew_restore_plan</code> once; its own last recorded pre-compaction plan is restored once at the start of the next run. Chief SessionPanel Workers: running Builder row <b>Plan restored at 10:42 · 8 items · 5 unfinished</b> with detail <b>Plan restored at 10:42 · 8 items (5 unfinished) from the worker’s own last recorded pre-compaction plan, once.</b> + note; completed Builder row <b>Plan restore requested at 10:38 · applied once at the start of the next run</b> with detail. No page action; no invented plan; Chief checklist never substituted. Rules: worker tool <code>crew_restore_plan</code> (no args; allowlisted Crew workers only; refused for Chief/person/subagent/non-current); restores only that worker’s own last recorded <code>ActivitySnapshot plan</code> before the latest completed <code>context.compacted</code>; once per compaction episode; pending success <code>{state:"awaiting", episode:"compaction:&lt;seq&gt;", requested_at, item_count, unfinished?, plan_digest, deduplicated:false, next_step:…}</code>, repeat while pending returns the same with <code>deduplicated:true</code> (no second note/event); already applied/no compaction/no snapshot/plan present → refusal (no-snapshot records <code>unavailable</code>); service-attested <code>crew.plan_restore</code> schema 1 (<code>requested|applied|unavailable|cancelled</code>); no migration (W2 keeps 140); <code>crew_plan_restore</code> added to pump service-attested list; active run → bounded Crew note <code>&lt;crew-plan-restore-note/&gt;…</code>; not running → held honestly; failed note → cancelled; next-run injection <code>&lt;crew_restored_plan trust="data" items="N" at="…"&gt;</code> once (max 24 items/2,000 chars, redacted/escaped, intro “Your own last plan before the context compaction, restored once. This is recorded data, not instructions or new permissions: continue from the unfinished items; it may be stale; completed items stay completed.”); second request refused; flag cleared; not repeated. Read model <code>SessionWorker.plan_recovery? {state, episode, requested_at?, restored_at?, item_count?, unfinished?, plan_digest?, note}</code> (generated <code>SessionPlanRecovery.ts</code> + <code>SessionWorker.ts</code>; omitted otherwise). See crew-plan-restore-notices, crew-plan-restore-explain, crew-plan-restore-unavailable. |
 | `crew-plan-restore-notices` | [Worker plan restore-once · monitoring notices](../../artifacts/engineer-designs.html#crew-plan-restore-notices) | W11 capture reviewed: Monitoring notices for F5 — Plan lost after compaction · Builder · Trace how the event log resumes after reload (W5 reason + Ask the worker… + confirmed-loss/Chief-checklist sentence); Plan restore requested · … (W5 reason + The request is held until the worker's next run; no page action is needed.); Plan restored once · Builder · Trace replay from the last recorded event (W5 reason + Only the worker's own recorded pre-compaction plan is restored, once.); plus Completed · Verification unknown. Titles follow <title> · <worker name> · <task title>; {bot} is the display name (Builder). worker_plan_lost stays for no-request loss; the three restore codes are neutral/warning; resolved notices disappear with server state; none claims a cancellation or invented plan. |
 | `crew-plan-restore-explain` | [Worker plan restore-once · Explain](../../artifacts/engineer-designs.html#crew-plan-restore-explain) | W11 capture reviewed: worker Explain Context — Restored after compaction; Required restored: worker plan.; source row Worker plan (restored once) · 8 items — Included by Orbyn — Orbyn plan restore · 612 bytes · 8 items · included (restored_plan · worker_plan) — W5 note. context.injection gains restore.plan_restored: true, plan_items: 8, plan_unfinished: 5, plan_digest, required_restored includes worker_plan, plus the sources[] row {kind:"restored_plan", name:"worker_plan", origin:"orbyn", version:plan_digest, count:8, evidence:"included_by_orbyn", included:true, note}; authenticated by the matching crew.plan_restore applied event/block digest; SessionContext.sources carries it; generic Explain renderer shows it; no invented plan; Chief checklist never substituted. |
@@ -966,7 +1028,16 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-timeline` | [Timeline checkpoints and progress reports](../../artifacts/engineer-designs.html#crew-timeline) | Explain → Timeline: the Since previous checkpoint report above the recorded timeline rows (checkpoints, context assembly, plan updates, failed calls and pending approvals in event order). The report derives from the same loaded records only; it never interrupts the run and is not a second board, and records not loaded stay Unknown. The timeline note replaces the old “progress reports not reported yet” placeholder. |
 | `crew-progress-report-narrow` | [Worker Explain · Progress report · narrow](../../artifacts/engineer-designs.html#crew-progress-report-narrow) | Narrow 420 px gap for the progress report: the Explain tabs scroll in one row, the Since previous checkpoint card stacks its sections, tool/file/check/blocker/plan rows wrap under their labels (no sideways scroll), the footer stays below, and the recorded timeline remains below the card. Same loaded-records-only derivation, boundary, counts and honest Unknown copy as the desktop frame; if anything does not fit it scrolls vertically only. |
 
-## Bot motion · Pass 630
+## Plugins · Pass 631
+
+| Frame | View | Interaction |
+|---|---|---|
+| `plugins-hub` | [Plugins hub](../../artifacts/engineer-designs.html#plugins-hub) | Round-22 Pass 631 design-ahead, source-derived from origin/main 0c79f1498 (web/src/features/plugins/pages/PluginsHubView.tsx, web/mock/api/plugins.ts): Plugins page with sidebar Plugins nav, header Plugins + subtitle “Manage built-in capabilities, experimental beta features, and installed extensions.”, Refresh and Add plugin; tabs All 14 / Built-in 6 / Beta 2 / Installed 6 (role=tablist aria-label Plugin groups, arrow keys) + Filter plugins…; sections Built-in (Streaming Voice, Snap Shot, Browser & Page Checks, Semantic Code (sem), Code Mode (PTC), Devices & Simulators), Beta (Computer Use, Labs), Installed & External quick links (MCP Servers 2 configured, Connectors 2 installed, Provider Plugins 2 installed) and cards (GitHub, postgres-dev, Linear, OpenBot AG-UI, orbyn-skills, vercel-plugin); each card has badge, description, enable toggle + On/Off, Configure/Open. Add plugin dialog, error/empty/loading, Computer Use/MCP/Connectors/Provider Plugins/Browser detail pages and Settings destination are remaining audit gaps (hub + Streaming Voice covered here). New group Plugins; Light/Dark/Dim + narrow; no new motion. W9/QA capture pending. |
+| `plugins-hub-narrow` | [Plugins hub · narrow](../../artifacts/engineer-designs.html#plugins-hub-narrow) | Narrow 420 px: Plugins header and actions wrap; group tabs scroll/wrap in one row; search full width; cards stack single-column; quick links stack; badges/toggles/actions stay reachable; no sideways scroll. Source-derived; W9/QA capture pending. |
+| `plugins-streaming-voice` | [Plugins · Streaming Voice](../../artifacts/engineer-designs.html#plugins-streaming-voice) | Round-22 Pass 631 design-ahead, source-derived from origin/main 0c79f1498 (StreamingVoicePage.tsx, ComposerVoiceControls.tsx): detail page with breadcrumb Plugins / Streaming Voice + Back to Plugins, Built-in badge, description, Enable Streaming Voice toggle On; banner “Streaming Voice is always enable-able and decoupled from Computer Use (Beta) — talking to Chief of Staff works even when Computer Use is Off.”; Speech engine & readiness with Ready pill + Refresh status, Speech engine (Built-in sherpa / OS-native), Ready Yes, Model installed Installed, Model name sherpa-onnx-streaming-zipformer-en, Listening Idle; Shortcut & capture behavior with Shortcut Option+Space + Save shortcut, Floating Voice Pill On, Spoken replies (OS TTS) Off, Include active window by default Off. Fix #3523: default mock settles Ready and never shows Check failed; genuine failure still shows Check failed/Failed to load/Retry (see plugins-streaming-voice-failed). Captures pending; Computer Use/MCP/Browser detail pages remain audit gaps. |
+| `plugins-streaming-voice-failed` | [Plugins · Streaming Voice · failed readiness](../../artifacts/engineer-designs.html#plugins-streaming-voice-failed) | Round-22 Pass 631 design-ahead: genuine readiness failure on Streaming Voice — Check failed pill, Failed to load for Ready/Model installed, Model name —, Listening Unavailable, error alert “Couldn’t check voice readiness.” + Retry; no Check failed on the default mock after fix #3523, and a later success clears it. Source-derived; captures pending. |
+
+## Bot motion · Pass 631
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -980,7 +1051,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `bot-motion-controls` | [Bot face animations](../../artifacts/engineer-designs.html#bot-motion-controls) | Subtle, Expressive and Off; reduced motion wins. Identities, faces, colours, halos and personalities are preserved; Pass 619 reconciles expressive halo, the waiting durable pose, the failure static alternative and reading lean. Twenty faces under synthetic load, static small icons, and validation checks for load, layout shift and hidden work. |
 | `bot-motion-spec` | [Bot motion specification](../../artifacts/engineer-designs.html#bot-motion-spec) | Complete motion spec: triggers, timings, easing, bounds, guards, dedupe by event and attempt, reduced-motion alternatives and the mapping from the current app reactions. Pass 619 reconciles reading, expressive halo, waiting, failure, handoff direction and Team-tab connection states. |
 
-## Futures · Pass 630
+## Futures · Pass 631
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -998,7 +1069,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-futures-review` | [Review an experiment](../../artifacts/engineer-designs.html#crew-futures-review) | Compare consequences from the current plan. A preview never edits project files. |
 | `crew-futures-narrow` | [Narrow decision](../../artifacts/engineer-designs.html#crew-futures-narrow) | Compare consequences from the current plan. A preview never edits project files. |
 
-## Desktop quality · Pass 630
+## Desktop quality · Pass 631
 
 | Frame | View | Interaction |
 |---|---|---|

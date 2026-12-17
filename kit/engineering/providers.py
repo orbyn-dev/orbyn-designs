@@ -826,6 +826,72 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
     fix("provider-config-unsupported", "OpenCode · Config not edited",
         """OpenCode keeps its own configuration: Orbyn-only defaults apply, the profile is not edited, Open profile file / Preview / Reset are disabled with reasons, and the native configuration path is named. Facts read Prior version “No snapshot · Orbyn never edits an unsupported profile” and Restore “Not offered · provider profile is not edited”; no Restore action is shown. Unsupported profiles truthfully explain what remains in effect.""", unsupported)
 
+    # ---------------------------------------------------------------- Round-22 Config ownership: shared / read-only / admin locks (Pass 631; W10 copy, W9 UI pending)
+    OW_SHARED = "This is the shared Codex config used by Codex connections without their own isolated home. Edits here can change those other connections."
+    OW_READONLY = "Codex admin requirements exist but could not be read, so Orbyn cannot tell whether they lock these values. Edits are refused until they can be read."
+    OW_FALLBACK = "This connection's own Codex home could not be isolated; this is the shared Codex config, so Orbyn will not edit it here to avoid changing other Codex connections."
+    OW_ISOLATED = "This connection has its own isolated Codex home; edits here do not change the shared Codex config or other Codex connections."
+    OW_MANAGED = "Codex admin requirements set new-thread defaults: model gpt-6-astra, reasoning effort high; explicit profile values override them, so these keys stay editable."
+    OW_NO_LOCAL = "No local Codex admin requirements lock these values. Cloud-managed or macOS MDM requirements are not read by this service."
+    OW_LOCK_MODEL = "Codex admin requirements lock model. Orbyn cannot change it here."
+    OW_LOCKED_MODEL_INPUT = """<label class="pw-field">Model (model)<input value="gpt-6-mini" disabled aria-describedby="ow-lock-model"><small id="ow-lock-model">Locked by Codex admin requirements · """ + OW_LOCK_MODEL + """</small></label>"""
+    OW_EDITABLE_EFFORT_INPUT = """<label class="pw-field">Reasoning effort (model_reasoning_effort)<input value="medium" spellCheck="false"><small>Effective now: medium. Editable; admin defaults do not lock it.</small></label>"""
+    OW_DISABLED_INPUTS = """<label class="pw-field">Model (model)<input value="gpt-6-mini" disabled><small>editable=false · locked / read-only.</small></label><label class="pw-field">Reasoning effort (model_reasoning_effort)<input value="medium" disabled><small>editable=false · locked / read-only.</small></label>"""
+
+    ownership_page = (
+        codex_top(True, "ownership", callout("Shared Codex config", OW_SHARED, "warn"))
+        + callout("Codex admin requirements lock one key", OW_LOCK_MODEL, "warn")
+        + pw_facts([
+            ("Profile path", """~/.codex/config.toml"""),
+            ("Shared config", """Yes — used by Codex connections without an isolated home"""),
+            ("Isolated home", """No — this connection uses the shared Codex config"""),
+            ("Locks", """Codex admin requirements lock model; reasoning effort stays editable"""),
+            ("Read-only", """No — unmanaged keys can be edited; locked keys are never written"""),
+            ("Admin defaults", """model gpt-6-astra, reasoning effort high — explicit profile values override them; these keys stay editable"""),
+            ("Prior version", SNAP_PRIOR),
+            ("Restore", SNAP_RESTORE),
+        ])
+        + """<h3 class="pw-h">Edit managed keys</h3><div class="pw-box"><b>~/.codex/config.toml</b><p>Shared file: only Orbyn-managed keys are shown; every other key, table and comment stays untouched and is never echoed here. Editing a shared config can change Codex connections that use it.</p><div class="pw-inline-form">"""
+        + OW_LOCKED_MODEL_INPUT + OW_EDITABLE_EFFORT_INPUT
+        + """</div></div><div class="pw-controls"><button type="button" class="primary">Preview changes</button><button type="button">Reset to Orbyn defaults</button><span class="pw-muted">Locked keys are never written; preview and reset cannot bypass a lock. Only the editable key is written.</span></div>"""
+        + callout("Admin managed defaults are not locks", OW_MANAGED)
+        + callout("Isolated instance", OW_ISOLATED)
+        + callout("No local admin file", OW_NO_LOCAL)
+        + rules_callouts
+    )
+    fix("provider-config-ownership", "Codex · Config ownership · shared and admin-locked",
+        """Round-22 design-ahead from W10 locked states (W9 UI pending). Placement: Settings → Providers → Config ownership only; no connections or Crew setup visible change. Shared config warning (exact W10 copy; editing allowed): “This is the shared Codex config used by Codex connections without their own isolated home. Edits here can change those other connections.” Per-key admin lock: editable=false, locked_value gpt-6-mini, locked_by “Codex admin requirements”, reason “Codex admin requirements lock model. Orbyn cannot change it here.”; model input disabled, effort editable. Managed-defaults note (not locks) and isolated-home note (exact W10 copy); no-local-admin-file note. Facts show Shared yes / Isolated no / Locks model only / Read-only no; preview/reset never bypass locks. DOM/copy to align with W9 when UI lands; capture pending.""",
+        ownership_page)
+
+    readonly_page = (
+        codex_top(True, "readonly", callout("Codex admin requirements could not be read", OW_READONLY, "alert"))
+        + callout("Read-only · edits refused", OW_READONLY, "alert")
+        + pw_facts([
+            ("Profile path", """~/.codex/config.toml"""),
+            ("Shared config", """Yes — this connection uses the shared Codex config"""),
+            ("Isolated home", """No — this connection uses the shared Codex config"""),
+            ("Read-only", """Yes — read_only=true; all keys editable=false"""),
+            ("Locks", """Unknown — locks_unknown=true; admin requirements exist but could not be read"""),
+            ("Refusal", """409 config_read_only · nothing is written"""),
+            ("Admin defaults", """Codex admin requirements set new-thread defaults when readable; no defaults are applied while unreadable"""),
+        ])
+        + """<h3 class="pw-h">Edit managed keys</h3><div class="pw-box"><b>~/.codex/config.toml</b><p>Read-only here: every managed key is editable=false. Orbyn cannot tell whether admin requirements lock these values, so edits are refused until they can be read. Preview changes and Reset are unavailable; nothing is written in this view.</p><div class="pw-inline-form">"""
+        + OW_DISABLED_INPUTS
+        + """</div></div><div class="pw-controls"><button type="button" class="primary" disabled>Preview changes</button><button type="button" disabled>Reset to Orbyn defaults</button><span class="pw-muted">Every key is editable=false. A direct write is refused with 409 config_read_only; nothing was written.</span></div>"""
+        + callout("Shared fallback read-only", OW_FALLBACK, "alert")
+        + callout("Admin managed defaults are not locks", OW_MANAGED)
+        + callout("No local admin file", OW_NO_LOCAL)
+        + rules_callouts
+    )
+    fix("provider-config-ownership-readonly", "Codex · Config ownership · read-only",
+        """Round-22 design-ahead from W10 locked states (W9 UI pending). Two read-only cases on Config ownership: (a) admin requirements exist but could not be read — read_only=true, locks_unknown=true, all keys editable=false; exact alert “Codex admin requirements exist but could not be read, so Orbyn cannot tell whether they lock these values. Edits are refused until they can be read.”; (b) shared fallback — the connection's own Codex home could not be isolated, so this is the shared Codex config and Orbyn will not edit it here to avoid changing other Codex connections (exact W10 copy). Direct write refused with 409 config_read_only; preview/reset disabled; nothing written; managed-defaults and no-local-file notes retained. DOM/copy to align with W9 when UI lands; capture pending.""",
+        readonly_page)
+
+    fix("provider-config-ownership-narrow", "Codex · Config ownership · narrow",
+        """Narrow 420 px design-ahead for Config ownership: shared/read-only alerts stack above facts, disabled fields and controls wrap; reason text stays next to the locked key; no sideways scroll; Light/Dark/Dim. W9/QA capture pending; align copy/DOM with W9.""",
+        readonly_page, narrow=True)
+
+
     # ---------------------------------------------------------------- Chosen executable: notice and Locate dialog
     def dialog_frame(key, title, note, provider_title, provider_content, dialog_html):
         body = panel(key, provider_title, provider_content, "providers") + f"""<div class="dialog-backdrop">{dialog_html}</div>"""
