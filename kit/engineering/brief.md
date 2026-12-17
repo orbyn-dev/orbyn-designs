@@ -1,4 +1,4 @@
-# Orbyn Engineering · Pass 640
+# Orbyn Engineering · Pass 641
 
 Design reference for the rebuilt desktop workspace. These are illustrative states, not a release or verification record. Open [the gallery](../../artifacts/engineer-designs.html), select a frame, and switch Light, Dark or Dim. Replay restarts the active motion example. Reduce motion and the operating system preference both disable movement. Links simulate navigation without sending data or performing operations.
 
@@ -18,9 +18,10 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Separate Crew setup, activity and status hubs | crew-team, crew-setup and inbox |
 | Settings presets and specialist pages | preferences, project-settings and account |
 
-## Pass 640 · Round-33 Crew execution policy and wake ceiling settings
 
-Adds the project-scoped Crew execution-policy and Chief wake-ceiling controls in the existing Settings › Crew page. **6 new frames; 2 existing frames updated; earlier ids stay stable. 429 Engineering frames.** Branch `feat/crew-continuity-settings` from design main `c6ecd99f` (Pass 639). App linkage: `orbyn-dev/orbyn-engineering#3631` (Crew continuity follow-ups, Order 5 of the Crew continuity plan); the app UI is not built yet and **owner/designer approval of this look and copy is required before UI code starts**.
+## Pass 641 · Round-33 Crew execution policy and wake ceiling settings
+
+Adds the project-scoped Crew execution-policy and Chief wake-ceiling controls in the existing Settings › Crew page. **6 new frames; 2 existing frames updated; earlier ids stay stable. 429 Engineering frames.** Branch `feat/crew-continuity-settings` from design main `c3e427f6` (Pass 640). App linkage: `orbyn-dev/orbyn-engineering#3631` (Crew continuity follow-ups, Order 5 of the Crew continuity plan); the app UI is not built yet and **owner/designer approval of this look and copy is required before UI code starts**.
 
 **Decision needed:** approve the project-scoped placement, exact copy, and the unknown-policy fail-safe wording. The fields are `ProjectCrewProfile.execution_policy` and `ProjectCrewProfile.chief_wake_ceiling` (Orders 1/2; `CrewGlobalSettings` is unchanged), so these controls appear only for a specific project; a global-scope note points to project selection. Continuous defaults off; legacy saved limits are kept; an unsupported stored policy is read-only and runs as Finite for safety.
 
@@ -42,11 +43,34 @@ Adds the project-scoped Crew execution-policy and Chief wake-ceiling controls in
 ### Verification
 
 - `python3 -B kit/build_eng.py` → 429 Engineering frames and four focused views.
-- `npm test` → 59 pass / 0 fail after the Pass 640 catalog test (includes Pass 640 frame/copy checks; title regexes extended past `Pass 63[0-9]`; ids count 423 → 429).
+- `npm test` → 60 pass / 0 fail after the Pass 641 catalog test (includes Pass 641 frame/copy checks; title regexes allow Pass 64[0-9]; ids count 423 → 429).
 - Local Playwright renders inspected for all 6 new frames x Light/Dark/Dim (18 PNGs, not committed; narrow at 420 px; 0 horizontal overflow); the design preview workflow will attach before/after screenshots on the PR. No new motion; keyboard/focus copy recorded for the confirm dialog; no local paths, secrets or real names in examples.
 - `artifacts.json` unchanged (frames added to existing Engineering/Crew artifacts); no new page.
 
 Inspect: [finite](../artifacts/crew-designs.html#crew-settings-execution-finite), [continuous](../artifacts/crew-designs.html#crew-settings-execution-continuous), [confirm](../artifacts/crew-designs.html#crew-settings-execution-continuous-confirm), [legacy](../artifacts/crew-designs.html#crew-settings-execution-legacy), [unknown](../artifacts/crew-designs.html#crew-settings-execution-unknown), [narrow](../artifacts/crew-designs.html#crew-settings-execution-narrow).
+
+## Pass 640 · Round-33 UI click-through alignment (Repair header Recheck)
+
+Round 33 exercises the real UI click-through in the web preview (app main a1016315e; web/mock + Playwright, no display) for Maintenance update-unavailable fixed + legacy and the DeepSeek Repair dialog/provider states (fixture missing runtime + route-intercepted altered NOTICE / missing node/LICENSE), Open app updates/Recheck/Close and the update-ready Repair Orbyn? confirm branch (fixture-only). Evidence: evidence/designs-pass640-addendum.md, evidence/round33-ui-clickthrough.md, evidence/round33-shots/ (35 PNGs, L/D/Dim + narrow, 0 overflow).
+
+**One real visible delta -> Pass 640 amendment:** live app main a1016315e Repair provider header actions are Copy diagnostics, Recheck, Repair Orbyn; the Pass 638 frame (and its dialog/narrow backgrounds) omitted the header Recheck (the alert row already had it). Pass 640 adds Recheck to repair_actions, updating 4 existing frames: provider-deepseek-repair, provider-deepseek-repair-narrow, provider-deepseek-repair-dialog, provider-deepseek-repair-dialog-narrow. Ids stable; 0 new ids; 423 frames; 59 tests; 12 PNGs in evidence/shots-p640/.
+
+**Verified no delta / audit:**
+- Dialog (no-update branch): title Repair Orbyn; body/bullets/muted/no-update paragraph/footer Close (focused) + Open app updates match frame; Close closes (dialog gone); Open app updates navigates to Maintenance (fixed state row + note, no error/Retry, disabled Check, 0 overflow); Recheck triggers readiness refresh with no repair; update-ready Repair Orbyn? confirm (buttons Cancel/Repair Orbyn) reached via fixture-only route intercept, POST /api/updates/app/apply attempted, dialog remains under mock; blocked as packaged no-channel/two-signed-version follow-up.
+- Provider damaged states: fixture providers-repair models missing runtime only; altered NOTICE and missing node/LICENSE rendered via route-intercepted /api/engines + /api/engines/deepseek/readiness; node/LICENSE detail matches frame; altered NOTICE differs only in the documented altered (detail) variant (capture retained, no new frame); 5 What Repair Orbyn does bullets, Uses the app update or reinstall surface bullet, Repair only callout, alert and actions match; header Recheck amended.
+- Maintenance update-unavailable fixed + legacy: 10 captures (L/D/Dim + narrow); row/note, Version 0.1.0 · not checked yet, disabled Check for updates, Stable Current + Nightly dimmed/disabled, Background checks On disabled + note; no Orbyn is up to date./error banner/Retry/Download/Restart; clicks on disabled Check/track/background are no-ops (no update/settings writes; state unchanged); 0 overflow at 1440 and 420; Semantic VCS (sem) card + PluginAliasBanner existing chrome present (omitted+noted in frame); legacy renders identically via fallback; matches Pass 639.
+- Existing app-shell differences (global sidebar vs Settings sidebar; Settings tabs in main; Applying settings; engine Review update/Roll back chrome above App updates) remain design conventions, not R33 state deltas; recorded.
+- Packaged Tauri click-through/screenshots remain W1/W6 headless follow-up; web preview only; W1 4th-run arm64 fixed API/clean/Repair evidence unchanged (Pass 639 addendum §37).
+
+### Verification
+
+- python3 -B kit/build_eng.py -> Built 423 Engineering frames and four focused views.
+- npm test -> 59 pass / 0 fail after Pass 640 test (npm test = sections + catalog + studio/server; catalog-only 49 pass; title regexes allow Pass 640; Pass 640 asserts Repair header Recheck in repair/narrow/dialog/dialog-narrow, dialog copy/footer, Maintenance hooks, brief/counts).
+- Captures: 4 changed frames x Light/Dark/Dim = 12 PNGs in evidence/shots-p640/ (0 overflow; 2 narrow = 6 PNGs); inspected repair/dialog light/dark/dim + narrow.
+- Click-through evidence: evidence/round33-ui-clickthrough.json (10 Maintenance cases all noOp true, overflow max 0; 13 Repair flows; 0 page errors), evidence/round33-shots/ (35 PNGs), script output/crew-deepseek-1216/scripts/qa/round33-ui-clickthrough.mjs.
+- Pass 638/639 state unchanged; no new ids; packaged app clicks not claimed.
+
+Inspect: [DeepSeek repair](../artifacts/engineer-designs.html#provider-deepseek-repair), [repair narrow](../artifacts/engineer-designs.html#provider-deepseek-repair-narrow), [Repair Orbyn dialog](../artifacts/engineer-designs.html#provider-deepseek-repair-dialog), [dialog narrow](../artifacts/engineer-designs.html#provider-deepseek-repair-dialog-narrow), [update unavailable](../artifacts/engineer-designs.html#update-unavailable).
 
 ## Pass 639 · Round-32 design alignment (Maintenance no-channel + billing partial-read)
 
