@@ -2342,16 +2342,16 @@ test("Pass 632 closes Round-23 audit gaps and design-aheads Round-23 slices", ()
   const skill = frames.get("crew-skill-inventory-chief");
   for (const text of ["Skill library changed · +1 ~3 −0", "New attempts use the current inventory; running attempts keep their pinned revision.", "The inventory scan was incomplete, so an absent skill may be missing rather than removed.", "kind skill_inventory", "origin Skill inventory", "Included by Orbyn; delivery does not prove the model used it; no skill body included.", "skill_inventory_change", "not a Session-panel row", "Phase 1 skill.inventory row unchanged", "2,400 bytes", "design-ahead"]) assert.ok(skill.includes(text), text);
   const fav = frames.get("provider-models-favourites");
-  for (const text of ["Favourites are per account", "Favourite gpt-6-mini", "Remove favourite", "Favourited", "Not in the current list", "Saved favourites not in the current list are kept", "Favourites: None yet", "EngineModels.favorites", "no composer picker", "Settings → Providers → Models only", "data-favourites-error", "Favourite column right after Model", "Saved favourite kept", "gpt-5-legacy", "error 400 in [data-favourites-error]", "providers-models-favourites, -empty, -error, -accounts", "W9 landed copy/DOM"]) assert.ok(fav.includes(text), text);
+  for (const text of ["Favourites are per account", "Favourite gpt-6-mini", "Remove favourite", "Favourited", "Not in the current list", "Saved favourites not in the current list are kept", "Favourites: None yet", "EngineModels.favorites", "no composer picker", "Settings → Providers → Models only", "data-favourites-error", "Favourite column right after Model", "Saved favourite kept", "gpt-5-legacy", "Favourites: 3 — gpt-6-astra, atlas-custom-1, custom:atlas-codex", "Keep at most 100 favourite models for one account.", "providers-models-favourites, -empty, -error, -accounts", "W9 landed copy/DOM"]) assert.ok(fav.includes(text), text);
   assert.match(frames.get("provider-models-favourites-narrow"), /class="app narrow"/);
 
   assert.ok(fav.includes("Default model") && fav.includes("Saved choice") && fav.includes("Last refresh"));
   const favEmpty = frames.get("provider-models-favourites-empty");
   for (const text of ["Favourites: None yet", "Favourite gpt-6-astra", "0 saved IDs", "Empty state"]) assert.ok(favEmpty.includes(text), text);
   const favError = frames.get("provider-models-favourites-error");
-  for (const text of ["data-favourites-error", "400 · The favourite request was refused.", "Readback is unchanged and nothing was saved.", "Favourite gpt-6-mini"]) assert.ok(favError.includes(text), text);
+  for (const text of ["data-favourites-error", "Keep at most 100 favourite models for one account.", "Readback is unchanged and nothing was saved.", "Favourite gpt-6-mini"]) assert.ok(favError.includes(text), text);
   const favAccounts = frames.get("provider-models-favourites-accounts");
-  for (const text of ["codex-work", "codex-review", "Not reported", "Base account", "No borrowing, no global list", "Favourites: 2 — gpt-6-astra, custom:atlas-codex"]) assert.ok(favAccounts.includes(text), text);
+  for (const text of ["Models for Work", "Models for Personal", "Work", "Personal", "Not reported", "No borrowing, no global list", "Favourites: 3 — gpt-6-astra, atlas-custom-1, custom:atlas-codex", "GET+PUT /models/favorites"]) assert.ok(favAccounts.includes(text), text);
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
   assert.match(brief, /^# Orbyn Engineering · Pass 632$/m);
   assert.match(brief, /^## Pass 632 · Round-23 design-sync gaps/m);

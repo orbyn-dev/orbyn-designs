@@ -946,29 +946,30 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         + pw_facts([
             ("Account", """Codex · w•••@example.com"""),
             ("Default model", """gpt-6-astra · Profile default"""),
-            ("Models", """4 current · 1 remembered"""),
+            ("Models", """5 current · 1 remembered"""),
             ("Saved choice", """gpt-6-astra · High"""),
             ("Last refresh", """11:58"""),
-            ("Favourites", """2 — gpt-6-astra, custom:atlas-codex"""),
+            ("Favourites", """3 — gpt-6-astra, atlas-custom-1, custom:atlas-codex"""),
             ("Stale favourite", """1 saved ID is not in the current list; kept and labelled Not in the current list"""),
         ])
         + """<h3 class="pw-h">Models</h3>"""
         + pw_table(("Model", "Favourite", "Availability"), [
             ("""<b>gpt-6-astra</b>""", pill("Favourited", "good") + """ <button type="button">Remove favourite</button>""", """Available · current list"""),
             ("""<b>gpt-6-mini</b>""", """<button type="button">Favourite gpt-6-mini</button>""", """Available · current list"""),
+            ("""<b>atlas-custom-1</b>""", pill("Favourited", "good") + """ <button type="button">Remove favourite</button>""", """Available · current list"""),
             ("""<b>custom:atlas-codex</b>""" + " " + pill("Not in the current list", "wait"), pill("Favourited", "good") + """ <button type="button">Remove favourite</button>""", """Saved favourite kept · custom model"""),
             ("""<b>gpt-5-legacy</b>""" + " " + pill("Not in the current list", "wait"), """<button type="button">Favourite gpt-5-legacy</button>""", """Remembered model · not in current list"""),
         ], label="Models and favourites")
         + callout("Saved favourites not in the current list are kept", """A saved model ID that is no longer listed stays saved and labelled Not in the current list + Saved favourite kept — it is not silently removed or remapped. A remembered legacy model (gpt-5-legacy) also gets its toggle and Not in the current list. Custom models are included; a favourite never changes the effective model or the composer selection.""")
         + callout("Empty state", """Favourites: None yet. Toggling a star is the only write; removing the last favourite leaves None yet and never invents a default.""")
-        + """<div class="callout alert" role="alert" data-favourites-error><b>Favourites couldn’t be saved</b><p>400 · The favourite request was refused. Readback is unchanged and nothing was saved. Re-read the Models list and try again.</p></div>"""
+        + """<div class="callout alert" role="alert" data-favourites-error><b>Favourites couldn’t be saved</b><p>Keep at most 100 favourite models for one account.</p><p>Readback is unchanged and nothing was saved. Re-read the Models list and try again.</p></div>"""
         + """<div class="callout"><b>W9 landed copy/DOM (PR #3551; base W10 #3550 d0b701125; head 3498724fb; captures after-23 6 frames x 3, 0 failed)</b><ul class="key-list"><li><span><b>Placement:</b> Settings → Providers → Models only; no composer picker, Crew setup, Config ownership or Behavior change. Favourite column sits right after Model.</span></li><li><span><b>Toggle copy:</b> Favourite &lt;label&gt; / Remove favourite; selected Favourited pill; stale saved IDs rows show Not in the current list + Saved favourite kept; remembered gpt-5-legacy also gets a toggle + Not in the current list.</span></li><li><span><b>Facts kept:</b> Account, Default model, Models, Saved choice, Last refresh; plus Favourites: None yet / N — ids and Stale favourite: 1 saved ID…; Readback / Show-hide meta facts dropped.</span></li><li><span><b>Errors:</b> 400 shown in [data-favourites-error], readback unchanged, nothing saved. Scenarios providers-models-favourites, -empty, -error, -accounts; narrow 420 keeps the Favourite column visible without page sideways scroll.</span></li><li><span><b>Capabilities PR-B follows separately:</b> only OpenCode native list reports real context/tool caps; other engines honest Unknown.</span></li></ul></div>"""
     )
     fix("provider-models-favourites", "Codex · Models · favourites",
-        """Round-23 Pass 632 aligned to W9 landed favourites copy/DOM (PR #3551; base W10 #3550 d0b701125; head 3498724fb; captures after-23 6 frames x 3, 0 failed; QA approved scenarios/hooks). Settings → Providers → Models only: callout Favourites are per account; Favourite column right after Model (Favourite <label> / Remove favourite; Favourited pill); stale saved IDs rows Not in the current list + Saved favourite kept; remembered gpt-5-legacy also gets toggle + Not in the current list; facts Account/Default model/Models/Saved choice/Last refresh + Favourites: 2 — gpt-6-astra, custom:atlas-codex + Stale favourite: 1 saved ID… (Readback/Show-hide meta facts dropped); callouts Saved favourites not in the current list are kept + Empty state; error 400 in [data-favourites-error]; narrow 420 Favourite column visible, no page sideways scroll; scenarios providers-models-favourites, -empty, -error, -accounts; route #/settings/providers → provider → Models. Tools/Context honest Unknown except OpenCode real caps (PR-B follows). Source: W9 message/captures; Light/Dark/Dim + narrow; capture pending.""",
+        """Round-23 Pass 632 aligned to W9 landed favourites copy/DOM (PR #3551; base W10 #3550 d0b701125; head 3498724fb; captures after-23 6 frames x 3, 0 failed; QA approved scenarios/hooks). Settings → Providers → Models only: callout Favourites are per account; Favourite column right after Model (Favourite <label> / Remove favourite; Favourited pill); stale saved IDs rows Not in the current list + Saved favourite kept; remembered gpt-5-legacy also gets toggle + Not in the current list; facts Account/Default model/Models/Saved choice/Last refresh + Favourites: 3 — gpt-6-astra, atlas-custom-1, custom:atlas-codex + Stale favourite: 1 saved ID… (Readback/Show-hide meta facts dropped); callouts Saved favourites not in the current list are kept + Empty state; error in [data-favourites-error] (400 · Keep at most 100 favourite models for one account.); narrow 420 Favourite column visible, no page sideways scroll; scenarios providers-models-favourites, -empty, -error, -accounts; route #/settings/providers → provider → Models. Tools/Context honest Unknown except OpenCode real caps (PR-B follows). Source: W9 message/captures; Light/Dark/Dim + narrow; capture pending.""",
         fav_body)
     fix("provider-models-favourites-narrow", "Codex · Models · favourites · narrow",
-        """Narrow 420 px aligned to W9 landed: favourites callout, facts and model rows stack; Favourite column stays visible with Favourite <label> / Remove favourite; stale Not in the current list + Saved favourite kept wrap; error 400 in [data-favourites-error]; empty Favourites: None yet; no page sideways scroll. W9 capture pending; align on after-23 captures.""",
+        """Narrow 420 px aligned to W9 landed: favourites callout, facts and model rows stack; Favourite column stays visible with Favourite <label> / Remove favourite; stale Not in the current list + Saved favourite kept wrap; error in [data-favourites-error] (400 · Keep at most 100 favourite models for one account.); empty Favourites: None yet; no page sideways scroll. W9 capture pending; align on after-23 captures.""",
         fav_body, narrow=True)
 
     fav_empty = (
@@ -985,7 +986,7 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         """Round-23 Pass 632 aligned to W9 scenario providers-models-favourites-empty: facts Favourites: None yet, Stale favourite: 0 saved IDs; no Favourited pills; every current model offers Favourite <label>; Empty state callout Favourites: None yet (toggling a star is the only write; removing the last favourite leaves None yet and never invents a default). Source: W9 after-23 captures/scenarios; capture pending.""",
         fav_empty)
     fav_error = (
-        """<div class="callout alert" role="alert" data-favourites-error><b>Favourites couldn’t be saved</b><p>400 · The favourite request was refused. Readback is unchanged and nothing was saved. Re-read the Models list and try again.</p></div>"""
+        """<div class="callout alert" role="alert" data-favourites-error><b>Favourites couldn’t be saved</b><p>Keep at most 100 favourite models for one account.</p><p>Readback is unchanged and nothing was saved. Re-read the Models list and try again.</p></div>"""
         + """<div class="callout"><b>Favourites are per account</b><p>Error state keeps the readback facts and rows; no optimistic Favourited pill is added.</p></div>"""
         + pw_facts([("Account", """Codex · w•••@example.com"""), ("Default model", """gpt-6-astra · Profile default"""), ("Models", """4 current · 1 remembered"""), ("Saved choice", """gpt-6-astra · High"""), ("Favourites", """2 — gpt-6-astra, custom:atlas-codex"""), ("Stale favourite", """1 saved ID is not in the current list"""), ("Last refresh", """11:58""")])
         + """<h3 class="pw-h">Models</h3>"""
@@ -996,20 +997,22 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         + callout("On a refused write", """The service error appears in [data-favourites-error]; the readback is unchanged, nothing was saved, and the row returns to its previous Favourite/Remove state. Re-read the list before retrying.""")
     )
     fix("provider-models-favourites-error", "Codex · Models · favourites · error",
-        """Round-23 Pass 632 aligned to W9 scenario providers-models-favourites-error: error 400 shown in [data-favourites-error] (Favourites couldn’t be saved; readback unchanged; nothing saved); rows/facts keep the readback; no optimistic Favourited pill; re-read before retrying. Source: W9 after-23 captures/scenarios; capture pending.""",
+        """Round-23 Pass 632 aligned to W9 scenario providers-models-favourites-error: error [data-favourites-error] = Keep at most 100 favourite models for one account. (Favourites couldn’t be saved; readback unchanged; nothing saved); rows/facts keep the readback; no optimistic Favourited pill; re-read before retrying. Source: W9 after-23 captures/scenarios; capture pending.""",
         fav_error)
     fav_accounts = (
-        """<div class="callout"><b>Favourites are per account</b><p>Each account or connection keeps its own favourites; another account never borrows them and there is no global favourite list.</p></div>"""
-        + """<div class="plugins-kv-grid"><div class="plugins-kv-item"><span>Base account · Codex · w•••@example.com</span><strong>Favourites: 2 — gpt-6-astra, custom:atlas-codex</strong></div><div class="plugins-kv-item"><span>Named instance · codex-work</span><strong>Favourites: None yet</strong></div><div class="plugins-kv-item"><span>Named instance · codex-review</span><strong>Favourites: Not reported</strong></div></div>"""
+        """<div class="callout"><b>Favourites are per account</b><p>Each account keeps its own favourites; another account never borrows them and there is no global favourite list. OpenCode shows Account buttons Work / Personal and tables Models for Work / Models for Personal.</p></div>"""
+        + """<div class="plugins-kv-grid"><div class="plugins-kv-item"><span>Account buttons · OpenCode</span><strong>Work (selected) · Personal</strong></div><div class="plugins-kv-item"><span>Models for Work</span><strong>Favourites: 3 — gpt-6-astra, atlas-custom-1, custom:atlas-codex</strong></div><div class="plugins-kv-item"><span>Models for Personal</span><strong>Favourites: None yet</strong></div></div>"""
+        + """<h3 class="pw-h">Models for Work</h3>"""
         + pw_table(("Account / connection", "Favourites", "Stale favourite", "Effective model"), [
-            ("""<b>Base account</b><small>Codex · w•••@example.com</small>""", """2 — gpt-6-astra, custom:atlas-codex""", """1 saved ID kept · Not in the current list""", """gpt-6-astra · Profile default"""),
-            ("""<b>codex-work</b><small>Named instance</small>""", """None yet""", """0 saved IDs""", """gpt-6-mini · Profile default"""),
-            ("""<b>codex-review</b><small>Named instance</small>""", """Not reported""", """—""", """Not reported"""),
+            ("""<b>Work</b><small>OpenCode · selected account</small>""", """3 — gpt-6-astra, atlas-custom-1, custom:atlas-codex""", """1 saved ID kept · Not in the current list""", """gpt-6-astra · Profile default"""),
+            ("""<b>Personal</b><small>OpenCode · other account</small>""", """None yet""", """0 saved IDs""", """Not reported / default"""),
         ], label="Favourites per account")
-        + callout("No borrowing, no global list", """Favourites read back per account/connection; switching accounts swaps the list. A missing read stays Not reported, never None yet or borrowed from another account. Browser-local show/hide remains separate.""")
+        + """<h3 class="pw-h">Models for Personal</h3>"""
+        + pw_table(("Model", "Favourite", "Availability"), [("""<b>gpt-6-astra</b>""", """<button type="button">Favourite gpt-6-astra</button>""", """Available · current list""")], label="Models for Personal")
+        + callout("No borrowing, no global list", """Favourites read back per account; switching Account buttons swaps the list. A missing read stays Not reported, never None yet or borrowed from another account. Browser-local show/hide remains separate. Contract GET+PUT /models/favorites {engine, favorites}; GET /models always returns favorites.""")
     )
     fix("provider-models-favourites-accounts", "Codex · Models · favourites · accounts",
-        """Round-23 Pass 632 aligned to W9 scenario providers-models-favourites-accounts: per-account/connection favourites — Base account 2 — gpt-6-astra, custom:atlas-codex with 1 stale saved ID kept; named instance codex-work None yet; named instance codex-review Not reported; no global favourites and no cross-account borrowing; effective model per account; browser-local show/hide separate. Source: W9 after-23 captures/scenarios; capture pending.""",
+        """Round-23 Pass 632 aligned to W9 scenario providers-models-favourites-accounts: OpenCode Account buttons Work / Personal; tables Models for Work / Models for Personal; Work favourites 3 — gpt-6-astra, atlas-custom-1, custom:atlas-codex with 1 stale saved ID kept; Personal None yet; no global favourites and no cross-account borrowing; contract GET+PUT /models/favorites {engine, favorites}; browser-local show/hide separate. Source: W9 after-23 captures/scenarios; capture pending.""",
         fav_accounts)
 
 
