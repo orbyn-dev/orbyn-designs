@@ -326,7 +326,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   check("Engineer Designs sections", sections.map(({ id }) => id));
   for (const { id, html: frame } of sections) {
     if (!expected.includes(id)) continue;
-    assert.match(frame, /<p>Pass 63[012]\b/, id);
+    assert.match(frame, /<p>Pass 63[0123]\b/, id);
     assert.doesNotMatch(frame, /(?:Enable|Disable) for this project|Disable Futures|Keep enabled/i, id);
     if (["crew-futures-entry", "crew-futures-setup", "crew-futures-combine", "crew-futures-history"].includes(id)) {
       assert.match(frame, /Preview experiment/, id);
@@ -371,7 +371,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   assert.ok(toc, "Engineer Designs navigation is missing");
   check("Engineer Designs navigation", Array.from(toc.matchAll(/<a\b[^>]*\shref="#([^"]+)"/g), (m) => m[1]));
   const brief = read("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^## Futures .*Pass 63[012]$/m);
+  assert.match(brief, /^## Futures .*Pass 63[0123]$/m);
   check("BRIEF.md interaction rows", tableIds(brief));
   check("ids.txt", read("briefs/engineering-design-match/ids.txt").split(/\r?\n/).map((id) => id.trim()));
 
@@ -392,7 +392,7 @@ test("Engineering gallery, navigation, brief and focused views use one current i
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
   for (const [id, frame] of frames) {
     assert.ok(brief.includes("engineer-designs.html#" + id + ")"), id);
-    assert.match(frame, /<p>Pass 63[012] ·/);
+    assert.match(frame, /<p>Pass 63[0123] ·/);
     for (const [, dest] of frame.matchAll(/href="#([^"]+)"/g)) assert.ok(frames.has(dest), id + " → " + dest);
   }
   for (const artifact of ["engineer-designs-2", "engineering-phase-0", "crew-motion", "crew-designs"]) {
@@ -1551,7 +1551,7 @@ test("Pass 625 syncs direct composer attachments and Chief monitoring notice del
 
   // Brief, W3 note and inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (62[56789]|63[012])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (62[56789]|63[0123])$/m);
   assert.match(brief, /^## Pass 625 · /m);
   assert.match(brief, /Pass 625 · Round-16 surfaces: direct composer attachments and Chief monitoring notice delivery/);
   assert.match(brief, /263 Engineering frames/);
@@ -1741,7 +1741,7 @@ test("Pass 626 syncs F5 plan restore-once, crash-loop held state, reusable Crew 
 
   // Brief (incl. landed rendering notes) + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (62[6789]|63[012])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (62[6789]|63[0123])$/m);
   assert.match(brief, /^## Pass 626 · /m);
   assert.match(brief, /Pass 626 · Round-17 surfaces: F5 plan restore-once, crash-loop held state, reusable Crew workflows/);
   assert.match(brief, /277 Engineering frames/);
@@ -1833,7 +1833,7 @@ test("Pass 627 aligns held queued prompt under a held/crash-loop task and Pass 6
 
   // Brief + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (62[789]|63[012])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (62[789]|63[0123])$/m);
   assert.match(brief, /^## Pass 627 · Round-18 held queued prompt under a held\/crash-loop task$/m);
   assert.match(brief, /279 Engineering frames/);
   assert.match(brief, /2 frames are new and 2 are updated/);
@@ -1924,7 +1924,7 @@ test("Pass 628 adds usage per-account breakdown and Accounts section in overview
 
   // Brief + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (62[89]|63[012])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (62[89]|63[0123])$/m);
   assert.match(brief, /^## Pass 628 · Round-19 usage per-account breakdown$/m);
   assert.match(brief, /281 Engineering frames/);
   assert.match(brief, /2 frames are new and 2 are updated/);
@@ -2019,7 +2019,7 @@ test("Pass 629 adds Plan E skill inventory, attempt comparison, selection basis 
 
   // Brief + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (629|63[012])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (629|63[0123])$/m);
   assert.match(brief, /^## Pass 629 · Round-20 Plan E surfaces \(K5-a, K7-a, K3-a, compaction counts\)$/m);
   assert.match(brief, /287 Engineering frames/);
   assert.match(brief, /6 frames are new and 1 is updated/);
@@ -2133,7 +2133,7 @@ test("Pass 630 adds K9-a restore context and S10/S4 session progress", () => {
   for (const id of ["crew-context", "crew-compaction", "crew-skill-inventory", "usage-accounts", "crew-workflows-list"]) assert.ok(frames.has(id), id);
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (63[012])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (63[0123])$/m);
   assert.match(brief, /^## Pass 630 · Round-21 K9-a Restore context \+ S10\/S4 session progress$/m);
   assert.match(brief, /(300|309) Engineering frames/);
   assert.match(brief, /13 frames are new and 4 are updated/);
@@ -2235,7 +2235,7 @@ test("Pass 631 adds Round-22 audit coverage: Config ownership, composer controls
   for (const text of ["Check failed", "Failed to load", "Couldn’t check voice readiness.", "Retry", "Unavailable", "Model name", "—"]) assert.ok(failed.includes(text), text);
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (631|632)$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (63[123])$/m);
   assert.match(brief, /^## Pass 631 · Round-22 design sync audit \+ landed gaps \(composer controls, Config ownership, Plugins hub\/Streaming Voice\)$/m);
   assert.match(brief, /313 Engineering frames/);
   assert.match(brief, /13 frames are new and 9 updated/);
@@ -2362,7 +2362,7 @@ test("Pass 632 closes Round-23 audit gaps and design-aheads Round-23 slices", ()
   assert.ok(frames.get("provider-models-capabilities-narrow").includes("pw-table-wrap"));
   assert.ok(frames.get("provider-models-capabilities-narrow").includes("no page sideways scroll and no stacked cards"));
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass 632$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (632|633)$/m);
   assert.match(brief, /^## Pass 632 · Round-23 design-sync gaps/m);
   assert.match(brief, /342 Engineering frames/);
   assert.match(brief, /29 frames are new and 76 existing frames are updated/);
@@ -2370,7 +2370,75 @@ test("Pass 632 closes Round-23 audit gaps and design-aheads Round-23 slices", ()
   for (const text of ["plugins-hub-loading", "plugins-computer-use", "plugins-mcp", "plugins-browser", "plugins-add-dialog", "plugins-settings", "crew-attachment-cap", "usage-cost-older", "usage-agents", "usage-overview", "usage-billing", "crew-session-progress-zero", "crew-context-scope-hints", "crew-skill-inventory-chief", "provider-models-favourites",
     "By agent", "Unattributed", "measured_zero", "no separate scope-hint row or copy", "skill_inventory_change", "Favourite <label>", "PR #3551", "3498724fb", "d0b701125", "c630a4bef", "c6e92cf63", "provider-models-capabilities", "c48ec405f", "context_window?: bigint | null", "50ca29fc2", "after-23-capabilities", "W3", "W4", "W10", "W9", "W2", "W5", "QA"]) assert.ok(brief.includes(text), text);
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 342);
+  assert.ok(ids.length >= 342);
   for (const id of ["plugins-hub-loading", "plugins-hub-error", "plugins-hub-empty", "plugins-add-dialog", "plugins-computer-use", "plugins-mcp", "plugins-connectors", "plugins-provider-plugins", "plugins-browser", "plugins-browser-narrow", "plugins-settings", "crew-attachment-cap", "crew-attachment-declined", "usage-cost-older", "usage-cost-older-narrow", "usage-agents", "usage-agents-narrow", "crew-session-progress-zero", "crew-context-scope-hints", "crew-skill-inventory-chief", "provider-models-favourites", "provider-models-favourites-narrow"]) assert.ok(ids.includes(id), id);
   for (const id of ["chat-live", "crew-direct-attachments", "session-panel", "usage-overview", "usage-overview-narrow", "usage-billing", "provider-config-ownership", "crew-composer-controls"]) assert.ok(frames.has(id), id);
+});
+
+test("Pass 633 adds G11 completion honesty, plugin details, K9 facts, R2 copy and crash-loop composer", () => {
+  const g11Open = frames.get("crew-g11-reply-open");
+  for (const text of ["Completion honesty · Chief reply footer · work still open", "Last reply finished · Work still open — 1 worker running · 3 open tasks · 1 awaiting verification", "data-g11-reply-status=\"work_remaining\"", "data-g11-state=\"work_remaining\"", "data-delegated-work=\"work_remaining\"", "data-g11-reply-key=\"assistant:m-1042\"", "data-g11-reply-run=\"run-10:48\"", "data-g11-workers-running=\"1\"", "data-g11-waiting-workers=\"0\"", "data-g11-open-tasks=\"3\"", "data-g11-awaiting-verification=\"1\"", "data-g11-blocked=\"0\"", "data-g11-queued=\"0\"", "data-g11-jobs=\"0\"", "data-running-workers=\"1\"", "data-waiting-workers=\"0\"", "data-running-jobs=\"0\"", "data-queued-direct-messages=\"0\"", "data-g11-status-text", "Never render a plain Done", "No footer while streaming"]) assert.ok(g11Open.includes(text), text);
+  assert.ok(g11Open.includes("data-g11-counts='{\"running_workers\":1,\"waiting_workers\":0,\"open_tasks\":3,\"awaiting_verification\":1,\"blocked_tasks\":0,\"ready_tasks\":0,\"queued_direct_messages\":0,\"running_jobs\":0}'"));
+  const g11Complete = frames.get("crew-g11-reply-complete");
+  for (const text of ["Last reply finished · All delegated work finished and verified", "data-g11-reply-status=\"complete\"", "data-delegated-work=\"complete\"", "data-g11-state=\"complete\"", "Complete only when derived state says all verified"]) assert.ok(g11Complete.includes(text), text);
+  const g11None = frames.get("crew-g11-no-delegated");
+  for (const text of ["Last reply finished · No delegated work", "No delegated work", "data-g11-state=\"none\"", "data-delegated-work=\"none\"", "not Done"]) assert.ok(g11None.includes(text), text);
+  const g11Unknown = frames.get("crew-g11-unknown");
+  for (const text of ["Last reply finished · Delegated work state unknown", "Delegated work state unknown", "data-g11-state=\"unknown\"", "data-delegated-work=\"unknown\"", "data-g11-unknown-reason=\"session-read-unavailable\"", "Unknown is never zero, none or complete"]) assert.ok(g11Unknown.includes(text), text);
+  assert.ok(!g11Unknown.includes("data-g11-counts='"));
+  assert.ok(!g11Unknown.includes("data-g11-workers-running=\""));
+  const g11Session = frames.get("crew-g11-session-open");
+  for (const text of ["data-g11-session-status=\"work_remaining\"", "data-delegated-work=\"work_remaining\"", "Work still open — 1 worker running · 3 open tasks · 1 awaiting verification", "Session panel Delegated work", "1 worker running", "3 open tasks", "1 awaiting verification"]) assert.ok(g11Session.includes(text), text);
+  const g11Queued = frames.get("crew-g11-session-queued-jobs");
+  for (const text of ["1 worker waiting", "1 blocked task", "2 ready tasks", "1 queued message", "1 job running", "data-g11-waiting-workers=\"1\"", "data-g11-blocked=\"1\"", "data-g11-ready=\"2\"", "data-g11-queued=\"1\"", "data-g11-jobs=\"1\"", "data-queued-direct-messages=\"1\"", "data-running-jobs=\"1\"", "fixed order", "nonzero"]) assert.ok(g11Queued.includes(text), text);
+  const g11SessionComplete = frames.get("crew-g11-session-complete");
+  for (const text of ["All delegated work finished and verified", "data-g11-session-status=\"complete\"", "data-delegated-work=\"complete\"", "All verified, not merely finished"]) assert.ok(g11SessionComplete.includes(text), text);
+  assert.match(frames.get("crew-g11-reply-open-narrow"), /class="app narrow"/);
+  assert.ok(frames.get("crew-g11-reply-open-narrow").includes("Work still open — 1 worker running · 3 open tasks · 1 awaiting verification"));
+
+  const snap = frames.get("plugins-snap-shot");
+  for (const text of ["Snap Shot", "Instant region & window screenshot capture into chat.", "Snap Shot desktop capture requires the Orbyn desktop app", "Capture the window in front of Orbyn and add it to a draft. You send it yourself.", "Press it in any app to capture. At least one modifier key.", "Include accessibility text", "Apps to skip", "None added", "Set up Snap Shot…", "Off. Orbyn registers no shortcut and asks macOS for nothing until you turn this on."]) assert.ok(snap.includes(text), text);
+  assert.match(frames.get("plugins-snap-shot-narrow"), /class="app narrow"/);
+  const sem = frames.get("plugins-sem");
+  for (const text of ["Semantic Code (sem)", "Structural code entity search, semantic diffs, and impact analysis.", "Semantic VCS (sem)", "100% local · Offline", "v0.30.1 · Bundled helper", "Bundled local-only entity diff, caller impact, and review certificates across 32 languages.", "Pinned v0.30.1 (e8c41a2)", "Not bundled in dev", "Could not check local sem status", "Settings → Maintenance"]) assert.ok(sem.includes(text), text);
+  const cm = frames.get("plugins-code-mode");
+  for (const text of ["Code Mode (PTC)", "Programmatic tool calling script execution sandbox.", "ORBYN_CODE_MODE", "Use Code Mode", "Codex also has its own code mode. Both work, and neither needs the other.", "Off by default.", "orbyn_code_search", "orbyn_code_describe", "orbyn_code_run", "Loading installed engines", "No installed engines support Code Mode", "Install a supported engine under Settings → Providers to configure Code Mode."]) assert.ok(cm.includes(text), text);
+  const dev = frames.get("plugins-devices");
+  for (const text of ["Devices & Simulators", "Platform &amp; agent-device toolchain", "aria-label=\"Device tools\"", "Xcode command line tools", "Ready · v16.2", "iOS Simulator runtime", "Ready · v18.2", "agent-device", "Missing", "Installs into Orbyn’s own folder", "Checking device tools", "Couldn’t check device tools", "No device tools reported"]) assert.ok(dev.includes(text), text);
+  assert.match(frames.get("plugins-devices-narrow"), /class="app narrow"/);
+  const labs = frames.get("plugins-labs");
+  for (const text of ["Labs", "Experimental opt-in capabilities and preview workflows.", "Context window indicator", "Shows how full the context is, as a circle in the composer.", "writes UI preference only"]) assert.ok(labs.includes(text), text);
+  const nf = frames.get("plugins-not-found");
+  for (const text of ["Plugin not found", "No plugin with ID “keyboard_shortcuts” is registered in this workspace.", "Back to Plugins", "mcp:", "connector:", "antigravity:", "claude:", "waits"]) assert.ok(nf.includes(text), text);
+  const dl = frames.get("plugins-detail-loading");
+  for (const text of ["Loading plugins", "placeholder rows", "no breadcrumb", "not-found"]) assert.ok(dl.includes(text), text);
+  const de = frames.get("plugins-detail-error");
+  for (const text of ["Couldn’t load plugins. The plugin overview is unavailable.", "Retry", "fallback", "Snap Shot desktop capture requires the Orbyn desktop app", "never enables/installs"]) assert.ok(de.includes(text), text);
+
+  const k9 = frames.get("crew-restore-context-recorded-facts");
+  for (const text of ["Approvals", "data-restore-group=\"approvals\"", "data-restore-kind=\"approval\"", "Allowed · Command", "Approval allowed by person at 10:06 · Run keyboard fixture", "Recorded approval", "Select Approval approval:appr-restore-1", "approval:approval:appr-restore-1", "Verification", "data-restore-group=\"verification\"", "data-restore-kind=\"verification\"", "keyboard · Pass", "npm test -- keyboard · Pass · e421c7", "Verification evidence", "Select Verification evidence:ev-restore-1", "verification:evidence:ev-restore-1", "Other recorded items", "no raw prompt", "Messages → Decisions → Approvals → Verification → Compaction summary → Tool results → Worker plan (F5) → Instruction files → Other recorded items"]) assert.ok(k9.includes(text), text);
+  const k9e = frames.get("crew-explain-restored-recorded-facts");
+  for (const text of ["<b>Approval</b>", "<b>Verification</b>", "ref approval:appr-restore-1", "label Allowed · Command", "ref evidence:ev-restore-1", "label keyboard · Pass", "source Recorded approval", "source Verification evidence", "no raw approval payload", "no tool call is replayed", "same kind labels", "no new note"]) assert.ok(k9e.includes(text), text);
+  assert.ok(!k9e.includes("<b>Restored item · Approval</b>"));
+  assert.ok(frames.get("crew-restore-context").includes("Messages"));
+
+  const comp = frames.get("crew-compaction");
+  for (const text of ["data-source=\"deepseek-session-log\"", "DSH holds covered-history counts in its local session log; they are not forwarded over ACP.", "Not forwarded over ACP", "counts live in DSH's local session log", "no estimate in this DSH local session-log row", "What the summary replaced is not a savings claim", "DSH's counts live in DSH's local session log and are not forwarded over ACP — they appear on the DSH card, never here.", "Claude's compact boundary reports before/after tokens and kept-message UUIDs but no covered count", "OpenCode · Automatic · checkpoint 10:08 · counts not reported", "Pi · Manual · checkpoint 10:26 · items derived from retained branch", "Tool results were pruned; no summary text was copied. DSH holds covered-history counts"]) assert.ok(comp.includes(text), text);
+  assert.ok(!comp.includes("DSH ACP compaction counts are live"));
+  assert.ok(!comp.includes("Missing tokens read Not reported"));
+
+  const crash = frames.get("crew-crash-loop");
+  for (const text of ["Composer · t-interrupted", "crew-tseg", "voice-composer-btn", "Talk to Chief of Staff (Option+Space)", "Chief of Staff with Project Crew delegation", "Ask before changes", "Recovery is manual", "no Resume button"]) assert.ok(crash.includes(text), text);
+
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /^# Orbyn Engineering · Pass 633$/m);
+  assert.match(brief, /^## Pass 633 · Round-24 design/m);
+  assert.match(brief, /362 Engineering frames/);
+  assert.match(brief, /20 frames are new and 2 existing frames are updated/);
+  assert.match(brief, /^## Pass 632 · /m);
+  for (const text of ["crew-g11-reply-open", "crew-g11-session-queued-jobs", "plugins-snap-shot", "plugins-sem", "plugins-code-mode", "plugins-devices", "plugins-labs", "plugins-not-found", "plugins-detail-loading", "plugins-detail-error", "crew-restore-context-recorded-facts", "crew-explain-restored-recorded-facts", "crew-compaction", "crew-crash-loop", "Not forwarded over ACP", "Allowed · Command", "Verification evidence", "Approvals", "Other recorded items", "appr-restore-1", "ev-restore-1", "keyboard · Pass", "1 job running", "work_remaining", "Delegated work state unknown", "crew.delegated_work", "W11", "W5", "W2", "W4", "W10", "S2", "R16", "Park deferred", "round24-r2-covered-counts.md"]) assert.ok(brief.includes(text), text);
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  assert.equal(ids.length, 362);
+  for (const id of ["crew-g11-reply-open", "crew-g11-reply-complete", "crew-g11-session-open", "crew-g11-session-queued-jobs", "crew-g11-session-complete", "crew-g11-no-delegated", "crew-g11-unknown", "crew-g11-reply-open-narrow", "plugins-snap-shot", "plugins-snap-shot-narrow", "plugins-sem", "plugins-code-mode", "plugins-devices", "plugins-devices-narrow", "plugins-labs", "plugins-not-found", "plugins-detail-loading", "plugins-detail-error", "crew-restore-context-recorded-facts", "crew-explain-restored-recorded-facts"]) assert.ok(ids.includes(id), id);
+  for (const id of ["crew-crash-loop", "crew-compaction", "crew-restore-context", "crew-direct-stopped", "crew-attachment-declined", "plugins-browser", "plugins-computer-use"]) assert.ok(frames.has(id), id);
 });

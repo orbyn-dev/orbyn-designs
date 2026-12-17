@@ -828,3 +828,50 @@
   .app .ctx-row .ctx-evidence{align-items:flex-start;flex-flow:row wrap;gap:4px}
 }
 @media(max-width:580px){.app .stat-grid{grid-template-columns:1fr 1fr}}
+
+/* Pass 633 — plugin detail tables, Snap Shot rows, sem status, not-found/loading/error */
+.app .plug-tbl{display:flex;flex-direction:column;gap:0}
+.app .plug-tr{display:grid;gap:8px;align-items:start;padding:6px 0;border-top:1px solid var(--line);font-size:11.5px;line-height:1.4;overflow-wrap:anywhere}
+.app .plug-tr.h{border-top:0;padding:0 0 5px;color:var(--sub);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;font-weight:650}
+.app .plug-tr small{display:block;color:var(--sub);font-size:11px;line-height:1.4}
+.app .plug-actions{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;align-items:center}
+.app .plug-keys{display:inline-flex;gap:3px;align-items:center}
+.app .plug-keys kbd{font:inherit;font-size:11px;border:1px solid var(--line);border-radius:5px;padding:1px 5px;background:var(--side)}
+.app .plug-empty-card{border:1px dashed var(--line);border-radius:10px;padding:9px 11px;background:var(--side)}
+.app .plug-empty-card h1{font-size:18px;margin:0 0 3px}
+.app .sem-status-card{border:1px solid var(--line);border-radius:11px;padding:9px 11px;background:var(--card)}
+.app .sem-status-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px}
+.app .sem-status-title{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.app .sem-status-title b{font-size:13px}
+.app .sem-status-offline-pill{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line);border-radius:999px;padding:2px 7px;font-size:10.5px;color:var(--sub);background:var(--side);white-space:nowrap}
+.app .sem-status-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.app .sem-status-ver{font-size:11px;color:var(--sub)}
+.app .sem-status-muted-pill{font-size:10.5px;border:1px solid var(--line);border-radius:999px;padding:1px 7px;color:var(--sub);background:var(--side)}
+.app .sem-status-sub{margin:2px 0 5px;font-size:11.5px;line-height:1.45;color:var(--ink)}
+.app .sem-status-meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:var(--sub)}
+.app .plugins-empty h1.plug-notfound-title{font-size:18px;margin:0 0 3px}
+@media (max-width: 560px){
+  .app .plug-tr.h{display:none}
+  .app .plug-tr{grid-template-columns:1fr !important;gap:3px;padding:7px 0}
+  .app .plug-tr > span[role="cell"]:before{content:attr(data-label);display:block;color:var(--sub);font-size:10px;text-transform:uppercase;letter-spacing:.04em}
+  .app .plug-actions{justify-content:flex-start}
+}
+
+/* Pass 633 — G11 completion honesty: Chief reply footer + Session panel Delegated work */
+.app .g11-thread{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--card)}
+.app .g11-thread .user{margin-top:0}
+.app .g11-footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:11.5px;line-height:1.45;color:var(--sub)}
+.app .g11-footer [data-g11-status-text]{color:var(--ink);overflow-wrap:anywhere;flex:1;min-width:180px}
+.app .g11-dot{width:7px;height:7px;border-radius:50%;background:var(--wait,#b26a00);flex:none}
+.app .g11-dot.done{background:var(--good)}
+.app .g11-dot.none{background:var(--sub)}
+.app .g11-dot.unknown{background:transparent;border:1px dashed var(--sub)}
+.app .g11-counts{display:flex;flex-wrap:wrap;gap:5px 8px;margin:5px 0 0;padding:0;list-style:none;font-size:11.5px}
+.app .g11-counts li{border:1px solid var(--line);border-radius:7px;padding:2px 6px;background:var(--side);overflow-wrap:anywhere}
+.app .g11-session{margin:0}
+.app .g11-session [data-g11-status-text]{font-size:12px;font-weight:600;line-height:1.45;overflow-wrap:anywhere;display:block;margin:2px 0 5px}
+.app .g11-meta{font-size:11px;color:var(--sub);line-height:1.45;margin:5px 0 0}
+@media (max-width: 560px){
+  .app .g11-footer{align-items:flex-start}
+  .app .g11-footer [data-g11-status-text]{min-width:0;flex-basis:100%}
+}
