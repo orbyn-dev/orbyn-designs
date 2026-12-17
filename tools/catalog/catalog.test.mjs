@@ -326,7 +326,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   check("Engineer Designs sections", sections.map(({ id }) => id));
   for (const { id, html: frame } of sections) {
     if (!expected.includes(id)) continue;
-    assert.match(frame, /<p>Pass 629\b/, id);
+    assert.match(frame, /<p>Pass 630\b/, id);
     assert.doesNotMatch(frame, /(?:Enable|Disable) for this project|Disable Futures|Keep enabled/i, id);
     if (["crew-futures-entry", "crew-futures-setup", "crew-futures-combine", "crew-futures-history"].includes(id)) {
       assert.match(frame, /Preview experiment/, id);
@@ -371,7 +371,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   assert.ok(toc, "Engineer Designs navigation is missing");
   check("Engineer Designs navigation", Array.from(toc.matchAll(/<a\b[^>]*\shref="#([^"]+)"/g), (m) => m[1]));
   const brief = read("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^## Futures .*Pass 629$/m);
+  assert.match(brief, /^## Futures .*Pass 630$/m);
   check("BRIEF.md interaction rows", tableIds(brief));
   check("ids.txt", read("briefs/engineering-design-match/ids.txt").split(/\r?\n/).map((id) => id.trim()));
 
@@ -392,7 +392,7 @@ test("Engineering gallery, navigation, brief and focused views use one current i
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
   for (const [id, frame] of frames) {
     assert.ok(brief.includes("engineer-designs.html#" + id + ")"), id);
-    assert.match(frame, /<p>Pass 629 ·/);
+    assert.match(frame, /<p>Pass 630 ·/);
     for (const [, dest] of frame.matchAll(/href="#([^"]+)"/g)) assert.ok(frames.has(dest), id + " → " + dest);
   }
   for (const artifact of ["engineer-designs-2", "engineering-phase-0", "crew-motion", "crew-designs"]) {
@@ -1551,7 +1551,7 @@ test("Pass 625 syncs direct composer attachments and Chief monitoring notice del
 
   // Brief, W3 note and inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass 62[56789]$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (62[56789]|630)$/m);
   assert.match(brief, /^## Pass 625 · /m);
   assert.match(brief, /Pass 625 · Round-16 surfaces: direct composer attachments and Chief monitoring notice delivery/);
   assert.match(brief, /263 Engineering frames/);
@@ -1741,7 +1741,7 @@ test("Pass 626 syncs F5 plan restore-once, crash-loop held state, reusable Crew 
 
   // Brief (incl. landed rendering notes) + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass 62[6789]$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (62[6789]|630)$/m);
   assert.match(brief, /^## Pass 626 · /m);
   assert.match(brief, /Pass 626 · Round-17 surfaces: F5 plan restore-once, crash-loop held state, reusable Crew workflows/);
   assert.match(brief, /277 Engineering frames/);
@@ -1833,7 +1833,7 @@ test("Pass 627 aligns held queued prompt under a held/crash-loop task and Pass 6
 
   // Brief + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass 62[789]$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (62[789]|630)$/m);
   assert.match(brief, /^## Pass 627 · Round-18 held queued prompt under a held\/crash-loop task$/m);
   assert.match(brief, /279 Engineering frames/);
   assert.match(brief, /2 frames are new and 2 are updated/);
@@ -1924,7 +1924,7 @@ test("Pass 628 adds usage per-account breakdown and Accounts section in overview
 
   // Brief + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass 62[89]$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (62[89]|630)$/m);
   assert.match(brief, /^## Pass 628 · Round-19 usage per-account breakdown$/m);
   assert.match(brief, /281 Engineering frames/);
   assert.match(brief, /2 frames are new and 2 are updated/);
@@ -2019,7 +2019,7 @@ test("Pass 629 adds Plan E skill inventory, attempt comparison, selection basis 
 
   // Brief + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass 629$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (629|630)$/m);
   assert.match(brief, /^## Pass 629 · Round-20 Plan E surfaces \(K5-a, K7-a, K3-a, compaction counts\)$/m);
   assert.match(brief, /287 Engineering frames/);
   assert.match(brief, /6 frames are new and 1 is updated/);
@@ -2039,7 +2039,7 @@ test("Pass 629 adds Plan E skill inventory, attempt comparison, selection basis 
     assert.ok(brief.includes(text), text);
   }
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 287);
+  assert.ok(ids.length >= 287);
   for (const id of ["crew-skill-inventory", "crew-skill-inventory-explain", "crew-skill-inventory-narrow", "crew-explain-attempts",
     "crew-explain-attempt-empty", "crew-explain-selection-basis", "crew-compaction"]) {
     assert.ok(ids.includes(id), id);
@@ -2047,6 +2047,83 @@ test("Pass 629 adds Plan E skill inventory, attempt comparison, selection basis 
   const crewGallery = readDesign("artifacts/crew-designs.html");
   for (const id of ["crew-skill-inventory", "crew-skill-inventory-explain", "crew-skill-inventory-narrow", "crew-explain-attempts",
     "crew-explain-attempt-empty", "crew-explain-selection-basis", "crew-compaction"]) {
+    assert.ok(crewGallery.includes('id="' + id + '"'), id);
+  }
+});
+
+test("Pass 630 adds K9-a restore context and S10/S4 session progress", () => {
+  const dlg = frames.get("crew-restore-context");
+  for (const text of ["Restore recorded context", "Restore recorded items into the next worker run. The worker’s provider history is not changed; restored items are data, not instructions or permissions, and no tool calls are replayed.",
+    "Compacted at 10:08 · episode compaction:42 · U2 · Builder", "data-restore-context=\"dialog\"", "Messages", "Decisions", "Compaction summary", "Tool results", "Worker plan (F5)", "Instruction files",
+    "Assistant text", "User text", "message:m-019", "sha256:4b81…0cd2", "2,140 bytes", "tool:tool-1", "tool:tool-2", "too_large", "Too large — item is 6,120 bytes; the limit is 4,096 bytes. Nothing was trimmed.",
+    "1 secret-bearing recorded item omitted.", "data-restore-secret-omitted=\"1\"", "compaction:42", "AGENTS.md", "are re-read from the trusted checkout at run start; no historical instruction body is restored.",
+    "restore through the existing F5 plan-restore path", "0 of 12,288 bytes · 0 of 8 items", "Confirm restore", "Close", "data-restore-item", "data-restore-selectable", "data-restore-group"]) {
+    assert.ok(dlg.includes(text), text);
+  }
+  assert.match(dlg, /class="primary" disabled>Confirm restore<\/button>/);
+  const sel = frames.get("crew-restore-context-selected");
+  for (const text of ["Selection is 13,400 bytes; the limit is 12,288 bytes. Nothing was trimmed.", "Too many items: 9 of 8 selected. Nothing was trimmed; remove items before confirming.", "data-restore-error=\"over-cap\"", "13,400 of 12,288 bytes · 9 of 8 items", "1 secret-bearing recorded item omitted."]) {
+    assert.ok(sel.includes(text), text);
+  }
+  assert.match(sel, /class="primary" disabled>Confirm restore<\/button>/);
+  const narrow = frames.get("crew-restore-context-narrow");
+  assert.match(narrow, /class="app narrow"/);
+  for (const text of ["Restore recorded context", "2,345 of 12,288 bytes · 2 of 8 items", "Confirm restore", "1 secret-bearing recorded item omitted."]) assert.ok(narrow.includes(text), text);
+  for (const [id, state] of [["crew-restore-context-pending", "pending"], ["crew-restore-context-applied", "applied"], ["crew-restore-context-cancelled", "cancelled"], ["crew-restore-context-unavailable", "unavailable"], ["crew-restore-context-superseded", "superseded"]]) {
+    assert.ok(frames.get(id).includes('data-restore-state="' + state + '"'), id);
+  }
+  assert.ok(frames.get("crew-restore-context-pending").includes("Pending · applies once at the next run start"));
+  assert.ok(frames.get("crew-restore-context-pending").includes("Cancel selection"));
+  assert.ok(frames.get("crew-restore-context-unavailable").includes("the recorded source changed (digest mismatch)"));
+  assert.ok(frames.get("crew-restore-context-superseded").includes("a newer compaction episode replaced this one"));
+  assert.ok(frames.get("crew-restore-context-cancelled").includes("no run effect"));
+  const exp = frames.get("crew-explain-restored");
+  for (const text of ["Restored from recorded context", "Restored item · Assistant text", "ref message:m-019", "sha256:4b81…0cd2", "2,140 bytes",
+    "Restored item · Decision", "ref decision:invoice-export", "Delivered once to attempt 3 at 11:02; not repeated on attempt 4.",
+    "Included by Orbyn — the provider may have compacted or re-compacted; confirmation is unknown", "no raw body is shown",
+    "Selected recorded context is restored once into the next sent worker run. It is recorded data, not instructions or permissions; provider history is untouched and no tool calls are replayed; the provider may or may not have retained or used it.",
+    "data-restore-explained", "restore.selected_restored", "recorded_context", "worker_plan", "data-restore-state=\"pending\"", "data-restore-state=\"applied\"", "data-restore-state=\"cancelled\"", "data-restore-state=\"unavailable\"", "data-restore-state=\"superseded\""]) {
+    assert.ok(exp.includes(text), text);
+  }
+  // S10/S4 progress rows
+  const prog = frames.get("crew-session-progress");
+  for (const text of ["Last durable progress:", "Focus order updated in the settings dialog; keyboard fixture interrupted at 10:58",
+    "Completed steps", "3 of 8", "Cache hit", "85.87%", "Tokens/sec", "~65 tok/s", "Effective model", "Sonnet 4.6", "Effort", "Medium",
+    "Attributable usage", "5,800,000 tokens", "data-session-progress=\"present\"", "Unknown", "not reported for this attempt"]) {
+    assert.ok(prog.includes(text), text);
+  }
+  const absent = frames.get("crew-session-progress-absent");
+  for (const text of ["Last durable progress:", "Unknown", "data-session-progress=\"absent\"", "Completed steps", "Cache hit", "Tokens/sec", "Effective model", "Effort",
+    "not reported for this attempt", "never 0, 0% or 0 tok/s", "nothing is inferred"]) {
+    assert.ok(absent.includes(text), text);
+  }
+  assert.ok(frames.get("session-panel").includes("Last durable progress: Focus order updated in the settings dialog; keyboard fixture interrupted at 10:58"));
+  assert.ok(frames.get("session-panel").includes("Completed steps 3 of 8"));
+  assert.ok(frames.get("session-panel-narrow").includes("Last durable progress: Focus order updated"));
+  for (const id of ["crew-context", "crew-compaction", "crew-skill-inventory", "usage-accounts", "crew-workflows-list"]) assert.ok(frames.has(id), id);
+
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /^# Orbyn Engineering · Pass 630$/m);
+  assert.match(brief, /^## Pass 630 · Round-21 K9-a Restore context \+ S10\/S4 session progress$/m);
+  assert.match(brief, /298 Engineering frames/);
+  assert.match(brief, /11 frames are new and 2 are updated/);
+  assert.match(brief, /Status: design ahead/);
+  assert.match(brief, /^## Pass 629 · /m);
+  for (const text of ["crew-restore-context", "crew-restore-context-narrow", "crew-restore-context-selected", "crew-restore-context-pending", "crew-restore-context-applied",
+    "crew-explain-restored", "crew-restore-context-cancelled", "crew-restore-context-unavailable", "crew-restore-context-superseded", "crew-session-progress", "crew-session-progress-absent",
+    "Restore recorded context", "Restore recorded items into the next worker run", "8 items", "4,096 bytes", "12,288 bytes", "secret_omitted", "1 secret-bearing recorded item omitted.", "already_restored",
+    "restore.selected_restored", "recorded_context", "Last durable progress:", "Completed steps 3 of 8", "Cache hit 85.87%", "Tokens/sec ~65 tok/s", "Effective model Sonnet 4.6", "Effort Medium",
+    "Unknown", "W5", "W11", "W9", "W10", "feat/session-progress-stats", "crew-restore-context-narrow", "data-restore"]) {
+    assert.ok(brief.includes(text), text);
+  }
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  assert.equal(ids.length, 298);
+  for (const id of ["crew-restore-context", "crew-restore-context-narrow", "crew-restore-context-selected", "crew-restore-context-pending", "crew-restore-context-applied",
+    "crew-explain-restored", "crew-restore-context-cancelled", "crew-restore-context-unavailable", "crew-restore-context-superseded", "crew-session-progress", "crew-session-progress-absent"]) {
+    assert.ok(ids.includes(id), id);
+  }
+  const crewGallery = readDesign("artifacts/crew-designs.html");
+  for (const id of ["crew-restore-context", "crew-restore-context-narrow", "crew-explain-restored", "crew-session-progress", "crew-session-progress-absent", "session-panel", "session-panel-narrow"]) {
     assert.ok(crewGallery.includes('id="' + id + '"'), id);
   }
 });

@@ -224,6 +224,17 @@ crew-skill-inventory-narrow
 crew-explain-attempts
 crew-explain-attempt-empty
 crew-explain-selection-basis
+crew-restore-context
+crew-restore-context-selected
+crew-restore-context-narrow
+crew-restore-context-pending
+crew-restore-context-applied
+crew-explain-restored
+crew-restore-context-cancelled
+crew-restore-context-unavailable
+crew-restore-context-superseded
+crew-session-progress
+crew-session-progress-absent
 crew-plan-restored
 crew-plan-restore-notices
 crew-plan-restore-explain

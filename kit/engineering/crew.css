@@ -197,6 +197,28 @@
 .app .attempt-compare td:first-child{white-space:nowrap;color:var(--sub);font-size:11px}
 .app .attempt-compare td{vertical-align:top;font-size:11.5px;overflow-wrap:anywhere}
 .app .data-table td code{word-break:keep-all;overflow-wrap:normal}
+.app .restore-dialog{width:min(780px,calc(100vw - 28px));max-height:86vh;overflow:auto}
+.app .restore-episode{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0 8px}
+.app .restore-group{margin:8px 0 4px}
+.app .restore-group-head{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--sub);margin:0 0 3px}
+.app .restore-row{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line)}
+.app .restore-check{flex:none;margin-top:2px}
+.app .restore-body{min-width:0;flex:1}
+.app .restore-title{display:flex;gap:5px;flex-wrap:wrap;align-items:center;font-size:12px}
+.app .restore-title small{color:var(--sub);font-size:11px}
+.app .restore-meta{display:block;color:var(--sub);font-size:11px;margin-top:1px;overflow-wrap:anywhere}
+.app .restore-preview{margin:2px 0 0;font-size:11.5px;line-height:1.45;overflow-wrap:anywhere}
+.app .restore-reason{display:block;color:var(--sub);font-size:11px;margin-top:2px;overflow-wrap:anywhere}
+.app .restore-omitted{margin:6px 0;padding:6px 8px;border:1px dashed var(--line);border-radius:8px;background:var(--card);font-size:11.5px;color:var(--sub)}
+.app .restore-selection{border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin:10px 0 0;background:var(--card)}
+.app .restore-selection b{display:block;font-size:12.5px}
+.app .restore-selection small{display:block;color:var(--sub);font-size:11px;line-height:1.45;margin-top:2px}
+.app .restore-error{color:var(--bad,#b3261e);font-size:11.5px;line-height:1.45;margin:5px 0 0}
+.app .restore-hint{color:var(--sub);font-size:11px;line-height:1.45;margin:4px 0 0}
+.app .task-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:7px 0}
+.app .task-grid > div{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--card);min-width:0}
+.app .task-grid small{display:block;color:var(--sub);font-size:11px;line-height:1.4}
+.app .task-grid b{display:block;font-size:12px}
 .app .usage-account-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,.75fr);gap:10px;margin-top:3px}
 .app .usage-account-grid > div > small:first-child{display:block;color:var(--sub);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:1px}
 .app .usage-account-grid b{display:block;font-size:12px}
@@ -683,6 +705,11 @@
   .app .skill-inventory-names code{display:block;margin-bottom:2px}
   .app .attempt-picker{gap:4px}
   .app .attempt-compare{display:block;overflow-x:auto}
+  .app .restore-dialog{width:calc(100vw - 16px);max-height:90vh}
+  .app .restore-row{gap:6px}
+  .app .restore-title{display:block}
+  .app .restore-title .chip{display:inline-block;margin-top:2px}
+  .app .task-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .app .usage-account-grid{display:flex;flex-direction:column;gap:3px}
   .app .usage-account-grid > div > small:first-child{display:inline;text-transform:none;letter-spacing:0;margin:0 4px 0 0}
   .app .usage-account-grid b{display:inline;font-size:11.5px}
