@@ -496,6 +496,10 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
 .app .task-grid > div{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--card);min-width:0}
 .app .task-grid small{display:block;color:var(--sub);font-size:11px;line-height:1.4}
 .app .task-grid b{display:block;font-size:12px}
+.app .sp-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:8px 0 4px}
+.app .sp-stats > div{min-width:0}
+.app .sp-stats small{display:block;color:var(--sub);font-size:10.5px;line-height:1.35;margin-top:1px}
+.app .sp-stats b{display:block;font-size:12px;overflow-wrap:anywhere}
 .app .usage-account-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,.75fr);gap:10px;margin-top:3px}
 .app .usage-account-grid > div > small:first-child{display:block;color:var(--sub);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:1px}
 .app .usage-account-grid b{display:block;font-size:12px}
@@ -987,6 +991,7 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
   .app .restore-title{display:block}
   .app .restore-title .chip{display:inline-block;margin-top:2px}
   .app .task-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .app .sp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .app .usage-account-grid{display:flex;flex-direction:column;gap:3px}
   .app .usage-account-grid > div > small:first-child{display:inline;text-transform:none;letter-spacing:0;margin:0 4px 0 0}
   .app .usage-account-grid b{display:inline;font-size:11.5px}

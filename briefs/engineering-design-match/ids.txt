@@ -234,7 +234,9 @@ crew-restore-context-cancelled
 crew-restore-context-unavailable
 crew-restore-context-superseded
 crew-session-progress
+crew-session-progress-held
 crew-session-progress-absent
+crew-session-progress-narrow
 crew-plan-restored
 crew-plan-restore-notices
 crew-plan-restore-explain
