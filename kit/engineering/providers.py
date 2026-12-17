@@ -940,6 +940,139 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         """Narrow 420 px design-ahead for Config ownership read-only: alert, facts and disabled fields stack; reason next to locked key; no sideways scroll; Light/Dark/Dim. Hook .pw-ownership-readonly. W9 narrow capture pending; align copy/DOM when landed.""",
         readonly_page, narrow=True)
 
+    # ---------------------------------------------------------------- Pass 632 Round-23: model favourites (W10 shape; Settings → Providers → Models only; W9 UI pending)
+    fav_body = (
+        """<div class="callout"><b>Favourites are per account</b><p>Favourites are saved per account or connection and read back from this provider as <code>favorites</code> (EngineModels.favorites). They do not change the composer picker, Crew setup, Config ownership or Behavior; another account never borrows them. Browser-local show/hide remains separate.</p></div>"""
+        + pw_facts([
+            ("Account", """Codex · w•••@example.com"""),
+            ("Default model", """gpt-6-astra · Profile default"""),
+            ("Models", """5 current · 1 remembered"""),
+            ("Saved choice", """gpt-6-astra · High"""),
+            ("Last refresh", """11:58"""),
+            ("Favourites", """3 — gpt-6-astra, atlas-custom-1, custom:atlas-codex"""),
+            ("Stale favourite", """1 saved ID is not in the current list; kept and labelled Not in the current list"""),
+        ])
+        + """<h3 class="pw-h">Models</h3>"""
+        + pw_table(("Model", "Favourite", "Availability"), [
+            ("""<b>gpt-6-astra</b>""", pill("Favourited", "good") + """ <button type="button">Remove favourite</button>""", """Available · current list"""),
+            ("""<b>gpt-6-mini</b>""", """<button type="button">Favourite gpt-6-mini</button>""", """Available · current list"""),
+            ("""<b>atlas-custom-1</b>""", pill("Favourited", "good") + """ <button type="button">Remove favourite</button>""", """Available · current list"""),
+            ("""<b>custom:atlas-codex</b>""" + " " + pill("Not in the current list", "wait"), pill("Favourited", "good") + """ <button type="button">Remove favourite</button>""", """Saved favourite kept · custom model"""),
+            ("""<b>gpt-5-legacy</b>""" + " " + pill("Not in the current list", "wait"), """<button type="button">Favourite gpt-5-legacy</button>""", """Remembered model · not in current list"""),
+        ], label="Models and favourites")
+        + callout("Saved favourites not in the current list are kept", """A saved model ID that is no longer listed stays saved and labelled Not in the current list + Saved favourite kept — it is not silently removed or remapped. A remembered legacy model (gpt-5-legacy) also gets its toggle and Not in the current list. Custom models are included; a favourite never changes the effective model or the composer selection.""")
+        + callout("Empty state", """Favourites: None yet. Toggling a star is the only write; removing the last favourite leaves None yet and never invents a default.""")
+        + """<div class="callout alert" role="alert" data-favourites-error><b>Favourites couldn’t be saved</b><p>Keep at most 100 favourite models for one account.</p><p>Readback is unchanged and nothing was saved. Re-read the Models list and try again.</p></div>"""
+        + """<div class="callout"><b>W9 landed copy/DOM (PR #3551; base W10 #3550 d0b701125; head 3498724fb; captures after-23 6 frames x 3, 0 failed)</b><ul class="key-list"><li><span><b>Placement:</b> Settings → Providers → Models only; no composer picker, Crew setup, Config ownership or Behavior change. Favourite column sits right after Model.</span></li><li><span><b>Toggle copy:</b> Favourite &lt;label&gt; / Remove favourite; selected Favourited pill; stale saved IDs rows show Not in the current list + Saved favourite kept; remembered gpt-5-legacy also gets a toggle + Not in the current list.</span></li><li><span><b>Facts kept:</b> Account, Default model, Models, Saved choice, Last refresh; plus Favourites: None yet / N — ids and Stale favourite: 1 saved ID…; Readback / Show-hide meta facts dropped.</span></li><li><span><b>Errors:</b> 400 shown in [data-favourites-error], readback unchanged, nothing saved. Scenarios providers-models-favourites, -empty, -error, -accounts; narrow 420 keeps the Favourite column visible without page sideways scroll.</span></li><li><span><b>Capabilities PR-B follows separately:</b> only OpenCode native list reports real context/tool caps; other engines honest Unknown.</span></li></ul></div>"""
+    )
+    fix("provider-models-favourites", "Codex · Models · favourites",
+        """Round-23 Pass 632 aligned to W9 landed favourites copy/DOM (PR #3551; base W10 #3550 d0b701125; head 3498724fb; captures after-23 6 frames x 3, 0 failed; QA approved scenarios/hooks). Settings → Providers → Models only: callout Favourites are per account; Favourite column right after Model (Favourite <label> / Remove favourite; Favourited pill); stale saved IDs rows Not in the current list + Saved favourite kept; remembered gpt-5-legacy also gets toggle + Not in the current list; facts Account/Default model/Models/Saved choice/Last refresh + Favourites: 3 — gpt-6-astra, atlas-custom-1, custom:atlas-codex + Stale favourite: 1 saved ID… (Readback/Show-hide meta facts dropped); callouts Saved favourites not in the current list are kept + Empty state; error in [data-favourites-error] (400 · Keep at most 100 favourite models for one account.); narrow 420 Favourite column visible, no page sideways scroll; scenarios providers-models-favourites, -empty, -error, -accounts; route #/settings/providers → provider → Models. Tools/Context honest Unknown except OpenCode real caps (PR-B follows). Source: W9 message/captures; Light/Dark/Dim + narrow; capture pending.""",
+        fav_body)
+    fix("provider-models-favourites-narrow", "Codex · Models · favourites · narrow",
+        """Narrow 420 px aligned to W9 landed: favourites callout, facts and model rows stack; Favourite column stays visible with Favourite <label> / Remove favourite; stale Not in the current list + Saved favourite kept wrap; error in [data-favourites-error] (400 · Keep at most 100 favourite models for one account.); empty Favourites: None yet; no page sideways scroll. W9 capture pending; align on after-23 captures.""",
+        fav_body, narrow=True)
+
+    fav_empty = (
+        """<div class="callout"><b>Favourites are per account</b><p>Per account/connection; no global favourites and no cross-account borrowing.</p></div>"""
+        + pw_facts([("Account", """Codex · w•••@example.com"""), ("Default model", """gpt-6-astra · Profile default"""), ("Models", """4 current"""), ("Favourites", """None yet"""), ("Stale favourite", """0 saved IDs"""), ("Last refresh", """11:58""")])
+        + """<h3 class="pw-h">Models</h3>"""
+        + pw_table(("Model", "Favourite", "Availability"), [
+            ("""<b>gpt-6-astra</b>""", """<button type="button">Favourite gpt-6-astra</button>""", """Available · current list"""),
+            ("""<b>gpt-6-mini</b>""", """<button type="button">Favourite gpt-6-mini</button>""", """Available · current list"""),
+        ], label="Models and favourites")
+        + callout("Empty state", """Favourites: None yet. Toggling a star is the only write; removing the last favourite leaves None yet and never invents a default.""")
+    )
+    fix("provider-models-favourites-empty", "Codex · Models · favourites · empty",
+        """Round-23 Pass 632 aligned to W9 scenario providers-models-favourites-empty: facts Favourites: None yet, Stale favourite: 0 saved IDs; no Favourited pills; every current model offers Favourite <label>; Empty state callout Favourites: None yet (toggling a star is the only write; removing the last favourite leaves None yet and never invents a default). Source: W9 after-23 captures/scenarios; capture pending.""",
+        fav_empty)
+    fav_error = (
+        """<div class="callout alert" role="alert" data-favourites-error><b>Favourites couldn’t be saved</b><p>Keep at most 100 favourite models for one account.</p><p>Readback is unchanged and nothing was saved. Re-read the Models list and try again.</p></div>"""
+        + """<div class="callout"><b>Favourites are per account</b><p>Error state keeps the readback facts and rows; no optimistic Favourited pill is added.</p></div>"""
+        + pw_facts([("Account", """Codex · w•••@example.com"""), ("Default model", """gpt-6-astra · Profile default"""), ("Models", """4 current · 1 remembered"""), ("Saved choice", """gpt-6-astra · High"""), ("Favourites", """2 — gpt-6-astra, custom:atlas-codex"""), ("Stale favourite", """1 saved ID is not in the current list"""), ("Last refresh", """11:58""")])
+        + """<h3 class="pw-h">Models</h3>"""
+        + pw_table(("Model", "Favourite", "Availability"), [
+            ("""<b>gpt-6-astra</b>""", pill("Favourited", "good") + """ <button type="button">Remove favourite</button>""", """Available · current list"""),
+            ("""<b>gpt-6-mini</b>""", """<button type="button">Favourite gpt-6-mini</button>""", """Available · current list"""),
+        ], label="Models and favourites")
+        + callout("On a refused write", """The service error appears in [data-favourites-error]; the readback is unchanged, nothing was saved, and the row returns to its previous Favourite/Remove state. Re-read the list before retrying.""")
+    )
+    fix("provider-models-favourites-error", "Codex · Models · favourites · error",
+        """Round-23 Pass 632 aligned to W9 scenario providers-models-favourites-error: error [data-favourites-error] = Keep at most 100 favourite models for one account. (Favourites couldn’t be saved; readback unchanged; nothing saved); rows/facts keep the readback; no optimistic Favourited pill; re-read before retrying. Source: W9 after-23 captures/scenarios; capture pending.""",
+        fav_error)
+    fav_accounts = (
+        """<div class="callout"><b>Favourites are per account</b><p>Each account keeps its own favourites; another account never borrows them and there is no global favourite list. OpenCode shows Account buttons Work / Personal and tables Models for Work / Models for Personal.</p></div>"""
+        + """<div class="plugins-kv-grid"><div class="plugins-kv-item"><span>Account buttons · OpenCode</span><strong>Work (selected) · Personal</strong></div><div class="plugins-kv-item"><span>Models for Work</span><strong>Favourites: 3 — gpt-6-astra, atlas-custom-1, custom:atlas-codex</strong></div><div class="plugins-kv-item"><span>Models for Personal</span><strong>Favourites: None yet</strong></div></div>"""
+        + """<h3 class="pw-h">Models for Work</h3>"""
+        + pw_table(("Account / connection", "Favourites", "Stale favourite", "Effective model"), [
+            ("""<b>Work</b><small>OpenCode · selected account</small>""", """3 — gpt-6-astra, atlas-custom-1, custom:atlas-codex""", """1 saved ID kept · Not in the current list""", """gpt-6-astra · Profile default"""),
+            ("""<b>Personal</b><small>OpenCode · other account</small>""", """None yet""", """0 saved IDs""", """Not reported / default"""),
+        ], label="Favourites per account")
+        + """<h3 class="pw-h">Models for Personal</h3>"""
+        + pw_table(("Model", "Favourite", "Availability"), [("""<b>gpt-6-astra</b>""", """<button type="button">Favourite gpt-6-astra</button>""", """Available · current list""")], label="Models for Personal")
+        + callout("No borrowing, no global list", """Favourites read back per account; switching Account buttons swaps the list. A missing read stays Not reported, never None yet or borrowed from another account. Browser-local show/hide remains separate. Contract GET+PUT /models/favorites {engine, favorites}; GET /models always returns favorites.""")
+    )
+    fix("provider-models-favourites-accounts", "Codex · Models · favourites · accounts",
+        """Round-23 Pass 632 aligned to W9 scenario providers-models-favourites-accounts: OpenCode Account buttons Work / Personal; tables Models for Work / Models for Personal; Work favourites 3 — gpt-6-astra, atlas-custom-1, custom:atlas-codex with 1 stale saved ID kept; Personal None yet; no global favourites and no cross-account borrowing; contract GET+PUT /models/favorites {engine, favorites}; browser-local show/hide separate. Source: W9 after-23 captures/scenarios; capture pending.""",
+        fav_accounts)
+
+
+    # ---------------------------------------------------------------- Pass 632 Round-23: model capabilities aligned to W9 landed PR-B copy/hooks (Pi + OpenCode native only)
+    def cap_row(model, sub, fav, ctx, ctx_state, input_label, tools_state, ctx_window=None, favourite_pill=False):
+        attrs = ''' data-tools-state="''' + tools_state + '''"'''
+        if ctx_window is not None:
+            attrs += ''' data-context-window="''' + str(ctx_window) + '''"'''
+        return ('''<tr''' + attrs + '''><td><b>''' + model + '''</b><small>''' + sub + '''</small></td><td>'''
+                + (pill("Favourited", "good") + " " if favourite_pill else "") + fav + '''</td>'''
+                + '''<td data-capability="context"><b>''' + ctx + '''</b><small>''' + ctx_state + '''</small></td>'''
+                + '''<td data-capability="input"><b>''' + input_label + '''</b><small>Tools: ''' + tools_state.replace("-", " ").capitalize() + '''</small></td></tr>''')
+    cap_head = '''<div class="pw-table-wrap"><table class="data-table" aria-label="Models and capabilities"><thead><tr><th scope="col">Model</th><th scope="col">Favourite</th><th scope="col">Context</th><th scope="col">Input</th></tr></thead><tbody>'''
+    cap_landed = '''<div class="callout"><b>No new column — existing Context cell and Tools sub-line</b><p>Landed W9 PR-B (feat/model-capabilities-ui commit 50ca29fc2 (amended from 50ca29fc2) + bdd989858 docs, on favourites UI 248699ec4; captures evidence/provider-ui-captures/after-23-capabilities 4 frames x 3, 0 failed; PR/hash pending W10 PR-B push + lead-confirmed merge order #3550 → #3551 → PR-B): the existing Context cell shows formatted tokens + Reported by provider when reported, else existing Unknown / Not reported; the existing Tools sub-line under Input becomes Tools: Supported / Tools: Not supported when reported, else existing Tools not reported; Input uses existing modalities, missing reads Unknown. Existing providers/favourites frames are visually unchanged. Hooks: row [data-tools-state="supported|not-supported|not-reported"][data-context-window], cells [data-capability="context"|"input"].</p></div>'''
+    cap_body = (
+        cap_landed
+        + pw_facts([("Account", """OpenCode · Work (native host)"""), ("Contract", """context_window?: bigint | null · supports_tools?: boolean | null · input_modalities?: string[]"""), ("Reported sources", """Pi get_available_models; OpenCode native host models RPC (server_url)"""), ("Absent sources", """Codex model/list, Claude supportedModels, Muse, Cursor /v1/models, Antigravity/Kiro/ACP _meta, base OpenCode ACP"""), ("Workspace rows", """OpenCode Work atlas-coder-*; Pi example/atlas-*; Codex absent — no Cursor/Muse engine in this workspace"""), ("Last refresh", """11:58""")])
+        + """<h3 class="pw-h">Models for Work</h3>"""
+        + cap_head
+        + cap_row("atlas-coder-2", "OpenCode Work · native host", """<button type="button">Remove favourite</button>""", "1,048,576", "Reported by provider", "Text", "supported", 1048576, True)
+        + cap_row("atlas-mini", "OpenCode Work · native host", """<button type="button">Favourite atlas-mini</button>""", "262,144", "Reported by provider", "Text", "not-supported", 262144)
+        + """</tbody></table></div>"""
+        + callout("Pi rows", """example/atlas-coder-2: Context 1,048,576 + Reported by provider; Input Text; Tools: Not reported; Favourited. example/atlas-mini: Context 262,144; Input Text; Tools: Not reported. Pi reports no tools capability, so Tools stays Not reported — never guessed.""")
+        + callout("Absent rows", """Codex/Claude/others: Context Unknown or Not reported; Input Unknown; Tools: Not reported. Runtime usage contextWindow events stay separate and are not model-catalog limits.""")
+        + callout("Narrow 420 px", """Existing Models table scrolls horizontally inside .pw-table-wrap: Favourite, Input (Tools: Supported wrapped) and Context values are reachable by scrolling the table wrap; no page sideways scroll and no stacked cards — landed W9 narrow capture uses table wrap, not stacked rows.""") + callout("W10 PR-B contract", """Additive optional context_window?: bigint | null; supports_tools?: boolean | null; existing input_modalities?: string[]. No guessed or hard-coded values. Favourites copy/behaviour unchanged; no other frames change.""")
+    )
+    fix("provider-models-capabilities", "OpenCode Work · Models · capabilities",
+        """Round-23 Pass 632 aligned to W9 landed PR-B copy/hooks (feat/model-capabilities-ui 50ca29fc2 on 248699ec4; captures after-23-capabilities 4x3 0 failed; PR/hash pending W10 PR-B push + merge order #3550→#3551→PR-B; W10 PR-B base feat/provider-model-capabilities on c48ec405f). NO new column: existing Context cell shows 1,048,576 / 262,144 + Reported by provider; existing Tools sub-line under Input shows Tools: Supported / Tools: Not supported; Input Text; rows data-tools-state + data-context-window, cells data-capability=context/input. OpenCode native Work rows: atlas-coder-2 1,048,576 / Supported / Text + Favourited; atlas-mini 262,144 / Not supported / Text. Favourites unchanged; no other frames change. Source: W9 landed message/captures; Light/Dark/Dim + narrow; capture pending.""",
+        cap_body)
+    cap_pi = (
+        cap_landed
+        + pw_facts([("Account", """Pi · example compatible endpoint"""), ("Reported source", """get_available_models: contextWindow + input; no tools capability"""), ("Rows", """example/atlas-coder-2, example/atlas-mini"""), ("Last refresh", """11:58""")])
+        + """<h3 class="pw-h">Models</h3>"""
+        + cap_head
+        + cap_row("example/atlas-coder-2", "Pi · get_available_models", """<button type="button">Remove favourite</button>""", "1,048,576", "Reported by provider", "Text", "not-reported", 1048576, True)
+        + cap_row("example/atlas-mini", "Pi · get_available_models", """<button type="button">Favourite example/atlas-mini</button>""", "262,144", "Reported by provider", "Text", "not-reported", 262144)
+        + """</tbody></table></div>"""
+        + callout("Pi reports context but not tools", """Pi get_available_models reports per-model contextWindow (1,048,576 in the recorded Pi 1.0.0 fixture) and input modalities; it does not report a tools capability, so Tools stays Not reported — never guessed from context or runtime events. Context tokens show Reported by provider; Input Text; Tools: Not reported.""")
+    )
+    fix("provider-models-capabilities-pi", "Pi · Models · capabilities",
+        """Round-23 Pass 632 aligned to W9 landed scenario provider-models-capabilities-pi (captures after-23-capabilities 4x3 0 failed): Pi rows example/atlas-coder-2 (Context 1,048,576 + Reported by provider; Input Text; Tools: Not reported; Favourited) and example/atlas-mini (Context 262,144; Input Text; Tools: Not reported); row data-tools-state=not-reported + data-context-window; cells data-capability=context/input; no new column; no tools capability reported; runtime usage separate. Source: W9 landed message/captures; capture pending.""",
+        cap_pi)
+    cap_absent = (
+        cap_landed
+        + pw_facts([("Account", """Codex · w•••@example.com"""), ("Honest absent", """model/list reports model/display name/default efforts only — no per-model context or tools capability"""), ("Other absent sources", """Claude supportedModels, Muse, Cursor /v1/models, Antigravity/Kiro/ACP _meta, base OpenCode ACP"""), ("Last refresh", """11:58""")])
+        + """<h3 class="pw-h">Models</h3>"""
+        + cap_head
+        + cap_row("gpt-6-astra", "Codex · model/list", """<button type="button">Remove favourite</button>""", "Not reported", "No per-model context reported", "Unknown", "not-reported", None, True)
+        + cap_row("gpt-6-mini", "Codex · model/list", """<button type="button">Favourite gpt-6-mini</button>""", "Unknown", "No per-model context reported", "Unknown", "not-reported")
+        + """</tbody></table></div>"""
+        + callout("Honest Unknown / Not reported", """Codex, Claude, Muse, Cursor, Antigravity/Kiro/ACP and base OpenCode ACP report no per-model context/tool capability: Context reads Unknown / Not reported, Input reads Unknown, Tools: Not reported. Never estimated from runtime usage contextWindow events or hard-coded; favourites copy/behaviour unchanged.""")
+    )
+    fix("provider-models-capabilities-absent", "Codex · Models · capabilities · absent",
+        """Round-23 Pass 632 aligned to W9 landed scenario provider-models-capabilities-absent (captures after-23-capabilities 4x3 0 failed): Codex gpt-6-astra (Context Not reported; Input Unknown; Tools: Not reported; Favourited) and gpt-6-mini (Context Unknown; Input Unknown; Tools: Not reported); rows data-tools-state=not-reported without data-context-window; cells data-capability=context/input; no new column. Honest absent for Codex/Claude/Muse/Cursor/Antigravity/Kiro/ACP/base ACP; runtime usage separate. Source: W9 landed message/captures; capture pending.""",
+        cap_absent)
+    fix("provider-models-capabilities-narrow", "OpenCode Work · Models · capabilities · narrow",
+        """Narrow 420 px OpenCode Work capabilities (amended to landed narrow): existing Models table horizontal scroll inside .pw-table-wrap — Favourite + Input (Tools: Supported wrapped) + Context values reachable by scrolling the table wrap; no page sideways scroll; no stacked cards. Rows data-tools-state + data-context-window, cells data-capability=context/input. Source: W9 landed narrow capture/drift (provider-models-capabilities-narrow 420 Work); capture pending.""",
+        cap_body, narrow=True)
+
+
     # ---------------------------------------------------------------- Chosen executable: notice and Locate dialog
     def dialog_frame(key, title, note, provider_title, provider_content, dialog_html):
         body = panel(key, provider_title, provider_content, "providers") + f"""<div class="dialog-backdrop">{dialog_html}</div>"""

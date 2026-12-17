@@ -326,7 +326,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   check("Engineer Designs sections", sections.map(({ id }) => id));
   for (const { id, html: frame } of sections) {
     if (!expected.includes(id)) continue;
-    assert.match(frame, /<p>Pass 63[01]\b/, id);
+    assert.match(frame, /<p>Pass 63[012]\b/, id);
     assert.doesNotMatch(frame, /(?:Enable|Disable) for this project|Disable Futures|Keep enabled/i, id);
     if (["crew-futures-entry", "crew-futures-setup", "crew-futures-combine", "crew-futures-history"].includes(id)) {
       assert.match(frame, /Preview experiment/, id);
@@ -371,7 +371,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   assert.ok(toc, "Engineer Designs navigation is missing");
   check("Engineer Designs navigation", Array.from(toc.matchAll(/<a\b[^>]*\shref="#([^"]+)"/g), (m) => m[1]));
   const brief = read("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^## Futures .*Pass 63[01]$/m);
+  assert.match(brief, /^## Futures .*Pass 63[012]$/m);
   check("BRIEF.md interaction rows", tableIds(brief));
   check("ids.txt", read("briefs/engineering-design-match/ids.txt").split(/\r?\n/).map((id) => id.trim()));
 
@@ -392,7 +392,7 @@ test("Engineering gallery, navigation, brief and focused views use one current i
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
   for (const [id, frame] of frames) {
     assert.ok(brief.includes("engineer-designs.html#" + id + ")"), id);
-    assert.match(frame, /<p>Pass 63[01] ·/);
+    assert.match(frame, /<p>Pass 63[012] ·/);
     for (const [, dest] of frame.matchAll(/href="#([^"]+)"/g)) assert.ok(frames.has(dest), id + " → " + dest);
   }
   for (const artifact of ["engineer-designs-2", "engineering-phase-0", "crew-motion", "crew-designs"]) {
@@ -1551,7 +1551,7 @@ test("Pass 625 syncs direct composer attachments and Chief monitoring notice del
 
   // Brief, W3 note and inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (62[56789]|63[01])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (62[56789]|63[012])$/m);
   assert.match(brief, /^## Pass 625 · /m);
   assert.match(brief, /Pass 625 · Round-16 surfaces: direct composer attachments and Chief monitoring notice delivery/);
   assert.match(brief, /263 Engineering frames/);
@@ -1741,7 +1741,7 @@ test("Pass 626 syncs F5 plan restore-once, crash-loop held state, reusable Crew 
 
   // Brief (incl. landed rendering notes) + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (62[6789]|63[01])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (62[6789]|63[012])$/m);
   assert.match(brief, /^## Pass 626 · /m);
   assert.match(brief, /Pass 626 · Round-17 surfaces: F5 plan restore-once, crash-loop held state, reusable Crew workflows/);
   assert.match(brief, /277 Engineering frames/);
@@ -1833,7 +1833,7 @@ test("Pass 627 aligns held queued prompt under a held/crash-loop task and Pass 6
 
   // Brief + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (62[789]|63[01])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (62[789]|63[012])$/m);
   assert.match(brief, /^## Pass 627 · Round-18 held queued prompt under a held\/crash-loop task$/m);
   assert.match(brief, /279 Engineering frames/);
   assert.match(brief, /2 frames are new and 2 are updated/);
@@ -1924,7 +1924,7 @@ test("Pass 628 adds usage per-account breakdown and Accounts section in overview
 
   // Brief + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (62[89]|63[01])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (62[89]|63[012])$/m);
   assert.match(brief, /^## Pass 628 · Round-19 usage per-account breakdown$/m);
   assert.match(brief, /281 Engineering frames/);
   assert.match(brief, /2 frames are new and 2 are updated/);
@@ -2019,7 +2019,7 @@ test("Pass 629 adds Plan E skill inventory, attempt comparison, selection basis 
 
   // Brief + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (629|63[01])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (629|63[012])$/m);
   assert.match(brief, /^## Pass 629 · Round-20 Plan E surfaces \(K5-a, K7-a, K3-a, compaction counts\)$/m);
   assert.match(brief, /287 Engineering frames/);
   assert.match(brief, /6 frames are new and 1 is updated/);
@@ -2133,7 +2133,7 @@ test("Pass 630 adds K9-a restore context and S10/S4 session progress", () => {
   for (const id of ["crew-context", "crew-compaction", "crew-skill-inventory", "usage-accounts", "crew-workflows-list"]) assert.ok(frames.has(id), id);
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (630|631)$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (63[012])$/m);
   assert.match(brief, /^## Pass 630 · Round-21 K9-a Restore context \+ S10\/S4 session progress$/m);
   assert.match(brief, /(300|309) Engineering frames/);
   assert.match(brief, /13 frames are new and 4 are updated/);
@@ -2235,7 +2235,7 @@ test("Pass 631 adds Round-22 audit coverage: Config ownership, composer controls
   for (const text of ["Check failed", "Failed to load", "Couldn’t check voice readiness.", "Retry", "Unavailable", "Model name", "—"]) assert.ok(failed.includes(text), text);
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass 631$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (631|632)$/m);
   assert.match(brief, /^## Pass 631 · Round-22 design sync audit \+ landed gaps \(composer controls, Config ownership, Plugins hub\/Streaming Voice\)$/m);
   assert.match(brief, /313 Engineering frames/);
   assert.match(brief, /13 frames are new and 9 updated/);
@@ -2253,7 +2253,7 @@ test("Pass 631 adds Round-22 audit coverage: Config ownership, composer controls
     assert.ok(brief.includes(text), text);
   }
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 313);
+  assert.ok(ids.length >= 313);
   for (const id of ["provider-config-ownership", "provider-config-ownership-readonly", "provider-config-ownership-narrow", "crew-composer-controls", "crew-composer-controls-narrow",
     "plugins-hub", "plugins-hub-narrow", "plugins-streaming-voice", "plugins-streaming-voice-failed", "crew-setup-unsupported", "crew-settings-unsupported", "provider-config-ownership-fallback", "provider-config-ownership-isolated"]) assert.ok(ids.includes(id), id);
   // W2 Round-22 legacy selection visible changes (Crew setup + Settings › Crew only).
@@ -2277,4 +2277,100 @@ test("Pass 631 adds Round-22 audit coverage: Config ownership, composer controls
   for (const id of ["plugins-hub", "plugins-hub-narrow", "plugins-streaming-voice", "plugins-streaming-voice-failed"]) assert.ok(engGallery.includes('id="' + id + '"'), id);
   const eng2 = readDesign("artifacts/engineer-designs-2.html");
   for (const id of ["provider-config-ownership", "provider-config-ownership-readonly", "provider-config-ownership-narrow"]) assert.ok(eng2.includes('id="' + id + '"'), id);
+});
+
+test("Pass 632 closes Round-23 audit gaps and design-aheads Round-23 slices", () => {
+  const hubLoading = frames.get("plugins-hub-loading");
+  for (const text of ["Plugins hub · loading", "Loading plugins", "Refresh", "Add plugin", "Reading built-in, beta and installed plugins"]) assert.ok(hubLoading.includes(text), text);
+  const hubError = frames.get("plugins-hub-error");
+  for (const text of ["Plugins hub · error", "Couldn’t load plugins. The plugin overview is unavailable.", "Retry", "Plugins unavailable"]) assert.ok(hubError.includes(text), text);
+  const hubEmpty = frames.get("plugins-hub-empty");
+  for (const text of ["No matching plugins", "Try clearing your search filter or switching plugin groups.", "No plugins are available in this group.", "No installed extensions", "Configure MCP servers, connectors, or provider plugins using the links above."]) assert.ok(hubEmpty.includes(text), text);
+  const add = frames.get("plugins-add-dialog");
+  for (const text of ["Add a plugin or server", "Orbyn discovers MCP servers, Connectors, and provider plugins from your configured AI providers and CLI workspaces.", "Configure via Claude Code or Codex CLI", "Managed per provider and account", "Loaded from Antigravity or Claude plugin dirs", "Open MCP Servers", "Open Connectors", "Provider Settings", "Done"]) assert.ok(add.includes(text), text);
+  const cu = frames.get("plugins-computer-use");
+  for (const text of ["Computer Use", "Computer Use is Off by default and strictly decoupled from Streaming Voice", "Operating mode", "Guide only (Annotate)", "Controlled", "System permissions", "Accessibility", "Screen Recording", "Requires desktop app", "Auto-pause on pointer movement", "Double-Esc panic abort", "Per-app consent", "No app rules configured", "Password managers and keychains are always blocked."]) assert.ok(cu.includes(text), text);
+  const mcp = frames.get("plugins-mcp");
+  for (const text of ["MCP Servers", "Configured MCP servers", "GitHub", "postgres-dev", "No MCP servers found", "Claude Code tools &amp; MCP inspection", "Couldn’t inspect Claude Code tools"]) assert.ok(mcp.includes(text), text);
+  const conn = frames.get("plugins-connectors");
+  for (const text of ["Connectors", "Linear", "OpenBot AG-UI", "No connectors installed", "Connect a tracker or provider under Settings → Providers.", "Host &amp; account status"]) assert.ok(conn.includes(text), text);
+  const prov = frames.get("plugins-provider-plugins");
+  for (const text of ["Provider Plugins", "orbyn-skills", "vercel-plugin", "No provider plugins detected", "Provider plugins from Antigravity or Claude appear here when installed."]) assert.ok(prov.includes(text), text);
+  const browser = frames.get("plugins-browser");
+  for (const text of ["Browser &amp; Page Checks", "Browser &amp; CDP status", "Browser profiles", "New profile", "Work", "Personal sign-ins", "Open in a tab", "Not open", "Rename…", "Clear…", "Delete…", "No profiles yet", "Couldn’t read the browser profiles.", "Try again"]) assert.ok(browser.includes(text), text);
+  assert.match(frames.get("plugins-browser-narrow"), /class="app narrow"/);
+  const settings = frames.get("plugins-settings");
+  for (const text of ["Settings destination · Plugins", "Connections &amp; access → Plugins is a destination, not a second settings page.", "Instant screen &amp; window capture. Configured in Plugins.", "Configure in Plugins", "Open in Plugins", "Provider Settings", "voice, computer use, snap shot, mcp, connectors, beta"]) assert.ok(settings.includes(text), text);
+
+  for (const id of ["crew-setup-needs-choice", "crew-settings-needs-choice"]) {
+    const f = frames.get(id);
+    for (const text of ["DeepSeek rows (Round-23 W2):", "Provider default, Off, Low, Medium, High, Max", "no Extra high", "replacing the legacy six-label fallback after switching a model to DeepSeek"]) assert.ok(f.includes(text), id + " " + text);
+  }
+  const cc = frames.get("crew-composer-controls");
+  assert.ok(cc.includes("crew-tseg"));
+  const chat = frames.get("chat-live");
+  for (const text of ["crew-tseg", "Chief of Staff with Project Crew delegation", "Direct chat with Chief of Staff only", "voice-composer-btn", "Talk to Chief of Staff (Option+Space)"]) assert.ok(chat.includes(text), text);
+  const direct = frames.get("crew-direct-attachments");
+  for (const text of ["crew-tseg", "voice-composer-btn", "Chief of Staff with Project Crew delegation"]) assert.ok(direct.includes(text), text);
+  assert.ok(frames.get("session-panel").includes("crew-tseg"));
+  assert.ok(frames.get("crew-crash-loop") !== undefined);
+
+  const cap = frames.get("crew-attachment-cap");
+  for (const text of ["A direct message can carry up to 10 attachments.", "Images can be up to 10 MiB.", "Files can be up to 50 MiB.", "Attachments in one direct message can total up to 80 MiB.", "Pre-enqueue refusal", "server remains the authority"]) assert.ok(cap.includes(text), text);
+  const declined = frames.get("crew-attachment-declined");
+  for (const text of ["Declined · Removed before it started.", "Attachments on this message · metadata only", "keyboard-spec.png", "focus-trace.log", "metadata-only", "No Retry, Edit or Remove on a declined row"]) assert.ok(declined.includes(text), text);
+
+  const costOlder = frames.get("usage-cost-older");
+  for (const text of ["Showing newest 10 of 14 requests.", "Show older", "Currency <b>Mixed · kept separate</b> (EUR, USD)", "no rate card for this model", "Unpriced", "measured zero charge", "No coverage warnings in this window. Sources: Claude Code, Codex.", "No model in this window has a rate card or a reported charge; costs read Unavailable."]) assert.ok(costOlder.includes(text), text);
+  assert.match(frames.get("usage-cost-older-narrow"), /class="app narrow"/);
+  const agents = frames.get("usage-agents");
+  for (const text of ["By agent", "Effective local request rows grouped by Crew agent. Unattributed requests stay in their own row and are never folded into a bot; parent, history and account-billing overlaps are not added.", "Agents <b>5</b>", "Unattributed <b>2 requests</b>", "Currencies <b>EUR, USD</b>", "Coverage notes <b>6</b>", "aria-label=\"Usage by agent\"", "data-agent=\"Chief of Staff\"", "data-agent=\"U2 · Builder\"", "data-agent=\"U4 · Researcher\"", "data-agent=\"U1 · Triage\"", "data-agent=\"U5 · Reviewer\"", "data-agent=\"Unattributed\" data-unattributed", "Unattributed", "No bot identity · kept separate", "Turns/threads Unknown", "50,000 tokens have an unknown split; counted in total, not in input.", "1 turn · 1 thread", "No Show older", "Agent usage is local: imported device snapshots carry no bot attribution.", "No agent-attributed local request rows in this window.", "4 steps", "€0.42 EUR", "$0.00 USD", "Unavailable"]) assert.ok(agents.includes(text), text);
+  assert.ok(agents.includes("id=\"usage-agents\" aria-label=\"By agent\" data-usage-agents=\"true\""));
+  assert.ok(agents.includes("usage-summary-strip"));
+  assert.ok(frames.get("usage-overview").includes("<h3 class=\"provider-h\">By agent</h3>"));
+  assert.ok(frames.get("usage-overview").includes("By agent"));
+  assert.ok(frames.get("usage-overview-narrow").includes("By agent"));
+  const billing = frames.get("usage-billing");
+  assert.ok(billing.includes("When organization reporting is connected, unmatched external use and delayed data stay in their own rows; it is not connected here."));
+  assert.ok(!billing.includes("Unmatched external use and delayed data stay in their own rows."));
+
+  const zero = frames.get("crew-session-progress-zero");
+  for (const text of ["measured_zero", "Completed steps", ">0<", "measured zero for Completed steps", "Cache hit", "Unknown", "not reported for this attempt", "Last durable progress:", "No durable progress was recorded for this attempt; nothing is inferred.", "Session 0 tokens · not started", "No call has run in this session yet: a measured zero, not missing data."]) assert.ok(zero.includes(text), text);
+  const k8 = frames.get("crew-context-scope-hints");
+  for (const text of ["src/AGENTS.md", "Workspace instructions · src", "included_by_orbyn", "Included by Orbyn", "instructions.scope_hints", "no separate scope-hint row or copy", "root is always scanned", "does not prove inclusion"]) assert.ok(k8.includes(text), text);
+  assert.ok(!k8.includes("proposed raw-event enrichment"));
+  const skill = frames.get("crew-skill-inventory-chief");
+  for (const text of ["Skill library changed · +1 ~3 −0", "New attempts use the current inventory; running attempts keep their pinned revision.", "The inventory scan was incomplete, so an absent skill may be missing rather than removed.", "kind skill_inventory", "origin Skill inventory", "Included by Orbyn; delivery does not prove the model used it; no skill body included.", "skill_inventory_change", "not a Session-panel row", "Phase 1 skill.inventory row unchanged", "2,400 bytes", "design-ahead"]) assert.ok(skill.includes(text), text);
+  const fav = frames.get("provider-models-favourites");
+  for (const text of ["Favourites are per account", "Favourite gpt-6-mini", "Remove favourite", "Favourited", "Not in the current list", "Saved favourites not in the current list are kept", "Favourites: None yet", "EngineModels.favorites", "no composer picker", "Settings → Providers → Models only", "data-favourites-error", "Favourite column right after Model", "Saved favourite kept", "gpt-5-legacy", "Favourites: 3 — gpt-6-astra, atlas-custom-1, custom:atlas-codex", "Keep at most 100 favourite models for one account.", "providers-models-favourites, -empty, -error, -accounts", "W9 landed copy/DOM"]) assert.ok(fav.includes(text), text);
+  assert.match(frames.get("provider-models-favourites-narrow"), /class="app narrow"/);
+
+  assert.ok(fav.includes("Default model") && fav.includes("Saved choice") && fav.includes("Last refresh"));
+  const favEmpty = frames.get("provider-models-favourites-empty");
+  for (const text of ["Favourites: None yet", "Favourite gpt-6-astra", "0 saved IDs", "Empty state"]) assert.ok(favEmpty.includes(text), text);
+  const favError = frames.get("provider-models-favourites-error");
+  for (const text of ["data-favourites-error", "Keep at most 100 favourite models for one account.", "Readback is unchanged and nothing was saved.", "Favourite gpt-6-mini"]) assert.ok(favError.includes(text), text);
+  const favAccounts = frames.get("provider-models-favourites-accounts");
+  for (const text of ["Models for Work", "Models for Personal", "Work", "Personal", "Not reported", "No borrowing, no global list", "Favourites: 3 — gpt-6-astra, atlas-custom-1, custom:atlas-codex", "GET+PUT /models/favorites"]) assert.ok(favAccounts.includes(text), text);
+  const caps = frames.get("provider-models-capabilities");
+  for (const text of ["No new column — existing Context cell and Tools sub-line", "context_window?: bigint | null", "supports_tools?: boolean | null", "input_modalities?: string[]", "atlas-coder-2", "atlas-mini", "1,048,576", "262,144", "Reported by provider", "Tools: Supported", "Tools: Not supported", "Tools: Not reported", "data-tools-state=\"supported\" data-context-window=\"1048576\"", "data-capability=\"context\"", "data-capability=\"input\"", "50ca29fc2", "248699ec4", "after-23-capabilities", "pw-table-wrap", "Runtime usage contextWindow events stay separate"]) assert.ok(caps.includes(text), text);
+  const capPi = frames.get("provider-models-capabilities-pi");
+  for (const text of ["example/atlas-coder-2", "example/atlas-mini", "1,048,576", "262,144", "Tools: Not reported", "data-tools-state=\"not-reported\" data-context-window=\"1048576\"", "Pi reports context but not tools"]) assert.ok(capPi.includes(text), text);
+  const capAbsent = frames.get("provider-models-capabilities-absent");
+  for (const text of ["gpt-6-astra", "gpt-6-mini", "Not reported", "Unknown", "Tools: Not reported", "data-tools-state=\"not-reported\"", "Honest Unknown / Not reported"]) assert.ok(capAbsent.includes(text), text);
+  assert.match(frames.get("provider-models-capabilities-narrow"), /class="app narrow"/);
+  assert.ok(frames.get("provider-models-capabilities-narrow").includes("pw-table-wrap"));
+  assert.ok(frames.get("provider-models-capabilities-narrow").includes("no page sideways scroll and no stacked cards"));
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /^# Orbyn Engineering · Pass 632$/m);
+  assert.match(brief, /^## Pass 632 · Round-23 design-sync gaps/m);
+  assert.match(brief, /342 Engineering frames/);
+  assert.match(brief, /29 frames are new and 76 existing frames are updated/);
+  assert.match(brief, /^## Pass 631 · /m);
+  for (const text of ["plugins-hub-loading", "plugins-computer-use", "plugins-mcp", "plugins-browser", "plugins-add-dialog", "plugins-settings", "crew-attachment-cap", "usage-cost-older", "usage-agents", "usage-overview", "usage-billing", "crew-session-progress-zero", "crew-context-scope-hints", "crew-skill-inventory-chief", "provider-models-favourites",
+    "By agent", "Unattributed", "measured_zero", "no separate scope-hint row or copy", "skill_inventory_change", "Favourite <label>", "PR #3551", "3498724fb", "d0b701125", "c630a4bef", "c6e92cf63", "provider-models-capabilities", "c48ec405f", "context_window?: bigint | null", "50ca29fc2", "after-23-capabilities", "W3", "W4", "W10", "W9", "W2", "W5", "QA"]) assert.ok(brief.includes(text), text);
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  assert.equal(ids.length, 342);
+  for (const id of ["plugins-hub-loading", "plugins-hub-error", "plugins-hub-empty", "plugins-add-dialog", "plugins-computer-use", "plugins-mcp", "plugins-connectors", "plugins-provider-plugins", "plugins-browser", "plugins-browser-narrow", "plugins-settings", "crew-attachment-cap", "crew-attachment-declined", "usage-cost-older", "usage-cost-older-narrow", "usage-agents", "usage-agents-narrow", "crew-session-progress-zero", "crew-context-scope-hints", "crew-skill-inventory-chief", "provider-models-favourites", "provider-models-favourites-narrow"]) assert.ok(ids.includes(id), id);
+  for (const id of ["chat-live", "crew-direct-attachments", "session-panel", "usage-overview", "usage-overview-narrow", "usage-billing", "provider-config-ownership", "crew-composer-controls"]) assert.ok(frames.has(id), id);
 });
