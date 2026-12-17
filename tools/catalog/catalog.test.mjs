@@ -326,7 +326,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   check("Engineer Designs sections", sections.map(({ id }) => id));
   for (const { id, html: frame } of sections) {
     if (!expected.includes(id)) continue;
-    assert.match(frame, /<p>Pass 63[01234567]\b/, id);
+    assert.match(frame, /<p>Pass 63[012345678]\b/, id);
     assert.doesNotMatch(frame, /(?:Enable|Disable) for this project|Disable Futures|Keep enabled/i, id);
     if (["crew-futures-entry", "crew-futures-setup", "crew-futures-combine", "crew-futures-history"].includes(id)) {
       assert.match(frame, /Preview experiment/, id);
@@ -371,7 +371,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   assert.ok(toc, "Engineer Designs navigation is missing");
   check("Engineer Designs navigation", Array.from(toc.matchAll(/<a\b[^>]*\shref="#([^"]+)"/g), (m) => m[1]));
   const brief = read("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^## Futures .*Pass 63[01234567]$/m);
+  assert.match(brief, /^## Futures .*Pass 63[012345678]$/m);
   check("BRIEF.md interaction rows", tableIds(brief));
   check("ids.txt", read("briefs/engineering-design-match/ids.txt").split(/\r?\n/).map((id) => id.trim()));
 
@@ -392,7 +392,7 @@ test("Engineering gallery, navigation, brief and focused views use one current i
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
   for (const [id, frame] of frames) {
     assert.ok(brief.includes("engineer-designs.html#" + id + ")"), id);
-    assert.match(frame, /<p>Pass 63[01234567] ·/);
+    assert.match(frame, /<p>Pass 63[012345678] ·/);
     for (const [, dest] of frame.matchAll(/href="#([^"]+)"/g)) assert.ok(frames.has(dest), id + " → " + dest);
   }
   for (const artifact of ["engineer-designs-2", "engineering-phase-0", "crew-motion", "crew-designs"]) {
@@ -1552,7 +1552,7 @@ test("Pass 625 syncs direct composer attachments and Chief monitoring notice del
 
   // Brief, W3 note and inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (62[56789]|63[01234567])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (62[56789]|63[012345678])$/m);
   assert.match(brief, /^## Pass 625 · /m);
   assert.match(brief, /Pass 625 · Round-16 surfaces: direct composer attachments and Chief monitoring notice delivery/);
   assert.match(brief, /263 Engineering frames/);
@@ -1742,7 +1742,7 @@ test("Pass 626 syncs F5 plan restore-once, crash-loop held state, reusable Crew 
 
   // Brief (incl. landed rendering notes) + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (62[6789]|63[01234567])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (62[6789]|63[012345678])$/m);
   assert.match(brief, /^## Pass 626 · /m);
   assert.match(brief, /Pass 626 · Round-17 surfaces: F5 plan restore-once, crash-loop held state, reusable Crew workflows/);
   assert.match(brief, /277 Engineering frames/);
@@ -1834,7 +1834,7 @@ test("Pass 627 aligns held queued prompt under a held/crash-loop task and Pass 6
 
   // Brief + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (62[789]|63[01234567])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (62[789]|63[012345678])$/m);
   assert.match(brief, /^## Pass 627 · Round-18 held queued prompt under a held\/crash-loop task$/m);
   assert.match(brief, /279 Engineering frames/);
   assert.match(brief, /2 frames are new and 2 are updated/);
@@ -1925,7 +1925,7 @@ test("Pass 628 adds usage per-account breakdown and Accounts section in overview
 
   // Brief + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (62[89]|63[01234567])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (62[89]|63[012345678])$/m);
   assert.match(brief, /^## Pass 628 · Round-19 usage per-account breakdown$/m);
   assert.match(brief, /281 Engineering frames/);
   assert.match(brief, /2 frames are new and 2 are updated/);
@@ -2020,7 +2020,7 @@ test("Pass 629 adds Plan E skill inventory, attempt comparison, selection basis 
 
   // Brief + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (629|63[01234567])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (629|63[012345678])$/m);
   assert.match(brief, /^## Pass 629 · Round-20 Plan E surfaces \(K5-a, K7-a, K3-a, compaction counts\)$/m);
   assert.match(brief, /287 Engineering frames/);
   assert.match(brief, /6 frames are new and 1 is updated/);
@@ -2134,7 +2134,7 @@ test("Pass 630 adds K9-a restore context and S10/S4 session progress", () => {
   for (const id of ["crew-context", "crew-compaction", "crew-skill-inventory", "usage-accounts", "crew-workflows-list"]) assert.ok(frames.has(id), id);
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (63[01234567])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (63[012345678])$/m);
   assert.match(brief, /^## Pass 630 · Round-21 K9-a Restore context \+ S10\/S4 session progress$/m);
   assert.match(brief, /(300|309) Engineering frames/);
   assert.match(brief, /13 frames are new and 4 are updated/);
@@ -2236,7 +2236,7 @@ test("Pass 631 adds Round-22 audit coverage: Config ownership, composer controls
   for (const text of ["Check failed", "Failed to load", "Couldn’t check voice readiness.", "Retry", "Unavailable", "Model name", "—"]) assert.ok(failed.includes(text), text);
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (63[1234567])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (63[12345678])$/m);
   assert.match(brief, /^## Pass 631 · Round-22 design sync audit \+ landed gaps \(composer controls, Config ownership, Plugins hub\/Streaming Voice\)$/m);
   assert.match(brief, /313 Engineering frames/);
   assert.match(brief, /13 frames are new and 9 updated/);
@@ -2363,7 +2363,7 @@ test("Pass 632 closes Round-23 audit gaps and design-aheads Round-23 slices", ()
   assert.ok(frames.get("provider-models-capabilities-narrow").includes("pw-table-wrap"));
   assert.ok(frames.get("provider-models-capabilities-narrow").includes("no page sideways scroll and no stacked cards"));
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (632|633|634|635|636|637)$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (632|633|634|635|636|637|638)$/m);
   assert.match(brief, /^## Pass 632 · Round-23 design-sync gaps/m);
   assert.match(brief, /342 Engineering frames/);
   assert.match(brief, /29 frames are new and 76 existing frames are updated/);
@@ -2437,7 +2437,7 @@ test("Pass 633 adds G11 completion honesty, plugin details, K9 facts, R2 copy an
   for (const text of ["Composer · t-interrupted", "crew-tseg", "voice-composer-btn", "Talk to Chief of Staff (Option+Space)", "Chief of Staff with Project Crew delegation", "Ask before changes", "Recovery is manual", "no Resume button"]) assert.ok(crash.includes(text), text);
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (633|634|635|636|637)$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (633|634|635|636|637|638)$/m);
   assert.match(brief, /^## Pass 633 · Round-24 design/m);
   assert.match(brief, /363 Engineering frames/);
   assert.match(brief, /21 frames are new and 2 existing frames are updated/);
@@ -2514,7 +2514,7 @@ test("Pass 634 adds provider Permissions & MCP, R16 failed start, plugins overvi
   assert.ok(!g11p2.includes("QA probe pending"));
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (634|635|636|637)$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (634|635|636|637|638)$/m);
   assert.match(brief, /^## Pass 634 · Round-25 design/m);
   assert.match(brief, /372 Engineering frames/);
   assert.match(brief, /9 frames are new and 9 existing frames are updated/);
@@ -2543,7 +2543,7 @@ test("Pass 635 amends G11 dedicated Explain row and records K9/R16 no-visual cha
   for (const text of ["Not started · The message was not dispatched: The bot session could not be reached.", 'data-status="declined" data-direct-failure="not-started"', "Delivery uncertain · The bot session did not confirm the run.", 'data-status="uncertain"', "Local composer · same declined POST", "Retry"]) assert.ok(r16.includes(text), text);
   assert.ok(!r16.includes("reason_code"));
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (635|636|637)$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (635|636|637|638)$/m);
   assert.match(brief, /^## Pass 635 · Round-26 design/m);
   assert.match(brief, /372 Engineering frames/);
   assert.match(brief, /0 frames are new and 1 existing frame is updated/);
@@ -2608,7 +2608,7 @@ test("Pass 636 adds Codex Config permission editing, prior-gap narrow coverage, 
   const g13 = frames.get("crew-g13-engine-warning");
   for (const t of ["engine.warning","Engine warning","retired-model is not available, so this turn runs on fallback-model.","The engine reported a warning.","handoffAttempt","No fallback when unset","NoSilentModelSwap"]) assert.ok(g13.includes(t), "g13: "+t);
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass 63[67]$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass 63[678]$/m);
   assert.match(brief, /^## Pass 636 · Round-27 design/m);
   assert.match(brief, /396 Engineering frames/);
   assert.match(brief, /24 frames are new and 13 existing frames are updated/);
@@ -2670,12 +2670,48 @@ test("Pass 637 adds Codex Config MCP server editing, missing state and pointer n
   assert.ok(frames.get("provider-config-ownership-fallback").includes("MCP server editing is read-only here."));
   assert.ok(frames.get("provider-config-ownership-narrow").includes("data-config-mcp=\"true\""));
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass 637$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass 63[78]$/m);
   assert.match(brief, /^## Pass 637 · Round-28 design/m);
   assert.match(brief, /417 Engineering frames/);
   assert.match(brief, /21 frames are new and 13 existing frames are updated/);
   assert.match(brief, /^## Pass 636 · Round-27 design/m);
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 417);
+  assert.ok(ids.length >= 417);
   for (const id of [...main, ...narrow]) assert.ok(ids.includes(id), "id: "+id);
 });
+
+test("Pass 638 aligns readiness/repair/update + usage-billing frames to app 1362ef259 truth and W3 landed copy (packaged capture blocked on CI bundle)", () => {
+  const newIds = ["provider-deepseek-repair-dialog","provider-deepseek-repair-dialog-narrow","provider-deepseek-repair-narrow","update-unavailable","update-unavailable-narrow","usage-billing-narrow"];
+  for (const id of newIds) assert.ok(frames.has(id), id);
+  for (const id of ["provider-deepseek-repair-dialog-narrow","provider-deepseek-repair-narrow","update-unavailable-narrow","usage-billing-narrow"]) assert.match(frames.get(id), /class="app narrow"/, id);
+  const ds = frames.get("provider-deepseek");
+  for (const t of ["0.3.0-rc.4","Bundled runtime 0.3.0-rc.4 is present.","The installed runtime reported no problem.","Sign-in is not required for this adapter.","2 models offered (default deepseek-chat).","ACP model discovery opens and closes one; no prompt was sent","Unavailable","Chat works · role limited","Sign-in not required","Orbyn package (bundled)","Last good probe","Evidence","Live probe","Readiness states"]) assert.ok(ds.includes(t), "deepseek: "+t);
+  for (const t of ["0.3.0-rc.2","masked alias","Chat · Chief · Crew roles","integrity check passed","ACP handshake on --profile acp"]) assert.ok(!ds.includes(t), "deepseek old: "+t);
+  const idx = frames.get("providers-index");
+  assert.ok(idx.includes("0.3.0-rc.4 · bundled"));
+  assert.ok(!idx.includes("0.3.0-rc.2"));
+  const rep = frames.get("provider-deepseek-repair");
+  for (const t of ["Last good probe <b>None recorded</b>","Evidence <b>Live probe</b>","Orbyn’s bundled DeepSeek runtime is missing. Repair Orbyn to restore it.","Not checked.","First failing step: <b>Installed</b>.","Other providers stay available for Chat, Chief of Staff and Crew.","Repair Orbyn","Copy diagnostics","Recheck","Uses the app update or reinstall surface; this screen never runs an installer itself.","Readiness states","Shared readiness record"]) assert.ok(rep.includes(t), "repair: "+t);
+  for (const t of ["11:42","Codex, Claude Code, Pi and OpenCode","Runs one shared probe"]) assert.ok(!rep.includes(t), "repair old: "+t);
+  const dlg = frames.get("provider-deepseek-repair-dialog");
+  for (const t of ["role=\"dialog\"","aria-label=\"Repair Orbyn\"","Repairing Orbyn restores the signed Orbyn runtime","No Orbyn update is ready to install on this computer yet.","Open app updates","Close","Repair uses Orbyn’s app update or reinstall surface.","This screen never runs an external installer or PATH runtime."]) assert.ok(dlg.includes(t), "dialog: "+t);
+  assert.ok(!dlg.includes("<h3>Repair Orbyn?</h3>"));
+  const upd = frames.get("update-unavailable");
+  for (const t of ["Updates aren't set up for this build.","This build has no update channel.","Applies to this computer","0.1.0 · not checked yet","Check for updates","Update track","Stable","Tested releases. Recommended.","Nightly","A build every night. Newer, and sometimes broken.","Background checks","Look for updates while the app runs","Current"]) assert.ok(upd.includes(t), "update: "+t);
+  for (const t of ["Data may be delayed up to 24 h","Last synced","Provider window"]) assert.ok(!upd.includes(t), "update old: "+t);
+  const ub = frames.get("usage-billing");
+  for (const t of ["Account statement <b>Not connected</b>","Local window <b>1–31 Dec 2026</b>","Last refresh <b>11:58</b>","Account billing is the provider’s own reported charges for the selected window. It is separate from local estimates and is never added to them. Organization reporting is not connected.","Local measured","Account billing","No account statement in this window; organization reporting is not connected","Local measured requests","Not reported","No provider account statement in this window.","Organization reporting","Not connected","not implemented. No organization total is claimed","Never add a provider statement to local estimates","What is authorized","it is not connected here.","Cost","Usage overview"]) assert.ok(ub.includes(t), "usage-billing: "+t);
+  for (const t of ["Provider window","Last synced","Data may be delayed","Example Org","Provider statement","Reported events","<b>$0.00</b>"]) assert.ok(!ub.includes(t), "usage-billing absent old: "+t);
+  const ubn = frames.get("usage-billing-narrow");
+  for (const t of ["Account statement <b>Reported events</b>","Account billing","$0.00","Provider-reported charges in this window; never added to local estimates","Grok Build (Cursor) account statement","Organization reporting","Not connected","Local measured"]) assert.ok(ubn.includes(t), "usage-billing narrow: "+t);
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /^# Orbyn Engineering · Pass 638$/m);
+  assert.match(brief, /^## Pass 638 · Round-31 design verification/m);
+  assert.match(brief, /423 Engineering frames/);
+  assert.match(brief, /6 frames are new and 4 existing frames are updated/);
+  assert.match(brief, /^## Pass 637 · Round-28 design/m);
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  assert.equal(ids.length, 423);
+  for (const id of newIds) assert.ok(ids.includes(id), "id: "+id);
+});
+

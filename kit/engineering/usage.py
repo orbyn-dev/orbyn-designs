@@ -212,31 +212,44 @@ def usage_frames(add, panel, link, glyph, face, line, box, controls, chat, icon)
     page("usage-limits-providers", "Usage · Limits · Other providers",
         """Limits for providers beyond Claude and Codex: OpenCode’s reported allowance, Antigravity quota where reported, and explicit Not reported, Unavailable or Unknown states for Pi, DeepSeek direct API and limited adapters.""", providers_limits, active="usage-limits")
 
-    # ---------------------------------------------------------------- Account billing and organization reconciliation
-    org_table = (
-        """<table class="data-table"><thead><tr><th scope="col">Row</th><th scope="col">Requests</th><th scope="col">Amount</th><th scope="col">Handling</th></tr></thead><tbody>"""
-        + """<tr><td><b>Local measured requests</b></td><td>1,184</td><td>$38.90 estimated</td><td>From this device and imported history</td></tr>"""
-        + """<tr><td><b>Provider statement</b></td><td>1,188</td><td><b>$42.18 reported</b></td><td>Organization window 1–31 Dec 2026 (UTC)</td></tr>"""
-        + """<tr><td><b>Unmatched external use</b></td><td>4</td><td>$3.28</td><td>""" + tag("Separate", "reported") + """ used outside Orbyn; not allocated to a bot</td></tr>"""
-        + """<tr><td><b>Delayed data</b></td><td>Last 24 h</td><td>May change</td><td>""" + tag("Provisional", "estimated") + """ provider data may settle late</td></tr>"""
-        + """<tr><td><b>Overlapping source</b></td><td>1</td><td>—</td><td>""" + tag("Coverage warning", "unknown") + """ shown separately; not merged</td></tr>"""
-        + """</tbody></table>"""
-    )
-    billing = (
-        """<p class="provider-sub">Account billing is the provider’s own reported charges over its own window. It is separate from local estimates and is never added to them.</p>"""
-        + """<div class="task-detail"><div class="task-meta"><h3>Example Org · Work account</h3>""" + tag("Connected", "measured") + """<span class="grow"></span><button>Sync now</button></div>"""
-        + """<div class="summary-strip"><span>Provider window <b>1–31 Dec 2026 (UTC)</b></span><span>Last synced <b>11:58</b></span><span>Data may be delayed up to <b>24 h</b></span></div>"""
-        + org_table
-        + """<div class="callout warn"><b>Unmatched external use is shown, not assigned</b><p>4 requests and $3.28 were used outside Orbyn. They stay in their own row and are never allocated to a bot or added to local estimates. Pagination and time-zone alignment use the provider’s window; a day-boundary shift appears as delayed data.</p></div></div>"""
-        + """<div class="task-detail"><div class="task-meta"><h3>Personal account</h3>""" + tag("Not connected", "unavailable") + """</div>"""
-        + """<p>Organization reporting is optional and separately authorized. Ordinary chat never needs admin credentials, and this account keeps its local token and cost readings without organization reconciliation.</p>"""
-        + """<div class="controls"><button>Connect organization reporting</button>""" + link("Not now", "usage-billing") + """</div></div>"""
-        + """<div class="callout"><b>Never add a provider statement to local estimates</b><p>A reported charge replaces the estimate for that request only. A separate organization total is never added. Where aggregation prevents exact reconciliation, both sources are shown with a coverage warning instead of one made-up number.</p></div>"""
-        + """<div class="callout"><b>What is authorized</b><p>Reporting is read-only and can be revoked here without affecting chat. Orbyn never stores admin credentials for ordinary use and never allocates team-wide spend to a single bot.</p></div>"""
-        + controls(("Cost", "usage-cost", "primary"), ("Usage overview", "usage-overview"), ("Coverage", "usage-coverage"))
-    )
+    # ---------------------------------------------------------------- Account billing (Pass 638 Round-31: W3 landed copy truth; org reporting not connected)
+    def billing_page(*, connected_zero=False):
+        summary = (
+            '<div class="summary-strip">'
+            + '<span>Account statement <b>' + ('Reported events' if connected_zero else 'Not connected') + '</b></span>'
+            + '<span>Local window <b>1–31 Dec 2026</b></span>'
+            + '<span>Last refresh <b>11:58</b></span></div>'
+        )
+        sub = """<p class="provider-sub">Account billing is the provider’s own reported charges for the selected window. It is separate from local estimates and is never added to them. Organization reporting is not connected.</p>"""
+        cards = (
+            '<div class="stat-grid">'
+            + stat("Local measured", "1,200", "estimated cost $0.0020 · from request-level evidence, history and imports")
+            + (stat("Account billing", "$0.00", "Provider-reported charges in this window; never added to local estimates") if connected_zero else stat("Account billing", "Not connected", "No account statement in this window; organization reporting is not connected"))
+            + '</div>'
+        )
+        statement_row = (
+            '<tr><td><b>Grok Build (Cursor) account statement</b></td><td><b>$0.00</b></td><td>' + tag("Reported", "reported") + ' Provider-reported charges in this window; shown separately and never added to local estimates.</td></tr>'
+            if connected_zero else
+            '<tr><td><b>Account statement</b></td><td>Not reported</td><td>' + tag("Not connected", "unavailable") + ' No provider account statement in this window.</td></tr>'
+        )
+        table = (
+            '<table class="data-table"><thead><tr><th scope="col">Row</th><th scope="col">Amount</th><th scope="col">Handling</th></tr></thead><tbody>'
+            + '<tr><td><b>Local measured requests</b></td><td>$0.0020 <small>1,200 tokens</small></td><td>From this device, local history and imported devices. Estimated from the rate card; no reported charge in this window.</td></tr>'
+            + statement_row
+            + '<tr><td><b>Organization reporting</b></td><td>Not connected</td><td>' + tag("Not connected", "unavailable") + ' Organization reporting is optional and separately authorized; not implemented. No organization total is claimed; unmatched external use and delayed data would stay in their own rows only after it is connected.</td></tr>'
+            + '</tbody></table>'
+        )
+        callouts = (
+            '<div class="callout warn"><b>Never add a provider statement to local estimates</b><p>A reported charge replaces the estimate for that request only. A separate organization total is never added. Where aggregation prevents exact reconciliation, both sources are shown with a coverage warning instead of one made-up number.</p></div>'
+            + '<div class="callout"><b>What is authorized</b><p>Reporting is optional and read-only and can be revoked without affecting chat. Orbyn never stores admin credentials for ordinary use and never allocates team-wide spend to a single bot. When organization reporting is connected, unmatched external use and delayed data stay in their own rows; it is not connected here.</p></div>'
+        )
+        return summary + sub + cards + table + callouts + controls(("Cost", "usage-cost", "primary"), ("Usage overview", "usage-overview"))
+
     page("usage-billing", "Usage · Account billing",
-        """Provider-reported charges over the provider’s own window, reconciled against local records. Connected: unmatched external use, delayed data and overlapping sources are shown separately; never added to local estimates or allocated to a bot. Not connected (current state): “When organization reporting is connected, unmatched external use and delayed data stay in their own rows; it is not connected here.” — no org rows exist here; the old unconditional present-tense copy is removed.""", billing, active="usage-billing")
+        """Pass 638 Round-31 aligned to W3 landed UsageBilling.tsx copy truth (branch audit/r31-usage-billing; no structural redesign; org reporting not connected). Absent/current state: summary Account statement · Not connected; Local window 1–31 Dec 2026; Last refresh 11:58; sub Account billing is the provider’s own reported charges for the selected window... Organization reporting is not connected.; cards Local measured 1,200 / Account billing Not connected; table Account statement Not reported + always-shown Organization reporting Not connected; never $0.00 for absent; callouts/wording exact; controls Cost/Usage overview. Connected-zero state shown in usage-billing-narrow. Old own-window, synced-window and delayed-data copy and unconditional org copy removed; org reporting explicitly not implemented/not connected. Packaged capture blocked until W1 bundle; W3 landed hash/PR follow-up.""", billing_page(connected_zero=False), active="usage-billing")
+    page("usage-billing-narrow", "Usage · Account billing · narrow",
+        """Pass 638 Round-31 new narrow frame for W3 landed copy: connected-zero state — summary Account statement · Reported events; Local window 1–31 Dec 2026; Last refresh 11:58; Account billing card $0.00; table Grok Build (Cursor) account statement $0.00 [Reported]; Organization reporting Not connected [Not connected]; Local measured 1,200; exact sub/callouts/controls. No $0.00 for absent state (see usage-billing); no org total claimed; org strictly not connected. App responsive layout is the same component at narrow width; values wrap, no sideways scroll; Light/Dark/Dim.""", billing_page(connected_zero=True), narrow=True, active="usage-billing")
+
     # ---------------------------------------------------------------- Coverage, partial history and unknown vs zero
     coverage = (
         """<p class="provider-sub">Coverage explains how complete the numbers are before anyone reads them as a total. Older records keep their original attribution; missing values stay Unknown or Unavailable.</p>"""

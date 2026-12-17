@@ -103,10 +103,10 @@ def selection_layers(account_selection="", *, project_applied=False, project_sel
 
 def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lines, field, icon):
     MCP_REFRESH = {}
-    def fix(key, title, note, content, narrow=False):
+    def fix(key, title, note, content, narrow=False, nav="providers"):
         if key in MCP_REFRESH:
             content = mcp_refresh(key, content)
-        add("Providers", key, title, note, panel(key, title, content, "providers"), narrow=narrow)
+        add("Providers", key, title, note, panel(key, title, content, nav), narrow=narrow)
 
     recheck = """<button>Recheck</button>"""
     refresh_models = """<button>Refresh models</button>"""
@@ -135,7 +135,7 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
             (provider_row("Codex", "External CLI", "provider-codex"), "0.14.2 · found", pill("Ready · session unverified", "good"), "Signed in · <b>w•••@example.com</b>", """<b>gpt-6-astra</b><small>Effort Medium (advertised)</small>""", in_use("Codex")),
             (provider_row("Claude Code", "External CLI", "provider-claude"), "2.1.318 · found", pill("Ready · session unverified", "good"), "Signed in · <b>p•••@example.com</b>", """<b>Sonnet 4.6</b><small>Effort High</small>""", in_use("Claude Code")),
             (provider_row("Pi", "External CLI", "provider-pi"), "0.9.4 · found", pill("Ready", "good"), "Signed in · <b>w•••@example.com</b>", """<b>example/atlas-coder-2</b><small>Thinking Off</small>""", in_use("Pi")),
-            (provider_row("DeepSeek Harness", "Bundled runtime", "provider-deepseek"), "0.3.0-rc.2 · bundled", pill("Ready", "good"), "Sign-in not required", """<b>deepseek-chat</b><small>Reasoning effort High</small>""", in_use("DeepSeek Harness")),
+            (provider_row("DeepSeek Harness", "Bundled runtime", "provider-deepseek"), "0.3.0-rc.4 · bundled", pill("Ready", "good"), "Sign-in not required", """<b>deepseek-chat</b><small>Reasoning effort High</small>""", in_use("DeepSeek Harness")),
             (provider_row("Antigravity", "External CLI", "provider-antigravity", anti_disabled), anti_runtime, anti_ready, anti_account, anti_model, in_use("Antigravity", antigravity == "install_done", anti_disabled)),
             (provider_row("OpenCode", "External server", "provider-opencode"), "2.2.5 · reachable", pill("Ready", "good"), "Work · compatible endpoint<small>and Personal · native login</small>", """<b>atlas-coder-2</b><small>Variant balanced · Work</small>""", in_use("OpenCode")),
             (provider_row("Custom adapter", "acme-agent 1.4.2", "provider-unknown"), "External · untested", pill("Limited", "wait"), "Declared only", """<b>acme-default</b><small>Default only · unverified</small>""", in_use("Custom adapter", False, True)),
@@ -232,60 +232,79 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
     deepseek = (
         head("DSH", """Bundled runtime · Orbyn-owned ACP profile · Local service on this Mac""", "Ready", "good", deepseek_actions)
         + tabs("Runtime")
-        + """<div class="summary-strip"><span>Last probe <b>11:58</b> · 2 min ago</span><span>Runtime source <b>Orbyn package (signed)</b></span><span>Used by <b>Crew setup</b> and the <b>chat picker</b></span></div>"""
+        + """<div class="summary-strip"><span>Last probe <b>11:58</b> · 2 min ago</span><span>Runtime source <b>Orbyn package (bundled)</b></span><span>Evidence <b>Live probe</b></span></div>"""
         + """<h3 class="provider-h">Readiness</h3>"""
         + steps([
-            ("Installed", "pass", """Passed · Bundled runtime 0.3.0-rc.2 is present and its integrity check passed."""),
-            ("Reachable", "pass", """Passed · ACP handshake on --profile acp with Atlas as the project folder."""),
-            ("Authenticated", "pass", """Passed · Native DeepSeek account, masked alias w•••@example.com."""),
-            ("Model available", "pass", """Passed · deepseek-chat (default) and deepseek-reasoner are offered by this runtime."""),
-            ("Able to start a session", "pass", """Passed · A session started at 11:57 and accepted a follow-up. No paid traffic was sent during discovery."""),
+            ("Installed", "pass", """Passed · Bundled runtime 0.3.0-rc.4 is present."""),
+            ("Reachable", "pass", """Passed · The installed runtime reported no problem."""),
+            ("Authenticated", "pass", """Passed · Sign-in is not required for this adapter."""),
+            ("Model available", "pass", """Passed · 2 models offered (default deepseek-chat)."""),
+            ("Able to start a session", "pass", """Passed · A session started during discovery (ACP model discovery opens and closes one; no prompt was sent)."""),
         ])
         + """<p class="provider-sub" style="margin-top:8px">First failing step: <b>none</b>. All five steps passed.</p>"""
         + """<h3 class="provider-h">Role capabilities</h3>"""
         + caps([
             ("Follow-up", pill("Supported", "good")),
-            ("Steer", pill("Supported", "good")),
+            ("Steer", pill("Unavailable", "muted")),
             ("Stop", pill("Supported", "good")),
             ("Resume", pill("Supported", "good")),
             ("Skills", pill("Supported", "good")),
-            ("Role fit", pill("Chat · Chief · Crew roles", "good")),
+            ("Role fit", pill("Chat works · role limited", "wait")),
         ])
         + callout("One capability at a time", """A working chat model can still be unsuitable for a role. Each capability above is listed separately; a role is only offered a capability Orbyn confirmed for this runtime, version and host.""", "", link("Shared readiness record", "provider-readiness-shared"))
         + """<h3 class="provider-h">Runtime</h3>"""
         + facts([
-            ("Version", """0.3.0-rc.2 (dsh-v0.3.0-rc.2)"""),
+            ("Version", """0.3.0-rc.4"""),
             ("Execution host", """Local service · this Mac"""),
             ("Profile", """Orbyn-owned ACP profile, preserved across upgrades"""),
-            ("Runtime source", """Orbyn package · signed and verified"""),
-            ("Last probe", """11:58 · 2 min ago"""),
-            ("Auth", """Native DeepSeek account · w•••@example.com"""),
+            ("Runtime source", """Orbyn package (bundled)"""),
+            ("Last probe", """11:58 · 2 min ago · Live probe"""),
+            ("Last good probe", """11:58 · 2 min ago"""),
+            ("Auth", """Sign-in not required"""),
         ])
-        + callout("No Locate executable for DeepSeek Harness", """The runtime resolves only from the signed Orbyn package. An external dsh on PATH, a saved path override or another app installation is ignored and never invoked. Existing external installations and user data stay untouched.""", "", link("See repair state", "provider-deepseek-repair") + glyph("refresh", "Recheck DeepSeek readiness", "provider-deepseek"))
+        + callout("No Locate executable for DeepSeek Harness", """The runtime resolves only from the signed Orbyn package. An external dsh on PATH, a saved path override or another app installation is ignored and never invoked. Existing external installations and user data stay untouched.""", "", link("Readiness states", "provider-readiness-states") + glyph("refresh", "Recheck DeepSeek readiness", "provider-deepseek"))
     )
     fix("provider-deepseek", "DeepSeek Harness",
-        """Bundled runtime. Distinguish installed, reachable, authenticated, model available and able to start a session. Show role capabilities and the first failing step. Never search PATH, call an external installer or fall back to a global CLI.""", deepseek)
+        """Round-31 Pass 638 aligned to app main 1362ef259 (ProviderWorkspace.tsx / providerRuntimeArea.tsx / tests). Bundled runtime rc.4: version 0.3.0-rc.4 (pin dsh-v0.3.0-rc.4 tag commit 22a53e17; app mock still rc.2 but real packaged runtime is rc.4). Ready state: five stage copy exactly (Bundled runtime 0.3.0-rc.4 is present.; The installed runtime reported no problem.; Sign-in is not required for this adapter.; 2 models offered (default deepseek-chat).; ACP session discovery); footer none/all five. Role capabilities truth: Steer Unavailable; Follow-up/Stop/Resume/Skills Supported; Role fit Chat works · role limited; no masked native account; Auth Sign-in not required. Runtime source Orbyn package (bundled); summary strip Last probe/Runtime source/Evidence Live probe; facts Last probe/Last good probe; No Locate callout actions Readiness states + Recheck. Drift fixed vs prior rc.2/all-Supported/masked-account frame (app ProviderWorkspace.test.tsx comment noted the design frame was stale). Packaged-app capture blocked until W1 macOS bundle; follow-up compare.""", deepseek)
 
     # ---------------------------------------------------------------- DeepSeek Harness · Repair Orbyn
-    repair_actions = """<button>Copy diagnostics</button>""" + link("Repair Orbyn", "provider-deepseek", "primary")
+    repair_actions = """<button>Copy diagnostics</button>""" + link("Repair Orbyn", "provider-deepseek-repair-dialog", "primary")
     repair = (
         head("DSH", """Bundled runtime · Orbyn-owned ACP profile · Local service on this Mac""", "Not ready", "bad", repair_actions)
         + tabs("Runtime")
-        + """<div class="summary-strip"><span>Last good probe <b>11:42</b></span><span>Last attempt <b>11:58</b></span><span>Failing at <b>Installed</b></span></div>"""
+        + """<div class="summary-strip"><span>Last good probe <b>None recorded</b></span><span>Last attempt <b>11:58</b></span><span>Failing at <b>Installed</b></span><span>Evidence <b>Live probe</b></span></div>"""
         + steps([
-            ("Installed", "fail", """Failed · one bundled runtime file is missing and one differs from the signed manifest.""", "First failing step"),
-            ("Reachable", "unknown", """Not checked · ACP cannot start until the runtime is repaired."""),
-            ("Authenticated", "unknown", """Not checked · The saved account is kept and verified after repair."""),
+            ("Installed", "fail", """Failed · Orbyn’s bundled DeepSeek runtime is missing. Repair Orbyn to restore it.""", "First failing step"),
+            ("Reachable", "unknown", """Not checked."""),
+            ("Authenticated", "unknown", """Not checked."""),
             ("Model available", "unknown", """Not checked."""),
             ("Able to start a session", "unknown", """Not checked."""),
         ])
-        + callout("DeepSeek Harness can’t start a session", """The bundled runtime needs repair. Your drafts, sessions and Orbyn profile are kept. Codex, Claude Code, Pi and OpenCode stay available for Chat, Chief of Staff and Crew.""", "alert", link("Repair Orbyn", "provider-deepseek", "primary") + """<button>Copy diagnostics</button>""", "alert")
+        + """<p class="provider-sub" style="margin-top:8px">First failing step: <b>Installed</b>.</p>"""
+        + callout("DeepSeek Harness can’t start a session", """The bundled runtime needs repair. Your drafts, sessions and Orbyn profile are kept. Other providers stay available for Chat, Chief of Staff and Crew.""", "alert", link("Repair Orbyn", "provider-deepseek-repair-dialog", "primary") + """<button>Copy diagnostics</button><button>Recheck</button>""", "alert")
         + """<h3 class="provider-h">What Repair Orbyn does</h3>"""
-        + """<ul class="key-list"><li>Restores the signed Orbyn runtime and validates its manifest before activation.</li><li>Keeps the Orbyn-owned ACP profile, saved sessions and unsent drafts.</li><li>Never runs an external installer, searches PATH, or falls back to a global DeepSeek CLI.</li><li>Leaves external installations and user data untouched.</li><li>Runs one shared probe so every view sees the same result.</li></ul>"""
-        + callout("Repair only. No Locate executable.", """DeepSeek Harness is bundled, so path picking is not offered. A missing or altered runtime is an Orbyn repair, not an engine installation. Other providers stay available while it is repaired.""", "", link("Ready state", "provider-deepseek") + link("Readiness states", "provider-readiness-states"))
+        + """<ul class="key-list"><li>Restores the signed Orbyn runtime and validates its manifest before activation.</li><li>Keeps the Orbyn-owned ACP profile, saved sessions and unsent drafts.</li><li>Never runs an external installer, searches PATH, or falls back to a global DeepSeek CLI.</li><li>Leaves external installations and user data untouched.</li><li>Uses the app update or reinstall surface; this screen never runs an installer itself.</li></ul>"""
+        + callout("Repair only. No Locate executable.", """DeepSeek Harness is bundled, so path picking is not offered. A missing or altered runtime is an Orbyn repair, not an engine installation. Other providers stay available while it is repaired.""", "", link("Readiness states", "provider-readiness-states") + link("Shared readiness record", "provider-readiness-shared"))
     )
     fix("provider-deepseek-repair", "DeepSeek Harness · Repair",
-        """When the bundled runtime is missing or altered, show the first failing step and Repair Orbyn. Keep other providers and chats available. Never run an external installer, PATH lookup or fallback runtime.""", repair)
+        """Round-31 Pass 638 aligned to app main 1362ef259 (ProviderPage RepairView + providerRuntimeArea + tests). Repair state: header Not ready, Copy diagnostics, Repair Orbyn; summary Last good probe None recorded, Last attempt 11:58, Failing at Installed, Evidence Live probe; Installed failed detail exact Orbyn’s bundled DeepSeek runtime is missing. Repair Orbyn to restore it. (altered form: Orbyn’s bundled DeepSeek runtime is damaged (detail). Repair Orbyn to restore it.); later four stages Not checked.; footer First failing step: Installed.; alert title/body/actions app truth (Repair Orbyn/Copy diagnostics/Recheck; Other providers stay available...); What Repair Orbyn does 5 app bullets incl. Uses the app update or reinstall surface; Repair only callout actions Readiness states/Shared readiness record. Drift fixed vs prior last-good value/altered detail/Codex-list/extra bullet frame. Dialog state in provider-deepseek-repair-dialog; packaged capture blocked until W1 bundle.""", repair)
+    deepseek_dialog = (
+        """<div class="dialog-backdrop">"""
+        + """<div class="provider-dialog" role="dialog" aria-modal="true" aria-label="Repair Orbyn">"""
+        + """<div class="provider-dialog-head"><h3>Repair Orbyn</h3></div>"""
+        + """<p>The bundled runtime needs repair. Repairing Orbyn restores the signed Orbyn runtime and validates its manifest before activation. Your drafts, sessions and the Orbyn-owned ACP profile are kept.</p>"""
+        + """<ul class="key-list"><li>Restores the signed Orbyn runtime and validates its manifest before activation.</li><li>Keeps the Orbyn-owned ACP profile, saved sessions and unsent drafts.</li><li>Never runs an external installer, searches PATH, or falls back to a global DeepSeek CLI.</li><li>Leaves external installations and user data untouched.</li></ul>"""
+        + """<p class="pw-muted">Repair uses Orbyn’s app update or reinstall surface. Other providers stay available while it is repaired.</p>"""
+        + """<p>No Orbyn update is ready to install on this computer yet. Open app updates to download or reinstall Orbyn, then Recheck. This screen never runs an external installer or PATH runtime.</p>"""
+        + """<div class="provider-dialog-foot"><button type="button" data-dialog-focus>Close</button><button type="button" class="primary">Open app updates</button></div></div></div>"""
+    )
+    repair_dialog = repair + deepseek_dialog
+    fix("provider-deepseek-repair-dialog", "DeepSeek Harness · Repair · Repair Orbyn",
+        """Round-31 Pass 638 new state aligned to app main 1362ef259 ProviderPage RepairDialog no-update branch: dialog aria-label/title Repair Orbyn (no question mark in update-unavailable branch; Repair Orbyn? confirm applies only when an update is ready, blocked with two-signed-version update UI). Body: The bundled runtime needs repair. Repairing Orbyn restores the signed Orbyn runtime and validates its manifest before activation. Your drafts, sessions and the Orbyn-owned ACP profile are kept. + 4 app bullets + Repair uses Orbyn’s app update or reinstall surface. Other providers stay available while it is repaired. + No Orbyn update is ready to install on this computer yet. Open app updates to download or reinstall Orbyn, then Recheck. This screen never runs an external installer or PATH runtime. Footer Close (focused) + Open app updates (primary, opens Settings → Maintenance). Page behind is the repair state; no external installer/PATH. Packaged capture blocked; W1 bundle follow-up.""", repair_dialog)
+    fix("provider-deepseek-repair-narrow", "DeepSeek Harness · Repair · narrow",
+        """Narrow 420 px for the repaired DeepSeek state: header actions wrap, summary strip and five readiness steps stack, alert/actions and bullets wrap, Repair only callout reachable; no sideways scroll; Light/Dark/Dim. Same copy/hooks as provider-deepseek-repair.""", repair, narrow=True)
+    fix("provider-deepseek-repair-dialog-narrow", "DeepSeek Harness · Repair · Repair Orbyn · narrow",
+        """Narrow 420 px dialog for Repair Orbyn (update unavailable): title, body, bullets and footer Close/Open app updates stack and stay reachable; no sideways scroll; Light/Dark/Dim. Same copy/hooks as provider-deepseek-repair-dialog.""", repair_dialog, narrow=True)
 
     # ---------------------------------------------------------------- Antigravity · installed but not usable
     anti_actions = """<button>Locate executable</button>""" + recheck + link("Sign in", "provider-antigravity-behavior", "primary")
@@ -1815,6 +1834,26 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
     ]:
         fix(_key, _title, _note, _body, narrow=True)
 
+
+    # ---------------------------------------------------------------- Pass 638 Round-31: Settings -> Maintenance App updates unavailable (no update channel)
+    def maint_updates():
+        return (
+            '<p class="provider-sub">Applies to this computer</p>'
+            + '<div class="callout" role="note"><b>Updates aren\'t set up for this build</b><p>Updates aren\'t set up for this build.</p><p>This build has no update channel, so Orbyn cannot check, download, install or restart into an update. Nothing is downloaded and no restart is scheduled.</p></div>'
+            + '<h3 class="provider-h">App updates</h3><div class="pw-box">'
+            + '<div class="pw-field"><b>App updates</b><small>Updates aren\'t set up for this build.</small></div>'
+            + '<div class="pw-field"><b>Version</b><small>0.1.0 · not checked yet</small> <button type="button" disabled>Check for updates</button></div>'
+            + '<p class="pw-muted">This build has no update channel.</p></div>'
+            + '<h3 class="provider-h">Update track</h3><div class="pw-box">'
+            + '<p><b>Stable</b> <span class="pill good">Current</span><br><small>Tested releases. Recommended.</small></p>'
+            + '<p class="pw-muted"><b>Nightly</b> <small>A build every night. Newer, and sometimes broken.</small> · dimmed and disabled: this build cannot switch tracks without an update channel.</p></div>'
+            + '<h3 class="provider-h">Background checks</h3><div class="pw-box"><p><b>Background checks</b> <small>Look for updates while the app runs</small></p><p class="pw-muted">On; with no update channel no check runs and no update is offered.</p></div>'
+            + '<div class="callout"><b>What is not offered</b><p>A release manifest, download progress, restart prompt or update-available action. Signed/notarized installation and two-signed-version update UI remain blocked; no update channel exists in this build.</p></div>'
+        )
+    fix("update-unavailable", "Maintenance · App updates unavailable",
+        """Round-31 Pass 638 new state aligned to app main 1362ef259 Maintenance.tsx + App.test.tsx + operations/updates.rs + app_update.rs. Settings -> Maintenance (Applies to this computer): App updates row description exact Updates aren't set up for this build.; Version 0.1.0 · not checked yet with Check for updates; This build has no update channel. exact backend/desktop blocked/error copy; Update track Stable Current / Nightly dimmed disabled (Tested releases. Recommended. / A build every night. Newer, and sometimes broken.); Background checks on (Look for updates while the app runs); no release manifest, download progress, restart prompt or update-available action; no Data may be delayed line (org not connected; delayed data no longer claimed). Signed/notarized/Gatekeeper/SmartScreen and two-signed-version update UI remain blocked design items. Packaged capture blocked until W1 macOS bundle; follow-up compare.""", maint_updates(), nav="maintenance")
+    fix("update-unavailable-narrow", "Maintenance · App updates unavailable · narrow",
+        """Narrow 420 px: Settings -> Maintenance App updates unavailable state stacks; App updates/Version rows, disabled Check for updates, This build has no update channel., Update track rows and Background checks wrap; no sideways scroll; Light/Dark/Dim. Same copy/hooks as update-unavailable.""", maint_updates(), narrow=True, nav="maintenance")
 
     # ---------------------------------------------------------------- Chosen executable: notice and Locate dialog
     def dialog_frame(key, title, note, provider_title, provider_content, dialog_html):

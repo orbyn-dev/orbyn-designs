@@ -1,4 +1,4 @@
-# Orbyn Engineering · Pass 637
+# Orbyn Engineering · Pass 638
 
 Design reference for the rebuilt desktop workspace. These are illustrative states, not a release or verification record. Open [the gallery](../../artifacts/engineer-designs.html), select a frame, and switch Light, Dark or Dim. Replay restarts the active motion example. Reduce motion and the operating system preference both disable movement. Links simulate navigation without sending data or performing operations.
 
@@ -17,6 +17,48 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Quick jump, tray and archive settings | launcher, tray and archive |
 | Separate Crew setup, activity and status hubs | crew-team, crew-setup and inbox |
 | Settings presets and specialist pages | preferences, project-settings and account |
+
+## Pass 638 · Round-31 design verification (readiness/repair/update + usage-billing copy alignment)
+
+Round 31 verifies readiness, Repair/Recheck and update states against the real packaged app. The release.yml run on main 1362ef259 failed all four Bundle jobs at Build the bundled DeepSeek runtime (no macOS bundle; W1 fix #3620 merged, rerun 50102839202 in progress), so **packaged-app verification is blocked on the CI bundle**; this pass records the drift found by auditing existing frames against app source/tests at 1362ef259 and W3 branch usage-billing copy (PR pending), and aligns the frames now. **6 frames are new and 4 existing frames are updated; earlier ids stay stable. 423 Engineering frames** (417 + 6). Branch feat/pass-638-round31 from design main 02f42840 (Pass 637 merged). Evidence: evidence/designs-pass638-addendum.md.
+
+**Status:** aligned frames to app code/test truth + W3 branch copy (PR pending); packaged captures pending W1 macOS arm64 bundle (clean install, altered/missing runtime -> damaged + Repair/Recheck, offline readiness, update-check unavailable). QA validates this addendum + PR against source/tests now and compares to landed runtime/captures once the bundle exists.
+
+| Surface | Frame | Change |
+|---|---|---|
+| DeepSeek ready | provider-deepseek | Updated: rc.2 -> rc.4 (0.3.0-rc.4; pin dsh-v0.3.0-rc.4 commit 22a53e17); readiness stage copy per app (Bundled runtime 0.3.0-rc.4 is present.; The installed runtime reported no problem.; Sign-in is not required for this adapter.; 2 models offered (default deepseek-chat).; ACP session discovery); Steer Unavailable + Role fit Chat works · role limited; Auth Sign-in not required (no masked native account); Runtime source Orbyn package (bundled); Last probe/Last good probe/Evidence Live probe; No Locate actions Readiness states + Recheck. |
+| DeepSeek repair | provider-deepseek-repair | Updated: Last good probe None recorded; Evidence Live probe; Installed failure exact Orbyn’s bundled DeepSeek runtime is missing. Repair Orbyn to restore it. (damaged detail form noted); later stages Not checked.; First failing step: Installed.; alert body Other providers stay available... + actions Repair Orbyn/Copy diagnostics/Recheck; What Repair Orbyn does 5 app bullets incl. Uses the app update or reinstall surface; Repair only actions Readiness states/Shared readiness record. |
+| DeepSeek repair dialog | provider-deepseek-repair-dialog (new), -narrow (new) | Dialog title Repair Orbyn (update-unavailable branch; Repair Orbyn? confirm belongs to the ready-update branch, blocked with two-signed-version update UI); body + 4 bullets + Repair uses Orbyn’s app update or reinstall surface...; No Orbyn update is ready to install on this computer yet. Open app updates to download or reinstall Orbyn, then Recheck. This screen never runs an external installer or PATH runtime.; Close (focused) + Open app updates (Settings -> Maintenance). |
+| DeepSeek repair narrow | provider-deepseek-repair-narrow (new) | 420 px repair page stack; same copy/hooks; 0 overflow. |
+| Providers index | providers-index | Updated DeepSeek row runtime 0.3.0-rc.4 · bundled. |
+| Settings -> Maintenance updates | update-unavailable (new), -narrow (new) | No update channel: Applies to this computer; Updates aren't set up for this build.; Version 0.1.0 · not checked yet; Check for updates; This build has no update channel.; Update track Stable Current / Nightly dimmed disabled (no Planned pill); Background checks on; no release manifest/download/restart/update action; no Data may be delayed line. |
+| Usage billing | usage-billing (updated), usage-billing-narrow (new) | W3 branch copy (PR pending; merge after W3 lands): Account statement Reported events/Not connected; Local window 1–31 Dec 2026; Last refresh 11:58; sub selected-window + Organization reporting is not connected.; Local measured/Account billing cards; table Local measured requests, account statement row or Account statement/Not reported, always-shown Organization reporting Not connected; never $0.00 for absent; callouts; controls Cost/Usage overview. Main = absent; narrow = connected-zero ($0.00, Reported events, Grok Build (Cursor) account statement, org Not connected). |
+
+### Drift found (existing frames vs app main 1362ef259 / W3 branch copy pending)
+
+- **provider-deepseek / providers-index:** rc.2 vs app pin rc.4 (app mock still rc.2, real packaged runtime rc.4); integrity claim/masked native account/handshake copy vs app no-integrity, no-account, ACP discovery copy; all-Supported/roles vs Steer Unavailable + Chat works · role limited (app ProviderWorkspace.test.tsx comment notes design frame was stale).
+- **provider-deepseek-repair:** last good probe 11:42 + altered detail + Codex/Claude/Pi/OpenCode list + shared-probe bullet vs app None recorded, missing copy, Other providers, app update bullet; no Repair Orbyn dialog/update-unavailable branch.
+- **Settings -> Maintenance updates:** no existing design frame for Updates aren't set up for this build. / This build has no update channel.; existing updates (Work) and update-failed (interrupted download) are not the Maintenance area; old update-tracks frames are not in current main (Nightly dimmed without Planned pill in app).
+- **usage-billing:** old own-window/Provider window/Last synced/Data may be delayed/Example Org/Provider statement copy vs W3 branch Account statement/selected window/org not connected/always-shown Organization reporting row (PR pending).
+
+### Blocked design items (explicit)
+
+- Signed/notarized app, Gatekeeper and SmartScreen states: no packaged artifact; cannot capture first-run/quarantine or Windows SmartScreen.
+- Two-signed-version update flow UI (Repair Orbyn? confirm when an update is ready; two-signed-version update acceptance): blocked until update channel + signed builds exist; update-unavailable branch shown instead.
+- Live turn / real speech: K9 real SR speech/live-turn remains blocked (#3533); not part of this pass.
+- Packaged-app capture verification: **blocked on CI bundle** (release.yml run 50101709127 failed at Build the bundled DeepSeek runtime; W1 fix #3620 merged; rerun 50102839202 running). Once W1 has the macOS arm64 bundle: run clean install, altered/missing runtime -> damaged + Repair/Recheck, offline readiness, update-check unavailable, Repair dialog Open app updates; compare to provider-deepseek, provider-deepseek-repair, provider-deepseek-repair-dialog, providers-index, update-unavailable, usage-billing; capture L/D/Dim + narrow; amend if any delta.
+- W3 usage-billing PR/hash/tests pending (branch audit/r31-usage-billing); #1057 does not merge before W3 lands (frames aligned to W3 exact final strings at branch audit/r31-usage-billing); QA compares to landed copy.
+
+### Verification
+
+- python3 -B kit/build_eng.py -> Built 423 Engineering frames and four focused views.
+- npm test -> 57 pass / 0 fail after Pass 638 test (title regexes allow Pass 638; earlier ids >=; Pass 638 asserts new/updated ids, exact app/W3 copy, old strings absent, brief/counts).
+- Captures: **24 unique frames x Light/Dark/Dim = 72 PNGs** in evidence/shots-p638/ (0 overflow; 8 narrow = 24 PNGs). Changed/new 10 frames (provider-deepseek, provider-deepseek-repair, provider-deepseek-repair-narrow, provider-deepseek-repair-dialog, provider-deepseek-repair-dialog-narrow, providers-index, update-unavailable, update-unavailable-narrow, usage-billing, usage-billing-narrow) and 17 existing readiness/repair/update frames reviewed; **3 frames overlap** (provider-deepseek, provider-deepseek-repair, providers-index), so unique = 10 + 17 - 3 = 24 frames = 72 PNGs. Frame lists live at evidence/p638-changed-{light,dark,dim}.txt and evidence/p638-base-{light,dark,dim}.txt (outside shots-p638/). Light/Dark/Dim; inspected DeepSeek ready/repair/dialog, Maintenance, usage-billing/narrow.
+- Reduced motion: unchanged; no new motion.
+- Packaged-app verification: blocked on CI bundle; not claimed.
+
+Inspect: [DeepSeek](../artifacts/engineer-designs.html#provider-deepseek), [repair](../artifacts/engineer-designs.html#provider-deepseek-repair), [repair dialog](../artifacts/engineer-designs.html#provider-deepseek-repair-dialog), [providers index](../artifacts/engineer-designs.html#providers-index), [Maintenance updates](../artifacts/engineer-designs.html#update-unavailable), [usage billing](../artifacts/engineer-designs.html#usage-billing), [usage billing narrow](../artifacts/engineer-designs.html#usage-billing-narrow).
+
 
 ## Pass 637 · Round-28 design (Codex Config-tab MCP server editing; remaining-gap audit)
 
@@ -526,7 +568,7 @@ Round 19 adds a per-account breakdown by engine family inside the **Tokens overv
 | Usage per-account breakdown (W3; design ahead) | `usage-accounts`, `usage-accounts-narrow` | `usage-overview`, `usage-overview-narrow` |
 | Round-19 scroll reading position (W11) | — (no visible copy/state/frame) | — |
 
-### Usage per-account breakdown (W3 landed copy/DOM; design ahead)
+### Usage per-account breakdown (W3 branch copy (PR pending)/DOM; design ahead)
 
 - **Placement (W3):** an **Accounts section inside the Tokens overview** (active tab Tokens / `usage-overview`; rendered only when `metric === "tokens"`, not Cost), **not a new tab and not a fifth reading** — the four readings stay Tokens / Cost / Limits / Account billing; Accounts is a breakdown of measured usage, not a second billing surface and not `usage-billing`. `usage-overview` and `usage-overview-narrow` gain the same Accounts section (after Providers/Model-Day Breakdown, before Coverage in the app; this design overview places it before its final note/controls) + an `Accounts` control at the **end** of the overview controls (in the app a button scrolling to `#usage-accounts`; design link). `usage-cost`, `usage-billing`, `usage-coverage`, `usage-session` and limits frames are unchanged; no tab strip change. New `usage-accounts` is a focused frame of the same section (Tokens tab active); `usage-accounts-narrow` is its narrow layout. No new contract/route/TS; uses existing `EngineUsage.accounts: AccountUsage[]`.
 - **W3 landed section/DOM copy reflected:** `section#usage-accounts.usage-section[aria-label="Accounts"][data-usage-accounts="true"]`; heading **Accounts**; sub “Tokens and cost by provider account. Each engine family keeps its accounts apart; accounts are never combined across providers or currencies.”; summary strip **Families · Accounts · Currencies · Coverage notes**; per-family heading `nameOf(engine)` + **{tokens} tokens · {n} accounts · {m} models**; table `aria-label="Accounts for {engine}"`; rows `tr[data-engine][data-account]`; columns **Account | Processed tokens | Cache | Cost | Models | Coverage**.

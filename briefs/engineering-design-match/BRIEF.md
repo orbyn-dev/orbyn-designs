@@ -1,4 +1,4 @@
-# Orbyn Engineering · Pass 637
+# Orbyn Engineering · Pass 638
 
 Design reference for the rebuilt desktop workspace. These are illustrative states, not a release or verification record. Open [the gallery](../../artifacts/engineer-designs.html), select a frame, and switch Light, Dark or Dim. Replay restarts the active motion example. Reduce motion and the operating system preference both disable movement. Links simulate navigation without sending data or performing operations.
 
@@ -17,6 +17,48 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Quick jump, tray and archive settings | launcher, tray and archive |
 | Separate Crew setup, activity and status hubs | crew-team, crew-setup and inbox |
 | Settings presets and specialist pages | preferences, project-settings and account |
+
+## Pass 638 · Round-31 design verification (readiness/repair/update + usage-billing copy alignment)
+
+Round 31 verifies readiness, Repair/Recheck and update states against the real packaged app. The release.yml run on main 1362ef259 failed all four Bundle jobs at Build the bundled DeepSeek runtime (no macOS bundle; W1 fix #3620 merged, rerun 50102839202 in progress), so **packaged-app verification is blocked on the CI bundle**; this pass records the drift found by auditing existing frames against app source/tests at 1362ef259 and W3 branch usage-billing copy (PR pending), and aligns the frames now. **6 frames are new and 4 existing frames are updated; earlier ids stay stable. 423 Engineering frames** (417 + 6). Branch feat/pass-638-round31 from design main 02f42840 (Pass 637 merged). Evidence: evidence/designs-pass638-addendum.md.
+
+**Status:** aligned frames to app code/test truth + W3 branch copy (PR pending); packaged captures pending W1 macOS arm64 bundle (clean install, altered/missing runtime -> damaged + Repair/Recheck, offline readiness, update-check unavailable). QA validates this addendum + PR against source/tests now and compares to landed runtime/captures once the bundle exists.
+
+| Surface | Frame | Change |
+|---|---|---|
+| DeepSeek ready | provider-deepseek | Updated: rc.2 -> rc.4 (0.3.0-rc.4; pin dsh-v0.3.0-rc.4 commit 22a53e17); readiness stage copy per app (Bundled runtime 0.3.0-rc.4 is present.; The installed runtime reported no problem.; Sign-in is not required for this adapter.; 2 models offered (default deepseek-chat).; ACP session discovery); Steer Unavailable + Role fit Chat works · role limited; Auth Sign-in not required (no masked native account); Runtime source Orbyn package (bundled); Last probe/Last good probe/Evidence Live probe; No Locate actions Readiness states + Recheck. |
+| DeepSeek repair | provider-deepseek-repair | Updated: Last good probe None recorded; Evidence Live probe; Installed failure exact Orbyn’s bundled DeepSeek runtime is missing. Repair Orbyn to restore it. (damaged detail form noted); later stages Not checked.; First failing step: Installed.; alert body Other providers stay available... + actions Repair Orbyn/Copy diagnostics/Recheck; What Repair Orbyn does 5 app bullets incl. Uses the app update or reinstall surface; Repair only actions Readiness states/Shared readiness record. |
+| DeepSeek repair dialog | provider-deepseek-repair-dialog (new), -narrow (new) | Dialog title Repair Orbyn (update-unavailable branch; Repair Orbyn? confirm belongs to the ready-update branch, blocked with two-signed-version update UI); body + 4 bullets + Repair uses Orbyn’s app update or reinstall surface...; No Orbyn update is ready to install on this computer yet. Open app updates to download or reinstall Orbyn, then Recheck. This screen never runs an external installer or PATH runtime.; Close (focused) + Open app updates (Settings -> Maintenance). |
+| DeepSeek repair narrow | provider-deepseek-repair-narrow (new) | 420 px repair page stack; same copy/hooks; 0 overflow. |
+| Providers index | providers-index | Updated DeepSeek row runtime 0.3.0-rc.4 · bundled. |
+| Settings -> Maintenance updates | update-unavailable (new), -narrow (new) | No update channel: Applies to this computer; Updates aren't set up for this build.; Version 0.1.0 · not checked yet; Check for updates; This build has no update channel.; Update track Stable Current / Nightly dimmed disabled (no Planned pill); Background checks on; no release manifest/download/restart/update action; no Data may be delayed line. |
+| Usage billing | usage-billing (updated), usage-billing-narrow (new) | W3 branch copy (PR pending; merge after W3 lands): Account statement Reported events/Not connected; Local window 1–31 Dec 2026; Last refresh 11:58; sub selected-window + Organization reporting is not connected.; Local measured/Account billing cards; table Local measured requests, account statement row or Account statement/Not reported, always-shown Organization reporting Not connected; never $0.00 for absent; callouts; controls Cost/Usage overview. Main = absent; narrow = connected-zero ($0.00, Reported events, Grok Build (Cursor) account statement, org Not connected). |
+
+### Drift found (existing frames vs app main 1362ef259 / W3 branch copy pending)
+
+- **provider-deepseek / providers-index:** rc.2 vs app pin rc.4 (app mock still rc.2, real packaged runtime rc.4); integrity claim/masked native account/handshake copy vs app no-integrity, no-account, ACP discovery copy; all-Supported/roles vs Steer Unavailable + Chat works · role limited (app ProviderWorkspace.test.tsx comment notes design frame was stale).
+- **provider-deepseek-repair:** last good probe 11:42 + altered detail + Codex/Claude/Pi/OpenCode list + shared-probe bullet vs app None recorded, missing copy, Other providers, app update bullet; no Repair Orbyn dialog/update-unavailable branch.
+- **Settings -> Maintenance updates:** no existing design frame for Updates aren't set up for this build. / This build has no update channel.; existing updates (Work) and update-failed (interrupted download) are not the Maintenance area; old update-tracks frames are not in current main (Nightly dimmed without Planned pill in app).
+- **usage-billing:** old own-window/Provider window/Last synced/Data may be delayed/Example Org/Provider statement copy vs W3 branch Account statement/selected window/org not connected/always-shown Organization reporting row (PR pending).
+
+### Blocked design items (explicit)
+
+- Signed/notarized app, Gatekeeper and SmartScreen states: no packaged artifact; cannot capture first-run/quarantine or Windows SmartScreen.
+- Two-signed-version update flow UI (Repair Orbyn? confirm when an update is ready; two-signed-version update acceptance): blocked until update channel + signed builds exist; update-unavailable branch shown instead.
+- Live turn / real speech: K9 real SR speech/live-turn remains blocked (#3533); not part of this pass.
+- Packaged-app capture verification: **blocked on CI bundle** (release.yml run 50101709127 failed at Build the bundled DeepSeek runtime; W1 fix #3620 merged; rerun 50102839202 running). Once W1 has the macOS arm64 bundle: run clean install, altered/missing runtime -> damaged + Repair/Recheck, offline readiness, update-check unavailable, Repair dialog Open app updates; compare to provider-deepseek, provider-deepseek-repair, provider-deepseek-repair-dialog, providers-index, update-unavailable, usage-billing; capture L/D/Dim + narrow; amend if any delta.
+- W3 usage-billing PR/hash/tests pending (branch audit/r31-usage-billing); #1057 does not merge before W3 lands (frames aligned to W3 exact final strings at branch audit/r31-usage-billing); QA compares to landed copy.
+
+### Verification
+
+- python3 -B kit/build_eng.py -> Built 423 Engineering frames and four focused views.
+- npm test -> 57 pass / 0 fail after Pass 638 test (title regexes allow Pass 638; earlier ids >=; Pass 638 asserts new/updated ids, exact app/W3 copy, old strings absent, brief/counts).
+- Captures: **24 unique frames x Light/Dark/Dim = 72 PNGs** in evidence/shots-p638/ (0 overflow; 8 narrow = 24 PNGs). Changed/new 10 frames (provider-deepseek, provider-deepseek-repair, provider-deepseek-repair-narrow, provider-deepseek-repair-dialog, provider-deepseek-repair-dialog-narrow, providers-index, update-unavailable, update-unavailable-narrow, usage-billing, usage-billing-narrow) and 17 existing readiness/repair/update frames reviewed; **3 frames overlap** (provider-deepseek, provider-deepseek-repair, providers-index), so unique = 10 + 17 - 3 = 24 frames = 72 PNGs. Frame lists live at evidence/p638-changed-{light,dark,dim}.txt and evidence/p638-base-{light,dark,dim}.txt (outside shots-p638/). Light/Dark/Dim; inspected DeepSeek ready/repair/dialog, Maintenance, usage-billing/narrow.
+- Reduced motion: unchanged; no new motion.
+- Packaged-app verification: blocked on CI bundle; not claimed.
+
+Inspect: [DeepSeek](../artifacts/engineer-designs.html#provider-deepseek), [repair](../artifacts/engineer-designs.html#provider-deepseek-repair), [repair dialog](../artifacts/engineer-designs.html#provider-deepseek-repair-dialog), [providers index](../artifacts/engineer-designs.html#providers-index), [Maintenance updates](../artifacts/engineer-designs.html#update-unavailable), [usage billing](../artifacts/engineer-designs.html#usage-billing), [usage billing narrow](../artifacts/engineer-designs.html#usage-billing-narrow).
+
 
 ## Pass 637 · Round-28 design (Codex Config-tab MCP server editing; remaining-gap audit)
 
@@ -526,7 +568,7 @@ Round 19 adds a per-account breakdown by engine family inside the **Tokens overv
 | Usage per-account breakdown (W3; design ahead) | `usage-accounts`, `usage-accounts-narrow` | `usage-overview`, `usage-overview-narrow` |
 | Round-19 scroll reading position (W11) | — (no visible copy/state/frame) | — |
 
-### Usage per-account breakdown (W3 landed copy/DOM; design ahead)
+### Usage per-account breakdown (W3 branch copy (PR pending)/DOM; design ahead)
 
 - **Placement (W3):** an **Accounts section inside the Tokens overview** (active tab Tokens / `usage-overview`; rendered only when `metric === "tokens"`, not Cost), **not a new tab and not a fifth reading** — the four readings stay Tokens / Cost / Limits / Account billing; Accounts is a breakdown of measured usage, not a second billing surface and not `usage-billing`. `usage-overview` and `usage-overview-narrow` gain the same Accounts section (after Providers/Model-Day Breakdown, before Coverage in the app; this design overview places it before its final note/controls) + an `Accounts` control at the **end** of the overview controls (in the app a button scrolling to `#usage-accounts`; design link). `usage-cost`, `usage-billing`, `usage-coverage`, `usage-session` and limits frames are unchanged; no tab strip change. New `usage-accounts` is a focused frame of the same section (Tokens tab active); `usage-accounts-narrow` is its narrow layout. No new contract/route/TS; uses existing `EngineUsage.accounts: AccountUsage[]`.
 - **W3 landed section/DOM copy reflected:** `section#usage-accounts.usage-section[aria-label="Accounts"][data-usage-accounts="true"]`; heading **Accounts**; sub “Tokens and cost by provider account. Each engine family keeps its accounts apart; accounts are never combined across providers or currencies.”; summary strip **Families · Accounts · Currencies · Coverage notes**; per-family heading `nameOf(engine)` + **{tokens} tokens · {n} accounts · {m} models**; table `aria-label="Accounts for {engine}"`; rows `tr[data-engine][data-account]`; columns **Account | Processed tokens | Cache | Cost | Models | Coverage**.
@@ -1055,7 +1097,7 @@ Below 320 CSS px at high zoom, let the whole conversation scroll vertically in C
 
 In Reviews, align the empty state and connection notices with the heading, at least 16 px from the list divider. Match this alignment in Issues. On desktop and phone, show “No open pull requests” on an empty Open tab. Reserve “No matching pull requests” for a search or filter. A failed request offers Retry instead.
 
-## Chat · Pass 637
+## Chat · Pass 638
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1091,7 +1133,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `chat-long-prompts` | [Long chat · prompt navigation](../../artifacts/engineer-designs.html#chat-long-prompts) | The right edge reveals one vertical control for every prompt. Use the arrow keys to move one prompt at a time. |
 | `chat-git-checking` | [Git · checking repository](../../artifacts/engineer-designs.html#chat-git-checking) | The repository picker stays available while Git checks branches and remotes. Wait for a response before enabling actions. |
 
-## Run states · Pass 637
+## Run states · Pass 638
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1104,7 +1146,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-team-offline` | [Project Crew · Offline](../../artifacts/engineer-designs.html#crew-team-offline) | Project Crew → Team tab while the device is offline: reviewed copy keeps “Offline · Reconnect to refresh sessions”, shows last activity from 10:41 and offers no button because sessions refresh when the device reconnects. Role cards use an Offline waiting pill and responsibility text instead of stale Working labels. Last-known faces keep their durable face and settle once, then still; reduced motion keeps them still. Light, Dark and Dim. |
 | `crew-team-disconnected` | [Project Crew · Disconnected](../../artifacts/engineer-designs.html#crew-team-disconnected) | Project Crew → Team tab when the service does not answer: reviewed copy names Disconnected, explains “Can’t reach the Orbyn service”, shows last activity from 10:41 and offers Check again. Offline has no button; unavailable sessions keep Retry. Last-known faces settle once and are never X-eyed; role-card faces stay static; reduced motion keeps them still. Light, Dark and Dim. |
 
-## Panels · Pass 637
+## Panels · Pass 638
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1116,7 +1158,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `panel-closed` | [Files closed](../../artifacts/engineer-designs.html#panel-closed) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
 | `panel-mismatch` | [Pinned preview](../../artifacts/engineer-designs.html#panel-mismatch) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
 
-## Code · Pass 637
+## Code · Pass 638
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1138,7 +1180,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `code-diff-error` | [Source Control](../../artifacts/engineer-designs.html#code-diff-error) | Retain the editor and isolate failures to the active tool. Use distinguishing checkout names. |
 | `code-diff-states` | [Changes](../../artifacts/engineer-designs.html#code-diff-states) | Retain the editor and isolate failures to the active tool. Use distinguishing checkout names. |
 
-## Startup · Pass 637
+## Startup · Pass 638
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1156,7 +1198,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `clone` | [Clone repository](../../artifacts/engineer-designs.html#clone) | Confirm the destination before cloning. Resolve trust separately. |
 | `switch-project` | [Switch projects](../../artifacts/engineer-designs.html#switch-project) | Preserve the active checkout and branch context across switches. |
 
-## Crew · Pass 637
+## Crew · Pass 638
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1178,7 +1220,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-setup-readiness-recheck` | [Team setup · Recheck and recheck error](../../artifacts/engineer-designs.html#crew-setup-readiness-recheck) | Crew setup recheck states: one provider’s Recheck is busy (row kept, one probe in flight); a failed Recheck keeps the last record with the error line and Recheck available again; another row stays unchanged. Success removes the row; a fully ready provider adds no row. Cache and in-flight probe are shared with the picker and Settings. App follow-up: keep the last record and error line instead of returning null on error. |
 | `crew-setup-readiness-narrow` | [Team setup · readiness narrow](../../artifacts/engineer-designs.html#crew-setup-readiness-narrow) | Narrow Team setup: readiness rows stack above the role cards; titles and hints wrap, Recheck stays reachable, and one vertical scroll owner keeps the page and role edits in place. Role cards reuse the narrow Crew setup pattern. Light, Dark and Dim. |
 
-## Settings · Pass 637
+## Settings · Pass 638
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1193,7 +1235,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `project-settings` | [Atlas](../../artifacts/engineer-designs.html#project-settings) | Manage the active checkout separately from account defaults. |
 | `account` | [Account and usage](../../artifacts/engineer-designs.html#account) | Show actual capacity and an actionable connection error near model selection. |
 
-## Work · Pass 637
+## Work · Pass 638
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1224,7 +1266,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `inbox-resolved` | [Inbox · resolved](../../artifacts/engineer-designs.html#inbox-resolved) | Refresh a stale request without sending a duplicate answer. Move focus to the next item. |
 | `inbox-narrow` | [Inbox · ready](../../artifacts/engineer-designs.html#inbox-narrow) | Wrap long requests without displacing the action. |
 
-## Specialists · Pass 637
+## Specialists · Pass 638
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1235,7 +1277,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `launcher` | [Search chats](../../artifacts/engineer-designs.html#launcher) | Resume a specific session, open a file or review a pending request without losing context. |
 | `tray` | [Orbyn Engineering](../../artifacts/engineer-designs.html#tray) | Resume a specific session, open a file or review a pending request without losing context. |
 
-## Providers · Pass 637
+## Providers · Pass 638
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1244,8 +1286,11 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `provider-setup-card-rechecked` | [Antigravity · Setup card after Recheck](../../artifacts/engineer-designs.html#provider-setup-card-rechecked) | The same mounted recoverable setup card after Recheck sees another window’s installation: pill Ready, “Another window finished setting up Antigravity. Installed completed at 22:03. The existing provider actions are enabled; open or use Antigravity from the list. Your unsent draft is kept and no second installation is started.” Recheck remains; Antigravity’s Use and Open are enabled without a reload or automatic write. Unsaved Config/Behavior/Connections drafts survive Recheck. Light, Dark and Dim. |
 | `provider-setup-card-narrow` | [Antigravity · Setup card · narrow](../../artifacts/engineer-designs.html#provider-setup-card-narrow) | Narrow 420 px gap for the recoverable setup card: the card stacks its header pills, failing step and detail, Locate executable and Recheck; the Antigravity row collapses to a compact facts box with Use/Open waiting for Recheck. Draft preservation and no second installation stay stated; no sideways scroll. Light, Dark and Dim. |
 | `provider-setup-card-rechecked-narrow` | [Antigravity · Setup card after Recheck · narrow](../../artifacts/engineer-designs.html#provider-setup-card-rechecked-narrow) | Narrow 420 px gap for the recovered setup card: Ready pill, the “Another window finished…” message and Recheck; the Antigravity row collapses to a compact facts box with Use/Open enabled without a reload. Draft preservation and no second installation stay stated; no sideways scroll. Light, Dark and Dim. |
-| `provider-deepseek` | [DeepSeek Harness](../../artifacts/engineer-designs.html#provider-deepseek) | Bundled runtime. Distinguish installed, reachable, authenticated, model available and able to start a session. Show role capabilities and the first failing step. Never search PATH, call an external installer or fall back to a global CLI. |
-| `provider-deepseek-repair` | [DeepSeek Harness · Repair](../../artifacts/engineer-designs.html#provider-deepseek-repair) | When the bundled runtime is missing or altered, show the first failing step and Repair Orbyn. Keep other providers and chats available. Never run an external installer, PATH lookup or fallback runtime. |
+| `provider-deepseek` | [DeepSeek Harness](../../artifacts/engineer-designs.html#provider-deepseek) | Round-31 Pass 638 aligned to app main 1362ef259 (ProviderWorkspace.tsx / providerRuntimeArea.tsx / tests). Bundled runtime rc.4: version 0.3.0-rc.4 (pin dsh-v0.3.0-rc.4 tag commit 22a53e17; app mock still rc.2 but real packaged runtime is rc.4). Ready state: five stage copy exactly (Bundled runtime 0.3.0-rc.4 is present.; The installed runtime reported no problem.; Sign-in is not required for this adapter.; 2 models offered (default deepseek-chat).; ACP session discovery); footer none/all five. Role capabilities truth: Steer Unavailable; Follow-up/Stop/Resume/Skills Supported; Role fit Chat works · role limited; no masked native account; Auth Sign-in not required. Runtime source Orbyn package (bundled); summary strip Last probe/Runtime source/Evidence Live probe; facts Last probe/Last good probe; No Locate callout actions Readiness states + Recheck. Drift fixed vs prior rc.2/all-Supported/masked-account frame (app ProviderWorkspace.test.tsx comment noted the design frame was stale). Packaged-app capture blocked until W1 macOS bundle; follow-up compare. |
+| `provider-deepseek-repair` | [DeepSeek Harness · Repair](../../artifacts/engineer-designs.html#provider-deepseek-repair) | Round-31 Pass 638 aligned to app main 1362ef259 (ProviderPage RepairView + providerRuntimeArea + tests). Repair state: header Not ready, Copy diagnostics, Repair Orbyn; summary Last good probe None recorded, Last attempt 11:58, Failing at Installed, Evidence Live probe; Installed failed detail exact Orbyn’s bundled DeepSeek runtime is missing. Repair Orbyn to restore it. (altered form: Orbyn’s bundled DeepSeek runtime is damaged (detail). Repair Orbyn to restore it.); later four stages Not checked.; footer First failing step: Installed.; alert title/body/actions app truth (Repair Orbyn/Copy diagnostics/Recheck; Other providers stay available...); What Repair Orbyn does 5 app bullets incl. Uses the app update or reinstall surface; Repair only callout actions Readiness states/Shared readiness record. Drift fixed vs prior last-good value/altered detail/Codex-list/extra bullet frame. Dialog state in provider-deepseek-repair-dialog; packaged capture blocked until W1 bundle. |
+| `provider-deepseek-repair-dialog` | [DeepSeek Harness · Repair · Repair Orbyn](../../artifacts/engineer-designs.html#provider-deepseek-repair-dialog) | Round-31 Pass 638 new state aligned to app main 1362ef259 ProviderPage RepairDialog no-update branch: dialog aria-label/title Repair Orbyn (no question mark in update-unavailable branch; Repair Orbyn? confirm applies only when an update is ready, blocked with two-signed-version update UI). Body: The bundled runtime needs repair. Repairing Orbyn restores the signed Orbyn runtime and validates its manifest before activation. Your drafts, sessions and the Orbyn-owned ACP profile are kept. + 4 app bullets + Repair uses Orbyn’s app update or reinstall surface. Other providers stay available while it is repaired. + No Orbyn update is ready to install on this computer yet. Open app updates to download or reinstall Orbyn, then Recheck. This screen never runs an external installer or PATH runtime. Footer Close (focused) + Open app updates (primary, opens Settings → Maintenance). Page behind is the repair state; no external installer/PATH. Packaged capture blocked; W1 bundle follow-up. |
+| `provider-deepseek-repair-narrow` | [DeepSeek Harness · Repair · narrow](../../artifacts/engineer-designs.html#provider-deepseek-repair-narrow) | Narrow 420 px for the repaired DeepSeek state: header actions wrap, summary strip and five readiness steps stack, alert/actions and bullets wrap, Repair only callout reachable; no sideways scroll; Light/Dark/Dim. Same copy/hooks as provider-deepseek-repair. |
+| `provider-deepseek-repair-dialog-narrow` | [DeepSeek Harness · Repair · Repair Orbyn · narrow](../../artifacts/engineer-designs.html#provider-deepseek-repair-dialog-narrow) | Narrow 420 px dialog for Repair Orbyn (update unavailable): title, body, bullets and footer Close/Open app updates stack and stay reachable; no sideways scroll; Light/Dark/Dim. Same copy/hooks as provider-deepseek-repair-dialog. |
 | `provider-antigravity` | [Antigravity](../../artifacts/engineer-designs.html#provider-antigravity) | An installed app and executable are not a usable provider. Show the chosen executable, execution host, first failing step, role capabilities and recovery actions. Locate executable is only for external providers; installed-but-unusable must be visible for Antigravity and DeepSeek Harness. |
 | `provider-codex` | [Codex · Models](../../artifacts/engineer-designs.html#provider-codex) | List live models per account with source, inputs, tools, context limit, reasoning values and last refresh. Remove the silent Medium override for gpt-6-astra; show the advertised default. Preserve stale and custom entries visibly. |
 | `provider-claude` | [Claude Code · Behavior](../../artifacts/engineer-designs.html#provider-claude) | Identify the active login, backend, alias and resolved model, then show requested/sent/confirmed values with Model and Offered columns and the five selection layers. Unconfirmed is visible; effort belongs to the current model and prompt modifiers stay separate from native settings. Round-25 Pass 634: Behavior gains the read-only Permissions & MCP section (W10 ProviderNativePolicy; W9 landing) — Project .mcp.json names/count/transport, permission mode + allow/deny/ask/additional-dir counts, Open Config only when config_pointer (model/effort only; MCP/permission keys preserved, not edited), no edits; existing behavior controls unchanged. |
@@ -1326,6 +1371,8 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `provider-codex-mcp-empty-narrow` | [Codex · Config · MCP server editing · empty · narrow](../../artifacts/engineer-designs.html#provider-codex-mcp-empty-narrow) | Narrow 420 px: empty MCP list, add form and facts wrap; no sideways scroll; Light/Dark/Dim. Same copy/hooks as provider-codex-mcp-empty. |
 | `provider-codex-mcp-remove-narrow` | [Codex · Config · MCP server editing · remove · narrow](../../artifacts/engineer-designs.html#provider-codex-mcp-remove-narrow) | Narrow 420 px: Pending remove row/actions and remove note wrap; no sideways scroll; Light/Dark/Dim. Same copy/hooks as provider-codex-mcp-remove. |
 | `provider-codex-mcp-rename-narrow` | [Codex · Config · MCP server editing · rename · narrow](../../artifacts/engineer-designs.html#provider-codex-mcp-rename-narrow) | Narrow 420 px: rename form (name/transport) and rename note wrap; no sideways scroll; Light/Dark/Dim. Same copy/hooks as provider-codex-mcp-rename. |
+| `update-unavailable` | [Maintenance · App updates unavailable](../../artifacts/engineer-designs.html#update-unavailable) | Round-31 Pass 638 new state aligned to app main 1362ef259 Maintenance.tsx + App.test.tsx + operations/updates.rs + app_update.rs. Settings -> Maintenance (Applies to this computer): App updates row description exact Updates aren't set up for this build.; Version 0.1.0 · not checked yet with Check for updates; This build has no update channel. exact backend/desktop blocked/error copy; Update track Stable Current / Nightly dimmed disabled (Tested releases. Recommended. / A build every night. Newer, and sometimes broken.); Background checks on (Look for updates while the app runs); no release manifest, download progress, restart prompt or update-available action; no Data may be delayed line (org not connected; delayed data no longer claimed). Signed/notarized/Gatekeeper/SmartScreen and two-signed-version update UI remain blocked design items. Packaged capture blocked until W1 macOS bundle; follow-up compare. |
+| `update-unavailable-narrow` | [Maintenance · App updates unavailable · narrow](../../artifacts/engineer-designs.html#update-unavailable-narrow) | Narrow 420 px: Settings -> Maintenance App updates unavailable state stacks; App updates/Version rows, disabled Check for updates, This build has no update channel., Update track rows and Background checks wrap; no sideways scroll; Light/Dark/Dim. Same copy/hooks as update-unavailable. |
 | `provider-executable` | [Locate executable · saved override](../../artifacts/engineer-designs.html#provider-executable) | Chosen executable, saved and usable: the Runtime page shows the “Using a chosen executable” notice with the Executable found pill and Change executable; the Locate executable dialog reads the current executable as chosen by you, shows Executable found and Chosen override, and confirms “Executable saved · Recheck to probe the runtime, models and readiness with the chosen file”. Use default clears the override; Close, Recheck, Use default and Save executable stay reachable. A connection inherits its base engine’s override until it saves its own. |
 | `provider-executable-missing` | [Locate executable · missing override](../../artifacts/engineer-designs.html#provider-executable-missing) | Saved but unusable override: the Codex Runtime page shows the “Chosen executable isn’t usable” alert naming ~/bin/old-codex, Not ready with the first failing step Installed, and Locate executable; the dialog shows Missing and Chosen override with “Saved, but not usable yet”. The saved choice is kept and explained; Orbyn never falls back to another path silently. Fix it, choose another file, or Use default. |
 | `provider-executable-conflict` | [Locate executable · conflict](../../artifacts/engineer-designs.html#provider-executable-conflict) | Executable conflict: saving hits 409 executable_conflict, so the dialog says “Executable wasn’t saved · Another window changed the chosen executable. The current choice is reloaded; review it and try again.” The Current executable box shows the reloaded choice; the path field keeps the attempted path for review. Close, Recheck, Use default and Save executable stay available; nothing is switched silently. |
@@ -1335,7 +1382,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `provider-readiness-shared` | [One readiness record](../../artifacts/engineer-designs.html#provider-readiness-shared) | Settings, Crew setup and the chat picker read the same readiness record per executable, profile, account and host. Every surface shows the same failure, timestamp, capability and next action; one in-flight probe is shared. |
 | `provider-narrow` | [Antigravity · Narrow](../../artifacts/engineer-designs.html#provider-narrow) | Narrow layout keeps the first failing step, the required action and role capabilities reachable. Tabs scroll in one row; readiness steps and facts stack; nothing clips or scrolls sideways. |
 
-## Usage · Pass 637
+## Usage · Pass 638
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1346,7 +1393,8 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `usage-cost-older-narrow` | [Usage · Cost · Show older and edge states · narrow](../../artifacts/engineer-designs.html#usage-cost-older-narrow) | Narrow 420 px: currency strip, summary and the 10-of-14 request rows stack as cards; Show older stays reachable; Unavailable/$0/Unpriced notes wrap; no sideways scroll; mixed EUR/USD kept separate. Design-ahead (mock gap noted); capture pending. |
 | `usage-limits` | [Usage · Limits](../../artifacts/engineer-designs.html#usage-limits) | Subscription and model quota windows with remaining amount, reset time, reporting window and source. Reuse the existing limits row pattern; never derive limits from token totals, never convert them into spend, and never show zero for a route that did not report. |
 | `usage-limits-providers` | [Usage · Limits · Other providers](../../artifacts/engineer-designs.html#usage-limits-providers) | Limits for providers beyond Claude and Codex: OpenCode’s reported allowance, Antigravity quota where reported, and explicit Not reported, Unavailable or Unknown states for Pi, DeepSeek direct API and limited adapters. |
-| `usage-billing` | [Usage · Account billing](../../artifacts/engineer-designs.html#usage-billing) | Provider-reported charges over the provider’s own window, reconciled against local records. Connected: unmatched external use, delayed data and overlapping sources are shown separately; never added to local estimates or allocated to a bot. Not connected (current state): “When organization reporting is connected, unmatched external use and delayed data stay in their own rows; it is not connected here.” — no org rows exist here; the old unconditional present-tense copy is removed. |
+| `usage-billing` | [Usage · Account billing](../../artifacts/engineer-designs.html#usage-billing) | Pass 638 Round-31 aligned to W3 landed UsageBilling.tsx copy truth (branch audit/r31-usage-billing; no structural redesign; org reporting not connected). Absent/current state: summary Account statement · Not connected; Local window 1–31 Dec 2026; Last refresh 11:58; sub Account billing is the provider’s own reported charges for the selected window... Organization reporting is not connected.; cards Local measured 1,200 / Account billing Not connected; table Account statement Not reported + always-shown Organization reporting Not connected; never $0.00 for absent; callouts/wording exact; controls Cost/Usage overview. Connected-zero state shown in usage-billing-narrow. Old own-window, synced-window and delayed-data copy and unconditional org copy removed; org reporting explicitly not implemented/not connected. Packaged capture blocked until W1 bundle; W3 landed hash/PR follow-up. |
+| `usage-billing-narrow` | [Usage · Account billing · narrow](../../artifacts/engineer-designs.html#usage-billing-narrow) | Pass 638 Round-31 new narrow frame for W3 landed copy: connected-zero state — summary Account statement · Reported events; Local window 1–31 Dec 2026; Last refresh 11:58; Account billing card $0.00; table Grok Build (Cursor) account statement $0.00 [Reported]; Organization reporting Not connected [Not connected]; Local measured 1,200; exact sub/callouts/controls. No $0.00 for absent state (see usage-billing); no org total claimed; org strictly not connected. App responsive layout is the same component at narrow width; values wrap, no sideways scroll; Light/Dark/Dim. |
 | `usage-coverage` | [Usage · Coverage](../../artifacts/engineer-designs.html#usage-coverage) | Coverage and partial history: what is measured, what is an estimate, what is unknown or unavailable, and how imports, overlapping sources, changed rates and interrupted calls are handled without rewriting history. |
 | `usage-loading` | [Usage · Refreshing](../../artifacts/engineer-designs.html#usage-loading) | One in-flight request per source; last good values and timestamps stay visible; limits placeholder rows appear after 400 ms; nothing is inferred as zero while loading. App alignment: the pending state is a callout above the kept scan line, tiles and legacy chart, not a replacement page; the design keeps the same values as tiles and readings. |
 | `usage-error` | [Usage · Partial refresh failed](../../artifacts/engineer-designs.html#usage-error) | Keep last good values, timestamps and the answered sources when one source fails. Show stale state and a specific recovery, never zeros or a blank page. App alignment: the alert is a callout above the kept scan line, tiles and legacy chart, with an inline Retry; the design keeps the same kept values as tiles and readings. |
@@ -1357,7 +1405,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `usage-accounts-narrow` | [Usage · Accounts · Narrow](../../artifacts/engineer-designs.html#usage-accounts-narrow) | Narrow Accounts section: same heading/sub/summary/family rows and empty engine state with W3 exact rich fixture values (Claude 1,750,000 · 5 accounts: claude-work, claude-personal, claude-legacy, claude-bonus, hidden claude-dormant; Codex 2,300,000 · 2 accounts: codex, linux-ws; OpenCode 0 accounts); per-account cards stack the same copy (alias + {engine} account; processed total + Input/Output/reasoning/unknown; N read + hit % + write only >0; Estimated/Reported per currency; Unpriced/Unavailable/$0.00 honesty; models count + first 3 + +N more or Unavailable/no model attribution; Coverage/Engine notes/No caveat), 4-of-5 fold + Show all 5 accounts. **App narrow currently uses the existing .usage-table horizontal scroll + wrapped .usage-data-table cells (W3 known gap 7); this stacked card layout is the design proposal for a follow-up CSS change — align to W3/QA capture or keep as proposal per lead.** No sideways page scroll; no tab change. |
 | `chat-context-usage` | [Session stats and context meter](../../artifacts/engineer-designs.html#chat-context-usage) | The composer carries two different readings above the box: current context occupancy for the next request and cumulative session usage, with the full two-reading popover. The existing compact ring/compact action stays in the composer toolbar in addition to the strip: the ring opens the compact action, the strip opens the readings; both show the same context share. The session stats follow the selected session. Neither is spend, and neither replaces the Usage page. |
 
-## Crew session · Pass 637
+## Crew session · Pass 638
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1469,7 +1517,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-timeline` | [Timeline checkpoints and progress reports](../../artifacts/engineer-designs.html#crew-timeline) | Explain → Timeline: the Since previous checkpoint report above the recorded timeline rows (checkpoints, context assembly, plan updates, failed calls and pending approvals in event order). The report derives from the same loaded records only; it never interrupts the run and is not a second board, and records not loaded stay Unknown. The timeline note replaces the old “progress reports not reported yet” placeholder. |
 | `crew-progress-report-narrow` | [Worker Explain · Progress report · narrow](../../artifacts/engineer-designs.html#crew-progress-report-narrow) | Narrow 420 px gap for the progress report: the Explain tabs scroll in one row, the Since previous checkpoint card stacks its sections, tool/file/check/blocker/plan rows wrap under their labels (no sideways scroll), the footer stays below, and the recorded timeline remains below the card. Same loaded-records-only derivation, boundary, counts and honest Unknown copy as the desktop frame; if anything does not fit it scrolls vertically only. |
 
-## Plugins · Pass 637
+## Plugins · Pass 638
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1501,7 +1549,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `plugins-detail-error` | [Plugins · detail error](../../artifacts/engineer-designs.html#plugins-detail-error) | Round-25 Pass 634 aligned to W11 scenario plugins-overview-error (GET /api/plugins → 500 {code:"plugins_unavailable", message:"Couldn't load plugins. The plugin service did not answer."}): plugin detail route when the overview read failed — Snap Shot fallback title/description with role=alert data-plugins-error="detail" StoreErrorBanner exact service message + Retry; toggle disabled (aria-disabled=true; no saved metadata/toggle state claimed); Snap Shot keeps the desktop-required banner; sem/browser/devices keep their local read errors; unknown id still routes to the not-found state; Retry re-reads overview only, never enables/installs; no new plugins-overview-error frame id; W11 landing hooks/captures pending; no saved metadata/toggle state claimed; Snap Shot keeps the desktop-required banner; sem/browser/devices keep their local read errors; unknown id still routes to the not-found state; Retry re-reads overview only, never enables/installs. Light/Dark/Dim; capture pending. |
 | `plugins-detail-error-narrow` | [Plugins · detail error · narrow](../../artifacts/engineer-designs.html#plugins-detail-error-narrow) | Pass 636 Round-27 narrow coverage: Snap Shot detail error at 420 px. Same landed copy/hooks as plugins-detail-error (W11 PR #3566/app main afeec6970; scenario plugins-overview-error): PluginDetailChrome title Snap Shot; banner role=alert data-plugins-error=detail with exact message Couldn't load plugins. The plugin service did not answer. + Retry; enable toggle disabled (Enable Snap Shot); Snap Shot desktop note still shows; no not-found. Narrow shows banner/Retry, desktop note and disabled toggle wrapping without sideways scroll; no new copy/hooks; coverage frame for prior-gap narrow. Light/Dark/Dim; 0 overflow. |
 
-## Bot motion · Pass 637
+## Bot motion · Pass 638
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1515,7 +1563,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `bot-motion-controls` | [Bot face animations](../../artifacts/engineer-designs.html#bot-motion-controls) | Subtle, Expressive and Off; reduced motion wins. Identities, faces, colours, halos and personalities are preserved; Pass 619 reconciles expressive halo, the waiting durable pose, the failure static alternative and reading lean. Twenty faces under synthetic load, static small icons, and validation checks for load, layout shift and hidden work. |
 | `bot-motion-spec` | [Bot motion specification](../../artifacts/engineer-designs.html#bot-motion-spec) | Complete motion spec: triggers, timings, easing, bounds, guards, dedupe by event and attempt, reduced-motion alternatives and the mapping from the current app reactions. Pass 619 reconciles reading, expressive halo, waiting, failure, handoff direction and Team-tab connection states. |
 
-## Futures · Pass 637
+## Futures · Pass 638
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1533,7 +1581,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-futures-review` | [Review an experiment](../../artifacts/engineer-designs.html#crew-futures-review) | Compare consequences from the current plan. A preview never edits project files. |
 | `crew-futures-narrow` | [Narrow decision](../../artifacts/engineer-designs.html#crew-futures-narrow) | Compare consequences from the current plan. A preview never edits project files. |
 
-## Desktop quality · Pass 637
+## Desktop quality · Pass 638
 
 | Frame | View | Interaction |
 |---|---|---|
