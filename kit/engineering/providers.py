@@ -352,6 +352,46 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         """List live models per account with source, inputs, tools, context limit, reasoning values and last refresh. Remove the silent Medium override for gpt-6-astra; show the advertised default. Preserve stale and custom entries visibly.""", codex)
 
     # ---------------------------------------------------------------- Claude Code · Behavior and prompt modifiers
+    def np_head():
+        return '<div class="pw-native-policy-head"><h3 class="pw-h">Permissions &amp; MCP</h3>' + pill("Read-only", "muted") + '<small class="pw-muted">Not editable here</small></div>'
+
+    def np_section(owner, inner, *, locks_unknown="false", config_pointer="false", admin_managed="false", absent=False, reason="", reason_title="", notes=""):
+        attrs = (' data-policy-section="mcp-permissions" data-owner="' + owner + '" data-read-only="true" data-locks-unknown="' + locks_unknown + '" data-config-pointer="' + config_pointer + '" data-admin-managed="' + admin_managed + '"')
+        if absent:
+            attrs += ' data-policy-absent="true"'
+        body = np_head()
+        if reason:
+            body += '<div class="callout warn" role="note"><b>' + reason_title + '</b><p data-policy-reason="true">' + reason + '</p></div>'
+        body += inner
+        if notes:
+            body += '<div data-policy-notes="true">' + notes + '</div>'
+        return '<section class="pw-native-policy"' + attrs + '>' + body + '</section>'
+
+    def np_pointer():
+        return ('<div class="pw-native-policy-pointer"><button type="button" class="pw-link-button" data-open-config="true">Open Config</button>'
+                '<p class="pw-muted">Config edits model and effort only; MCP and permission settings are preserved there, not edited.</p></div>')
+
+    def np_row(kind, rows_html, attrs=""):
+        return '<div data-policy-row="' + kind + '"' + attrs + '>' + rows_html + '</div>'
+
+    mcp_claude_section = np_section("user",
+        np_row("owner", pw_facts([("Owner", "You (user-owned profile)")])) + np_row("source", pw_facts([("Source", "Claude settings.json")]))
+        + np_row("permissions",
+            '<h4 class="pw-h">Permissions &amp; approval</h4>'
+            + pw_facts([("Source", "Claude settings.json"), ("Default mode", "acceptEdits"), ("Allow rules", "4 rules"), ("Deny rules", "1 rule"), ("Ask rules", "2 rules"), ("Additional directories", "1 directory")]),
+            ' data-permissions-configured="true"')
+        + np_row("mcp",
+            '<h4 class="pw-h">MCP servers</h4>'
+            + pw_facts([("MCP servers", "2 servers"), ("Scope", "Project .mcp.json"), ("Source", "Project .mcp.json")])
+            + '<ul class="pw-native-policy-list" aria-label="MCP servers reported by the provider"><li data-mcp-server="atlas-docs" data-transport="http"><b>atlas-docs</b><small>http</small></li><li data-mcp-server="design-files" data-transport="stdio"><b>design-files</b><small>stdio</small></li></ul>',
+            ' data-mcp-count="2" data-mcp-scope="project" data-mcp-omitted="0"')
+        + np_pointer(),
+        notes='<p class="pw-muted">MCP is read from Project .mcp.json for the selected project; no project selected or no .mcp.json reads Not reported, and empty mcpServers reads 0 servers.</p><p class="pw-muted">Cloud-managed or macOS MDM requirements are not read by this service.</p>', config_pointer="true")
+
+    mcp_absent_section = np_section("absent",
+        '<p data-policy-absent="true">Not reported here. Edit MCP and permission settings in the provider&apos;s own configuration.</p>',
+        absent=True)
+
     claude = (
         head("CC", """External CLI · 2.1.318 · Local service on this Mac""", "Ready · session unverified", "good", """<button>Locate executable</button>""" + recheck)
         + tabs("Behavior")
@@ -370,6 +410,7 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
             ("Environment overrides", """Not reported by the service"""),
             ("Last read", """18:16 · live"""),
         ])
+        + mcp_claude_section
         + """<h3 class="pw-h">Requested, sent and confirmed</h3>"""
         + pw_table(("Control", "Requested", "Sent", "Confirmed", "Offered", "Applies"), [
             ("""<b>Model</b><small>model</small>""", """Sonnet 4.6""", pw_code("model=sonnet-4.6"), pill("Unconfirmed", "wait"), """<small>Offered: Default, Sonnet 4.6, Opus 4.6 · Advertised default: Sonnet 4.6</small>""", """Next turn"""),
@@ -389,7 +430,7 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         + callout("Only provider-native controls appear", """Effort is a provider-native enumeration. A thinking toggle, numeric budget, variant or service tier appears only where the model declares it. Permissions, MCP and tool controls appear only when the provider supports them. Not offered by this adapter: none listed.""", "warn", link("Project role defaults", "provider-role-defaults") + link("Shared readiness record", "provider-readiness-shared"))
     )
     fix("provider-claude", "Claude Code · Behavior",
-        """Identify the active login, backend, alias and resolved model, then show requested/sent/confirmed values with Model and Offered columns and the five selection layers. Unconfirmed is visible; effort belongs to the current model and prompt modifiers stay separate from native settings.""", claude)
+        """Identify the active login, backend, alias and resolved model, then show requested/sent/confirmed values with Model and Offered columns and the five selection layers. Unconfirmed is visible; effort belongs to the current model and prompt modifiers stay separate from native settings. Round-25 Pass 634: Behavior gains the read-only Permissions & MCP section (W10 ProviderNativePolicy; W9 landing) — Project .mcp.json names/count/transport, permission mode + allow/deny/ask/additional-dir counts, Open Config only when config_pointer (model/effort only; MCP/permission keys preserved, not edited), no edits; existing behavior controls unchanged.""", claude)
 
     # ---------------------------------------------------------------- Pi · provider + model pair, Off and Minimal
     pi = (
@@ -409,6 +450,7 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
             ("Auth reference", """Provider’s own login; no secret in Orbyn"""),
             ("Last refresh", """18:16 · just now"""),
         ])
+        + mcp_absent_section
         + """<h3 class="pw-h">Requested, sent and confirmed</h3>"""
         + pw_table(("Control", "Requested", "Sent", "Confirmed", "Offered", "Applies"), [
             ("""<b>Model</b><small>model</small>""", """example/atlas-coder-2""", """Not sent yet""", pill("Not checked", "muted"), """<small>Offered: Default, example/atlas-coder-2, example/atlas-mini · Advertised default: example/atlas-coder-2</small>""", """Next turn"""),
@@ -505,6 +547,7 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
             ("Applies", """Next turn (a turn override applies now when no run is active)"""),
             ("Role fit", """Chat only"""),
         ])
+        + mcp_absent_section
         + """<h3 class="pw-h">Requested, sent and confirmed</h3>"""
         + pw_table(("Control", "Requested", "Sent", "Confirmed", "Offered", "Applies"), [
             ("""<b>Model</b><small>model</small>""", """deepseek-chat""", pw_code("model=deepseek-chat"), pill("deepseek-chat", "good"), """<small>Offered: Default, deepseek-chat, deepseek-reasoner · Advertised default: deepseek-chat</small>""", """Next turn"""),
@@ -521,7 +564,7 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         + callout("Project role defaults", """A project role default applies when no turn override or pinned assignment exists: turn override → pinned assignment → project role → account default → harness default. Manage the compact project role table and add or replace a role default in its own frame.""", "", link("Edit project role defaults", "provider-role-defaults", "primary"))
     )
     fix("provider-behavior", "DeepSeek Harness · Behavior",
-        """Show requested, sent and confirmed values with Model, Offered and Applies columns, then the five selection layers. Explicit Off is different from Default. Applying now, next turn or after restart is stated per control. The account default editor writes only Orbyn’s default; project role defaults are managed separately.""", behavior)
+        """Show requested, sent and confirmed values with Model, Offered and Applies columns, then the five selection layers. Explicit Off is different from Default. Applying now, next turn or after restart is stated per control. The account default editor writes only Orbyn’s default; project role defaults are managed separately. Round-25 Pass 634: Behavior also shows the read-only Permissions & MCP absent copy (native_policy absent; Not reported here. Edit MCP and permission settings in the provider's own configuration.) — no edit controls.""", behavior)
 
     # ---------------------------------------------------------------- DeepSeek Harness · Behavior: stale write reload
     stale_behavior = (
@@ -535,6 +578,7 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
             ("Applies", """Next turn (a turn override applies now when no run is active)"""),
             ("Role fit", """Chat only"""),
         ])
+        + mcp_absent_section
         + """<h3 class="pw-h">Requested, sent and confirmed</h3>"""
         + pw_table(("Control", "Requested", "Sent", "Confirmed", "Offered", "Applies"), [
             ("""<b>Model</b><small>model</small>""", """deepseek-chat""", pw_code("model=deepseek-chat"), pill("deepseek-chat", "good"), """<small>Offered: Default, deepseek-chat, deepseek-reasoner · Advertised default: deepseek-chat</small>""", """Next turn"""),
@@ -563,6 +607,7 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
             ("Applies", """Next turn (a turn override applies now when no run is active)"""),
             ("Role fit", """Chat · Chief · Crew roles"""),
         ])
+        + mcp_absent_section
         + """<h3 class="pw-h">Requested, sent and confirmed</h3>"""
         + pw_table(("Control", "Requested", "Sent", "Confirmed", "Offered", "Applies"), [
             ("""<b>Model</b><small>model</small>""", """atlas-coder-2""", pw_code("model=atlas-coder-2"), pill("atlas-coder-2", "good"), """<small>Offered: Default, atlas-coder-2, atlas-mini · Advertised default: atlas-coder-2</small>""", """Next turn"""),
@@ -577,7 +622,7 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         + callout("Variant is not effort", """Where the model also exposes a reasoning effort, that control stays separate from the variant and the service tier. Each field has its own requested, sent, confirmed and applies value.""", "", link("Pi thinking map", "provider-pi") + link("Project role defaults", "provider-role-defaults"))
     )
     fix("provider-behavior-variant", "OpenCode · Behavior",
-        """Variant and service tier are separate fields with Model/Offered columns and the five selection layers. Preserve a saved variant the model no longer offers: show it as Unconfirmed with Replacement required, never silently downgraded; keep controls per account and model.""", variant)
+        """Variant and service tier are separate fields with Model/Offered columns and the five selection layers. Preserve a saved variant the model no longer offers: show it as Unconfirmed with Replacement required, never silently downgraded; keep controls per account and model. Round-25 Pass 634: Behavior also shows the read-only Permissions & MCP absent copy (native_policy absent) — no edit controls.""", variant)
 
     # ---------------------------------------------------------------- Antigravity · Behavior after sign-in
     anti_behavior = (
@@ -591,6 +636,7 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
             ("Applies", """Next turn (a turn override applies now when no run is active)"""),
             ("Role fit", """Chat only"""),
         ])
+        + mcp_absent_section
         + """<h3 class="pw-h">Requested, sent and confirmed</h3>"""
         + pw_table(("Control", "Requested", "Sent", "Confirmed", "Offered", "Applies"), [
             ("""<b>Model</b><small>model</small>""", """antigravity-pro""", pw_code("model=antigravity-pro"), pill("antigravity-pro", "good"), """<small>Offered: Default, antigravity-pro, antigravity-fast · Advertised default: antigravity-pro</small>""", """Next turn"""),
@@ -604,7 +650,7 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         + callout("What this adapter does not declare", """Antigravity exposes no provider-native MCP or tool controls through this ACP option. Orbyn shows what it can verify and does not copy controls from another engine. Quota appears in Limits only where the provider reports it.""", "", link("Role capabilities", "provider-antigravity"))
     )
     fix("provider-antigravity-behavior", "Antigravity · Behavior",
-        """After sign-in, effort is scoped to the current model and refreshed after switching. The matrix declares Confirmed but there is no stable option id, so show Unconfirmed; never treat the CLI effort command as proof of the ACP option.""", anti_behavior)
+        """After sign-in, effort is scoped to the current model and refreshed after switching. The matrix declares Confirmed but there is no stable option id, so show Unconfirmed; never treat the CLI effort command as proof of the ACP option. Round-25 Pass 634: Behavior also shows the read-only Permissions & MCP absent copy (native_policy absent) — no edit controls.""", anti_behavior)
 
     # ---------------------------------------------------------------- Project role defaults (compact editor)
     role_defaults = (
@@ -617,6 +663,7 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
             ("Layer preview", """reviewer · project role applied"""),
             ("Applies", """turn override → pinned assignment → project role → account default → harness default"""),
         ])
+        + mcp_absent_section
         + """<h3 class="pw-h">Project role defaults</h3>"""
         + """<p class="pw-muted">A project role default applies when no turn override or pinned assignment exists: turn override → pinned assignment → project role → account default → harness default. A higher layer supplies its own model, effort and options. Values are validated against Pi’s model list.</p>"""
         + """<div class="pw-inline-form"><label class="pw-field">Role default project<select><option selected>Atlas</option><option>Beta</option></select></label><label class="pw-field">Layer preview role<select><option>No role (project role not applied)</option><option selected>reviewer</option><option>builder</option><option>chief</option></select></label></div>"""
@@ -1071,6 +1118,102 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
     fix("provider-models-capabilities-narrow", "OpenCode Work · Models · capabilities · narrow",
         """Narrow 420 px OpenCode Work capabilities (amended to landed narrow): existing Models table horizontal scroll inside .pw-table-wrap — Favourite + Input (Tools: Supported wrapped) + Context values reachable by scrolling the table wrap; no page sideways scroll; no stacked cards. Rows data-tools-state + data-context-window, cells data-capability=context/input. Source: W9 landed narrow capture/drift (provider-models-capabilities-narrow 420 Work); capture pending.""",
         cap_body, narrow=True)
+
+
+    # ---------------------------------------------------------------- Pass 634 Round-25: provider Permissions & MCP read-only section (aligned to W9 providerNativePolicy DOM; W10 ProviderNativePolicy)
+    mcp_codex_frame = (
+        head("CX", """External CLI · 0.14.2 · Local service on this Mac""", "Ready", "good", recheck)
+        + tabs("Behavior")
+        + """<div class="summary-strip"><span>Provider <b>Codex · Codex CLI</b></span><span>Reported <b>2 MCP servers · approval + sandbox</b></span><span>Ownership <b>You (user-owned profile) · read-only</b></span><span>Last read <b>11:58</b></span></div>"""
+        + """<h3 class="provider-h">Behavior</h3><p class="provider-sub">Existing Behavior controls are unchanged; the read-only Permissions &amp; MCP section sits after facts and before Requested, sent and confirmed.</p>"""
+        + np_section("user",
+            np_row("owner", pw_facts([("Owner", "You (user-owned profile)")])) + np_row("source", pw_facts([("Source", "Codex config.toml")]))
+            + np_row("permissions",
+                '<h4 class="pw-h">Permissions &amp; approval</h4>'
+                + pw_facts([("Source", "Codex config.toml"), ("Approval policy", "on-request"), ("Sandbox", "workspace-write")]),
+                ' data-permissions-configured="true"')
+            + np_row("mcp",
+                '<h4 class="pw-h">MCP servers</h4>'
+                + pw_facts([("MCP servers", "3 servers"), ("Scope", "Config file"), ("Source", "Codex config.toml")])
+                + '<ul class="pw-native-policy-list" aria-label="MCP servers reported by the provider"><li data-mcp-server="filesystem" data-transport="stdio"><b>filesystem</b><small>stdio</small></li><li data-mcp-server="linear" data-transport="sse"><b>linear</b><small>sse</small></li><li data-mcp-server="notion" data-transport="http"><b>notion</b><small>http</small></li></ul>',
+                ' data-mcp-count="3" data-mcp-scope="config" data-mcp-omitted="0"')
+            + np_pointer(),
+            config_pointer="true", notes='<p class="pw-muted">Cloud-managed or macOS MDM requirements are not read by this service.</p>')
+    )
+    fix("provider-mcp-permissions", "Codex · Behavior · Permissions & MCP (read-only)",
+        """Round-25 Pass 634 aligned to W9 providerNativePolicy DOM/classes + W10 final ProviderNativePolicy shape: Codex Behavior host gains read-only Permissions & MCP section (no new route; existing Behavior controls unchanged; section after Facts before Requested, sent and confirmed). Section: [data-policy-section=mcp-permissions] data-owner=user data-read-only=true data-locks-unknown=false data-config-pointer=true data-admin-managed=false; heading Permissions & MCP (h3) + Read-only pill + Not editable here; facts Owner You (user-owned profile), Source Codex config.toml; [data-policy-row=permissions][data-permissions-configured=true] with Source/Approval policy on-request/Sandbox workspace-write; [data-policy-row=mcp][data-mcp-count=2][data-mcp-scope=config][data-mcp-omitted=0] with MCP servers 2 servers/Scope Config file/Source + list li[data-mcp-server][data-transport] github stdio + postgres-dev http; notes cloud/MDM caveat; config_pointer true → Open Config button data-open-config + exact note Config edits model and effort only; MCP and permission settings are preserved there, not edited. Zero editable controls; no secrets/paths; no new route. Empty/absent/unknown variants per W10: mcp.server_count=0 → 0 servers; mcp absent → Not reported; permissions.configured=false → Not configured; admin/unknown values not shown. Align W9 fixtures/captures.""",
+        mcp_codex_frame)
+    mcp_claude_frame = (
+        head("CC", """External CLI · 2.1.318 · Local service on this Mac""", "Ready · session unverified", "good", """<button>Locate executable</button>""" + recheck)
+        + tabs("Behavior")
+        + """<div class="summary-strip"><span>Provider <b>Claude Code · 2.1.318</b></span><span>Reported <b>2 MCP servers · default mode + rule counts</b></span><span>Ownership <b>You (user-owned profile) · read-only</b></span><span>Last read <b>11:58</b></span></div>"""
+        + """<h3 class="provider-h">Behavior</h3><p class="provider-sub">Existing Behavior controls are unchanged; the read-only Permissions &amp; MCP section sits after Facts and before Requested, sent and confirmed.</p>"""
+        + mcp_claude_section
+    )
+    fix("provider-mcp-permissions-claude", "Claude Code · Behavior · Permissions & MCP (read-only)",
+        """Round-25 Pass 634 aligned to W9 providerNativePolicy DOM + W10: Claude Behavior host read-only Permissions & MCP section — data-owner=user, data-read-only=true, data-locks-unknown=false, data-config-pointer=true, data-admin-managed=false; Owner You (user-owned profile), Source Claude settings.json; permissions row configured true: Source Claude settings.json, Default mode default, Allow rules 3 rules, Deny rules 1 rule, Ask rules 1 rule, Additional directories 0 directories; mcp row Scope Project .mcp.json, Source Project .mcp.json, 2 servers (github stdio, linear http), data-mcp-count=2 data-mcp-scope=project data-mcp-omitted=0; notes project scope + cloud/MDM caveat; Open Config button data-open-config + exact note (Config edits model and effort only; MCP and permission settings are preserved there, not edited) only because config_pointer true (user-owned settings.json; Project .mcp.json is never a pointer). No project/no .mcp.json → mcp absent → Not reported; empty mcpServers → 0 servers; permissions absent → Not reported; configured=false → Not configured. Existing provider-claude also gains this section. Align W9 fixtures/captures.""",
+        mcp_claude_frame)
+    mcp_locked_frame = (
+        head("CX", """External CLI · 0.14.2 · Local service on this Mac""", "Ready · managed policy", "good", recheck)
+        + tabs("Behavior")
+        + """<div class="summary-strip"><span>Provider <b>Codex · Codex CLI</b></span><span>Reported <b>Admin policy · values not shown</b></span><span>Ownership <b>Your organization (admin/MDM policy) · read-only</b></span><span>Last read <b>11:58</b></span></div>"""
+        + """<h3 class="provider-h">Behavior</h3><p class="provider-sub">Existing Behavior controls are unchanged; the read-only Permissions &amp; MCP section reports the admin/MDM lock and hides effective values.</p>"""
+        + np_section("admin",
+            np_row("owner", pw_facts([("Owner", "Your organization (admin/MDM policy)")]))
+            + np_row("source", pw_facts([("Managed by", "Codex admin requirements")])),
+            locks_unknown="false", config_pointer="false", admin_managed="true",
+            reason="Managed by your organization (admin/MDM policy). MCP and permission settings are read-only here and their effective values are not shown.",
+            reason_title="Managed by your organization")
+        + """<div class="callout"><b>Values hidden, never inferred</b><p>Owner admin: permissions and mcp absent; source absent; admin_managed true; locks_unknown false; config_pointer false → no Open Config button. No editable controls; check the managed policy source or provider app.</p></div>"""
+    )
+    fix("provider-mcp-permissions-locked", "Claude Code · Behavior · Permissions & MCP locked (admin/MDM)",
+        """Round-25 Pass 634 aligned to W9 providerNativePolicy DOM + W10 final freeze: owner admin/MDM readable — [data-policy-section=mcp-permissions] data-owner=admin data-read-only=true data-locks-unknown=false data-config-pointer=false data-admin-managed=true; heading Permissions & MCP + Read-only + Not editable here; reason callout title Managed by your organization with p[data-policy-reason=true] exact “Managed by your organization (admin/MDM policy). MCP and permission settings are read-only here and their effective values are not shown.”; facts Owner Your organization (admin/MDM policy), Managed by Claude managed policy settings; permissions/mcp rows absent (values not shown); no Open Config; no editable controls. Unknown variants (owner unknown, admin unreadable locks_unknown true; user config unreadable locks_unknown false) in provider-mcp-permissions-unknown. Align W9 fixture/captures.""",
+        mcp_locked_frame)
+    mcp_unknown_frame = (
+        head("CX", """External CLI · 0.14.2 · Local service on this Mac""", "Ready · policy unreadable", "wait", recheck)
+        + tabs("Behavior")
+        + """<div class="summary-strip"><span>Provider <b>Codex · Codex CLI</b></span><span>Reported <b>Policy unreadable · values not shown</b></span><span>Ownership <b>Not determined · read-only</b></span><span>Last read <b>11:58</b></span></div>"""
+        + """<h3 class="provider-h">Behavior</h3><p class="provider-sub">Existing Behavior controls are unchanged; the read-only Permissions &amp; MCP section reports why values cannot be shown.</p>"""
+        + np_section("unknown",
+            np_row("owner", pw_facts([("Owner", "Not determined")]))
+            + np_row("source", pw_facts([("Managed by", "Codex admin requirements")])),
+            locks_unknown="true", config_pointer="false", admin_managed="true",
+            reason="Admin policy settings exist but could not be read, so MCP and permission settings cannot be reported.",
+            reason_title="Permissions & MCP not reported")
+        + """<div class="callout"><b>User-config unreadable variant</b><p data-policy-reason="user-unreadable">Owner unknown, admin_managed false, locks_unknown false, source Codex config.toml kept, config_pointer false; reason “The Codex config could not be read safely; MCP and permission settings are not reported.” No values, no zero/none/editable claims, no Open Config button.</p></div>"""
+    )
+    fix("provider-mcp-permissions-unknown", "Claude Code · Behavior · Permissions & MCP unknown",
+        """Round-25 Pass 634 aligned to W9 providerNativePolicy DOM + W10 final freeze: admin policy unreadable/invalid → owner unknown, admin_managed true, locks_unknown true, config_pointer false; reason callout title Permissions & MCP not reported + p[data-policy-reason=true] exact “Admin policy settings exist but could not be read, so MCP and permission settings cannot be reported.”; facts Owner Not determined, Managed by Claude managed policy settings; permissions/mcp rows absent (values not shown); no Open Config; no editable controls. User-config unreadable variant: owner unknown, admin_managed false, locks_unknown false, source Claude settings.json, config_pointer false; exact reason “The Claude settings could not be read safely; MCP and permission settings are not reported.” Align W9 fixture/captures.""",
+        mcp_unknown_frame)
+    mcp_absent_frame = (
+        head("PI", """External CLI · 0.9.4 · Local service on this Mac""", "Ready", "good", recheck)
+        + tabs("Behavior")
+        + """<div class="summary-strip"><span>Provider <b>Pi · example endpoint</b></span><span>Reported <b>Not reported here</b></span><span>Ownership <b>Absent · read-only</b></span><span>Last read <b>11:58</b></span></div>"""
+        + """<h3 class="provider-h">Behavior</h3><p class="provider-sub">Existing Behavior controls are unchanged; Pi does not report a native MCP/permission policy.</p>"""
+        + mcp_absent_section
+    )
+    fix("provider-mcp-permissions-absent", "Pi · Behavior · Permissions & MCP not reported",
+        """Round-25 Pass 634 aligned to W9 providerNativePolicy DOM + W10: other provider (Pi) → native_policy absent; section [data-policy-section=mcp-permissions] data-owner=absent data-read-only=true data-locks-unknown=false data-config-pointer=false data-admin-managed=false + data-policy-absent=true; heading Permissions & MCP + Read-only pill + Not editable here; p[data-policy-absent=true] exact “Not reported here. Edit MCP and permission settings in the provider's own configuration.”; no facts/rows, no values, no Open Config, no editable controls; no inference of none/zero/defaults/other provider; existing Behavior controls unchanged. Align W9 fixture/captures.""",
+        mcp_absent_frame)
+    mcp_empty_frame = (
+        head("CX", """External CLI · 0.14.2 · Local service on this Mac""", "Ready", "good", recheck)
+        + tabs("Behavior")
+        + """<div class="summary-strip"><span>Provider <b>Codex · Codex CLI</b></span><span>Reported <b>0 servers · Not configured</b></span><span>Ownership <b>You (user-owned profile) · read-only</b></span><span>Last read <b>11:58</b></span></div>"""
+        + """<h3 class="provider-h">Behavior</h3><p class="provider-sub">Existing Behavior controls are unchanged; readable Codex config with no MCP or permission keys reads reported-empty, never absent.</p>"""
+        + np_section("user",
+            np_row("owner", pw_facts([("Owner", "You (user-owned profile)")]))
+            + np_row("source", pw_facts([("Source", "Codex config.toml")]))
+            + np_row("permissions", '<h4 class="pw-h">Permissions &amp; approval</h4>' + pw_facts([("Source", "Codex config.toml"), ("Approval policy", "Not configured"), ("Sandbox", "Not configured")]) + '<p class="pw-muted">Reported as not configured in Codex config.toml; Orbyn does not guess a policy value.</p>', ' data-permissions-configured="false"')
+            + np_row("mcp", '<h4 class="pw-h">MCP servers</h4>' + pw_facts([("MCP servers", "0 servers"), ("Scope", "Config file"), ("Source", "Codex config.toml")]) + '<p class="pw-muted">No MCP servers are configured in Codex config.toml.</p>', ' data-mcp-count="0" data-mcp-scope="config" data-mcp-omitted="0"')
+            + np_pointer(),
+            config_pointer="true", notes='<p class="pw-muted">Readable config with no keys reads 0 servers / Not configured; a missing Codex config.toml reads Not reported. Cloud-managed or macOS MDM requirements are not read by this service.</p>')
+    )
+    fix("provider-mcp-permissions-empty", "Codex · Behavior · Permissions & MCP empty (reported none)",
+        """Round-25 Pass 634 aligned to W9 fixture/capture provider-mcp-permissions-empty (Codex): owner user, data-config-pointer=true, data-admin-managed=false, locks_unknown=false; Owner You (user-owned profile), Source Codex config.toml; [data-policy-row=permissions][data-permissions-configured=false] Source/Approval policy Not configured/Sandbox Not configured + “Reported as not configured in Codex config.toml; Orbyn does not guess a policy value.”; [data-policy-row=mcp][data-mcp-count=0][data-mcp-scope=config] 0 servers + “No MCP servers are configured in Codex config.toml.”; Open Config + exact note; notes. Reported-empty is not absent: missing config.toml → mcp/permissions absent → Not reported. Align W9 captures/hooks.""",
+        mcp_empty_frame)
+    fix("provider-mcp-permissions-narrow", "Codex · Behavior · Permissions & MCP · narrow",
+        """Narrow 420 px Codex Behavior Permissions & MCP: summary strip; section heading + Read-only + Not editable here; facts and MCP server list (names/transports) wrap; Open Config button + exact note stay reachable; no editable controls; no page sideways scroll. Align W9 narrow capture.""",
+        mcp_codex_frame, narrow=True)
 
 
     # ---------------------------------------------------------------- Chosen executable: notice and Locate dialog
