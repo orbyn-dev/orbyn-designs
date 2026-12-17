@@ -102,7 +102,10 @@ def selection_layers(account_selection="", *, project_applied=False, project_sel
 
 
 def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lines, field, icon):
+    MCP_REFRESH = {}
     def fix(key, title, note, content, narrow=False):
+        if key in MCP_REFRESH:
+            content = mcp_refresh(key, content)
         add("Providers", key, title, note, panel(key, title, content, "providers"), narrow=narrow)
 
     recheck = """<button>Recheck</button>"""
@@ -686,6 +689,8 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         return (f"""<div class="pw-box"><b>{title}</b><p>One private snapshot per profile: the exact bytes Orbyn replaced in the last successful write or reset, including comments and unknown fields. <b>Written {written}</b> · <b>sha256 {sha}</b> · <b>restores over generation {generation}</b>. Kept for <b>7 days</b>; ignored after that and replaced by the next successful write. <b>Restore is Person-only and local-only</b>: it asks for confirmation naming this snapshot time, re-reads the profile, validates the snapshot and writes atomically. A stale generation returns <b>409 config_conflict</b> and writes nothing; a changed lock returns 409 config_locked; an expired or missing snapshot returns 404 no_previous_version, and a malformed snapshot returns 422 previous_unreadable. A successful restore removes the snapshot; it never runs automatically.</p>{action}</div>""")
 
     def confirm_frame(key, title, note, provider_title, provider_content, dialog_html):
+        if key in MCP_REFRESH:
+            provider_content = mcp_refresh(key, provider_content)
         body = panel(key, provider_title, provider_content, "providers") + f"""<div class="dialog-backdrop">{dialog_html}</div>"""
         add("Providers", key, title, note, body)
 
@@ -770,6 +775,43 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         + NO_LOCAL_BASE
         + rules_callouts
     )
+    MCP_REFRESH = {
+        "provider-config": dict(editable=True, note="MCP servers are editable in this view; names and transport only."),
+        "provider-config-conflict": dict(editable=False, note="MCP servers are unchanged by this conflict; re-read and compare before editing."),
+        "provider-config-recovered": dict(editable=True, note="MCP servers are unchanged by this write."),
+        "provider-config-restored": dict(editable=True, servers=[("filesystem", "stdio"), ("legacy", "http")], note="Restored whole-file snapshot includes MCP servers; prior/current MCP diff reported as Add/Remove/Update, connection_changed false."),
+        "provider-config-restore-confirm": dict(editable=True, note="Restore will change MCP servers: MCP servers changed: +1 / −2 / transport changed 0."),
+        "provider-config-restore-errors": dict(editable=True, note="MCP servers unchanged; restore was refused and the snapshot kept."),
+        "provider-config-ownership": dict(editable=False, locked_by="Codex admin requirements", note="Codex admin requirements lock mcp_servers. Orbyn cannot change it here."),
+        "provider-config-ownership-isolated": dict(editable=True, note="Isolated home: MCP servers are editable here; shared config is untouched."),
+        "provider-config-ownership-readonly": dict(editable=False, note="Admin requirements could not be read; MCP editing is refused until they can be."),
+        "provider-config-ownership-fallback": dict(editable=False, note="Shared fallback is read-only; MCP editing is refused with 409 config_read_only."),
+        "provider-config-ownership-narrow": dict(editable=False, note="Read-only here; MCP editing is refused until admin requirements can be read."),
+    }
+
+    def mcp_stub(*, editable=True, locked_by="", servers=None, note="", count=None):
+        servs = servers or [("filesystem", "stdio"), ("linear", "stdio"), ("notion", "http")]
+        attrs = ' data-config-mcp="true" data-mcp-editable="' + ('true' if editable else 'false') + '" data-mcp-count="' + str(len(servs)) + '"'
+        if locked_by:
+            attrs += ' data-mcp-locked-by="' + locked_by + '"'
+        rows = ''.join('<li data-config-mcp-server="' + n + '" data-mcp-transport="' + t + '"><b>' + n + '</b><small>' + t + '</small>' + (('<span class="pw-mcp-actions"><button type="button" class="pw-link-button" data-mcp-edit="' + n + '">Edit ' + n + '</button> <button type="button" class="pw-link-button" data-mcp-remove="' + n + '">Remove ' + n + '</button></span>') if editable else '') + '</li>' for n, t in servs)
+        locknote = ('<p class="pw-muted" data-mcp-locked-note="true">Codex admin requirements lock &#96;mcp_servers&#96;. Orbyn cannot change it here.</p>' if locked_by else '')
+        ro = ('' if editable else '<p class="pw-muted" data-mcp-readonly-note="true">MCP server editing is read-only here.</p>')
+        addbtn = ('<button type="button" class="pw-link-button" data-mcp-add="true">Add MCP server</button>' if editable else '')
+        return ('<section class="pw-mcp" aria-labelledby="pw-config-mcp-heading"' + attrs + '><h3 id="pw-config-mcp-heading" class="pw-h">MCP servers <small class="pw-muted">(names and transports only)</small></h3>' + locknote + ro
+                + '<div class="pw-box"><ul class="pw-mcp-list" aria-label="MCP servers" data-config-mcp-list="true">' + rows + '</ul><p class="pw-muted">' + str(len(servs)) + ' MCP server' + ('' if len(servs) == 1 else 's') + ' · commands, arguments and URLs are write-only and never shown.</p>' + addbtn + '</div>'
+                + ('<p class="pw-muted">' + note + '</p>' if note else '') + '</section>')
+
+    def mcp_refresh(key, content):
+        cfg = MCP_REFRESH[key]
+        if key == "provider-config-restored":
+            content = content.replace("2 managed keys changed back to the snapshot.", "4 managed keys changed back to the snapshot. MCP servers changed: +1 / −2 / transport changed 0.")
+        stub = mcp_stub(**cfg)
+        anchor = '<div class="callout"><b>No local admin file</b>'
+        if anchor in content:
+            return content.replace(anchor, stub + anchor, 1)
+        return content + stub
+
     fix("provider-config", "Codex · Config ownership",
         """Codex Config in the preview state with a restorable snapshot. Effective configuration: Model gpt-6-mini (Active profile; Orbyn default gpt-6-astra; profile gpt-6-mini; overridden gpt-6-astra), Reasoning effort medium. Facts: Prior version “Snapshot written 22:31 · sha256:7c1e…9a2d · restores over generation sha256:codex-7f3a”; Restore “Person-only · local-only · confirm names 22:31 · enabled”. Edit managed keys: Model gpt-6-max, Reasoning effort medium; Preview changes (1 managed key: gpt-6-mini → gpt-6-max) with Apply changes / Discard preview. Previous version box: written 22:31, sha256 7c1e…9a2d, restores over generation sha256:codex-7f3a, 7-day retention, Person-only/local-only restore, 409 config_conflict / 409 config_locked / 404 no_previous_version / 422 previous_unreadable, snapshot removed after success, never automatic, and the Restore previous version action (hidden entirely when no snapshot exists). Callouts: “Write rules for a supported profile” and “If the file changes on disk”. Matches W9 round 13 wiring (`providerConfigRestore.tsx` / `providerConfigArea.tsx`).""", config)
 
@@ -1561,37 +1603,45 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
 
     def mcp_list(servers, *, editable=True, pending_remove="", locked_by="", structured=False, empty_text="", note=""):
         if not servers:
-            return mcp_section('<b>MCP servers</b><p>' + (empty_text or "No MCP servers are configured in Codex config.toml.") + '</p><p class="pw-muted">Names and transport only; commands, args, URLs, env and headers are never shown.</p>', editable=editable, locked_by=locked_by, structured=structured, count=0)
-        rows = []
+            return mcp_section('<h3 class="pw-h">MCP servers <small class="pw-muted">(names and transports only)</small></h3><div class="pw-box"><p class="pw-muted" data-mcp-empty="true">' + (empty_text or "No MCP servers are configured in Codex config.toml.") + '</p><p class="pw-muted">0 MCP servers · commands, arguments and URLs are write-only and never shown.</p></div>', editable=editable, locked_by=locked_by, structured=structured, count=0)
+        items = []
         for name, transport in servers:
             if editable:
-                if pending_remove == name:
-                    acts = '<span class="pill sm wait">Pending remove</span> <button type="button">Keep</button>'
-                else:
-                    acts = '<button type="button" data-mcp-edit="' + name + '">Edit</button> <button type="button" data-mcp-remove="' + name + '">Remove</button>'
+                acts = '<span class="pw-mcp-actions"><button type="button" class="pw-link-button" data-mcp-edit="' + name + '">Edit ' + name + '</button> <button type="button" class="pw-link-button" data-mcp-remove="' + name + '">Remove ' + name + '</button></span>'
             else:
-                acts = '<span class="pw-muted">Read-only</span>'
-            rows.append((name, transport, '<b>' + name + '</b>', '<b>' + transport + '</b>', acts))
-        table = ('<table class="pw-table" aria-label="MCP servers"><thead><tr><th scope="col">Server</th><th scope="col">Transport</th><th scope="col">Actions</th></tr></thead><tbody>'
-                 + ''.join('<tr data-config-mcp-server="' + n + '" data-mcp-transport="' + t + '"><td>' + a + '</td><td>' + b + '</td><td>' + c + '</td></tr>' for (n, t, a, b, c) in rows)
-                 + '</tbody></table>')
-        pend = ('<div class="callout" data-mcp-pending="' + pending_remove + '"><b>Remove ' + pending_remove + ' pending</b><p>The removal is queued for the next preview and apply; nothing is written yet. <button type="button" data-mcp-discard="' + pending_remove + '">Discard pending remove</button></p></div>') if pending_remove else ''
-        return mcp_section('<b>MCP servers</b><p>Codex config.toml · names and transport only. Saved commands, arguments, URLs, environment variables and headers are never shown or echoed.</p><div data-config-mcp-list>' + table + '</div>' + pend + ('<p class="pw-muted">' + note + '</p>' if note else ''), editable=editable, locked_by=locked_by, structured=structured, count=len(servers))
+                acts = ''
+            items.append('<li data-config-mcp-server="' + name + '" data-mcp-transport="' + transport + '"><b>' + name + '</b><small>' + transport + '</small>' + acts + '</li>')
+        lst = '<ul class="pw-mcp-list" aria-label="MCP servers" data-config-mcp-list="true">' + ''.join(items) + '</ul>'
+        pend = ''
+        if pending_remove:
+            pend = '<div class="pw-box" data-mcp-pending="true"><b>Pending MCP changes</b> <span class="pill sm wait">Not written</span><ul class="pw-mcp-list" aria-label="Pending MCP changes"><li data-mcp-pending-action="remove" data-mcp-pending-name="' + pending_remove + '">Remove ' + pending_remove + ' <button type="button" class="pw-link-button" data-mcp-discard="' + pending_remove + '">Discard</button></li></ul></div>'
+        count = str(len(servers)) + ' MCP server' + ('' if len(servers) == 1 else 's') + ' · commands, arguments and URLs are write-only and never shown.'
+        return mcp_section('<h3 class="pw-h">MCP servers <small class="pw-muted">(names and transports only)</small></h3><div class="pw-box">' + lst + '<p class="pw-muted">' + count + '</p>' + pend + '</div>' + ('<p class="pw-muted">' + note + '</p>' if note else ''), editable=editable, locked_by=locked_by, structured=structured, count=len(servers))
 
-    def mcp_add_button(editable=True):
-        return ('<div class="pw-controls"><button type="button" class="primary" data-mcp-add' + ('' if editable else ' disabled') + '>Add MCP server</button><button type="button" class="primary" data-config-preview>Preview changes</button><button type="button">Reset to Orbyn defaults</button><button type="button" disabled>Open profile file</button></div>')
+    def mcp_add_button(editable=True, add=True):
+        add_btn = ('<button type="button" class="pw-link-button" data-mcp-add="true">Add MCP server</button>' if add else '')
+        return ('<div class="pw-controls">' + add_btn + '<button type="button" class="primary" data-config-preview>Preview changes</button><button type="button">Reset to Orbyn defaults</button><button type="button" disabled>Open profile file</button></div>')
 
     def mcp_form(*, mode="add", name_value="", existing="", rename_value="", transport="stdio", note="", error="", name_note=""):
-        err = ('<p role="alert" data-mcp-error>' + error + '</p>') if error else ''
-        name_field = ('<label class="pw-field">New name (optional)<input data-mcp-field="rename_to" value="' + rename_value + '" placeholder="Leave blank to keep the name" spellCheck="false"><small>Optional; 1 to 120 printable characters; unique; leave blank to keep ' + existing + '.</small></label>') if mode == "edit" else ('<label class="pw-field">MCP server name<input data-mcp-field="name" value="' + name_value + '" placeholder="1 to 120 printable characters" spellCheck="false"' + name_note + '><small>1 to 120 printable characters; unique.</small></label>')
-        return ('<h3 class="pw-h">' + ('Add MCP server' if mode == "add" else 'Edit MCP server' + (' · ' + existing if existing else '')) + '</h3><div class="pw-box" data-mcp-form="" data-mcp-mode="' + mode + '">'
-                + '<div class="pw-inline-form">' + name_field
-                + '<label class="pw-field">Transport<select data-mcp-field="transport" aria-label="Transport"><option' + (' selected' if transport == "stdio" else '') + '>stdio</option><option' + (' selected' if transport == "http" else '') + '>http</option></select><small>Closed list: stdio or http. Changing transport requires the new transport fields; old-transport fields are removed.</small></label>'
-                + '<label class="pw-field">Command<input data-mcp-field="command" value="" placeholder="Write-only; never shown" spellCheck="false" autocomplete="off"><small>stdio only. 1 to 1024 printable characters; required on add; URL forbidden.</small></label>'
-                + '<label class="pw-field">Arguments (one per line)<input data-mcp-field="args" value="" placeholder="Write-only; never shown" spellCheck="false" autocomplete="off"><small>stdio only. At most 32 arguments, each at most 512 printable characters; leave blank on edit to preserve.</small></label>'
-                + '<label class="pw-field">URL<input data-mcp-field="url" value="" placeholder="https://… (write-only; never shown)" spellCheck="false" autocomplete="off"><small>http only. 1 to 2048 characters starting http:// or https://; required on add; command/args forbidden.</small></label>'
-                + '</div>' + err
-                + '<div class="pw-controls"><button type="button" class="primary" data-mcp-save>Save server</button><button type="button" data-mcp-cancel>Cancel</button></div>'
+        err = ('<p class="pw-error" role="alert" data-mcp-error="true">' + error + '</p>') if error else ''
+        if mode == "edit":
+            head = '<p><b>Editing MCP server</b> <span class="pw-muted">' + existing + ' · ' + transport + '</span></p>'
+            name_field = '<div class="pw-field"><label>New name (optional)</label><input data-mcp-field="rename_to" aria-label="New name (optional)" value="' + rename_value + '" placeholder="Keep ' + existing + '" spellCheck="false" autoComplete="off"></div>'
+            label = 'Edit MCP server ' + existing
+        else:
+            head = ''
+            name_field = '<div class="pw-field"><label>MCP server name</label><input data-mcp-field="name" aria-label="MCP server name" value="' + name_value + '" spellCheck="false" autoComplete="off"' + name_note + '></div>'
+            label = 'Add MCP server'
+        if transport == "http":
+            fields = '<div class="pw-field"><label>URL</label><input data-mcp-field="url" aria-label="URL" value="" spellCheck="false" autoComplete="off" placeholder="' + ('Leave blank to keep the saved URL' if mode == "edit" else 'Write-only; never shown again') + '"><small>1 to 2048 characters starting http:// or https://; required on add; command/args forbidden.</small></div>'
+        else:
+            fields = ('<div class="pw-field"><label>Command</label><input data-mcp-field="command" aria-label="Command" value="" spellCheck="false" autoComplete="off" placeholder="' + ('Leave blank to keep the saved command' if mode == "edit" else 'Write-only; never shown again') + '"><small>1 to 1024 printable characters; required on add; URL forbidden.</small></div>'
+                      + '<div class="pw-field"><label>Arguments (one per line)</label><textarea data-mcp-field="args" aria-label="Arguments (one per line)" spellCheck="false" rows="3" placeholder="' + ('Leave blank to keep the saved arguments' if mode == "edit" else 'Write-only; never shown again') + '"></textarea><small>At most 32 arguments, each at most 512 printable characters; leave blank on edit to preserve.</small></div>')
+        return ('<div class="pw-box pw-mcp-form" data-mcp-form="true" data-mcp-mode="' + mode + '" role="group" aria-label="' + label + '">' + head
+                + name_field
+                + '<div class="pw-field"><label>Transport</label><select data-mcp-field="transport" aria-label="Transport"><option' + (' selected' if transport == "stdio" else '') + '>stdio</option><option' + (' selected' if transport == "http" else '') + '>http</option></select><small>Closed list: stdio or http. Changing transport requires the new transport fields; old-transport fields are removed.</small></div>'
+                + fields + err
+                + '<div class="pw-controls"><button type="button" class="pw-link-button" data-mcp-save="true">Save server</button> <button type="button" class="pw-link-button" data-mcp-cancel="true">Cancel</button></div>'
                 + ('<p class="pw-muted">' + note + '</p>' if note else '') + '</div>')
 
     def mcp_facts(edit="Editable", locks="None reported", prior=POLICY_PREV, restore=POLICY_RESTORE):
@@ -1601,8 +1651,8 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         codex_top(True, "mcp-edit", SHARED_BASE)
         + mcp_facts("3 servers · names and transport only")
         + mcp_list(MCP_SERVERS, editable=True)
-        + mcp_add_button(True)
         + mcp_form(mode="add", transport="stdio")
+        + mcp_add_button(True, add=False)
         + """<h3 class="pw-h">Previous version</h3>""" + snapshot_box("sha256:codex-7f3a")
         + NO_LOCAL_BASE
         + rules_callouts
@@ -1617,9 +1667,9 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         + mcp_facts("4 MCP changes · names and transport only")
         + """<h3 class="pw-h">Preview changes</h3><div class="pw-box"><b>~/.codex/config.toml</b><p>4 MCP server changes would change. Nothing is written yet.</p>"""
         + """<table class="pw-table" aria-label="MCP server changes"><thead><tr><th scope="col">Server</th><th scope="col">Transport</th><th scope="col">Action</th><th scope="col">Connection</th></tr></thead><tbody>"""
-        + """<tr><td><b>docs</b></td><td><b>http</b></td><td><b>Add</b></td><td>Replaced (not shown)</td></tr>"""
-        + """<tr><td><b>filesystem</b></td><td><b>stdio</b></td><td><b>Update</b><small>connection</small></td><td>Replaced (not shown)</td></tr>"""
-        + """<tr><td><b>notion-web</b><small>renamed from notion</small></td><td><b>http</b></td><td><b>Update</b><small>rename only</small></td><td>Preserved</td></tr>"""
+        + """<tr><td><b>docs</b></td><td>http</td><td><b>Add</b></td><td>Replaced (not shown)</td></tr>"""
+        + """<tr><td><b>filesystem</b></td><td>stdio</td><td><b>Update</b></td><td>Replaced (not shown)</td></tr>"""
+        + """<tr><td><b>notion → notion-web</b></td><td>http</td><td><b>Update</b></td><td>Preserved</td></tr>"""
         + """<tr><td><b>linear</b></td><td>stdio</td><td><b>Remove</b></td><td>—</td></tr>"""
         + """</tbody></table>"""
         + """<div class="pw-tags"><span class="pill sm good">Comments preserved</span><span class="pill sm good">Unknown fields preserved</span><span class="pill sm good">Other MCP servers preserved</span><span class="pill sm good">env/headers untouched</span></div><div class="pw-controls"><button type="button" class="primary">Apply changes</button><button type="button">Discard preview</button></div></div>"""
@@ -1636,8 +1686,8 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         codex_top(True, "mcp-applied", SHARED_BASE + callout("Written · 4 changes", """The profile was updated atomically. Comments, unknown fields and other MCP servers were preserved; env/headers and other server fields were untouched.""", "ok"))
         + mcp_facts("3 servers · readback names and transport only", prior="""Snapshot written 23:36 · sha256:9b3f…4e2a · restores over generation sha256:codex-7f3a""", restore="""Person-only · local-only · confirm names 23:36 · enabled""")
         + mcp_list(MCP_AFTER, editable=True)
-        + mcp_add_button(True)
-        + mcp_form(mode="add", transport="http", note="No pending edit. Readback after the write: docs added http, filesystem updated stdio, notion renamed to notion-web http; linear removed. Connection values are write-only and never shown; env/headers and other fields preserved.")
+        + mcp_add_button(True, add=True)
+        + """<p class="pw-muted">Readback after the write: docs added http, filesystem updated stdio, notion renamed to notion-web http; linear removed. Connection values are write-only and never shown; env/headers and other fields preserved.</p>"""
         + """<h3 class="pw-h">Previous version</h3>""" + snapshot_box("sha256:codex-7f3a", title="Previous version · snapshot available", sha="9b3f…4e2a", written="23:36")
         + NO_LOCAL_BASE
         + rules_callouts
@@ -1652,7 +1702,7 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         codex_top(True, "mcp-validation", SHARED_BASE)
         + mcp_facts("3 servers · unchanged")
         + mcp_list(MCP_SERVERS, editable=True)
-        + mcp_form(mode="add", name_value="notion", transport="http", error="MCP server &#96;notion&#96; already exists.", note="Nothing was written; the profile and its generation are unchanged. Fix the edit and preview again.")
+        + mcp_form(mode="add", name_value="notion", transport="stdio", error="MCP server &#96;notion&#96; already exists.", note="Nothing was written; the profile and its generation are unchanged. Fix the edit and preview again.")
         + """<h3 class="pw-h">Previous version</h3>""" + snapshot_box("sha256:codex-7f3a")
         + NO_LOCAL_BASE
         + rules_callouts
@@ -1666,7 +1716,7 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         codex_top(True, "mcp-remove", SHARED_BASE)
         + mcp_facts("3 servers · removing notion")
         + mcp_list(MCP_SERVERS, editable=True, pending_remove="linear")
-        + """<div class="pw-controls"><button type="button" class="primary">Preview changes</button><button type="button">Keep notion</button></div>"""
+        + mcp_add_button(True, add=False)
         + """<div class="callout"><b>Remove one server only</b><p>Removing <b>linear</b> deletes only that server's table. Other MCP servers, their commands, args, URLs, env, headers, top-level keys, comments and unknown fields are preserved untouched. Remove is an mcp_edit action carrying the server name only; a removal cannot set other fields. Preview shows Remove · linear; no connection value is shown or sent.</p></div>"""
         + NO_LOCAL_BASE
         + rules_callouts
@@ -1679,8 +1729,8 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         codex_top(True, "mcp-rename", SHARED_BASE)
         + mcp_facts("3 servers · renaming filesystem to local-files")
         + mcp_list(MCP_SERVERS, editable=True, note="notion is being renamed to notion-web; its transport and connection fields are preserved untouched.")
-        + mcp_form(mode="edit", existing="notion", rename_value="notion-web", transport="http", note="Rename changes only the name. Command, args, URL, env, headers and other table fields stay untouched and are never shown. Leave connection fields blank to preserve them; transport unchanged keeps http.")
-        + """<div class="pw-controls"><button type="button" class="primary">Preview changes</button><button type="button">Cancel</button></div>"""
+        + mcp_form(mode="edit", existing="notion", rename_value="notion-web", transport="http", note="Rename changes only the name. URL, env, headers and other table fields stay untouched and are never shown. Leave the URL blank to preserve it; transport unchanged keeps http.")
+        + mcp_add_button(True, add=False)
         + """<div class="callout"><b>Rename is previewable and atomic</b><p>Preview lists Update · filesystem to local-files, transport stdio, connection_changed false, Connection Preserved. Rename collision is refused before writing; only an update can rename, and rename_to equal to the current name is treated as no rename.</p></div>"""
         + NO_LOCAL_BASE
         + rules_callouts
@@ -1690,7 +1740,7 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         mcp_rename)
 
     mcp_locked = (
-        codex_top(True, "mcp-locked", SHARED_BASE + """<div class="pw-ownership-lock">""" + callout("Codex admin requirements lock mcp_servers", """MCP servers are non-editable: any MCP add, edit, rename, remove or transport change is refused with 409 config_locked — Codex admin requirements lock &#96;mcp_servers&#96;. Orbyn cannot change it here. Restoring a snapshot whose MCP servers differ is refused with the same lock (Orbyn cannot restore a different value for it here). Scalar managed keys keep their own lock rules.""", "warn") + """</div>""")
+        codex_top(True, "mcp-locked", SHARED_BASE + """<div class="pw-ownership-lock">""" + callout("MCP server editing is locked", """Codex admin requirements lock &#96;mcp_servers&#96;. Orbyn cannot change it here. Any MCP add, edit, rename, remove or transport change is refused with 409 config_locked; restoring a snapshot whose MCP servers differ is refused with the same lock (Orbyn cannot restore a different value for it here). Scalar managed keys keep their own lock rules.""", "warn") + """</div>""")
         + mcp_facts("3 servers · locked by admin", locks="Codex admin requirements lock mcp_servers", prior="No snapshot · nothing to restore", restore="Not available · no snapshot")
         + mcp_list(MCP_SERVERS, editable=False, locked_by="Codex admin requirements")
         + """<div class="callout"><b>Refusals and unknown admin state</b><ul class="key-list"><li><span><b>Any MCP edit:</b> 409 config_locked — Codex admin requirements lock &#96;mcp_servers&#96;. Orbyn cannot change it here.</span></li><li><span><b>Restore with different MCP:</b> 409 config_locked — Codex admin requirements lock &#96;mcp_servers&#96;. Orbyn cannot restore a different value for it here.</span></li><li><span><b>Admin unreadable/invalid (unknown):</b> whole file 409 config_locks_unknown — Codex admin requirements exist but could not be read, so Orbyn cannot tell whether they lock these values. Edits are refused until they can be read. Nothing was changed. MCP list remains names/transport read-only; no connection values.</span></li><li><span><b>Shared fallback / forced read-only:</b> 409 config_read_only (provider-codex-mcp-fallback).</span></li><li><span><b>Structured MCP:</b> 409 config_mcp_structured (provider-codex-mcp-structured).</span></li></ul></div>"""
@@ -1705,6 +1755,7 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         codex_config_head("""<div class="pw-ownership-readonly pw-ownership-fallback" data-config-ownership="fallback">""" + callout("Shared fallback · read-only", OW_FALLBACK, "alert") + """</div>""")
         + mcp_facts("3 servers · read-only", locks="None reported", prior="No snapshot · nothing to restore", restore="Not available · shared fallback read-only")
         + mcp_list(MCP_SERVERS, editable=False)
+        + """<p class="pw-muted" data-mcp-readonly-note="true">MCP server editing is read-only here.</p>"""
         + """<div class="callout"><b>Refusal and reason</b><p>409 config_read_only — This connection's own Codex home could not be isolated; this is the shared Codex config, so Orbyn will not edit it here to avoid changing other Codex connections. Nothing was changed.</p></div>"""
         + callout("MCP settings", """MCP names and transport are shown read-only; commands, args, URLs, env, headers and tokens are never shown or echoed. Shared fallback is read-only for scalar keys and MCP alike; no ownership choice, MCP Add/Edit/Remove, Preview or Reset is offered.""")
         + rules_callouts
@@ -1714,7 +1765,7 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         mcp_fallback)
 
     mcp_structured = (
-        codex_top(True, "mcp-structured", SHARED_BASE + """<div class="callout" role="note"><b>MCP servers have a shape Orbyn cannot edit</b><p>The Codex profile's &#96;mcp_servers&#96; has a shape Orbyn cannot edit. Edit MCP servers in the provider's own configuration.</p><p>MCP entries are preserved untouched; scalar managed keys remain editable. Reset preserves structured MCP; restore is whole-file and subject to admin/fallback rules.</p></div>""")
+        codex_top(True, "mcp-structured", SHARED_BASE + """<div class="callout" role="note"><b>MCP servers cannot be edited here</b><p>The Codex profile's &#96;mcp_servers&#96; has a shape Orbyn cannot edit. Edit MCP servers in the provider's own configuration.</p><p>MCP entries are preserved untouched; scalar managed keys remain editable. Reset preserves structured MCP; restore is whole-file and subject to admin/fallback rules.</p></div>""")
         + mcp_facts("Structured · non-editable", locks="Codex config.toml sets mcp_servers to a shape Orbyn cannot edit")
         + mcp_list([("broken", "unknown")], editable=False, structured=True)
         + """<div class="callout"><b>Structured MCP rules</b><ul class="key-list"><li><span><b>Refusal:</b> 409 config_mcp_structured — The Codex profile's &#96;mcp_servers&#96; has a shape Orbyn cannot edit. Edit MCP servers in the provider's own configuration.</span></li><li><span><b>Shapes:</b> mcp_servers not a table gives empty list/count 0; a server not a table or both/neither command+URL gives every table key listed, transport unknown where unparseable; mcp.structured true, editable false.</span></li><li><span><b>Other keys:</b> scalar model/effort/approval/sandbox edits remain allowed (own locks); reset removes only those scalar keys and preserves structured MCP.</span></li><li><span><b>No values:</b> names and transport only (unknown where unparseable); no command/args/URL/env/headers/tokens shown.</span></li></ul></div>"""
@@ -1729,8 +1780,8 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         codex_top(True, "mcp-empty", "")
         + pw_facts([("Profile path", POLICY_PATH), ("Profile exists", """Yes — readable"""), ("MCP servers", """0 · editable"""), ("MCP readback", "Names and transport only"), ("Connection values", "Write-only · never shown"), ("Locks", """None reported"""), ("Prior version", """No snapshot · nothing to restore"""), ("Restore", """Not available · no snapshot""")])
         + mcp_list([], editable=True, empty_text="No MCP servers are configured in Codex config.toml.")
-        + mcp_add_button(True)
-        + mcp_form(mode="add", transport="stdio", note="The profile exists and is readable; no MCP servers are configured. Adding the first server creates the mcp_servers table and is editable; choose stdio (command required) or http (URL required). A missing profile is also editable and shows the missing note; a readable empty config has no missing note.")
+        + mcp_add_button(True, add=True)
+        + """<p class="pw-muted">The profile exists and is readable; no MCP servers are configured. Adding the first server creates the mcp_servers table and is editable; choose stdio (command required) or http (URL required). A missing profile is also editable and shows the missing note; a readable empty config has no missing note.</p>"""
         + NO_LOCAL_BASE
         + rules_callouts
     )
@@ -1742,8 +1793,8 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         codex_top(True, "mcp-missing", """<div class="callout" role="note"><b>The profile does not exist yet</b><p>The profile does not exist yet; saving a value creates it.</p><p>MCP servers are editable; servers [] and count 0, expected_generation absent. A readable empty config (exists true) has no missing note.</p></div>""")
         + pw_facts([("Profile path", POLICY_PATH), ("Profile exists", """No"""), ("Generation", """absent (expected_generation: "absent")"""), ("MCP servers", """0 · editable"""), ("MCP readback", "Names and transport only"), ("Connection values", "Write-only · never shown"), ("Locks", """None reported"""), ("Prior version", """No snapshot · nothing to restore"""), ("Restore", """Not available · no snapshot""")])
         + mcp_list([], editable=True, empty_text="No MCP servers are configured because no local Codex config file exists.")
-        + mcp_add_button(True)
-        + mcp_form(mode="add", transport="stdio", note="The profile does not exist yet; saving a value creates it. Adding an MCP server with expected_generation absent creates the file and mcp_servers table; a concurrent create is 409 config_conflict and writes nothing. Connection values stay write-only and are never echoed.")
+        + mcp_add_button(True, add=True)
+        + """<p class="pw-muted">The profile does not exist yet; saving a value creates it. Adding an MCP server with expected_generation absent creates the file and mcp_servers table; a concurrent create is 409 config_conflict and writes nothing. Connection values stay write-only and are never echoed.</p>"""
         + NO_LOCAL_BASE
         + rules_callouts
     )

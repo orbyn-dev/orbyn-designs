@@ -20,14 +20,14 @@ The main gallery replaces the previous Engineering collection. The second volume
 
 ## Pass 637 · Round-28 design (Codex Config-tab MCP server editing; remaining-gap audit)
 
-Round 28 adds Codex Config-tab MCP server editing: list names/transport only, add/edit/rename/remove, write-only command/args/url, validation/bounds/duplicate/structured, preview names/transport/actions, applied, restore (whole-file), locked/admin/MDM/fallback, empty/missing, narrow; Behavior stays read-only with the new Codex pointer note. **21 frames are new and 3 existing frames are updated; earlier ids stay stable. 417 Engineering frames** (396 + 21). Branch feat/pass-637-round28 from design main b8788a8c (Pass 636 merged); **Draft PR (provisional)** to designs main. Evidence: evidence/designs-pass637-addendum.md.
+Round 28 adds Codex Config-tab MCP server editing: list names/transport only, add/edit/rename/remove, write-only command/args/url, validation/bounds/duplicate/structured, preview names/transport/actions, applied, restore (whole-file), locked/admin/MDM/fallback, empty/missing, narrow; Behavior stays read-only with the new Codex pointer note. **21 frames are new and 14 existing frames are updated; earlier ids stay stable. 417 Engineering frames** (396 + 21). Branch feat/pass-637-round28 from design main b8788a8c (Pass 636 merged); **Draft PR (provisional)** to designs main. Evidence: evidence/designs-pass637-addendum.md.
 
 **Status:** MCP frames are design-ahead aligned to W10 frozen shape (#3592; no new route; ProviderConfigView.mcp; mcp_edits/mcp_changes; write-only command/args/url; env/headers untouched) and W9 planned DOM/hooks/scenarios (reserved 20 ids + provider-codex-mcp-missing). W9 landed copy/DOM/captures and the refresh of all existing Codex provider-config* frames (gaining the MCP section/list + restore mcp_changes summary) are pending; freeze after W9 lands/captures and align exact strings/hooks. Behavior pointer note updated now: Codex Config edits model, effort, Codex approval and sandbox permissions, and MCP servers; saved commands, arguments and URLs are never shown. Claude unchanged.
 
 | Surface | New | Updated | Notes |
 |---|---|---|---|
 | Codex Config MCP editing | provider-codex-mcp-edit, -preview, -applied, -validation, -remove, -rename, -locked, -fallback, -structured, -empty, -missing; narrow: -narrow, -preview-narrow, -applied-narrow, -validation-narrow, -locked-narrow, -fallback-narrow, -structured-narrow, -empty-narrow, -remove-narrow, -rename-narrow | provider-mcp-permissions, provider-mcp-permissions-empty, provider-mcp-permissions-narrow (Codex pointer note) | 21 new; 10 main + 10 narrow + missing main (W9 reserved 20 + missing). Config tab Codex only; names/transport readback only; no command/args/url/env/headers/tokens rendered. |
-| Existing Codex provider-config* refresh | — | Pending (W9 landed refresh) | All Codex provider-config* frames gain the MCP section/list; restore frames add MCP restore summary; ownership/readonly/fallback show MCP read-only; ownership-isolated/editable show MCP list. Not yet updated in this provisional commit — align with W9 landed captures. |
+| Existing Codex provider-config* refresh | — | 11 updated (provider-config, -conflict, -recovered, -restored, -restore-confirm, -restore-errors, -ownership, -ownership-isolated, -ownership-readonly, -ownership-fallback, -ownership-narrow) | All Codex provider-config* frames gain the MCP section/list; restored/restore-confirm show 4 managed keys + MCP servers changed: +1 / −2 / transport changed 0.; ownership/readonly/fallback show MCP read-only; ownership-isolated/editable show MCP list. W9 landed captures pending; align order/copy. |
 
 ### Codex Config-tab MCP server editing — W10 frozen shape + W9 hooks
 
@@ -57,10 +57,10 @@ Round 28 adds Codex Config-tab MCP server editing: list names/transport only, ad
 ### Verification (provisional)
 
 - python3 -B kit/build_eng.py -> Built 417 Engineering frames and four focused views.
-- Inventory: 417 ids; 21 new / 3 updated; 24 changed frames x Light/Dark/Dim = 72 PNGs in evidence/shots-p637/ (0 overflow; logs p637-all-*.txt); 13 narrow at 420 px.
+- Inventory: 417 ids; 21 new / 3 updated; 35 changed frames x Light/Dark/Dim = 105 PNGs in evidence/shots-p637/ (0 overflow; logs p637-all-*.txt); 12 narrow at 420 px.
 - npm test -> 56 pass / 0 fail after Pass 637 test (title regexes allow Pass 637; earlier ids >=; Pass 637 asserts MCP ids/copy/hooks/pointer note/brief/ids 417).
 - Reduced motion: unchanged; no new motion; alerts/notices static.
-- Pending captures: existing Codex provider-config* refresh (W9 landed) + any W9 missing/unknown capture; regenerate then.
+- Pending: W9 landed copy/DOM/captures comparison (new MCP + refreshed existing frames); any W9 missing/unknown capture; align then.
 
 Inspect: [MCP edit](../../artifacts/engineer-designs-2.html#provider-codex-mcp-edit), [preview](../../artifacts/engineer-designs-2.html#provider-codex-mcp-preview), [applied](../../artifacts/engineer-designs-2.html#provider-codex-mcp-applied), [validation](../../artifacts/engineer-designs-2.html#provider-codex-mcp-validation), [remove](../../artifacts/engineer-designs-2.html#provider-codex-mcp-remove), [rename](../../artifacts/engineer-designs-2.html#provider-codex-mcp-rename), [locked](../../artifacts/engineer-designs-2.html#provider-codex-mcp-locked), [fallback](../../artifacts/engineer-designs-2.html#provider-codex-mcp-fallback), [structured](../../artifacts/engineer-designs-2.html#provider-codex-mcp-structured), [empty](../../artifacts/engineer-designs-2.html#provider-codex-mcp-empty), [missing](../../artifacts/engineer-designs-2.html#provider-codex-mcp-missing).
 
