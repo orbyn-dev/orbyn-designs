@@ -1,4 +1,4 @@
-# Orbyn Engineering · Pass 634
+# Orbyn Engineering · Pass 635
 
 Design reference for the rebuilt desktop workspace. These are illustrative states, not a release or verification record. Open [the gallery](../../artifacts/engineer-designs.html), select a frame, and switch Light, Dark or Dim. Replay restarts the active motion example. Reduce motion and the operating system preference both disable movement. Links simulate navigation without sending data or performing operations.
 
@@ -17,6 +17,53 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Quick jump, tray and archive settings | launcher, tray and archive |
 | Separate Crew setup, activity and status hubs | crew-team, crew-setup and inbox |
 | Settings presets and specialist pages | preferences, project-settings and account |
+
+## Pass 635 · Round-26 design alignment + final gap audit (G11 dedicated Explain row; K9 a11y and R16 code confirmed no frame change)
+
+Round 26 amends the one G11 frame still design-ahead after Pass 634 and closes the post-Pass-634 gap audit. **0 frames are new and 1 existing frame is updated (crew-explain-delegated-work); earlier ids stay stable. 372 Engineering frames** (unchanged count). **K9 dialog a11y** (aria/focus/live-region only) and **R16 structured failure code** (wire/model-only DirectBotMessage.reason_code) produce **no visible copy/layout change**, so no K9 or R16 frame is amended and no frame notes are added for a11y. Full audit: evidence/designs-pass635-addendum.md. Branch feat/pass-635-round26 from design main 90412b22 (Pass 634 merged); Draft PR because the G11 frame and captures change.
+
+| Surface | New | Updated | Notes |
+|---|---|---|---|
+| G11 dedicated Explain row | — | crew-explain-delegated-work | Pass 634 raw-fallback design-ahead → W11 landed dedicated kind: delegated_work row (raw + session paths, delegatedWorkEvidence.ts); raw-fallback generic detail replaced by W5 recorded note or deterministic fallback; unknown variant; earlier id stable. |
+| K9 dialog a11y | — | — | Aria/focus/live-region only; no visible copy/layout change; no frame or frame-note. |
+| R16 structured failure code | — | — | Wire/model-only DirectBotMessage.reason_code; same Not started / Uncertain copy + hooks; crew-direct-failed-start unchanged. |
+| Final gap audit | — | — | designs-pass635-addendum.md (remaining gaps classified). |
+
+### G11 dedicated Explain row — W11 landed implementation (branch feat/k9-a11y-and-g11-explain; head/PR + captures pending)
+
+- **Mapping:** W11 delegatedWorkEvidence.ts + contextEvidence.ts map kind delegated_work for both raw events and the session view. The row reuses the generic crew-explain-row furniture; the dedicated mapping replaces the generic raw-fallback detail (Evidence level …; no claim… + note) with the W5 recorded note, or a deterministic fallback when the note is absent. Raw fallback remains for other kinds (e.g. provider row in the same scenario).
+- **Row DOM/hooks:** ul.crew-explain-rows → li.crew-explain-row[data-kind="delegated_work"][data-delegated-work-state="work_remaining"|"unknown"][data-delegated-work-reason="data_incomplete" when present][data-delegated-work-counts="<JSON of 8 counts>"]. No data-delegated-work-row hook. Head **Delegated work status** + digest sha256:7c4e…a91b; meta **Crew board · 192 bytes · included**; detail = recorded note: “Recorded 2026-12-17T10:53:00+11:00: state work_remaining; running workers 1, waiting workers 1, open tasks 1, awaiting verification 1, blocked tasks 4, ready tasks 1, running jobs 0, queued messages 0. Counts may change while work runs; does not prove the model used it. Data only; starts no work.”; pill **Included by Orbyn**. Unknown variant (state unknown, reason data_incomplete, note absent): fallback detail “Recorded 2026-12-17T10:53:00+11:00: state unknown (data_incomplete); running workers 200, waiting workers 0, open tasks 0, awaiting verification 0, blocked tasks 0, ready tasks 0, running jobs 0, queued messages 0. Counts may change while work runs; does not prove the model used it. Data only; starts no work. Counts may be incomplete.”; hooks state unknown + reason data_incomplete + counts JSON.
+- **Scenario:** crew-explain-delegated-work (Explain Context on t-approval Builder worker w-build); recorded context.injection sources delegated_work + orbyn_context + provider; other rows keep raw fallback. Frame crew-explain-delegated-work amended in place; no new id. W11 L/D/Dim + narrow captures pending; no new narrow id unless W11's narrow capture shows a real layout difference (QA: only add narrow for real visible difference, not coverage completeness).
+- **Unchanged:** Pass 634 auth/omissions/marker lineage (shown event crew.delegated_work.shown; exact block matches the service-written shown event for this attempt; marker_seq/marker_state = latest valid run-end marker at attach time; referenced marker exists with same state/lineage; newer run-end marker never invalidates delivered row; stale markers never force a block; spoofed/old-run/forged/wrong/missing referenced marker → no row; complete/none/bare /compact/untrusted/scratch/worker/subagent/channel-bot omitted; one per qualifying run). No edits/actions; counts may change while work runs.
+- **Captures/verification:** crew-explain-delegated-work × Light/Dark/Dim recaptured in Pass 635 (0 overflow; 3 PNGs in evidence/shots-p635/); Pass 634 captures (18 frames + 25 narrow ×3) remain evidence for unchanged frames.
+
+### K9 dialog a11y — no frame or frame-note
+
+- W11 branch feat/k9-a11y-and-g11-explain (diff verified in progress; final commit/hash pending): aria-describedby links (explainer/recorded-only/secret or state detail), trigger aria-expanded/aria-controls, focus to Pending/Cancelled/Applied state heading and Retry focus return to error alert/list, visually hidden role=status aria-live=polite announcement using existing title/detail copy, heading semantics (h3 state title). No visible copy, layout or CSS change beyond the visually hidden announcement and inherited heading font; **all K9 frames stand unchanged** (crew-restore-context, -selected, -narrow, -pending, -applied, -cancelled, -unavailable, -superseded, -recorded-facts; crew-explain-restored, crew-explain-restored-recorded-facts; crew-plan-restored, crew-plan-restore-notices, crew-plan-restore-explain, crew-plan-restore-unavailable). No focus/announcement note added to frames (QA: a11y-only; keep frames visual/copy). QA: 7 K9 a11y gaps were follow-ups, not design gaps.
+
+### R16 structured failure code — no frame change
+
+- W10 branch feat/direct-failure-code (off main 24ceee376; PR/head pending): additive optional **DirectBotMessage.reason_code?: string | null** on every direct-message read (derived in store row mapping; no DB column/migration/request field/status/enum change; generated DirectBotMessage.ts optional/nullable). Codes: **not_dispatched** (Declined + reason starts The message was not dispatched: ), **run_unconfirmed** (Uncertain + exact The bot session did not confirm the run.), **removed_before_start** (Declined + Removed before it started.); everything else absent (free-form acquire failures, stop/stop-all/archive/restart settlements, early declines, queued/accepted/delivered). Legacy rows derive code from durable status+reason; free-form/stop/restart/no-reason → absent; old exact known reasons classify accurately (indistinguishable from new without a schema column; backend/migration decision if lead/QA want old rows null). **No visible copy/DOM/hook change**: same Not started / Uncertain chips/detail, data-status, data-direct-failure="not-started", no durable-row actions, local composer Retry same client id; crew-direct-failed-start unchanged; W11 needs no UI change. **R16 distinct failed-start backend state remains a recorded gap** (acquire/start before launch stays Declined · <free-form reason> with no code; no new enum/state).
+
+### Final design-gap audit after Pass 634 (summary; full table in designs-pass635-addendum.md)
+
+- **Closed/amended in Pass 635:** G11 dedicated Explain row (amended frame); K9 dialog a11y (a11y-only verified, no visual delta); R16 structured failure code (wire/model-only).
+- **Remaining limitations/intentional (no visible-copy frame change):** R16 distinct failed-start backend state (acquire free-form stays Declined · <reason>; no new enum/state); provider MCP boundaries (cloud/MDM unread, Claude user-scope MCP unread, no editing — frames show locked/unknown/absent/empty/reported; no secrets); S2 Park deferred/no Park; K9 native rows aligned Pass 633 (no gap); 4 pre-existing account-sync tests (QA follow-up, not design).
+- **Narrow coverage follow-up:** provider MCP 420 (provider-mcp-permissions-narrow), G11 reply (crew-g11-reply-open-narrow), plugins hub/snap-shot/detail/restore narrow, crew-direct narrow cover parents. Not separately captured: R16 failed-start, plugins hub/detail error, G11 dedicated row, K9 dialog — QA: add only if real visible layout difference, not coverage completeness; no narrow frames added this pass unless W11's narrow capture shows a real difference. Recorded as audit follow-up/covered-by-parent.
+- **Plugins:** overview error hub/detail aligned Pass 634; sem/browser/devices local read errors + not-found/loading exist as distinct states; no new gap.
+- **Mock/coverage note:** crew-goals/older scenarios lack delegated_work (no footer/panel); W11 Round-26 scenario covers the dedicated row; list as mock-coverage note, not frame gap.
+- **K9 a11y:** 7 QA follow-up gaps addressed Round-26 (a11y-only); no design gap. **Account sync:** 4 pre-existing tests are QA/backend follow-up, not design.
+
+### Verification
+
+- python3 -B kit/build_eng.py → Built 372 Engineering frames and four focused views.
+- Inventory: 372 ids; crew-designs 167; engineer-designs 372; engineer-designs-2 127; crew-motion 31; phase 13. 0 new / 1 updated (crew-explain-delegated-work).
+- npm test → 54 pass / 0 fail after Pass 635 test (title regexes allow Pass 635; Pass 634/633 ids unchanged 372/>=363; Pass 634 G11 assertions updated to dedicated row; Pass 635 asserts dedicated row hooks/copy, K9/R16 unchanged, addendum).
+- Captures: crew-explain-delegated-work × Light/Dark/Dim (Pass 635; 0 overflow; 3 PNGs); Pass 634 captures (18 frames + 25 narrow ×3) remain evidence for unchanged frames; W11 L/D/Dim + narrow captures pending for parity; p635 logs/PNGs in evidence/shots-p635/.
+- Reduced motion: unchanged; no new motion; focus/live-region a11y-only (no visual).
+
+Inspect: [G11 dedicated Explain row](../../artifacts/crew-designs.html#crew-explain-delegated-work), [addendum](evidence/designs-pass635-addendum.md). Pass 634: [designs-pass634-addendum](evidence/designs-pass634-addendum.md).
+
 
 ## Pass 634 · Round-25 design (provider Permissions & MCP read-only section, R16 Not started / Uncertain, plugins overview error, G11 Phase 2 Explain fallback)
 
