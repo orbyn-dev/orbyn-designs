@@ -2102,14 +2102,14 @@ test("Pass 630 adds K9-a restore context and S10/S4 session progress", () => {
   // S10/S4 progress rows unchanged by K9-a alignment.
   const prog = frames.get("crew-session-progress");
   for (const text of ["Session stats", "data-session-stats-state=\"present\"", "crew-sp-detail-card", "data-session-progress=\"present\"", "aria-label=\"Worker statistics\"",
-    "Last durable progress:", "Event-log replay fixtures pass; the resume boundary is recorded · recorded 10:58",
+    "Last durable progress:", "Event-log replay fixtures pass; the resume boundary is recorded · recorded 12:05",
     "Completed steps", ">4<", "Cache hit", "85.87%", "Tokens/sec", "~65 tok/s", "Effective model", "claude-sonnet-4.5", "Effort", "Medium",
     "Attributable usage", "5,800,000 tokens", "no N of M", "measured_zero"]) {
     assert.ok(prog.includes(text), text);
   }
   assert.ok(!prog.includes("3 of 8"));
   const held = frames.get("crew-session-progress-held");
-  for (const text of ["data-session-progress=\"held\"", "data-session-stats-state=\"held\"", "Last durable progress:", "12 of 20 audit rows written · recorded 10:58",
+  for (const text of ["data-session-progress=\"held\"", "data-session-stats-state=\"held\"", "Last durable progress:", "12 of 20 audit rows written · recorded 11:56",
     "Recovery row: last durable progress: 12 of 20 audit rows written", "Effective model", "claude-sonnet-4.5", "Effort", "Medium", "Unknown"]) {
     assert.ok(held.includes(text), text);
   }
@@ -2124,7 +2124,7 @@ test("Pass 630 adds K9-a restore context and S10/S4 session progress", () => {
   for (const text of ["Session stats", "data-session-progress=\"present\"", "Completed steps", ">4<", "claude-sonnet-4.5", "Event-log replay fixtures pass"]) assert.ok(progNarrow.includes(text), text);
   assert.ok(frames.get("session-panel").includes("Session stats"));
   assert.ok(frames.get("session-panel").includes("data-session-stats-state=\"present\""));
-  assert.ok(frames.get("session-panel").includes("Last durable progress: Event-log replay fixtures pass; the resume boundary is recorded · recorded 10:58"));
+  assert.ok(frames.get("session-panel").includes("Last durable progress: Event-log replay fixtures pass; the resume boundary is recorded · recorded 12:05"));
   assert.ok(frames.get("session-panel").includes("Completed steps"));
   assert.ok(!frames.get("session-panel").includes("3 of 8"));
   assert.ok(frames.get("session-panel-narrow").includes("Session stats"));
@@ -2143,7 +2143,7 @@ test("Pass 630 adds K9-a restore context and S10/S4 session progress", () => {
     "crew-explain-restored", "crew-restore-context-cancelled", "crew-restore-context-unavailable", "crew-restore-context-superseded", "crew-session-progress", "crew-session-progress-held", "crew-session-progress-absent", "crew-session-progress-narrow",
     "Restore recorded context", "1 secret-bearing item is not restorable.", "12,476", "Selection has 9 items; the limit is 8 items. Nothing was trimmed.", "message:m-restore-assistant-1",
     "decision:decision:d-restore-1", "Applied 10:53", "Recorded reason: source_changed", "Recorded reason: episode_superseded", "Sources 6", "Required restored: worker plan, recorded context",
-    "Last durable progress:", "Event-log replay fixtures pass; the resume boundary is recorded · recorded 10:58", "Completed steps 4", "Cache hit 85.87%", "Tokens/sec ~65 tok/s", "Effective model claude-sonnet-4.5", "Effort Medium",
+    "Last durable progress:", "Event-log replay fixtures pass; the resume boundary is recorded · recorded 12:05", "Completed steps 4", "Cache hit 85.87%", "Tokens/sec ~65 tok/s", "Effective model claude-sonnet-4.5", "Effort Medium",
     "No durable progress was recorded for this attempt; nothing is inferred.", "N attempts recorded; no report yet", "2 attempts recorded; no report yet", "measured_zero", "12 of 20 audit rows written",
     "Recovery reports durable progress only when a resume or hold audit row recorded it; otherwise it stays Unknown.", "Unknown",
     "90fdb97e7", "W5", "W11", "W9", "W10", "feat/session-progress-stats"]) {
