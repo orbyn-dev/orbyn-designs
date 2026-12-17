@@ -2342,7 +2342,7 @@ test("Pass 632 closes Round-23 audit gaps and design-aheads Round-23 slices", ()
   const skill = frames.get("crew-skill-inventory-chief");
   for (const text of ["Skill library changed · +1 ~3 −0", "New attempts use the current inventory; running attempts keep their pinned revision.", "The inventory scan was incomplete, so an absent skill may be missing rather than removed.", "kind skill_inventory", "origin Skill inventory", "Included by Orbyn; delivery does not prove the model used it; no skill body included.", "skill_inventory_change", "not a Session-panel row", "Phase 1 skill.inventory row unchanged", "2,400 bytes", "design-ahead"]) assert.ok(skill.includes(text), text);
   const fav = frames.get("provider-models-favourites");
-  for (const text of ["Favourites are per account", "Favourite gpt-6-mini", "Remove favourite", "Favourited", "Not in the current list", "Saved favourites not in the current list are kept.", "Favourites: None yet", "EngineModels.favorites", "no composer picker", "Settings → Providers → Models only"]) assert.ok(fav.includes(text), text);
+  for (const text of ["Favourites are per account", "Favourite gpt-6-mini", "Remove favourite", "Favourited", "Not in the current list", "Saved favourites not in the current list are kept.", "Favourites: None yet", "EngineModels.favorites", "no composer picker", "Settings → Providers → Models only", "data-favourites-error", "None yet · N — ids · Not reported", "providers-models-favourites, -empty, -error, -accounts", "W9 landed copy/hooks"]) assert.ok(fav.includes(text), text);
   assert.match(frames.get("provider-models-favourites-narrow"), /class="app narrow"/);
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
@@ -2352,7 +2352,7 @@ test("Pass 632 closes Round-23 audit gaps and design-aheads Round-23 slices", ()
   assert.match(brief, /22 frames are new and 76 existing frames are updated/);
   assert.match(brief, /^## Pass 631 · /m);
   for (const text of ["plugins-hub-loading", "plugins-computer-use", "plugins-mcp", "plugins-browser", "plugins-add-dialog", "plugins-settings", "crew-attachment-cap", "usage-cost-older", "usage-agents", "usage-overview", "usage-billing", "crew-session-progress-zero", "crew-context-scope-hints", "crew-skill-inventory-chief", "provider-models-favourites",
-    "By agent", "Unattributed", "measured_zero", "no separate scope-hint row or copy", "skill_inventory_change", "Favourite <label>", "W3", "W4", "W10", "W9", "W2", "W5", "QA"]) assert.ok(brief.includes(text), text);
+    "By agent", "Unattributed", "measured_zero", "no separate scope-hint row or copy", "skill_inventory_change", "Favourite <label>", "W9 landed copy/hooks", "providers-models-favourites", "c630a4bef", "c6e92cf63", "W3", "W4", "W10", "W9", "W2", "W5", "QA"]) assert.ok(brief.includes(text), text);
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
   assert.equal(ids.length, 335);
   for (const id of ["plugins-hub-loading", "plugins-hub-error", "plugins-hub-empty", "plugins-add-dialog", "plugins-computer-use", "plugins-mcp", "plugins-connectors", "plugins-provider-plugins", "plugins-browser", "plugins-browser-narrow", "plugins-settings", "crew-attachment-cap", "crew-attachment-declined", "usage-cost-older", "usage-cost-older-narrow", "usage-agents", "usage-agents-narrow", "crew-session-progress-zero", "crew-context-scope-hints", "crew-skill-inventory-chief", "provider-models-favourites", "provider-models-favourites-narrow"]) assert.ok(ids.includes(id), id);
