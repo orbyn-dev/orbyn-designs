@@ -172,6 +172,13 @@ provider-models-capabilities
 provider-models-capabilities-pi
 provider-models-capabilities-absent
 provider-models-capabilities-narrow
+provider-mcp-permissions
+provider-mcp-permissions-claude
+provider-mcp-permissions-locked
+provider-mcp-permissions-unknown
+provider-mcp-permissions-absent
+provider-mcp-permissions-empty
+provider-mcp-permissions-narrow
 provider-executable
 provider-executable-missing
 provider-executable-conflict
@@ -275,6 +282,8 @@ crew-g11-waiting
 crew-g11-reply-open-narrow
 crew-restore-context-recorded-facts
 crew-explain-restored-recorded-facts
+crew-explain-delegated-work
+crew-direct-failed-start
 crew-plan-restored
 crew-plan-restore-notices
 crew-plan-restore-explain
