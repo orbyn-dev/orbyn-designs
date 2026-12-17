@@ -245,11 +245,11 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         + """<h3 class="provider-h">Role capabilities</h3>"""
         + caps([
             ("Follow-up", pill("Supported", "good")),
-            ("Steer", pill("Unavailable", "muted")),
+            ("Steer", pill("Supported", "good")),
             ("Stop", pill("Supported", "good")),
             ("Resume", pill("Supported", "good")),
             ("Skills", pill("Supported", "good")),
-            ("Role fit", pill("Chat works · role limited", "wait")),
+            ("Role fit", pill("Chat · Chief · Crew roles", "good")),
         ])
         + callout("One capability at a time", """A working chat model can still be unsuitable for a role. Each capability above is listed separately; a role is only offered a capability Orbyn confirmed for this runtime, version and host.""", "", link("Shared readiness record", "provider-readiness-shared"))
         + """<h3 class="provider-h">Runtime</h3>"""
@@ -265,7 +265,7 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         + callout("No Locate executable for DeepSeek Harness", """The runtime resolves only from the signed Orbyn package. An external dsh on PATH, a saved path override or another app installation is ignored and never invoked. Existing external installations and user data stay untouched.""", "", link("Readiness states", "provider-readiness-states") + glyph("refresh", "Recheck DeepSeek readiness", "provider-deepseek"))
     )
     fix("provider-deepseek", "DeepSeek Harness",
-        """Round-31 Pass 638 aligned to app main 1362ef259 (ProviderWorkspace.tsx / providerRuntimeArea.tsx / tests). Bundled runtime rc.4: version 0.3.0-rc.4 (pin dsh-v0.3.0-rc.4 tag commit 22a53e17; app mock still rc.2 but real packaged runtime is rc.4). Ready state: five stage copy exactly (Bundled runtime 0.3.0-rc.4 is present.; The installed runtime reported no problem.; Sign-in is not required for this adapter.; 2 models offered (default deepseek-chat).; ACP session discovery); footer none/all five. Role capabilities truth: Steer Unavailable; Follow-up/Stop/Resume/Skills Supported; Role fit Chat works · role limited; no masked native account; Auth Sign-in not required. Runtime source Orbyn package (bundled); summary strip Last probe/Runtime source/Evidence Live probe; facts Last probe/Last good probe; No Locate callout actions Readiness states + Recheck. Drift fixed vs prior rc.2/all-Supported/masked-account frame (app ProviderWorkspace.test.tsx comment noted the design frame was stale). Packaged-app capture blocked until W1 macOS bundle; follow-up compare.""", deepseek)
+        """Round-31 Pass 638 aligned to app main 1362ef259 (ProviderWorkspace.tsx / providerRuntimeArea.tsx / tests). Bundled runtime rc.4: version 0.3.0-rc.4 (pin dsh-v0.3.0-rc.4 tag commit 22a53e17; app mock still rc.2 but real packaged runtime is rc.4). Ready state: five stage copy exactly (Bundled runtime 0.3.0-rc.4 is present.; The installed runtime reported no problem.; Sign-in is not required for this adapter.; 2 models offered (default deepseek-chat).; ACP session discovery); footer none/all five. Role capabilities truth from packaged clean readiness (W1 clean-result/clean-readiness on control 50113266642): follow_up/steer/stop/resume/skills all true -> all Supported; Role fit Chat · Chief · Crew roles; no masked native account; Auth Sign-in not required. App jsdom fixture (steer:false/role-limited) is stale vs real rc.4. Runtime source Orbyn package (bundled); summary strip Last probe/Runtime source/Evidence Live probe; facts Last probe/Last good probe; No Locate callout actions Readiness states + Recheck. Drift fixed vs prior rc.2/all-Supported/masked-account frame (app ProviderWorkspace.test.tsx comment noted the design frame was stale). Packaged-app capture blocked until W1 macOS bundle; follow-up compare.""", deepseek)
 
     # ---------------------------------------------------------------- DeepSeek Harness · Repair Orbyn
     repair_actions = """<button>Copy diagnostics</button>""" + link("Repair Orbyn", "provider-deepseek-repair-dialog", "primary")
@@ -274,7 +274,7 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         + tabs("Runtime")
         + """<div class="summary-strip"><span>Last good probe <b>None recorded</b></span><span>Last attempt <b>11:58</b></span><span>Failing at <b>Installed</b></span><span>Evidence <b>Live probe</b></span></div>"""
         + steps([
-            ("Installed", "fail", """Failed · Orbyn’s bundled DeepSeek runtime is missing. Repair Orbyn to restore it.""", "First failing step"),
+            ("Installed", "fail", """Failed · Orbyn’s bundled DeepSeek runtime is damaged (node/LICENSE is missing). Repair Orbyn to restore it.""", "First failing step"),
             ("Reachable", "unknown", """Not checked."""),
             ("Authenticated", "unknown", """Not checked."""),
             ("Model available", "unknown", """Not checked."""),
