@@ -20,12 +20,12 @@ The main gallery replaces the previous Engineering collection. The second volume
 
 ## Pass 630 · Round-21 K9-a Restore context + S10/S4 session progress
 
-Round 21 adds the K9-a **Restore context** surfaces (dialog, narrow, selected/over-cap, Pending/Applied/Cancelled/Unavailable/Superseded states, Explain restored rows) and S10/S4 session progress/stats rows (Last durable progress, completed steps, cache hit, tokens/sec, effective model/effort with honest Unknown; held/absent/narrow states). **13 frames are new and 3 are updated**; every earlier id stays stable. **300 Engineering frames** (287 + 13). **Status: design ahead; K9-a aligned to W11 landed WIP 90fdb97e7; S10/S4 aligned to W9/W10 landed labels (W9 after-21 captures pending); W5 K9-a hash/TS pending.** Branch feat/pass-630-restore-context is based on origin/main (2787a520, PR #1045 merged; Pass 629 included). Evidence: evidence/designs-pass630-addendum.md.
+Round 21 adds the K9-a **Restore context** surfaces (dialog, narrow, selected/over-cap, Pending/Applied/Cancelled/Unavailable/Superseded states, Explain restored rows) and S10/S4 session progress/stats rows (Last durable progress, completed steps, cache hit, tokens/sec, effective model/effort with honest Unknown; held/absent/narrow states). **13 frames are new and 4 are updated**; every earlier id stays stable. **300 Engineering frames** (287 + 13). **Status: design ahead; K9-a aligned to W11 landed WIP 90fdb97e7; S10/S4 aligned to W9/W10 landed labels (W9 after-21 captures pending); W5 K9-a hash/TS pending.** Branch feat/pass-630-restore-context is based on origin/main (2787a520, PR #1045 merged; Pass 629 included). Evidence: evidence/designs-pass630-addendum.md.
 
 | Surface | New frames | Updated frames |
 |---|---|---|
 | K9-a Restore context (W11 UI; W5 backend) | crew-restore-context, crew-restore-context-narrow, crew-restore-context-selected, crew-restore-context-pending, crew-restore-context-applied, crew-explain-restored, crew-restore-context-cancelled, crew-restore-context-unavailable, crew-restore-context-superseded | — |
-| S10/S4 session progress + stats (W9/W10) | crew-session-progress, crew-session-progress-held, crew-session-progress-absent, crew-session-progress-narrow | session-panel, session-panel-narrow, crew-recovery |
+| S10/S4 session progress + stats (W9/W10) | crew-session-progress, crew-session-progress-held, crew-session-progress-absent, crew-session-progress-narrow | session-panel, session-panel-ten, session-panel-narrow, crew-recovery |
 
 ### K9-a — Restore context (W11 UI landed WIP 90fdb97e7; W5 locked routes/types; design aligned)
 

@@ -2136,7 +2136,7 @@ test("Pass 630 adds K9-a restore context and S10/S4 session progress", () => {
   assert.match(brief, /^# Orbyn Engineering · Pass 630$/m);
   assert.match(brief, /^## Pass 630 · Round-21 K9-a Restore context \+ S10\/S4 session progress$/m);
   assert.match(brief, /300 Engineering frames/);
-  assert.match(brief, /13 frames are new and 3 are updated/);
+  assert.match(brief, /13 frames are new and 4 are updated/);
   assert.match(brief, /Status: design ahead/);
   assert.match(brief, /^## Pass 629 · /m);
   for (const text of ["crew-restore-context", "crew-restore-context-narrow", "crew-restore-context-selected", "crew-restore-context-pending", "crew-restore-context-applied",
