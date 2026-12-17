@@ -832,7 +832,8 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
     OW_FALLBACK = "This connection's own Codex home could not be isolated; this is the shared Codex config, so Orbyn will not edit it here to avoid changing other Codex connections."
     OW_ISOLATED = "This connection has its own isolated Codex home; edits here do not change the shared Codex config or other Codex connections."
     OW_MANAGED = "Codex admin requirements set new-thread defaults: model gpt-6-astra, reasoning effort high; explicit profile values override them, so these keys stay editable."
-    OW_NO_LOCAL = "No local Codex admin requirements lock these values. Cloud-managed or macOS MDM requirements are not read by this service."
+    OW_MDM = "Cloud-managed or macOS MDM requirements are not read by this service."
+    OW_NO_LOCAL = "No local Codex admin requirements lock these values. " + OW_MDM
     OW_LOCK_MODEL = "Codex admin requirements lock model. Orbyn cannot change it here."
     OW_LOCKED_MODEL_INPUT = """<label class="pw-field">Model (model)<input value="gpt-6-mini" disabled aria-describedby="ow-lock-model"><small id="ow-lock-model">Locked by Codex admin requirements · """ + OW_LOCK_MODEL + """</small></label>"""
     OW_EDITABLE_EFFORT_INPUT = """<label class="pw-field">Reasoning effort (model_reasoning_effort)<input value="medium" spellCheck="false"><small>Effective now: medium. Editable; admin defaults do not lock it.</small></label>"""
@@ -860,6 +861,7 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         + OW_LOCKED_MODEL_INPUT + OW_EDITABLE_EFFORT_INPUT
         + """</div></div><div class="pw-controls"><button type="button" class="primary">Preview changes</button><button type="button">Reset to Orbyn defaults</button><span class="pw-muted">Locked keys are never written; preview and reset cannot bypass a lock. Only the editable key is written.</span></div>"""
         + callout("Admin managed defaults are not locks", OW_MANAGED)
+        + callout("Cloud-managed or macOS MDM requirements", OW_MDM)
         + rules_callouts
     )
     fix("provider-config-ownership", "Codex · Config ownership · shared and admin-locked",
@@ -888,7 +890,8 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         isolated_page)
 
     readonly_page = (
-        codex_config_head("""<div class="pw-ownership-readonly">""" + callout("Codex admin requirements could not be read", OW_READONLY, "alert") + """</div>""")
+        codex_config_head("""<div class="pw-ownership-shared">""" + callout("Shared Codex config", OW_SHARED, "warn") + """</div>"""
+                          + """<div class="pw-ownership-readonly">""" + callout("Codex admin requirements could not be read", OW_READONLY, "alert") + """</div>""")
         + pw_facts([
             ("Profile path", """~/.codex/config.toml"""),
             ("Shared config", """Yes — used by Codex connections without an isolated home"""),
@@ -899,10 +902,11 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
             ("Admin defaults", """Not applied while admin requirements are unreadable"""),
         ])
         + OW_READONLY_BOX
+        + callout("Cloud-managed or macOS MDM requirements", OW_MDM)
         + rules_callouts
     )
     fix("provider-config-ownership-readonly", "Codex · Config ownership · read-only (admin unreadable)",
-        """Round-22 design-ahead, read-only unreadable-admin combination: read_only=true, locks_unknown=true, all managed keys editable=false; shared base where reported; exact UNREADABLE_REASON alert (role=alert); plain facts: Read-only Yes — edits are refused; all managed keys are non-editable / Locks Unknown — admin requirements exist but could not be read / Refusal 409 config_read_only; no ownership radio, no Edit/Apply/Preview/Reset; disabled inputs; managed defaults not applied; no no-local note (admin requirements exist but unreadable); nothing written. Hook .pw-ownership-readonly. W9 capture pending; align DOM/copy when landed.""",
+        """Round-22 design-ahead, read-only unreadable-admin combination (W10 corrections): base Codex has shared=true + shared_warning=SHARED_BASE_WARNING even when read-only/locks_unknown (shared is independent of locks), so the shared warning callout is shown with the unreadable alert; read_only=true, locks_unknown=true, all managed keys editable=false; exact UNREADABLE_REASON alert (role=alert); plain facts Read-only Yes — edits are refused; all managed keys are non-editable / Locks Unknown — admin requirements exist but could not be read / Refusal 409 config_read_only; no ownership radio, no Edit/Apply/Preview/Reset; disabled inputs; managed defaults not applied; no no-local note (admin exists); Cloud-managed/MDM caveat shown; nothing written. Hook .pw-ownership-readonly. W9 capture pending; align DOM/copy when landed.""",
         readonly_page)
 
     fallback_page = (
@@ -912,14 +916,14 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
             ("Shared config", """Yes — this is the shared Codex config"""),
             ("Isolated home", """No — this connection's own Codex home could not be isolated"""),
             ("Read-only", """Yes — edits are refused; all managed keys are non-editable"""),
-            ("Locks", """Not reported by the service"""),
+            ("Locks", """None reported — locks_unknown=false"""),
             ("Refusal", """409 config_read_only — nothing is written"""),
         ])
         + OW_READONLY_BOX
         + rules_callouts
     )
     fix("provider-config-ownership-fallback", "Codex · Config ownership · shared fallback read-only",
-        """Round-22 design-ahead, shared-fallback read-only combination: shared=true, read_only=true, FALLBACK reason exact; this connection's own Codex home could not be isolated, so Orbyn will not edit the shared config here to avoid changing other Codex connections; 409 config_read_only; no ownership radio, no Edit/Apply/Preview/Reset; disabled inputs; no isolated/no-local notes; nothing written. Hook .pw-ownership-readonly. W9 capture pending (preview id -fallback if W9 adds it); align DOM/copy when landed.""",
+        """Round-22 design-ahead, shared-fallback read-only combination (W10 corrections): shared=true, warning/reason=SHARED_FALLBACK_REASON, read_only=true, locks_unknown=false (facts Locks: None reported — locks_unknown=false); this connection's own Codex home could not be isolated, so Orbyn will not edit the shared config here to avoid changing other Codex connections; 409 config_read_only; no ownership radio, no Edit/Apply/Preview/Reset; disabled inputs; no isolated/no-local notes; nothing written. Hook .pw-ownership-readonly. W9 capture pending (preview id -fallback if W9 adds it); align DOM/copy when landed.""",
         fallback_page)
 
     fix("provider-config-ownership-narrow", "Codex · Config ownership · narrow",
