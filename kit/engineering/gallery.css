@@ -65,7 +65,7 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
 @media(max-width:1150px){.toc{display:none}.gallery #frame{display:block}main{margin:0;padding:0 12px 18px}.gallery{gap:7px;padding:8px 12px}.gallery b,.gallery>.grow{display:none}}
 @media(max-width:580px){.gallery #frame{width:100%}.gallery>svg{display:none}main>section>p{font-size:12px}}
 
-.app .face.waiting .eyes{transform:scaleY(1.18)}
+.app .face.waiting .eyes{transform:translateY(-2px) scaleY(1.18)}
 .app .face.working .eyes{transform:translateY(1.5px) scaleY(.75)}
 .app .face.done .eyes{transform:scaleY(.48)}
 

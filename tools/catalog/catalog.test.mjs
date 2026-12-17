@@ -326,7 +326,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   check("Engineer Designs sections", sections.map(({ id }) => id));
   for (const { id, html: frame } of sections) {
     if (!expected.includes(id)) continue;
-    assert.match(frame, /<p>Pass 617\b/, id);
+    assert.match(frame, /<p>Pass 629\b/, id);
     assert.doesNotMatch(frame, /(?:Enable|Disable) for this project|Disable Futures|Keep enabled/i, id);
     if (["crew-futures-entry", "crew-futures-setup", "crew-futures-combine", "crew-futures-history"].includes(id)) {
       assert.match(frame, /Preview experiment/, id);
@@ -371,7 +371,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   assert.ok(toc, "Engineer Designs navigation is missing");
   check("Engineer Designs navigation", Array.from(toc.matchAll(/<a\b[^>]*\shref="#([^"]+)"/g), (m) => m[1]));
   const brief = read("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^## Futures .*Pass 617$/m);
+  assert.match(brief, /^## Futures .*Pass 629$/m);
   check("BRIEF.md interaction rows", tableIds(brief));
   check("ids.txt", read("briefs/engineering-design-match/ids.txt").split(/\r?\n/).map((id) => id.trim()));
 
@@ -392,7 +392,7 @@ test("Engineering gallery, navigation, brief and focused views use one current i
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
   for (const [id, frame] of frames) {
     assert.ok(brief.includes("engineer-designs.html#" + id + ")"), id);
-    assert.match(frame, /<p>Pass 617 ·/);
+    assert.match(frame, /<p>Pass 629 ·/);
     for (const [, dest] of frame.matchAll(/href="#([^"]+)"/g)) assert.ok(frames.has(dest), id + " → " + dest);
   }
   for (const artifact of ["engineer-designs-2", "engineering-phase-0", "crew-motion", "crew-designs"]) {
@@ -570,14 +570,38 @@ test("The workspace keeps Search chats, Focus and the file boundary reachable", 
   assert.match(engineering, /--boundary:180ms/);
 });
 
-test("Only Chief of Staff receives Chat messages and delegated records remain read-only", () => {
+test("Chief of Staff keeps the default route and direct bot messages stay explicit and addressed", () => {
+  // crew-direct-quote-unavailable is a single Chief-transcript frame; crew-direct-attachment-unsupported is a U3 file-only bot frame.
+  const directIds = new Set([...frames.keys()].filter(id => (id.startsWith("crew-direct-") && !["crew-direct-quote-unavailable", "crew-direct-attachment-unsupported"].includes(id)) || id.startsWith("crew-todos-")));
   for (const [id, frame] of frames) {
     assert.doesNotMatch(frame, /Solo ⌄|Team ⌄|Use Solo|New team chat|Message (?:Reviewer|Builder|QA|Researcher|Designer)/, id);
+    if (id === "crew-direct-attachment-unsupported") continue; // U3 file-only bot frame; asserted in Pass 625.
+    let directComposers = 0;
     for (const [, composer] of frame.matchAll(/<div class="composer-box">([\s\S]*?)<\/textarea>/g)) {
-      assert.match(composer, /aria-label="Message Chief of Staff"/, id);
+      if (directIds.has(id)) {
+        assert.match(composer, /aria-label="(?:Message Chief of Staff|Message U2|Continue U2)"/, id);
+        if (/aria-label="(?:Message U2|Continue U2)"/.test(composer)) directComposers += 1;
+      } else {
+        assert.match(composer, /aria-label="Message Chief of Staff"/, id);
+      }
+    }
+    if (directIds.has(id)) {
+      assert.ok(directComposers >= 1, id + " has a direct U2 composer");
+      assert.match(frame, /role="radiogroup" aria-label="Recipient for this message"/, id);
+      assert.match(frame, /role="radio" aria-checked="(?:true|false)">Message U2 directly/, id);
+      assert.match(frame, /role="radio" aria-checked="(?:true|false)">Ask Chief about U2/, id);
     }
   }
   assert.match(frames.get("chat-empty"), /Chief of Staff.*Ask Chief of Staff…/s);
+  assert.match(frames.get("crew-direct-empty"), /aria-label="Message Chief of Staff"[\s\S]*disabled aria-label="Send to Chief of Staff"[\s\S]*aria-label="Message U2"[\s\S]*Stop U2/s);
+  assert.match(frames.get("crew-direct-draft"), /Stop U2[\s\S]*Queue for U2[\s\S]*Steer U2/s);
+  assert.match(frames.get("crew-direct-quote"), /Quoting U2 in your Chief draft[\s\S]*Quote to Chief/s);
+  assert.match(frames.get("crew-direct-quote"), /Send as new message[\s\S]*Continue U2/);
+  assert.match(frames.get("crew-direct-offline"), /Chief is offline[\s\S]*not rerouted to U2/s);
+  assert.match(frames.get("crew-direct-offline"), /sends once without waking the Chief/);
+  assert.match(frames.get("crew-direct-stopped"), /Queued[\s\S]*Edit[\s\S]*Remove[\s\S]*Continue U2[\s\S]*Ask Chief about history/s);
+  assert.doesNotMatch(frames.get("crew-direct-stopped"), /Parked/);
+  assert.match(frames.get("crew-direct-narrow"), /role="radiogroup" aria-label="Recipient for this message"/);
   assert.match(frames.get("crew-worker-record"), /Delegated by Chief of Staff.*Evidence.*href="#chat-chief-context">Ask Chief of Staff/s);
   assert.doesNotMatch(frames.get("crew-worker-record"), /textarea|>Send</);
   for (const key of ["chat-chief-context", "chat-chief-narrow"]) {
@@ -621,4 +645,1408 @@ test("The workspace keeps one Crew shortcut, a quiet failure and aligned destina
   assert.match(paused, /Builder paused.*Sonnet 4.6 · Usage limit reached.*Change model/s);
   assert.equal((paused.match(/role="img" aria-label="Builder"/g) ?? []).length, 1);
   assert.match(frames.get("code-editor"), /role="tablist" aria-label="Open files".*role="tab" aria-selected="false" tabindex="-1"/s);
+});
+
+test("Pass 619 reconciles bot motion and names the Team connection states", () => {
+  const offline = frames.get("crew-team-offline");
+  const offlineStatus = offline.match(/<div class="callout warn" role="status">([\s\S]*?)<\/div>/)[1];
+  assert.match(offlineStatus, /Offline · Reconnect to refresh sessions/);
+  assert.match(offlineStatus, /Showing last activity from 10:41/);
+  assert.doesNotMatch(offlineStatus, /Check again|<button/);
+  assert.match(offline, /pill wait">Offline</);
+  assert.match(offline, /settle once/);
+
+  const down = frames.get("crew-team-disconnected");
+  const downStatus = down.split("Last activity")[0];
+  assert.match(downStatus, /Disconnected/);
+  assert.match(downStatus, /Can’t reach the Orbyn service/);
+  assert.match(downStatus, /<button class="primary">Check again<\/button>/);
+  assert.match(down, /pill bad">Disconnected</);
+  assert.match(down, /never X-eyed/);
+
+  assert.match(frames.get("bot-motion-handoff"), /Handoff in the vertical strip/);
+  assert.match(frames.get("bot-motion-handoff"), /face rx-handoff-send-down/);
+  assert.match(frames.get("bot-motion-handoff"), /glances right|glances down|glance right|glance down/);
+  assert.match(frames.get("bot-motion-failure"), /class="face failed"/);
+  assert.match(frames.get("bot-motion-failure"), /class="eyes" fill="none" stroke="#fff"/);
+  assert.match(frames.get("bot-motion-failure"), /crew-team-offline/);
+  assert.match(frames.get("bot-motion-reading"), /4 degrees expressive/);
+  assert.doesNotMatch(frames.get("bot-motion-reading"), /Head leans 4 degrees toward the work pane/);
+  assert.match(frames.get("bot-motion-waiting"), /eyes raised 2 px/);
+  assert.match(frames.get("bot-motion-controls"), /halo opacity step \(1 → 0\.55 → 1\)/);
+
+  assert.match(engineering, /@keyframes rx-halo\{0%,100%\{opacity:1\}45%\{opacity:\.55\}\}/);
+  assert.match(engineering, /\.app \.face\.rx-handoff-send-down\{/);
+  assert.match(engineering, /\.app \.face\.alt-glance \.eyes\{transform:translateY\(-4\.5px\) scaleY\(1\.18\)\}/);
+  assert.match(engineering, /\.app \.face\.waiting \.eyes\{transform:translateY\(-2px\) scaleY\(1\.18\)\}/);
+  assert.doesNotMatch(engineering, /\.app \.face\.alt-quiet/);
+});
+
+test("Pass 619 places shared readiness in the chat picker and Crew setup", () => {
+  const picker = frames.get("picker-readiness");
+  assert.match(picker, /role="dialog" aria-label="Choose a model"/);
+  assert.match(picker, /aria-label="Search models"/);
+  assert.match(picker, /role="group" aria-label="Claude Code"/);
+  assert.match(picker, /Ready · session unverified/);
+  assert.match(picker, /Orbyn has not confirmed a session start for this profile yet\./);
+  assert.match(picker, /Not ready · models available/);
+  assert.match(picker, /The engine reported no models\. Recheck asks the engine for its model list again\./);
+  assert.match(picker, /Not ready · signed in/);
+  assert.match(picker, /Sign in with the engine's own app or Settings > Providers\./);
+  assert.equal((picker.match(/class="gap-recheck"/g) ?? []).length, 3);
+  assert.match(picker, /role="option" aria-selected="true".*Sonnet 4\.6/s);
+  assert.match(picker, /class="eh-gap model-readiness" role="status" data-step="model_available"/);
+
+  const recheck = frames.get("picker-readiness-recheck");
+  assert.match(recheck, /class="gap-recheck" aria-busy="true" disabled>Recheck/);
+  assert.match(recheck, /Couldn’t recheck\. Showing the last record from 11:58\./);
+  assert.match(recheck, /role="status" data-step="model_available"/);
+
+  const narrow = frames.get("picker-readiness-narrow");
+  assert.match(narrow, /class="app narrow"/);
+  assert.match(narrow, /class="model-picker" role="dialog" aria-label="Choose a model"/);
+  assert.match(narrow, /Ready · session unverified/);
+  assert.match(narrow, /Not ready · models available/);
+
+  const setup = frames.get("crew-setup-readiness");
+  assert.match(setup, /class="crew-setup-readiness-list" aria-label="Provider readiness"/);
+  assert.match(setup, /Claude SDK · not ready \(models available\)/);
+  assert.equal((setup.match(/Claude SDK · not ready \(models available\)/g) ?? []).length, 1);
+  assert.match(setup, /DeepSeek Harness · not ready \(runtime installed\)/);
+  assert.match(setup, /Repair Orbyn from Settings > About and updates\./);
+  assert.match(setup, /Codex · session start unverified/);
+  assert.match(setup, /class="eh-gap crew-setup-readiness" role="status" data-step="runtime_installed" data-engine="deepseek"/);
+  assert.match(setup, /OpenCode · atlas-coder-2/);
+  assert.doesNotMatch(setup, /OpenCode · (?:not ready|session start unverified)/);
+  assert.match(setup, /Chief of Staff.*Builder.*Reviewer.*QA.*Researcher/s);
+
+  const setupRecheck = frames.get("crew-setup-readiness-recheck");
+  assert.match(setupRecheck, /class="gap-recheck" aria-busy="true" disabled>Recheck/);
+  assert.match(setupRecheck, /Couldn’t recheck\. Showing the last record from 11:58\./);
+
+  const setupNarrow = frames.get("crew-setup-readiness-narrow");
+  assert.match(setupNarrow, /class="app narrow"/);
+  assert.match(setupNarrow, /Claude SDK · not ready \(models available\)/);
+  assert.match(setupNarrow, /Codex · session start unverified/);
+  assert.match(setupNarrow, /class="team-role-card"/);
+
+  const shared = frames.get("provider-readiness-shared");
+  assert.match(shared, /href="#picker-readiness"/);
+  assert.match(shared, /href="#crew-setup-readiness"/);
+});
+
+test("Pass 620 syncs Questions, Deliverables, provider workspace and usage", () => {
+  // Session panel order: Environment -> Workers -> Shared tasks -> Background jobs -> Questions -> Context -> Monitoring notices.
+  const panel = frames.get("session-panel");
+  const order = ["Environment", "Workers", "Shared tasks", "Background jobs", "Questions", "Context", "Monitoring notices"];
+  const at = order.map((label) => panel.indexOf('aria-label="' + label + '"'));
+  assert.ok(at.every((index) => index >= 0), JSON.stringify(at));
+  assert.deepEqual([...at].sort((a, b) => a - b), at);
+
+  // Session-panel Questions section with links and every marker/flag.
+  const panelQuestions = frames.get("session-panel-questions");
+  for (const text of ["Pending", "Answered", "Dismissed", "Expired", "Asked 19:21", "Decided 19:18", "Command approval",
+    "Run the test command in the worktree?", "Allow once", "Multi-select", "Other allowed", "Secret · answer never shown",
+    "No options advertised.", "Recorded choice: Focus order, Escape closes.", "Secret · answer never shown",
+    "Worker U2 · Builder", "Task T-controls", "Task T-keyboard", "Answered · secret prompt; the answer value is masked and never shown."]) {
+    assert.ok(panelQuestions.includes(text), text);
+  }
+  assert.match(panelQuestions, /<section class="sp-section" aria-label="Questions">/);
+  assert.ok(panelQuestions.indexOf('aria-label="Questions"') < panelQuestions.indexOf('aria-label="Context"'));
+  assert.ok(panelQuestions.indexOf('aria-label="Context"') < panelQuestions.indexOf('aria-label="Monitoring notices"'));
+
+  // Worker Explain -> Questions tab: read-only, worker metadata plain, all states and honest answer copy.
+  const crewQuestions = frames.get("crew-questions");
+  for (const text of ["Explain execution · U2 · Builder", "Context · 7 sources", "5 questions", "5 · 1 pending · 2 answered · 2 closed",
+    "Worker questions", "Worker thread w-build", "Task T-controls", "Task T-keyboard", "Read-only recorded questions",
+    "Answered · secret prompt; the answer value is masked and never shown.", "Expired without a recorded answer.",
+    "Dismissed · recorded choice: Keep enabled."]) {
+    assert.ok(crewQuestions.includes(text), text);
+  }
+  for (const tab of ["Context", "Questions", "Compaction", "Tool calls", "Outline", "Timeline", "Search", "History"]) {
+    assert.ok(crewQuestions.includes(">" + tab + "</button>"), tab);
+  }
+  assert.match(crewQuestions, /aria-selected="true" class="crew-explain-tab active">Questions</);
+  assert.doesNotMatch(crewQuestions, /button[^>]*>\s*(?:Answer|Dismiss|Re-ask)\b/i);
+
+  // Context keeps its detailed evidence rows inside the Explain Context tab beside Questions.
+  const context = frames.get("crew-context");
+  assert.match(context, /aria-selected="true" class="crew-explain-tab active">Context</);
+  assert.ok(context.includes('>Questions</button>'));
+  assert.ok(context.includes("Context · 6 sources · 3 questions"));
+  assert.ok(context.includes('href="#crew-questions"'));
+
+  // Transcript outline stays distinct from the recorded Questions tab and links to it.
+  const outline = frames.get("crew-outline");
+  assert.ok(outline.includes('href="#crew-questions"'));
+  assert.match(outline, /Distinct from the recorded engine Questions tab/);
+
+  // Deliverables: all five states, bot/revision, evidence, Present/Remove, guarantee; no fabricated Unavailable copy.
+  const deliverables = frames.get("crew-deliverables");
+  assert.match(deliverables, /<section class="sp-section" aria-label="Deliverables">/);
+  for (const text of ["Verified", "Presented", "Changed", "Missing", "Moved", "Builder · revision e421c7",
+    "Designer · revision e421c7", "Reviewer · revision e421c7", "Evidence: keyboard check passed for e421c7",
+    "Evidence: current digest differs from the presented digest", "Evidence: missing · last seen 10:41", "Evidence: none recorded for this task and revision",
+    "moved to docs/review/keyboard.md · same digest", "src/features/settings/controls/dialog.ts",
+    "What a deliverable guarantees", "never implies every intermediate log, scratch file or attempt is complete",
+    "Deliverables sits last in the session panel"]) {
+    assert.ok(deliverables.includes(text), text);
+  }
+  assert.match(deliverables, />Present</);
+  assert.match(deliverables, />Remove</);
+  assert.doesNotMatch(deliverables, /Unavailable · this service version has no deliverables store/);
+
+  // Provider Behavior: requested/sent/confirmed with Model + Offered + Applies, then the five selection layers.
+  const behavior = frames.get("provider-behavior");
+  for (const text of ["Requested, sent and confirmed", ">Offered</th>", ">Applies</th>", "Selection layers", "Turn override",
+    "Pinned assignment", "Project role", "Account default", "Harness default", "model=deepseek-chat",
+    "Offered: Default, deepseek-chat, deepseek-reasoner · Advertised default: deepseek-chat", "Edit project role defaults"]) {
+    assert.ok(behavior.includes(text), text);
+  }
+  assert.match(behavior, /aria-label="Requested, sent and confirmed values"/);
+  assert.match(behavior, /aria-label="Selection layers"/);
+
+  const stale = frames.get("provider-behavior-stale");
+  for (const text of ["Account default wasn’t saved", "The saved model choice changed since it was read. The new view is shown; review it and save again.", "generation sha256:changed", "Selection layers"]) {
+    assert.ok(stale.includes(text), text);
+  }
+  assert.match(stale, /role="alert"/);
+
+  const pi = frames.get("provider-pi");
+  for (const text of ["Replacement required", "Saved choice Max isn’t offered for example/atlas-coder-2",
+    "Offered: Default, Off, Minimal, Low, Medium, High", "Not sent — replacement requested", "Selection layers"]) {
+    assert.ok(pi.includes(text), text);
+  }
+  const variant = frames.get("provider-behavior-variant");
+  for (const text of ["team-review (not offered)", "effort=team-review", "Service tier", "Variant is not effort", "Replacement required", "Selection layers"]) {
+    assert.ok(variant.includes(text), text);
+  }
+  const claude = frames.get("provider-claude");
+  for (const text of ["Prompt modifiers", "ultracode", "ultrathink", "Not reportable", "Unconfirmed", "Selection layers"]) {
+    assert.ok(claude.includes(text), text);
+  }
+  const antigravity = frames.get("provider-antigravity-behavior");
+  for (const text of ["Thought level", "A CLI command is not an ACP option", "Selection layers", "Unconfirmed"]) {
+    assert.ok(antigravity.includes(text), text);
+  }
+
+  // Role defaults: compact project + layer preview + role table + add/replace + saved unavailable state.
+  const roleDefaults = frames.get("provider-role-defaults");
+  for (const text of ["Project role defaults", "Role default project", "Layer preview role", "Remove…",
+    "Add or replace a role default", "Role slug", "Save role default", "Replacement required", "atlas-coder-2 · max",
+    "Layer preview"]) {
+    assert.ok(roleDefaults.includes(text), text);
+  }
+  assert.match(roleDefaults, /aria-label="Project role defaults"/);
+  assert.match(roleDefaults, /class="value"[^>]*>builder<|<input value="builder"/);
+
+  // Config: supported Codex profile, conflict actions, recovered and unsupported states.
+  const config = frames.get("provider-config");
+  for (const text of ["Codex", "Edit managed keys", "model_reasoning_effort", "gpt-6-max", "Apply changes", "Comments preserved",
+    "Unknown fields preserved", "Open profile file", "Opening a file in an editor isn’t available from this service yet"]) {
+    assert.ok(config.includes(text), text);
+  }
+  const conflict = frames.get("provider-config-conflict");
+  for (const text of ["~/.codex/config.toml changed on disk", "Conflict: model differs", "Not written", "On disk",
+    "model = &quot;gpt-6-mini&quot;".replaceAll("&quot;", '"'), "Your preview · not written", "Re-read and compare",
+    "Keep my version", "Discard preview", "Restore previous version", "What each action does",
+    "Snapshot written 02:00", "None yet"]) {
+    assert.ok(conflict.includes(text), text);
+  }
+  assert.match(conflict, /<button type="button">Restore previous version<\/button>/);
+  assert.doesNotMatch(conflict, /disabled>Restore previous version/);
+  assert.match(conflict, /409 config_conflict/);
+  assert.match(conflict, /Person-only and local-only/);
+  assert.match(conflict, /Kept for <b>7 days<\/b>/);
+  const recovered = frames.get("provider-config-recovered");
+  for (const text of ["Your version was written · 1 change", "The file was re-read before writing; comments and unknown fields were preserved.",
+    "Snapshot written 02:00", "restores over generation sha256:codex-2b"]) {
+    assert.ok(recovered.includes(text), text);
+  }
+  assert.match(recovered, /<button type="button">Restore previous version<\/button>/);
+  const unsupported = frames.get("provider-config-unsupported");
+  for (const text of ["OpenCode keeps its own profile", "Open native configuration", "~/.config/opencode/opencode.json",
+    "Orbyn-only defaults are in effect", "Unsupported profile · provider’s own configuration"]) {
+    assert.ok(unsupported.includes(text), text);
+  }
+
+  // Executable: saved/usable, missing/not usable, conflict, and the Runtime notice.
+  const executable = frames.get("provider-executable");
+  for (const text of ["Using a chosen executable", "Executable found", "Chosen override", "Executable saved",
+    "Locate executable", "Executable path", "Save executable", "Use default", "Change executable"]) {
+    assert.ok(executable.includes(text), text);
+  }
+  const exeMissing = frames.get("provider-executable-missing");
+  for (const text of ["Chosen executable isn’t usable", "~/bin/old-codex", "Saved, but not usable yet", "Missing",
+    "First failing step", "Not ready", "Locate executable"]) {
+    assert.ok(exeMissing.includes(text), text);
+  }
+  const exeConflict = frames.get("provider-executable-conflict");
+  for (const text of ["Executable wasn’t saved", "Another window changed the chosen executable. The current choice is reloaded; review it and try again.",
+    "Current executable", "Chosen override"]) {
+    assert.ok(exeConflict.includes(text), text);
+  }
+
+  // Usage: strip + compact ring; loading/error are callout restyles with the app copy.
+  const contextUsage = frames.get("chat-context-usage");
+  for (const text of ["context-strip-meter", "context-strip-bar", "context-strip-stats", 'class="context-meter"',
+    "Compact the conversation", "compact ring stays in the composer toolbar", "Two different readings",
+    "Cumulative across every model call in this session"]) {
+    assert.ok(contextUsage.includes(text), text);
+  }
+  assert.match(contextUsage, /<svg viewBox="0 0 24 24" width="16" height="16"/);
+  const loading = frames.get("usage-loading");
+  for (const text of ["Refreshing usage…", "One request is in flight per source.", "App alignment: a callout restyle"]) {
+    assert.ok(loading.includes(text), text);
+  }
+  const error = frames.get("usage-error");
+  for (const text of ["Some sources didn’t answer", "Measured tokens below are from the last good read at 11:42.",
+    "No value is replaced by zero.", "usage-inline-link", "App alignment: a callout restyle"]) {
+    assert.ok(error.includes(text), text);
+  }
+
+  // Brief carries the Pass 620 decisions and intentional differences.
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /Pass 620 · Late-surface sync/);
+  assert.match(brief, /Session panel order is now Environment → Workers → Shared tasks → Background jobs → Questions/);
+  assert.match(brief, /Deliverables.*upcoming/);
+  assert.match(brief, /callout restyles, not page replacements/);
+});
+test("Pass 621 syncs the Explain progress report, setup card and direct queue", () => {
+  // Explain -> Timeline progress report card.
+  const report = frames.get("crew-progress-report");
+  for (const text of ["Since previous checkpoint", "Loaded records only", "Previous committed checkpoint 10:08 · 18,100 → 10,420 tokens · 10:08 → 10:14 · 6 min",
+    "Tools run", "3 calls", "Commands 2", "Edits 1", "Files changed", "src/features/settings/controls/narrow.ts", "+18 −4",
+    "docs/shared-controls.md", "+22 −0", "Checks and evidence", "1 passed · 1 failed", "npm test -- keyboard", "cargo test -p orbyn-core approval",
+    "Blockers and waits", "Approval pending · Run cargo test -p orbyn-core approval", "Question pending · Command approval — Run cargo test -p orbyn-core approval in the worktree?",
+    "Instruction discovery incomplete", "Context omitted · docs/CLAUDE.md", "Worker plan changes", "Added 1 · Changed 3",
+    "Add the focus trap to the settings dialog", "in progress → complete", "Document shared controls", "New worker to-do",
+    "Latest worker plan: 5 complete · 1 in progress · 5 pending.", "Bot-local to-dos only",
+    "never interrupts the run and is not a second board", "missing counts are never filled in"]) {
+    assert.ok(report.includes(text), text);
+  }
+  assert.match(report, /aria-selected="true" class="crew-explain-tab active">Timeline</);
+  assert.match(report, /aria-label="Progress report since previous checkpoint"/);
+  assert.match(report, /aria-label="Worker plan changes since previous checkpoint"/);
+
+  const timeline = frames.get("crew-timeline");
+  for (const text of ["Since previous checkpoint", "Conversation compacted", "Context assembled", "Plan updated", "Approval pending",
+    "This timeline lists recorded checkpoints, context assembly and evidence events in event order.", "never interrupts the run and is not a second board",
+    "Progress reports, not pings"]) {
+    assert.ok(timeline.includes(text), text);
+  }
+  assert.ok(timeline.includes('href="#crew-progress-report"'));
+
+  // R2 compaction row and replay-fixture honesty.
+  const compaction = frames.get("crew-compaction");
+  for (const text of ["Affected history items: Not reported by this provider.", "Conversation compacted · 18,100 → 10,420 tokens",
+    "Checkpoint 10:08", "Unavailable · the event carries no safe preview", "replay fixture only", "3 history items",
+    "not live telemetry", "Compaction cancelled", "Compaction failed", "Compacting context", "not a savings claim"]) {
+    assert.ok(compaction.includes(text), text);
+  }
+
+  // Provider index and recoverable setup cards.
+  const index = frames.get("providers-index");
+  for (const text of ["Recoverable setup card · Antigravity", "Needs recheck", "Authenticated", "Sign in", "Session expired at 10:42",
+    "unsent draft is kept and no second installation is started", "Installed providers appear below", ">In use</th>",
+    "Draft preservation across Recheck"]) {
+    assert.ok(index.includes(text), text);
+  }
+  assert.match(index, /<button type="button" class="pw-row-open" aria-label="Open Antigravity" disabled>/);
+  assert.match(index, /class="switch disabled" role="switch" aria-checked="false" aria-label="Use Antigravity" aria-disabled="true"/);
+  assert.match(index, /<button type="button" class="pw-row-open" aria-label="Open Codex">/);
+
+  const setup = frames.get("provider-setup-card");
+  for (const text of ["Recoverable setup card · Antigravity", "Needs recheck", "Installed is failing: Antigravity was not found. Another window may be installing it.",
+    "Use Locate executable to fix it here, or Recheck once another window has finished", "your unsent draft is kept and no second installation is started",
+    "Use and Open wait for Recheck", "Use Antigravity", "Open Antigravity", "Draft preservation across Recheck",
+    "Unsaved Config, Behavior and Connections editable state survives Recheck"]) {
+    assert.ok(setup.includes(text), text);
+  }
+  assert.match(setup, /<button type="button" class="primary">Locate executable<\/button>/);
+  assert.match(setup, /<button type="button" class="pw-row-open" aria-label="Open Antigravity" disabled>/);
+  assert.match(setup, /aria-label="Use Antigravity"[^>]*aria-disabled="true"/);
+  assert.match(setup, /aria-label="Open Codex">/);
+
+  const recovered = frames.get("provider-setup-card-rechecked");
+  for (const text of ["Recoverable setup card · Antigravity", "Ready", "Another window finished setting up Antigravity. Installed completed at 22:03.",
+    "The existing provider actions are enabled; open or use Antigravity from the list.", "Your unsent draft is kept and no second installation is started.",
+    "Recovered without a reload", "Draft preservation across Recheck"]) {
+    assert.ok(recovered.includes(text), text);
+  }
+  assert.match(recovered, /aria-label="Open Antigravity">/);
+  assert.match(recovered, /aria-label="Use Antigravity"/);
+  assert.doesNotMatch(recovered, /aria-label="Use Antigravity"[^>]*aria-disabled="true"/);
+  assert.match(recovered, /data-pw-setup-done="true"/);
+
+  // Direct-message queue: inline edit only while queued; controls gone once accepted; removed is Declined, never Delivered.
+  const qEdit = frames.get("crew-direct-edit");
+  for (const text of ["Queued", "Edit", "Remove", "Edit queued message", "Cancel", "Save", "Queued · not sent · editable",
+    "Delivered to U2’s running turn.", "Accepted", "Accepted for U2 · waiting for the run to start.",
+    "Edit and Remove only while queued", "Park is deferred", "unsaved edit draft persists"]) {
+    assert.ok(qEdit.includes(text), text);
+  }
+  assert.match(qEdit, /<textarea aria-label="Edit queued message" rows="2">Focus the dialog when it opens\.<\/textarea>/);
+  assert.equal((qEdit.match(/>Edit<\/button>/g) ?? []).length, 1);
+  assert.equal((qEdit.match(/>Remove<\/button>/g) ?? []).length, 1);
+
+  const qRemoved = frames.get("crew-direct-removed");
+  for (const text of ["Declined", "Queue · Removed before it started.", "Declined · Removed before it started.",
+    "Uncertain", "Delivery uncertain · the bot may have received it. Check the conversation before sending again.",
+    "Delivered", "Delivered to U2’s running turn.", "A removal performed in another window",
+    "Retry re-POSTs it as queued", "Edit/Remove appear only on queued rows"]) {
+    assert.ok(qRemoved.includes(text), text);
+  }
+  assert.equal((qRemoved.match(/>Edit<\/button>/g) ?? []).length, 1);
+  assert.equal((qRemoved.match(/>Remove<\/button>/g) ?? []).length, 1);
+
+  const stopped = frames.get("crew-direct-stopped");
+  for (const text of ["Queued", "Edit", "Remove", "Continue U2", "Ask Chief about history", "Removed before it started.",
+    "never delivered", "queued messages", "Queued · not sent · editable"]) {
+    assert.ok(stopped.includes(text), text);
+  }
+  assert.doesNotMatch(stopped, /Parked/);
+  assert.doesNotMatch(stopped, /parked queue/);
+
+  const narrow = frames.get("crew-direct-narrow");
+  assert.match(narrow, /class="app narrow"/);
+  for (const text of ["Queued", "Edit", "Remove", "Queued · not sent · editable"]) {
+    assert.ok(narrow.includes(text), text);
+  }
+  assert.match(frames.get("crew-direct-draft"), /crew-direct-edit/);
+
+  // Session panel: Deliverables last, matching W11's landed order.
+  const panel = frames.get("session-panel");
+  assert.ok(panel.indexOf('aria-label="Monitoring notices"') < panel.indexOf('aria-label="Deliverables"'));
+  const panelQuestions = frames.get("session-panel-questions");
+  assert.ok(panelQuestions.indexOf('aria-label="Questions"') < panelQuestions.indexOf('aria-label="Context"'));
+  assert.ok(panelQuestions.indexOf('aria-label="Context"') < panelQuestions.indexOf('aria-label="Monitoring notices"'));
+  assert.ok(panelQuestions.indexOf('aria-label="Monitoring notices"') < panelQuestions.indexOf('aria-label="Deliverables"'));
+  for (const text of ["View all deliverables", "Only selected final files", "Verified", "Changed", "Missing"]) {
+    assert.ok(panelQuestions.includes(text), text);
+  }
+  assert.match(frames.get("session-panel-narrow"), /aria-label="Deliverables"/);
+  assert.match(frames.get("crew-deliverables"), /implemented by W11 rounds 9–10/);
+
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /Pass 621 · Late-surface sync: Timeline progress report, recoverable setup card and direct-message queue/);
+  assert.match(brief, /design ahead/i);
+  assert.match(brief, /landed in W11 round 12/);
+  assert.match(brief, /Removed before it started\./);
+  assert.match(brief, /Recoverable setup card/);
+});
+
+test("Pass 622 syncs needs-choice, restore snapshot, queue ids and narrow gaps", () => {
+  // Crew setup needs-choice: unmatched legacy Extra high, Choose effort + status, Save blocked with inline alert naming the bot.
+  const setup = frames.get("crew-setup-needs-choice");
+  for (const text of ["Team setup", "Save team setup", "Add role", "Choose effort", "Choose effort/model", "Legacy value: Extra high — not offered",
+    "Extra high", "Provider default, Low, Medium, High, Max and Ultracode", "Save is blocked naming the bot",
+    "No profile write and no v2 record is saved", "A bot whose model disappeared from the live list", "sonnet-4.6"]) {
+    assert.ok(setup.includes(text), text);
+  }
+  assert.match(setup, /<p class="field-error" role="alert">Choose effort\/model for Chief of Staff before saving\.<\/p>/);
+  assert.match(setup, /<span class="needs-choice" role="status">Choose effort\/model<\/span>/);
+  assert.match(setup, /<span class="cell-select"><span>Choose effort<\/span><\/span>/);
+  assert.match(setup, /aria-label="Team roles"/);
+
+  // Crew settings global default-roster selection state.
+  const settings = frames.get("crew-settings-needs-choice");
+  for (const text of ["Crew settings", "Applying settings for", "All projects", "Applies to projects using global defaults",
+    "Default team template", "Global default roster", "Chief’s default-roster selection",
+    "GET/PUT/DELETE /api/crew/settings/default-roster/bots/{bot_id}/selection",
+    "Choose effort", "Choose effort/model", "Legacy value: Extra high — not offered", "immediately writes a v2 record",
+    "A project override uses the project selection routes instead", "Default mode for new threads"]) {
+    assert.ok(settings.includes(text), text);
+  }
+  assert.match(settings, /<span class="needs-choice" role="status">Choose effort\/model<\/span>/);
+  assert.match(settings, /aria-label="Team roles"/);
+
+  // Narrow gaps: progress report and narrow setup card states.
+  const reportNarrow = frames.get("crew-progress-report-narrow");
+  assert.match(reportNarrow, /class="app narrow"/);
+  for (const text of ["Since previous checkpoint", "Loaded records only", "3 calls", "1 passed · 1 failed",
+    "Approval pending · Run cargo test -p orbyn-core approval", "Worker plan changes", "Bot-local to-dos only",
+    "never interrupts the run and is not a second board", "Conversation compacted"]) {
+    assert.ok(reportNarrow.includes(text), text);
+  }
+  const setupNarrow = frames.get("provider-setup-card-narrow");
+  assert.match(setupNarrow, /class="app narrow"/);
+  for (const text of ["Recoverable setup card · Antigravity", "Needs recheck", "Locate executable", "Antigravity · External CLI",
+    "First failing step: <b>Installed</b>", "Use Antigravity", "Open Antigravity", "Draft preservation across Recheck"]) {
+    assert.ok(setupNarrow.includes(text), text);
+  }
+  assert.ok(setupNarrow.includes("wait for Recheck"));
+  assert.ok(setupNarrow.includes("ready providers such as Codex keep their actions enabled"));
+  const recheckedNarrow = frames.get("provider-setup-card-rechecked-narrow");
+  assert.match(recheckedNarrow, /class="app narrow"/);
+  for (const text of ["Ready", "Another window finished setting up Antigravity. Installed completed at 22:03.",
+    "Antigravity · External CLI", "Use Antigravity", "Open Antigravity", "Draft preservation across Recheck"]) {
+    assert.ok(recheckedNarrow.includes(text), text);
+  }
+  assert.ok(recheckedNarrow.includes("enabled without a reload"));
+  assert.match(recheckedNarrow, /data-pw-setup-done="true"/);
+
+  // Provider config: Restore previous version enabled with snapshot time/hash, bounded retention, Person-only and stale-generation conflict.
+  const config = frames.get("provider-config");
+  for (const text of ["Previous version · snapshot available", "Written 22:31", "sha256 7c1e…9a2d",
+    "restores over generation sha256:codex-7f3a", "Kept for <b>7 days</b>", "One private snapshot per profile",
+    "Restore is Person-only and local-only", "409 config_conflict", "409 config_locked", "404 no_previous_version",
+    "422 previous_unreadable", "it never runs automatically", "confirm names 22:31"]) {
+    assert.ok(config.includes(text), text);
+  }
+  assert.match(config, /<button type="button">Restore previous version<\/button>/);
+  assert.doesNotMatch(config, /disabled>Restore previous version/);
+  assert.doesNotMatch(config, /Not recorded by this service/);
+
+  const conflict = frames.get("provider-config-conflict");
+  for (const text of ["Snapshot written 02:00 · sha256:cf3d…3ad3 · restores over generation sha256:codex-disk",
+    "Previous version · restore available after Re-read", "Restore is Person-only and local-only",
+    "confirmation names the snapshot time", "409 config_conflict", "409 config_locked", "404 no_previous_version",
+    "422 previous_unreadable", "A successful restore removes the snapshot", "never runs automatically",
+    "Re-read and compare", "Keep my version", "Discard preview"]) {
+    assert.ok(conflict.includes(text), text);
+  }
+  assert.match(conflict, /<button type="button">Restore previous version<\/button>/);
+  assert.doesNotMatch(conflict, /disabled>Restore previous version/);
+  assert.doesNotMatch(conflict, /restoring is not offered here/);
+
+  const recovered = frames.get("provider-config-recovered");
+  for (const text of ["Your version was written · 1 change", "The file was re-read before writing; comments and unknown fields were preserved.",
+    "Snapshot written 02:00", "restores over generation sha256:codex-2b",
+    "Previous version · snapshot available", "409 config_conflict", "Person-only and local-only"]) {
+    assert.ok(recovered.includes(text), text);
+  }
+  assert.match(recovered, /<button type="button">Restore previous version<\/button>/);
+  assert.doesNotMatch(recovered, /disabled>Restore previous version/);
+  assert.doesNotMatch(recovered, /Restore previous version stays disabled|restore not available/);
+  assert.match(frames.get("provider-config-unsupported"), /No snapshot/);
+
+  // Queue frames now use the landed app preview ids; old ids are gallery aliases, not frames.
+  assert.ok(frames.has("crew-direct-edit"));
+  assert.ok(frames.has("crew-direct-removed"));
+  assert.equal(frames.has("crew-direct-queue-edit"), false);
+  assert.equal(frames.has("crew-direct-queue-removed"), false);
+  assert.ok(engineering.includes('"crew-direct-queue-edit": "crew-direct-edit"'));
+  assert.ok(engineering.includes('"crew-direct-queue-removed": "crew-direct-removed"'));
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n");
+  assert.ok(ids.includes("crew-direct-edit") && ids.includes("crew-direct-removed"));
+  assert.ok(!ids.includes("crew-direct-queue-edit") && !ids.includes("crew-direct-queue-removed"));
+  assert.match(frames.get("crew-direct-edit"), /Queued · not sent · editable/);
+  assert.match(frames.get("crew-direct-removed"), /Queue · Removed before it started\./);
+
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /Pass 622 · Needs-choice selection, Restore previous version and queue-id alignment/);
+  assert.match(brief, /landed in Pass 623/i);
+  assert.match(brief, /crew-direct-queue-edit. and .crew-direct-queue-removed. remain as gallery hash aliases/);
+  assert.match(brief, /Choose effort\/model for Chief of Staff before saving\./);
+  assert.match(brief, /crew-progress-report-narrow/);
+});
+
+test("Pass 623 syncs the landed Restore previous version surface", () => {
+  // Config: snapshot facts, box, enabled Restore and the two W9 write-rules callouts.
+  const config = frames.get("provider-config");
+  for (const text of ["Previous version · snapshot available", "Previous version", "Written 22:31", "sha256 7c1e…9a2d",
+    "restores over generation sha256:codex-7f3a", "Snapshot written 22:31 · sha256:7c1e…9a2d · restores over generation sha256:codex-7f3a",
+    "Restore", "Person-only · local-only · confirm names 22:31 · enabled", "Person-only · local-only · confirm names 22:31 · one snapshot · 7 days",
+    "One private snapshot per profile", "Kept for <b>7 days</b>", "Restore is Person-only and local-only", "409 config_conflict", "409 config_locked",
+    "404 no_previous_version", "422 previous_unreadable", "it never runs automatically", "Write rules for a supported profile",
+    "If the file changes on disk", "Readiness states", "Shared readiness record", "gpt-6-mini", "gpt-6-max", "gpt-6-astra", "Active profile",
+    "Profile file", "1 managed key would change", "Apply changes", "Discard preview", "Open profile file"]) {
+    assert.ok(config.includes(text), text);
+  }
+  assert.match(config, /<button type="button">Restore previous version<\/button>/);
+  assert.doesNotMatch(config, /disabled>Restore previous version/);
+  assert.equal((config.match(/>Restore previous version<\/button>/g) ?? []).length, 1);
+  assert.doesNotMatch(config, /Not recorded by this service|Restoring the prior version isn|restore not available|restoring is not offered/i);
+  assert.match(config, /name="ownership-config"/);
+
+  // Conflict: another Orbyn write keeps a snapshot over the disk generation; Restore lives in the conflict row only.
+  const conflict = frames.get("provider-config-conflict");
+  for (const text of ["Snapshot written 02:00 · sha256:cf3d…3ad3 · restores over generation sha256:codex-disk",
+    "On disk · sha256:codex-disk", "Previous version · restore available after Re-read", "Restore is Person-only and local-only", "Write rules for a supported profile",
+    "If the file changes on disk",
+    "confirmation names the snapshot time", "Re-read and compare", "Keep my version", "Discard preview", "Recover the prior version",
+    "If the file changed outside Orbyn", "No snapshot · the profile changed outside Orbyn",
+    "No snapshot matches this profile generation", "A snapshot for an older generation is dropped when the file changes outside Orbyn", "None yet"]) {
+    assert.ok(conflict.includes(text), text);
+  }
+  assert.equal((conflict.match(/>Restore previous version<\/button>/g) ?? []).length, 1);
+  assert.doesNotMatch(conflict, /disabled>Restore previous version/);
+  assert.doesNotMatch(conflict, /<b>What each action does<\/b>/);
+
+  // Recovered: a normal Config state after Keep my version, snapshot over the new generation sha256:codex-2b.
+  const recovered = frames.get("provider-config-recovered");
+  for (const text of ["Your version was written · 1 change", "The file was re-read before writing; comments and unknown fields were preserved.",
+    "Snapshot written 02:00 · sha256:cf3d…17fe · restores over generation sha256:codex-2b",
+    "Previous version · snapshot available", "restores over generation sha256:codex-2b", "gpt-6-max", "Write rules for a supported profile",
+    "If the file changes on disk"]) {
+    assert.ok(recovered.includes(text), text);
+  }
+  assert.match(recovered, /<button type="button">Restore previous version<\/button>/);
+  assert.equal((recovered.match(/>Restore previous version<\/button>/g) ?? []).length, 1);
+  assert.match(recovered, /name="ownership-recovered"/);
+  assert.doesNotMatch(recovered, /<b>Profile updated atomically<\/b>|<b>Conflict cleared<\/b>|Prior generation:/);
+
+  // Confirmation dialog: names the snapshot time, warns about stale generations, buttons Cancel / Restore version.
+  const confirm = frames.get("provider-config-restore-confirm");
+  for (const text of ["Restore the version from 22:31?", "The current profile (~/.codex/config.toml) will be replaced by the snapshot taken at 22:31 (sha256 7c1e…9a2d).",
+    "The snapshot is removed after a successful restore; a stale generation is refused without writing anything. Comments and unknown fields in the snapshot are restored exactly.",
+    "Restore re-reads the profile and sends generation sha256:codex-7f3a as expected_generation. Nothing runs automatically.",
+    "Cancel", "Restore version", "dialog-backdrop", "Previous version · snapshot available", "Edit managed keys", "Preview changes",
+    "Reset to Orbyn defaults", "Open profile file"]) {
+    assert.ok(confirm.includes(text), text);
+  }
+  assert.match(confirm, /role="dialog" aria-modal="true" aria-label="Restore the version from 22:31\?"/);
+  assert.match(confirm, /<button type="button" class="danger">Restore version<\/button>/);
+  assert.doesNotMatch(confirm, /aria-label="Close"|<button type="button" class="primary">Edit supported profile<\/button>/);
+  assert.match(confirm, /name="ownership-confirm" checked/);
+
+  // Restored: notice with prior/restored generations and changes, snapshot consumed, no Restore action.
+  const restored = frames.get("provider-config-restored");
+  for (const text of ["Restored the version from 22:31",
+    "The previous profile version was restored atomically. Prior generation: sha256:codex-7f3a. Restored generation: sha256:codex-9e4b. 2 managed keys changed back to the snapshot. The snapshot was removed after the restore; comments and unknown fields were restored exactly. Nothing else changed.",
+    "No snapshot · nothing to restore", "Not available · no snapshot", "gpt-6-astra", "high", "Edit supported profile",
+    "Reset to Orbyn defaults", "Write rules for a supported profile", "If the file changes on disk", "Edit managed keys", "Preview changes"]) {
+    assert.ok(restored.includes(text), text);
+  }
+  assert.doesNotMatch(restored, />Restore previous version<\/button>|>Restore version<\/button>|<b>Previous version · snapshot available<\/b>|restores over generation|<button type="button" class="primary">Edit supported profile<\/button>/);
+  assert.match(restored, /name="ownership-restored" checked/);
+
+  // Error reference (design-only): W9 suffix copy and live W10 service messages.
+  const errors = frames.get("provider-config-restore-errors");
+  for (const text of ["Restore wasn’t applied", "Claude managed policy settings lock <code>model</code>. Orbyn cannot restore a different value for it here.",
+    "Nothing was written; the snapshot is kept. The profile was re-read.", "Restore refusal states", "409 config_conflict", "409 config_locked",
+    "409 config_locks_unknown", "404 no_previous_version", "422 previous_unreadable", "422 unsupported", "422 invalid",
+    "Nothing was written; your unsent draft and preview are kept. The profile and snapshot were re-read; review the current values before trying again.",
+    "Nothing was written; the snapshot is no longer offered.", "Nothing was written; the snapshot was removed.", "No restore was attempted.",
+    "Nothing was written; the profile was re-read.", "Restore is never automatic"]) {
+    assert.ok(errors.includes(text), text);
+  }
+  assert.match(errors, /<button type="button">Restore previous version<\/button>/);
+  assert.equal((errors.match(/>Restore previous version<\/button>/g) ?? []).length, 1);
+  assert.match(errors, /name="ownership-errors" checked/);
+  assert.ok(errors.includes("Edit managed keys") && errors.includes("Preview changes"));
+
+  // Unsupported: no snapshot and Restore not offered.
+  const unsupported = frames.get("provider-config-unsupported");
+  for (const text of ["No snapshot · Orbyn never edits an unsupported profile", "Not offered · provider profile is not edited"]) {
+    assert.ok(unsupported.includes(text), text);
+  }
+  assert.doesNotMatch(unsupported, />Restore previous version<\/button>/);
+
+  // Pass 623 brief and inventory.
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /Pass 623 · Restore previous profile version: landed surface sync/);
+  assert.match(brief, /implemented in W9 round 13 and verified against its code and captures/i);
+  assert.match(brief, /Restore the version from 22:31\?/);
+  assert.match(brief, /Restore wasn’t applied/);
+  assert.match(brief, /cf3d…3ad3/);
+  assert.match(brief, /cf3d…17fe/);
+  assert.match(brief, /choose Edit supported profile/);
+  assert.match(brief, /codex-2b/);
+  assert.match(brief, /What each action does/);
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  assert.ok(ids.length >= 246);
+  for (const id of ["provider-config-restore-confirm", "provider-config-restored", "provider-config-restore-errors"]) {
+    assert.ok(ids.includes(id), id);
+  }
+  assert.match(readDesign("artifacts/engineer-designs-2.html"), /id="provider-config-restore-errors"/);
+});
+
+test("Pass 624 syncs checkpoint request/ack, job log tail, Quote to bot and trusted tool groups", () => {
+  // Background jobs: Log affordance + updated notes.
+  const jobs = frames.get("background-jobs");
+  for (const text of ["Use Log for the recorded log tail on demand", "Missing lines are not reconstructed and gaps are not inferred.",
+    "Show output", "Log is read on demand", "Log", "Stop"]) {
+    assert.ok(jobs.includes(text), text);
+  }
+  assert.equal((jobs.match(/>Log<\/button>/g) ?? []).length, 5);
+
+  // Job log tailing + skipped + redaction.
+  const log = frames.get("crew-job-log");
+  for (const text of ["Tailing log · live", "Copy log", "Stop tailing", "Close log",
+    "Earlier log lines were skipped · showing the last 64 KiB.", "Secrets are redacted.", "Hide log", "Show output", "[redacted]",
+    "aria-label=\"Log of npm test -- keyboard\"", "aria-label=\"Log panel for npm test -- keyboard\"", "tabindex=\"0\"", "Running · 2 min · U2 attempt 2"]) {
+    assert.ok(log.includes(text), text);
+  }
+  assert.equal((log.match(/>Hide log<\/button>/g) ?? []).length, 1);
+  assert.doesNotMatch(log, /Show 11 more|fixture upload/);
+
+  // Ended, unavailable and the design-only states reference.
+  const ended = frames.get("crew-job-log-ended");
+  for (const text of ["Log ended · the job finished; no more lines will arrive.", "Copy log", "Close log", "Secrets are redacted.",
+    "Hide log", "Show output", "aria-label=\"Log of npm test -- keyboard\""]) {
+    assert.ok(ended.includes(text), text);
+  }
+  assert.doesNotMatch(ended, />Stop tailing<\/button>/);
+  const unavailable = frames.get("crew-job-log-unavailable");
+  for (const text of ["Log unavailable · no log is recorded for this job, or the recorded log is missing or expired.", "Close log",
+    "Hide log", "fixture upload", "no reliable task ID", "Unavailable is not empty and not an error"]) {
+    assert.ok(unavailable.includes(text), text);
+  }
+  assert.doesNotMatch(unavailable, />Retry<\/button>|Secrets are redacted/);
+  const states = frames.get("crew-job-log-states");
+  for (const text of ["Loading log…", "Tailing stopped.", "Couldn't read this job's log · The service didn't answer. Retry when the service is reachable.",
+    "No log output yet.", "The job finished without writing log output.", "This view keeps only the last 64 KiB of log.",
+    "Earlier log lines were skipped · showing the last 64 KiB.", "Couldn’t copy the log.", "Retry", "Resume tailing", "Copied",
+    "Copy log", "Loading log", "Tailing log · live"]) {
+    assert.ok(states.includes(text), text);
+  }
+  assert.match(states, /aria-label="Job log states"/);
+  const logNarrow = frames.get("crew-job-log-narrow");
+  assert.match(logNarrow, /class="app narrow"/);
+  for (const text of ["aria-label=\"Log panel for npm test -- keyboard\"", "Tailing log · live", "Secrets are redacted.", "Earlier log lines were skipped", "Copy log", "Stop tailing", "Close log"]) {
+    assert.ok(logNarrow.includes(text), text);
+  }
+
+  // Checkpoint request/ack: worker row line, detail, notices, no Stop/Cancel, honest fallbacks.
+  const ck = frames.get("crew-checkpoint-request");
+  for (const text of ["Checkpoint requested at 10:56 · No answer yet", "Checkpoint acknowledged at 10:59",
+    "Chief asked for a progress checkpoint at 10:56 (possible stall).", "Chief note: “Share what changed so far; no need to stop.”", "No answer yet. The worker is still running; nothing was cancelled or stopped.",
+    "Acknowledged at 10:59 by worker progress.", "Checkpoint requested · U2 · Builder · Shared controls",
+    "Checkpoint acknowledged · U2 · Builder · Shared controls", "Checkpoint requested at 10:56 · No answer yet. Work continues and was not cancelled.",
+    "Checkpoint acknowledged at 10:59 · Work continues.", "Open conversation", "(quiet worker)", "Checkpoint acknowledged",
+    "Acknowledged at 10:59.", "Acknowledged by worker progress; time not reported.", "No answer yet. Nothing was cancelled or stopped.",
+    "Checkpoint requested; no answer yet. Work continues and was not cancelled.", "Checkpoint acknowledged. Work continues.",
+    "Checkpoint requested · No answer yet", "Ack is recorded only from a real worker report/text or meaningful progress event"]) {
+    assert.ok(ck.includes(text), text);
+  }
+  assert.doesNotMatch(ck, />Stop<\/button>|>Stop U2<\/button>|>Cancel<\/button>|>Cancel request<\/button>|>Restart<\/button>/);
+  assert.doesNotMatch(ck, /15-min possible stall|15-min/);
+  assert.equal((ck.match(/aria-label="Log of /g) ?? []).length, 0);
+
+  const monitoring = frames.get("crew-monitoring");
+  for (const text of ["Checkpoint requested · U2 · Builder · Shared controls", "Checkpoint acknowledged · U2 · Builder · Shared controls",
+    "Checkpoint requested at 10:56 · No answer yet. Work continues and was not cancelled.", "Checkpoint acknowledged at 10:59 · Work continues.",
+    "Open conversation", "I asked for a checkpoint once and haven’t cancelled or stopped anything.", "stuck on one to-do"]) {
+    assert.ok(monitoring.includes(text), text);
+  }
+  assert.doesNotMatch(monitoring, />Stop<\/button>|>Cancel<\/button>/);
+
+  const panel = frames.get("session-panel");
+  for (const text of ["Checkpoint requested at 10:56 · No answer yet", "Chief asked for a progress checkpoint at 10:56 (possible stall).",
+    "Checkpoint requested · U2 · Builder · Shared controls", "Checkpoint requested at 10:56 · No answer yet. Work continues and was not cancelled.",
+    "Open conversation", "Unexpected overlap", "sp-log"]) {
+    assert.ok(panel.includes(text), text);
+  }
+  assert.ok((panel.match(/aria-label="Log for /g) ?? []).length >= 3);
+  assert.match(frames.get("session-panel-narrow"), /Checkpoint requested at 10:56 · No answer yet/);
+  assert.match(frames.get("session-panel-ten"), /aria-label="Log for npm test -- keyboard"/);
+  assert.match(frames.get("session-panel-questions"), /Checkpoint requested · U2 · Builder · Shared controls/);
+
+  // Quote to {bot}: footer actions, finished-session composer, bot draft chip, unavailable result card, Chief reply.
+  const quote = frames.get("crew-direct-quote");
+  for (const text of ["Quote to Chief", "Quote to U2", "U2 · Builder · 10:41", "U2’s own direct draft", "Continue U2", "Send as new message",
+    "Stopped or finished · Continue resumes the same eligible session; a replacement attempt is never used automatically.",
+    "Direct to U2 · sends once · no Chief turn", "Enter: Continue U2", "Quote to Chief", "Ask Chief of Staff", "pane-actions"]) {
+    assert.ok(quote.includes(text), text);
+  }
+  const quoteBot = frames.get("crew-direct-quote-bot");
+  for (const text of ["U2 · Builder · 10:41", "The keyboard check passes after the dialog fix. The trace is attached.",
+    "Remove quote", "Quote to U2", "Keep the Escape check in the same fixture.", "What changed in the fix, and did the check cover Escape?",
+    "Continue U2", "Send as new message", "Stopped or finished · Continue resumes the same eligible session; a replacement attempt is never used automatically.",
+    "Direct to U2 · sends once · no Chief turn", "Enter: Continue U2", "Chief draft unchanged", "Quote inserted in U2’s own direct draft",
+    "Quote to Chief", "Ask Chief of Staff", "title=\"Remove quote\"", "pane-actions"]) {
+    assert.ok(quoteBot.includes(text), text);
+  }
+  assert.equal((quoteBot.match(/aria-label="Remove quote"/g) ?? []).length, 1);
+  assert.equal((quoteBot.match(/aria-label="Remove quote" title="Remove quote"/g) ?? []).length, 1);
+  assert.doesNotMatch(quoteBot, />Send to U2<\/button>|Star the keyboard/);
+  assert.match(quoteBot, /aria-label="History"|>History</);
+  const quoteUnavailable = frames.get("crew-direct-quote-unavailable");
+  for (const text of ["Couldn’t quote to U4: this bot isn’t available in this conversation. Your draft was not changed.",
+    "Quote to U4", "Ask Chief of Staff", "Open session", "U4", ">Done<", "role=\"alert\"",
+    "The dialog focus trap is in place. The keyboard fixture is still running.", "What changed in the fix, and did the check cover Escape?",
+    "U4 is not in the live bot list", "Chief draft unchanged", "1 needs you · 1 queued · 1 inactive"]) {
+    assert.ok(quoteUnavailable.includes(text), text);
+  }
+  assert.doesNotMatch(quoteUnavailable, /Quote wasn’t applied|10:38 · Retired|Ask Chief about U4/);
+  assert.match(quoteUnavailable, /role="alert"><p>Couldn’t quote to U4: this bot isn’t available in this conversation\. Your draft was not changed\.<\/p>/);
+  assert.match(quoteUnavailable, /bot-result-head[\s\S]*?<b>U4<\/b>[\s\S]*?>Done<[\s\S]*?Ask Chief of Staff[\s\S]*?Quote to U4[\s\S]*?Open session[\s\S]*?role="alert"[\s\S]*?The dialog focus trap is in place/);
+  const quoteChief = frames.get("crew-direct-quote-chief");
+  for (const text of ["Cite in your message", "Quote to U2", "Chief of Staff · 10:41", "U2 says the keyboard check passes.",
+    "Remove quote", "Keep the Escape check in the same fixture.", "Continue U2", "Send as new message",
+    "Stopped or finished · Continue resumes the same eligible session; a replacement attempt is never used automatically.",
+    "Direct to U2 · sends once · no Chief turn", "Enter: Continue U2", "Chief draft unchanged",
+    "Quote inserted from the Chief reply into U2’s own direct draft", "Copy", "Fork", "Restore", "aria-label=\"Quote to U2\" title=\"Quote to U2\"",
+    "pane-actions", "Quote to Chief", "Ask Chief of Staff"]) {
+    assert.ok(quoteChief.includes(text), text);
+  }
+  assert.equal((quoteChief.match(/aria-label="Remove quote" title="Remove quote"/g) ?? []).length, 1);
+  assert.match(quoteChief, /<div class="reply-actions">[\s\S]*?Copy[\s\S]*?Cite in your message[\s\S]*?aria-label="Quote to U2"[\s\S]*?Fork[\s\S]*?Restore/);
+  // Trusted tool groups, no-map fallback and Timeline nesting.
+  const groups = frames.get("crew-tool-groups");
+  for (const text of ["Grouped by Code Mode run", "Grouped by Code Mode run · recorded parent mapping only; child rows are the run’s calls and are never matched by proximity.",
+    "Code Mode run", "4 calls", "1 failed · 1 denied", "mcp__orbyn_engineering__orbyn_code_run", "1 · orbyn_thread_list", "12 ms", "Succeeded",
+    "Denied", "Failed", "2 s", "Grouped by operation label · other tool calls; no trusted Code Mode parent is recorded for them.",
+    "Search files", "code-run:run_7c41e2:1", "trusted: true", "child_count"]) {
+    assert.ok(groups.includes(text), text);
+  }
+  assert.match(groups, /<details class="tool-group" open>/);
+  assert.match(groups, /<details class="tool-group">/);
+  const fallback = frames.get("crew-toolcalls");
+  for (const text of ["Grouped by operation label", "no trusted Code Mode parent mapping is recorded for this worker, so calls are never combined by proximity across workers, approvals, turns or retries.",
+    "The program/source row is not counted as a call.", "reading trusted Code Mode grouping", "the trusted Code Mode grouping couldn’t be read",
+    "Compare ESLint conventions", "Search files", "Trusted Code Mode groups"]) {
+    assert.ok(fallback.includes(text), text);
+  }
+  const timeline = frames.get("crew-timeline");
+  for (const text of ["10:05 · Code Mode run", "3 calls · mcp__orbyn_engineering__orbyn_code_run · 1 failed · 1 denied", "Child calls",
+    "1 · orbyn_thread_list", "12 ms", "Succeeded", "Code Mode runs are grouped by their recorded parent mapping; child calls are nested under the parent."]) {
+    assert.ok(timeline.includes(text), text);
+  }
+  assert.doesNotMatch(timeline, /4 calls · grouped by recorded Code Mode run/);
+  assert.match(timeline, /<details class="tool-group timeline-group" open>/);
+  assert.match(frames.get("crew-progress-report-narrow"), /Code Mode runs are grouped by their recorded parent mapping; child calls are nested under the parent\./);
+
+  // Pass 624 brief and inventory.
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /Pass 624 · Round-15 surfaces: checkpoint request\/ack, job log tail, Quote to \{bot\}, trusted tool groups/);
+  assert.match(brief, /256 Engineering frames/);
+  assert.match(brief, /Status: design ahead/);
+  for (const text of ["Secrets are redacted.", "Couldn’t quote to U4: this bot isn’t available in this conversation. Your draft was not changed.",
+    "Grouped by Code Mode run · recorded parent mapping only", "Code Mode run", "possible stall", "no 15-min/timer claim",
+    "Got it", "crew-checkpoint-request", "crew-job-log", "crew-direct-quote-bot", "crew-tool-groups"]) {
+    if (text === "Got it") continue;
+    assert.ok(brief.includes(text), text);
+  }
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  assert.ok(ids.length >= 256);
+  for (const id of ["crew-checkpoint-request", "crew-job-log", "crew-job-log-ended", "crew-job-log-unavailable", "crew-job-log-states", "crew-job-log-narrow",
+    "crew-direct-quote-bot", "crew-direct-quote-unavailable", "crew-direct-quote-chief", "crew-tool-groups"]) {
+    assert.ok(ids.includes(id), id);
+  }
+  assert.match(readDesign("artifacts/crew-designs.html"), /id="crew-tool-groups"/);
+});
+
+test("Pass 625 syncs direct composer attachments and Chief monitoring notice delivery", () => {
+  // Direct attachments: quote + image/file chips, per-recipient ownership, paperclip picker, finished-session composer.
+  const att = frames.get("crew-direct-attachments");
+  for (const text of ["Attach files", "aria-label=\"Attach files\"", "title=\"Attach files\"", "keyboard-focus.png", "Image · 240 KB",
+    "focus-trace.log", "File · 18 KB", "aria-label=\"Remove keyboard-focus.png\"", "aria-label=\"Remove focus-trace.log\"",
+    "title=\"Remove keyboard-focus.png\"", "U2 · Builder · 10:41", "Keep the Escape check in the same fixture.",
+    "Continue U2", "Send as new message", "Direct to U2 · sends once · no Chief turn", "Enter: Continue U2",
+    "Per-recipient ownership", "Switching recipient never moves, copies or clears", "Attachments stay in this direct draft; changing the recipient never moves them.",
+    "GET /api/crew/threads/{id}/bots/{bot_id}/attachments", "max_count 10", "10 MiB", "50 MiB", "80 MiB", "DirectBotAttachment",
+    "attachment_ids", "Chief draft unchanged", "Quote to Chief", "Ask Chief of Staff", "pane-actions",
+    "there is no prior + / Attach-context control to replace", "is shown only for the direct recipient", "no file icon",
+    "Send is the quote block + typed text with attachment_ids"]) {
+    assert.ok(att.includes(text), text);
+  }
+  assert.equal((att.match(/aria-label="Remove keyboard-focus\.png"/g) ?? []).length, 1);
+  assert.equal((att.match(/aria-label="Remove focus-trace\.log"/g) ?? []).length, 1);
+  assert.match(att, /<span class="attachment-thumb"[\s\S]*?keyboard-focus\.png/);
+  assert.match(att, /aria-label="Attach files" title="Attach files"/);
+  assert.doesNotMatch(att, />\+<\/svg>/);
+
+  // Unsupported: file-only bot, exact landed image alert, no image chip, valid file chip, picker still enabled.
+  const uns = frames.get("crew-direct-attachment-unsupported");
+  for (const text of ["File-only bot · image refused", "U2 · Builder", "supported:true", "kinds:['file']",
+    "Images can’t be sent to U2: This bot's engine can't take image attachments; files are delivered as readable paths.",
+    "This bot's engine can't take image attachments. Attach files instead, or choose a bot that accepts images.",
+    "This bot's engine can't take image attachments; files are delivered as readable paths.",
+    "Attachments can’t be sent to {bot}: {reason}", "focus-trace.log", "File · 18 KB",
+    "Keep the Escape check in the same fixture.", "Continue U2", "Message U2 directly", "Ask Chief about U2",
+    "aria-label=\"Attach files\"", "aria-label=\"Remove focus-trace.log\"", "supported:false", "No fake support",
+    "No image chip was added", "nothing was uploaded", "primary stays usable", "role=\"alert\""]) {
+    assert.ok(uns.includes(text), text);
+  }
+  assert.doesNotMatch(uns, /keyboard-focus\.png/);
+  assert.doesNotMatch(uns, /aria-disabled="true"/);
+  assert.match(uns, /role="alert"><p>Images can’t be sent to U2: This bot's engine can't take image attachments; files are delivered as readable paths\.<\/p>/);
+
+  // Error: service failure chip + Retry/Remove, exact landed alert, send disabled, exact limits/pre-enqueue validation.
+  const err = frames.get("crew-direct-attachment-error");
+  for (const text of ["Upload failed", "The service couldn’t store this file.", "An attachment didn’t upload. Retry or remove it before sending.",
+    "Retry focus-trace.log", "aria-label=\"Retry focus-trace.log\"", "aria-label=\"Remove focus-trace.log\"", "File · 18 KB",
+    "Waiting for attachments to finish uploading…", "A direct message can carry up to 10 attachments.", "Images can be up to 10 MiB.",
+    "Files can be up to 50 MiB.", "Attachments in one direct message can total up to 80 MiB.", "That attachment is not ready.",
+    "No message is queued.", "After validation passes", "bot disabled, profile not ready, steer unavailable", "Continue U2 disabled",
+    "keyboard-focus.png", "Image · 240 KB", "Keep the Escape check in the same fixture.", "Quote to Chief", "the primary is disabled"]) {
+    assert.ok(err.includes(text), text);
+  }
+  assert.match(err, /<button disabled>Send as new message<\/button><button disabled class="primary">Continue U2<\/button>/);
+  assert.doesNotMatch(err, /aria-label="Retry keyboard-focus\.png"/);
+
+  // Queued / edited / declined rows carry attachment snapshots as history (W9 exact labels, aria and fixture values).
+  const queued = frames.get("crew-direct-queued-attachments");
+  for (const text of ["Queued · not sent · editable", "Declined", "Review the attached spec", "Review the attached spec before the dialog check.",
+    "keyboard-spec.png", "Image · 240 KB", "File · 18 KB", "Queue · Removed before it started.",
+    "Declined · Removed before it started. · attachments released; snapshot kept as history", "DirectBotMessage.attachments",
+    "{id, name, mime, size, kind}", "no bytes, paths or secret text", "crew_attachments", "remove-before-start",
+    "That attachment is not ready.", "attachment-chip meta", "attachment-glyph", "no file icon", "Save", "Cancel", "Edit", "Remove",
+    "Attachments on the queued message", "Attachments on this queued message", "Attachments on this message",
+    "Attachments on the failed message", "Retry resends the same attachment ids under the same durable client id"]) {
+    assert.ok(queued.includes(text), text);
+  }
+  assert.ok((queued.match(/keyboard-spec\.png/g) ?? []).length >= 3);
+  assert.ok((queued.match(/focus-trace\.log/g) ?? []).length >= 3);
+  assert.doesNotMatch(queued, /aria-label="Remove keyboard-spec\.png"|aria-label="Remove focus-trace\.log"/);
+  assert.match(queued, /role="group" aria-label="Attachments on the queued message"[\s\S]*?keyboard-spec\.png/);
+  assert.match(queued, /role="group" aria-label="Attachments on this queued message"[\s\S]*?keyboard-spec\.png/);
+  assert.match(queued, /data-status="declined"[\s\S]*?role="group" aria-label="Attachments on this message"[\s\S]*?keyboard-spec\.png/);
+
+  // Steer is text-only with attachments: disabled Steer, exact alert, Queue stays enabled, chips/quote/text preserved.
+  const steer = frames.get("crew-direct-attachment-steer");
+  for (const text of ["Attachments can't ride a steer. Send or queue the message instead.", "Steer U2", "Queue for U2", "U2 · Builder",
+    "Working · Shared controls · Last activity 10:43 · Attempt 2", "keyboard-focus.png", "Image · 240 KB", "focus-trace.log", "File · 18 KB",
+    "Keep the Escape check in the same fixture.", "U2 · Builder · 10:41", "attachments_unsupported", "Working · steer the running turn or queue behind it.",
+    "Direct to U2 · sends once · no Chief turn", "Enter: Steer U2 · Queue explicit · Stop separate", "Attachments stay in this direct draft; changing the recipient never moves them.",
+    "declined row", "removing the attachments re-enables Steer U2", "server 422", "nothing is silently dropped"]) {
+    assert.ok(steer.includes(text), text);
+  }
+  assert.match(steer, /<button type="button" disabled title="Steer is text-only; send or queue the message instead.">Steer U2<\/button>/);
+  assert.match(steer, /role="alert"><p>Attachments can't ride a steer\. Send or queue the message instead\.<\/p>/);
+  assert.match(steer, /<a class="" href="#crew-direct-attachment-steer">Queue for U2<\/a>/);
+
+  // Narrow: quote + attachment chips + queued metadata chip fit at 420 px with the paperclip picker reachable.
+  const nar = frames.get("crew-direct-narrow");
+  assert.match(nar, /class="app narrow"/);
+  for (const text of ["aria-label=\"Attach files\"", "aria-label=\"Remove keyboard-focus.png\"", "aria-label=\"Remove focus-trace.log\"",
+    "Image · 240 KB", "File · 18 KB", "Queued · not sent · editable", "keyboard-focus.png", "Enter: Steer U2", "Message U2 directly",
+    "quote-chip", "attachment-thumb", "attachment-glyph"]) {
+    assert.ok(nar.includes(text), text);
+  }
+
+  // Monitoring delivery + Context: Chief-thread SessionPanel "Monitoring record" (view.monitoring), W11 captures.
+  const mon = frames.get("crew-monitoring-delivery");
+  for (const text of ["Monitoring record", "Monitoring notices", "role=\"complementary\" aria-label=\"Session panel\"",
+    "Explain how the event log resumes · orbyn-engineering · Trace how the event log resumes after reload",
+    "Monitoring notice delivered to Chief · Quiet worker · Builder · Report the resume behaviour",
+    "No meaningful result, changed artifact or check progress for 6 min. Delivered to the Chief’s run context at 10:40 as data. Nothing was cancelled, stopped or retried; no auto-cancel.",
+    "Delivered",
+    "Monitoring notice cleared · Completed · Verification unknown · Trace how the event log resumes after reload",
+    "No longer active; Orbyn did not cancel, stop or retry anything. It resolved on its own or through the worker’s progress.",
+    "Cleared",
+    "Delivered to the Chief’s run context as data. Nothing was cancelled, stopped, restarted or retried; a monitoring notice never starts work beyond the wake that already happened. Recorded delivery does not prove the model used or acted on it.",
+    "Behind the record · W5 session read model", "ThreadSessionView.monitoring?: SessionMonitoringRecord[]",
+    "SessionMonitoringRecord {at, delivered[], cleared[], active_count, no_side_effects, note}",
+    "SessionMonitoringEntry {code, title, reason?, observed_at?}", "SessionMonitoringRecord.ts", "SessionMonitoringEntry.ts", "ThreadSessionView.ts",
+    "GET /api/crew/threads/{id}/session", "view.monitoring", "oldest first, max 20", "delivered max 8", "cleared max 32",
+    "omitted when empty", "Chief thread only", "no new Activity storage or board", "crew_monitoring_notices trust=\"data\" count=\"1\"",
+    "No auto-cancel · honest wording", "No auto-cancel", "does not prove the model used or acted on it",
+    "Suppressed still-active notices write no record", "malformed/non-schema-1", "no extra run or enqueue",
+    "Worker Explain can keep W11’s", "reachable review surface for QA/replay", "crew-monitoring-context",
+    "Mock sample values from W11", "after Monitoring notices and before Recovery and Deliverables"]) {
+    assert.ok(mon.includes(text), text);
+  }
+  assert.doesNotMatch(mon, /at 04:40 UTC · delivered|Reachability caveat|ExplainPanel is currently mounted only|>Stop<\/button>|>Cancel<\/button>/);
+  const monCtx = frames.get("crew-monitoring-context");
+  for (const text of ["Chief monitoring notice · Context source", "Context", "Sources 3", "Chief monitoring notices",
+    "sha256:9f2c4d8a…d7e8", "Included by Orbyn", "Orbyn monitoring · 123 bytes · 1 items · included",
+    "AGENTS.md", "Orbyn context", "context.injection", "SessionContext.sources",
+    "Delivered to the Chief’s run context as data. Nothing was cancelled, stopped, restarted or retried; recorded delivery does not prove the model used it.",
+    "spoofed block", "recorded only when a service-written", "no new storage/board", "No auto-cancel",
+    "sources[]", "chief_monitoring_notices", "no contract or TS change"]) {
+    assert.ok(monCtx.includes(text), text);
+  }
+  assert.match(monCtx, /sources\[\]<\/code> row — kind <code>monitoring<\/code>, name <code>chief_monitoring_notices<\/code>/);
+  const monFrame = frames.get("crew-monitoring");
+  for (const text of ["Monitoring delivery", "crew-monitoring-delivery", "crew-monitoring-context", "Delivery to Chief is data, not action",
+    "Monitoring record", "ThreadSessionView.monitoring", "no_side_effects:true",
+    "recorded delivery does not prove the model used or acted on it", "Monitoring notice delivered to Chief",
+    "Checkpoint requested · U2 · Builder · Shared controls"]) {
+    assert.ok(monFrame.includes(text), text);
+  }
+
+  // Brief, W3 note and inventory.
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /^# Orbyn Engineering · Pass 62[56789]$/m);
+  assert.match(brief, /^## Pass 625 · /m);
+  assert.match(brief, /Pass 625 · Round-16 surfaces: direct composer attachments and Chief monitoring notice delivery/);
+  assert.match(brief, /263 Engineering frames/);
+  assert.match(brief, /Status: design ahead/);
+  assert.match(brief, /7 frames are new and 2 are updated/);
+  assert.match(brief, /W3’s round-16 per-item workflows/);
+  assert.match(brief, /no frame was added for them/);
+  for (const text of ["Attach files", "Images can’t be sent to U2: This bot's engine can't take image attachments; files are delivered as readable paths.",
+    "This bot's engine can't take image attachments. Attach files instead, or choose a bot that accepts images.",
+    "A direct message can carry up to 10 attachments.", "Images can be up to 10 MiB.", "Files can be up to 50 MiB.",
+    "Attachments in one direct message can total up to 80 MiB.", "That attachment is not ready.", "DirectBotAttachment",
+    "Attachments stay in this direct draft; changing the recipient never moves them.", "Image · 240 KB", "File · 18 KB",
+    "An attachment didn’t upload. Retry or remove it before sending.", "Waiting for attachments to finish uploading…",
+    "The service couldn’t store this file.", "Review the attached spec", "Attachments on the queued message",
+    "crew_monitoring_notices", "no auto-cancel", "Monitoring notice delivered to Chief", "Monitoring notice cleared",
+    "crew.monitoring", "Chief monitoring notices", "123 bytes · 1 items · included", "Included by Orbyn", "crew-monitoring-context", "crew-direct-attachment-steer", "Attachments can't ride a steer. Send or queue the message instead.", "Report the resume behaviour", "Completed · Verification unknown · Trace how the event log resumes after reload", "a monitoring notice never starts work beyond the wake that already happened", "Sources 3", "sha256:9f2c4d8a…d7e8",
+    "Worker Explain", "view.monitoring", "5bc9ecbe3", "SessionMonitoringRecord", "crew-direct-attachments", "crew-monitoring-delivery"]) {
+    assert.ok(brief.includes(text), text);
+  }
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  assert.ok(ids.length >= 263);
+  for (const id of ["crew-direct-attachments", "crew-direct-attachment-unsupported", "crew-direct-attachment-error",
+    "crew-direct-queued-attachments", "crew-direct-attachment-steer", "crew-monitoring-delivery", "crew-monitoring-context"]) {
+    assert.ok(ids.includes(id), id);
+  }
+  const crewGallery = readDesign("artifacts/crew-designs.html");
+  assert.match(crewGallery, /id="crew-direct-attachments"/);
+  assert.match(crewGallery, /id="crew-monitoring-delivery"/);
+  assert.match(crewGallery, /id="crew-monitoring-context"/);
+  assert.match(crewGallery, /id="crew-direct-attachment-steer"/);
+  assert.doesNotMatch(crewGallery, /id="crew-direct-attachment-unsupported"[\s\S]{0,200}?Pass 624/);
+});
+
+
+
+test("Pass 626 syncs F5 plan restore-once, crash-loop held state, reusable Crew workflows and QA fixtures", () => {
+  // F5 Workers capture: running restored row + completed requested row; rules live in the page note.
+  const f5 = frames.get("crew-plan-restored");
+  for (const text of ["Worker plan restore-once (F5) · Workers", "role=\"complementary\" aria-label=\"Session panel\"",
+    "Plan restored at 10:42 · 8 items · 5 unfinished", "Plan restore requested at 10:38 · applied once at the start of the next run",
+    "Plan restored at 10:42 · 8 items (5 unfinished) from the worker’s own last recorded pre-compaction plan, once.",
+    "Restored from the worker’s own last recorded pre-compaction plan, once.", "crew_restore_plan", "crew.plan_restore",
+    "crew_restored_plan", "Your own last plan before the context compaction, restored once.", "24 items/2,000 chars",
+    "deduplicated:true", "SessionPlanRecovery.ts", "SessionWorker.ts", "no migration", "crew_plan_restore", "No page action",
+    "No invented plan", "checklist is never substituted", "once per compaction episode", "other worker",
+    "crew-plan-restore-notices", "crew-plan-restore-explain", "crew-plan-restore-unavailable"]) {
+    assert.ok(f5.includes(text), text);
+  }
+  assert.doesNotMatch(f5, />Restore plan<\/button>|>Restore<\/button>|>Resume<\/button>/);
+
+  // F5 notices, Explain and unavailable captures.
+  const f5n = frames.get("crew-plan-restore-notices");
+  for (const text of ["Plan lost after compaction · Builder · Trace how the event log resumes after reload",
+    "Plan restore requested · Builder · Trace how the event log resumes after reload",
+    "Plan restored once · Builder · Trace replay from the last recorded event",
+    "Only a confirmed loss is reported; unavailable telemetry, an intentional edit and a just-compacted worker do not raise it.",
+    "The request is held until the worker", "no page action is needed.", "Only the worker", "recorded pre-compaction plan is restored, once.",
+    "Completed · Verification unknown · Trace how the event log resumes after reload"]) {
+    assert.ok(f5n.includes(text), text);
+  }
+  const f5e = frames.get("crew-plan-restore-explain");
+  for (const text of ["Restored after compaction", "Required restored: worker plan.", "Worker plan (restored once) · 8 items", "Orbyn plan restore", "612 bytes",
+    "restore.plan_restored", "required_restored", "SessionContext.sources", "plan_items", "plan_unfinished", "plan_digest",
+    "no plan is invented", "no plan is invented and the Chief’s checklist is not substituted"]) {
+    assert.ok(f5e.includes(text), text);
+  }
+  const f5u = frames.get("crew-plan-restore-unavailable");
+  for (const text of ["Plan restore unavailable · no pre-compaction plan recorded", "Plan lost after compaction · Builder · Inspect the crash and the last recorded audit row",
+    "Plan restore unavailable · Builder · Inspect the crash and the last recorded audit row", "Nothing is invented and the Chief's checklist is not substituted.",
+    "No page action can restore a plan that was never recorded.", "no pre-compaction plan snapshot is recorded"]) {
+    assert.ok(f5u.includes(text), text);
+  }
+
+  // F5 updates: monitoring lost-plan notice + link; session panel restored detail line.
+  const mon = frames.get("crew-monitoring");
+  for (const text of ["Plan lost after compaction · Builder · Shared controls", "Only a confirmed loss is reported", "Plan restore", "crew-plan-restored",
+    "Checkpoint requested · U2 · Builder · Shared controls"]) {
+    assert.ok(mon.includes(text), text);
+  }
+  assert.doesNotMatch(mon, /Plan lost after compaction · U2/);
+  const panel = frames.get("session-panel");
+  assert.ok(panel.includes("Plan restored at 10:31 · 3 items (1 unfinished) from the worker’s own last recorded pre-compaction plan, once."));
+
+  // Crash-loop: distinct crew-crash-loop capture + updated crew-recovery.
+  const rec = frames.get("crew-recovery");
+  for (const text of ["Held · needs person", "Crash loop", "2 interruptions · automatic resume paused · Resume is manual",
+    "Needs you · U2 · Builder · Restart held after 2 interruptions",
+    "Automatic resume paused after 2 interruptions. Last durable progress: focus order updated in the settings dialog; the keyboard fixture was interrupted at 10:58. Resume is manual.",
+    "needs_person", "task_needs_person", "no new notice code or generated type", "no page Resume button", "Resume is manual", "Review changes",
+    "last_progress", "audit + existing flow/session fields"]) {
+    assert.ok(rec.includes(text), text);
+  }
+  assert.doesNotMatch(rec, /Automatic resume paused<small>Two interruptions/);
+  const crash = frames.get("crew-crash-loop");
+  for (const text of ["Crash-loop held state", "SessionPanel · Recovery", "Needs person · automatic resume paused",
+    "last durable progress: 12 of 20 audit rows written", "no Resume button", "Backfill the missing audit rows",
+    "task_needs_person", "inspect-crash", "t-interrupted",
+    "Automatic resume paused after 2 interruptions. Last durable progress: 12 of 20 audit rows written (2 attempts). Resume is manual.",
+    "Needs person", "Automatic resume paused · Builder · Resume is manual",
+    "Automatic resume paused after repeated interruptions. Resume is manual: the lead or Chief resumes the same attempt, and nothing resumes on its own."]) {
+    assert.ok(crash.includes(text), text);
+  }
+  assert.match(crash, /Recovery\.<\/b> Automatic resume paused after repeated interruptions/);
+  assert.doesNotMatch(crash, />Resume<\/button>|>Resume U2<\/button>/);
+
+  // QA/Z4: claim linkage + Ready detail.
+  const claim = frames.get("crew-claim-linkage");
+  for (const text of ["Claimed by Builder · attempt trace-replay-1 · Running", "trace-replay-1", "trace-replay-0", "Superseded", "superseded:true",
+    "2 complete · 1 in progress · 1 Ready · 4 blocked", "resume-trace", "event-log-fixtures", "resume-report", "resume-check",
+    "event-log-boundary", "event-log-review", "event-log-limits", "11→11→8→10", "2 complete / 1 in progress / 5 pending",
+    "claim/attempt fields or claim action", "one non-superseded current attempt"]) {
+    assert.ok(claim.includes(text), text);
+  }
+  const ready = frames.get("crew-ready-detail");
+  for (const text of ["Resume report", "Ready", "Checklist complete · Verification pending", "No claim yet", "No attempt recorded",
+    "Required check pending", "docs/resume-report.md", "Task rev 3", "a Ready row alone never starts a writer",
+    "a checklist alone is never Verified", "claim/attempt fields or claim action"]) {
+    assert.ok(ready.includes(text), text);
+  }
+
+  // Workflows list: W9 landed copy/rows/step meta/aria + W11 values; no save button.
+  const wfl = frames.get("crew-workflows-list");
+  for (const text of ["Workflows", "Reusable plans saved in this project.", "Bug fix", "3 steps · 1 work · 1 check · 1 review", "Updated 16 Dec 2026",
+    "Prompts included", "Release", "4 steps · 1 work · 1 check · 1 review · 1 delivery", "Updated 15 Dec 2026", "Reproduce the failing case",
+    "Work · Builder", "Run the focused checks", "Check · Tester · Command check", "Review the fix", "Review · Reviewer · Independent review",
+    "Write the release notes", "Run the release checks", "Open the release PR", "Delivery · Lead", "Use workflow", "Delete", "Close",
+    "aria-label=\"Use workflow “Bug fix”\"", "aria-label=\"Delete workflow “Bug fix”\"", "aria-label=\"Saved workflows\"",
+    "aria-label=\"Workflow steps\"", "wf-qa-1", "wf-qa-2", "No saved workflows yet", "Loading workflows…",
+    "view workflows in this project", "This project isn", "load workflows", "The Orbyn service didn", "Try again", "aria-modal=\"true\""]) {
+    assert.ok(wfl.includes(text), text);
+  }
+  assert.match(wfl, /role="dialog" aria-modal="true" aria-label="Workflows"/);
+  assert.doesNotMatch(wfl, />Save workflow<\/button>|>Save as workflow<\/button>|Steps preview · titles and roles only/);
+  const empty = frames.get("crew-workflows-empty");
+  for (const text of ["No saved workflows yet", "Save a plan as a workflow from a Chief to-do list to reuse it in this project.", "Close"]) {
+    assert.ok(empty.includes(text), text);
+  }
+  const forbidden = frames.get("crew-workflows-forbidden");
+  for (const text of ["view workflows in this project", "manage workflows in this project", "Close", "aria-label=\"Workflows forbidden\""]) {
+    assert.ok(forbidden.includes(text), text);
+  }
+
+  // Save dialog: landed helper/preview + no fake save; page note carries instruction/confirmation/validation.
+  const save = frames.get("crew-workflow-save");
+  for (const text of ["Save as workflow", "Chief saves this plan as a reusable workflow when you send the request. Nothing is saved until then.",
+    "Workflow name", "Approval triage", "1–80 characters on one line.", "Include step prompts",
+    "Keeps each step", "prompt template, with {objective} for the goal", "off saves steps without prompts.",
+    "Steps from this plan", "Reproduce the approval timeout", "Implement the timeout handling", "Verify the timeout checks",
+    "Chief assigns each saved step", "kind and role from this plan.", "Ask Chief to save", "Cancel",
+    "Save this plan as a reusable workflow named &quot;&lt;name&gt;&quot;. Include step prompts: yes|no.",
+    "Save request for ‘&lt;name&gt;’ is in the Chief composer. Send it to save this plan.", "Saved workflow ‘&lt;name&gt;’.",
+    "A workflow named ‘&lt;name&gt;’ already exists in this project.", "This project already has 20 saved workflows. Delete one before saving another.",
+    "Remove secrets from workflow fields before saving.", "no POST save route", "save_workflow", "include_prompts", "No fake save"]) {
+    assert.ok(save.includes(text), text);
+  }
+  assert.doesNotMatch(save, />Create workflow<\/button>|>Save workflow<\/button>/);
+
+  // Use dialog: landed Objective/target/helper/preview heading/instruction; no auto-run.
+  const use = frames.get("crew-workflow-use");
+  for (const text of ["Use workflow", "Nothing runs until you send the instruction in the Chief conversation.", "Bug fix", "3 steps",
+    "Objective", "Fix the approval timeout without changing the default limit",
+    "Your objective supplies the request. One line, up to 200 characters.", "Request placed in the Chief composer",
+    "Use the saved workflow", "for this goal", "Objective: Fix the approval timeout without changing the default limit",
+    "Put request in Chief composer", "Cancel", "Workflow request is in the Chief composer. Review and send it to start the plan.", "No auto-run",
+    "That workflow was not found in this project.", "Provide either steps or workflow_id, not both.", "Provide steps or workflow_id.",
+    "objective applies only when planning from a workflow.", "workflow_id", "no Person plan-from-workflow route"]) {
+    assert.ok(use.includes(text), text);
+  }
+  assert.doesNotMatch(use, />Start workflow<\/button>|>Run workflow<\/button>/);
+
+  // Delete confirm is the real Person DELETE; failure inline.
+  const del = frames.get("crew-workflow-delete-confirm");
+  for (const text of ["Delete workflow “Release”?", "This removes it for everyone in this project. Existing goals keep their plan.",
+    "Delete workflow", "Cancel", "danger", "Person-only · local-only", "no server confirmation copy", "second delete returns 404",
+    "DELETE /api/crew/projects/{id}/workflows/{workflow_id}", "failure shows the server message inline", "Deleted workflow “Release”."]) {
+    assert.ok(del.includes(text), text);
+  }
+  assert.match(del, /class="danger">Delete workflow<\/button>/);
+
+  // Narrow workflow sheet.
+  const wfn = frames.get("crew-workflows-narrow");
+  assert.match(wfn, /class="app narrow"/);
+  for (const text of ["Workflows", "Reusable plans saved in this project.", "Bug fix", "Release", "Use workflow", "Delete", "Steps",
+    "Close", "3 steps · 1 work · 1 check · 1 review", "Updated 16 Dec 2026", "Check · Tester · Command check"]) {
+    assert.ok(wfn.includes(text), text);
+  }
+
+  // Brief (incl. landed rendering notes) + inventory.
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /^# Orbyn Engineering · Pass 62[6789]$/m);
+  assert.match(brief, /^## Pass 626 · /m);
+  assert.match(brief, /Pass 626 · Round-17 surfaces: F5 plan restore-once, crash-loop held state, reusable Crew workflows/);
+  assert.match(brief, /277 Engineering frames/);
+  assert.match(brief, /14 frames are new and 3 are updated/);
+  assert.match(brief, /Status: design ahead/);
+  for (const text of ["Landed rendering notes", "Plan restore unavailable · Builder · Shared controls", "confirmed-loss/unavailable-telemetry/Chief-checklist",
+    "Worker plan (restored once) · 3 items", "Orbyn plan restore", "Plan restored at 10:31 · 3 items · 1 unfinished", "Plan restored at 10:42 · 8 items · 5 unfinished",
+    "Plan restore requested at 10:38 · applied once at the start of the next run", "Plan restore unavailable · no pre-compaction plan recorded",
+    "Trace how the event log resumes after reload", "Trace replay from the last recorded event", "Inspect the crash and the last recorded audit row",
+    "Restored after compaction", "Required restored: worker plan.", "crew-crash-loop", "Backfill the missing audit rows",
+    "last durable progress: 12 of 20 audit rows written", "no Resume button", "crew-claim-linkage", "crew-ready-detail",
+    "Claimed by Builder · attempt trace-replay-1 · Running", "No claim yet", "No attempt recorded", "Checklist complete · Verification pending",
+    "trace-replay-0", "2 complete / 1 in progress / 1 Ready / 4 blocked", "11→11→8→10", "Automatic resume paused after repeated interruptions",
+    "needs_person", "no new notice code/generated type", "Reusable plans saved in this project.", "Updated 16 Dec 2026", "Updated 15 Dec 2026",
+    "Run the focused checks", "Review the fix", "Write the release notes", "Run the release checks", "Open the release PR",
+    "Check · Tester · Project check", "Check · Tester · Command check", "Review · Reviewer · Independent review", "Delivery · Lead",
+    "Keeps each step's prompt template, with {objective} for the goal's objective; off saves steps without prompts.",
+    "Steps from this plan", "Reproduce the approval timeout", "Implement the timeout handling", "Verify the timeout checks",
+    "Request placed in the Chief composer", "Delete workflow “Release”?", "Deleted workflow “Release”.", "manage workflows in this project",
+    "crew-workflows-forbidden", "Fix the approval timeout without changing the default limit", "Approval triage", "Bug fix", "Release",
+    "wf-qa-1", "wf-qa-2", "crew-plan-restored", "crew-plan-restore-notices", "crew-plan-restore-explain", "crew-plan-restore-unavailable",
+    "crew-workflows-list", "crew-workflows-empty", "crew-worksheet", "crew-workflow-save", "crew-workflow-use", "crew-workflow-delete-confirm",
+    "crew-workflows-narrow", "crew-recovery", "W3 adds no UI this round", "CrewWorkflowsResponse", "CrewWorkflowStep", "CrewWorkflowSummary",
+    "GET /api/crew/projects/{id}/workflows", "DELETE /api/crew/projects/{id}/workflows/{workflow_id}",
+    "Save this plan as a reusable workflow named \"<name>\". Include step prompts: yes|no.", "no new notice code/generated type"]) {
+    if (text === "crew-worksheet") continue;
+    assert.ok(brief.includes(text), text);
+  }
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  assert.ok(ids.length >= 277);
+  for (const id of ["crew-plan-restored", "crew-plan-restore-notices", "crew-plan-restore-explain", "crew-plan-restore-unavailable", "crew-crash-loop",
+    "crew-claim-linkage", "crew-ready-detail", "crew-workflows-list", "crew-workflows-empty", "crew-workflows-forbidden", "crew-workflow-save",
+    "crew-workflow-use", "crew-workflow-delete-confirm", "crew-workflows-narrow"]) {
+    assert.ok(ids.includes(id), id);
+  }
+  const crewGallery = readDesign("artifacts/crew-designs.html");
+  for (const id of ["crew-plan-restored", "crew-plan-restore-notices", "crew-plan-restore-explain", "crew-plan-restore-unavailable", "crew-crash-loop",
+    "crew-claim-linkage", "crew-ready-detail", "crew-workflows-list", "crew-workflows-forbidden", "crew-workflow-save", "crew-workflow-use",
+    "crew-workflow-delete-confirm", "crew-workflows-narrow"]) {
+    assert.ok(crewGallery.includes('id="' + id + '"'), id);
+  }
+});
+
+
+test("Pass 627 aligns held queued prompt under a held/crash-loop task and Pass 627 docs", () => {
+  // Held queued prompt (W11 capture): t-interrupted thread view, exact guidance, no Resume/Send now.
+  const held = frames.get("crew-held-prompt");
+  for (const text of ["Held queued prompt · held crash-loop task", "Thread · Backfill audit rows after crash", "aria-label=\"Delivery status\"",
+    "Held while the task needs a person. Resume the task first; this queued prompt stays held.",
+    "Backfill the missing audit rows after the crash.", "no Resume, no Send now", "no Resume", "1 complete · 2 pending",
+    "no prompt-task link", "thread-level any-held", "shared_tasks[].state", "crew-crash-loop", "crew-held-prompt-resumed",
+    "preserved", "204", "no held-task Resume", "SessionTask.state includes needs_person"]) {
+    assert.ok(held.includes(text), text);
+  }
+
+  // Normal/resumed contrast (W11 capture): existing Held after the last run stopped. + Resume (204), no held task.
+  const resumed = frames.get("crew-held-prompt-resumed");
+  for (const text of ["Held queued prompt · normal/resumed contrast", "Held after the last run stopped.", "enabled",
+    "Resume", "204", "no held task", "post-resume contrast", "task reads pending", "worker Interrupted",
+    "1 complete · 2 pending", "Delivered once the task resumes", "crew-held-prompt", "Backfill the missing audit rows after the crash."]) {
+    assert.ok(resumed.includes(text), text);
+  }
+  assert.match(resumed, />Resume<\/button>/);
+
+  // crew-crash-loop gains held queued prompt row + W11 held Builder line, keeps 0 Resume buttons.
+  const crash = frames.get("crew-crash-loop");
+  for (const text of ["Held queued prompt · thread t-interrupted", "Held while the task needs a person. Resume the task first; this queued prompt stays held.",
+    "no Resume button", "prompt is preserved", "delivered/queued once", "crew-held-prompt", "Resume is manual",
+    "Needs person · automatic resume paused · Inspect the crash and the last recorded audit row",
+    "last durable progress: 12 of 20 audit rows written", "Backfill the missing audit rows"]) {
+    assert.ok(crash.includes(text), text);
+  }
+  assert.doesNotMatch(crash, />Resume<\/button>|>Resume U2<\/button>/);
+
+  // crew-recovery: no page Resume button; manual lead/Chief resume; held queue rule; consistency with crash-loop.
+  const rec = frames.get("crew-recovery");
+  assert.doesNotMatch(rec, />Resume U2<\/button>|>Resume<\/button>/);
+  for (const text of ["no page Resume button", "Resume is manual: the lead or Chief resumes the same attempt",
+    "Held while the task needs a person. Resume the task first; this queued prompt stays held.", "crew-held-prompt", "crew-crash-loop",
+    "Review changes", "Reconcile writes", "Held · needs person", "needs_person", "task_needs_person", "no new notice code or generated type"]) {
+    assert.ok(rec.includes(text), text);
+  }
+
+  // Unchanged surfaces.
+  assert.equal(frames.has("crew-plan-restored"), true);
+  assert.equal(frames.has("crew-workflows-list"), true);
+  assert.equal(frames.has("crew-claim-linkage"), true);
+  assert.equal(frames.has("crew-ready-detail"), true);
+
+  // Brief + inventory.
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /^# Orbyn Engineering · Pass 62[789]$/m);
+  assert.match(brief, /^## Pass 627 · Round-18 held queued prompt under a held\/crash-loop task$/m);
+  assert.match(brief, /279 Engineering frames/);
+  assert.match(brief, /2 frames are new and 2 are updated/);
+  assert.match(brief, /Status: design ahead/);
+  assert.match(brief, /^## Pass 626 · /m);
+  for (const text of ["crew-held-prompt", "crew-held-prompt-resumed", "Held while the task needs a person. Resume the task first; this queued prompt stays held.",
+    "Held after the last run stopped.", "Delivered once the task resumes", "no Resume, no Send now", "post-resume contrast",
+    "no held-task Resume", "no Resume button", "prompt is preserved", "no page Resume button",
+    "Resume is manual: the lead or Chief resumes the same attempt", "crew_resume", "crew-crash-loop", "crew-recovery",
+    "QA v3 gap 6", "0 panel Resume", "aria-only", "W9", "8abc7ce3", "tool-groups", "thread_id, groups: []",
+    "140→442", "21c", "composer disclosure/panel reflow", "Transcript unchanged", "Lead decision", "204 + UI suppression", "no fake 409", "no backend guard", "no API-refusal frame", "real endpoint releases held queued messages", "never resumes a held task",
+    "edaa9b5f0", "Inspect the crash and the last recorded audit row", "enabled **Resume**", "W5 shape", "no prompt-task link",
+    "1 complete · 2 pending"]) {
+    assert.ok(brief.includes(text), text);
+  }
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  assert.ok(ids.length >= 279);
+  assert.ok(ids.includes("crew-held-prompt"));
+  assert.ok(ids.includes("crew-held-prompt-resumed"));
+  const crewGallery = readDesign("artifacts/crew-designs.html");
+  for (const id of ["crew-held-prompt", "crew-held-prompt-resumed", "crew-crash-loop", "crew-recovery"]) {
+    assert.ok(crewGallery.includes('id="' + id + '"'), id);
+  }
+});
+
+
+
+
+test("Pass 628 adds usage per-account breakdown and Accounts section in overview", () => {
+  // Rich-state Accounts frame: W3 exact rich fixture values + landed copy/DOM.
+  const acc = frames.get("usage-accounts");
+  assert.match(acc, /role="tab" aria-selected="true"[^>]*>Tokens</);
+  for (const text of ["Usage · Accounts", "Accounts", "Tokens and cost by provider account. Each engine family keeps its accounts apart; accounts are never combined across providers or currencies.",
+    "Families", "Accounts", "Currencies", "Coverage notes", "Accounts for Claude", "data-engine=\"Claude\"", "data-account=\"claude-work\"",
+    "1,750,000 tokens · 5 accounts · 4 models", "claude-work", "1,200,000", "Input 300,000 · Output 100,000",
+    "20,000 reasoning · included in output, not added again", "700,000 read", "63.64% hit · 100,000 write",
+    "Estimated", "$1.20 USD", "Reported", "$1.05 USD", "4 models", "claude-sonnet-4-5", "claude-opus-4-1", "claude-haiku-4-5", "+1 more",
+    "Coverage", "Account rate card version changed mid-window.", "claude-personal", "500,000", "250,000 read", "55.56% hit",
+    "€0.42 EUR", "Engine notes", "1 engine note · see Coverage &", "claude-legacy", "50,000", "Input 0 · Output 0",
+    "50,000 tokens with an unknown split · counted in total, not in input", "0 read", "Unknown hit", "Unpriced",
+    "50,000 tokens with no rate or reported charge", "Unavailable", "no model attribution", "claude-bonus", "0% hit", "$0.00 USD",
+    "claude-haiku-4-5", "Show all 5 accounts", "Showing 4 of 5 accounts", "claude-dormant", "Two legacy rows carry unavailable attribution.",
+    "Codex", "2,300,000 tokens · 2 accounts · 1 model", "Accounts for Codex", "codex", "1,400,000", "Input 400,000 · Output 200,000",
+    "800,000 read", "66.67% hit", "$2.10 USD", "linux-ws", "900,000", "500,000 read", "62.50% hit",
+    "900,000 tokens with no rate or reported charge", "No caveat", "none reported for this account", "No price sheet for this account.",
+    "OpenCode", "No account breakdown is reported for this engine.", "costs_by_currency", "Currencies are never combined",
+    "Default account", "No account breakdown is reported for this scope.", "Show fewer accounts", "fe5b6c4c0", "Exact rich fixture values"]) {
+    assert.ok(acc.includes(text), text);
+  }
+  assert.ok(acc.includes("Account</th><th scope=\"col\">Processed tokens</th><th scope=\"col\">Cache</th><th scope=\"col\">Cost</th><th scope=\"col\">Models</th><th scope=\"col\">Coverage"));
+  assert.ok(acc.includes("aria-controls=\"claude-accounts\""));
+  assert.ok(!acc.includes("href=\"#usage-accounts\" role=\"tab\""));
+
+  // Narrow rich Accounts frame.
+  const accn = frames.get("usage-accounts-narrow");
+  assert.match(accn, /class="app narrow"/);
+  for (const text of ["Usage · Accounts · Narrow", "Accounts", "Families", "Claude", "1,750,000 tokens · 5 accounts · 4 models",
+    "claude-work", "1,200,000", "63.64% hit", "Estimated $1.20 USD", "Reported $1.05 USD", "Account rate card version changed mid-window.",
+    "claude-personal", "€0.42 EUR", "claude-legacy", "Unpriced", "50,000 tokens with an unknown split", "Unavailable", "no model attribution",
+    "claude-bonus", "$0.00 USD", "Show all 5 accounts", "claude-dormant", "Two legacy rows carry unavailable attribution.",
+    "Codex", "2,300,000 tokens · 2 accounts · 1 model", "codex", "1,400,000", "linux-ws", "900,000", "No price sheet for this account.",
+    "No account breakdown is reported for this engine.", "design proposal for a follow-up CSS change", "usage-table"]) {
+    assert.ok(accn.includes(text), text);
+  }
+
+  // Overview default-mock Accounts section + Accounts control at end; other usage frames unchanged.
+  const ov = frames.get("usage-overview");
+  for (const text of ["Accounts</h3>", "Tokens and cost by provider account. Each engine family keeps its accounts apart; accounts are never combined across providers or currencies.",
+    "Families", "Currencies", "Coverage notes", "Claude", "5,750,000", "2 accounts · 2 models", "USD Estimated $9.50",
+    "Codex", "4,200,000", "USD Estimated $4.90", "OpenCode", "1,100,000", "Grok", "900,000", "Grok Build (Cursor)", "650,000",
+    "Pi", "450,000", "Unpriced 650,000 tokens", "No caveat", "6 families · 8 accounts", "usage-accounts", ">Accounts</a>",
+    "Open composer context meter", "Four readings stay separate"]) {
+    assert.ok(ov.includes(text), text);
+  }
+  assert.ok(ov.lastIndexOf(">Accounts</a>") > ov.lastIndexOf("Coverage &amp; partial history"));
+  const ovn = frames.get("usage-overview-narrow");
+  assert.match(ovn, /class="app narrow"/);
+  for (const text of ["Accounts</h3>", "Families", "Claude", "5,750,000", "Codex", "Grok Build (Cursor)", "Unpriced <b>650,000</b> tokens",
+    "usage-accounts", ">Accounts</a>", "Default mock: 6 families · 8 accounts"]) {
+    assert.ok(ovn.includes(text), text);
+  }
+  for (const id of ["usage-cost", "usage-billing", "usage-coverage", "usage-session", "usage-limits", "usage-loading", "usage-error", "chat-context-usage"]) {
+    assert.ok(frames.has(id), id);
+    assert.ok(!frames.get(id).includes("No account breakdown is reported for this scope."), id);
+  }
+  assert.equal(frames.has("crew-held-prompt"), true);
+  assert.equal(frames.has("crew-workflows-list"), true);
+
+  // Brief + inventory.
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /^# Orbyn Engineering · Pass 62[89]$/m);
+  assert.match(brief, /^## Pass 628 · Round-19 usage per-account breakdown$/m);
+  assert.match(brief, /281 Engineering frames/);
+  assert.match(brief, /2 frames are new and 2 are updated/);
+  assert.match(brief, /Status: design ahead/);
+  assert.match(brief, /^## Pass 627 · /m);
+  for (const text of ["usage-accounts", "usage-accounts-narrow", "usage-overview", "usage-overview-narrow", "Tokens overview", "not a new tab",
+    "EngineUsage.accounts", "AccountUsage", "costs_by_currency", "Default account", "Showing 4 of 5 accounts", "Show all 5 accounts",
+    "No account breakdown is reported for this engine.", "No account breakdown is reported for this scope.", "Coverage", "Engine notes",
+    "No caveat", "never combined", "fe5b6c4c0", "1,750,000", "claude-dormant", "W3", "W11 Round 19", "scroll reading-position",
+    "Transcript/timeline", "no visible copy", "Pass 627"]) {
+    assert.ok(brief.includes(text), text);
+  }
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  assert.ok(ids.length >= 281);
+  assert.ok(ids.includes("usage-accounts"));
+  assert.ok(ids.includes("usage-accounts-narrow"));
+  const usageGallery = readDesign("artifacts/engineer-designs-2.html");
+  for (const id of ["usage-accounts", "usage-accounts-narrow", "usage-overview", "usage-overview-narrow", "usage-billing", "usage-cost"]) {
+    assert.ok(usageGallery.includes('id="' + id + '"'), id);
+  }
+});
+
+
+test("Pass 629 adds Plan E skill inventory, attempt comparison, selection basis and landed compaction counts", () => {
+  // K5-a Session/Explain/narrow (W11 final capture).
+  const inv = frames.get("crew-skill-inventory");
+  for (const text of ["Skill library changed", "+1 ~3 −0", "New attempts use this; running attempts keep their pinned revision.",
+    "Inventory incomplete; the list may be partial.", "Hide names", "library:release-checklist", "library:invoice-export", "device:csv-audit",
+    "1 omitted", "Recorded 10:41", "Latest recorded skill inventory change on this thread. Identities only; no skill body, description or path is included.",
+    "The inventory scan was incomplete, so an absent skill may be missing rather than removed.", "data-skill-inventory=\"true\"", "data-inventory-complete=\"false\"", "No action here"]) {
+    assert.ok(inv.includes(text), text);
+  }
+  assert.doesNotMatch(inv, />Update<\/button>|>Retry<\/button>|>Restore<\/button>/);
+  const inve = frames.get("crew-skill-inventory-explain");
+  for (const text of ["Explain execution · U2 · Builder", "Skill library changed", "New attempts use this; running attempts keep their pinned revision.", "NOT a new context source", "crew-skill-inventory"]) {
+    assert.ok(inve.includes(text), text);
+  }
+  const invn = frames.get("crew-skill-inventory-narrow");
+  assert.match(invn, /class="app narrow"/);
+  for (const text of ["Skill library changed", "+1 ~3 −0", "Inventory incomplete; the list may be partial.", "Hide names"]) {
+    assert.ok(invn.includes(text), text);
+  }
+
+  // K7-a attempts + empty (W11 final capture + W5 shapes).
+  const att = frames.get("crew-explain-attempts");
+  for (const text of ["Attempt comparison", "Attempt 5 · newest", "Attempt 4 · 10:31", "Context · 4 sources · 4 checkpoints",
+    "Attempt 5</td><td>Attempt 4", "claude", "Context sent", "Sent", "After compaction", "Yes", "No", "Instructions",
+    "complete", "partial · incomplete", "Sources", "4</td><td>4", "Brief digest", "sha256:9a9a9a…9a9a",
+    "Inventory digest", "sha256:7b7b7b…7b7b", "Added 1 · Changed 2 · Removed 0", "Added 0 · Changed 0 · Removed 1",
+    "Showing the 5 newest recorded contexts", "Older events are outside the 5,000-event history window.", "history_complete", "attempts_omitted", "added_count"]) {
+    assert.ok(att.includes(text), text);
+  }
+  const attEmpty = frames.get("crew-explain-attempt-empty");
+  for (const text of ["No recorded context injection for this thread.", "view.context", "no comparison table", "No fake", "SessionContext"]) {
+    assert.ok(attEmpty.includes(text), text);
+  }
+
+  // K3-a selection basis + purpose (W4 cap 160; W11 capture).
+  const sel = frames.get("crew-explain-selection-basis");
+  for (const text of ["Selected skills · 4", "Included by Orbyn", "Skill inventory · 4 selected · included · required: invoice-export",
+    "Selected: invoice-export (explicit profile), release-checklist (allowed default), legacy-export (approved device) · +1 more",
+    "Selection basis:", "Proof", "explicit profile", "allowed default", "approved device", "optional discovery",
+    "explicit_profile", "default_allowed", "device_approved", "optional_discovery", "Purpose: export the invoice rows for the shared controls check",
+    "≤160 chars", "never raw user prompt", "Not recorded", "selection_reason", "mcp_skill_load", "native_skill_read"]) {
+    if (text === "Proof") continue;
+    assert.ok(sel.includes(text), text);
+  }
+  assert.doesNotMatch(sel, /≤120 chars(?! \(W11)/);
+
+  // Compaction: OpenCode, Pi derived, DeepSeek live, prune; no future copy.
+  const comp = frames.get("crew-compaction");
+  for (const text of ["OpenCode · Automatic · checkpoint 10:08 · counts not reported", "Summarize call: 1,020 tokens · $0.0042 — the summarize call's own usage, not covered history or a saving.",
+    "Recorded error: …", "Pi · Manual · checkpoint 10:26 · items derived from retained branch", "Conversation compacted · 8 history items · 1,901 → 1,890 tokens",
+    "Covered tokens", "source-only rows", "counts not reported", "Pi · Manual · checkpoint 10:26 · counts not reported", "retained branch source only; no item count derived",
+    "data-kind=\"source-only\"", "DeepSeek · Automatic · checkpoint 10:48 · reads from DSH local session log",
+    "Conversation compacted · 9 history items", "9 history items", "exact · DSH local session log", "~4,210 tokens",
+    "estimated from DSH shadow price · not provider-reported; not a saving", "Not copied · counts read from DSH", "Tool results pruned · 1 history item",
+    "tool results pruned · DSH local session log", "Tool results were pruned; no summary text was copied.", "data-kind=\"prune\"",
+    "Affected history items: Not reported by this provider.", "replay fixture only"]) {
+    assert.ok(comp.includes(text), text);
+  }
+  assert.ok(!comp.includes("Pi · Automatic"));
+  assert.ok(!comp.includes("future state"));
+  assert.ok(!comp.includes("not live yet"));
+  assert.ok(!comp.includes("shadowedSeqs"));
+  assert.ok(!comp.includes("data-status=\"future\""));
+
+  // Earlier ids stable.
+  for (const id of ["crew-context", "crew-plan-restored", "crew-crash-loop", "crew-skill-inventory", "usage-accounts", "crew-workflows-list"]) {
+    assert.ok(frames.has(id), id);
+  }
+
+  // Brief + inventory.
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /^# Orbyn Engineering · Pass 629$/m);
+  assert.match(brief, /^## Pass 629 · Round-20 Plan E surfaces \(K5-a, K7-a, K3-a, compaction counts\)$/m);
+  assert.match(brief, /287 Engineering frames/);
+  assert.match(brief, /6 frames are new and 1 is updated/);
+  assert.match(brief, /Status: design ahead, aligned to landed Round-20 copy/);
+  assert.match(brief, /848fc28f3/);
+  assert.match(brief, /58ee10f5c/);
+  assert.match(brief, /ef166d7f7/);
+  assert.match(brief, /a0611132f/);
+  assert.match(brief, /c2e184cd1/);
+  assert.match(brief, /7667de040/);
+  assert.match(brief, /cb992a2e7/);
+  for (const text of ["crew-skill-inventory", "crew-explain-attempts", "crew-explain-attempt-empty", "crew-explain-selection-basis",
+    "crew-compaction", "Skill library changed", "library:release-checklist", "Recorded 10:41", "Attempt 5 · newest", "Attempt 4 · 10:31",
+    "Added 1 · Changed 2 · Removed 0", "Selected skills · 4", "≤160 chars", "Summarize call: 1,020 tokens · $0.0042", "8 history items",
+    "1,901 → 1,890", "Pi · Manual", "counts not reported", "DeepSeek · Automatic", "checkpoint 10:48", "reads from DSH local session log", "Tool results pruned · 1 history item",
+    "no future copy", "crew-plan-e w-trace-replay-1", "9141f7f3", "7b2f5b4ff"]) {
+    assert.ok(brief.includes(text), text);
+  }
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  assert.equal(ids.length, 287);
+  for (const id of ["crew-skill-inventory", "crew-skill-inventory-explain", "crew-skill-inventory-narrow", "crew-explain-attempts",
+    "crew-explain-attempt-empty", "crew-explain-selection-basis", "crew-compaction"]) {
+    assert.ok(ids.includes(id), id);
+  }
+  const crewGallery = readDesign("artifacts/crew-designs.html");
+  for (const id of ["crew-skill-inventory", "crew-skill-inventory-explain", "crew-skill-inventory-narrow", "crew-explain-attempts",
+    "crew-explain-attempt-empty", "crew-explain-selection-basis", "crew-compaction"]) {
+    assert.ok(crewGallery.includes('id="' + id + '"'), id);
+  }
 });

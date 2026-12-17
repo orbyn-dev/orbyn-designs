@@ -1,0 +1,1611 @@
+"""Crew session, direct bot chat, to-dos, session panel and monitoring frames (Pass 618)."""
+
+
+def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_nav, icon, person, panel):
+    NAV = lambda: chat_nav(True, destination="crew-team", selected="crew-team")
+
+    def pill(text, tone=""):
+        return f"""<span class="pill {tone}">{text}</span>"""
+
+    def recipient_switch(mode="direct", bot="U2"):
+        direct = mode == "direct"
+        hint = f"Sends once to {bot}; no Chief turn." if direct else f"Goes to Chief of Staff with {bot}’s context."
+        return ("""<div class="recipient-switch" role="radiogroup" aria-label="Recipient for this message">"""
+                """<span class="recipient-label">Recipient</span>"""
+                f"""<button role="radio" aria-checked="{str(direct).lower()}">Message {bot} directly</button>"""
+                f"""<button role="radio" aria-checked="{str(not direct).lower()}">Ask Chief about {bot}</button>"""
+                f"""<span class="route-hint">{hint}</span></div>""")
+
+    def composer(route, label, placeholder, draft, actions, *, extra="", foot="", attach=True, status="", attach_glyph="paperclip", attach_label="Attach files", attach_title="", attach_disabled=False, bot="U2"):
+        if not attach:
+            left = ""
+        elif attach_disabled:
+            left = f"""<button type="button" class="chat-attachments" aria-label="{attach_label}" title="{attach_title or attach_label}" aria-disabled="true" disabled>{icon(attach_glyph)}</button>"""
+        else:
+            left = glyph(attach_glyph, attach_title or attach_label, "chat-attachments")
+        st = f"""<p class="composer-status">{status}</p>""" if status else ""
+        return (f"""<div class="pane-composer">{recipient_switch(route, bot)}{extra}"""
+                f"""<div class="composer-box"><textarea aria-label="{label}" rows="2" placeholder="{placeholder}">{draft}</textarea>"""
+                f"""<div class="tools">{left}<span class="grow"></span>{actions}</div></div>"""
+                f"""{st}<div class="foot">{foot}</div></div>""")
+
+    def chief_composer(draft="", actions=None, *, extra="", foot="", attach=True):
+        act = actions if actions is not None else """<button disabled aria-label="Send to Chief of Staff">Send</button>"""
+        left = glyph("plus", "Attach context", "chat-attachments") if attach else ""
+        ft = foot or (icon("shield") + """Ask before changes<span class="grow"></span>Local workspace""")
+        return (f"""<div class="pane-composer"><div class="composer-box">{extra}<textarea aria-label="Message Chief of Staff" rows="2" placeholder="Ask Chief of Staff…">{draft}</textarea>"""
+                f"""<div class="tools">{left}<span class="grow"></span>{act}</div></div><div class="foot">{ft}</div></div>""")
+
+    def stats(*items):
+        return """<div class="pane-stats">""" + "".join(f"""<span>{x}</span>""" for x in items) + "</div>"
+
+    def todo_dock(expanded=False, summary="3 complete · 1 in progress · 6 pending", items=None, note=""):
+        chev = "⌄" if expanded else "⌃"
+        out = [f"""<div class="todo-dock"><button class="todo-head" aria-expanded="{str(expanded).lower()}"><b>To-dos</b><span class="todo-summary" aria-live="polite">{summary}</span><span class="chev" aria-hidden="true">{chev}</span></button>"""]
+        if expanded and items:
+            out.append("""<ul class="todo-list" aria-label="To-dos in source order">""")
+            for status, label, text in items:
+                out.append(f"""<li data-status="{status}"><span class="todo-state {status}">{label}</span><span class="todo-text">{text}</span></li>""")
+            out.append("</ul>")
+        if note:
+            out.append(f"""<p class="todo-note">{note}</p>""")
+        out.append("</div>")
+        return "".join(out)
+
+    def pane(role, name, status, transcript, *, todos="", composer_html="", stats_html="", actions="", banner="", motion="", top="", footer_actions=""):
+        act = f"""<div class="head-actions">{actions}</div>""" if actions else ""
+        foot = f"""<div class="pane-actions">{footer_actions}</div>""" if footer_actions else ""
+        return (f"""<div class="crew-pane">""" + top + f"""<div class="pane-head">{face(role, motion, 28)}<div class="who"><b>{name}</b><small>{status}</small></div>{act}</div>"""
+                + banner
+                + f"""<div class="pane-scroll"><div class="pane-transcript">{transcript}</div></div>"""
+                + todos + composer_html + stats_html + foot + "</div>")
+
+    def two(left, right):
+        return NAV() + """<div class="crew-workspace split">""" + left + right + "</div>"
+
+    def single(pane_html, narrow_switch="", narrow=False):
+        body = NAV() + """<div class="crew-workspace split">""" + narrow_switch + pane_html + "</div>"
+        return body
+
+    def crew_page(key, title, note, content, narrow=False):
+        bar = f"""<div class="bar"><span class="sub wide">Atlas　 /　 Crew</span><strong>{title}</strong><span class="grow"></span>""" + link("Return to session", "chat-live") + """</div>"""
+        body = NAV() + f"""<div class="workarea">{bar}<div class="scroll"><div class="measure copy">{content}</div></div></div>"""
+        add("Crew session", key, title, note, body, narrow=narrow)
+
+    def page(key, title, note, content, narrow=False):
+        add("Crew session", key, title, note, content, narrow=narrow)
+
+    def team_page(key, title, note, content):
+        add("Run states", key, title, note, panel(key, "Project Crew", content, "work", "crew-team"))
+
+    # ---------------------------------------------------------------- Direct bot conversation: independent panes
+    chief_transcript = (
+        """<p class="user">Make the notification controls shared across the team, with keyboard access.</p>"""
+        """<p class="say">I’ll give <b>U2</b> the shared controls, then have U3 and U4 review once U2’s keyboard check passes. U5 waits for both reviews.</p>"""
+        + person("builder", "Working on Shared controls", "type")
+        + person("reviewer", "Waiting for U2", "waiting")
+    )
+    u2_transcript = (
+        """<div class="assign"><b>Assigned by Chief of Staff · Shared controls</b><small>Brief v3 · owns src/features/settings/controls/* · acceptance: keyboard check passes for the current revision</small></div>"""
+        """<p class="say">I’m checking the focus order in the settings dialog. Escape currently lands on the dialog container instead of the trigger.</p>"""
+        """<p class="say">I’ve added a focus trap and returned focus to the trigger on close. Running the keyboard fixture next.</p>"""
+    )
+    chief_stats = stats("""<b>6</b> turns""", """<b>141</b> completed steps""", """<b>8,049,685</b> tokens""", """<b>34%</b> context""")
+    u2_stats = stats("""<b>1</b> turn""", """<b>97</b> completed steps""", """<b>5,800,000</b> tokens""", """<b>51%</b> context""")
+    stop_u2 = link("Stop U2", "crew-direct-stopped", "primary")
+    send_disabled = """<button disabled aria-label="Send">Send</button>"""
+
+    # Chief idle + U2 running, both drafts empty
+    left = pane("chief", "Chief of Staff", "Idle · Last reply finished · Goal active", chief_transcript,
+                composer_html=chief_composer(), stats_html=chief_stats)
+    right = pane("builder", "U2 · Builder", "Working · Shared controls · Last activity 10:41 · Attempt 2", u2_transcript,
+                 todos=todo_dock(False),
+                 composer_html=composer("direct", "Message U2", "Message U2 directly…", "", stop_u2,
+                                        foot="""Direct to U2 · sends once · no Chief turn"""),
+                 stats_html=u2_stats, actions=link("History", "crew-direct-stopped"), motion="type")
+    page("crew-direct-empty", "Two conversations",
+         """The Chief conversation and each bot conversation are independent. With both drafts empty, the Chief pane offers only a disabled Send and the U2 pane offers Stop U2. Stop targets only the confirmed U2 attempt. The recipient is visible before typing.""",
+         two(left, right))
+    # Chief idle, U2 running, both panes hold separate drafts
+    left = pane("chief", "Chief of Staff", "Idle · Last reply finished · Goal active", chief_transcript,
+                composer_html=chief_composer("Also check the migration notice.", link("Send", "crew-direct-draft", "primary")),
+                stats_html=chief_stats)
+    u2_draft = "Focus the dialog when it opens; keep Escape returning to the trigger."
+    right = pane("builder", "U2 · Builder", "Working · Shared controls · Last activity 10:41 · Attempt 2", u2_transcript,
+                 todos=todo_dock(False),
+                 composer_html=composer("direct", "Message U2", "Message U2 directly…", u2_draft,
+                                         link("Stop U2", "crew-direct-stopped") + link("Queue for U2", "crew-direct-edit") + link("Steer U2", "crew-direct-draft", "primary"),
+                                         foot=icon("shield") + """Enter: Steer U2<span class="grow"></span>Queue explicit · Stop separate"""),
+                 stats_html=u2_stats, actions=link("History", "crew-direct-stopped"), motion="type")
+    page("crew-direct-draft", "Two conversations · drafts",
+         """Both panes keep their own draft and busy state. Typing in the U2 pane shows Steer U2 with Queue explicit and Stop reachable separately; Enter matches the visible primary action. Typing in the Chief pane never moves the U2 draft, and the reverse is also true. Queue for U2 adds a queued direct message that can be edited or removed until it starts; accepted or delivered rows lose the controls, and a removed row reads Declined · Removed before it started. (see crew-direct-edit and crew-direct-removed; old crew-direct-queue-edit/crew-direct-queue-removed hashes alias them).""",
+         two(left, right))
+
+    # Explicit quote and attachment routing (Pass 624; aligned to W9 landed quote captures)
+    quote_chip = """<div class="quote-chip"><div><b>U2 · Builder · 10:41</b><small>“The keyboard check passes after the dialog fix. The trace is attached.”</small></div><button type="button" aria-label="Remove quote" title="Remove quote">×</button></div>"""
+    u2_quote_chip = """<div class="quote-chip"><div><b>U2 · Builder · 10:41</b><small>“The keyboard check passes after the dialog fix. The trace is attached.”</small></div><button type="button" aria-label="Remove quote" title="Remove quote">×</button></div>"""
+    chief_quote_chip = """<div class="quote-chip"><div><b>Chief of Staff · 10:41</b><small>“U2 says the keyboard check passes. I’ll keep the evidence in the thread; the trace stays with U2.”</small></div><button type="button" aria-label="Remove quote" title="Remove quote">×</button></div>"""
+    QUOTE_FOOTER_ACTIONS = link("Quote to Chief", "crew-direct-quote") + link("Quote to U2", "crew-direct-quote-bot") + link("Ask Chief of Staff", "crew-direct-empty")
+    QUOTE_STATUS = "Stopped or finished · Continue resumes the same eligible session; a replacement attempt is never used automatically."
+    QUOTE_FOOT = icon("shield") + """Direct to U2 · sends once · no Chief turn<span class="grow"></span>Enter: Continue U2"""
+    QUOTE_SEND_ACTIONS = link("Send as new message", "crew-direct-quote-bot") + link("Continue U2", "crew-direct-quote-bot", "primary")
+    chief_quote = (
+        """<p class="user">Did the keyboard check pass?</p>"""
+        """<p class="say">U2 says the keyboard check passes. I’ll keep the evidence in the thread; the trace stays with U2.</p>"""
+        + person("builder", "Finished the keyboard check", "settle")
+    )
+    def u2_quote_reply():
+        return ("""<div class="assign"><b>Assigned by Chief of Staff · Shared controls</b><small>Brief v3 · attempt 2 · acceptance: keyboard check passes for the current revision</small></div>"""
+                """<p class="say">The keyboard check passes after the dialog fix. The trace is attached.</p>"""
+                """<p><span class="attach-chip">focus-trace.png · 240 KB</span></p>""")
+
+    left = pane("chief", "Chief of Staff", "Idle · Last reply finished · Goal active", chief_quote,
+                composer_html=chief_composer("What changed in the fix, and did the check cover Escape?", link("Send", "crew-direct-quote", "primary"),
+                                             extra=quote_chip,
+                                             foot=icon("shield") + """Quoting U2 in your Chief draft<span class="grow"></span>U2’s attachment stays in its route"""),
+                stats_html=chief_stats)
+    right = pane("builder", "U2 · Builder", "Idle · Last reply 10:41 · Attempt 2", u2_quote_reply(),
+                 composer_html=composer("direct", "Message U2", "Message U2 directly…", "Can you attach the trace to the task?",
+                                         link("Send as new message", "crew-direct-quote") + link("Continue U2", "crew-direct-quote", "primary"),
+                                         extra="""<span class="attach-chip">focus-trace.png · 240 KB</span><p class="draft-note">Attachment stays on the direct route. Changing the recipient never moves it automatically; variants regenerate only when a provider change requires it.</p>""",
+                                         status=QUOTE_STATUS, foot=QUOTE_FOOT),
+                 stats_html=u2_stats, actions=link("History", "crew-direct-stopped"), footer_actions=QUOTE_FOOTER_ACTIONS)
+    page("crew-direct-quote", "Two conversations · quote and attachment",
+         """Quoting a bot reply is explicit and addressed. Quote to Chief and Quote to U2 sit in the bot pane footer below the worker stats (the 760 px capture with the composer focused cuts them below the fold); <b>Quote to Chief</b> lands in the Chief draft, while <b>Quote to U2</b> lands in U2’s own direct draft (see crew-direct-quote-bot). U2 has a finished session, so its composer offers <strong>Continue U2</strong> (primary) and <strong>Send as new message</strong>; the footer hint reads “Direct to U2 · sends once · no Chief turn” and “Enter: Continue U2”. U2 keeps its own draft and its attachment; changing recipients never moves attachments; image variants regenerate only after a provider change requires it. Nothing is sent automatically.""",
+         two(left, right))
+
+    # Quote to U2: the chosen bot’s independent finished-session draft gets the chip; the Chief draft is untouched.
+    bot_quote_left = pane("chief", "Chief of Staff", "Idle · Last reply finished · Goal active", chief_quote,
+                          composer_html=chief_composer("What changed in the fix, and did the check cover Escape?", link("Send", "crew-direct-quote-bot", "primary"),
+                                                       foot=icon("shield") + """Chief draft unchanged · no quote inserted<span class="grow"></span>Quote to U2 stays in U2’s draft"""),
+                          stats_html=chief_stats)
+    bot_quote_right = pane("builder", "U2 · Builder", "Idle · Last reply 10:41 · Attempt 2", u2_quote_reply(),
+                           composer_html=composer("direct", "Message U2", "Message U2 directly…", "Keep the Escape check in the same fixture.",
+                                                   link("Send as new message", "crew-direct-quote-bot") + link("Continue U2", "crew-direct-quote-bot", "primary"),
+                                                   extra=u2_quote_chip + """<p class="draft-note">Quote inserted in U2’s own direct draft. Your typed text is kept; remove the chip with ×; nothing is sent until a send action. The quote persists with the direct draft. Rechecking an unavailable recipient never inserts a quote or changes a draft (see crew-direct-quote-unavailable).</p>""",
+                                                   status=QUOTE_STATUS, foot=QUOTE_FOOT),
+                           stats_html=u2_stats, actions=link("History", "crew-direct-stopped"), footer_actions=QUOTE_FOOTER_ACTIONS)
+    page("crew-direct-quote-bot", "Two conversations · quote to U2",
+         """<b>Quote to {bot}</b> is explicit and addressed: choosing <b>Quote to U2</b> from the bot pane footer focuses U2’s pane and inserts the quote chip into U2’s own direct composer draft, preserving existing typed text (`Keep the Escape check in the same fixture.`); the chip reads “U2 · Builder · 10:41” + excerpt with a <b>Remove quote</b> × (aria-label and title). U2 has a finished session, so the composer keeps its existing actions: <strong>Continue U2</strong> primary and <strong>Send as new message</strong> secondary, status “Stopped or finished · Continue resumes the same eligible session; a replacement attempt is never used automatically.”, hint “Direct to U2 · sends once · no Chief turn” and “Enter: Continue U2”; nothing sends until a send action. The Chief draft is untouched and keeps its own text. Quote to Chief / Quote to U2 / Ask Chief of Staff sit in the bot pane footer below WorkerStats (the 760 px capture with the composer focused cuts them below the fold — they are present and tested). The quote persists in the direct draft store. <b>Quote to Chief</b> still targets the Chief draft (crew-direct-quote).""",
+         two(bot_quote_left, bot_quote_right))
+
+    # Quote to an unavailable bot: U4 not in the live bot list; result event pill still Done; alert inside the card.
+    u4_alert = """<div class="callout alert" role="alert"><p>Couldn’t quote to U4: this bot isn’t available in this conversation. Your draft was not changed.</p></div>"""
+    u4_card = (
+        """<div class="bot-result" role="group" aria-label="Bot result from U4">"""
+        + """<div class="bot-result-head">""" + face("reviewer", "", 22, halo=True) + """<b>U4</b><span class="pill sm good">Done</span><span class="grow"></span><div class="bot-result-actions"><button type="button">Ask Chief of Staff</button><button type="button">Quote to U4</button>""" + link("Open session", "crew-direct-empty") + """</div></div>"""
+        + u4_alert
+        + """<p class="say">The dialog focus trap is in place. The keyboard fixture is still running.</p></div>"""
+    )
+    unavail_chief = (
+        """<p class="user">Make the notification controls shared across the team, with keyboard access.</p>"""
+        """<p class="say">I’ll have the Builder trace the keyboard fixture, then check the result.</p>"""
+        + u4_card
+        + person("reviewer", "1 needs you · 1 queued · 1 inactive")
+    )
+    unavail_pane = pane("chief", "Chief of Staff", "Idle · Last reply finished · Goal active", unavail_chief,
+                        composer_html=chief_composer("What changed in the fix, and did the check cover Escape?", link("Send", "crew-direct-quote-unavailable", "primary"),
+                                                     foot=icon("shield") + """Chief draft unchanged · no quote inserted<span class="grow"></span>U4 is not in the live bot list"""),
+                        stats_html=chief_stats)
+    page("crew-direct-quote-unavailable", "Two conversations · quote to unavailable U4",
+         """<b>Quote to U4</b> lives on U4’s result card in the Chief transcript, beside <b>Ask Chief of Staff</b> and <b>Open session</b>. U4’s result event still reads <b>Done</b> — the pill comes from the result event; U4 is simply not in the thread’s live bot list, so the quote is refused. Choosing it revalidates the recipient, opens no pane and inserts nothing: the inline alert renders inside the reply card directly under the header and above the body — “Couldn’t quote to U4: this bot isn’t available in this conversation. Your draft was not changed.” Existing U2, Chief and U4 drafts stay untouched and no request is sent. A retired U4 pane is the secondary state: the same alert renders under its footer actions near the read-only composer.""",
+         single(unavail_pane))
+
+    # Quote to U2 from a Chief reply: hover actions Copy, Cite in your message, Quote to U2, Fork, Restore.
+    chief_reply_card = (
+        """<div class="bot-result" role="group" aria-label="Chief reply with quote actions">"""
+        + """<div class="bot-result-head">""" + face("chief", "", 22, halo=True) + """<b>Chief of Staff</b><small>10:41 · Reply</small></div>"""
+        + """<p class="say">U2 says the keyboard check passes. I’ll keep the evidence in the thread; the trace stays with U2.</p>"""
+        + """<div class="reply-actions"><button type="button">Copy</button>""" + link("Cite in your message", "crew-direct-quote-chief") + """<button type="button" aria-label="Quote to U2" title="Quote to U2">Quote to U2</button><button type="button">Fork</button><button type="button">Restore</button></div></div>"""
+    )
+    quote_chief_left = pane("chief", "Chief of Staff", "Idle · Last reply finished · Goal active",
+                            """<p class="user">Did the keyboard check pass?</p>""" + chief_reply_card,
+                            composer_html=chief_composer("What changed in the fix, and did the check cover Escape?", link("Send", "crew-direct-quote-chief", "primary"),
+                                                         foot=icon("shield") + """Chief draft unchanged · Cite in your message still targets this draft<span class="grow"></span>Quote to U2 stays in U2’s draft"""),
+                            stats_html=chief_stats)
+    quote_chief_right = pane("builder", "U2 · Builder", "Idle · Last reply 10:41 · Attempt 2", u2_quote_reply(),
+                             composer_html=composer("direct", "Message U2", "Message U2 directly…", "Keep the Escape check in the same fixture.",
+                                                     link("Send as new message", "crew-direct-quote-chief") + link("Continue U2", "crew-direct-quote-chief", "primary"),
+                                                     extra=chief_quote_chip + """<p class="draft-note">Quote inserted from the Chief reply into U2’s own direct draft (author: Chief of Staff · 10:41). U2’s typed text is kept; remove the chip with ×; nothing is sent until a send action. Cite in your message still targets the Chief draft. Quote to U2 appears beside Cite only while a bot is chosen (hover actions: Copy, Cite in your message, Quote to U2, Fork, Restore); an unavailable chosen bot shows the same inline alert under the reply actions (crew-direct-quote-unavailable).</p>""",
+                                                     status=QUOTE_STATUS, foot=QUOTE_FOOT),
+                             stats_html=u2_stats, actions=link("History", "crew-direct-stopped"), footer_actions=QUOTE_FOOTER_ACTIONS)
+    page("crew-direct-quote-chief", "Two conversations · quote a Chief reply to U2",
+         """With U2 chosen as the active bot, a Chief reply in the main transcript shows hover actions <b>Copy</b>, <b>Cite in your message</b>, <b>Quote to U2</b> (icon action; aria-label/title “Quote to U2”), <b>Fork</b> and <b>Restore</b>. Quote to U2 focuses U2’s pane and inserts the Chief excerpt into U2’s own direct draft — chip header “Chief of Staff · 10:41” + excerpt + <b>Remove quote</b> × — keeping U2’s typed text (`Keep the Escape check in the same fixture.`); U2 has a finished session, so the composer offers <strong>Continue U2</strong> primary and <strong>Send as new message</strong> secondary, with the stopped/finished status and “Enter: Continue U2”. <b>Cite in your message</b> stays and still targets the Chief draft; the Chief draft and U2’s existing draft are untouched. Nothing is sent until a send action; Quote to U2 appears only when a bot is chosen (no bot chosen → no Quote to bot); an unavailable chosen bot shows the same inline alert under the reply actions (crew-direct-quote-unavailable). Quote actions sit in the bot pane footer below WorkerStats in the landed UI (cut below the fold in the 760 px focused capture).""",
+         two(quote_chief_left, quote_chief_right))
+    # ---------------------------------------------------------------- Direct composer attachments (Round 16 / Pass 625, design ahead)
+    def att_thumb():
+        return f"""<span class="attachment-thumb" aria-hidden="true">{icon("focus")}</span>"""
+
+    def att_image(name="keyboard-focus.png", size="240 KB", kind="Image", remove=True, meta_only=False):
+        rem = f"""<button type="button" aria-label="Remove {name}" title="Remove {name}">×</button>""" if remove else ""
+        if meta_only:
+            lead = f"""<span class="attachment-glyph" aria-hidden="true">{icon("focus")}</span>"""
+        else:
+            lead = f"""<span class="attachment-thumb" aria-hidden="true">{icon("focus")}</span>"""
+        cls = "attachment-chip meta" if meta_only else "attachment-chip"
+        return f"""<span class="{cls}">{lead}<span class="attachment-meta"><b>{name}</b><small>{kind} · {size}</small></span>{rem}</span>"""
+
+    def att_file(name="focus-trace.log", size="18 KB", kind="File", remove=True, meta_only=False):
+        rem = f"""<button type="button" aria-label="Remove {name}" title="Remove {name}">×</button>""" if remove else ""
+        cls = "attachment-chip meta" if meta_only else "attachment-chip"
+        return f"""<span class="{cls}"><span class="attachment-meta"><b>{name}</b><small>{kind} · {size}</small></span>{rem}</span>"""
+
+    def att_failed(name="focus-trace.log", size="18 KB", kind="File", service="The service couldn’t store this file."):
+        return (f"""<span class="attachment-chip failed"><span class="attachment-meta"><b>{name}</b><small>{kind} · {size}</small>"""
+                f"""<small class="attachment-error">{service}</small></span>"""
+                f"""<button type="button" aria-label="Retry {name}">Retry</button><button type="button" aria-label="Remove {name}" title="Remove {name}">×</button></span>""")
+
+    def att_strip(*chips):
+        return """<div class="attachment-strip">""" + "".join(chips) + "</div>"
+
+    # Attachments: quote + file + image chips in the chosen recipient’s draft; Chief draft untouched.
+    att_notes = """<div class="callout"><b>Per-recipient ownership · quote + attachments</b><ul class="key-list"><li><span>Attachments are keyed by project + parent thread + recipient + bot, beside the draft and quote. Switching recipient never moves, copies or clears the other recipient’s attachments; switching back restores them with the draft. Switching <b>Message U2 directly</b> ↔ <b>Ask Chief about U2</b> hides the chips and the attach control; switching back restores them.</span></li><li><span>Quote chip + attachment chips coexist above the typed text; removing a chip affects only that attachment; the quote is removed separately with its ×.</span></li><li><span><strong>Attach files</strong> opens the shared picker; the server capability read <code>GET /api/crew/threads/{id}/bots/{bot_id}/attachments</code> returns <code>supported</code>, <code>kinds</code> (file/image), <code>max_count 10</code>, image 10 MiB, file 50 MiB, total 80 MiB and an optional reason. Files are received by all engines as readable paths; images only where the engine truly takes image input. Send carries <code>attachment_ids</code>; the snapshot is <code>DirectBotAttachment {id, name, mime, size, kind}</code> — no bytes, paths or secret text. Unsupported kinds, upload failures and steer-with-attachments are honest states — see crew-direct-attachment-unsupported, crew-direct-attachment-error and crew-direct-attachment-steer.</span></li><li><span>Nothing sends until <strong>Continue U2</strong> / <strong>Send as new message</strong>; changing recipients never starts a run. A queued message keeps metadata-only attachment chips; remove-before-start keeps declined chips as history (crew-direct-queued-attachments).</span></li></ul></div>"""
+    att_left = pane("chief", "Chief of Staff", "Idle · Last reply finished · Goal active", chief_quote + att_notes,
+                    composer_html=chief_composer("What changed in the fix, and did the check cover Escape?", link("Send", "crew-direct-attachments", "primary"),
+                                                 foot=icon("shield") + """Chief draft unchanged · no attachments inserted<span class="grow"></span>Attachments stay with the recipient’s draft"""),
+                    stats_html=chief_stats)
+    att_right = pane("builder", "U2 · Builder", "Idle · Last reply 10:41 · Attempt 2", u2_quote_reply(),
+                     composer_html=composer("direct", "Message U2", "Message U2 directly…", "Keep the Escape check in the same fixture.",
+                                             link("Send as new message", "crew-direct-attachments") + link("Continue U2", "crew-direct-attachments", "primary"),
+                                             extra=u2_quote_chip + att_strip(att_image(), att_file()) + """<p class="draft-note">Attachments stay in this direct draft; changing the recipient never moves them. The quote chip, attachment chips and typed text are sent together as the quote block + text with attachment_ids; remove a chip with ×; nothing is sent until Continue U2 / Send as new message.</p>""",
+                                             status=QUOTE_STATUS, foot=QUOTE_FOOT, attach_glyph="paperclip", attach_label="Attach files"),
+                     stats_html=u2_stats, actions=link("History", "crew-direct-stopped"), footer_actions=QUOTE_FOOTER_ACTIONS)
+    page("crew-direct-attachments", "Two conversations · direct composer attachments",
+         """Direct bot composer with attachments (Round 16; W2 v1 contract, W9 landed copy — captures pending): the shared main-composer paperclip <strong>Attach files</strong> sits in the composer’s .tools row beside the hint and is shown only for the direct recipient; there is no prior + / Attach-context control to replace here. Image chips are a 28×28 thumbnail + name + “Image · 240 KB” + remove ×; file chips are name + “File · 18 KB” + remove × (no file icon); the quote chip stays above the chips above the typed text. Ownership hint: “Attachments stay in this direct draft; changing the recipient never moves them.” Switching <b>Message U2 directly</b> ↔ <b>Ask Chief about U2</b> hides the chips and the attach control; switching back restores them; switching bots keeps each bot’s own set. The Chief draft is untouched. Send is the quote block + typed text with attachment_ids; nothing is sent until Continue U2 / Send as new message. Fixture values: keyboard-focus.png (240 KB, Image) + focus-trace.log (18 KB, File); unsupported, error/limit, queued and narrow states are separate frames.""",
+         two(att_left, att_right))
+
+    # Unsupported: file-only bot; choosing an image renders the exact landed alert; picker stays enabled for files.
+    unsupported_notes = """<div class="callout"><b>File-only bot · image refused</b><ul class="key-list"><li><span><strong>Shown (actual landed policy):</strong> the capability read for U2 returns <code>supported:true</code>, <code>kinds:['file']</code> and the server reason “This bot's engine can't take image attachments; files are delivered as readable paths.” Files attach normally; choosing an image renders the inline alert below — no image chip, no upload, text and existing file chips preserved, primary stays usable. <strong>Attach files</strong> stays enabled.</span></li><li><span><strong>Exact landed alert:</strong> “Images can’t be sent to U2: This bot's engine can't take image attachments; files are delivered as readable paths.” (the reason is the server’s; this is the capture’s U2 file-only scenario). Server 422 fallback (shown only when the capability read failed / a refusal reaches the service): “This bot's engine can't take image attachments. Attach files instead, or choose a bot that accepts images.”</span></li><li><span><strong>supported:false / empty kinds (documented alternate, not returned by W2's current policy):</strong> the <strong>Attach files</strong> picker is disabled with the server reason — “Attachments can’t be sent to {bot}: {reason}” — no file dialog opens, draft preserved, text can still be sent.</span></li><li><span>Capabilities come from <code>GET /api/crew/threads/{id}/bots/{bot_id}/attachments</code> (supported, kinds, max_count 10, image 10 MiB, file 50 MiB, total 80 MiB, optional reason) — no per-provider guessing in the UI. All engines receive files as readable paths; images only where the target engine truly takes image input. No fake support, no silent conversion, no automatic bot switch.</span></li></ul></div>"""
+    unsupported_pane = pane("reviewer", "U2 · Builder", "Idle · Last reply 10:41 · Attempt 2",
+                            unsupported_notes + u2_quote_reply(),
+                            composer_html=composer("direct", "Message U2", "Message U2 directly…", "Keep the Escape check in the same fixture.",
+                                                    link("Send as new message", "crew-direct-attachment-unsupported") + link("Continue U2", "crew-direct-attachment-unsupported", "primary"),
+                                                    extra="""<div class="callout alert" role="alert"><p>Images can’t be sent to U2: This bot's engine can't take image attachments; files are delivered as readable paths.</p></div>""" + att_strip(att_file()) + """<p class="draft-note">No image chip was added and nothing was uploaded for the image; your draft and the valid file chip are preserved, and Continue U2 stays usable. The picker stays enabled for files.</p>""",
+                                                    attach_glyph="paperclip", attach_label="Attach files", status=QUOTE_STATUS, foot=QUOTE_FOOT),
+                            stats_html=u2_stats, actions=link("History", "crew-direct-stopped"), footer_actions=QUOTE_FOOTER_ACTIONS)
+    page("crew-direct-attachment-unsupported", "Two conversations · attachments unsupported (file-only bot)",
+         """<b>Honest file-only / image-refused state</b> (Round 16; W2 v1 contract, W9 landed alert). The capability read for the chosen bot says <code>kinds:["file"]</code> with a server reason. Files attach normally as readable paths on every engine; images only where the target engine truly takes image input. Choosing an image here renders the inline alert “Images can’t be sent to U2: This bot's engine can't take image attachments; files are delivered as readable paths.” — no image chip is added, nothing is uploaded, text and existing file chips stay, and the primary stays usable; <b>Attach files</b> stays enabled. If a bot reports <code>supported:false</code>/empty kinds (not returned by W2’s current policy), the picker is disabled with “Attachments can’t be sent to {bot}: {reason}”. No fake support, no silent conversion, no automatic bot switch.""",
+         single(unsupported_pane))
+
+    # Upload error: service failure chip + Retry/Remove; exact landed composer alert; primary disabled; limits in callout.
+    error_notes = """<div class="callout"><b>Error and limit rules</b><ul class="key-list"><li><span><strong>Upload failed</strong> (shown): the chip shows the name, “File · 18 KB” and the service message (<code>The service couldn’t store this file.</code> in W9’s preview fixture; actual copy is the service message), with <strong>Retry focus-trace.log</strong> and <strong>Remove focus-trace.log</strong> (aria “Retry {name}” / “Remove {name}”). The composer alert is exactly <strong>“An attachment didn’t upload. Retry or remove it before sending.”</strong>; the primary is disabled and typed text, quote and good chips are preserved. While an upload is in flight the status reads <strong>“Waiting for attachments to finish uploading…”</strong> (role status) and the primary is disabled. Retry re-uploads only the failed file; Remove re-enables send.</span></li><li><span><strong>Limits (W2 v1 exact, client-side with server authority):</strong> “A direct message can carry up to 10 attachments.” · “Images can be up to 10 MiB.” · “Files can be up to 50 MiB.” · “Attachments in one direct message can total up to 80 MiB.” Refused files are not uploaded or chipped; the alert stays with the text preserved; the server remains authority.</span></li><li><span><strong>Pre-enqueue validation:</strong> unknown, other-thread, other-project or not-ready attachment → 400 “That attachment is not ready.” No message is queued. After validation passes, existing honest declines remain possible (bot disabled, profile not ready, steer unavailable): row status declined + reason, attachments snapshot stays, no fake acceptance.</span></li><li><span>A failed upload is never silently dropped or sent as an empty/preview-only attachment; retry is explicit; no unsupported conversion is attempted. Photo conversion keeps existing Converting photo… / Shrinking photo · … / Converted to JPEG · … states with Retry/Cancel. Steer is text-only with attachments (Steer U2 disabled + “Attachments can't ride a steer. Send or queue the message instead.”; Queue stays enabled) — see crew-direct-attachment-steer. See crew-direct-attachments and crew-direct-attachment-unsupported.</span></li></ul></div>"""
+    error_pane = pane("builder", "U2 · Builder", "Idle · Last reply 10:41 · Attempt 2", error_notes + u2_quote_reply(),
+                      composer_html=composer("direct", "Message U2", "Message U2 directly…", "Keep the Escape check in the same fixture.",
+                                              """<button disabled>Send as new message</button><button disabled class="primary">Continue U2</button>""",
+                                              extra=u2_quote_chip + """<div class="callout alert" role="alert"><p>An attachment didn’t upload. Retry or remove it before sending.</p></div>""" + att_strip(att_image(), att_failed()) + """<p class="draft-note">Only focus-trace.log failed; it is never sent, and send stays disabled until it is retried or removed. The quote, the typed text and the good image chip are preserved. Limit form (not shown): the exact W2 limit sentences and the same preset alert pattern — refused files are not uploaded or chipped. A not-ready attachment fails validation before enqueue with “That attachment is not ready.”</p>""",
+                                              status=QUOTE_STATUS, foot=icon("shield") + """Direct to U2 · retry or remove the failed upload before sending<span class="grow"></span>Continue U2 disabled""", attach_glyph="paperclip", attach_label="Attach files"),
+                      stats_html=u2_stats, actions=link("History", "crew-direct-stopped"), footer_actions=QUOTE_FOOTER_ACTIONS)
+    page("crew-direct-attachment-error", "Two conversations · attachment upload error and limit",
+         """<b>Honest upload error / limit state</b> (Round 16; W2 v1 contract, W9 landed copy). A failed upload keeps a chip with name, “File · 18 KB” and the service message (<code>The service couldn’t store this file.</code> in the preview fixture; actual copy is the service message) plus <strong>Retry {name}</strong> and <strong>Remove {name}</strong>; the composer alert is exactly “An attachment didn’t upload. Retry or remove it before sending.”; the primary is disabled and the quote, typed text and good chips are preserved. While an upload is in flight the status reads “Waiting for attachments to finish uploading…” (role status) and the primary is disabled. Client-side limits use W2’s exact sentences — “A direct message can carry up to 10 attachments.”, “Images can be up to 10 MiB.”, “Files can be up to 50 MiB.”, “Attachments in one direct message can total up to 80 MiB.”; refused files are not uploaded/chipped and the server stays authority. Unknown/not-ready → “That attachment is not ready.”; after validation, honest declines (bot disabled, profile not ready, steer unavailable) keep the snapshot on the declined row.""",
+         single(error_pane))
+
+    # Attachments cannot ride a steer: running bot + attachment chips → Steer disabled + exact alert; Queue stays enabled.
+    steer_notes = """<div class="callout"><b>Steer vs Queue with attachments</b><ul class="key-list"><li><span><b>Running bot + attachments (shown):</b> <strong>Steer U2</strong> disabled with the exact inline alert; <strong>Queue for U2</strong> enabled and sends with <code>attachment_ids</code>; typed text, quote and chips preserved; nothing is silently dropped.</span></li><li><span><b>Removing attachments</b> re-enables <strong>Steer U2</strong>; a text-only message can still be steered. Steer never carries files or images; the server’s 422 <code>attachments_unsupported</code> (<code>Attachments can't ride a steer. Send or queue the message instead.</code>) is the authority if a race reaches it.</span></li><li><span><b>Server 422 race:</b> lands as a declined row with that exact service message; the attachments snapshot stays on the row as history; the draft/chips are not silently stripped. See crew-direct-attachments, crew-direct-queued-attachments and crew-direct-attachment-error.</span></li></ul></div>"""
+    steer_state = pane("builder", "U2 · Builder", "Working · Shared controls · Last activity 10:43 · Attempt 2", steer_notes + u2_transcript,
+                       composer_html=composer("direct", "Message U2", "Message U2 directly…", "Keep the Escape check in the same fixture.",
+                                               link("Stop U2", "crew-direct-stopped") + link("Queue for U2", "crew-direct-attachment-steer") + """<button type="button" disabled title="Steer is text-only; send or queue the message instead.">Steer U2</button>""",
+                                               extra=u2_quote_chip + """<div class="callout alert" role="alert"><p>Attachments can't ride a steer. Send or queue the message instead.</p></div>""" + att_strip(att_image(), att_file()) + """<p class="draft-note">Attachments stay in this direct draft; changing the recipient never moves them. U2 is running, so Steer U2 is disabled while attachments are present (steer is text-only). Queue for U2 stays enabled and sends the message with attachment_ids. Typed text, quote and chips are preserved; removing the attachments re-enables Steer U2. A server 422 attachments_unsupported (e.g. a race) lands as a declined row with the same service message; nothing is silently dropped.</p>""",
+                                               status="Working · steer the running turn or queue behind it.", foot=icon("shield") + """Direct to U2 · sends once · no Chief turn<span class="grow"></span>Enter: Steer U2 · Queue explicit · Stop separate""", attach_glyph="paperclip", attach_label="Attach files"),
+                       stats_html=u2_stats, actions=link("History", "crew-direct-stopped"), footer_actions=QUOTE_FOOTER_ACTIONS)
+    page("crew-direct-attachment-steer", "Two conversations · attachments can't ride a steer",
+         """<b>Steer is text-only with attachments</b> (Round 16; W2 `attachments_unsupported` + W9 landed composer state). When U2 is running and the message has attachments, <b>Steer U2</b> is disabled and an inline alert above the field reads exactly “Attachments can't ride a steer. Send or queue the message instead.” (W2 copy, straight apostrophe). <b>Queue for U2</b> stays enabled and sends the message with <code>attachment_ids</code>; typed text, quote chip and image/file chips are preserved. Removing the attachments re-enables Steer U2. A server 422 <code>attachments_unsupported</code> (e.g. a race) lands as a declined row with that exact service message; attachments are never silently dropped and a text-only message can still be steered. Server copy: 422 <code>attachments_unsupported</code> “Attachments can't ride a steer. Send or queue the message instead.”; capability reason final: “This bot's engine can't take image attachments; files are delivered as readable paths.”""",
+         single(steer_state))
+
+    # Chief offline while direct chat stays available
+    queue_chief = ("""<div class="queue"><div class="queue-item"><div class="queue-body">Ask U2 to finish the keyboard check before 11:30.<small>Waiting for Chief · durable queue status · not rerouted to U2</small></div><div class="queue-actions"><button>Edit</button><button>Remove</button></div></div></div>"""
+                   """<p class="draft-note">Your text is kept in this durable queue item. It is not sent to U2 and does not wake the Chief.</p>""")
+    offline_left = pane("chief", "Chief of Staff", "Offline · Last reply 10:41 · Retrying", chief_transcript,
+                        banner="""<div class="pane-banner warn"><span><b>Chief is offline.</b> Your Chief-addressed message waits here and is not rerouted to U2.</span></div>""",
+                        composer_html=chief_composer("", """<button disabled aria-label="Send to Chief of Staff">Send</button>""", extra=queue_chief,
+                                                     foot=icon("shield") + """Draft kept · durable queue status<span class="grow"></span>Never rerouted"""),
+                        stats_html=chief_stats)
+    offline_right = pane("builder", "U2 · Builder", "Working · Reachable · Last activity 10:41", u2_transcript,
+                         todos=todo_dock(False),
+                         composer_html=composer("direct", "Message U2", "Message U2 directly…", "Can you finish the keyboard check before 11:30?",
+                                                 link("Stop U2", "crew-direct-stopped") + link("Steer U2", "crew-direct-offline", "primary"),
+                                                 foot=icon("shield") + """Direct to U2 · sends once without waking the Chief"""),
+                         stats_html=u2_stats, actions=link("History", "crew-direct-stopped"), motion="type")
+    page("crew-direct-offline", "Two conversations · Chief offline",
+         """Direct chat stays available for a reachable, authorized U2 while the Chief is offline. A direct message sends once to U2 without waking the Chief. A Chief-addressed message waits on its own route with durable queue status and is never rerouted.""",
+         two(offline_left, offline_right))
+
+    # ---------------------------------------------------------------- Direct-message queue: queued, edit, remove, settled (Pass 621; ids aligned Pass 622)
+    def d_pill(label, tone):
+        return f"""<span class="crew-direct-pill {tone}">{label}</span>"""
+
+    def delivery(rows):
+        return """<div class="crew-delivery" role="list" aria-label="Delivery status" aria-live="polite">""" + rows + "</div>"
+
+    def delivery_row(status, label, tone, text, detail="", actions="", editing=None, chips="", chips_label=""):
+        act = f"""<span class="crew-delivery-actions">{actions}</span>""" if actions else ""
+        chips_html = f"""<div class="attachment-strip queued" role="group" aria-label="{chips_label or "Attachments on this message"}">{chips}</div>""" if chips else ""
+        if editing is not None:
+            edit_html = (f"""<div class="crew-delivery-edit"><textarea aria-label="Edit queued message" rows="2">{editing}</textarea>"""
+                         f"""{chips_html}<div class="crew-delivery-actions"><button type="button">Cancel</button><button type="button" class="primary">Save</button></div></div>""")
+        else:
+            edit_html = chips_html
+        txt = f"""<span class="crew-delivery-text">{text}</span>""" if text else ""
+        small = f"""<small>{detail}</small>""" if detail else ""
+        return (f"""<div class="crew-delivery-row" data-status="{status}" role="listitem">{d_pill(label, tone)}"""
+                f"""{txt}{act}{small}{edit_html}</div>""")
+
+    queue_actions = """<button type="button">Edit</button><button type="button">Remove</button>"""
+    QUEUE_EDIT_BASIS = ("Aligned with W11 round 12. Queued rows show the waiting prompt with Edit and Remove and “Queued · not sent · editable”; "
+                        "Edit opens an inline textarea with Save and Cancel, Save sends PATCH and replaces the waiting prompt, Cancel restores the row, "
+                        "and an unsaved edit draft persists. Accepted and delivered rows keep their previous rendering and no queue controls; "
+                        "nothing changes before the service answers, refusals refresh the row with the service message, and Park stays deferred.")
+    QUEUE_REMOVED_BASIS = ("Aligned with W11 round 12. A removal performed in another window leaves only the server’s declined row: "
+                           "“Queue · Removed before it started.” / “Declined · Removed before it started.” with no prompt and no Retry — nothing is fabricated. "
+                           "When removed here, the prompt stays in the local persisted entry with Retry under the same durable client id, and Retry re-POSTs it as queued. "
+                           "Uncertain is neither Delivered nor removed; Edit/Remove appear only on queued rows that are still waiting.")
+
+    # Stopped bot: queued messages stay editable/removable until they start
+    stopped_left = pane("chief", "Chief of Staff", "Idle · Last reply finished · Goal active",
+                        chief_transcript + """<p class="say">U2 stopped. Two messages wait in U2’s queue; nothing was sent. Edit or remove them while they are queued; I’ll wait for your decision.</p>""",
+                        composer_html=chief_composer(), stats_html=chief_stats)
+    stopped_queue = delivery(
+        delivery_row("queued", "Queued", "wait", "Also check Escape returns focus to the trigger.", "Queued · not sent · editable", actions=queue_actions)
+        + delivery_row("queued", "Queued", "wait", "Focus the dialog when it opens.", "Queued · not sent · editable", actions=queue_actions)
+    ) + """<p class="draft-note">A stopped bot keeps queued messages editable and removable until they start. Queued rows say “Queued · not sent · editable”; removing one reads Declined · Removed before it started. and never delivered; editing or removing a queued message never starts a run. Controls disappear once a message is accepted, delivered or removed. A one-shot child stays read-only with no Continue and offers a new linked assignment instead.</p>"""
+    stopped_right = pane("builder", "U2 · Builder", "Stopped · Changes kept · Attempt 2 · stopped 10:58", u2_transcript,
+                         banner="""<div class="pane-banner warn"><span><b>Replacement attempts are never used automatically.</b> This pane stays on U2’s history and its queued messages.</span></div>""",
+                         composer_html=composer("direct", "Continue U2", "Continue U2 with a new message…", "",
+                                                 link("Ask Chief about history", "crew-direct-stopped") + link("Continue U2", "crew-direct-empty", "primary"),
+                                                 extra=stopped_queue,
+                                                 foot=icon("shield") + """Stopped or finished · Continue resumes the same eligible session<span class="grow"></span>Edit/Remove while queued · one-shot stays read-only"""),
+                         stats_html=u2_stats)
+    page("crew-direct-stopped", "Two conversations · stopped bot",
+         """A stopped bot keeps its queued messages with Edit and Remove while they wait (“Queued · not sent · editable”). Removing a queued message reads Declined · Removed before it started. and never delivered; editing or removing never starts a run. Continue U2 resumes the same eligible session explicitly; a one-shot child stays read-only. There is no automatic redirect to a replacement attempt and no run starts from inspecting history. Matches W11 round 12.""",
+         two(stopped_left, stopped_right))
+
+    # Direct queue: inline edit of a queued message; controls gone once accepted/delivered
+    queue_edit = delivery(
+        delivery_row("delivered", "Delivered", "good", "Steer", "Delivered to U2’s running turn.")
+        + delivery_row("queued", "Queued", "wait", "Also check Escape returns focus to the trigger.", "Queued · not sent · editable", actions=queue_actions)
+        + delivery_row("queued", "Queued", "wait", "", "", editing="Focus the dialog when it opens.")
+        + delivery_row("accepted", "Accepted", "info", "Queue", "Accepted for U2 · waiting for the run to start.")
+    ) + f"""<p class="draft-note">{QUEUE_EDIT_BASIS}</p>"""
+    queue_edit_pane = pane("builder", "U2 · Builder", "Working · Shared controls · Last activity 10:43 · Attempt 2", u2_transcript,
+                           composer_html=composer("direct", "Message U2", "Message U2 directly…", "Also check the migration notice.",
+                                                   link("Stop U2", "crew-direct-stopped") + link("Queue for U2", "crew-direct-edit") + link("Steer U2", "crew-direct-edit", "primary"),
+                                                   extra=queue_edit,
+                                                   foot=icon("shield") + """Direct to U2 · Edit and Remove only while queued<span class="grow"></span>Park is deferred"""),
+                           stats_html=u2_stats, motion="type")
+    page("crew-direct-edit", "Direct queue · edit a queued message",
+         """W11 round 12 queued edit: the bot pane shows the landed delivery list. Delivered keeps “Delivered” + “Steer” + the ack detail; a queued row shows the waiting prompt, “Queued · not sent · editable”, Edit and Remove; Edit opens an inline textarea (prefilled from the waiting prompt or the persisted edit draft) with Save and Cancel, where Save sends PATCH and replaces the waiting prompt without starting a run and Cancel restores the row. Accepted keeps “Accepted” + “Queue” + the ack detail and has no queue controls. Refusals surface the service message and refresh the row; nothing changes optimistically. Design id aligned with the landed app preview id; crew-direct-queue-edit remains an alias hash. Park stays deferred with no Park control.""",
+         single(queue_edit_pane))
+
+    # Direct queue: removed/declined row, uncertain and delivered rows
+    queue_removed = delivery(
+        delivery_row("delivered", "Delivered", "good", "Steer", "Delivered to U2’s running turn.")
+        + delivery_row("declined", "Declined", "bad", "Queue · Removed before it started.", "Declined · Removed before it started.")
+        + delivery_row("queued", "Queued", "wait", "Also check Escape returns focus to the trigger.", "Queued · not sent · editable", actions=queue_actions)
+        + delivery_row("uncertain", "Uncertain", "wait", "Send", "Delivery uncertain · the bot may have received it. Check the conversation before sending again.")
+    ) + f"""<p class="draft-note">{QUEUE_REMOVED_BASIS}</p>"""
+    queue_removed_pane = pane("builder", "U2 · Builder", "Working · Shared controls · Last activity 10:43 · Attempt 2", u2_transcript,
+                              composer_html=composer("direct", "Message U2", "Message U2 directly…", "",
+                                                      link("Stop U2", "crew-direct-stopped") + link("Queue for U2", "crew-direct-removed") + link("Steer U2", "crew-direct-removed", "primary"),
+                                                      extra=queue_removed,
+                                                      foot=icon("shield") + """Direct to U2 · removed messages are declined, never delivered"""),
+                              stats_html=u2_stats, motion="type")
+    page("crew-direct-removed", "Direct queue · removed and settled messages",
+         """W11 round 12 queued remove: a message removed in another window reads “Declined · Queue · Removed before it started.” with “Declined · Removed before it started.” and has no prompt, no Retry and no Edit/Remove; when removed here the prompt stays in the local persisted entry with Retry under the same durable client id, and Retry re-POSTs it as queued. Delivered keeps its chip/action label/ack; Uncertain keeps “Uncertain” + “Send” + “Delivery uncertain · the bot may have received it. Check the conversation before sending again.” and is never treated as delivered or removed. Edit/Remove appear only on queued rows still waiting. Design id aligned with the landed app preview id; crew-direct-queue-removed remains an alias hash.""",
+         single(queue_removed_pane))
+
+    # Queued / edited / declined rows with attachment snapshots (W9 exact labels/aria/fixture values).
+    queued_notes = """<div class="callout"><b>Queued, edited, removed</b><ul class="key-list"><li><span><strong>Queued rows</strong> (shown): text + metadata-only chips (name + “Image · 240 KB” / “File · 18 KB”, no remove) + “Queued · not sent · editable” + Edit/Remove; no thumbnail; aria group <code>Attachments on the queued message</code>. Image chips carry the image glyph; file chips carry no icon. <code>DirectBotMessage.attachments</code> is always an array of <code>{id, name, mime, size, kind}</code> snapshots — no bytes, paths or secret text.</span></li><li><span><strong>Inline editor</strong> (shown): textarea prefilled with the waiting prompt, the same metadata chips, Save/Cancel; aria group <code>Attachments on this queued message</code>; Save sends PATCH and replaces the waiting prompt without starting a run; Cancel restores the row; edit preserves attachments.</span></li><li><span><strong>Declined / removed (shown):</strong> remove-before-start keeps the declined row (“Queue · Removed before it started.” / “Declined · Removed before it started.”) with its snapshot chips as history (aria <code>Attachments on this message</code>) and releases the ids; nothing is delivered. Delivered/accepted rows keep the snapshot; a removed/failed local retry row uses <code>Attachments on the failed message</code> and Retry resends the same attachment ids under the same durable client id. If an attachment was deleted after acceptance, the worker’s <code>&lt;crew_attachments trust="data"&gt;</code> block names it unavailable — UI metadata still shows the snapshot.</span></li><li><span>Uploads finish before queue; validation is pre-enqueue (“That attachment is not ready.”). Exact fixture values from W9: queued text “Review the attached spec” with keyboard-spec.png (240 KB, Image) + focus-trace.log (18 KB, File); see crew-direct-attachments and crew-direct-attachment-unsupported/error.</span></li></ul></div>"""
+    q_att_chips = att_image(name="keyboard-spec.png", remove=False, meta_only=True) + att_file(remove=False, meta_only=True)
+    queued_att_state = delivery(
+        delivery_row("queued", "Queued", "wait", "Review the attached spec", "Queued · not sent · editable", actions=queue_actions, chips=q_att_chips, chips_label="Attachments on the queued message")
+        + delivery_row("queued", "Queued", "wait", "", "", editing="Review the attached spec before the dialog check.", chips=q_att_chips, chips_label="Attachments on this queued message")
+        + delivery_row("declined", "Declined", "bad", "Queue · Removed before it started.", "Declined · Removed before it started. · attachments released; snapshot kept as history", chips=q_att_chips, chips_label="Attachments on this message")
+    ) + """<p class="draft-note">Queued rows keep metadata-only attachment chips (name + Image · 240 KB / File · 18 KB, image glyph only for images); inline editing keeps the same attachments and Save replaces the waiting prompt without starting a run. A declined row keeps its snapshot chips as history and nothing was delivered.</p>"""
+    queued_att_pane = pane("builder", "U2 · Builder", "Working · Shared controls · Last activity 10:43 · Attempt 2", queued_notes + u2_transcript,
+                           composer_html=composer("direct", "Message U2", "Message U2 directly…", "Also check the migration notice.",
+                                                   link("Stop U2", "crew-direct-stopped") + link("Queue for U2", "crew-direct-edit") + link("Steer U2", "crew-direct-edit", "primary"),
+                                                   extra=queued_att_state,
+                                                   foot=icon("shield") + """Direct to U2 · Edit and Remove only while queued<span class="grow"></span>Attachments shown as metadata on waiting rows""", attach_glyph="paperclip", attach_label="Attach files"),
+                           stats_html=u2_stats, motion="type")
+    page("crew-direct-queued-attachments", "Direct queue · queued message with attachments",
+         """Round 16 queued/declined message with attachments (W9 exact labels/aria and fixture values; W2 v1). A waiting message keeps its text and metadata-only attachment chips (<strong>name + Image · 240 KB / File · 18 KB</strong>, no remove, image glyph for images, no file icon) with <strong>Queued · not sent · editable</strong> plus Edit and Remove; aria group “Attachments on the queued message”. The inline editor shows the same chips (aria “Attachments on this queued message”) and Save/Cancel; Save replaces the waiting prompt without starting a run; edit preserves attachments. Remove-before-start keeps the declined row with the snapshot chips as history (aria “Attachments on this message”) and releases the ids; nothing is delivered. Delivered/accepted rows keep the snapshot; a removed/failed local retry row uses “Attachments on the failed message” and Retry resends the same attachment ids under the same durable client id. Uploads finish before queue; validation is pre-enqueue (“That attachment is not ready.”). No queue action sends or starts a run.""",
+         single(queued_att_pane))
+
+    # Narrow direct conversation
+    narrow_switch = ("""<div class="narrow-switch" role="tablist" aria-label="Conversations">"""
+                     """<a role="tab" aria-selected="false" href="#crew-direct-narrow">Chief of Staff · idle</a>"""
+                     """<a role="tab" aria-selected="true" class="active" href="#crew-direct-narrow">U2 · Builder · working</a></div>""")
+    narrow_delivery = delivery(delivery_row("queued", "Queued", "wait", "Also check Escape returns focus.", "Queued · not sent · editable", actions=queue_actions, chips=att_image(remove=False, meta_only=True)))
+    narrow_extra = quote_chip + att_strip(att_image(), att_file()) + narrow_delivery
+    narrow_pane = pane("builder", "U2 · Builder", "Working · Shared controls · Last activity 10:41", u2_transcript,
+                       top=narrow_switch, todos=todo_dock(False),
+                       composer_html=composer("direct", "Message U2", "Message U2 directly…", "Focus the dialog on open and keep Escape returning to the trigger.",
+                                               link("Stop U2", "crew-direct-stopped") + link("Queue for U2", "crew-direct-edit") + link("Steer U2", "crew-direct-narrow", "primary"),
+                                               extra=narrow_extra,
+                                               foot=icon("shield") + """Enter: Steer U2<span class="grow"></span>Recipient visible before typing""", attach_glyph="paperclip", attach_label="Attach files"),
+                       stats_html=u2_stats + """<p class="draft-note">Chief of Staff draft kept separately. Switching panes preserves drafts, scroll, selection and attachments; opening history never starts a run.</p>""")
+    narrow_body = NAV() + """<div class="crew-workspace">""" + narrow_pane + "</div>"
+    page("crew-direct-narrow", "Two conversations · narrow",
+         """Narrow layout switches conversations with the top tabs (Round 16: the quote chip, image/file attachment chips — thumbnail or image glyph, name + Image · 240 KB / File · 18 KB, remove × — and queued-row metadata chips wrap above the field; the paperclip Attach files picker stays reachable and is shown only for the direct recipient). Ownership hint: “Attachments stay in this direct draft; changing the recipient never moves them.” The recipient stays visible before typing and on Send; switching to Ask Chief about U2 hides the chips and attach control and switching back restores them. A queued message keeps its status chip, Edit and Remove above the composer; a metadata image chip keeps its image glyph; inline editing and removal stay in place and fit the 420 px sheet. Escape returns focus from the recipient selector to the composer. W9 landed copy; design ahead pending captures.""",
+         narrow_body, narrow=True)
+
+    # ---------------------------------------------------------------- To-dos above the composer
+    todo_items = [
+        ("completed", "Complete", "Read the dialog code and keyboard fixture"),
+        ("completed", "Complete", "Audit the current focus order"),
+        ("completed", "Complete", "Map Escape and close behaviour"),
+        ("in_progress", "In progress", "Add the focus trap to the settings dialog"),
+        ("in_progress", "In progress", "Update the keyboard handler for Escape"),
+        ("pending", "Pending", "Verify Escape returns focus to the trigger"),
+        ("pending", "Pending", "Check the narrow dialog layout"),
+        ("pending", "Pending", "Run the keyboard fixture for the current revision"),
+        ("pending", "Pending", "Compare with the settings dialog"),
+        ("pending", "Pending", "Report evidence and open questions to Chief"),
+    ]
+    def todo_pane(dock, composer_extra="", composer_draft="", foot_extra="", actions=None):
+        transcript = u2_transcript
+        act = actions if actions is not None else link("Stop U2", "crew-direct-stopped", "primary")
+        return pane("builder", "U2 · Builder", "Working · Shared controls · Last activity 10:43", transcript,
+                    todos=dock,
+                    composer_html=composer("direct", "Message U2", "Message U2 directly…", composer_draft, act,
+                                            extra=composer_extra,
+                                            foot=icon("shield") + """Direct to U2 · sends once · no Chief turn""" + foot_extra),
+                    stats_html=u2_stats, motion="type")
+    page("crew-todos-collapsed", "To-dos · collapsed",
+         """With ten items the dock starts collapsed and shows 3 complete · 1 in progress · 6 pending. Zero-count segments are omitted. The header is the trigger; expanding lists every item in source order.""",
+         single(todo_pane(todo_dock(False, summary="3 complete · 1 in progress · 6 pending", note="10 items · collapsed by default. A summary with zero in progress reads 3 complete · 7 pending."))))
+    page("crew-todos-expanded", "To-dos · expanded",
+         """Expanded in source order. Starting a second task at 10:43 updates both active rows and the summary without closing or reopening the dock; a polite live region announces the change. Each row states Complete, In progress or Pending in text, not colour alone.""",
+         single(todo_pane(todo_dock(True, summary="3 complete · 2 in progress · 5 pending", items=todo_items, note="Source order. Second active task started at 10:43: the key handling and the dialog focus trap are both In progress."))))
+    page("crew-todos-empty", "To-dos · no items",
+         """With no items the dock renders nothing and reserves no space. The composer stays in place when the first item arrives; the shared board and provider steps are never mixed into this list.""",
+         single(todo_pane("", composer_extra="""<p class="provider-sub" style="margin:0 0 6px">No to-dos yet. Nothing is reserved above the composer until a list exists.</p>""")))
+    page("crew-todos-complete", "To-dos · all complete",
+         """Finishing every task keeps the completed count: 10 complete. In progress and pending are zero and omitted. The list stays in the composer dock; the shared task list and the Chief plan are separate.""",
+         single(todo_pane(todo_dock(False, summary="10 complete", note="All tasks finished · completed count retained. Zero counts omitted."))))
+    # ---------------------------------------------------------------- Thread-scoped session panel
+    def sp_section(label, count, inner):
+        return (f"""<section class="sp-section" aria-label="{label}"><div class="sp-section-head"><b>{label}</b><span class="sp-count">{count}</span></div>""" + inner + "</section>")
+
+    def session_panel(env, sections, sub="Remember notifications · Atlas / main", note=""):
+        inner = sp_section("Environment", "This thread", env) + "".join(sp_section(k, c, i) for k, c, i in sections)
+        if note:
+            inner += f"""<p class="sp-foot">{note}</p>"""
+        return ("""<div class="session-panel" role="complementary" aria-label="Session panel"><div class="sp-head"><div class="sp-title"><b>Session</b>"""
+                + f"""<small>{sub}</small></div><button aria-label="Close session panel">×</button></div><div class="sp-scroll">""" + inner + "</div></div>")
+
+    env_full = ("""<dl class="sp-env"><dt>Execution host</dt><dd>Local service · this Mac</dd><dt>Runtime</dt><dd>DeepSeek Harness 0.3.0-rc.2 · bundled</dd><dt>Profile</dt><dd>Orbyn-owned ACP profile</dd><dt>Checkout</dt><dd>Atlas · main</dd></dl>""")
+    def sp_row(dot, name, detail, meta, focus=False, log=False):
+        cls = "sp-row focus" if focus else "sp-row"
+        log_btn = f"""<button type="button" class="sp-log" aria-label="Log for {name}">Log</button>""" if log else ""
+        return f"""<div class="{cls}"><span class="dot {dot}" aria-hidden="true"></span><div class="sp-main"><b>{name}</b><small>{detail}</small></div><span class="sp-meta">{meta}{log_btn}</span></div>"""
+    def sp_fold(text):
+        return f"""<button class="sp-fold"><span class="chev" aria-hidden="true">›</span>{text}</button>"""
+
+    # ---------------------------------------------------------------- Question/answer outline (Pass 620)
+    QUESTION_NOTE = ("Recorded engine question requests only; injected context, retries and tool output are never treated as "
+                     "questions. Only advertised option labels are shown as choices; typed free text and secret answers never "
+                     "appear, and no answer is fabricated.")
+    QUESTION_SUMMARY = "5 · 1 pending · 2 answered · 2 closed"
+
+    def q_marker(label, tone):
+        return f"""<span class="pill sm {tone}">{label}</span>"""
+
+    def q_prompt(header, question, options=(), *, multi=False, other=False, secret=False):
+        if options:
+            opts = """<ul class="crew-q-options">""" + "".join(f"<li>{o}</li>" for o in options) + "</ul>"
+        else:
+            opts = """<span class="crew-q-muted">No options advertised.</span>"""
+        flags = []
+        if multi:
+            flags.append("""<span class="crew-q-flag">Multi-select</span>""")
+        if other:
+            flags.append("""<span class="crew-q-flag">Other allowed</span>""")
+        if secret:
+            flags.append("""<span class="crew-q-flag secret">Secret · answer never shown</span>""")
+        head = f"""<b class="crew-q-header">{header}</b>""" if header else ""
+        flag_html = f"""<div class="crew-q-flags">{''.join(flags)}</div>""" if flags else ""
+        secret_note = ("""<small class="crew-q-muted">No answer value or choice is surfaced for this secret prompt.</small>"""
+                       if secret else "")
+        return f"""<li class="crew-q-prompt">{head}<p class="crew-q-question">{question}</p>{opts}{flag_html}{secret_note}</li>"""
+
+    def q_row(state, marker, tone, asked, decided, worker, task, prompts, answer, answer_tone="", note=""):
+        times = f"Asked {asked}" + (f" · Decided {decided}" if decided is not None else "")
+        links = f"""<span class="crew-q-links">{worker}{task}</span>""" if (worker or task) else ""
+        note_html = f"""<small class="crew-q-muted">{note}</small>""" if note else ""
+        return (f"""<li class="crew-q-row" data-state="{state}"><div class="crew-q-head">{q_marker(marker, tone)}"""
+                f"""<span class="crew-q-times">{times}</span>{links}</div><ol class="crew-q-prompts">{prompts}</ol>"""
+                f"""<div class="crew-q-answer {answer_tone}">{answer}</div>{note_html}</li>""")
+
+    def question_rows(linked=True):
+        """Five recorded U2 questions covering Pending, Answered, Dismissed and Expired.
+
+        The session panel links rows to the worker bot pane and shared task when both are in view; the
+        worker Explain tab keeps the same worker/task as plain metadata (the worker is the panel subject).
+        """
+        if linked:
+            w = """<button type="button" class="crew-q-link">Worker U2 · Builder</button>"""
+            t1 = """<button type="button" class="crew-q-link">Task T-controls</button>"""
+            t2 = """<button type="button" class="crew-q-link">Task T-keyboard</button>"""
+        else:
+            w = """<span class="crew-q-meta">Worker thread w-build</span>"""
+            t1 = """<span class="crew-q-meta">Task T-controls</span>"""
+            t2 = """<span class="crew-q-meta">Task T-keyboard</span>"""
+        label_note = "Only advertised option labels are recorded; typed free text is never shown."
+        return (
+            q_row("pending", "Pending", "wait", "19:21", None, w, t1,
+                  q_prompt("Command approval", "Run the test command in the worktree?",
+                           ("Allow once", "Always allow this command", "Deny")),
+                  "Awaiting answer.", "wait")
+            + q_row("answered", "Answered", "good", "19:17", "19:18", w, t2,
+                    q_prompt("Scope", "Which keyboard checks should run for this revision?",
+                             ("Focus order", "Escape closes", "Dialog returns focus"), multi=True, other=True),
+                    "Recorded choice: Focus order, Escape closes.", "good", label_note)
+            + q_row("answered", "Answered", "good", "19:16", "19:16", w, t1,
+                    q_prompt("Access code", "Enter the passcode to unlock the fixture.", secret=True),
+                    "Answered · secret prompt; the answer value is masked and never shown.", "good")
+            + q_row("expired", "Expired", "muted", "19:08", "Unknown", w, t2,
+                    q_prompt("Review", "Which review path should the docs take?", ("Design review", "Docs review")),
+                    "Expired without a recorded answer.", "muted")
+            + q_row("dismissed", "Dismissed", "muted", "19:02", "19:03", w, t1,
+                    q_prompt("Duplicate check", "Should the old keyboard fixture stay enabled?", ("Keep enabled", "Disable")),
+                    "Dismissed · recorded choice: Keep enabled.", "muted", label_note)
+        )
+
+    def questions_inner(linked=True, summary=False):
+        summary_html = f"""<div class="crew-q-summary">{QUESTION_SUMMARY}</div>""" if summary else ""
+        label = "Questions" if linked else "Worker questions"
+        return (summary_html + f"""<ul class="crew-q-list" aria-label="{label}">""" + question_rows(linked) + "</ul>"
+                + f"""<p class="crew-q-note">{QUESTION_NOTE}</p>""")
+
+    def all_questions_section():
+        return ("Questions", QUESTION_SUMMARY, questions_inner(linked=True, summary=False))
+
+    def context_compact():
+        return ("""<div class="sp-row"><span class="dot good" aria-hidden="true"></span><div class="sp-main"><b>AGENTS.md</b>"""
+                """<small>Workspace instructions · sha256:9f2c…41be · Confirmed by provider</small></div></div>"""
+                + """<div class="sp-row"><span class="dot blue" aria-hidden="true"></span><div class="sp-main"><b>UI skill · SKILL.md</b>"""
+                  """<small>Skill library · revision 7 · Included by Orbyn</small></div></div>""")
+
+    def context_section():
+        return ("Context", "2 sources", context_compact())
+
+    def notice_compact():
+        return ("""<div class="callout warn"><b>Checkpoint requested · U2 · Builder · Shared controls</b><p>Checkpoint requested at 10:56 · No answer yet. Work continues and was not cancelled.</p><div class="controls">""" + link("Open conversation", "crew-direct-empty") + """</div></div>"""
+                + """<div class="callout warn"><b>Unexpected overlap · U2 and U3</b><p>Both wrote """
+                """<code>src/features/settings/controls/keyboard.ts</code>. The new write is held; nothing was deleted or stopped. """
+                """Resolve with one owner or a path split.</p></div>""")
+
+    def notices_section():
+        return ("Monitoring notices", "2", notice_compact())
+
+    def deliverables_section():
+        rows = (
+            f"""<div class="deliverable-row">{face("builder", "", 24, halo=True)}<div class="deliverable-main"><b>src/features/settings/controls/keyboard.ts</b><small>Builder · revision e421c7 · Selected by person · 10:44</small><small>Verified by keyboard check for revision e421c7</small></div><div class="deliverable-end"><span class="pill sm good">Verified</span><button type="button" class="remove">Remove</button></div></div>"""
+            + f"""<div class="deliverable-row">{face("designer", "", 24, halo=True)}<div class="deliverable-main"><b>docs/shared-controls.md</b><small>Designer · revision e421c7 · Presented by Chief · 10:42</small><small>Current digest differs; flag stays until a new verified pass</small></div><div class="deliverable-end"><span class="pill sm wait">Changed</span><button type="button" class="remove">Remove</button></div></div>"""
+            + f"""<div class="deliverable-row">{face("builder", "", 24, halo=True)}<div class="deliverable-main"><b>fixtures/keyboard/missing.json</b><small>Builder · revision e421c7 · Selected by person · 10:41</small><small>Missing · last seen 10:41</small></div><div class="deliverable-end"><span class="pill sm bad">Missing</span><button type="button" class="remove">Remove</button></div></div>"""
+        )
+        return ("Deliverables", "3 · 1 verified · 1 changed · 1 missing", rows + """<p class="crew-q-note">Only selected final files; Present is in the task’s changed files. Presented files name the bot and revision and never imply every attempt or log is complete.</p><div class="controls">""" + link("View all deliverables", "crew-deliverables") + """</div>""")
+
+    def panel_scrolled(sections, sub="Remember notifications · Atlas / main", foot=""):
+        inner = "".join(sp_section(k, c, i) for k, c, i in sections)
+        if foot:
+            inner += f"""<p class="sp-foot">{foot}</p>"""
+        return ("""<div class="session-panel" role="complementary" aria-label="Session panel"><div class="sp-head"><div class="sp-title"><b>Session</b>"""
+                + f"""<small>{sub}</small></div><button aria-label="Close session panel">×</button></div><div class="sp-scroll">""" + inner + "</div></div>")
+
+    def explain_tabs(active="Questions"):
+        names = ("Context", "Questions", "Compaction", "Tool calls", "Outline", "Timeline", "Search", "History")
+        return ("""<div class="crew-explain-tabs" role="tablist" aria-label="Execution details">"""
+                + "".join(f"""<button type="button" role="tab" aria-selected="{str(n == active).lower()}" """
+                          f"""class="crew-explain-tab{' active' if n == active else ''}">{n}</button>""" for n in names) + "</div>")
+
+    workers_full = (
+        sp_row("wait", "U3 · Reviewer", "Needs permission to read fixtures/keyboard.json · 2 min", """<span class="wait">Attention</span>""")
+        + sp_row("blue", "U2 · Builder", "Working · Keyboard check · 12 min · Local<br>Checkpoint requested at 10:56 · No answer yet", """<span class="blue">Running</span>""", True)
+        + """<div class="sp-detail-card"><b>U2 · Builder · Attempt 2</b><small>Mode: Local (not isolated) · Elapsed 12 min<br>Attributable usage: 5,800,000 tokens · Context 51%<br>Session cumulative 8,049,685 is not the cost of this attempt. U3’s usage is Unknown.<br>Chief asked for a progress checkpoint at 10:56 (possible stall).<br>Chief note: “Share what changed so far; no need to stop.”<br>No answer yet. The worker is still running; nothing was cancelled or stopped.<br>Plan restored at 10:31 · 3 items (1 unfinished) from the worker’s own last recorded pre-compaction plan, once.</small></div>"""
+        + sp_row("", "U4 · Reviewer", "Waiting for U2 · 8 min", "Waiting")
+    )
+    tasks_full = (
+        sp_row("blue", "Shared controls", "In progress · U2 · owned lease", """<span class="blue">Running</span>""")
+        + sp_row("", "Keyboard check", "Blocked by U2 · waiting for dispatch", "Waiting")
+        + sp_row("", "Focus order review", "Blocked by U2", "Waiting")
+        + sp_row("", "Escape behaviour review", "Blocked by U2", "Waiting")
+        + sp_fold("Show 4 more · 2 blocked, 2 complete")
+    )
+    jobs_full = (
+        sp_row("blue", "npm test -- keyboard", "Running · 2 min · U2 attempt 2", "2 min", log=True)
+        + sp_row("blue", "vitest run settings", "Running · 4 min · thread level", "4 min", log=True)
+        + sp_row("blue", "docs link check", "Running · 6 min · thread level", "6 min", log=True)
+        + sp_fold("Show 9 more · 6 complete, 2 failed, 1 stopped")
+    )
+    panel_html = session_panel(env_full, [("Workers", "3", workers_full), ("Shared tasks", "8 · 2 complete · 1 in progress · 5 blocked", tasks_full), ("Background jobs", "12 · 3 running · 9 settled", jobs_full), all_questions_section(), context_section(), notices_section(), deliverables_section()],
+                               note="23 activity rows → 10 shown. Folded by lowest hidden weight first: Shared tasks hides 4, Background jobs hides 9. Full counts stay in the headers; rows are never hard-truncated. Environment is always shown. Questions (when present) follows Background jobs, then Context (when present), Monitoring notices and Deliverables last; the lower sections scroll — see session-panel-questions.")
+    page("session-panel", "Session panel · 3 workers, 8 tasks, 12 jobs",
+         """Thread-scoped session panel in the order Environment, Workers, Shared tasks, Background jobs, Questions (when present), Context (when present), Monitoring notices, Recovery (when present) and Deliverables last. Workers put attention first, then running, then waiting, then settled. Full counts stay visible when folded; above ten items the lower-weight section folds first, keeping up to four active rows. Questions renders only when the session view reports question rows; Context only for a trusted thread. Deliverables lists only selected final files with state pills and Remove; Present stays in the task’s changed files. Focus or hover a worker for mode, elapsed time and attributable usage; missing values stay Unknown. Escape returns focus to the trigger; switching threads clears the old selection.""",
+         chat("chat-live") + panel_html)
+
+    env_ten = ("""<dl class="sp-env"><dt>Execution host</dt><dd>Local service · this Mac</dd><dt>Runtime</dt><dd>DeepSeek Harness 0.3.0-rc.2 · bundled</dd><dt>Checkout</dt><dd>Atlas · main</dd></dl>""")
+    workers_ten = (sp_row("blue", "U2 · Builder", "Working · Keyboard check · 12 min", """<span class="blue">Running</span>""")
+                   + sp_row("", "U3 · Reviewer", "Waiting for U2", "Waiting"))
+    tasks_ten = (sp_row("blue", "Shared controls", "In progress · U2", """<span class="blue">Running</span>""")
+                 + sp_row("done", "Read dialog code", "Complete · U2 · 10:18", """<span class="good">Complete</span>""")
+                 + sp_row("", "Keyboard review", "Blocked by U2", "Waiting"))
+    jobs_ten = (sp_row("blue", "npm test -- keyboard", "Running · 2 min · U2 attempt 2", "2 min", log=True)
+                + sp_row("blue", "vitest run settings", "Running · 4 min · thread level", "4 min", log=True)
+                + sp_row("good", "npm run build", "Complete · 1 min", "1 min", log=True)
+                + sp_row("good", "docs link check", "Complete · 38 s", "38 s", log=True)
+                + sp_row("bad", "lint workspace", "Failed · exit 1 · 12 s", "Failed", log=True))
+    panel_ten = session_panel(env_ten, [("Workers", "2", workers_ten), ("Shared tasks", "3 · 1 complete · 1 in progress · 1 blocked", tasks_ten), ("Background jobs", "5 · 2 running · 3 settled", jobs_ten), all_questions_section(), context_section(), notices_section(), deliverables_section()],
+                              note="Ten activity rows: no section auto-folds. All rows stay visible with full counts; only above ten does folding begin. Questions, Context, Monitoring notices and Deliverables follow when present, in that order.")
+    page("session-panel-ten", "Session panel · ten items stay open",
+         """At ten activity rows nothing auto-folds: every row stays visible with the same full counts. Questions (when present), Context (when present), Monitoring notices and Deliverables follow Background jobs in that order. Above ten, eligible sections fold from the lowest hidden weight, lower section first on ties, keeping up to four active rows; folding stops within the visible budget without hard-truncating rows.""",
+         chat("chat-live") + panel_ten)
+
+    narrow_workers = (sp_row("wait", "U3 · Reviewer", "Needs permission · 2 min", """<span class="wait">Attention</span>""")
+                      + sp_row("blue", "U2 · Builder", "Working · Keyboard check · 12 min<br>Checkpoint requested at 10:56 · No answer yet", """<span class="blue">Running</span>""")
+                      + sp_row("", "U4 · Reviewer", "Waiting for U2 · 8 min", "Waiting"))
+    narrow_tasks = (sp_row("blue", "Shared controls", "In progress · U2", """<span class="blue">Running</span>""")
+                    + sp_fold("Show 7 more · 5 blocked, 2 complete"))
+    narrow_jobs = (sp_row("blue", "npm test -- keyboard", "Running · 2 min · U2", "2 min", log=True)
+                   + sp_fold("Show 11 more · 9 settled"))
+    panel_narrow = session_panel("""<dl class="sp-env"><dt>Execution host</dt><dd>Local service · this Mac</dd><dt>Runtime</dt><dd>DeepSeek Harness 0.3.0-rc.2</dd></dl>""",
+                                 [("Workers", "3", narrow_workers), ("Shared tasks", "8 · 2 complete · 1 in progress · 5 blocked", narrow_tasks), ("Background jobs", "12 · 3 running · 9 settled", narrow_jobs), all_questions_section(), context_section(), notices_section(), deliverables_section()],
+                                 note="Narrow sheet: the panel stays within the 420 px window, sections wrap, counts stay visible when folded, and Escape returns focus to the session trigger. Questions, Context, Monitoring notices and Deliverables follow Background jobs when present.")
+    page("session-panel-narrow", "Session panel · narrow",
+         """Narrow window: the thread-scoped panel opens as a sheet within bounds. Environment, Workers, Shared tasks, Background jobs, Questions (when present), Context (when present), Monitoring notices and Deliverables stack in order; section counts stay visible when folded; the close control sits in the header and Escape returns focus to the trigger that opened it. Switching threads clears the old selection before showing new data.""",
+         chat("narrow-chat") + panel_narrow, narrow=True)
+
+    order_panel = panel_scrolled(
+        [all_questions_section(), context_section(), notices_section(), deliverables_section()],
+        foot="Scrolled past Environment, Workers, Shared tasks and Background jobs. Questions follows Background jobs, before Context, Monitoring notices and Deliverables last (see crew-deliverables).",
+    )
+    page("session-panel-questions", "Session panel · Questions, Context, notices and Deliverables",
+         """Session panel scrolled to the Questions section: Questions follows Background jobs, before Context, Monitoring notices and Deliverables last. Rows carry Pending, Answered, Dismissed and Expired markers, Asked and Decided times, prompt header, question and advertised options, Multi-select, Other allowed and Secret flags, recorded choice labels for non-secret prompts, and worker/task links that open the bot pane or expand the shared task when both are in view. Deliverables lists selected final files with state pills and Remove; Present stays in the task’s changed files. Secret answers and typed free text never appear; a link whose target is not in view stays plain text.""",
+         chat("chat-live") + order_panel)
+    # ---------------------------------------------------------------- Shared task details and ownership states
+    task_detail = (
+        """<div class="task-detail"><div class="task-meta"><h3>Shared controls</h3><span class="pill info">In progress</span><span class="chip">Task rev 4</span><span class="chip">Candidate e421c7</span></div>"""
+        + """<p><b>Brief.</b> Make the notification controls in Settings → Notifications shared with the team. Preserve an explicit Off. Keep focus order in the dialog, return focus to the trigger on close, and make Escape close without saving. Own src/features/settings/controls/* and tests/keyboard/*. Do not edit the migration or docs. Run the keyboard fixture and report the result for the current revision.</p>"""
+        + """<div class="task-grid">"""
+        + """<div><small>Planned owner</small><b>U2 · Builder</b></div>"""
+        + """<div><small>Actual owner</small><b>U2 · Builder · attempt 2</b></div>"""
+        + """<div><small>Write scope</small><b>src/features/settings/controls/* · tests/keyboard/*<small>Advisory lease; overlapping writes are held, not deleted</small></b></div>"""
+        + """<div><small>Task revision</small><b>4</b></div>"""
+        + """<div><small>Git candidate</small><b>e421c7</b><small>Separate from task revision</small></div>"""
+        + """<div><small>Claimed</small><b>10:14</b><small>Last activity 10:41</small></div>"""
+        + """</div>"""
+        + """<p><b>Acceptance checks</b></p><ul class="key-list"><li>Tab reaches every control once in visual order.</li><li>Escape closes the dialog and returns focus to the trigger.</li><li>Explicit Off survives a team-default change.</li><li>Tests run for the current candidate revision.</li></ul>"""
+        + """<p><b>Observed results</b></p>"""
+        + """<div class="verification-check"><div class="check-body"><b>Keyboard check</b><small>Passed for e421c7 · 12 assertions · keyboard-check.log</small></div><span class="pill good">Verified</span></div>"""
+        + """<div class="verification-check"><div class="check-body"><b>Unit tests</b><small>Passed for e421c7 · 20 tests</small></div><span class="pill good">Verified</span></div>"""
+        + """<div class="verification-check"><div class="check-body"><b>Docs check</b><small>Not observed for e421c7 · checklist complete, verification pending</small></div><span class="pill wait">Pending</span></div>"""
+        + """<div class="verification-check"><div class="check-body"><b>Blockers</b><small>U3 and U4 wait for the keyboard check; U5 waits for U3 and U4.</small></div></div>"""
+        + """<p class="provider-sub">Planned owner and actual owner are separate. A test command in the brief is an instruction until an actual result arrives. A worker cannot reassign another worker’s task; only the Chief may reassign. Releasing a claim never implies completion.</p>"""
+        + """<div class="controls">""" + link("Open U2 conversation", "crew-direct-empty", "primary") + link("Verification evidence", "verification-evidence") + link("View job output", "background-jobs") + """</div></div>"""
+    )
+    crew_page("shared-task", "Shared task · Shared controls",
+        """Expanded shared task detail: complete brief, planned versus actual owner, scope, acceptance checks, observed results and blockers. A test command in a brief is an instruction until a result arrives; planned and actual ownership stay separate; task revision and Git revision are different.""", task_detail)
+
+    states = (
+        """<p class="provider-sub">The same task can be Ready, Complete, Verified or unverified. Keep worker outcome, task outcome and verification separate; never claim a state the evidence does not support.</p>"""
+        + """<div class="task-detail"><div class="task-meta"><h3>Keyboard check</h3><span class="pill wait">Ready · waiting for dispatch</span><span class="chip">Task rev 5</span></div>"""
+        + """<p>U2’s prerequisite completed and the dependency graph is committed. The task reads <b>Ready</b> until Orbyn confirms a dispatch. Planned owner <b>U2 · Builder</b>; actual owner <b>—</b>. A ready row alone never starts a writer.</p>"""
+        + """<p class="provider-sub">Releasing a claim does not imply completion. At the ten-item boundary the row stays Ready; a late duplicate event cannot create a second attempt.</p></div>"""
+        + """<div class="task-detail"><div class="task-meta"><h3>Keyboard fixture</h3><span class="pill muted">Completed · Verification unknown</span><span class="chip">Task rev 3</span></div>"""
+        + """<p>Contributor <b>U1 · Researcher</b>; closing owner <b>Chief of Staff</b>. U1’s turn errored and the Chief later completed the task. No evidence for the current candidate arrived, so the task reads Completed · Verification unknown rather than Verified.</p>"""
+        + """<p class="provider-sub">A completed result stays historical when work is reopened; a new attempt gets a new claim and revision. A lead closing work does not establish a passing check.</p></div>"""
+        + """<div class="callout"><b>Race and stale completion</b><p>Two claims race for task revision 4; only the first attempt owns the work. A completion sent against revision 2 is refused. The owner re-reads revision 3 before acting; Orbyn never quietly takes ownership on the user’s behalf.</p></div>"""
+        + """<div class="callout"><b>Reassignment authority</b><p>The Chief may reassign. A worker cannot reassign another worker’s task. Planned and actual owners stay separate, and late results from a superseded owner are rejected. Moving active work requires a checkpoint, reconciled changes and release of the old claim.</p></div>"""
+        + """<div class="callout"><b>Task revision versus Git revision</b><p>The task revision detects concurrent edits; the Git revision validates evidence. A changed candidate invalidates prior verification where the check depends on that candidate. That is why a task can be complete while verification is unknown.</p></div>"""
+    )
+    crew_page("shared-task-states", "Shared task · ownership and verification states",
+        """Ready until dispatch is confirmed, Completed · Verification unknown, race and stale completion, reassignment authority and the difference between task revision and Git revision. Releasing a claim never implies completion.""", states)
+
+    # ---------------------------------------------------------------- Background jobs
+    def job_row(name, dot, detail, actions="", output="", fail=False):
+        cls = "job-row fail" if fail else "job-row"
+        return (f"""<div class="{cls}"><div class="job-head"><span class="dot {dot}" aria-hidden="true"></span><div class="job-main"><b>{name}</b><small>{detail}</small></div><div class="job-actions">{actions}</div></div>{output}</div>""")
+    running_output = ("""<div class="job-output"><pre> RUN  v3.2.1 /Users/example/atlas
+ ✓ settings/keyboard.spec.ts (12 tests) 1.84s
+ ✓ settings/preferences.spec.ts (8 tests) 0.62s</pre><div class="job-gap">Output gap · 10:32–10:35 · log stream disconnected. Reconnected at 10:35; missing lines are not reconstructed.</div><pre> ✓ focus returns to trigger
+ ✓ Escape closes without saving
+ Test Files  2 passed (2)</pre></div>""")
+    def job_log_panel(title, pill_tone, pill, status, controls, *, notes="", lines="", alert="", foot=""):
+        note_html = "".join(n if n.startswith("<") else f"""<p class="job-log-note">{n}</p>""" for n in notes)
+        pre = f"""<pre class="job-log-pre" tabindex="0" aria-label="Log of {title}">{lines}</pre>""" if lines else ""
+        foot_html = f"""<p class="job-log-foot">{foot}</p>""" if foot else ""
+        return (f"""<div class="job-log" role="region" aria-label="Log panel for {title}"><div class="job-log-head"><div class="job-log-title"><small>{status}</small></div><div class="job-log-actions">{controls}</div></div>{alert}{pre}{foot_html}{note_html}</div>""")
+
+    def log_state_table(rows):
+        return ("""<div class="pw-table-wrap"><table class="pw-table" aria-label="Job log states"><thead><tr><th scope="col">Phase</th><th scope="col">Status line (exact)</th><th scope="col">Empty / notes</th><th scope="col">Controls</th></tr></thead><tbody>"""
+                + "".join(f"""<tr><th scope="row">{a}</th><td>{b}</td><td>{c}</td><td>{d}</td></tr>""" for a, b, c, d in rows)
+                + "</tbody></table></div>")
+
+    JOB_RUN_LINES = """ RUN  v3.2.1 · atlas
+ ✓ settings/keyboard.spec.ts (12 tests) 1.84s
+ ✓ settings/preferences.spec.ts (8 tests) 0.62s
+ · setup token: [redacted]
+ ✓ focus returns to trigger
+ ✓ Escape closes without saving
+ Test Files  2 passed (2)"""
+    JOB_BUILD_LINES = """ RUN  npm run build
+ ✓ tsc --noEmit
+ ✓ vite build
+ ✗ chunk size warning exceeded · exit 1
+ Build finished with 1 error at 10:34"""
+    JOB_RULES = ("""<div class="callout"><strong>Recorded log only</strong><ul class="key-list"><li><span><strong>Log</strong> opens the recorded log tail for that job row; <strong>Hide log</strong> closes it and <strong>Close log</strong> is the panel close control. <strong>Show output</strong> and <strong>Stop</strong> stay unchanged.</span></li><li><span>The header names the job row (title, kind, task or thread level, state) and the selected thread — never a filesystem path, and the read accepts no arbitrary path. Only <code>background.task.*</code> logs recorded for that thread or its known workers are read; an unknown or other-thread job is 404.</span></li><li><span>The first poll returns the last ≤64 KiB; later polls are deltas from <code>next_cursor</code> (~1 s while tailing and visible, paused when hidden, stopped on ended). A skipped flag replaces the buffer and shows “Earlier log lines were skipped · showing the last 64 KiB.”; the local view bound shows “This view keeps only the last 64 KiB of log.”</span></li><li><span>The <code>&lt;pre&gt;</code> is bounded (≈180 px), scrollable and focusable; the log text is always redacted (<code>[redacted]</code>), never raw. No unredacted content or arbitrary path is ever shown or accepted.</span></li></ul></div>""")
+
+    jobs = (
+        """<div class="summary-strip"><span>Thread <b>Remember notifications</b></span><span>Total <b>12 jobs</b></span><span><b>3 running</b> · 9 settled</span><span>Log is read on demand</span></div>"""
+        + """<div class="task-detail">"""
+        + job_row("npm test -- keyboard", "blue", "Running · 2 min · U2 attempt 2 · job_01J…K2", """<button>Stop</button><button aria-expanded="false">Show output</button><button aria-expanded="false">Log</button>""")
+        + job_row("vitest run settings", "blue", "Running · 4 min · thread level · job_01J…K5", """<button>Stop</button><button aria-expanded="true">Hide output</button><button aria-expanded="false">Log</button>""", running_output)
+        + job_row("npm run build", "bad", "Failed · exit 1 · 1 min · job_01J…K7", """<button aria-expanded="false">Show output</button><button aria-expanded="false">Log</button>""", "", True)
+        + job_row("docs link check", "good", "Stopped · killed · 3 min · job_01J…K9", """<button aria-expanded="false">Show output</button><button aria-expanded="false">Log</button>""")
+        + job_row("fixture upload", "", "Running · 6 min · thread level · no reliable task ID", """<button>Stop</button><button aria-expanded="false">Show output</button><button aria-expanded="false">Log</button>""")
+        + """</div>"""
+        + """<div class="callout"><b>Status and duration without a log stream</b><p>Rows show status and duration without opening output. Use Log for the recorded log tail on demand; Show output still loads output and subscribes. Expanding loads output and subscribes; closing or switching threads unsubscribes. A nonzero exit shows failure even when the row is collapsed. Stop appears only for a stoppable job; a settled job has no Stop. Missing lines are not reconstructed and gaps are not inferred.</p></div>"""
+        + """<div class="callout"><b>Thread-level jobs and example counts</b><p>A job without a reliable task ID stays at thread level and is never attached to a worker by matching text. Twelve is the example count, not a hard-coded limit; the observed lead run registered far more jobs than the twelve shown in one screenshot.</p></div>"""
+        + controls(("Live log tail", "crew-job-log", "primary"), ("Log ended", "crew-job-log-ended"), ("Log unavailable", "crew-job-log-unavailable"), ("Verification evidence", "verification-evidence"))
+    )
+    crew_page("background-jobs", "Background jobs",
+        """Job rows show status and duration without opening a log stream. Each row has a Log affordance (Hide log while open) for the recorded tail on demand; Log, Show output and Stop stay separate. A nonzero exit is failure; Stop is only for a stoppable job; unlinked jobs stay at thread level; missing lines are not reconstructed and gaps are not inferred. Live states: crew-job-log, crew-job-log-ended, crew-job-log-unavailable and crew-job-log-states.""", jobs)
+
+    # ---------------------------------------------------------------- Background job live log tail (Pass 624, design ahead)
+    job_log_open = (
+        """<div class="summary-strip"><span>Thread <b>Remember notifications</b></span><span>Job <b>npm test -- keyboard</b></span><span><b>Running</b> · U2 attempt 2</span><span>Recorded log tail</span></div>"""
+        + """<div class="task-detail">"""
+        + job_row("npm test -- keyboard", "blue", "Running · 2 min · U2 attempt 2 · job_01J…K2", """<button>Stop</button><button aria-expanded="false">Show output</button><button aria-expanded="true">Hide log</button>""",
+                  job_log_panel("npm test -- keyboard", "good", "Tailing", "Tailing log · live",
+                                """<button type="button">Copy log</button><button type="button">Stop tailing</button><button type="button">Close log</button>""",
+                                notes=[f"""<p class="job-log-note warn">Earlier log lines were skipped · showing the last 64 KiB.</p>"""],
+                                lines=JOB_RUN_LINES, foot="Secrets are redacted."),
+                  False)
+        + """</div>"""
+        + JOB_RULES
+        + """<div class="controls">""" + link("Log ended", "crew-job-log-ended", "primary") + link("Log unavailable", "crew-job-log-unavailable") + link("All log states", "crew-job-log-states") + link("Background jobs", "background-jobs") + """</div>"""
+    )
+    crew_page("crew-job-log", "Background jobs · live log tail",
+        """Recorded job log tail, tailing state (`crew-job-log`): the job row shows `Hide log` while open; the panel header names the job and state — never a filesystem path — with `Tailing log · live`, `Copy log` / `Stop tailing` / `Close log`; a skipped banner (`Earlier log lines were skipped · showing the last 64 KiB.`) replaces the buffer on `truncated:true`; a bounded, focusable, scrollable `<pre>` holds redacted log lines; polling is a delta from `next_cursor` only while visible and not ended. Other states: ended (`crew-job-log-ended`), unavailable (`crew-job-log-unavailable`) and the design-only reference (`crew-job-log-states`).""", job_log_open)
+
+    job_log_ended = (
+        """<div class="summary-strip"><span>Thread <b>Remember notifications</b></span><span>Job <b>npm test -- keyboard</b></span><span><b>Complete</b> · 1 min</span><span>Recorded log tail</span></summary>"""
+        + """<div class="task-detail">"""
+        + job_row("npm test -- keyboard", "good", "Complete · 1 min · U2 attempt 2 · job_01J…K2", """<button aria-expanded="false">Show output</button><button aria-expanded="true">Hide log</button>""",
+                  job_log_panel("npm test -- keyboard", "muted", "Ended", "Log ended · the job finished; no more lines will arrive.",
+                                """<button type="button">Copy log</button><button type="button">Close log</button>""",
+                                lines=JOB_RUN_LINES, foot="Secrets are redacted."),
+                  False)
+        + """</div>"""
+        + """<div class="callout"><b>Ended log</b><p>When the service reports <code>ended:true</code>, polling stops and the panel keeps the recorded tail with Copy log / Close log. If the job wrote nothing, the panel shows “The job finished without writing log output.” The job row still carries its own state; the log does not invent lines and never offers Stop.</p></div>"""
+        + """<div class="controls">""" + link("Tailing log", "crew-job-log", "primary") + link("Log unavailable", "crew-job-log-unavailable") + link("All log states", "crew-job-log-states") + """</div>"""
+    )
+    crew_page("crew-job-log-ended", "Background jobs · log ended",
+        """Ended state for the recorded job log (`crew-job-log-ended`): row `Hide log`; header `Log ended · the job finished; no more lines will arrive.`; controls `Copy log` and `Close log` (no Stop tailing); the bounded redacted `<pre>` keeps the final tail; an empty ended job reads `The job finished without writing log output.` No polling after ended, no invented lines, no Stop on a settled job.""", job_log_ended)
+
+    job_log_unavailable = (
+        """<div class="summary-strip"><span>Thread <b>Remember notifications</b></span><span>Job <b>fixture upload</b></span><span><b>Running</b> · 6 min</span><span>Thread level</span></div>"""
+        + """<div class="task-detail">"""
+        + job_row("fixture upload", "", "Running · 6 min · thread level · no reliable task ID", """<button>Stop</button><button aria-expanded="false">Show output</button><button aria-expanded="true">Hide log</button>""",
+                  job_log_panel("fixture upload", "muted", "Unavailable", "Log unavailable · no log is recorded for this job, or the recorded log is missing or expired.",
+                                """<button type="button">Close log</button>"""),
+                  False)
+        + """</div>"""
+        + """<div class="callout"><b>Unavailable is not empty and not an error</b><p>When the service reports <code>available:false</code>, the buffer is cleared and the panel says “Log unavailable · no log is recorded for this job, or the recorded log is missing or expired.” The job row keeps its real state (running, failed, stopped or complete); no Retry is offered for an unavailable log. An empty but available tailing log reads “No log output yet.”; an empty ended log reads “The job finished without writing log output.”</p></div>"""
+        + """<div class="controls">""" + link("Tailing log", "crew-job-log", "primary") + link("Log ended", "crew-job-log-ended") + link("Error and other states", "crew-job-log-states") + """</div>"""
+    )
+    crew_page("crew-job-log-unavailable", "Background jobs · log unavailable",
+        """Unavailable log state (`crew-job-log-unavailable`): row `Hide log` on a thread-level job; header `Log unavailable · no log is recorded for this job, or the recorded log is missing or expired.`; controls `Close log` only (no Retry for unavailable); the job row keeps its real state; empty-tail and empty-ended copy stay distinct; no arbitrary path, no invented lines, no raw content.""", job_log_unavailable)
+
+    job_log_states = (
+        """<div class="summary-strip"><span>Thread <b>Remember notifications</b></span><span>Job <b>npm run build</b></span><span><b>Failed</b> · exit 1</span><span>Recorded log tail</span></div>"""
+        + """<div class="task-detail">"""
+        + job_row("npm run build", "bad", "Failed · exit 1 · 1 min · job_01J…K7", """<button aria-expanded="false">Show output</button><button aria-expanded="true">Hide log</button>""",
+                  job_log_panel("npm run build", "bad", "Error", "Couldn't read this job's log · The service didn't answer. Retry when the service is reachable.",
+                                """<button type="button">Retry</button><button type="button">Close log</button>"""),
+                  True)
+        + """</div>"""
+        + """<h3 class="provider-h">Log states</h3>"""
+        + log_state_table([
+            ("""<b>loading</b>""", """Loading log…""", """Empty: `No log output yet.`""", """Close log"""),
+            ("""<b>tailing</b>""", """Tailing log · live""", """Empty: `No log output yet.` Plus skipped or trimmed notes below.""", """Copy log · Stop tailing · Close log"""),
+            ("""<b>ended</b>""", """Log ended · the job finished; no more lines will arrive.""", """Empty: `The job finished without writing log output.`""", """Copy log · Close log"""),
+            ("""<b>unavailable</b>""", """Log unavailable · no log is recorded for this job, or the recorded log is missing or expired.""", """No Retry; job row keeps its real state.""", """Close log"""),
+            ("""<b>stopped</b>""", """Tailing stopped.""", """Person stopped tailing; buffer kept as read so far.""", """Copy log · Resume tailing · Close log"""),
+            ("""<b>error</b>""", """Couldn't read this job's log · {service message}""", """Fallback: `Couldn't read this job's log · The service didn't answer. Retry when the service is reachable.`""", """Retry · Close log"""),
+            ("""<b>notes</b>""", """—""", """skipped: `Earlier log lines were skipped · showing the last 64 KiB.`; trimmed: `This view keeps only the last 64 KiB of log.`""", """Copy log → `Copied`; failure alert `Couldn’t copy the log.`"""),
+        ])
+        + """<div class="callout"><b>Bounded and honest</b><p>The log region is a bounded, focusable, scrollable <code>&lt;pre&gt;</code> (≈180 px). The first poll returns the last ≤64 KiB; later polls are deltas from <code>next_cursor</code> (~1 s only while visible and tailing; paused when hidden; stopped on ended). <code>truncated:true</code> replaces the buffer; the service text is always redacted. No arbitrary path is accepted or shown and no raw/unredacted content is returned; unknown or other-thread jobs are 404. This reference is design-only; W11 covers these phases in tests.</p></div>"""
+        + """<div class="controls">""" + link("Tailing log", "crew-job-log", "primary") + link("Log ended", "crew-job-log-ended") + link("Log unavailable", "crew-job-log-unavailable") + link("Background jobs", "background-jobs") + """</div>"""
+    )
+    crew_page("crew-job-log-states", "Background jobs · log states",
+        """Design-only reference for the job log phases W11 owns in tests: error example on a failed job (`Couldn't read this job's log · The service didn't answer. Retry when the service is reachable.`, Retry + Close log) plus the exact status copy and controls for loading, tailing, ended, unavailable, stopped and error; skipped/trimmed notes; empty handling (`No log output yet.` vs `The job finished without writing log output.`); Copy log → `Copied` and copy failure `Couldn’t copy the log.`; redaction and bounded-scroll rules; no arbitrary path.""", job_log_states)
+
+    job_log_narrow = (
+        """<div class="summary-strip"><span>Thread <b>Remember notifications</b></span><span><b>Running</b> · npm test -- keyboard</span></div>"""
+        + """<div class="task-detail">"""
+        + job_row("npm test -- keyboard", "blue", "Running · 2 min · U2", """<button>Stop</button><button aria-expanded="true">Hide log</button>""",
+                  job_log_panel("npm test -- keyboard", "good", "Tailing", "Tailing log · live",
+                                """<button type="button">Copy log</button><button type="button">Stop tailing</button><button type="button">Close log</button>""",
+                                notes=[f"""<p class="job-log-note warn">Earlier log lines were skipped · showing the last 64 KiB.</p>"""],
+                                lines=JOB_RUN_LINES, foot="Secrets are redacted."),
+                  False)
+        + """</div>"""
+        + """<div class="callout"><b>Narrow log</b><p>The row wraps its actions; the log header stacks the status under the title and wraps Copy log / Stop tailing / Close log; the bounded <code>&lt;pre&gt;</code> scrolls inside the card, so the page has one vertical scroll owner and no sideways scroll. Same redaction, skipped/trimmed notes and no-path rule as desktop.</p></div>"""
+        + """<div class="controls">""" + link("Live log tail (desktop)", "crew-job-log", "primary") + link("Background jobs", "background-jobs") + """</div>"""
+    )
+    crew_page("crew-job-log-narrow", "Background jobs · live log · narrow",
+        """Narrow 420 px pass for the job log tail: row actions wrap, header stacks status and text-link controls, the bounded focusable `<pre>` scrolls inside the card (no sideways scroll), skipped/trimmed notes and redaction stay visible. Light, Dark and Dim.""", job_log_narrow, narrow=True)
+
+    # ---------------------------------------------------------------- Verification evidence
+    verification = (
+        """<div class="task-detail"><div class="task-meta"><h3>Shared controls · verification</h3><span class="pill good">Verified</span><span class="chip">Candidate e421c7</span></div>"""
+        + """<div class="verification-check"><div class="check-body"><b>Keyboard check</b><small>Passed for e421c7 · 12 assertions · evidence: keyboard-check.log</small></div><span class="pill good">Verified</span></div>"""
+        + """<div class="verification-check"><div class="check-body"><b>Unit tests</b><small>Passed for e421c7 · 20 tests · evidence: unit-tests.log</small></div><span class="pill good">Verified</span></div>"""
+        + """<div class="verification-check"><div class="check-body"><b>Accessibility check</b><small>Not required for this task</small></div><span class="pill muted">Not required</span></div>"""
+        + """<div class="verification-check"><div class="check-body"><b>Docs check</b><small>Stale · passed on earlier candidate e421a0; docs changed after the check</small></div><span class="pill wait">Verification pending</span></div>"""
+        + """<p class="provider-sub">Verification matches the current candidate revision. A changed candidate invalidates prior verification where the check depends on it; older evidence stays historical, never relabelled as current.</p></div>"""
+        + """<div class="callout warn"><b>Checklist complete · Verification pending</b><p>U2 marked its checklist complete. The required docs check for candidate e421c7 has not arrived. The Chief asks for the missing authorized check once and holds dependent work; unrelated tasks are not blocked. A checklist alone never triggers success motion or a Verified badge.</p><div class="controls">""" + link("Schedule the missing check", "crew-timeline") + link("Open the task", "shared-task") + """</div></div>"""
+        + """<div class="callout"><b>Completed · Verification unknown</b><p>The keyboard fixture task was completed by the Chief after U1’s turn errored. No evidence arrived for the current candidate, so the task reads Completed · Verification unknown. Worker outcome, task outcome and verification stay separate.</p></div>"""
+        + """<div class="callout"><b>Retries are not new work</b><p>Automatic request retries are distinct from resuming a goal or starting a new worker. A passing check on a previous candidate does not verify the new one; a partially complete workflow can verify one module while another retries.</p></div>"""
+        + controls(("Task detail", "shared-task", "primary"), ("Monitoring notices", "crew-monitoring"), ("Job output", "background-jobs"))
+    )
+    crew_page("verification-evidence", "Verification evidence",
+        """Actual successful checks are shown separately from the result, tied to the current candidate revision. Checklist complete · Verification pending and Completed · Verification unknown are explicit states; a checklist alone is never Verified.""", verification)
+    # ---------------------------------------------------------------- Chief monitoring notices
+    notices = [
+        ("attention", "↻", "Checkpoint requested · U2 · Builder · Shared controls", "Checkpoint requested at 10:56 · No answer yet. Work continues and was not cancelled.", link("Open conversation", "crew-direct-empty")),
+        ("ok", "✓", "Checkpoint acknowledged · U2 · Builder · Shared controls", "Checkpoint acknowledged at 10:59 · Work continues.", link("Open conversation", "crew-direct-empty")),
+        ("attention", "!", "Stuck on one to-do · U2 · Keyboard check", "No meaningful result, changed artifact or check progress for 15 min. The 5-min quiet and 15-min possible-stall thresholds are configurable review points; a checkpoint was requested once. Repeated identical calls are activity without progress; declared waits, active checks, approvals, backoff and healthy long jobs are excluded. Work is not cancelled on elapsed time.", link("View checkpoint", "crew-checkpoint-request")),
+        ("wait", "?", "Checklist complete · Verification pending · U2 · Shared controls", "U2’s checklist is complete, but the required docs check for candidate e421c7 has not arrived. The missing authorized check is requested once; dependent work is held and unrelated tasks are not blocked. Never show success or a Verified badge from the checklist alone.", link("Verification", "verification-evidence")),
+        ("wait", "↔", "Unexpected overlap · U4 and U5", "Both plan writes under src/features/settings. One conflicting write is held, the owner is identified and a split is proposed. Intentional review and shared reads are not overlap; a reviewer is not stopped or deleted.", link("Review split", "shared-task")),
+        ("ok", "→", "Remaining work can move · Focus order", "A ready unclaimed item moved from U5 to U3 within the approved plan. Brief, relevant context, evidence and remaining checks were transferred; late results from the old owner are rejected. Moving active work would need a checkpoint, reconciled changes and release of the old claim first.", link("Reassignment", "shared-task-states")),
+        ("attention", "↺", "Plan lost after compaction · Builder · Shared controls", "Builder's local to-dos (2 unfinished) did not reappear after compaction; ask the worker to call crew_restore_plan once before dependent writes; only its own recorded pre-compaction plan can be restored. Only a confirmed loss is reported; unavailable telemetry, an intentional edit and a just-compacted worker do not raise it. The Chief's checklist never replaces the worker's own plan.", link("Plan restore", "crew-plan-restored")),
+        ("bad", "!", "Quota reached · U4", "U4 hit a model limit at 10:40. U3 continues and U4 waits for the reset or a model change. The original chat carries one specific recovery action; no celebration, flashing or exaggerated distress.", link("Open recovery", "crew-quota")),
+    ]
+    notice_html = "".join(f"""<div class="notice-row {tone}"><span class="notice-icon" aria-hidden="true">{sym}</span><div class="notice-body"><b>{title}</b><small>{body}</small><div class="controls">{action}</div></div></div>""" for tone, sym, title, body, action in notices)
+    monitoring = (
+        """<div class="pane-transcript"><p class="user">Keep the team moving on Shared controls.</p>"""
+        """<p class="say">U2 has the controls. I’ll watch the keyboard check and tell you if the plan changes.</p>"""
+        + """<div class="callout warn"><b>Chief of Staff · 10:56 · one concise message</b><p>U2 has been quiet for 15 minutes on the keyboard check. I asked for a checkpoint once and haven’t cancelled or stopped anything. U3 and U4 stay blocked until it passes.</p></div></div>"""
+        + """<h3 class="provider-h">Monitoring notices</h3>"""
+        + """<div class="notice-list">""" + notice_html + """</div>"""
+        + """<div class="callout"><b>Bounded action, quiet routine recovery</b><p>Chief monitoring runs even when the bot panel is closed. Coalesce repeats by goal, task, attempt and reason, and clear resolved notices. Keep routine recovery in Activity; surface one concise Chief message only when user input or a material plan change is needed. Ask for a checkpoint once per quiet/stall episode; a checkpoint request never cancels, stops, restarts or changes ownership, and never runs on elapsed time alone. A request is acknowledged only by a real worker report or meaningful progress; unacknowledged stays “No answer yet” and is never faked.</p></div>"""
+        + """<div class="callout"><b>Delivery to Chief is data, not action</b><p>Active notices are also collected into the Chief’s run/wake context as a bounded, deduped <code>&lt;crew_monitoring_notices trust="data"&gt;</code> block — only new notices per run, cleared ones removed, max 8 entries / ≤2,000 chars with overflow on the next run. Each delivery or clear writes a service-attested <code>crew.monitoring</code> thread event (block digest, delivered/cleared/active, <code>no_side_effects:true</code>); the reachable record is <code>ThreadSessionView.monitoring</code>, rendered in the Chief-thread SessionPanel as “Monitoring record” — “Monitoring notice delivered to Chief · {title}” and “Monitoring notice cleared · {title}” rows with <code>record.note</code> (worker Explain can keep W11’s Timeline/Context rendering for future worker-thread records). Honest wording: delivered to the Chief’s run context as data; nothing was cancelled, stopped or restarted; recorded delivery does not prove the model used or acted on it. A notice never cancels, stops, restarts, retries or changes ownership; it starts no work beyond the wake that already happened. See crew-monitoring-delivery and crew-monitoring-context.</p></div>"""
+        + controls(("Plan restore", "crew-plan-restored", "primary"), ("Monitoring delivery", "crew-monitoring-delivery"), ("Checkpoint request/ack", "crew-checkpoint-request"), ("Restart recovery", "crew-recovery"), ("Activity", "crew-activity"), ("Verification evidence", "verification-evidence"))
+    )
+    crew_page("crew-monitoring", "Chief monitoring",
+        """Monitoring conditions with bounded Chief responses: checkpoint requested/acknowledged, stuck on one to-do, checklist complete with verification pending, unexpected overlap, redistributed work, lost plan after compaction and quota recovery. Routine recovery stays in Activity; one concise Chief message appears when human input or a material plan change is needed. A checkpoint request is asked once, never cancels/stops work and is acknowledged only by a real worker report or progress. Active notices are also delivered to the Chief’s run/wake context as bounded, deduped data and recorded in the Chief-thread SessionPanel “Monitoring record” list via view.monitoring (“Monitoring notice delivered to Chief · {title}” / “Monitoring notice cleared · {title}”); no notice auto-cancels, stops, restarts or retries anything — see crew-monitoring-delivery and crew-monitoring-context. F5 restore-once: the lost-plan notice now asks the worker to call crew_restore_plan once; the worker row/detail, four notice codes and Explain restored-plan row are in crew-plan-restored.""", monitoring)
+
+    # ---------------------------------------------------------------- Chief monitoring notice delivery (Pass 625; W5 session read model, W11 captures reviewed)
+    monitoring_notice_row = (
+        """<div class="notice-row attention"><span class="notice-icon" aria-hidden="true">?</span><div class="notice-body"><b>Completed · Verification unknown · Trace how the event log resumes after reload</b><small>No check record was recorded for the current candidate. No evidence arrived for the current candidate, so the task is not shown as Verified.</small><div class="controls">""" + link("Open conversation", "crew-direct-empty") + """</div></div></div>"""
+    )
+    monitoring_row = (
+        """<div class="notice-row info"><span class="notice-icon" aria-hidden="true">→</span><div class="notice-body"><b>Monitoring notice delivered to Chief · Quiet worker · Builder · Report the resume behaviour</b><small>No meaningful result, changed artifact or check progress for 6 min. Delivered to the Chief’s run context at 10:40 as data. Nothing was cancelled, stopped or retried; no auto-cancel.</small><div class="controls"><span class="pill sm info">Delivered</span></div></div></div>"""
+        + """<div class="notice-row neutral"><span class="notice-icon" aria-hidden="true">✓</span><div class="notice-body"><b>Monitoring notice cleared · Completed · Verification unknown · Trace how the event log resumes after reload</b><small>No longer active; Orbyn did not cancel, stop or retry anything. It resolved on its own or through the worker’s progress.</small><div class="controls"><span class="pill sm">Cleared</span></div></div></div>"""
+        + """<p class="sp-foot">Delivered to the Chief’s run context as data. Nothing was cancelled, stopped, restarted or retried; a monitoring notice never starts work beyond the wake that already happened. Recorded delivery does not prove the model used or acted on it.</p>"""
+    )
+    monitoring_panel = panel_scrolled(
+        [("Monitoring notices", "1", monitoring_notice_row), ("Monitoring record", "1", monitoring_row)],
+        sub="Explain how the event log resumes · orbyn-engineering · Trace how the event log resumes after reload",
+        foot="Monitoring record sits after Monitoring notices and before Recovery and Deliverables in the Chief-thread SessionPanel (view.monitoring; oldest first, max 20 records; delivered max 8, cleared max 32 per record; omitted when empty; only the Chief thread writes crew.monitoring events). Mock sample values from W11: delivered Quiet worker · Builder · Report the resume behaviour at 10:40; cleared Completed · Verification unknown · Trace how the event log resumes after reload with no side effects; section count 1. Reviewer/QA can review delivery and clear here; no new Activity storage or board is added.",
+    )
+    monitoring_delivery = (
+        monitoring_panel
+        + """<div class="task-detail"><div class="task-meta"><h3>Behind the record · W5 session read model</h3><span class="pill sm info">Data · not instructions</span><span class="chip">10:40</span></div>"""
+        + """<div class="deliverable-row"><div class="deliverable-main"><b>ThreadSessionView.monitoring?: SessionMonitoringRecord[]</b><small>SessionMonitoringRecord {at, delivered[], cleared[], active_count, no_side_effects, note} · SessionMonitoringEntry {code, title, reason?, observed_at?}</small><small>Generated TS: SessionMonitoringRecord.ts, SessionMonitoringEntry.ts, ThreadSessionView.ts</small></div><div class="deliverable-end"><span class="pill sm good">Chief thread only</span></div></div>"""
+        + """<ul class="key-list"><li><span><b>Surface:</b> the record is read from <code>GET /api/crew/threads/{id}/session</code> as optional <code>monitoring</code> on <code>ThreadSessionView</code> and rendered in the <b>Chief-thread SessionPanel</b> as the “Monitoring record” section after Monitoring notices (before Recovery and Deliverables) — delivered rows <code>Monitoring notice delivered to Chief · {entry.title}</code> with the blue info <b>Delivered</b> pill; cleared rows <code>Monitoring notice cleared · {entry.title}</code> with the muted <b>Cleared</b> pill; <code>record.note</code> is the footer. Empty <code>monitoring</code> is omitted; nothing else in session_view changes. W11’s capture also shows the Context source row — see crew-monitoring-context.</span></li><li><span><b>Shape:</b> <code>SessionMonitoringRecord[]</code> oldest first, max 20, parsed from service-written <code>crew.monitoring</code> events: <code>at</code> RFC3339; <code>delivered[]</code> (max 8) / <code>cleared[]</code> (max 32) of <code>{code, title, reason?, observed_at?}</code>; <code>active_count</code>; <code>no_side_effects: boolean</code>; <code>note</code> (the full W5 note above; 240 chars). Body copies are literal: delivered — <code>{reason} Delivered to the Chief’s run context at {time} as data. Nothing was cancelled, stopped or retried; no auto-cancel.</code>; cleared — <code>No longer active; Orbyn did not cancel, stop or retry anything. It resolved on its own or through the worker’s progress.</code></span></li><li><span><b>No side effects:</b> a notice never cancels, stops, restarts, retries or changes ownership or state, and creates no extra run or enqueue beyond the context build of the wake/run that already happens (a monitoring notice never starts work beyond the wake that already happened). Suppressed still-active notices write no record; malformed/non-schema-1 <code>crew.monitoring</code> events are ignored; recurrence delivers again. Recorded delivery does not prove the model used or acted on it.</span></li><li><span><b>Chief context block (same collector as session_view):</b> active notices are delivered to the Chief’s run/wake context as one bounded, deduped <code>&lt;crew_monitoring_notices trust="data" count="1" at="2026-12-17T04:40:00Z"&gt;</code> block — only new notices per run, cleared removed, max 8 entries / ≤2,000 chars, overflow next run, no worker output copied, secrets redacted/withheld. Worker Explain can keep W11’s <code>crew.monitoring</code>/<code>context.injection</code> rendering for any future worker-thread record; W5 writes records only on the Chief thread, so <code>view.monitoring</code> on the Chief SessionPanel is the reachable review surface for QA/replay.</span></li></ul></div>"""
+        + """<div class="callout"><b>No auto-cancel · honest wording</b><ul class="key-list"><li><span><b>Delivered to Chief:</b> notice delivered to the Chief’s run context as data; work continues; nothing was cancelled, stopped or retried. <b>No auto-cancel.</b></span></li><li><span><b>Cleared:</b> the notice resolved on its own or through worker progress; Orbyn did not cancel, stop or retry anything. <b>No fake cancel/stop wording; no new row for no_side_effects.</b></span></li><li><span>The footer note is explicit: a monitoring notice never starts work beyond the wake that already happened; recorded delivery does not prove the model used it. The Chief decides any next step through existing tools and approvals.</span></li></ul></div>"""
+    )
+    crew_page("crew-monitoring-delivery", "Chief monitoring notice delivery",
+        """Round 16 (W5 session read model; W11 captures reviewed): active monitoring notices are delivered to the Chief’s run/wake context as one bounded, deduped <code>&lt;crew_monitoring_notices trust="data"&gt;</code> block and recorded in service-attested <code>crew.monitoring</code> events. The reachable record is <code>ThreadSessionView.monitoring</code>, rendered in the Chief-thread SessionPanel as “Monitoring record” after Monitoring notices: “Monitoring notice delivered to Chief · {title}” (Delivered) and “Monitoring notice cleared · {title}” (Cleared) with the honest body copy and <code>record.note</code>; W11’s capture uses 10:40, “Report the resume behaviour”, and cleared “Completed · Verification unknown · Trace how the event log resumes after reload”. See crew-monitoring-context for the Context source row. No notice cancels, stops, restarts, retries or changes ownership; a notice never starts work beyond the wake that already happened; recorded delivery does not prove the model used it.""", monitoring_delivery)
+
+    # ---------------------------------------------------------------- Monitoring context source row (W11 capture; same panel at Context)
+    ctx_monitoring_rows = (
+        """<div class="ctx-row"><div><div class="ctx-name"><b>Chief monitoring notices</b><span class="ctx-digest">sha256:9f2c4d8a…d7e8</span></div><small>Orbyn monitoring · 123 bytes · 1 items · included</small><small>Delivered to the Chief’s run context as data. Nothing was cancelled, stopped, restarted or retried; recorded delivery does not prove the model used it.</small></div><div class="ctx-evidence"><span class="tag reported">Included by Orbyn</span></div></div>"""
+        + """<div class="ctx-row"><div><div class="ctx-name"><b>AGENTS.md</b><span class="ctx-digest">sha256:9f2c…41be</span></div><small>Workspace instructions · Atlas root</small><small>Delivered at 10:12; provider reported delivery. Delivery does not prove the instruction was followed.</small></div><div class="ctx-evidence"><span class="tag measured">Confirmed by provider</span></div></div>"""
+        + """<div class="ctx-row"><div><div class="ctx-name"><b>Orbyn context</b><span class="ctx-digest">sha256:c14d…5a78</span></div><small>Context assembly · Atlas / main · candidate e421c7</small><small>Assembled for the Chief’s wake/run; delivery does not prove the model used it.</small></div><div class="ctx-evidence"><span class="tag reported">Included by Orbyn</span></div></div>"""
+    )
+    monitoring_context_panel = panel_scrolled(
+        [("Context", "Sources 3", ctx_monitoring_rows)],
+        sub="Explain how the event log resumes · orbyn-engineering · Trace how the event log resumes after reload",
+        foot="W11 mock sample: Context header Sources 3 (monitoring + AGENTS.md + Orbyn context); row Chief monitoring notices · sha256:9f2c4d8a…d7e8 · Included by Orbyn; meta Orbyn monitoring · 123 bytes · 1 items · included; note as W5’s delivery note. The context.injection sources[] row enters through the existing generic Context renderer; SessionContext.sources carries it; no contract/TS change.",
+    )
+    monitoring_context = (
+        monitoring_context_panel
+        + """<div class="task-detail"><div class="task-meta"><h3>Context source · W5 context.injection</h3><span class="pill sm good">Included by Orbyn</span><span class="chip">Orbyn monitoring</span></div>"""
+        + """<ul class="key-list"><li><span>When the block was delivered in that run, the existing <code>context.injection</code> event gains a <code>sources[]</code> row — kind <code>monitoring</code>, name <code>chief_monitoring_notices</code>, origin <code>orbyn</code>, version = block sha256, bytes, count, evidence <code>included_by_orbyn</code>, included <code>true</code>, and the note “Delivered to the Chief’s run context as data. Nothing was cancelled, stopped, restarted or retried; recorded delivery does not prove the model used it.” — plus a top-level <code>monitoring</code> block. The generic Explain Context source-row renderer shows it; <code>SessionContext.sources</code> carries it; no contract or TS change.</span></li><li><span><b>W11 capture:</b> same Chief-thread SessionPanel at Context; header Sources 3 (monitoring + AGENTS.md + Orbyn context); row <b>Chief monitoring notices</b> with <code>sha256:9f2c4d8a…d7e8</code> and <b>Included by Orbyn</b>; meta <b>Orbyn monitoring · 123 bytes · 1 items · included</b>; note as above.</span></li><li><span>Only recorded when a matching service-written <code>crew.monitoring</code> event/block digest is present, so a spoofed block in repo instructions or a prompt cannot create a delivery record. Showing the source row is not a claim that the model used it; recorded delivery does not prove use.</span></li></ul></div>"""
+        + """<div class="callout"><b>Context row · honest boundary</b><ul class="key-list"><li><span>Included by Orbyn means the monitoring block was assembled and delivered into the Chief’s run context as data; it does not prove the model read or acted on it. The note says so.</span></li><li><span>The row is the same record as the SessionPanel “Monitoring record” (crew-monitoring-delivery); no new storage or board; worker Explain keeps W11’s rendering for future worker-thread records.</span></li><li><span>No auto-cancel: nothing in the notice or context row cancels, stops, restarts, retries or changes ownership; a notice never starts work beyond the wake that already happened.</span></li></ul></div>"""
+    )
+    crew_page("crew-monitoring-context", "Chief monitoring notice · Context source",
+        """Round 16 (W5 context.injection; W11 capture reviewed): the same Chief-thread SessionPanel at Context shows the generic monitoring source row — <b>Chief monitoring notices</b>, version <code>sha256:9f2c4d8a…d7e8</code>, <b>Included by Orbyn</b>, meta <b>Orbyn monitoring · 123 bytes · 1 items · included</b>, with the honest note that delivery does not prove the model used it; header Sources 3 (monitoring + AGENTS.md + Orbyn context). The row is recorded only when a service-written <code>crew.monitoring</code> event/block digest matches; nothing auto-cancels; no new storage/board.""", monitoring_context)
+    # ---------------------------------------------------------------- Chief checkpoint request/ack (Pass 624, design ahead)
+    def ck_row(ack=False):
+        if ack:
+            return sp_row("blue", "U2 · Builder", "Working · Keyboard check · 12 min · Local<br>Checkpoint acknowledged at 10:59", """<span class="blue">Running</span>""", True)
+        return sp_row("blue", "U2 · Builder", "Working · Keyboard check · 12 min · Local<br>Checkpoint requested at 10:56 · No answer yet", """<span class="blue">Running</span>""", True)
+
+    def ck_detail(ack=False):
+        if ack:
+            return """<div class="sp-detail-card"><b>U2 · Builder · Attempt 2</b><small>Mode: Local (not isolated) · Elapsed 12 min<br>Attributable usage: 5,800,000 tokens · Context 51%<br>Chief asked for a progress checkpoint at 10:56 (possible stall).<br>Chief note: “Share what changed so far; no need to stop.”<br>Acknowledged at 10:59 by worker progress.</small></div>"""
+        return """<div class="sp-detail-card"><b>U2 · Builder · Attempt 2</b><small>Mode: Local (not isolated) · Elapsed 12 min<br>Attributable usage: 5,800,000 tokens · Context 51%<br>Chief asked for a progress checkpoint at 10:56 (possible stall).<br>Chief note: “Share what changed so far; no need to stop.”<br>No answer yet. The worker is still running; nothing was cancelled or stopped.</small></div>"""
+
+    checkpoint_body = (
+        """<p class="provider-sub">The checkpoint request is a Chief-origin action on the worker row and worker detail, plus two notice codes; there is no new section and no Chief-only row. A request is never a Stop or Cancel.</p>"""
+        + """<h3 class="provider-h">Worker row and worker detail</h3>"""
+        + """<div class="checkpoint-grid">"""
+        + """<div class="checkpoint-card"><h4>Requested · no answer yet</h4>""" + ck_row(False) + ck_detail(False) + """<p class="ck-note">No Stop or Cancel control. The request was asked once; work continues and the worker is still running.</p></div>"""
+        + """<div class="checkpoint-card"><h4>Acknowledged</h4>""" + ck_row(True) + ck_detail(True) + """<p class="ck-note">Acknowledged only by a real worker report or meaningful progress (10:59); never by a timer or a fake ack.</p></div>"""
+        + """</div>"""
+        + """<h3 class="provider-h">Notice rows</h3>"""
+        + """<div class="notice-list">"""
+        + """<div class="notice-row attention"><span class="notice-icon" aria-hidden="true">↻</span><div class="notice-body"><b>Checkpoint requested · U2 · Builder · Shared controls</b><small>Checkpoint requested at 10:56 · No answer yet. Work continues and was not cancelled.</small><div class="controls">""" + link("Open conversation", "crew-direct-empty") + """</div></div></div>"""
+        + """<div class="notice-row ok"><span class="notice-icon" aria-hidden="true">✓</span><div class="notice-body"><b>Checkpoint acknowledged · U2 · Builder · Shared controls</b><small>Checkpoint acknowledged at 10:59 · Work continues.</small><div class="controls">""" + link("Open conversation", "crew-direct-empty") + """</div></div></div>"""
+        + """</div>"""
+        + """<div class="callout"><b>Ask once, never cancel</b><ul class="key-list"><li><span>One request per quiet/stall episode: dedupe by the attempt’s task ID and episode. Quiet → possible stall without new progress stays one episode; new progress or a state change re-arms a later request. Thresholds are review points, never a cancel timer.</span></li><li><span>The request is delivered through the worker steer path, or queued as a bounded Crew note on the worker’s next turn, and is added to the worker’s turn context. The Chief note is bounded to 500 characters and secret-scanned; it is plain data, not an instruction surface beyond the request.</span></li><li><span>It never cancels, stops, restarts or changes ownership of the worker or task; no Stop/Cancel control is shown on the worker row, detail or notice row.</span></li></ul></div>"""
+        + """<div class="callout"><b>Honest acknowledgement and fallback copy</b><ul class="key-list"><li><span>Ack is recorded only from a real worker report/text or meaningful progress event after the request; observed and reconciled on request, session-view read, goal status and worker run end.</span></li><li><span>Unacknowledged stays requested / “No answer yet”; it is never inferred from elapsed time, a tool call, or a repeated poll. No fake ack.</span></li><li><span>Worker row variants: “Checkpoint acknowledged at 10:59” / missing ack time → “Checkpoint acknowledged” / invalid request time → “Checkpoint requested · No answer yet”. Detail variants: episode <code>possible_stall</code> → “(possible stall)”; <code>stuck_quiet</code> → “(quiet worker)” — no duration is on the wire, so no timer is invented; pending while not running → “No answer yet. Nothing was cancelled or stopped.”; acknowledged with no source → “Acknowledged at 10:59.”; no time → “Acknowledged by worker progress; time not reported.”</span></li><li><span>Notice variants: requested with no checkpoint/time → “Checkpoint requested; no answer yet. Work continues and was not cancelled.”; acknowledged with no time → “Checkpoint acknowledged. Work continues.” Tone warning / neutral; only the existing “Open conversation” link.</span></li><li><span>When the attempt settles, the worker and attempt rows keep the latest checkpoint state; the dedicated requested/acknowledged notice is not emitted for a settled attempt. Existing quiet/stall notices stay unchanged.</span></li></ul></div>"""
+        + """<div class="controls">""" + link("Monitoring notices", "crew-monitoring", "primary") + link("Session panel", "session-panel") + link("Checkpoint timeline", "crew-timeline") + """</div>"""
+    )
+    crew_page("crew-checkpoint-request", "Chief checkpoint request and acknowledgement",
+        """Chief checkpoint request/ack (crew-checkpoint-request, design ahead pending W5/W11 capture): worker row line under activity shows “Checkpoint requested at 10:56 · No answer yet” then “Checkpoint acknowledged at 10:59”; worker detail shows “Chief asked for a progress checkpoint at 10:56 (possible stall).” (or “(quiet worker)”; no invented timer) + “Chief note: {note}” + “No answer yet. The worker is still running; nothing was cancelled or stopped.” / “Acknowledged at 10:59 by worker progress.” Notice rows: “Checkpoint requested at 10:56 · No answer yet. Work continues and was not cancelled.” and “Checkpoint acknowledged at 10:59 · Work continues.” with the existing “Open conversation” link only. No new section; no Stop/Cancel/restart; one request per quiet/stall episode; never cancels/stops/restarts/changes ownership; ack only from real worker report/progress; never fake ack; fallbacks for missing time/source/episode are listed in the callout.""", checkpoint_body)
+
+    # ---------------------------------------------------------------- Recovery after interruption and restart
+    recovery = (
+        """<p class="provider-sub">Recovery cards keep last durable progress, safe actions and the unsent draft. No stage resumes blindly after a restart or a second-window setup.</p>"""
+        + """<div class="task-detail"><div class="task-meta"><h3>Restart recovery</h3><span class="pill wait">Held · needs person</span><span class="chip">Restored 11:02</span></div>"""
+        + """<p>Orbyn restarted while two tasks were running. <b>U2</b>’s last durable progress: focus order updated in the settings dialog; the keyboard fixture was interrupted at 10:58. <b>U3</b> was waiting for U2 and had not started.</p>"""
+        + """<div class="task-grid"><div><small>U2 last durable progress</small><b>Focus order updated<small>Keyboard fixture interrupted at 10:58</small></b></div><div><small>Unknown writes</small><b>Reconcile before resume<small>Nothing is deleted; unknown writes are checked first</small></b></div><div><small>Crash loop</small><b>Held · needs person<small>2 interruptions · automatic resume paused · Resume is manual</small></b></div><div><small>Assignment and evidence</small><b>Preserved<small>Drafts and the shared task survive the restart</small></b></div></div>"""
+        + """<div class="notice-row attention"><span class="notice-icon" aria-hidden="true">!</span><div class="notice-body"><b>Needs you · U2 · Builder · Restart held after 2 interruptions</b><small>Automatic resume paused after 2 interruptions. Last durable progress: focus order updated in the settings dialog; the keyboard fixture was interrupted at 10:58. Resume is manual.</small><div class="controls"><button type="button">Review changes</button></div></div></div><p class="provider-sub"><b>Recovery.</b> Automatic resume paused after repeated interruptions. Resume is manual: the lead or Chief resumes the same attempt, and nothing resumes on its own. Last durable progress is the attempt’s recorded evidence or checkpoint; unknown writes must be reconciled before resuming. No page action here starts a replacement attempt or resumes automatically.</p><ul class="key-list"><li>Reconcile unknown writes before resuming; the worker’s last durable progress is shown as observed, not estimated.</li><li>Resume is manual: the lead or Chief resumes the same attempt; no page Resume button. A replacement attempt is never started automatically, and a duplicate event cannot create one.</li><li><b>Held state:</b> existing <code>needs_person</code> + <code>task_needs_person</code> NeedsYou row; no new notice code or generated type. Reason: “Automatic resume paused after 2 interruptions. Last durable progress: focus order updated in the settings dialog; the keyboard fixture was interrupted at 10:58. Resume is manual.” Nothing runs automatically; <code>last_progress</code> comes from the audit + existing flow/session fields.</li><li><b>Held queued prompt:</b> under a needs-person task a held queued prompt shows “Held while the task needs a person. Resume the task first; this queued prompt stays held.” with <b>no Resume button</b>; the prompt is preserved and delivered once the task resumes. A normal (non-held-task) t-interrupted row keeps “Held after the last run stopped.” + Resume (204). See crew-held-prompt and crew-crash-loop.</li><li>The Chief’s plan and evidence are unchanged; the incomplete attempt is not marked verified.</li></ul>"""
+        + """<div class="controls">""" + link("Review changes", "work-diff", "primary") + link("Reconcile writes", "shared-task-states") + """</div></div>"""
+        + """<div class="task-detail"><div class="task-meta">""" + face("reviewer") + """<h3>Recoverable setup card · Reviewer</h3><span class="pill wait">Needs recheck</span></div>"""
+        + """<p><b>Another window finished setting up Reviewer.</b> Antigravity sign-in completed at 11:57. Recheck and enable the existing provider; your unsent draft is kept and no second installation is started.</p>"""
+        + """<div class="controls">""" + link("Recheck", "provider-antigravity", "primary") + """<button>Enable Reviewer</button><button>Dismiss</button></div>"""
+        + """<p class="provider-sub">Dismiss keeps the unsent draft and does not enable the role. A recheck uses the one shared readiness record seen by Settings, Crew setup and the chat picker; installation is never repeated when the provider already exists.</p></div>"""
+    )
+    crew_page("crew-recovery", "Recovery",
+        """Restart recovery keeps last durable progress, reconciles unknown writes first, suppresses crash loops and resumes the same attempt explicitly. A crash-loop hold is the existing needs_person/task_needs_person NeedsYou row + held state (“Automatic resume paused after 2 interruptions. Last durable progress: … Resume is manual.”; no new notice code or generated type; nothing auto-resumes; **no page Resume button** — the lead or Chief resumes the same attempt). Under a held/crash-loop task a held queued prompt shows “Held while the task needs a person. Resume the task first; this queued prompt stays held.” with no Resume; the prompt is preserved and delivered once the task resumes (normal non-held rows keep “Held after the last run stopped.” + Resume, 204). See crew-held-prompt and crew-crash-loop. A recoverable setup card rechecks an existing provider after another window finishes setup, preserves the unsent draft and never reinstalls.""", recovery)
+
+    # ---------------------------------------------------------------- Deliverables in the session panel
+    def spill(text, tone=""):
+        return f"""<span class="pill sm {tone}">{text}</span>"""
+
+    def deliverable_row(producer, path, evidence, state, tone, action="Remove"):
+        return (f"""<div class="deliverable-row"><div class="deliverable-main"><b>{path}</b><small>{producer}</small>"""
+                f"""<small>{evidence}</small></div><div class="deliverable-end">{spill(state, tone)}"""
+                f"""<button type="button" class="remove">{action}</button></div></div>""")
+
+    deliverables_inner = (
+        """<p class="crew-q-note" style="margin:0 0 4px">Selected final files from this session’s tasks. Present a changed file to add it; Remove takes it out. Intermediate logs stay in Activity.</p>"""
+        + """<div class="deliverable-subhead">Presented</div>"""
+        + deliverable_row("Builder · revision e421c7", "src/features/settings/controls/keyboard.ts", "Evidence: keyboard check passed for e421c7", "Verified", "good")
+        + deliverable_row("Designer · revision e421c7", "docs/shared-controls.md", "Evidence: current digest differs from the presented digest", "Changed", "wait")
+        + deliverable_row("Builder · revision e421c7", "src/features/settings/controls/focus.ts", "Evidence: none recorded for this task and revision", "Presented", "info")
+        + deliverable_row("Builder · revision e421c7", "fixtures/keyboard/missing.json", "Evidence: missing · last seen 10:41", "Missing", "bad")
+        + deliverable_row("Reviewer · revision e421c7", "docs/keyboard.md", "Evidence: moved to docs/review/keyboard.md · same digest", "Moved", "wait")
+        + """<div class="deliverable-subhead">Changed file not presented · Shared controls</div>"""
+        + """<div class="deliverable-candidate"><div class="deliverable-main"><b>src/features/settings/controls/dialog.ts</b>"""
+          """<small>Builder · revision e421c7 · changed file from the task</small></div><button type="button">Present</button></div>"""
+        + """<div class="deliverable-callout"><b>What a deliverable guarantees</b>A presented file names the bot that produced it and the revision it was checked against. It never implies every intermediate log, scratch file or attempt is complete. Changed, missing or moved files keep their flag until a new verified pass. Only files from a task’s changed files can be presented; intermediate logs stay in Activity.</div>"""
+    )
+    deliverables_panel = panel_scrolled(
+        [("Deliverables", "5 presented · 1 available", deliverables_inner)],
+        foot="Deliverables sits last in the session panel, after Monitoring notices and recovery. The Chief does not present every touched file; presented file names carry the producing bot and revision.",
+    )
+    page("crew-deliverables", "Session panel · Deliverables",
+         """Session panel Deliverables section, last in the panel (implemented by W11 rounds 9–10; W5 store/read model landed): presented final files from task changed files with Verified, Presented, Changed, Missing and Moved state pills, producing bot and revision, and an evidence label. Remove is per row in the session panel; Present lives in the task’s changed files (app preview frame crew-task-deliverables, not a standalone page), and this matrix keeps a Present candidate in view. A presented file names its bot and revision and never implies every intermediate log, scratch file or attempt is complete; a changed, missing or moved file keeps its flag until a new verified pass.""",
+         chat("chat-live") + deliverables_panel)
+    # ---------------------------------------------------------------- Context injection rows per worker, attempt and checkpoint
+    def ctx(name, origin, digest, detail, evidence, tone):
+        return (f"""<div class="ctx-row"><div><div class="ctx-name"><b>{name}</b><span class="ctx-digest">{digest}</span></div><small>{origin}</small><small>{detail}</small></div><div class="ctx-evidence"><span class="tag {tone}">{evidence}</span></div></div>""")
+    context_rows = (
+        ctx("AGENTS.md", "Workspace instructions · Atlas root", "sha256:9f2c…41be", "Delivered at 10:12; provider reported delivery. Delivery does not prove the instruction was followed.", "Confirmed by provider", "measured")
+        + ctx("UI skill · SKILL.md", "Skill library · orbyn-ui-design · revision 7", "sha256:4b81…0cd2", "Assembled by Orbyn at assignment; no provider receipt. A file read does not prove inclusion.", "Included by Orbyn", "reported")
+        + ctx("Brief v3", "Crew brief · Shared controls · task revision 4", "sha256:7e0a…92f1", "Pinned at assignment; unchanged at checkpoint 10:27:38. A changed brief would create a new attempt.", "Included by Orbyn", "reported")
+        + ctx("Runtime context", "Host · Atlas / main · candidate e421c7", "sha256:c14d…5a78", "Available to the worker; not observed as loaded. Current directory and branch are shown without private paths.", "Available", "unknown")
+        + ctx("Skill catalog · accessibility", "Skill library · candidate entry", "sha256:0d3f…8b64", "Catalog entry only. Loading is a separate operation; a catalog listing does not prove the skill was used.", "Available", "unknown")
+        + ctx("Provider context · opaque", "Provider-owned prompt · acme-agent 1.4.2", "not available", "Context unavailable. This provider reports no context inventory, so Orbyn makes no claim about what it included.", "Unknown", "unavailable")
+    )
+    context = (
+        """<div class="crew-explain-shell"><div class="crew-explain-head">""" + face("builder", "", 24, halo=True)
+        + """<b>Explain execution · U2 · Builder</b><span class="grow"></span><small>Context · 6 sources · 3 questions · 1 checkpoint · Read-only</small></div>"""
+        + explain_tabs("Context")
+        + """<div class="crew-explain-body">"""
+        + """<div class="summary-strip"><span>Worker <b>U2 · Builder</b></span><span>Attempt <b>2</b></span><span>Checkpoint <b>10:27:38</b></span><span>Scope <b>This worker</b></span></div>"""
+        + """<div class="chips"><span class="chip ok">U2 · attempt 2</span>""" + link("U3 · attempt 1", "crew-context") + link("Compare U2 and U3", "crew-context") + """</div>"""
+        + """<div class="task-detail">""" + context_rows + """</div>"""
+        + """<div class="callout"><b>Evidence levels</b><ul class="key-list"><li><b>Available</b>: present in the worker’s environment or catalog; not observed as loaded.</li><li><b>Included by Orbyn</b>: assembled into the request by Orbyn; no provider receipt.</li><li><b>Confirmed by provider</b>: the provider reported delivery; still does not prove the model followed an instruction.</li><li><b>Unknown</b>: the provider reports nothing; shown as Context unavailable without treating it as a missing skill.</li></ul></div>"""
+        + """<div class="callout"><b>What is stored and shown</b><p>Source name, origin, revision or digest and evidence level, attached to the thread, worker, attempt and checkpoint. Raw hidden prompts, credentials and private file contents are never shown. Repeated unchanged sources collapse; changes after handoff or compaction are shown once so the Chief can compare brief and skill delivery before accepting a review.</p></div>"""
+        + controls(("Compaction checkpoint", "crew-compaction", "primary"), ("Monitoring", "crew-monitoring"), ("Worker history", "crew-history"))
+        + """</div></div>"""
+        + """<div class="callout"><b>Context tab beside Questions</b><p>The Explain panel lists Context first and Questions second; the session panel lists Questions before Context. Context rows are evidence and never prove an instruction was followed; Questions are recorded engine question requests, never tool output, injected instructions or retries.</p><div class="controls">""" + link("Open Questions tab", "crew-questions", "primary") + link("Session panel order", "session-panel-questions") + """</div></div>"""
+    )
+    crew_page("crew-context", "Context inclusion · U2",
+        """Explain → Context tab beside Questions, with per-worker, per-attempt, per-checkpoint rows: Available, Included by Orbyn, Confirmed by provider and Unknown evidence, source, origin, digest and the opaque-provider Context unavailable case. In the session panel, Context follows Questions; never turn delivery into proof that an instruction was followed.""", context)
+
+    # ---------------------------------------------------------------- Explain progress report, R2 compaction and recorded timeline (Pass 621)
+    def pr_pill(label, tone):
+        return f"""<span class="crew-pr-pill {tone}">{label}</span>"""
+
+    def pr_section(label, inner):
+        return f"""<div class="crew-pr-section"><div class="crew-pr-label">{label}</div>{inner}</div>"""
+
+    def progress_report_card():
+        return (
+            """<section class="crew-pr" aria-label="Progress report since previous checkpoint">"""
+            """<div class="crew-pr-head"><b>Since previous checkpoint</b><span class="crew-pr-chip">Loaded records only</span></div>"""
+            """<p class="crew-pr-sub">Previous committed checkpoint 10:08 · 18,100 → 10,420 tokens · 10:08 → 10:14 · 6 min</p>"""
+            + pr_section("Tools run", """<div class="crew-pr-value">3 calls</div><div class="crew-pr-chips"><span class="crew-pr-chip">Commands 2</span><span class="crew-pr-chip">Edits 1</span></div>""")
+            + pr_section("Files changed", """<ul class="crew-pr-list" aria-label="Changed files since previous checkpoint"><li class="crew-pr-file"><code class="crew-pr-path">src/features/settings/controls/narrow.ts</code><span class="crew-pr-meta">+18 −4</span></li><li class="crew-pr-file"><code class="crew-pr-path">docs/shared-controls.md</code><span class="crew-pr-meta">+22 −0</span></li></ul>""")
+            + pr_section("Checks and evidence", """<div class="crew-pr-value">1 passed · 1 failed</div><ul class="crew-pr-list" aria-label="Checks since previous checkpoint">""" + """<li class="crew-pr-check">""" + pr_pill("Passed", "good") + """<span class="crew-pr-check-label">npm test -- keyboard</span><span class="crew-pr-meta">10:10</span></li>""" + """<li class="crew-pr-check">""" + pr_pill("Failed", "bad") + """<span class="crew-pr-check-label">cargo test -p orbyn-core approval</span><span class="crew-pr-meta">10:12</span></li></ul>""")
+            + pr_section("Blockers and waits", """<ul class="crew-pr-list" aria-label="Blockers since previous checkpoint">""" + """<li class="crew-pr-blocker">""" + pr_pill("Approval", "wait") + """<span class="crew-pr-blocker-label">Approval pending · Run cargo test -p orbyn-core approval</span><span class="crew-pr-meta">10:13</span></li>""" + """<li class="crew-pr-blocker">""" + pr_pill("Question", "wait") + """<span class="crew-pr-blocker-label">Question pending · Command approval — Run cargo test -p orbyn-core approval in the worktree?</span><span class="crew-pr-meta">10:05</span></li>""" + """<li class="crew-pr-blocker">""" + pr_pill("Context", "wait") + """<span class="crew-pr-blocker-label">Instruction discovery incomplete</span><span class="crew-pr-meta">10:08</span></li>""" + """<li class="crew-pr-blocker">""" + pr_pill("Context", "wait") + """<span class="crew-pr-blocker-label">Context omitted · docs/CLAUDE.md</span><span class="crew-pr-meta">10:08</span></li></ul>""")
+            + pr_section("Worker plan changes", """<div class="crew-pr-value">Added 1 · Changed 3</div><ul class="crew-pr-list" aria-label="Worker plan changes since previous checkpoint">""" + """<li class="crew-pr-plan-row">""" + pr_pill("Changed", "wait") + """<span class="crew-pr-plan-text">Add the focus trap to the settings dialog</span><small class="crew-pr-muted">in progress → complete</small></li>""" + """<li class="crew-pr-plan-row">""" + pr_pill("Changed", "wait") + """<span class="crew-pr-plan-text">Update the keyboard handler for Escape</span><small class="crew-pr-muted">pending → in progress</small></li>""" + """<li class="crew-pr-plan-row">""" + pr_pill("Changed", "wait") + """<span class="crew-pr-plan-text">Verify Escape returns focus to the trigger</span><small class="crew-pr-muted">pending → complete</small></li>""" + """<li class="crew-pr-plan-row">""" + pr_pill("Added", "info") + """<span class="crew-pr-plan-text">Document shared controls</span><small class="crew-pr-muted">New worker to-do</small></li></ul>""" + """<p class="crew-pr-note">Latest worker plan: 5 complete · 1 in progress · 5 pending.</p>""" + """<p class="crew-pr-note">Bot-local to-dos only; not the Chief’s checklist or the shared task board.</p>""")
+            + """<p class="crew-pr-note">Read from this worker’s loaded transcript, events and checkpoints only; it never interrupts the run and is not a second board. Records that are not loaded stay Unknown, and missing counts are never filled in.</p>"""
+            + """</section>"""
+        )
+
+    TIMELINE_NOTE = "This timeline lists recorded checkpoints, context assembly and evidence events in event order. The report above derives from the same loaded records only; it never interrupts the run and is not a second board."
+
+    def timeline_rows(items):
+        parts = []
+        for clock, label, detail, tone in items:
+            if label == "Code Mode run":
+                children = (
+                    """<div class="tool-child"><span class="tool-child-name">1 · orbyn_thread_list <small class="tool-run">12 ms</small></span><span class="tool-state ok">Succeeded</span></div>"""
+                    + """<div class="tool-child"><span class="tool-child-name">2 · orbyn_thread_send</span><span class="tool-state denied">Denied</span></div>"""
+                    + """<div class="tool-child"><span class="tool-child-name">3 · orbyn_thread_wait <small class="tool-run">2 s</small></span><span class="tool-state fail">Failed</span></div>"""
+                )
+                parts.append(f"""<li data-tone="{tone}"><b>{clock} · {label}</b><small>{detail}</small><details class="tool-group timeline-group" open><summary>Child calls<span class="tool-pill">3 calls</span><span class="grow"></span><span class="tool-fail">1 failed · 1 denied</span></summary><div class="tool-children">{children}</div></details></li>""")
+            else:
+                parts.append(f"""<li data-tone="{tone}"><b>{clock} · {label}</b><small>{detail}</small></li>""")
+        return """<ul class="crew-timeline">""" + "".join(parts) + "</ul>"
+
+    timeline_full = [
+        ("10:08", "Compacting context", "In progress; not a committed checkpoint yet.", "attention"),
+        ("10:08", "Conversation compacted", "18,100 → 10,420 tokens", "neutral"),
+        ("10:08", "Context assembled", "7 sources · restored after compaction · instruction discovery incomplete", "neutral"),
+        ("10:09", "Plan updated", "11 items", "neutral"),
+        ("10:05", "Code Mode run", "3 calls · mcp__orbyn_engineering__orbyn_code_run · 1 failed · 1 denied", "neutral"),
+        ("10:12", "Failed call", "Bash", "error"),
+        ("10:13", "Approval pending", "Run cargo test -p orbyn-core approval", "attention"),
+    ]
+
+    def report_shell(rows):
+        body = progress_report_card() + timeline_rows(rows) + f"""<p class="crew-explain-note">{TIMELINE_NOTE}</p>""" + """<p class="crew-explain-note">Code Mode runs are grouped by their recorded parent mapping; child calls are nested under the parent.</p>"""
+        return ("""<div class="crew-explain-shell"><div class="crew-explain-head">""" + face("builder", "", 24, halo=True)
+                + """<b>Explain execution · U2 · Builder</b><span class="grow"></span><small>Read-only · loaded records</small></div>"""
+                + """<div class="crew-explain-summary"><span>Context · 7 sources</span><span><b>5 questions</b></span><span>Checkpoint · 1</span></div>"""
+                + explain_tabs("Timeline")
+                + """<div class="crew-explain-body">""" + body + """</div></div>""")
+
+    # ---------------------------------------------------------------- Compaction checkpoints (R2 affected-history copy)
+    compaction = (
+        """<p class="provider-sub">Compaction checkpoints. Only a committed checkpoint counts as an available summary; affected history is not net savings and a cancelled compaction is never complete.</p>"""
+        + """<div class="crew-explain-card" data-status="committed"><b>Conversation compacted · 18,100 → 10,420 tokens</b><small>Checkpoint 10:08</small><small>Affected history items: Not reported by this provider.</small><div class="crew-explain-grid"><div><small>Before</small><b>18,100 tokens</b></div><div><small>After</small><b>10,420 tokens</b></div><div><small>Checkpoint summary</small><b>Unavailable · the event carries no safe preview</b></div></div><p class="crew-explain-note">What the summary replaced is not a savings claim: its token count is not a saving and none is derived from it. When no affected-history count is reported, the row says “Not reported by this provider” — providers do not supply it and replay fixture fields are not live telemetry.</p></div>"""
+        + """<div class="crew-explain-card" data-status="committed"><b>Conversation compacted · 3 history items · 18,100 → 10,420 tokens</b><small>Checkpoint 10:26 · replay fixture only</small><div class="crew-explain-grid"><div><small>Affected history items</small><b>3 history items</b></div><div><small>Before</small><b>18,100 tokens</b></div><div><small>After</small><b>10,420 tokens</b></div><div><small>Checkpoint summary</small><b>Available · safe preview</b></div></div><p class="crew-explain-note">A covered count is shown only when the record carries one (replay or test data); live providers omit it and the row reads “Not reported by this provider”. The count is not live telemetry.</p></div>"""
+        + """<div class="crew-explain-card" data-status="committed" data-engine="opencode"><b>Conversation compacted · OpenCode</b><small>OpenCode · Automatic · checkpoint 10:08 · counts not reported</small><div class="crew-explain-grid"><div><small>Affected history items</small><b>Not reported by this provider</b></div><div><small>Covered tokens</small><b>Not reported by this provider</b></div><div><small>Before</small><b>Unavailable</b></div><div><small>After</small><b>Unavailable</b></div></div><p class="crew-explain-note">Summarize call: 1,020 tokens · $0.0042 — the summarize call's own usage, not covered history or a saving. (summed buckets + cost, outside the covered/B-A grid; shown only when usage exists).</p><p class="crew-explain-note">counts not reported; a failed compaction shows a bounded Recorded error: …; start-only rows carry no counts. Label: not reported.</p></div>"""
+        + """<div class="crew-explain-card" data-status="committed" data-engine="pi"><b>Conversation compacted · 8 history items · 1,901 → 1,890 tokens</b><small>Pi · Manual · checkpoint 10:26 · items derived from retained branch</small><div class="crew-explain-grid"><div><small>Affected history items</small><b>8 history items</b><small>derived from retained branch</small></div><div><small>Covered tokens</small><b>Not reported by this provider</b></div><div><small>Before</small><b>1,901 tokens</b></div><div><small>After</small><b>1,890 tokens</b></div></div><p class="crew-explain-note">Pi covered items are coveredItemsSource: "derived" (active-branch entries before firstKeptEntryId, including metadata; not provider-reported); Covered tokens: Not reported by this provider. Source-only rows (coveredItemsSource: "derived", no count) show counts not reported + Not reported; marker-less old/replay rows stay generic. First refused /compact has no covered fields; label: derived.</p></div>"""
+        + """<div class="crew-explain-card" data-status="committed" data-engine="pi" data-kind="source-only"><b>Conversation compacted · Pi</b><small>Pi · Manual · checkpoint 10:26 · counts not reported</small><div class="crew-explain-grid"><div><small>Affected history items</small><b>Not reported</b><small>retained branch source only; no item count derived</small></div><div><small>Covered tokens</small><b>Not reported by this provider</b></div><div><small>Before</small><b>Unavailable</b></div><div><small>After</small><b>Unavailable</b></div></div><p class="crew-explain-note">Pi counts not reported — W3 source-only row: coveredItemsSource: "derived" with no coveredItems; no count is guessed. Marker-less old/replay rows stay generic (no provider marker → generic card).</p></div>"""
+        + """<div class="crew-explain-card" data-status="committed" data-engine="deepseek"><b>Conversation compacted · 9 history items</b><small>DeepSeek · Automatic · checkpoint 10:48 · reads from DSH local session log</small><div class="crew-explain-grid"><div><small>Affected history items</small><b>9 history items</b><small>exact · DSH local session log</small></div><div><small>Covered tokens</small><b>~4,210 tokens</b><small>estimated from DSH shadow price · not provider-reported; not a saving</small></div><div><small>Before</small><b>Unavailable</b></div><div><small>After</small><b>Unavailable</b></div></div><p class="crew-explain-note">Not copied · counts read from DSH's local session log. Missing tokens read Not reported. DSH ACP compaction counts are live.</p></div>"""
+        + """<div class="crew-explain-card" data-status="committed" data-engine="deepseek" data-kind="prune"><b>Tool results pruned · 1 history item</b><small>tool results pruned · DSH local session log</small><p class="crew-explain-note">Tool results were pruned; no summary text was copied.</p></div>"""
+        + """<div class="crew-explain-card" data-status="cancelled"><b>Compaction cancelled</b><small>Stopped before commit. No checkpoint was written; history remains available and readable. A cancelled compaction is never complete.</small></div>"""
+        + """<div class="crew-explain-card" data-status="failed"><b>Compaction failed</b><small>No committed checkpoint was written. History remains available and readable.</small></div>"""
+        + """<div class="crew-explain-card" data-status="running"><b>Compacting context</b><small>In progress; not a committed checkpoint yet.</small></div>"""
+        + """<p class="crew-explain-note">A checkpoint is not a second board and does not change the Chief’s plan or the worker’s to-do list. Reopening the conversation reissues no tool calls.</p>"""
+        + controls(("Context inclusion", "crew-context", "primary"), ("Progress report", "crew-progress-report"), ("Task detail", "shared-task"))
+    )
+    crew_page("crew-compaction", "Compaction checkpoints",
+        """Round 20 compaction states (landed Round-20 Explain Compaction: W9 head a0611132f / code c2e184cd1 on W11 58ee10f5c, captures after-20; W3 ef166d7f7 Pi, W10 7667de040 OpenCode, W1 cb992a2e7 DeepSeek; W11 not rendering compaction): existing no-count + replay/test cards retained; OpenCode: meta OpenCode · Automatic · checkpoint 10:08 · counts not reported; Before/After Unavailable, items/covered tokens Not reported by this provider; summarize-call line 1,020 tokens · $0.0042 (the summarize call's own usage, not covered history or a saving; summed buckets + cost outside covered/B-A grid, none when no usage); failed bounded Recorded error: …; start-only rows; label not reported. Pi: meta Pi · Manual · checkpoint 10:26 · items derived from retained branch; Conversation compacted · 8 history items · 1,901 → 1,890 tokens; Covered tokens: Not reported by this provider; coveredItemsSource: "derived" (active-branch entries before firstKeptEntryId incl metadata); source-only rows (derived, no count) → counts not reported + Not reported; marker-less old/replay generic; label derived. DeepSeek/DSH: live — Conversation compacted · 9 history items; meta DeepSeek · Automatic · checkpoint 10:48 · reads from DSH local session log; 9 history items + exact · DSH local session log; ~4,210 tokens + estimated from DSH shadow price · not provider-reported; not a saving; Before/After Unavailable; Not copied · counts read from DSH's local session log; missing tokens Not reported; prune state Tool results pruned · 1 history item (meta tool results pruned · DSH local session log; no summary cell; Tool results were pruned; no summary text was copied.); no future copy/data-status=future. Mock crew-plan-e w-trace-replay-1: OpenCode 10:08 · Pi 10:26 · DeepSeek 10:48 · prune 10:50. Frame crew-compaction; no new Explain Compaction id.""", compaction)
+
+    # ---------------------------------------------------------------- Pass 629 Plan E surfaces (K5-a skill inventory, K7-a attempt comparison, K3-a selection basis)
+    skill_inventory_row = (
+        """<div class="skill-inventory" data-skill-inventory="true" data-inventory-complete="false">"""
+        + """<div class="skill-inventory-head"><b>Skill library changed</b><span class="skill-inventory-counts" aria-label="Added 1, changed 3, removed 0">+1 ~3 −0</span><span class="grow"></span><span class="pill sm wait">Inventory incomplete</span></div>"""
+        + """<p class="skill-inventory-guidance">New attempts use this; running attempts keep their pinned revision.</p>"""
+        + """<p class="skill-inventory-note">Inventory incomplete; the list may be partial.</p>"""
+        + """<details open><summary>Hide names</summary><div class="skill-inventory-names">"""
+        + """<div><small>Added</small><code>library:release-checklist</code></div>"""
+        + """<div><small>Changed</small><code>library:invoice-export</code><code>device:csv-audit</code><span class="muted">1 omitted</span></div>"""
+        + """<div><small>Removed</small><span class="muted">None</span></div>"""
+        + """<div><small>Omitted</small><span>1 omitted</span></div>"""
+        + """</div></details>"""
+        + """<p class="skill-inventory-note">Latest recorded skill inventory change on this thread. Identities only; no skill body, description or path is included. Omitted counts mean more identities changed than are listed. The inventory scan was incomplete, so an absent skill may be missing rather than removed.</p>"""
+        + """<p class="skill-inventory-note">Recorded 10:41</p>"""
+        + """<p class="provider-sub">No action here: this row is a read-only record of the latest skill.inventory event (metadata only — identities and counts, never bodies). It is not a retry, pin change or update button; running attempts keep their pinned revision.</p></div>"""
+    )
+    crew_page("crew-skill-inventory", "Skill library changed · Session",
+        """Round 20 K5-a — compact Session row for the latest metadata-only skill.inventory change (ThreadSessionView.skill_inventory; selected Chief/person thread's own latest valid event; no worker merging). Copy (W11/lead final): Skill library changed · +N ~N −N (totals = listed + omitted); expandable identity names (origin:name; each list capped 20; per-group N omitted); inventory_complete:false note Inventory incomplete; the list may be partial.; W5 read-model note verbatim in expanded body (Latest recorded skill inventory change on this thread. Identities only; no skill body, description or path is included. Omitted counts mean more identities changed than are listed. + incomplete suffix The inventory scan was incomplete, so an absent skill may be missing rather than removed.); guidance New attempts use this; running attempts keep their pinned revision; recorded time; no action/button. W5 note is detail; W11/lead row wording is final. K5-a is Session-only in the read model (no SessionContext.skill_inventory); workers normally have no skill.inventory (they keep their own pins); valid empty-list completeness change surfaced; malformed ignored. W11 capture pending.""", skill_inventory_row)
+
+    explain_shell_open = (
+        """<div class="crew-explain-shell"><div class="crew-explain-head">""" + face("builder", "", 24, halo=True)
+        + """<b>Explain execution · U2 · Builder</b><span class="grow"></span><small>Context · latest inventory change · Read-only</small></div>"""
+        + explain_tabs("Context")
+        + """<div class="crew-explain-body">"""
+    )
+    crew_page("crew-skill-inventory-explain", "Skill library changed · Explain",
+        """Round 20 K5-a — Explain Context row for the same latest skill_inventory change. W5: K5-a is Session-only in the read model — ThreadSessionView.skill_inventory; there is no SessionContext.skill_inventory field or source. This frame is a derived/reused view of view.skill_inventory (or the raw skill.inventory event when loaded events have it), NOT a new context source; workers normally have no skill.inventory (they keep their own pins), so the Chief Session row (crew-skill-inventory) is the primary surface. Copy: Skill library changed · +N ~N −N (totals = listed + omitted), guidance New attempts use this; running attempts keep their pinned revision, Inventory incomplete; the list may be partial. when false, per-group N omitted, expanded body shows W5 note verbatim + identities + recorded time; no action. Exact captures pending W11.""",
+        explain_shell_open + skill_inventory_row + """<div class="callout"><b>Where this appears</b><ul class="key-list"><li><span><b>Session row</b> (crew-skill-inventory) is the compact record on the selected Chief/person thread; <b>Explain Context</b> shows the same latest change next to context sources. Pick one primary surface to avoid duplicate rows; both reference frames are provided for W11’s capture choice.</span></li><li><span><b>Latest valid event only;</b> malformed or older skill.inventory events are ignored; no content is read or shown; inventory_complete:false means the list may be partial.</span></li><li><span><b>No action:</b> no retry/update/pin button and no dismissal ack; running attempts keep their pinned revision, new attempts use the current inventory.</span></li></ul></div></div></div>""")
+
+    crew_page("crew-skill-inventory-narrow", "Skill library changed · narrow",
+        """Narrow 420 px K5-a: the Session compact row and the Explain Context row stack; Skill library changed · +1 ~3 −0, guidance, incomplete note and names wrap in place; expandable names wrap; no action; no sideways scroll. Design ahead pending W11 narrow capture.""",
+        skill_inventory_row + explain_shell_open + skill_inventory_row + """<div class="callout"><b>Narrow rules</b><p>Counts and guidance wrap before the names; long origin:name identities wrap inside their row; omitted count and incomplete note stay visible; no action button; no page sideways scroll.</p></div></div></div>""", narrow=True)
+
+    attempts_compare = (
+        """<div class="crew-explain-shell"><div class="crew-explain-head">""" + face("builder", "", 24, halo=True)
+        + """<b>Explain execution · U2 · Builder</b><span class="grow"></span><small>Context · 4 sources · 4 checkpoints · Read-only</small></div>"""
+        + explain_tabs("Context")
+        + """<div class="crew-explain-body">"""
+        + """<div class="task-detail"><div class="task-meta"><h3>Attempt comparison</h3><span class="chip">Context attempts · newest first · newest 5</span></div>"""
+        + """<div class="attempt-picker" role="group" aria-label="Choose attempts to compare">"""
+        + """<button type="button" aria-pressed="true">Attempt 5 · newest</button><button type="button" aria-pressed="true">Attempt 4 · 10:31</button><button type="button" aria-pressed="false">Attempt 3 · 10:12</button><button type="button" aria-pressed="false">Attempt 2 · 10:04</button><button type="button" aria-pressed="false">Attempt 1 · 09:52</button></div>"""
+        + """<p class="provider-sub">Select two attempts to compare. Newest reading is the default; newest shown first in this view (W5 data oldest→newest/current last; W11 capture shows Attempt 5 · newest / Attempt 4 · 10:31). Metadata only — no prompt bodies, source rows or private content.</p>"""
+        + """<table class="data-table attempt-compare"><thead><tr><th scope="col">Field</th><th scope="col">Attempt 5 · newest</th><th scope="col">Attempt 4 · 10:31</th></tr></thead><tbody>"""
+        + """<tr><td><b>Attempt</b></td><td>Attempt 5</td><td>Attempt 4</td></tr>"""
+        + """<tr><td><b>At</b></td><td>10:41</td><td>10:31</td></tr>"""
+        + """<tr><td><b>Engine</b></td><td>claude</td><td>claude</td></tr>"""
+        + """<tr><td><b>Context sent</b></td><td>Sent</td><td>Sent</td></tr>"""
+        + """<tr><td><b>After compaction</b></td><td>Yes</td><td>No</td></tr>"""
+        + """<tr><td><b>Instructions</b></td><td>complete</td><td>partial · incomplete</td></tr>"""
+        + """<tr><td><b>Sources</b></td><td>4</td><td>4</td></tr>"""
+        + """<tr><td><b>Brief digest</b></td><td>sha256:9a9a9a…9a9a</td><td>sha256:9a9a9a…9a9a</td></tr>"""
+        + """<tr><td><b>Inventory digest</b></td><td>sha256:7b7b7b…7b7b</td><td>sha256:7b7b7b…7b7b</td></tr>"""
+        + """<tr><td><b>Added / Changed</b></td><td>Added 1 · Changed 2 · Removed 0</td><td>Added 0 · Changed 0 · Removed 1</td></tr>"""
+        + """</tbody></table>"""
+        + """<p class="provider-sub">Attempt IDs fall back to the event run id. Provider confirmation is unknown and delivery is not use; matching digests mean only that the same recorded source bytes were assembled, not that the model used them. Added/Changed/Removed are recorded instruction-diff counts (W5 added_count/changed_count/removed_count), never content.</p>"""
+        + """<div class="callout warn" role="status"><b>Partial history</b><p>Showing the 5 newest recorded contexts. Older events are outside the 5,000-event history window.</p></div>"""
+        + """<div class="callout"><b>How attempts are listed</b><ul class="key-list"><li><span><b>≤5 newest</b> recorded context.injection attempts; W5 provides them ordered oldest→newest (newest last/current), while this reference view and W11 capture show Attempt 5 · newest first and Attempt 4 · 10:31 as the comparison; the newest reading stays default. W11 capture final; earlier selector times (Attempt 3/2/1) are design-ahead placeholders.</span></li><li><span><b>history_complete:false</b> means the 5,000-event tail is truncated or does not reach the thread’s first event; older injections may be missing. attempts_omitted counts older valid attempts in the scanned tail beyond the 5 cap (a lower bound when incomplete). When either applies: Showing the 5 newest recorded contexts + Older events are outside the 5,000-event history window.</span></li><li><span><b>Metadata only:</b> attempt_id, at, engine, context_sent, after_compaction, instructions_state/complete, omitted paths, required_restored, source_count, brief_digest, inventory_digest, added_count/changed_count/removed_count. No bodies/prompts/source rows; no new route/migration; no SessionNotice for K7-a.</span></li></ul></div></div></div>""")
+    crew_page("crew-explain-attempts", "Explain attempt comparison",
+        """Round 20 K7-a per W11 final capture: selectors Attempt 5 · newest / Attempt 4 · 10:31 (≤5 newest; newest + one earlier selected by default); metadata rows Attempt, At, Engine (claude), Context sent (Sent), After compaction (Yes/No), Instructions (complete / partial · incomplete), Sources (4/4), Brief digest (sha256:9a9a9a…9a9a), Inventory digest (sha256:7b7b7b…7b7b), Added/Changed (newest Added 1 · Changed 2 · Removed 0; Attempt 4 Added 0 · Changed 0 · Removed 1); provider-unknown/delivery-not-use; history_complete:false note Showing the 5 newest recorded contexts + Older events are outside the 5,000-event history window.; empty No recorded context injection for this thread. in crew-explain-attempt-empty. Metadata only; no bodies/source rows; no new route/migration; W5 shapes landed; W11 capture final.""", attempts_compare)
+
+    crew_page("crew-explain-attempt-empty", "Explain attempt comparison · empty",
+        """Round 20 K7-a — empty state only when view.context is absent: No recorded context injection for this thread. (W5: SessionContext.attempts is never empty when SessionContext exists, because it is built from recorded context.injection events.) No fake attempt 1, no placeholder digests, no comparison table, no history_complete claim; nothing is invented. Once a recorded context injection exists, the ≤5 oldest→newest selector and history_complete/attempts_omitted notes follow crew-explain-attempts.""",
+        """<div class="crew-explain-shell"><div class="crew-explain-head">""" + face("builder", "", 24, halo=True) + """<b>Explain execution · U2 · Builder</b><span class="grow"></span><small>Context · attempts · Read-only</small></div>""" + explain_tabs("Context") + """<div class="crew-explain-body"><div class="task-detail"><div class="task-meta"><h3>Attempt comparison</h3><span class="chip">Context attempts</span></div><div class="empty-block"><b>No recorded context injection for this thread.</b><p>The empty state is <code>view.context</code> absent: no recorded context injection exists for this thread, so there are no attempts and no comparison table. K7-a’s attempts list is never empty when SessionContext exists. Nothing is invented, and no placeholder digest or restore flag is shown.</p></div></div><div class="callout"><b>Empty state rules</b><ul class="key-list"><li><span>No fake Try again/Retry action; the latest reading stays empty until a real attempt records a context injection.</span></li><li><span>No comparison table, no invented attempt 1, no history-complete claim; malformed records are ignored like a missing record.</span></li><li><span>Once attempts exist, the ≤5 selector and history_complete note follow crew-explain-attempts.</span></li></ul></div></div></div>""")
+
+    selection_basis = (
+        """<div class="crew-explain-shell"><div class="crew-explain-head">""" + face("builder", "", 24, halo=True)
+        + """<b>Explain execution · U2 · Builder</b><span class="grow"></span><small>Context · 4 sources · 4 checkpoints · Read-only</small></div>"""
+        + explain_tabs("Context")
+        + """<div class="crew-explain-body">"""
+        + """<div class="task-detail"><div class="task-meta"><h3>Selected skills · 4</h3><span class="tag reported">Included by Orbyn</span><span class="chip">metadata only</span><span class="chip">no raw prompt</span></div>"""
+        + """<p class="provider-sub">sha256:7b7b7b…7b7b · Skill inventory · 4 selected · included · required: invoice-export</p>"""
+        + """<p class="provider-sub">Selected by Orbyn · required: invoice-export. A catalog entry shows availability; loading is a separate operation and use is never claimed.</p>"""
+        + """<p class="provider-sub">Selected: invoice-export (explicit profile), release-checklist (allowed default), legacy-export (approved device) · +1 more</p>"""
+        + """<div class="callout"><b>Selection basis and purpose on receipts</b><ul class="key-list"><li><span><b>invoice-export</b> — Selection basis: <b>explicit profile</b> (<code>explicit_profile</code>) · Purpose: export the invoice rows for the shared controls check</span></li><li><span><b>release-checklist</b> — Selection basis: <b>allowed default</b> (<code>default_allowed</code>) · Purpose: verify the release steps before handoff</span></li><li><span><b>legacy-export</b> — Selection basis: <b>approved device</b> (<code>device_approved</code>) · Purpose: — (not supplied)</span></li><li><span><b>accessibility-audit</b> (the +1 more) — Selection basis: <b>optional discovery</b> (<code>optional_discovery</code>) · Purpose: audit keyboard focus order for the dialog</span></li></ul></div>"""
+        + """<div class="callout"><b>Selection basis and purpose rules</b><ul class="key-list"><li><span><b>Basis labels:</b> explicit_profile → explicit profile; default_allowed → allowed default; device_approved → approved device; optional_discovery → optional discovery. Basis is recorded at pin/resolution and carried into skill.loaded/skill.partial receipts and context.injection skills selected rows; it is never inferred from the delivery channel.</span></li><li><span><b>Purpose:</b> optional skill_load/skill_search purpose, ≤160 chars (W4 contract, landed; earlier 120/160 proposals superseded), one line, trimmed, control-free, secret-scanned/redacted, omitted when unsafe; never raw user prompt text. Receipts show Selection basis: … · Purpose: …; a missing purpose is not supplied, never filled in.</span></li><li><span><b>Legacy receipts:</b> no selection_basis/purpose → show Not recorded, never infer a basis; delivery channel selection_reason (mcp_skill_load/native_skill_read) is unchanged for compatibility. No content/bodies are stored or shown; metadata only.</span></li></ul></div></div></div>""")
+    crew_page("crew-explain-selection-basis", "Skill selection basis · Explain",
+        """Round 20 K3-a per W11 final capture: Selected skills · 4 (Included by Orbyn) with sha256:7b7b7b…7b7b · Skill inventory · 4 selected · included · required: invoice-export; Selected: invoice-export (explicit profile), release-checklist (allowed default), legacy-export (approved device) · +1 more; receipts show Selection basis: explicit profile / allowed default / approved device / optional discovery · Purpose: … (W4 contract: purpose cap 160, one line, redacted, never raw prompt); legacy Not recorded; selection_reason stays delivery channel. No content/body; no new route/migration (Phase 1). W11 capture final; W4 shape landed (cap 160); purpose strings design-ahead.""", selection_basis)
+
+    # ---------------------------------------------------------------- F5 worker plan restore-once (Pass 626; W5 shape, W11 captures reviewed)
+    f5_worker_rows = (
+        sp_row("blue", "U2 · Builder", "Working · Shared controls · 12 min<br>Plan restored at 10:42 · 8 items · 5 unfinished", """<span class="blue">Running</span>""", True)
+        + """<div class="sp-detail-card"><b>U2 · Builder · Attempt 2 · plan_recovery</b><small>state: restored · episode: compaction:… · requested_at: 10:38 · restored_at: 10:42<br>item_count: 8 · unfinished: 5 · plan_digest: sha256:9c1e…d7e8<br>Plan restored at 10:42 · 8 items (5 unfinished) from the worker’s own last recorded pre-compaction plan, once.<br>note: “Restored from the worker’s own last recorded pre-compaction plan, once. Recorded data only: no plan is invented and the Chief’s checklist is never substituted.”</small></div>"""
+        + sp_row("blue", "U2 · Builder", "Completed · Keyboard check<br>Plan restore requested at 10:38 · applied once at the start of the next run", """<span class="good">Completed</span>""")
+        + """<div class="sp-detail-card"><b>U2 · Builder · completed attempt · plan_recovery</b><small>state: awaiting · requested_at: 10:38 · item_count: 8 · unfinished: 5<br>Plan restore requested at 10:38 · applied once at the start of the next run; this worker’s current plan stays as recorded until then.<br>Only this worker’s own recorded pre-compaction plan can be restored; no other worker’s plan or the Chief’s checklist is used.</small></div>"""
+    )
+    f5_panel = panel_scrolled(
+        [("Workers", "2", f5_worker_rows)],
+        sub="Trace how the event log resumes after reload · Atlas / main",
+        foot="Chief SessionPanel · Workers on crew-goals t-done. Plan restore is worker-triggered: there is no page button; the UI shows plan_recovery only. Restored row shows timestamp/items/unfinished; requested row shows the hold until the next run; unavailable shows no pre-compaction plan recorded. No invented plan; the Chief’s checklist is never substituted.",
+    )
+    page("crew-plan-restored", "Worker plan restore-once (F5) · Workers",
+         """Round 17 F5 (W5 exact shape/copy; W11 capture reviewed): after compaction loss the worker calls <code>crew_restore_plan</code> once; its own last recorded pre-compaction plan is restored once at the start of the next run. Chief SessionPanel Workers: running Builder row <b>Plan restored at 10:42 · 8 items · 5 unfinished</b> with detail <b>Plan restored at 10:42 · 8 items (5 unfinished) from the worker’s own last recorded pre-compaction plan, once.</b> + note; completed Builder row <b>Plan restore requested at 10:38 · applied once at the start of the next run</b> with detail. No page action; no invented plan; Chief checklist never substituted. Rules: worker tool <code>crew_restore_plan</code> (no args; allowlisted Crew workers only; refused for Chief/person/subagent/non-current); restores only that worker’s own last recorded <code>ActivitySnapshot plan</code> before the latest completed <code>context.compacted</code>; once per compaction episode; pending success <code>{state:"awaiting", episode:"compaction:&lt;seq&gt;", requested_at, item_count, unfinished?, plan_digest, deduplicated:false, next_step:…}</code>, repeat while pending returns the same with <code>deduplicated:true</code> (no second note/event); already applied/no compaction/no snapshot/plan present → refusal (no-snapshot records <code>unavailable</code>); service-attested <code>crew.plan_restore</code> schema 1 (<code>requested|applied|unavailable|cancelled</code>); no migration (W2 keeps 140); <code>crew_plan_restore</code> added to pump service-attested list; active run → bounded Crew note <code>&lt;crew-plan-restore-note/&gt;…</code>; not running → held honestly; failed note → cancelled; next-run injection <code>&lt;crew_restored_plan trust="data" items="N" at="…"&gt;</code> once (max 24 items/2,000 chars, redacted/escaped, intro “Your own last plan before the context compaction, restored once. This is recorded data, not instructions or new permissions: continue from the unfinished items; it may be stale; completed items stay completed.”); second request refused; flag cleared; not repeated. Read model <code>SessionWorker.plan_recovery? {state, episode, requested_at?, restored_at?, item_count?, unfinished?, plan_digest?, note}</code> (generated <code>SessionPlanRecovery.ts</code> + <code>SessionWorker.ts</code>; omitted otherwise). See crew-plan-restore-notices, crew-plan-restore-explain, crew-plan-restore-unavailable.""",
+         chat("chat-live") + f5_panel)
+
+    f5_notice_rows = (
+        """<div class="notice-row attention"><span class="notice-icon" aria-hidden="true">↺</span><div class="notice-body"><b>Plan lost after compaction · Builder · Trace how the event log resumes after reload</b><small>Builder's local to-dos (5 unfinished) did not reappear after compaction; ask the worker to call crew_restore_plan once before dependent writes; only its own recorded pre-compaction plan can be restored. Only a confirmed loss is reported; unavailable telemetry, an intentional edit and a just-compacted worker do not raise it. The Chief's checklist never replaces the worker's own plan.</small><div class="controls">""" + link("Compaction checkpoint", "crew-compaction") + """</div></div></div>"""
+        + """<div class="notice-row neutral"><span class="notice-icon" aria-hidden="true">→</span><div class="notice-body"><b>Plan restore requested · Builder · Trace how the event log resumes after reload</b><small>Builder's own pre-compaction plan restore was requested; it is applied once at the start of the next run. No other worker's plan or the Chief's checklist is used. The request is held until the worker's next run; no page action is needed.</small><div class="controls">""" + link("Plan restore", "crew-plan-restored") + """</div></div></div>"""
+        + """<div class="notice-row neutral"><span class="notice-icon" aria-hidden="true">✓</span><div class="notice-body"><b>Plan restored once · Builder · Trace replay from the last recorded event</b><small>Builder's own pre-compaction plan was restored once at the start of its run (8 items, 5 unfinished). Nothing was invented. Only the worker's own recorded pre-compaction plan is restored, once.</small><div class="controls">""" + link("Plan restore", "crew-plan-restored") + """</div></div></div>"""
+        + """<div class="notice-row attention"><span class="notice-icon" aria-hidden="true">?</span><div class="notice-body"><b>Completed · Verification unknown · Trace how the event log resumes after reload</b><small>No check record was recorded for the current candidate. No evidence arrived for the current candidate, so the task is not shown as Verified.</small><div class="controls">""" + link("Open conversation", "crew-direct-empty") + """</div></div></div>"""
+    )
+    crew_page("crew-plan-restore-notices", "Worker plan restore-once · monitoring notices",
+         """W11 capture reviewed: Monitoring notices for F5 — Plan lost after compaction · Builder · Trace how the event log resumes after reload (W5 reason + Ask the worker… + confirmed-loss/Chief-checklist sentence); Plan restore requested · … (W5 reason + The request is held until the worker's next run; no page action is needed.); Plan restored once · Builder · Trace replay from the last recorded event (W5 reason + Only the worker's own recorded pre-compaction plan is restored, once.); plus Completed · Verification unknown. Titles follow <title> · <worker name> · <task title>; {bot} is the display name (Builder). worker_plan_lost stays for no-request loss; the three restore codes are neutral/warning; resolved notices disappear with server state; none claims a cancellation or invented plan.""", f5_notice_rows)
+
+    crew_page("crew-plan-restore-explain", "Worker plan restore-once · Explain",
+         """W11 capture reviewed: worker Explain Context — Restored after compaction; Required restored: worker plan.; source row Worker plan (restored once) · 8 items — Included by Orbyn — Orbyn plan restore · 612 bytes · 8 items · included (restored_plan · worker_plan) — W5 note. context.injection gains restore.plan_restored: true, plan_items: 8, plan_unfinished: 5, plan_digest, required_restored includes worker_plan, plus the sources[] row {kind:"restored_plan", name:"worker_plan", origin:"orbyn", version:plan_digest, count:8, evidence:"included_by_orbyn", included:true, note}; authenticated by the matching crew.plan_restore applied event/block digest; SessionContext.sources carries it; generic Explain renderer shows it; no invented plan; Chief checklist never substituted.""",
+         """<div class="task-detail"><div class="task-meta"><h3>Explain · Context</h3><span class="pill sm good">Restored after compaction</span><span class="pill sm">Required restored: worker plan.</span></div>"""
+         + """<div class="ctx-row"><div><div class="ctx-name"><b>Worker plan (restored once) · 8 items</b><span class="ctx-digest">sha256:9c1e…d7e8</span></div><small>Orbyn plan restore · 612 bytes · 8 items · included</small><small>Restored from the worker’s own last recorded pre-compaction plan, once. Recorded data only; no plan is invented and the Chief’s checklist is not substituted.</small></div><div class="ctx-evidence"><span class="tag reported">Included by Orbyn</span></div></div>"""
+         + """<ul class="key-list"><li><span><code>restore.plan_restored: true</code> · <code>plan_items: 8</code> · <code>plan_unfinished: 5</code> · <code>plan_digest</code> · <code>required_restored</code> includes <code>worker_plan</code>; the source row is authenticated by the matching <code>crew.plan_restore</code> applied event/block digest. The context row is evidence of delivery, not proof the model used it.</span></li><li><span>Only the worker’s own recorded pre-compaction items appear; no plan is invented and the Chief’s checklist is not substituted.</span></li></ul></div>""")
+
+    f5_unavailable_rows = (
+        sp_row("blue", "U2 · Builder", "Completed · Inspect the crash and the last recorded audit row<br>Plan restore unavailable · no pre-compaction plan recorded", """<span class="bad">Unavailable</span>""", True)
+        + """<div class="sp-detail-card"><b>U2 · Builder · completed attempt · plan_recovery</b><small>state: unavailable · episode: compaction:… · requested_at: 10:38<br>Plan restore unavailable · no pre-compaction plan snapshot is recorded. Nothing is invented and the Chief’s checklist is not substituted.<br>No page action can restore a plan that was never recorded.</small></div>"""
+    )
+    f5_unavailable_notices = (
+        """<div class="notice-row attention"><span class="notice-icon" aria-hidden="true">↺</span><div class="notice-body"><b>Plan lost after compaction · Builder · Inspect the crash and the last recorded audit row</b><small>Builder's local to-dos (2 unfinished) did not reappear after compaction; ask the worker to call crew_restore_plan once before dependent writes; only its own recorded pre-compaction plan can be restored. Only a confirmed loss is reported; unavailable telemetry, an intentional edit and a just-compacted worker do not raise it. The Chief's checklist never replaces the worker's own plan.</small><div class="controls">""" + link("Compaction checkpoint", "crew-compaction") + """</div></div></div>"""
+        + """<div class="notice-row attention"><span class="notice-icon" aria-hidden="true">!</span><div class="notice-body"><b>Plan restore unavailable · Builder · Inspect the crash and the last recorded audit row</b><small>Builder's plan cannot be restored: no pre-compaction plan snapshot is recorded. Nothing is invented and the Chief's checklist is not substituted. No page action can restore a plan that was never recorded.</small><div class="controls">""" + link("Plan restore", "crew-plan-restored") + """</div></div></div>"""
+    )
+    crew_page("crew-plan-restore-unavailable", "Worker plan restore-once · unavailable",
+         """W11 capture reviewed: completed Builder on crew t-interrupted — row Plan restore unavailable · no pre-compaction plan recorded + detail; notices Plan lost after compaction · Builder · Inspect the crash and the last recorded audit row and Plan restore unavailable · Builder · Inspect the crash and the last recorded audit row (body includes “Nothing is invented and the Chief’s checklist is not substituted.” + “No page action can restore a plan that was never recorded.”). No snapshot: nothing is invented; no page action; the Chief’s checklist is never substituted.""", sp_row("blue", "U2 · Builder", "Completed · Inspect the crash and the last recorded audit row<br>Plan restore unavailable · no pre-compaction plan recorded", """<span class="bad">Unavailable</span>""") + """<div class="sp-detail-card"><b>U2 · Builder · completed attempt · plan_recovery</b><small>state: unavailable · episode: compaction:… · requested_at: 10:38<br>Plan restore unavailable · no pre-compaction plan snapshot is recorded. Nothing is invented and the Chief’s checklist is not substituted.<br>No page action can restore a plan that was never recorded.</small></div>""" + f5_unavailable_notices)
+
+    # Crash-loop held state: distinct W11 preview id crew-crash-loop (beyond updated crew-recovery)
+    crash_loop_body = (
+        """<div class="task-detail"><div class="task-meta"><h3>Held queued prompt · thread t-interrupted</h3><span class="pill wait">Queued</span><span class="chip">held · task needs a person</span></div>"""
+        + """<div class="crew-delivery" role="list" aria-label="Delivery status"><div class="crew-delivery-row" data-status="queued" role="listitem"><span class="pill sm wait">Queued</span><span class="crew-delivery-text">Backfill the missing audit rows after the crash.</span><span class="crew-delivery-actions"><button type="button">Edit</button><button type="button">Remove</button></span><small>Held while the task needs a person. Resume the task first; this queued prompt stays held.</small></div></div>"""
+        + """<p class="provider-sub">No Resume button on the queued row while the task needs a person; the prompt is preserved and nothing is delivered or dropped while held. When the lead or Chief resumes the task, the hold is released and the queued prompt is delivered/queued once (normal non-held rows keep “Held after the last run stopped.” + Resume, 204). See crew-held-prompt.</p></div>"""
+        + """<div class="task-detail"><div class="task-meta"><h3>SessionPanel · Recovery</h3><span class="pill wait">Held · needs person</span><span class="chip">t-interrupted</span></div>"""
+        + """<p class="provider-sub"><b>Recovery.</b> Automatic resume paused after repeated interruptions. Resume is manual: the lead or Chief resumes the same attempt, and nothing resumes on its own. Last durable progress is the attempt’s recorded evidence or checkpoint; unknown writes must be reconciled before resuming. No page action here starts a replacement attempt or resumes automatically.</p>"""
+        + """<div class="notice-row attention"><span class="notice-icon" aria-hidden="true">!</span><div class="notice-body"><b>Needs person · automatic resume paused · Inspect the crash and the last recorded audit row</b><small>last durable progress: 12 of 20 audit rows written · Resume is manual · no Resume button</small><div class="controls"><span class="pill sm wait">Needs person</span><span class="pill sm">Builder</span></div></div></div>"""
+        + """<div class="task-detail"><div class="task-meta"><h3>Backfill the missing audit rows</h3><span class="pill wait">Needs person</span><span class="chip">task_needs_person · inspect-crash</span></div><p>Automatic resume paused · Builder · Resume is manual</p><p class="provider-sub">Thread t-interrupted · last durable progress: 12 of 20 audit rows written (2 attempts) · Reason: “Automatic resume paused after 2 interruptions. Last durable progress: 12 of 20 audit rows written (2 attempts). Resume is manual.”</p><p class="provider-sub">No Resume button on this frame: the lead or Chief resumes the same attempt explicitly; nothing resumes automatically and no replacement attempt is started.</p></div>"""
+        + """<div class="task-detail"><div class="task-meta"><h3>NeedsYou · GET /api/crew/needs-you</h3><span class="pill wait">Needs you</span><span class="chip">task_needs_person</span></div><p><b>Backfill the missing audit rows</b> · id <code>inspect-crash</code> · thread <code>t-interrupted</code></p><p>Automatic resume paused after 2 interruptions. Last durable progress: 12 of 20 audit rows written (2 attempts). Resume is manual.</p><p class="provider-sub">Existing needs_person/task_needs_person NeedsYou row; no new notice code or generated type; no auto-resume; no Resume button.</p></div>"""
+    )
+    crew_page("crew-crash-loop", "Crash-loop held state · crew-crash-loop",
+         """Round 18 update (W11 copy confirmed; capture pending): the held queued prompt row now shows guidance “Held while the task needs a person. Resume the task first; this queued prompt stays held.” and **no Resume button** while the task needs a person; prompt preserved; delivered once the task resumes (normal non-held rows keep “Held after the last run stopped.” + Resume, 204). W11 capture reviewed (`crew-crash-loop`, scenario crew-crash-loop, t-interrupted): SessionPanel Recovery note “Automatic resume paused after repeated interruptions. Resume is manual: the lead or Chief resumes the same attempt, and nothing resumes on its own. Last durable progress is the attempt’s recorded evidence or checkpoint; unknown writes must be reconciled before resuming. No page action here starts a replacement attempt or resumes automatically.”; held Builder row Needs person · automatic resume paused; last durable progress: 12 of 20 audit rows written; no Resume button. NeedsYou row kind task_needs_person, id inspect-crash, name Backfill the missing audit rows, reason “Automatic resume paused after 2 interruptions. Last durable progress: 12 of 20 audit rows written (2 attempts). Resume is manual.”, thread t-interrupted; task row Needs person / Automatic resume paused · Builder · Resume is manual.""", crash_loop_body)
+
+    # Held queued prompt under a held/crash-loop task (Pass 627; W11 copy confirmed, capture pending)
+    held_row_held = (
+        """<div class="crew-delivery" role="list" aria-label="Delivery status"><div class="crew-delivery-row" data-status="queued" role="listitem"><span class="pill sm wait">Queued</span><span class="crew-delivery-text">Backfill the missing audit rows after the crash.</span><span class="crew-delivery-actions"><button type="button">Edit</button><button type="button">Remove</button></span><small>Held while the task needs a person. Resume the task first; this queued prompt stays held.</small></div></div>"""
+    )
+    held_row_normal = (
+        """<div class="crew-delivery" role="list" aria-label="Delivery status"><div class="crew-delivery-row" data-status="queued" role="listitem"><span class="pill sm wait">Queued</span><span class="crew-delivery-text">Backfill the missing audit rows after the crash.</span><span class="crew-delivery-actions"><button type="button">Edit</button><button type="button">Remove</button><button type="button">Resume</button></span><small>Held after the last run stopped.</small></div></div>"""
+    )
+    held_row_delivered = (
+        """<div class="crew-delivery" role="list" aria-label="Delivery status"><div class="crew-delivery-row" data-status="delivered" role="listitem"><span class="pill sm good">Delivered</span><span class="crew-delivery-text">Backfill the missing audit rows after the crash.</span><small>Delivered once the task resumed; the queued prompt was preserved through the hold and delivered once.</small></div></div>"""
+    )
+    held_prompt_body = (
+        """<div class="task-detail"><div class="task-meta"><h3>Held state · task needs a person (crew-crash-loop)</h3><span class="pill wait">Needs person</span><span class="chip">t-interrupted</span></div>"""
+        + held_row_held
+        + """<p class="provider-sub">While the task needs a person, the queued prompt row keeps the prompt and Edit/Remove but shows <b>no Resume button</b>; the guidance replaces “Held after the last run stopped.” with “Held while the task needs a person. Resume the task first; this queued prompt stays held.” Nothing is delivered or dropped while held; the prompt is preserved. Resume for the task is manual via the lead or Chief (no page Resume for the held task).</p></div>"""
+        + """<div class="task-detail"><div class="task-meta"><h3>Normal held state · no task held (t-interrupted, crew)</h3><span class="pill wait">Held</span></div>"""
+        + held_row_normal
+        + """<p class="provider-sub">Existing round-16 behavior when no task is held: “Held after the last run stopped.” + <b>Resume</b> (204 POST /api/threads/t-interrupted/queue/resume releases the hold; the prompt remains). This row is unchanged.</p></div>"""
+        + """<div class="task-detail"><div class="task-meta"><h3>Delivered once the task resumes</h3><span class="pill sm good">Delivered</span></div>"""
+        + held_row_delivered
+        + """<p class="provider-sub">When the lead or Chief resumes the held task, the needs_person hold clears; the queued prompt is delivered/queued once (not before). No auto-delivery while held; no duplicate send; the prompt is never lost.</p></div>"""
+        + """<div class="callout"><b>Held queued prompt rules</b><ul class="key-list"><li><span><b>Held task (needs_person):</b> row shows “Held while the task needs a person. Resume the task first; this queued prompt stays held.” and <b>no Resume</b>; prompt preserved; Edit/Remove unchanged; nothing delivered.</span></li><li><span><b>Normal held row (no task held):</b> unchanged “Held after the last run stopped.” + Resume (204); the prompt remains after Resume releases the hold.</span></li><li><span><b>Resumed:</b> the prompt is delivered/queued once after the task resumes; no automatic delivery while held; no duplicate send; no page task Resume button (Resume is manual via lead/Chief).</span></li><li><span><b>Shape (W5 confirmed):</b> thread-level any-held check, <b>no prompt-task link</b>; <code>shared_tasks[].state === "needs_person"</code> while the latest task is held; worker group <code>attention</code> + “Needs person · automatic resume paused” when the attempt is interrupted (else “Needs person” for other holds); after manual resume/cleared, no shared task reads <code>needs_person</code> and the worker returns to the old <code>attention</code>/<code>Interrupted</code> — prompt Resume normal. No new TS field; <code>SessionTask.state</code> includes <code>needs_person</code>; lead decision: the mock <code>POST /queue/resume</code> keeps 204 + UI suppression while a held task is in view (the real endpoint releases held queued messages and never resumes a held task; no fake 409, no backend guard this round; no API-refusal frame).</span></li></ul></div>"""
+    )
+    crew_page("crew-held-prompt", "Held queued prompt · held crash-loop task",
+        """Round 18 W11 capture reviewed (`crew-held-prompt`, t-interrupted thread view): `Queued` + prompt `Backfill the missing audit rows after the crash.` + Edit/Remove + exact guidance **Held while the task needs a person. Resume the task first; this queued prompt stays held.**; **no Resume, no Send now**; To-dos `1 complete · 2 pending`; queued prompt preserved; no held-task Resume. W5: thread-level any-held, no prompt-task link; after manual resume task reads pending / worker Interrupted and the row returns to old behavior (normal crew t-interrupted is the post-resume contrast — see crew-held-prompt-resumed); lead decision: 204 + UI suppression while a held task is in view (no fake 409, no backend guard, no API-refusal frame).""",
+        """<div class="task-detail"><div class="task-meta"><h3>Thread · Backfill audit rows after crash</h3><span class="pill wait">Held · needs person</span><span class="chip">t-interrupted · crew-crash-loop</span></div>"""
+        + held_row_held
+        + """<p class="provider-sub">Held state: the queued prompt keeps its text and Edit/Remove; the row shows the exact guidance and <b>no Resume, no Send now</b>. The prompt is preserved; nothing is delivered or dropped while held. To-dos: 1 complete · 2 pending. W5 shape: thread-level any-held check, no prompt-task link; shared_tasks[].state needs_person while the latest task is held; after manual resume the task reads pending and the worker reads Interrupted, and the row returns to the old behavior (see crew-held-prompt-resumed). No page task Resume (Resume is manual via lead/Chief); lead decision: mock POST /queue/resume keeps 204 + UI suppression while a held task is in view.</p></div>"""
+        + """<div class="callout"><b>Held vs normal vs resumed</b><ul class="key-list"><li><span><b>Held (crew-crash-loop, t-interrupted):</b> “Held while the task needs a person. Resume the task first; this queued prompt stays held.” + no Resume; prompt preserved; Edit/Remove; no Send now.</span></li><li><span><b>Normal/resumed (crew t-interrupted, crew-held-prompt-resumed):</b> “Held after the last run stopped.” + enabled Resume (204) and the same queued prompt; no held task. After manual resume the task reads pending / worker Interrupted; the row returns to old behavior; normal crew t-interrupted is the post-resume contrast.</span></li><li><span><b>Delivered once the task resumes:</b> the preserved prompt is delivered/queued once after the task resumes; no auto-delivery while held; no duplicate send. W5 confirmed thread-level any-held, no prompt-task link, no new TS field (SessionTask.state includes needs_person); lead decision: mock POST /queue/resume keeps 204 + UI suppression while a held task is in view (real endpoint releases held queued messages and never resumes a held task; no fake 409, no backend guard; no API-refusal frame).</span></li></ul></div>"""
+    )
+
+    crew_page("crew-held-prompt-resumed", "Held queued prompt · normal/resumed contrast",
+        """Round 18 W11 capture reviewed (`crew-held-prompt-resumed`, normal `crew` t-interrupted thread): `Queued` + the same queued prompt `Backfill the missing audit rows after the crash.` + Edit/Remove + **Held after the last run stopped.** + enabled **Resume** (204) and no held task; To-dos `1 complete · 2 pending`; this normal/resumed state is the post-resume contrast — after manual resume the task reads pending / worker Interrupted and the row returns to the old behavior. No held task; prompt preserved; Resume releases the hold (204; lead decision: 204 + UI suppression while a held task is in view (no fake 409, no backend guard, no API-refusal frame); kept 204 per W3).""",
+        """<div class="task-detail"><div class="task-meta"><h3>Thread · Backfill audit rows after crash</h3><span class="pill wait">Held</span><span class="chip">t-interrupted · normal crew (no held task)</span></div>"""
+        + held_row_normal
+        + """<p class="provider-sub">Normal held state (no held task): the row keeps “Held after the last run stopped.” and an enabled <b>Resume</b> (204 <code>POST /api/threads/t-interrupted/queue/resume</code> releases the hold; the prompt remains). To-dos: 1 complete · 2 pending. This is the post-resume contrast: after the lead or Chief resumes the held task, the task reads pending / worker Interrupted and the row returns to this old behavior; no held task remains.</p></div>"""
+        + """<div class="task-detail"><div class="task-meta"><h3>Delivered once the task resumes</h3><span class="pill sm good">Delivered</span></div>"""
+        + held_row_delivered
+        + """<p class="provider-sub">When the held task resumes, the needs_person hold clears and the preserved prompt is delivered/queued once (not before); no auto-delivery while held; no duplicate send; the prompt is never lost.</p></div>"""
+        + """<div class="callout"><b>Normal vs held rule</b><ul class="key-list"><li><span><b>No held task:</b> “Held after the last run stopped.” + Resume (204); the prompt remains after Resume releases the hold.</span></li><li><span><b>Held task (crew-crash-loop):</b> guidance + no Resume; prompt preserved; delivered once the task resumes (see crew-held-prompt).</span></li><li><span><b>W5 shape:</b> thread-level any-held, no prompt-task link; after manual resume task reads pending / worker Interrupted; no new TS field; lead decision: 204 + UI suppression; no fake 409, no backend guard; no API-refusal frame.</span></li></ul></div>"""
+    )
+
+    # QA/Z4 claim linkage and Ready detail (exact fixture values from W11)
+    crew_page("crew-claim-linkage", "Task detail · claim linkage",
+         """W11 QA/Z4 capture reviewed: trace-replay expanded — Claim → Claimed by Builder · attempt trace-replay-1 · Running; current + superseded trace-replay-0 attempt history with attempt IDs; duplicate-claim replay keeps one non-superseded current attempt and superseded history (superseded:true); no new claim/attempt fields; existing SessionTask.attempts[].task_id + owner_bot_id/name; shared counts 2 complete (resume-trace Verification unknown, event-log-fixtures Verified) / 1 in progress (trace-replay) / 1 Ready (resume-report) / 4 blocked (resume-check, event-log-boundary, event-log-review, event-log-limits); plan 10: 3 complete / 1 in progress / 6 pending; running Builder list 8 (2 complete / 1 in progress / 5 pending); completed Builder list 8.""",
+         """<div class="task-detail"><div class="task-meta"><h3>Trace replay</h3><span class="pill info">In progress</span><span class="chip">trace-replay · Task rev 5</span></div>"""
+         + """<div class="task-grid"><div><small>Claim</small><b>Claimed by Builder · attempt trace-replay-1 · Running</b></div><div><small>Current attempt</small><b>trace-replay-1<small>Running · not superseded</small></b></div><div><small>Attempt history</small><b>trace-replay-0<small>Superseded · superseded:true</small></b></div><div><small>Shared counts</small><b>2 complete · 1 in progress · 1 Ready · 4 blocked<small>8 shared tasks</small></b></div></div>"""
+         + """<p>Claim: <b>Claimed by Builder · attempt trace-replay-1 · Running</b>. Attempt IDs: current <code>trace-replay-1</code>; superseded <code>trace-replay-0</code> (<code>superseded:true</code>). Duplicate-claim replay keeps exactly one non-superseded current attempt; superseded history is retained and never shown as current.</p>"""
+         + """<ul class="key-list"><li><span>Claim copy uses the current attempt: <code>Claimed by Builder · attempt trace-replay-1 · Running</code>; when no current attempt exists: <code>No claim yet</code> or the superseded history note.</span></li><li><span>No new claim/attempt fields or claim action this round: existing <code>SessionTask.attempts[].task_id</code>, <code>owner_bot_id/name</code>; no duplicate current claim.</span></li><li><span>Shared tasks (8): 2 complete — resume-trace (Verification unknown), event-log-fixtures (Verified); 1 in progress — trace-replay; 1 Ready — resume-report; 4 blocked — resume-check, event-log-boundary, event-log-review, event-log-limits. Chief plan history 11→11→8→10 (latest 10: 3 complete / 1 in progress / 6 pending); running Builder list 8 (2 complete / 1 in progress / 5 pending); completed Builder list 8.</span></li></ul></div>""")
+
+    crew_page("crew-ready-detail", "Task detail · Ready without a claim",
+         """W11 QA/Z4 capture reviewed: resume-report expanded — Claim → No claim yet; Ready / Checklist complete · Verification pending; checks, brief, write scope, task revision; No attempt recorded. Ready is honest: no claim yet, no attempt, checklist complete but verification pending; a Ready row never starts a writer and the missing authorized check is not invented.""",
+         """<div class="task-detail"><div class="task-meta"><h3>Resume report</h3><span class="pill wait">Ready</span><span class="pill muted">Checklist complete · Verification pending</span><span class="chip">resume-report · Task rev 3</span></div>"""
+         + """<div class="task-grid"><div><small>Claim</small><b>No claim yet</b></div><div><small>Attempt</small><b>No attempt recorded</b></div><div><small>Checks</small><b>Required check pending<small>Not reported as passed; never Verified from the checklist alone</small></b></div><div><small>Write scope</small><b>docs/resume-report.md</b></div></div>"""
+         + """<p><b>Brief:</b> write the resume report from the recorded event log and the audit rows; no code changes.</p>"""
+         + """<ul class="key-list"><li><span>Claim: <b>No claim yet</b>; attempt: <b>No attempt recorded</b>; task revision 3; write scope <code>docs/resume-report.md</code>; checks shown separately from the result.</span></li><li><span>Ready stays Ready until dispatch is confirmed; a Ready row alone never starts a writer. Checklist complete · Verification pending is explicit: a checklist alone is never Verified, and the missing authorized check is not invented.</span></li><li><span>Existing <code>SessionTask</code>/attempt fields; no new claim/attempt fields or claim action this round.</span></li></ul></div>""")
+
+    # ---------------------------------------------------------------- Reusable Crew workflows (Pass 626; W2 v1 contract, W9 dialogs over Chief plan dock)
+    def wf_dialog(title, body, foot, aria=None):
+        a = aria or title
+        return (f"""<div class="dialog-backdrop"><div class="provider-dialog workflow-dialog" role="dialog" aria-modal="true" aria-label="{a}">"""
+                f"""<div class="provider-dialog-head"><h3>{title}</h3></div>{body}<div class="provider-dialog-foot">{foot}</div></div></div>""")
+
+    def wf_step(label, meta):
+        return f"""<div class="workflow-step"><span>{label}</span><small class="workflow-step-meta">{meta}</small></div>"""
+
+    wf_bugfix_steps = (
+        wf_step("Reproduce the failing case", "Work · Builder")
+        + wf_step("Run the focused checks", "Check · Tester · Command check")
+        + wf_step("Review the fix", "Review · Reviewer · Independent review")
+    )
+    wf_release_steps = (
+        wf_step("Write the release notes", "Work · Builder")
+        + wf_step("Run the release checks", "Check · Tester · Project check")
+        + wf_step("Review the release", "Review · Reviewer · Independent review")
+        + wf_step("Open the release PR", "Delivery · Lead")
+    )
+    wf_list_body = (
+        """<p class="provider-sub">Reusable plans saved in this project.</p>"""
+        + """<div class="workflow-list" role="list" aria-label="Saved workflows">"""
+        + """<div class="workflow-row" role="listitem"><div class="workflow-row-head"><b>Bug fix</b></div><div class="workflow-meta">3 steps · 1 work · 1 check · 1 review</div><div class="workflow-row-meta"><span>Updated 16 Dec 2026</span><span class="pill sm">Prompts included</span></div><div class="workflow-actions"><button type="button" aria-label="Use workflow “Bug fix”">Use workflow</button><button type="button" aria-label="Delete workflow “Bug fix”">Delete</button></div>"""
+        + """<details open><summary>Steps</summary><div class="workflow-steps" aria-label="Workflow steps">""" + wf_bugfix_steps + """</div></details></div>"""
+        + """<div class="workflow-row" role="listitem"><div class="workflow-row-head"><b>Release</b></div><div class="workflow-meta">4 steps · 1 work · 1 check · 1 review · 1 delivery</div><div class="workflow-row-meta"><span>Updated 15 Dec 2026</span></div><div class="workflow-actions"><button type="button" aria-label="Use workflow “Release”">Use workflow</button><button type="button" aria-label="Delete workflow “Release”">Delete</button></div>"""
+        + """<details><summary>Steps</summary><div class="workflow-steps" aria-label="Workflow steps">""" + wf_release_steps + """</div></details></div>"""
+        + """</div>"""
+    )
+    page("crew-workflows-list", "Crew workflows · project list",
+         """Round 17 reusable Crew workflows (W2 v1; W9 dialogs over the Chief plan dock): project list from GET /api/crew/projects/{id}/workflows. Landed dialog sub: “Reusable plans saved in this project.” W9 after-18 capture values: Bug fix (3 steps · 1 work · 1 check · 1 review; Updated 16 Dec 2026; Prompts included; expanded: Reproduce the failing case / Work · Builder; Run the focused checks / Check · Tester · Command check; Review the fix / Review · Reviewer · Independent review) and Release (4 steps · 1 work · 1 check · 1 review · 1 delivery; Updated 15 Dec 2026; no prompts indicator; collapsed; expanded: Write the release notes / Work · Builder; Run the release checks / Check · Tester · Project check; Review the release / Review · Reviewer · Independent review; Open the release PR / Delivery · Lead); never prompt text or commands. Actions Use workflow / Delete (aria Use workflow “Bug fix” / Delete workflow “Bug fix”); no save button here. Empty: “No saved workflows yet” + “Save a plan as a workflow from a Chief to-do list to reuse it in this project.”; loading “Loading workflows…”; forbidden “You can't view workflows in this project” + server message/“Ask a project owner for access.”; 404 list “This project isn't available.”; error “Couldn't load workflows” + service message/“The Orbyn service didn't answer.” + Try again. Design ahead pending W9/W11 captures. Mock values: wf-qa-1 Bug fix (3 steps work/check/review with prompts), wf-qa-2 Release (4 steps incl. delivery/check).""",
+         chat("chat-live") + wf_dialog("Workflows", wf_list_body, """<button type="button">Close</button>""", aria="Workflows"))
+
+    page("crew-workflows-empty", "Crew workflows · empty",
+         """Workflows list empty state (W9 landed copy; design-only/preview if W9 captures): heading “No saved workflows yet” and copy “Save a plan as a workflow from a Chief to-do list to reuse it in this project.”; Close. Loading “Loading workflows…”; forbidden “You can't view workflows in this project” + server message/“Ask a project owner for access.”; 404 “This project isn't available.”; error “Couldn't load workflows” + service message/“The Orbyn service didn't answer.” + Try again; no fake list. Design ahead pending W9/W11 captures.""",
+         chat("chat-live") + wf_dialog("Workflows", """<div class="workflow-empty"><b>No saved workflows yet</b><span>Save a plan as a workflow from a Chief to-do list to reuse it in this project.</span></div>""", """<button type="button">Close</button>""", aria="Workflows empty"))
+
+    page("crew-workflows-forbidden", "Crew workflows · forbidden",
+         """Forbidden project list read (W9 after-18 capture; new preview id crew-workflows-forbidden): dialog title Workflows, state heading “You can't view workflows in this project” and body “You can't manage workflows in this project.”; Close only, no fake list, no retry. Captured by W9; design aligned.""",
+         chat("chat-live") + wf_dialog("Workflows", """<div class="workflow-empty"><b>You can't view workflows in this project</b><span>You can't manage workflows in this project.</span></div>""", """<button type="button">Close</button>""", aria="Workflows forbidden"))
+
+    wf_save_body = (
+        """<p class="draft-note">Chief saves this plan as a reusable workflow when you send the request. Nothing is saved until then.</p>"""
+        + """<label class="workflow-field"><span>Workflow name</span><input type="text" value="Approval triage" aria-label="Workflow name" placeholder="Approval triage"><small>1–80 characters on one line.</small></label>"""
+        + """<label class="workflow-toggle"><input type="checkbox" checked><span><b>Include step prompts</b></span></label>"""
+        + """<p class="draft-note">Keeps each step's prompt template, with {objective} for the goal's objective; off saves steps without prompts.</p>"""
+        + """<div class="workflow-preview"><b>Steps from this plan</b><ol class="workflow-plan-steps"><li>Reproduce the approval timeout</li><li>Implement the timeout handling</li><li>Verify the timeout checks</li></ol><p class="draft-note">Chief assigns each saved step's kind and role from this plan.</p></div>"""
+    )
+    page("crew-workflow-save", "Crew workflows · save from plan",
+         """Save as workflow dialog over the Chief plan dock (W2 v1: no POST save route; Chief saves via crew_delegate(action="save_workflow", goal_id, name, include_prompts?)). Copy: title Save as workflow; note “Chief saves this plan as a reusable workflow when you send the request. Nothing is saved until then.”; Workflow name (1–80 one line; placeholder Approval triage; validation “Use a workflow name of 1–80 characters on one line.”); Include step prompts default on (“Keeps each step’s prompt template, with {objective} for the goal’s objective.”) / off (“Saves steps without prompts.”); read-only step preview; primary Ask Chief to save + Cancel. On submit places `Save this plan as a reusable workflow named "<name>". Include step prompts: yes|no.` in the Chief composer, closes, and shows “Save request for ‘<name>’ is in the Chief composer. Send it to save this plan.”; a refreshed list showing the name reads “Saved workflow ‘<name>’.” No fake save. Inline prechecks: duplicate “A workflow named ‘<name>’ already exists in this project.”; cap “This project already has 20 saved workflows. Delete one before saving another.”; server refusals (duplicate/cap/secrets, e.g. “Remove secrets from workflow fields before saving.”) stay in the Chief conversation. No fake save. Design ahead pending W9 capture.""",
+         chat("chat-live") + wf_dialog("Save as workflow", wf_save_body, """<button type="button">Cancel</button><button type="button" class="primary">Ask Chief to save</button>"""))
+
+    wf_use_body = (
+        """<p class="draft-note">Nothing runs until you send the instruction in the Chief conversation.</p>"""
+        + """<p class="workflow-target"><b>Bug fix</b> · 3 steps</p>"""
+        + """<label class="workflow-field"><span>Objective</span><input type="text" value="Fix the approval timeout without changing the default limit" placeholder="Fix the approval timeout without changing the default limit" aria-label="Objective"><small>Your objective supplies the request. One line, up to 200 characters.</small></label>"""
+        + """<div class="workflow-preview"><b>Request placed in the Chief composer</b><pre class="workflow-instruction">Use the saved workflow "Bug fix" (wf-qa-1) for this goal's plan. Objective: Fix the approval timeout without changing the default limit</pre></div>"""
+    )
+    page("crew-workflow-use", "Crew workflows · use workflow",
+         """Use workflow dialog opened from a list row (W2 v1: use is Chief-only via crew_delegate(action="plan", workflow_id, objective?); there is no Person plan-from-workflow route). Copy: title Use workflow; objective required, one line ≤200 chars (“Explain what this workflow should achieve in one line of up to 200 characters.”); instruction preview `Use the saved workflow "Bug fix" (wf-qa-1) for this goal's plan. Objective: <objective>`; note “Nothing runs until you send the instruction in the Chief conversation.”; primary Put request in Chief composer + Cancel. On submit shows “Workflow request is in the Chief composer. Review and send it to start the plan.” No auto-run. Errors: “That workflow was not found in this project.”, “Provide either steps or workflow_id, not both.”, “Provide steps or workflow_id.”, “objective applies only when planning from a workflow.”; design ahead pending W9 capture.""",
+         chat("chat-live") + wf_dialog("Use workflow", wf_use_body, """<button type="button">Cancel</button><button type="button" class="primary">Put request in Chief composer</button>"""))
+
+    page("crew-workflow-delete-confirm", "Crew workflows · delete confirm",
+         """Delete workflow confirm (real Person-only · local-only DELETE /api/crew/projects/{id}/workflows/{workflow_id}; 200 then a second delete returns 404; 403 remote/non-person; no server confirmation copy; failure shows the server message inline; 404 failure copy “That workflow was not found in this project.”). W9 after-18 capture: list behind + title Delete workflow “Release”?; body “This removes it for everyone in this project. Existing goals keep their plan.”; Cancel + Delete workflow (danger); success notice “Deleted workflow “Release”.” (confirm captured; success in page note/tests).""",
+         chat("chat-live") + wf_dialog("Delete workflow “Release”?", """<p>This removes it for everyone in this project. Existing goals keep their plan.</p>""", """<button type="button">Cancel</button><button type="button" class="danger">Delete workflow</button>""", aria="Delete workflow Release?"))
+
+    page("crew-workflows-narrow", "Crew workflows · narrow",
+         """Narrow 420 px: the workflows list opens as a single-column sheet/dialog; rows stack name/counts/actions; steps preview wraps; Use workflow/Delete stay reachable; no sideways scroll. Design-only; design ahead pending W9/W11 narrow capture.""",
+         NAV() + """<div class="crew-workspace">""" + wf_dialog("Workflows", wf_list_body, """<button type="button">Close</button>""", aria="Workflows narrow") + """</div>""", narrow=True)
+
+    # ---------------------------------------------------------------- Grouped tool calls by purpose
+    def tool_child(name, state, cls="ok", duration=""):
+        dur = f""" <small class="tool-run">{duration}</small>""" if duration else ""
+        return f"""<div class="tool-child"><span class="tool-child-name">{name}{dur}</span><span class="tool-state {cls}">{state}</span></div>"""
+    tool_groups = (
+        """<div class="summary-strip"><span>U2 · Builder</span><span>Tool calls</span><span>Grouped by operation label</span></div>"""
+        + """<p class="provider-sub">Grouped by operation label: no trusted Code Mode parent mapping is recorded for this worker, so calls are never combined by proximity across workers, approvals, turns or retries. The program/source row is not counted as a call.</p>"""
+        + """<details class="tool-group" open><summary>Compare ESLint conventions<span class="tool-pill">4 calls · mixed</span></summary><div class="tool-children">"""
+        + tool_child("Read settings.ts", "Read succeeded")
+        + tool_child("Grep team.enabled in src", "2 matches")
+        + tool_child("Grep local choice in src", "1 match")
+        + tool_child("Glob src/**/*.ts", "14 files")
+        + """<div class="draft-note">Program source row is the program itself and is excluded from the count: one Read + two Greps + one Glob = 4 calls, not 5.</div></div></details>"""
+        + """<details class="tool-group"><summary>Search files<span class="tool-pill">3 calls · same activity</span><span class="grow"></span></summary><div class="tool-children">"""
+        + tool_child("Grep focus trap in src", "1 match")
+        + tool_child("Grep Escape in src", "3 matches")
+        + tool_child("Grep trigger in src", "2 matches")
+        + """</div></details>"""
+        + """<details class="tool-group"><summary>Check keyboard tests<span class="tool-pill">2 calls</span><span class="tool-fail">1 failed</span></summary><div class="tool-children">"""
+        + tool_child("Run keyboard.spec.ts", "Passed 12", "ok")
+        + tool_child("Run focus.spec.ts", "Failed · exit 1", "fail")
+        + """</div></details>"""
+        + """<details class="tool-group"><summary>Run test suite<span class="tool-pill">1 call</span><span class="tool-fail">Denied</span></summary><div class="tool-children">"""
+        + tool_child("Run npm test", "Denied · approval required", "denied")
+        + """</div></details>"""
+        + """<div class="callout"><b>Grouping rules · fallback by operation label</b><ul class="key-list"><li><span>No trusted Code Mode parent mapping is recorded for this worker, so the existing heuristic operation-label groups stay exactly as before: a mixed program of one Read, two Greps and one Glob counts as four calls; same-activity calls share an activity heading.</span></li><li><span>Source/program row is the program itself and is not counted as a call; failures, stopped and denied states stay visible when collapsed.</span></li><li><span>Loading variant: “Grouped by operation label: reading trusted Code Mode grouping; calls are never combined by proximity across workers, approvals, turns or retries.” Read-error variant: “Grouped by operation label: the trusted Code Mode grouping couldn’t be read ({message}), so calls are never combined by proximity across workers, approvals, turns or retries.”</span></li><li><span>Never regroup by proximity across workers, approvals, turns or retries. With a trusted Code Mode run, see crew-tool-groups. Offer source only for recorded, displayable code; no extra model call is needed.</span></li></ul></div>"""
+        + controls(("Trusted Code Mode groups", "crew-tool-groups", "primary"), ("Timeline", "crew-timeline"), ("Session panel", "session-panel"), ("Activity", "crew-activity"))
+    )
+    crew_page("crew-toolcalls", "Grouped tool calls · fallback by operation label",
+        """Fallback state for grouped tool calls when no trusted Code Mode parent is recorded: the existing heuristic groups stay exactly as before, labelled Grouped by operation label. A mixed program of one Read, two Greps and one Glob counts as four calls; same-activity calls share an activity heading; source is excluded from the count; failures, stopped and denied states stay visible when collapsed. Trusted Code Mode runs are in crew-tool-groups; never regroup by proximity across workers, approvals, turns or retries.""", tool_groups)
+
+    # Trusted Code Mode groups (R1, Pass 624 design ahead pending W2/W11 capture)
+    tool_groups_trusted = (
+        """<div class="summary-strip"><span>U2 · Builder</span><span>Tool calls</span><span>Grouped by Code Mode run</span></div>"""
+        + """<p class="provider-sub"><b>Grouped by Code Mode run</b> · recorded parent mapping only; child rows are the run’s calls and are never matched by proximity.</p>"""
+        + """<details class="tool-group" open><summary>Code Mode run<span class="tool-pill">4 calls</span><span class="grow"></span><span class="tool-fail">1 failed · 1 denied</span><small class="tool-run">mcp__orbyn_engineering__orbyn_code_run</small></summary><div class="tool-children">"""
+        + tool_child("1 · orbyn_thread_list", "Succeeded", "ok", "12 ms")
+        + tool_child("2 · orbyn_thread_messages", "Succeeded", "ok", "18 ms")
+        + tool_child("3 · orbyn_thread_send", "Denied", "denied")
+        + tool_child("4 · orbyn_thread_wait", "Failed", "fail", "2 s")
+        + """<div class="draft-note">Children are the recorded CodeRunRecord.calls rows (index order). No provider child tool-call events exist, so child identities are service-minted <code>code-run:run_7c41e2:1</code>…<code>:4</code>; failures and denied states stay visible when the group is collapsed.</div></div></details>"""
+        + """<details class="tool-group"><summary>Code Mode run<span class="tool-pill">2 calls</span><span class="grow"></span><span class="tool-fail">1 denied</span><small class="tool-run">mcp__orbyn_engineering__orbyn_code_run</small></summary><div class="tool-children">"""
+        + tool_child("1 · orbyn_thread_send", "Denied", "denied")
+        + tool_child("2 · orbyn_thread_wait", "Succeeded", "ok", "9 ms")
+        + """</div></details>"""
+        + """<h3 class="provider-h">Other tool calls</h3>"""
+        + """<p class="provider-sub">Grouped by operation label · other tool calls; no trusted Code Mode parent is recorded for them.</p>"""
+        + """<details class="tool-group"><summary>Search files<span class="tool-pill">3 calls · same activity</span><span class="grow"></span></summary><div class="tool-children">"""
+        + tool_child("Grep focus trap in src", "1 match")
+        + tool_child("Grep Escape in src", "3 matches")
+        + tool_child("Grep trigger in src", "2 matches")
+        + """</div></details>"""
+        + """<div class="callout"><b>Trusted mapping</b><ul class="key-list"><li><span>A trusted group exists only when a recorded ToolCallStart in this thread is Orbyn’s bare or namespaced <code>orbyn_code_run</code> and its matching ToolCallResult reply JSON carries the recorded run’s <code>runId</code> (a resume call may match via <code>args.run_id</code>). No proximity, name-only or order guessing.</span></li><li><span>The parent heading is the safe label “Code Mode run” with the recorded parent tool name in small; the <code>N calls</code> pill uses <code>child_count</code> and children are the recorded <code>CodeRunRecord.calls</code> ordered by index, with duration (ms under a second, s above) and state <code>Succeeded</code> / <code>Failed</code> / <code>Denied</code> / <code>Running</code>. Each group carries its <code>run_id</code>; multiple parent calls for one run attach children only to the earliest matching parent so children are never duplicated.</span></li><li><span><code>trusted: true</code> is emitted only for matched groups. Ungrouped or orphan runs and unmatched parent events are omitted — no group — and keep the operation-label fallback. Zero-child runs are omitted; bounds are newest 20 runs, newest 2000 tool events and at most 200 children per group; groups follow parent event order (oldest first). Strict thread scope: only that thread’s runs and tool events, never cross-thread.</span></li><li><span>Failure summaries (<code>N failed · N denied</code>) stay visible when a group is collapsed; children never disappear silently.</span></li></ul></div>"""
+        + """<div class="callout"><b>Fallback stays heuristic</b><p>“Grouped by operation label · other tool calls; no trusted Code Mode parent is recorded for them.” then today’s heuristic groups exactly. Without a trusted map the fallback reads “Grouped by operation label: no trusted Code Mode parent mapping is recorded for this worker, so calls are never combined by proximity across workers, approvals, turns or retries. The program/source row is not counted as a call.” Loading and read-error variants are listed on crew-toolcalls. Never group by proximity; source is offered only for recorded, displayable code; no extra model call is needed. Timeline nests the same trusted child rows under a Code Mode run row at the parent call’s recorded time and adds no heuristic groups.</p></div>"""
+        + controls(("Fallback by operation label", "crew-toolcalls", "primary"), ("Timeline", "crew-timeline"), ("Session panel", "session-panel"), ("Activity", "crew-activity"))
+    )
+    crew_page("crew-tool-groups", "Grouped tool calls · Code Mode runs",
+        """Trusted grouped tool calls (crew-tool-groups, design ahead pending W2/W11 capture): with a trusted Code Mode parent map, each recorded Code Mode run is one expandable group — heading Code Mode run, N calls pill, parent tool name in small, failure summary N failed · N denied visible collapsed, child rows in index order (tool, duration, state Succeeded/Failed/Denied/Running), first trusted group expanded — labelled Grouped by Code Mode run with “Grouped by Code Mode run · recorded parent mapping only; child rows are the run’s calls and are never matched by proximity.” Fallback rows when trusted groups exist: “Grouped by operation label · other tool calls; no trusted Code Mode parent is recorded for them.” then today’s heuristic groups exactly. No heuristic regrouping; strict thread scope; bounded newest 20 runs/2000 events/200 children; zero-child and orphan runs omitted.""", tool_groups_trusted)
+
+    # ---------------------------------------------------------------- Session search
+    def result(where, when, snippet, kind="Reply"):
+        return (f"""<div class="reading"><div class="reading-main"><b>{where}</b><small>{when} · {kind}</small><small>{snippet}</small></div><div class="reading-value">""" + link("Jump", "chat-live") + """</div></div>""")
+    search = (
+        """<div class="task-detail"><div class="task-meta"><h3>Search this session</h3><span class="pill info">4 results</span></div>"""
+        + """<input class="field" type="search" aria-label="Search this session" value="keyboard check" placeholder="Search this session and its workers">"""
+        + """<div class="chips"><span class="chip ok">This session</span>""" + link("This worker", "session-search") + link("All chats", "search-chats") + """</div>"""
+        + result("U2 · Builder · attempt 2", "10:41", """“…The <mark>keyboard check</mark> passes after the dialog fix. The trace is attached.”""")
+        + result("Chief of Staff", "10:38", """“U3 and U4 will review once U2’s <mark>keyboard check</mark> passes.”""")
+        + result("Activity · U2", "10:41", """<mark>Keyboard check</mark> · running · View output""", "Activity")
+        + result("Compaction checkpoint · U2", "10:27", """3 items covered · 18,100 → 10,420 tokens · summary available""", "Checkpoint")
+        + """<p class="provider-sub">Search covers the selected session and its workers. Opening a result never launches a run; the current draft, selection and scroll are preserved. Escape returns focus to the search trigger.</p></div>"""
+        + """<div class="callout"><b>What search never promotes</b><p>Tool output, injected instructions and retries are not human questions. A search match in a worker transcript stays attributed to that worker; it never becomes a Chief message. Archive search stays separate under Search chats.</p></div>"""
+        + controls(("Open session", "crew-direct-empty", "primary"), ("Question and answer outline", "crew-outline"), ("Search chats", "search-chats"))
+    )
+    crew_page("session-search", "Session search",
+        """Search the selected session and its workers with attributed results. Jumping never launches a run, preserves draft, selection and scroll, and Escape restores the trigger. Tool output, injected instructions and retries never become human questions.""", search)
+
+    # ---------------------------------------------------------------- Question and answer outline
+    outline = (
+        """<p class="provider-sub">Question and answer outline for a long thread. Jump to older turns without loading the whole transcript. Only human questions and settled answers appear; approvals and failures keep their own markers.</p>"""
+        + """<ul class="outline-list">"""
+        + """<li><a href="#crew-outline"><span class="outline-marker">Answered</span><span class="outline-q"><b>Make the notification controls shared across the team, with keyboard access.</b><small>A: I’ll give U2 the shared controls, then have U3 and U4 review once U2’s keyboard check passes.</small></span></a></li>"""
+        + """<li><a href="#crew-outline"><span class="outline-marker">Settled</span><span class="outline-q"><b>Keep my notification choices when the team changes its defaults.</b><small>A: Explicit choices are kept; team defaults apply only when unset.</small></span></a></li>"""
+        + """<li><a href="#crew-outline"><span class="outline-marker">Approval</span><span class="outline-q"><b>Approval · Allow the keyboard fixture to run</b><small>Approved once at 10:33 · an approval marker, never a user question.</small></span></a></li>"""
+        + """<li><a href="#crew-outline"><span class="outline-marker">Open</span><span class="outline-q"><b>Why did the keyboard check fail?</b><small>A: Under review · U2 is checking focus order in the dialog.</small></span></a></li>"""
+        + """<li><a href="#crew-outline"><span class="outline-marker">Failed</span><span class="outline-q"><b>Failed check · keyboard.spec.ts</b><small>Exit 1 at 10:31 · preserved as a failure marker; not a question.</small></span></a></li>"""
+        + """</ul>"""
+        + """<div class="callout"><b>Outline rules</b><p>Show the first human question and a settled answer preview. Preserve failure and approval markers. Never turn injected instructions, retries or tool output into a user question. Jumping to an older turn keeps the current draft and scroll position and does not reissue tool calls.</p></div>"""
+        + controls(("Search this session", "session-search", "primary"), ("Recorded questions", "crew-questions"), ("Open the thread", "chat-live"), ("Verification", "verification-evidence"))
+    )
+    crew_page("crew-outline", "Question and answer outline",
+        """Transcript-derived outline of human questions and settled answers with approval and failure markers preserved. Jump to older turns without loading the transcript; never promote injected instructions, retries or tool output into user questions. Distinct from the recorded engine Questions tab (crew-questions); neither double-counts the other.""", outline)
+
+    # ---------------------------------------------------------------- Worker Explain: recorded Questions tab
+    questions_page = (
+        """<div class="crew-explain-shell"><div class="crew-explain-head">""" + face("builder", "", 24, halo=True)
+        + """<b>Explain execution · U2 · Builder</b><span class="grow"></span><small>Read-only · recorded questions</small></div>"""
+        + """<div class="crew-explain-summary"><span>Context · 7 sources</span><span><b>5 questions</b></span><span>Checkpoint · 1</span></div>"""
+        + explain_tabs("Questions")
+        + """<div class="crew-explain-body">"""
+        + """<div class="callout"><b>Read-only recorded questions</b><p>This tab lists the selected worker’s recorded engine question requests and never answers, dismisses or re-asks. Existing approval and question cards remain the answering surface; typed free text and secret answers never appear here. Worker and task stay plain metadata on this tab; the session panel Questions section links to both.</p><div class="controls">""" + link("Session panel Questions", "session-panel-questions", "primary") + link("Transcript outline", "crew-outline") + """</div></div>"""
+        + f"""<div class="crew-q-summary">{QUESTION_SUMMARY}</div>"""
+        + """<ul class="crew-q-list" aria-label="Worker questions">""" + question_rows(linked=False) + """</ul>"""
+        + f"""<p class="crew-q-note">{QUESTION_NOTE}</p>"""
+        + """</div></div>"""
+    )
+    crew_page("crew-questions", "Worker Explain · Questions",
+        """Worker Explain → Questions tab: recorded engine question requests for the selected worker only, with Pending, Answered, Dismissed and Expired markers, Asked and Decided times, prompt header, question and advertised options, Multi-select, Other allowed and “Secret · answer never shown” flags, recorded choice labels for non-secret prompts, and honest secret/free-text answer copy. Read-only: no answer, dismiss or re-ask controls. Worker and task stay plain metadata here; the session panel Questions section links them. Stale or missing rows are never invented.""", questions_page)
+
+    # ---------------------------------------------------------------- Worker history boundary
+    history = (
+        """<div class="task-detail"><div class="task-meta"><h3>Worker history for the next attempt</h3><span class="pill info">U2 · Builder · continuation</span></div>"""
+        + """<p>Choose what the next attempt can see. Brief only is the default; selecting finished turns is captured at dispatch and stays frozen for that attempt.</p>"""
+        + """<div class="history-boundary"><label><input type="radio" name="history" checked><span><b>Brief only (default)</b><small>Brief, owned scope, acceptance checks, required skills and policy resolved fresh. No prior turns.</small></span></label><label><input type="radio" name="history"><span><b>Selected finished turns</b><small>Capture the checked finished turns now; the selection is frozen at dispatch.</small></span></label></div>"""
+        + """<div class="history-boundary"><label><input type="checkbox" checked><span><b>Turn 1 · Read the dialog code</b><small>Finished 10:12 · result: focus order and Escape behaviour described</small></span></label><label><input type="checkbox" checked><span><b>Turn 2 · Focus order audit</b><small>Finished 10:28 · result: focus trap and return focus to trigger recommended</small></span></label><label><input type="checkbox" disabled><span><b>Turn 3 · Keyboard check (unfinished)</b><small>Not selectable: unfinished turns are never included.</small></span></label><label><input type="checkbox" disabled><span><b>Turn 4 · Later message</b><small>Excluded: later messages are never included.</small></span></label><label><input type="checkbox" disabled><span><b>Another workspace</b><small>Excluded: another workspace is never included.</small></span></label></div>"""
+        + """<ul class="key-list"><li>Freshly resolve policy and skills at dispatch; never inherit the Chief’s unfinished context or permissions.</li><li>The captured selection is fixed for this attempt and cannot grow mid-run.</li><li>A worker never sees later messages, another workspace or inherited authority, even when continuing a finished task.</li></ul>"""
+        + """<div class="controls">""" + link("Save selection", "crew-history", "primary") + """<button>Cancel</button>""" + link("Context inclusion", "crew-context") + """</div></div>"""
+    )
+    crew_page("crew-history", "Worker history boundary",
+        """Default to brief only; explicitly capture selected finished turns for continuation work at dispatch. Never include unfinished turns, later messages, another workspace or inherited authority; resolve policy and skills fresh.""", history)
+
+    # ---------------------------------------------------------------- Timeline progress report and recorded timeline (Pass 621)
+    crew_page("crew-progress-report", "Worker Explain · Progress report",
+        """Explain → Timeline progress report card, derived only from this worker's loaded records: header “Since previous checkpoint” + “Loaded records only” chip; previous committed checkpoint 10:08 · 18,100 → 10,420 tokens · 10:08 → 10:14 · 6 min. Sections: Tools run (3 calls · Commands 2 · Edits 1); Files changed (narrow.ts +18 −4; docs/shared-controls.md +22 −0); Checks and evidence (1 passed · 1 failed: npm test -- keyboard 10:10, cargo test -p orbyn-core approval 10:12); Blockers and waits (pending approval and question, instruction discovery incomplete, context omitted docs/CLAUDE.md); Worker plan changes (Added 1 · Changed 3, bot-local rows; latest 5 complete · 1 in progress · 5 pending); footer says loaded records only, never interrupts the run, not a second board, missing or unloaded data stays Unknown. No prior committed checkpoint and no-activity-since states are honest empty copies; only committed compaction checkpoints count as the boundary.""",
+        report_shell(timeline_full[:2])
+        + """<div class="controls">""" + link("Recorded timeline", "crew-timeline", "primary") + link("Compaction", "crew-compaction") + link("Context", "crew-context") + """</div>""")
+
+    crew_page("crew-timeline", "Timeline checkpoints and progress reports",
+        """Explain → Timeline: the Since previous checkpoint report above the recorded timeline rows (checkpoints, context assembly, plan updates, failed calls and pending approvals in event order). The report derives from the same loaded records only; it never interrupts the run and is not a second board, and records not loaded stay Unknown. The timeline note replaces the old “progress reports not reported yet” placeholder.""",
+        report_shell(timeline_full)
+        + """<div class="callout"><b>Progress reports, not pings</b><p>The report above is derived only from the loaded records: it never interrupts the run, makes a second board or fills missing counts. Records that are not loaded stay Unknown. The recorded timeline below keeps event order; a compact report sits above it for long worker runs.</p></div>"""
+        + controls(("Progress report", "crew-progress-report", "primary"), ("Compaction", "crew-compaction"), ("Monitoring", "crew-monitoring"), ("Activity", "crew-activity")))
+
+    # ---------------------------------------------------------------- Project Crew · Team tab lost-connection state (Pass 619)
+    def stale_row(title, detail, target, role, motion="rx-failure", face_size=28):
+        return line(title, detail, "Open session", target, face(role, motion, face_size, halo=True))
+    team_offline = (
+        """<div class="summary-strip"><span>Project <b>Atlas</b></span><span>Connection <b>Offline</b></span><span>Last known <b>10:41</b></span></div>"""
+        + """<div class="callout warn" role="status"><b style="font-size:14px">Offline · Reconnect to refresh sessions</b><p>Showing last activity from 10:41. Sessions refresh automatically when the device reconnects.</p></div>"""
+        + """<h3 class="provider-h">Last activity</h3>"""
+        + stale_row("Shared controls", """Builder · Updated 10:41 · last known""", "crew-direct-empty", "builder")
+        + stale_row("Keyboard review", """Reviewer · Updated 10:38 · last known""", "crew-direct-empty", "reviewer")
+        + stale_row("Plan and assignments", """Chief of Staff · Updated 10:41 · last known""", "chat-live", "chief")
+        + """<h3 class="provider-h">Your crew</h3>"""
+        + line("Chief of Staff", """Coordinates assignments """ + pill("Offline", "wait"), "Edit", "crew-setup", face("chief", "", 28, halo=True))
+        + line("Builder", """Implements changes """ + pill("Offline", "wait"), "Edit", "crew-setup", face("builder", "", 28, halo=True))
+        + line("Reviewer", """Reviews the diff """ + pill("Offline", "wait"), "Edit", "crew-setup", face("reviewer", "", 28, halo=True))
+        + """<div class="callout"><b>What is last known</b><p>Role cards keep each role’s responsibility line instead of a stale Working label; there is no “Working now” section while live sessions are unavailable. Opening a last-known session shows history and never starts a run. Nothing here is marked current, complete or verified. Pending requests keep their own unavailable/Retry state.</p></div>"""
+        + """<div class="callout"><b>Connection states and reviewed copy</b><ul class="key-list"><li><b>Offline</b> — “Offline · Reconnect to refresh sessions”. Showing last activity from 10:41. No button: sessions refresh when the device reconnects. Role pill: Offline (waiting).</li><li><b>Disconnected</b> — “Disconnected”. “Can’t reach the Orbyn service. Showing last activity from 10:41.” Check again. Role pill: Disconnected (failed).</li><li><b>Refreshing</b> — “Refreshing sessions…”. Showing last activity from 10:41. No action. Role pill: Refreshing… (working).</li><li><b>Unavailable</b> — “Some sessions are unavailable.” Retry. Role pill: Status unavailable (waiting).</li></ul></div>"""
+        + controls(("Service down state", "crew-team-disconnected", "primary"), ("Team tab", "crew-team"), ("Failure motion", "bot-motion-failure"))
+    )
+    team_page("crew-team-offline", "Project Crew · Offline",
+        """Project Crew → Team tab while the device is offline: reviewed copy keeps “Offline · Reconnect to refresh sessions”, shows last activity from 10:41 and offers no button because sessions refresh when the device reconnects. Role cards use an Offline waiting pill and responsibility text instead of stale Working labels. Last-known faces keep their durable face and settle once, then still; reduced motion keeps them still. Light, Dark and Dim.""", team_offline)
+
+    team_disconnected = (
+        """<div class="summary-strip"><span>Project <b>Atlas</b></span><span>Connection <b>Disconnected</b></span><span>Last known <b>10:41</b></span></div>"""
+        + """<div class="callout alert" role="status"><div class="row"><b style="font-size:14px">Disconnected</b><span class="grow"></span><button class="primary">Check again</button></div><p>Can’t reach the Orbyn service. Showing last activity from 10:41. “Check again” probes the service now; sessions refresh when it answers.</p></div>"""
+        + """<h3 class="provider-h">Last activity</h3>"""
+        + stale_row("Shared controls", """Builder · Updated 10:41 · last known""", "crew-direct-empty", "builder")
+        + stale_row("Keyboard review", """Reviewer · Updated 10:38 · last known""", "crew-direct-empty", "reviewer")
+        + """<h3 class="provider-h">Your crew</h3>"""
+        + line("Chief of Staff", """Coordinates assignments """ + pill("Disconnected", "bad"), "Edit", "crew-setup", face("chief", "", 28, halo=True))
+        + line("Builder", """Implements changes """ + pill("Disconnected", "bad"), "Edit", "crew-setup", face("builder", "", 28, halo=True))
+        + line("Reviewer", """Reviews the diff """ + pill("Disconnected", "bad"), "Edit", "crew-setup", face("reviewer", "", 28, halo=True))
+        + """<div class="callout"><b>Reviewed action and copy</b><p><b>Check again</b> is the only connection-loss action in the Team tab; it calls <code>checkConnectionNow()</code> and matches the thread banner wording “Can’t reach the Orbyn service”. Offline has no button because the online event refreshes automatically; unavailable sessions keep Retry. No reinstall, no automatic retry loop, and last-known faces are never X-eyed because they are not known to have failed.</p></div>"""
+        + """<div class="callout"><b>Status tones and motion</b><ul class="key-list"><li>Disconnected uses the failed tone; Offline and Status unavailable use the waiting tone (unknown, recoverable); Refreshing uses the working tone.</li><li>Role-card faces stay static during a connection loss; only last-known session rows get one quiet failure settle per connection loss, then stay still. Reduced motion keeps them still.</li><li>App follow-up: <code>botStatusTone</code> currently maps offline, disconnected and unavailable to failed; map offline and unavailable to waiting while keeping disconnected failed.</li></ul></div>"""
+        + controls(("Offline state", "crew-team-offline", "primary"), ("Team tab", "crew-team"), ("Failure motion", "bot-motion-failure"))
+    )
+    team_page("crew-team-disconnected", "Project Crew · Disconnected",
+        """Project Crew → Team tab when the service does not answer: reviewed copy names Disconnected, explains “Can’t reach the Orbyn service”, shows last activity from 10:41 and offers Check again. Offline has no button; unavailable sessions keep Retry. Last-known faces settle once and are never X-eyed; role-card faces stay static; reduced motion keeps them still. Light, Dark and Dim.""", team_disconnected)
+
+    # ---------------------------------------------------------------- Crew setup and settings needs-choice selection (Pass 622)
+    def crew_choice_table(*, with_responsibility=True, width="840"):
+        roles = [
+            ("chief", "Chief of Staff", "Coordinates work", "sonnet-4.6", "needs", False),
+            ("builder", "Builder", "Implements changes", "Provider default · Codex", "High", True),
+            ("reviewer", "Reviewer", "Reviews the diff", "Provider default · Claude SDK", "High", False),
+            ("researcher", "Researcher", "Finds supporting evidence", "Provider default · OpenCode", "Default", False),
+        ]
+        rows = ""
+        for role, name, duty, model, effort, isolated in roles:
+            if effort == "needs":
+                effort_cell = ("""<div class="effort-needs"><span class="cell-select"><span>Choose effort</span></span>"""
+                               """<span class="needs-choice" role="status">Choose effort/model</span>"""
+                               """<span class="effort-note">Legacy value: Extra high — not offered</span></div>""")
+            else:
+                effort_cell = f"""<span class="cell-select"><span>{effort}</span></span>"""
+            iso = (f"""<span class="switch on" role="switch" aria-checked="true" aria-label="Isolated worktree for {name}"></span>"""
+                   if isolated else """<span class="cell-muted">Read-only</span>""")
+            en = f"""<span class="switch on" role="switch" aria-checked="true" aria-label="Enable {name}"></span>"""
+            duty_td = f"<td>{duty}</td>" if with_responsibility else ""
+            rows += (f"""<tr><td><div class="role-cell">{face(role, "", 24, halo=True)}<b>{name}</b></div></td>{duty_td}"""
+                     f"""<td><span class="cell-select"><span>{model}</span></span></td><td>{effort_cell}</td>"""
+                     f"""<td>{iso}</td><td>{en}</td></tr>""")
+        duty_th = "<th scope=\"col\">Responsibility</th>" if with_responsibility else ""
+        return (f"""<div class="team-table-wrap"><table class="team-role-table" aria-label="Team roles"><thead><tr>"""
+                f"""<th scope="col">Role</th>{duty_th}<th scope="col">Model</th><th scope="col">Effort</th>"""
+                f"""<th scope="col">Isolated</th><th scope="col">Enabled</th></tr></thead><tbody>{rows}</tbody></table></div>""")
+
+    choice_callout = (
+        """<div class="callout"><b>Live offered effort options</b><p>For Chief of Staff, <code>sonnet-4.6</code> on Claude SDK offers Provider default, Low, Medium, High, Max and Ultracode. “Extra high” is not among them, so it shows as needs-choice instead of being silently remapped to High or Max. The effort control reads “Choose effort” with the “Choose effort/model” status, and choosing an offered value writes a v2 selection record and clears the status. A bot whose model disappeared from the live list reads “Provider default” with the same “Choose effort/model” status and blocks Save the same way. Ordinary legacy bots with no record keep the six-label picker and migration path.</p></div>"""
+    )
+    choice_save_callout = (
+        """<div class="callout warn"><b>Save is blocked naming the bot</b><p>Save team setup refuses while any enabled bot needs a choice and shows the inline alert “Choose effort/model for Chief of Staff before saving.” No profile write and no v2 record is saved until every blocked bot has a chosen value; a later save failure keeps the draft. Selecting a value saves after the profile save as a v2 record.</p></div>"""
+    )
+
+    setup_choice = (
+        chat_nav(True, destination="crew-team", selected="crew-team")
+        + """<div class="workarea"><div class="team-bar"><span class="sub">Crew</span><span class="sep">/</span><span class="sub">Atlas</span><span class="sep">/</span><strong>Team setup</strong><span class="grow"></span><button type="button">Cancel</button></div>"""
+        + """<div class="team-setup-scroll"><div class="team-setup">"""
+        + """<div class="team-banner">""" + face("chief", "", 28, halo=True)
+        + """<div class="banner-copy"><b>Chief of Staff proposal</b><small>Detected Claude SDK, Codex and OpenCode on this device. Review the suggested roles for Atlas.</small></div>"""
+        + """<div class="banner-actions"><button type="button">Re-scan</button><button type="button" class="primary">Save team setup</button></div></div>"""
+        + """<div class="team-card"><div class="team-card-head"><h3>Team roles</h3><span class="grow"></span><button type="button">+ Add role</button></div>"""
+        + """<div class="team-goal"><b>Goal</b><span>Ship shared notification controls with keyboard access. Checks: tests, keyboard, docs.</span></div>"""
+        + """<p class="field-error" role="alert">Choose effort/model for Chief of Staff before saving.</p>"""
+        + crew_choice_table()
+        + """</div>"""
+        + choice_callout
+        + choice_save_callout
+        + """<div class="controls">""" + link("Crew settings default roster", "crew-settings-needs-choice", "primary") + link("Crew setup readiness", "crew-setup-readiness") + """</div>"""
+        + """</div></div></div>"""
+    )
+    add("Crew", "crew-setup-needs-choice", "Team setup · Needs-choice effort",
+        """Team setup with an unmatched legacy effort: Chief of Staff keeps “Extra high” as needs-choice on sonnet-4.6, the effort control reads “Choose effort” with the “Choose effort/model” status, and the live offered ids are Low, Medium, High, Max and Ultracode (no Extra high). Clicking Save is blocked with the inline alert “Choose effort/model for Chief of Staff before saving.”; no profile or v2 record is saved until a choice is made. A disappeared model shows “Provider default” + the same status and blocks the same way. Light, Dark and Dim.""",
+        setup_choice)
+
+    settings_choice = (
+        chat_nav(True, destination="crew-team", selected="crew-team")
+        + """<div class="workarea"><div class="team-bar"><span class="sub">Crew</span><span class="sep">/</span><strong>Crew settings</strong><span class="grow"></span>""" + link("Back to Crew", "crew-team") + """</div>"""
+        + """<div class="team-setup-scroll"><div class="team-setup">"""
+        + """<p class="settings-sub">Set default team roles and behavior for new threads, or customize individual projects.</p>"""
+        + """<div class="settings-scope"><span>Applying settings for</span><span class="value">All projects</span><span class="pill good">Applies to projects using global defaults</span><span class="grow"></span><span>Choose a specific project to edit a per-project override</span></div>"""
+        + """<div class="settings-lines"><div class="settings-line"><div><b>Default mode for new threads</b><small>New threads start with Crew or a single model. Existing threads keep their current mode.</small></div><span class="value">Chief of Staff (Team)</span></div>"""
+        + """<div class="settings-line"><div><b>Auto-setup new projects</b><small>Let Chief of Staff detect installed providers and propose a team when a project isn’t set up yet.</small></div><span class="value">On</span></div>"""
+        + """<div class="settings-line"><div><b>Bot face animations</b><small>Always respects your system Reduced Motion setting.</small></div><span class="value">Subtle</span></div></div>"""
+        + """<div class="team-card"><div class="team-card-head"><h3>Default team template</h3><span class="grow"></span><small class="provider-sub" style="margin:0">Global default roster · applies to projects using global defaults</small></div>"""
+        + crew_choice_table(with_responsibility=False)
+        + """</div>"""
+        + """<div class="callout"><b>Chief’s default-roster selection</b><p>The default roster edits the global scope through the default-roster selection routes (<code>GET/PUT/DELETE /api/crew/settings/default-roster/bots/{bot_id}/selection</code>). Chief of Staff keeps its legacy “Extra high” as needs-choice: the effort control reads “Choose effort” with “Choose effort/model”, and the live offered ids are Provider default, Low, Medium, High, Max and Ultracode. Choosing one immediately writes a v2 record and clears the status; a refusal (for example an unoffered effort) shows the service message instead of dropping the value; a model or provider change clears the stale view. A project override uses the project selection routes instead.</p></div>"""
+        + choice_callout
+        + """<div class="controls">""" + link("Team setup needs-choice", "crew-setup-needs-choice", "primary") + link("Crew setup readiness", "crew-setup-readiness") + """</div>"""
+        + """</div></div></div>"""
+    )
+    add("Crew", "crew-settings-needs-choice", "Crew settings · Default roster needs-choice",
+        """Crew settings with global scope: “Applying settings for All projects”, badge “Applies to projects using global defaults”, and the Default team template. Chief of Staff’s default-roster row shows the same needs-choice state — “Choose effort” + “Choose effort/model” status and legacy “Extra high” not offered; live offered ids are Provider default, Low, Medium, High, Max and Ultracode. Choosing a live effort immediately PUTs a v2 global default-roster record and clears the status; an unoffered value is refused with the service message instead of being dropped; a project override uses the project routes. Light, Dark and Dim.""",
+        settings_choice)
+
+    crew_page("crew-progress-report-narrow", "Worker Explain · Progress report · narrow",
+        """Narrow 420 px gap for the progress report: the Explain tabs scroll in one row, the Since previous checkpoint card stacks its sections, tool/file/check/blocker/plan rows wrap under their labels (no sideways scroll), the footer stays below, and the recorded timeline remains below the card. Same loaded-records-only derivation, boundary, counts and honest Unknown copy as the desktop frame; if anything does not fit it scrolls vertically only.""",
+        report_shell(timeline_full[:2])
+        + """<div class="controls">""" + link("Progress report (desktop)", "crew-progress-report", "primary") + link("Session panel narrow", "session-panel-narrow") + """</div>""", narrow=True)

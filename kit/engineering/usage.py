@@ -1,0 +1,359 @@
+"""Usage and four-reading frames (Pass 618)."""
+
+USAGE_TABS = (("Tokens", "usage-overview"), ("Cost", "usage-cost"), ("Limits", "usage-limits"), ("Account billing", "usage-billing"))
+
+
+def usage_tabs(active):
+    out = ["""<div class="usage-tabs" role="tablist" aria-label="Usage readings">"""]
+    for label, target in USAGE_TABS:
+        chosen = target == active
+        cls = "active" if chosen else ""
+        out.append(f"""<a role="tab" aria-selected="{str(chosen).lower()}" href="#{target}" class="{cls}">{label}</a>""")
+    out.append("</div>")
+    return "".join(out)
+
+
+def stat(label, value, note):
+    return f"""<div class="stat"><small>{label}</small><b>{value}</b><span>{note}</span></div>"""
+
+
+def tag(text, kind="unknown"):
+    return f"""<span class="tag {kind}">{text}</span>"""
+
+
+def usage_frames(add, panel, link, glyph, face, line, box, controls, chat, icon):
+    def page(key, title, note, content, narrow=False, active=None):
+        tabs_html = usage_tabs(active or key)
+        add("Usage", key, title, note, panel(key, title, tabs_html + content, "usage"), narrow=narrow)
+
+    # ---------------------------------------------------------------- Tokens overview
+    accounts_overview = (
+        """<h3 class="provider-h">Accounts</h3>"""
+        + """<p class="provider-sub">Tokens and cost by provider account. Each engine family keeps its accounts apart; accounts are never combined across providers or currencies.</p>"""
+        + """<div class="summary-strip"><span>Families <b>6</b></span><span>Accounts <b>8</b></span><span>Currencies <b>USD</b></span><span>Coverage notes <b>0</b></span></div>"""
+        + """<table class="data-table"><thead><tr><th scope="col">Engine family</th><th scope="col">Accounts</th><th scope="col">Processed tokens</th><th scope="col">Cost</th><th scope="col">Coverage</th></tr></thead><tbody>"""
+        + """<tr><td><b>Claude</b></td><td>2 accounts · 2 models</td><td>5,750,000</td><td>USD Estimated $9.50</td><td>No caveat</td></tr>"""
+        + """<tr><td><b>Codex</b></td><td>2 accounts · 1 model</td><td>4,200,000</td><td>USD Estimated $4.90</td><td>No caveat</td></tr>"""
+        + """<tr><td><b>OpenCode</b></td><td>1 account · 1 model</td><td>1,100,000</td><td>USD Estimated $0.90</td><td>No caveat</td></tr>"""
+        + """<tr><td><b>Grok</b></td><td>1 account · 1 model</td><td>900,000</td><td>USD Estimated $1.35</td><td>No caveat</td></tr>"""
+        + """<tr><td><b>Grok Build (Cursor)</b></td><td>1 account · 1 model</td><td>650,000</td><td>Unpriced 650,000 tokens</td><td>No caveat</td></tr>"""
+        + """<tr><td><b>Pi</b></td><td>1 account · 1 model</td><td>450,000</td><td>Unpriced 450,000 tokens</td><td>No caveat</td></tr>"""
+        + """</tbody></table>"""
+        + """<p class="provider-sub">App default mock (6 families · 8 accounts · USD · 0 coverage notes; every row No caveat; no fold). Estimated and Reported stay separate and are never added; Unpriced is never $0.00; currencies are never combined. Accounts are rendered only on Tokens (not Cost); top 4 accounts per family fold behind <b>Show all N accounts</b>. Rich states (EUR, reported, unknown, $0.00, Unavailable, Show all 5 accounts) are in usage-accounts; full section copy/DOM in W3 landed UI.</p>"""
+    )
+    overview = (
+        """<div class="summary-strip"><span>Scope <b>All projects · all accounts</b></span><span>Window <b>8–14 Dec 2026</b></span><span>Last refresh <b>11:58</b></span><span>Coverage <b>2 of 2 sources</b></span></div>"""
+        + """<h3 class="provider-h">Measured tokens</h3>"""
+        + """<p class="provider-sub">Measured from provider-reported request-level usage. This is not an estimate and it is never converted into spend.</p>"""
+        + """<div class="stat-grid">"""
+        + stat("Total tokens", """1,200""", """Measured · 1 request · input + output""")
+        + stat("Input", """1,000""", """Uncached 400 · cache read 600""")
+        + stat("Output", """200""", """Includes 50 reasoning tokens""")
+        + stat("Cache hit", """60%""", """Cache reads ÷ (uncached input + cache reads + cache writes)""")
+        + """</div>"""
+        + """<table class="data-table"><thead><tr><th scope="col">Layer</th><th scope="col">Tokens</th><th scope="col">Evidence</th></tr></thead><tbody>"""
+        + """<tr><td><b>Input total</b></td><td>1,000</td><td>""" + tag("Measured", "measured") + """ provider usage</td></tr>"""
+        + """<tr><td><b>Uncached input</b></td><td>400</td><td>""" + tag("Measured", "measured") + """ prompt tokens minus cache hits</td></tr>"""
+        + """<tr><td><b>Cache read</b></td><td>600</td><td>""" + tag("Measured", "measured") + """ explicit cache field</td></tr>"""
+        + """<tr><td><b>Cache write</b></td><td>Unavailable</td><td>""" + tag("Unavailable", "unavailable") + """ not reported by this provider, not zero</td></tr>"""
+        + """<tr><td><b>Output total</b></td><td>200</td><td>""" + tag("Measured", "measured") + """ completion tokens</td></tr>"""
+        + """<tr><td><b>Reasoning</b></td><td>50</td><td>Included in output; do not add again</td></tr>"""
+        + """<tr><td><b>Total</b></td><td><b>1,200</b></td><td>Input + output. A repeated final frame did not increase the total.</td></tr>"""
+        + """</tbody></table>"""
+        + """<div class="callout"><b>Unknown is not zero</b><p>Cache write is absent from this provider’s usage, so it reads Unavailable rather than 0. A request with no usage at all stays Unknown. A reported zero charge would be a real measured zero, not missing data.</p></div>"""
+        + """<h3 class="provider-h">Session activity</h3>"""
+        + """<div class="reading"><div class="reading-main"><b>6 turns · 141 completed steps</b><small>Distinct turns and completed steps, not tool calls or user messages. Context occupancy for the current prompt is separate and appears in the composer meter.</small></div><div class="reading-value">65 tok/s<small>timed output ÷ decode seconds</small></div></div>"""
+        + accounts_overview
+        + controls(("Open composer context meter", "chat-context-usage", "primary"), ("Session breakdown", "usage-session"), ("Coverage & partial history", "usage-coverage"), ("Accounts", "usage-accounts"))
+        + """<div class="callout"><b>Four readings stay separate</b><p>Session tokens and estimated cost are here. Limits are quota remaining and reset time. Account billing is the provider’s own statement over its own window. The composer meter is current context occupancy. None is derived from another.</p><div class="controls">""" + link("Cost", "usage-cost") + link("Limits", "usage-limits") + link("Account billing", "usage-billing") + """</div></div>"""
+    )
+    page("usage-overview", "Usage",
+        """Measured tokens from request-level evidence, with cache reads, reasoning and unknown splits shown honestly. Separate from cost, limits, account billing and the composer context meter.""", overview)
+
+    # ---------------------------------------------------------------- Session usage: per agent and per session
+    session = (
+        """<div class="summary-strip"><span>Session <b>Remember notifications</b> · Atlas / main</span><span>Scope <b>This session</b></span><span>Last refresh <b>11:58</b></span></div>"""
+        + """<div class="stat-grid">"""
+        + stat("Context occupancy · current", """51%""", """65,536 of 128,000 tokens in the current prompt and conversation. Current, not cumulative.""")
+        + stat("Cumulative usage · session", """5,800,000""", """Tokens across every model call in this session, including cache reads and output.""")
+        + """</div>"""
+        + """<p class="provider-sub">The same session has two readings. Context occupancy is what the next request carries. Cumulative usage is every request so far. Neither is spending and neither predicts a subscription allowance.</p>"""
+        + """<table class="data-table"><thead><tr><th scope="col">Agent</th><th scope="col">Session</th><th scope="col">Turns · steps</th><th scope="col">Cumulative tokens</th><th scope="col">Cache hit</th><th scope="col">Speed</th><th scope="col">Context</th></tr></thead><tbody>"""
+        + """<tr><td><b>Chief of Staff</b></td><td>Chief thread<small>6 turns</small></td><td>6 · 141</td><td>8,049,685</td><td>85.87%</td><td>~65 tok/s</td><td>34%</td></tr>"""
+        + """<tr><td><b>U2 · Builder</b></td><td>Worker attempt 2<small>1 turn</small></td><td>1 · 97</td><td>5,800,000</td><td>80%</td><td>74 tok/s</td><td>51%</td></tr>"""
+        + """<tr><td><b>U3 · Reviewer</b></td><td>Worker attempt 1<small>not started</small></td><td>0 · 0</td><td>0</td><td>—</td><td>—</td><td>—</td></tr>"""
+        + """<tr><td><b>U4 · Researcher</b></td><td>Worker attempt 1<small>provider reported no usage</small></td><td>Unknown</td><td>Unknown</td><td>Unknown</td><td>Unknown</td><td>Unknown</td></tr>"""
+        + """</tbody></table>"""
+        + """<div class="callout warn"><b>Do not add these rows</b><p>Chief’s 8,049,685 may already include work counted under U2. Crew totals count each request once by request ID. Where overlap is unspecified it stays Unreconciled and is shown as a note, not a made-up sum. A parent total that explicitly includes a worker’s 300 shows 300 once.</p></div>"""
+        + """<div class="callout"><b>Definitions</b><ul class="key-list"><li>Cache hit: cache reads ÷ (uncached input + cache reads + cache writes).</li><li>Speed: timed output tokens ÷ matching decode seconds.</li><li>Turns and steps: distinct turns and completed steps, not tool calls or user messages.</li><li>Context: current occupancy, separate from cumulative usage; an absent reading stays Unknown.</li><li>U4 shows Unknown because the provider reported no usage. U3 shows a measured zero because it has not started. They are different states.</li></ul></div>"""
+        + controls(("Open the two-pane session", "crew-direct-empty", "primary"), ("Usage overview", "usage-overview"), ("Cost", "usage-cost"))
+        + """<p class="provider-sub">Screenshot snapshot: Chief 6 turns / 141 steps, U2 1 turn / 97 steps. Counters continued after the screenshot; these values are historical, not live.</p>"""
+    )
+    page("usage-session", "Usage · Session",
+        """Per-agent and per-session readings with context occupancy separated from cumulative usage. Unknown and measured zero stay distinct; Crew usage is never double-billed. Session cumulative usage is not the cost of one attempt.""", session)
+
+    # ---------------------------------------------------------------- Cost: estimated, reported and unpriced
+    cost = (
+        """<div class="summary-strip"><span>Currency <b>USD</b> · other currencies kept separate</span><span>Rate card <b>v2 · effective 1 Dec 2026</b></span><span>Last refresh <b>11:58</b></span></div>"""
+        + """<div class="stat-grid">"""
+        + stat("Estimated", """$0.0022""", """Rate card applied to measured tokens · 1 request""")
+        + stat("Reported", """$0.0020""", """Provider charge replaces the estimate for the same request""")
+        + stat("Unpriced", """0""", """Requests with neither a rate nor a reported charge in this window""")
+        + stat("Other currencies", """None""", """A second currency would appear in its own card, never converted or combined""")
+        + """</div>"""
+        + """<table class="data-table"><thead><tr><th scope="col">Request</th><th scope="col">Tokens</th><th scope="col">Reported</th><th scope="col">Estimated</th><th scope="col">Pricing evidence</th></tr></thead><tbody>"""
+        + """<tr><td><b>req_01J…A7</b><small>OpenAI-compatible</small></td><td>1,000 in (400 uncached, 600 cache read)<br>200 out (50 reasoning)</td><td><b>$0.0020</b></td><td>$0.0022 <small>superseded for this request</small></td><td>""" + tag("Reported", "reported") + """ provider charge</td></tr>"""
+        + """</tbody></table>"""
+        + """<div class="rate-card"><b>Rate provenance · rate card v2</b>Uncached input $2 / M · cache read $1 / M · output $4 / M · cache write not charged.<br>Effective 1 Dec 2026 · source: Orbyn built-in rate card · estimate 400 × $2/M + 600 × $1/M + 200 × $4/M = $0.0022.<br>Credits and taxes: not supplied, so Orbyn does not infer them.</div>"""
+        + """<div class="callout warn"><b>Unpriced is not zero</b><p>A separate example: one request on atlas-custom-1 has no rate card and no reported charge. Its cost reads Unavailable and counts under Unpriced; it is never shown as $0. A changed price sheet creates a new rate card version and does not rewrite earlier requests.</p></div>"""
+        + """<div class="callout"><b>A reported charge replaces an estimate, never adds to it</b><p>The provider’s $0.0020 replaces the $0.0022 estimate for req_01J…A7. A separate organization statement on Account billing is never added to local estimates, and subscription traffic is not charged at API rates.</p></div>"""
+        + controls(("Account billing", "usage-billing", "primary"), ("Coverage & partial history", "usage-coverage"), ("Usage overview", "usage-overview"))
+        + """<p class="provider-sub">Currencies are preserved separately and shown with their own totals. Where a rate is unknown, the value is Unavailable rather than estimated from another model.</p>"""
+    )
+    page("usage-cost", "Usage · Cost",
+        """Measured tokens and estimated cost are separate readings. Prefer the request-reported charge; otherwise apply a versioned rate card and show provenance. Zero charge is different from missing pricing; currencies stay separate.""", cost)
+
+    # ---------------------------------------------------------------- Limits: subscription and model quota
+    def window(name, pct, state, reset, source, tone=""):
+        meter_cls = "meter " + tone if tone else "meter"
+        pill_cls = {"wait": "wait", "bad": "bad"}.get(tone, "good")
+        return (f"""<div class="reading"><div class="reading-main"><b>{name}</b>"""
+                f"""<div class="meter-row"><span class="{meter_cls}"><i style="width:{pct}%"></i></span><span><b>{pct}% used</b> · {100 - pct}% remaining</span></div>"""
+                f"""<small>Reporting window: {reset} · source: {source} · last refresh 11:58</small></div>"""
+                f"""<div class="reading-value"><span class="pill {pill_cls}">{state}</span></div></div>""")
+    limits = (
+        """<p class="provider-sub">Limits show subscription or model quota remaining and the reset time. They are never derived from token totals and are never converted into spend.</p>"""
+        + """<div class="summary-strip"><span>Last refresh <b>11:58</b></span><span>Coverage <b>2 of 2 limit routes answered</b></span><span>Windows vary by provider</span></div>"""
+        + window("Claude Code · Personal · 5-hour window", 93, "Near the limit", "rolling 5 hours · resets in 38 min at 15:10", "Claude Code CLI", "wait")
+        + window("Claude Code · Personal · Weekly window", 38, "Reported", "resets Mon 9 Nov at 09:00", "Claude Code CLI")
+        + window("Codex · Work · Weekly limit", 100, "Limit reached", "resets Mon 09:00", "Codex app server", "bad")
+        + """<div class="callout"><b>A passive limit is not a decision</b><p>A near cap is amber because the person may need to change what runs. At 100% the provider reports its own refusal in the conversation; Orbyn does not block the thread. A reset makes next use available again.</p><div class="controls">""" + link("See a limit reached in chat", "crew-quota") + link("Other providers’ limits", "usage-limits-providers") + """</div></div>"""
+        + """<div class="callout"><b>Not reported is not zero</b><p>A provider with no supported route says Not reported and why. Zero would imply a known allowance. A limit appears only when the provider’s own CLI or session protocol reports it.</p></div>"""
+        + controls(("Refresh limits", "usage-loading"), ("Other providers’ limits", "usage-limits-providers", "primary"), ("Usage overview", "usage-overview"))
+    )
+    page("usage-limits", "Usage · Limits",
+        """Subscription and model quota windows with remaining amount, reset time, reporting window and source. Reuse the existing limits row pattern; never derive limits from token totals, never convert them into spend, and never show zero for a route that did not report.""", limits, active="usage-limits")
+
+    # ---------------------------------------------------------------- Other providers and absent routes
+    providers_limits = (
+        """<p class="provider-sub">Each provider reports a limit only through its own CLI or session protocol. Units such as requests or credits stay in their own units. A provider with no route says Not reported and why.</p>"""
+        + """<div class="summary-strip"><span>Last refresh <b>11:58</b></span><span>Coverage <b>2 of 5 providers answered</b></span><span>Unavailable routes are explicit</span></div>"""
+        + """<div class="reading"><div class="reading-main"><b>OpenCode · Work · Monthly allowance</b><div class="meter-row"><span class="meter"><i style="width:24%"></i></span><span><b>24% used</b> · 76% remaining</span></div><small>Reporting window: calendar month · resets 1 Jan at 09:00 · source: OpenCode · last refresh 11:58</small></div><div class="reading-value">""" + tag("Reported", "reported") + """</div></div>"""
+        + """<div class="reading"><div class="reading-main"><b>Antigravity · Personal</b><small>Sign in required. Quota and reset times appear only where the provider reports them; the model quota is separate from token metadata.</small></div><div class="reading-value">""" + tag("Unavailable", "unavailable") + """<small>Sign in</small></div></div>"""
+        + """<div class="reading"><div class="reading-main"><b>Pi · example compatible endpoint</b><small>No subscription limit. Billed per request by the endpoint; see Cost. A per-model limit appears only if the provider reports one.</small></div><div class="reading-value">""" + tag("Not reported", "unavailable") + """</div></div>"""
+        + """<div class="reading"><div class="reading-main"><b>DeepSeek API · direct</b><small>No subscription window on API keys. API traffic is billed per request; see Cost and Account billing.</small></div><div class="reading-value">""" + tag("Not reported", "unavailable") + """</div></div>"""
+        + """<div class="reading"><div class="reading-main"><b>Custom adapter · acme-agent</b><small>This adapter declares no limit source. Billing mode is unknown, so no window, allowance or reset time is claimed.</small></div><div class="reading-value">""" + tag("Unknown", "unknown") + """</div></div>"""
+        + controls(("Sign in to Antigravity", "provider-antigravity", "primary"), ("OpenCode connections", "provider-opencode"), ("Limits overview", "usage-limits"))
+        + """<div class="callout"><b>Provider-specific units</b><p>Requests, credits and tokens are not interchangeable. Antigravity quota is not converted into API tokens, and Gemini API token metadata is separate from native model quota. Compatible endpoints may omit usage or implement different fields; absence is declared explicitly.</p></div>"""
+    )
+    page("usage-limits-providers", "Usage · Limits · Other providers",
+        """Limits for providers beyond Claude and Codex: OpenCode’s reported allowance, Antigravity quota where reported, and explicit Not reported, Unavailable or Unknown states for Pi, DeepSeek direct API and limited adapters.""", providers_limits, active="usage-limits")
+
+    # ---------------------------------------------------------------- Account billing and organization reconciliation
+    org_table = (
+        """<table class="data-table"><thead><tr><th scope="col">Row</th><th scope="col">Requests</th><th scope="col">Amount</th><th scope="col">Handling</th></tr></thead><tbody>"""
+        + """<tr><td><b>Local measured requests</b></td><td>1,184</td><td>$38.90 estimated</td><td>From this device and imported history</td></tr>"""
+        + """<tr><td><b>Provider statement</b></td><td>1,188</td><td><b>$42.18 reported</b></td><td>Organization window 1–31 Dec 2026 (UTC)</td></tr>"""
+        + """<tr><td><b>Unmatched external use</b></td><td>4</td><td>$3.28</td><td>""" + tag("Separate", "reported") + """ used outside Orbyn; not allocated to a bot</td></tr>"""
+        + """<tr><td><b>Delayed data</b></td><td>Last 24 h</td><td>May change</td><td>""" + tag("Provisional", "estimated") + """ provider data may settle late</td></tr>"""
+        + """<tr><td><b>Overlapping source</b></td><td>1</td><td>—</td><td>""" + tag("Coverage warning", "unknown") + """ shown separately; not merged</td></tr>"""
+        + """</tbody></table>"""
+    )
+    billing = (
+        """<p class="provider-sub">Account billing is the provider’s own reported charges over its own window. It is separate from local estimates and is never added to them.</p>"""
+        + """<div class="task-detail"><div class="task-meta"><h3>Example Org · Work account</h3>""" + tag("Connected", "measured") + """<span class="grow"></span><button>Sync now</button></div>"""
+        + """<div class="summary-strip"><span>Provider window <b>1–31 Dec 2026 (UTC)</b></span><span>Last synced <b>11:58</b></span><span>Data may be delayed up to <b>24 h</b></span></div>"""
+        + org_table
+        + """<div class="callout warn"><b>Unmatched external use is shown, not assigned</b><p>4 requests and $3.28 were used outside Orbyn. They stay in their own row and are never allocated to a bot or added to local estimates. Pagination and time-zone alignment use the provider’s window; a day-boundary shift appears as delayed data.</p></div></div>"""
+        + """<div class="task-detail"><div class="task-meta"><h3>Personal account</h3>""" + tag("Not connected", "unavailable") + """</div>"""
+        + """<p>Organization reporting is optional and separately authorized. Ordinary chat never needs admin credentials, and this account keeps its local token and cost readings without organization reconciliation.</p>"""
+        + """<div class="controls"><button>Connect organization reporting</button>""" + link("Not now", "usage-billing") + """</div></div>"""
+        + """<div class="callout"><b>Never add a provider statement to local estimates</b><p>A reported charge replaces the estimate for that request only. A separate organization total is never added. Where aggregation prevents exact reconciliation, both sources are shown with a coverage warning instead of one made-up number.</p></div>"""
+        + """<div class="callout"><b>What is authorized</b><p>Reporting is read-only and can be revoked here without affecting chat. Orbyn never stores admin credentials for ordinary use and never allocates team-wide spend to a single bot.</p></div>"""
+        + controls(("Cost", "usage-cost", "primary"), ("Usage overview", "usage-overview"), ("Coverage", "usage-coverage"))
+    )
+    page("usage-billing", "Usage · Account billing",
+        """Provider-reported charges over the provider’s own window, reconciled against local records. Unmatched external use, delayed data and overlapping sources are shown separately; never added to local estimates or allocated to a bot.""", billing, active="usage-billing")
+    # ---------------------------------------------------------------- Coverage, partial history and unknown vs zero
+    coverage = (
+        """<p class="provider-sub">Coverage explains how complete the numbers are before anyone reads them as a total. Older records keep their original attribution; missing values stay Unknown or Unavailable.</p>"""
+        + """<div class="stat-grid">"""
+        + stat("Sources answered", """2 of 2""", """Measured tokens and provider usage; limits route reported separately""")
+        + stat("Attribution", """Complete from 14 Nov""", """Older records keep Unavailable attribution rather than today’s model""")
+        + stat("Unknown splits", """1 request""", """No cache fields reported; cache stays Unknown, not 0""")
+        + stat("Duplicate imports skipped", """1,200 tokens""", """Matched by request ID across 2 device imports""")
+        + """</div>"""
+        + """<table class="data-table"><thead><tr><th scope="col">Case</th><th scope="col">Behaviour</th><th scope="col">Label</th></tr></thead><tbody>"""
+        + """<tr><td><b>Before 14 Nov 2026</b></td><td>Historical totals remain as stored. They are not rewritten under today’s model or account, and rows without a captured connection show Unavailable attribution.</td><td>""" + tag("Unavailable attribution", "unavailable") + """</td></tr>"""
+        + """<tr><td><b>1 compatible-endpoint request</b></td><td>The endpoint returned no cache fields. Cache read and write stay Unknown; the total is not adjusted to invent a split.</td><td>""" + tag("Unknown split", "unknown") + """</td></tr>"""
+        + """<tr><td><b>2 device imports</b></td><td>One request appeared in both imports. It was merged by evidence of the same request; the duplicate 1,200 tokens were not added.</td><td>""" + tag("Measured", "measured") + """</td></tr>"""
+        + """<tr><td><b>History scan overlap</b></td><td>One engine-day overlaps stored records. Both sources stay visible with a coverage warning; an entire day is not dropped or merged by guess.</td><td>""" + tag("Coverage warning", "unknown") + """</td></tr>"""
+        + """<tr><td><b>Changed price sheet</b></td><td>Rate card v2 applies from 1 Dec. Earlier requests keep the rate card version they were priced with; totals are not repriced retroactively.</td><td>""" + tag("Versioned", "estimated") + """</td></tr>"""
+        + """<tr><td><b>Interrupted or failed call</b></td><td>Usage supplied by the provider is kept; otherwise the request is marked Unknown. An estimate is never invented for a missing usage.</td><td>""" + tag("Unknown", "unknown") + """</td></tr>"""
+        + """</tbody></table>"""
+        + """<div class="callout"><b>Unknown, Unavailable and zero</b><ul class="key-list"><li>Measured zero: the provider reported 0 for a field, for example no cache writes.</li><li>Unknown: the value was not supplied and cannot be recovered from this request.</li><li>Unavailable: this provider, route or stored record does not carry the value at all.</li><li>Estimated: derived from measured tokens and a versioned rate card, labelled Estimated.</li></ul></div>"""
+        + """<div class="callout warn"><b>Partial history is labelled, not hidden</b><p>An older import may have totals without model identity. The total remains usable and the coverage note says which fields are missing. A coverage warning appears above totals whenever sources overlap or a refresh only partly answered.</p></div>"""
+        + controls(("Usage overview", "usage-overview", "primary"), ("Cost", "usage-cost"), ("Account billing", "usage-billing"), ("Refreshing state", "usage-loading"))
+    )
+    page("usage-coverage", "Usage · Coverage",
+        """Coverage and partial history: what is measured, what is an estimate, what is unknown or unavailable, and how imports, overlapping sources, changed rates and interrupted calls are handled without rewriting history.""", coverage, active="usage-overview")
+
+    # ---------------------------------------------------------------- Loading and refresh
+    loading = (
+        """<p class="provider-sub">App alignment: a callout restyle of the existing page, not a page replacement. The scan line, tiles and legacy chart stay in place and keep their last-good values; the design below shows those kept values as tiles and readings.</p>"""
+        + """<div class="callout" role="status"><b>Refreshing usage…</b><p>One request is in flight per source. Last good values stay visible with their timestamp; nothing is replaced by zeros. A source that has not answered keeps its last read.</p></div>"""
+        + """<div class="summary-strip"><span>Last good read <b>11:58</b></span><span>Refresh started <b>12:01</b></span><span>Coverage <b>1 of 2 answered</b></span></div>"""
+        + """<div class="stat-grid">"""
+        + stat("Total tokens", """1,200""", """Last good value · 11:58 · Measured""")
+        + stat("Cache hit", """60%""", """Last good value · 11:58""")
+        + stat("Limits", """Asking""", """Claude Code and Codex are being asked · last good 11:42""")
+        + stat("Account cost", """$0.0020""", """Last good value · 11:58""")
+        + """</div>"""
+        + """<div class="reading"><div class="reading-main"><b>Claude Code · Personal · 5-hour window</b><div class="meter-row"><span class="meter"><i style="width:0"></i></span><span>Asking Claude Code…</span></div><small>The call is the provider CLI’s own and never prompts. Placeholder rows appear after 400 ms; labels stay in place.</small></div><div class="reading-value">""" + tag("Loading", "unknown") + """</div></div>"""
+        + """<div class="reading"><div class="reading-main"><b>Codex · Work · Weekly limit</b><div class="meter-row"><span class="meter"><i style="width:0"></i></span><span>Asking Codex…</span></div><small>One in-flight probe shared with provider settings; late responses for a previous account are discarded.</small></div><div class="reading-value">""" + tag("Loading", "unknown") + """</div></div>"""
+        + """<div class="callout"><b>No zero inference</b><p>While a source is loading, an unknown value is never rendered as 0% or $0. Coverage states how many sources answered. If a refresh only partly answers, the partial state is shown with Retry.</p></div>"""
+        + controls(("See partial failure", "usage-error"), ("Provider readiness", "provider-readiness-states"))
+    )
+    page("usage-loading", "Usage · Refreshing",
+        """One in-flight request per source; last good values and timestamps stay visible; limits placeholder rows appear after 400 ms; nothing is inferred as zero while loading. App alignment: the pending state is a callout above the kept scan line, tiles and legacy chart, not a replacement page; the design keeps the same values as tiles and readings.""", loading, active="usage-overview")
+
+    # ---------------------------------------------------------------- Error and partial refresh
+    error = (
+        """<p class="provider-sub">App alignment: a callout restyle of the existing page, not a page replacement. The scan line, tiles and legacy chart stay in place; Retry is inline in the alert. The design below shows the kept last-good values as tiles and readings.</p>"""
+        + """<div class="callout alert" role="alert"><b>Some sources didn’t answer</b><p>Measured tokens below are from the last good read at 11:42. Codex limits could not be refreshed: the connection timed out. No value is replaced by zero. <button type="button" class="usage-inline-link">Retry</button></p></div>"""
+        + """<div class="summary-strip"><span>Last good read <b>11:42</b></span><span>Attempt <b>12:01</b></span><span>Coverage <b>1 of 2 sources</b></span></div>"""
+        + """<div class="stat-grid">"""
+        + stat("Total tokens", """1,200""", """Last good · 11:42 · Measured""")
+        + stat("Cost", """$0.0020""", """Reported · last good 11:42""")
+        + stat("Claude limits", """93% used""", """Reported 11:58 · current""")
+        + stat("Codex limits", """62% used""", """Last good 11:42 · could not refresh""")
+        + """</div>"""
+        + """<div class="reading"><div class="reading-main"><b>Codex · Work · Weekly limit</b><small>Couldn’t refresh at 12:01: the connection timed out. Showing the value from 11:42 (62% used, resets Mon 09:00).</small></div><div class="reading-value">""" + tag("Stale", "estimated") + """</div></div>"""
+        + """<div class="reading"><div class="reading-main"><b>Claude Code · Personal · 5-hour window</b><small>Reported by Claude Code at 11:58. 93% used, resets in 38 min at 15:10.</small></div><div class="reading-value">""" + tag("Reported", "reported") + """</div></div>"""
+        + """<div class="callout"><b>What to do next</b><ul class="key-list"><li>Retry once. Keep the last good values and their timestamps while the request runs.</li><li>Stale credentials: sign in on the provider page, then Recheck; a reinstall is not offered for an auth failure.</li><li>Offline: keep last known values and say they may have changed. Do not blank the page or show zeros.</li><li>A partial refresh keeps the answered sources and marks the coverage as partial.</li></ul></div>"""
+        + controls(("Retry", "usage-loading", "primary"), ("Provider readiness states", "provider-readiness-states"), ("Back to overview", "usage-overview"))
+    )
+    page("usage-error", "Usage · Partial refresh failed",
+        """Keep last good values, timestamps and the answered sources when one source fails. Show stale state and a specific recovery, never zeros or a blank page. App alignment: the alert is a callout above the kept scan line, tiles and legacy chart, with an inline Retry; the design keeps the same kept values as tiles and readings.""", error, active="usage-overview")
+
+    # ---------------------------------------------------------------- Narrow usage overview
+    accounts_overview_narrow = (
+        """<h3 class="provider-h">Accounts</h3>"""
+        + """<p class="provider-sub">Tokens and cost by provider account. Each engine family keeps its accounts apart; accounts are never combined across providers or currencies.</p>"""
+        + """<div class="summary-strip"><span>Families <b>6</b></span><span>Accounts <b>8</b></span><span>Currencies <b>USD</b></span><span>Coverage notes <b>0</b></span></div>"""
+        + """<div class="usage-family"><div class="usage-family-head"><h3>Claude</h3><small>5,750,000 tokens · 2 accounts · 2 models</small></div><div class="usage-family-totals"><span>USD est <b>$9.50</b></span></div></div>"""
+        + """<div class="usage-family"><div class="usage-family-head"><h3>Codex</h3><small>4,200,000 tokens · 2 accounts · 1 model</small></div><div class="usage-family-totals"><span>USD est <b>$4.90</b></span></div></div>"""
+        + """<div class="usage-family"><div class="usage-family-head"><h3>OpenCode</h3><small>1,100,000 tokens · 1 account · 1 model</small></div><div class="usage-family-totals"><span>USD est <b>$0.90</b></span></div></div>"""
+        + """<div class="usage-family"><div class="usage-family-head"><h3>Grok</h3><small>900,000 tokens · 1 account · 1 model</small></div><div class="usage-family-totals"><span>USD est <b>$1.35</b></span></div></div>"""
+        + """<div class="usage-family"><div class="usage-family-head"><h3>Grok Build (Cursor)</h3><small>650,000 tokens · 1 account · 1 model</small></div><div class="usage-family-totals"><span>Unpriced <b>650,000</b> tokens</span></div></div>"""
+        + """<div class="usage-family"><div class="usage-family-head"><h3>Pi</h3><small>450,000 tokens · 1 account · 1 model</small></div><div class="usage-family-totals"><span>Unpriced <b>450,000</b> tokens</span></div></div>"""
+        + """<p class="provider-sub">Default mock: 6 families · 8 accounts · USD · 0 coverage notes; every row No caveat; no fold. Rich states (EUR, reported, unknown, $0.00, Unavailable, Show all 5 accounts) are in usage-accounts. App narrow uses the existing .usage-table horizontal scroll for the Accounts table; overview keeps its compact rows.</p>"""
+    )
+    narrow = (
+        """<div class="summary-strip"><span>Window <b>8–14 Dec 2026</b></span><span>Last refresh <b>11:58</b></span></div>"""
+        + """<div class="stat-grid">"""
+        + stat("Total tokens", """1,200""", """Measured · 1 request""")
+        + stat("Cache hit", """60%""", """Reads ÷ (uncached + reads + writes)""")
+        + """</div>"""
+        + """<div class="reading"><div class="reading-main"><b>Input</b><small>Uncached 400 · cache read 600 · cache write Unavailable (not reported)</small></div><div class="reading-value">1,000</div></div>"""
+        + """<div class="reading"><div class="reading-main"><b>Output</b><small>Includes 50 reasoning tokens; do not add again</small></div><div class="reading-value">200</div></div>"""
+        + line("Provider · Extended-context reasoning model (atlas-coder-2-long)", "1,284 processed tokens", "Details", "usage-cost")
+        + """<div class="callout"><b>Long labels wrap before the value</b><p>Model names and provider labels wrap inside their own column; values stay aligned and nothing scrolls sideways. Tabs scroll in one row; tiles stack two across.</p></div>"""
+        + accounts_overview_narrow
+        + controls(("Cost", "usage-cost", "primary"), ("Limits", "usage-limits"), ("Composer meter", "chat-context-usage"), ("Accounts", "usage-accounts"))
+    )
+    page("usage-overview-narrow", "Usage · Narrow",
+        """Narrow layout: tiles stack two across, long model labels wrap before the value, tabs scroll in one row, and no content clips or scrolls sideways.""", narrow, narrow=True, active="usage-overview")
+
+    # ---------------------------------------------------------------- Accounts breakdown (Pass 628 / Round 19; W3 exact rich fixture)
+    def acct_models(count, names, full):
+        chips = "".join(f"""<span class="chip">{n}</span>""" for n in names)
+        more = f"""<span class="usage-more">+{count - len(names)} more</span>""" if count > len(names) else ""
+        return f"""<div class="usage-models" title="{full}" aria-label="Models: {full}"><span class="usage-model-count">{count} model{'s' if count != 1 else ''}</span>{chips}{more}</div>"""
+
+    def acct_cost(est=None, rep=None, unpriced=None, unavailable=False):
+        out = []
+        if est: out.append(f"""<div>{tag('Estimated', 'estimated')} <b>{est}</b></div>""")
+        if rep: out.append(f"""<div>{tag('Reported', 'reported')} <b>{rep}</b></div>""")
+        if unpriced: out.append(f"""<div>{tag('Unpriced', 'unknown')} <small>{unpriced}</small></div>""")
+        if unavailable: out.append(f"""<div>{tag('Unavailable', 'unavailable')} <small>No rate card or reported charge in this window</small></div>""")
+        return "".join(out) if out else tag("Unavailable", "unavailable") + """<small>No rate card or reported charge in this window</small>"""
+
+    def acct_row(engine, alias, total, processed_small, cache_bold, cache_small, cost_html, models_html, coverage_html):
+        return f"""<tr data-engine="{engine}" data-account="{alias}"><td><b>{alias}</b><small>{engine} account</small></td><td><b>{total}</b><small>{processed_small}</small></td><td><b>{cache_bold}</b><small>{cache_small}</small></td><td>{cost_html}</td><td>{models_html}</td><td>{coverage_html}</td></tr>"""
+
+    accounts_wide = (
+        """<div class="summary-strip"><span>Families <b>3</b></span><span>Accounts <b>7</b></span><span>Currencies <b>EUR, USD</b></span><span>Coverage notes <b>3</b></span></div>"""
+        + """<h3 class="provider-h">Accounts</h3>"""
+        + """<p class="provider-sub">Tokens and cost by provider account. Each engine family keeps its accounts apart; accounts are never combined across providers or currencies.</p>"""
+        + """<div class="usage-family"><div class="usage-family-head"><h3>Claude</h3><span class="grow"></span><small>1,750,000 tokens · 5 accounts · 4 models</small></div>"""
+        + """<div class="usage-family-totals"><span>EUR Estimated <b>€0.42</b></span><span>USD Estimated <b>$1.20</b></span><span>USD Reported <b>$1.05</b></span><span><b>50,000</b> tokens with no rate or reported charge</span><span><b>1</b> cost unavailable</span></div>"""
+        + """<p class="provider-sub">Engine notes: Two legacy rows carry unavailable attribution.</p>"""
+        + """<table class="data-table usage-account-table" aria-label="Accounts for Claude"><thead><tr><th scope="col">Account</th><th scope="col">Processed tokens</th><th scope="col">Cache</th><th scope="col">Cost</th><th scope="col">Models</th><th scope="col">Coverage</th></tr></thead><tbody>"""
+        + acct_row("Claude", "claude-work", "1,200,000", "Input 300,000 · Output 100,000<br>20,000 reasoning · included in output, not added again", "700,000 read", "63.64% hit · 100,000 write", acct_cost("$1.20 USD", "$1.05 USD"), acct_models(4, ["claude-sonnet-4-5", "claude-opus-4-1", "claude-haiku-4-5"], "claude-sonnet-4-5, claude-opus-4-1, claude-haiku-4-5, claude-sonnet-4-6"), """<span class="tag reported">Coverage</span><small>Account rate card version changed mid-window.</small>""")
+        + acct_row("Claude", "claude-personal", "500,000", "Input 200,000 · Output 50,000", "250,000 read", "55.56% hit", acct_cost("€0.42 EUR"), acct_models(1, ["claude-opus-4-1"], "claude-opus-4-1"), """<span class="tag estimated">Engine notes</span><small title="Two legacy rows carry unavailable attribution.">1 engine note · see Coverage &amp; partial history</small>""")
+        + acct_row("Claude", "claude-legacy", "50,000", "Input 0 · Output 0<br>50,000 tokens with an unknown split · counted in total, not in input", "0 read", "Unknown hit", acct_cost(unpriced="50,000 tokens with no rate or reported charge"), """<span class="tag unavailable">Unavailable</span><small>no model attribution</small>""", """<span class="tag estimated">Engine notes</span><small title="Two legacy rows carry unavailable attribution.">1 engine note · see Coverage &amp; partial history</small>""")
+        + acct_row("Claude", "claude-bonus", "0", "Input 0 · Output 0", "0 read", "0% hit", acct_cost("$0.00 USD", "$0.00 USD"), acct_models(1, ["claude-haiku-4-5"], "claude-haiku-4-5"), """<span class="tag estimated">Engine notes</span><small title="Two legacy rows carry unavailable attribution.">1 engine note · see Coverage &amp; partial history</small>""")
+        + """</tbody></table>"""
+        + """<div class="usage-cap"><span>Showing 4 of 5 accounts; the hidden account (claude-dormant · 0 tokens · Unavailable) is still counted in family totals; no account is dropped.</span><button type="button" aria-expanded="false" aria-controls="claude-accounts">Show all 5 accounts</button></div></div>"""
+        + """<div class="usage-family"><div class="usage-family-head"><h3>Codex</h3><span class="grow"></span><small>2,300,000 tokens · 2 accounts · 1 model</small></div>"""
+        + """<div class="usage-family-totals"><span>USD Estimated <b>$2.10</b></span><span>USD Reported <b>—</b></span><span><b>900,000</b> tokens with no rate or reported charge</span></div>"""
+        + """<table class="data-table usage-account-table" aria-label="Accounts for Codex"><thead><tr><th scope="col">Account</th><th scope="col">Processed tokens</th><th scope="col">Cache</th><th scope="col">Cost</th><th scope="col">Models</th><th scope="col">Coverage</th></tr></thead><tbody>"""
+        + acct_row("Codex", "codex", "1,400,000", "Input 400,000 · Output 200,000", "800,000 read", "66.67% hit", acct_cost("$2.10 USD"), acct_models(1, ["gpt-5.2-codex"], "gpt-5.2-codex"), """<span class="tag measured">No caveat</span><small>none reported for this account</small>""")
+        + acct_row("Codex", "linux-ws", "900,000", "Input 300,000 · Output 100,000", "500,000 read", "62.50% hit", acct_cost(unpriced="900,000 tokens with no rate or reported charge"), acct_models(1, ["gpt-5.2-codex"], "gpt-5.2-codex"), """<span class="tag reported">Coverage</span><small>No price sheet for this account.</small>""")
+        + """</tbody></table></div>"""
+        + """<div class="usage-family"><div class="usage-family-head"><h3>OpenCode</h3><span class="grow"></span><small>0 accounts · no account rows in scope</small></div><p class="provider-sub">No account breakdown is reported for this engine.</p></div>"""
+        + """<div class="callout"><b>Cost labels and currencies</b><ul class="key-list"><li><span><b>Estimated</b> is the rate-card estimate; <b>Reported</b> is the provider’s own charge. Both are shown when present and <b>never added</b>; reported replaces only its own estimate. A real measured zero renders <code>$0.00</code> with its label (claude-bonus shows both $0.00 labels).</span></li><li><span><b>Unpriced</b> appears with <code>N tokens with no rate or reported charge</code> when <code>unpriced_tokens &gt; 0</code>; never shown as $0.00. <b>Unavailable</b> means no rate card or reported charge in this window — also never $0.00 (claude-dormant).</span></li><li><span><b>Currencies are never combined:</b> EUR and USD keep separate subtotals (<code>costs_by_currency</code>); no summed cross-currency total is shown.</span></li></ul></div>"""
+        + """<div class="callout"><b>Account rows, cache and coverage</b><ul class="key-list"><li><span><b>Account:</b> raw alias; empty alias reads <b>Default account</b>; the small label is <code>{engine} account</code>. Accounts are kept apart per engine family, never combined across providers.</span></li><li><span><b>Processed tokens:</b> bold total; <code>Input X · Output Y</code>; reasoning when &gt; 0 reads <code>N reasoning · included in output, not added again</code>; unknown split when &gt; 0 reads <code>N tokens with an unknown split · counted in total, not in input</code> (claude-legacy: Input 0 · Output 0 + 50,000 unknown split).</span></li><li><span><b>Cache:</b> bold <code>N read</code>; <code>{hit} hit</code> where hit = reads ÷ (uncached input + reads + writes); <code>· N write</code> only when writes &gt; 0; a measured 0% stays <code>0% hit</code>; <code>Unknown hit</code> when there is no denominator (claude-legacy: 0 read · Unknown hit).</span></li><li><span><b>Coverage:</b> account notes → <code>Coverage</code> + first note (+ <code>+N more</code> when more); engine notes fallback → <code>Engine notes</code> + <code>N engine notes · see Coverage &amp; partial history</code>; <code>No caveat</code> + <code>none reported for this account</code>. AccountUsage.coverage is always [] from Rust today, so account notes in this rich fixture are test-fixture states; the Claude engine note is counted once even though it applies to several accounts.</span></li><li><span><b>Fold:</b> sorted by tokens desc then alias; top <b>4 accounts per engine</b>, button <code>Show all N accounts</code> / <code>Show fewer accounts</code> (<code>aria-expanded</code>, <code>aria-controls</code> → table id). Models: <code>N models</code> + first 3 names + <code>+N more</code> (full list in title/aria-label); empty models → <code>Unavailable</code> + <code>no model attribution</code> (claude-legacy). Coverage: first note + <code>+N more</code>; full notes in title. Empty scope: <code>No account breakdown is reported for this scope. Accounts appear when a provider or stored history records them; the token and cost totals above are unchanged.</code>; engine with none: <code>No account breakdown is reported for this engine.</code> (OpenCode).</span></li></ul></div>"""
+        + controls(("Usage overview", "usage-overview", "primary"), ("Cost", "usage-cost"), ("Account billing", "usage-billing"), ("Coverage & partial history", "usage-coverage"), ("Narrow accounts", "usage-accounts-narrow"))
+    )
+    page("usage-accounts", "Usage · Accounts",
+        """Round 19 — **Accounts section inside the Tokens overview** (active Tokens / usage-overview; NOT a fifth reading or new tab; rendered only when metric === "tokens", not Cost). W3 landed copy/DOM (fe5b6c4c0) reflected: section#usage-accounts.usage-section[aria-label="Accounts"][data-usage-accounts="true"]; heading Accounts; W3 sub; summary strip Families/Accounts/Currencies/Coverage notes; family heading nameOf(engine) + {tokens} tokens · {n} accounts · {m} models; table aria-label="Accounts for {engine}"; rows tr[data-engine][data-account]; columns Account | Processed tokens | Cache | Cost | Models | Coverage; account small {engine} account; Input X · Output Y; reasoning/unknown notes; cache N read + hit % + write only >0 (0% hit stays 0%; Unknown hit when no denominator); cost per currency with Estimated/Reported labels, both shown never added; Unpriced + N tokens with no rate or reported charge; Unavailable + No rate card or reported charge in this window (never $0.00); real zero $0.00; models N models + first 3 + +N more (full list title/aria-label); Unavailable + no model attribution when empty; coverage Coverage/Engine notes/No caveat; fold top 4 sorted tokens desc then alias + Show all N accounts/Show fewer accounts (aria-expanded/aria-controls); empty scope/engine copy exact. **Exact rich fixture values from UsageAccounts.test.tsx (W3 sent):** Claude 1,750,000 tokens · 5 accounts · 4 models — claude-work 1,200,000 (Input 300,000 · Output 100,000; 20,000 reasoning; 700,000 read, 100,000 write; 63.64% hit; Estimated $1.20 USD + Reported $1.05 USD; 4 models claude-sonnet-4-5/claude-opus-4-1/claude-haiku-4-5 +1 more claude-sonnet-4-6; account Coverage note Account rate card version changed mid-window.), claude-personal 500,000 (200k/50k; 250,000 read; 55.56% hit; Estimated €0.42 EUR only; claude-opus-4-1; Engine notes), claude-legacy 50,000 (Input 0 · Output 0; 50,000 unknown split; 0 read · Unknown hit; Unpriced 50,000; models Unavailable/no model attribution; Engine notes), claude-bonus 0 (Input 0 · Output 0; 0 read · 0% hit; Estimated $0.00 USD + Reported $0.00 USD measured zero; claude-haiku-4-5; Engine notes), hidden claude-dormant 0 (no costs → Unavailable + No rate card or reported charge in this window; claude-sonnet-4-5; Engine notes) → Showing 4 of 5 accounts + Show all 5 accounts; engine note “Two legacy rows carry unavailable attribution.”; Codex 2,300,000 tokens · 2 accounts · 1 model — codex 1,400,000 (400k/200k; 800,000 read; 66.67% hit; Estimated $2.10 USD; gpt-5.2-codex; No caveat), linux-ws 900,000 (300k/100k; 500,000 read; 62.50% hit; Unpriced 900,000; gpt-5.2-codex; account Coverage note No price sheet for this account.); summary Families 3 · Accounts 7 · Currencies EUR, USD · Coverage notes 3 (1 engine note counted once + 2 account notes); OpenCode 0 accounts retained for the empty-engine state (copy exact; rich fixture itself has 2 families). App default mock values shown in usage-overview/narrow. Narrow: app uses .usage-table horizontal scroll; usage-accounts-narrow keeps stacked cards as design proposal/follow-up (W3 known gap 7; lead/W8 decide). usage-cost/billing/coverage/session/limits unchanged; no tab change; no new contract/route/TS (EngineUsage.accounts: AccountUsage[]).""", accounts_wide, active="usage-overview")
+
+    accounts_narrow = (
+        """<div class="summary-strip"><span>Families <b>3</b></span><span>Accounts <b>7</b></span><span>Currencies <b>EUR, USD</b></span><span>Coverage notes <b>3</b></span></div>"""
+        + """<h3 class="provider-h">Accounts</h3>"""
+        + """<p class="provider-sub">Tokens and cost by provider account. Each engine family keeps its accounts apart; accounts are never combined across providers or currencies.</p>"""
+        + """<div class="usage-family"><div class="usage-family-head"><h3>Claude</h3><small>1,750,000 tokens · 5 accounts · 4 models</small></div><div class="usage-family-totals"><span>EUR est <b>€0.42</b></span><span>USD est <b>$1.20</b></span><span>USD reported <b>$1.05</b></span><span><b>50,000</b> unpriced</span></div><p class="provider-sub">Engine notes: Two legacy rows carry unavailable attribution.</p>"""
+        + """<div class="usage-account-card"><div class="usage-account-head"><b>claude-work</b><small>Claude account</small></div><p><b>1,200,000</b> processed · Input 300,000 · Output 100,000</p><small>20,000 reasoning · included in output, not added again<br>700,000 read · 63.64% hit · 100,000 write</small><p><b>Estimated $1.20 USD</b> · <b>Reported $1.05 USD</b> (never added)</p><div class="usage-models" title="claude-sonnet-4-5, claude-opus-4-1, claude-haiku-4-5, claude-sonnet-4-6" aria-label="Models: claude-sonnet-4-5, claude-opus-4-1, claude-haiku-4-5, claude-sonnet-4-6"><span class="usage-model-count">4 models</span><span class="chip">claude-sonnet-4-5</span><span class="chip">claude-opus-4-1</span><span class="chip">claude-haiku-4-5</span><span class="usage-more">+1 more</span></div><small>Coverage · Account rate card version changed mid-window.</small></div>"""
+        + """<div class="usage-account-card"><div class="usage-account-head"><b>claude-personal</b><small>Claude account</small></div><p><b>500,000</b> processed · Input 200,000 · Output 50,000</p><small>250,000 read · 55.56% hit</small><p><b>Estimated €0.42 EUR</b> (EUR kept separate from USD)</p><div class="usage-models"><span class="usage-model-count">1 model</span><span class="chip">claude-opus-4-1</span></div><small>Engine notes · 1 engine note · see Coverage &amp; partial history</small></div>"""
+        + """<div class="usage-account-card"><div class="usage-account-head"><b>claude-legacy</b><small>Claude account</small></div><p><b>50,000</b> processed · Input 0 · Output 0 · 50,000 tokens with an unknown split · counted in total, not in input</p><small>0 read · Unknown hit</small><p><b>Unpriced</b> · 50,000 tokens with no rate or reported charge (not $0.00)</p><div class="usage-models"><span class="tag unavailable">Unavailable</span><small>no model attribution</small></div><small>Engine notes · 1 engine note · see Coverage &amp; partial history</small></div>"""
+        + """<div class="usage-account-card"><div class="usage-account-head"><b>claude-bonus</b><small>Claude account</small></div><p><b>0</b> processed · Input 0 · Output 0</p><small>0 read · 0% hit</small><p><b>Estimated $0.00 USD</b> · <b>Reported $0.00 USD</b> (real measured zero)</p><div class="usage-models"><span class="usage-model-count">1 model</span><span class="chip">claude-haiku-4-5</span></div><small>Engine notes · 1 engine note · see Coverage &amp; partial history</small></div>"""
+        + """<div class="usage-cap"><span>Showing 4 of 5 accounts; the hidden account (claude-dormant · 0 tokens · Unavailable) is counted in totals.</span><button type="button">Show all 5 accounts</button></div></div>"""
+        + """<div class="usage-family"><div class="usage-family-head"><h3>Codex</h3><small>2,300,000 tokens · 2 accounts · 1 model</small></div><div class="usage-family-totals"><span>USD est <b>$2.10</b></span><span><b>900,000</b> unpriced</span></div>"""
+        + """<div class="usage-account-card"><div class="usage-account-head"><b>codex</b><small>Codex account</small></div><p><b>1,400,000</b> processed · Input 400,000 · Output 200,000</p><small>800,000 read · 66.67% hit</small><p><b>Estimated $2.10 USD</b> · reported —</p><div class="usage-models"><span class="usage-model-count">1 model</span><span class="chip">gpt-5.2-codex</span></div><small>No caveat · none reported for this account</small></div>"""
+        + """<div class="usage-account-card"><div class="usage-account-head"><b>linux-ws</b><small>Codex account</small></div><p><b>900,000</b> processed · Input 300,000 · Output 100,000</p><small>500,000 read · 62.50% hit</small><p><b>Unpriced</b> · 900,000 tokens with no rate or reported charge (not $0.00)</p><div class="usage-models"><span class="usage-model-count">1 model</span><span class="chip">gpt-5.2-codex</span></div><small>Coverage · No price sheet for this account.</small></div></div>"""
+        + """<div class="usage-family"><div class="usage-family-head"><h3>OpenCode</h3><small>0 accounts</small></div><p class="provider-sub">No account breakdown is reported for this engine.</p></div>"""
+        + """<div class="callout"><b>Unknown, Unpriced, Unavailable and zero</b><p>Unpriced counts tokens with no rate or reported charge (never $0.00). Unavailable means no rate card or reported charge in this window (also not $0.00); a real zero renders $0.00 with its label (claude-bonus shows both $0.00 labels). Estimated and Reported are both shown when present and never added; EUR and USD stay separate. Coverage / Engine notes / No caveat show coverage honestly; the engine note is counted once in Coverage notes even when it applies to several accounts.</p></div>"""
+        + controls(("Usage overview", "usage-overview", "primary"), ("Cost", "usage-cost"), ("Coverage", "usage-coverage"), ("Accounts detail", "usage-accounts"))
+    )
+    page("usage-accounts-narrow", "Usage · Accounts · Narrow",
+        """Narrow Accounts section: same heading/sub/summary/family rows and empty engine state with W3 exact rich fixture values (Claude 1,750,000 · 5 accounts: claude-work, claude-personal, claude-legacy, claude-bonus, hidden claude-dormant; Codex 2,300,000 · 2 accounts: codex, linux-ws; OpenCode 0 accounts); per-account cards stack the same copy (alias + {engine} account; processed total + Input/Output/reasoning/unknown; N read + hit % + write only >0; Estimated/Reported per currency; Unpriced/Unavailable/$0.00 honesty; models count + first 3 + +N more or Unavailable/no model attribution; Coverage/Engine notes/No caveat), 4-of-5 fold + Show all 5 accounts. **App narrow currently uses the existing .usage-table horizontal scroll + wrapped .usage-data-table cells (W3 known gap 7); this stacked card layout is the design proposal for a follow-up CSS change — align to W3/QA capture or keep as proposal per lead.** No sideways page scroll; no tab change.""", accounts_narrow, narrow=True, active="usage-overview")
+
+    # ---------------------------------------------------------------- Composer context meter versus cumulative usage
+    chat_live = chat("chat-live")
+    assert """<div class="composer ">""" in chat_live
+    ring = ("""<button type="button" class="context-meter" aria-label="Context 34% used, 43,520 of 128,000 tokens. Compact the conversation" """
+            """title="Context 34% used, 43,520 of 128,000 tokens. Compact the conversation"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">"""
+            """<circle cx="12" cy="12" r="9.75" pathLength="100"></circle><circle cx="12" cy="12" r="9.75" pathLength="100" stroke-dasharray="34 100"></circle></svg>"""
+            """<span aria-hidden="true">34%</span></button>""")
+    tools_head, tools_sep, tools_tail = chat_live.partition("""<div class="tools">""")
+    assert tools_sep
+    tools_tail = tools_tail.replace("""<span class="grow"></span>""", """<span class="grow"></span>""" + ring, 1)
+    chat_live = tools_head + tools_sep + tools_tail
+    strip = (
+        """<div class="context-strip">"""
+        """<button type="button" class="context-strip-meter" aria-expanded="true" aria-controls="context-usage-pop" aria-label="Two readings: context 34% used, session 8,049,685 tokens">Context <b>34%</b><span class="context-strip-bar" aria-hidden="true"><i style="width:34%"></i></span></button>"""
+        """<span class="context-strip-stats">Session <b>8,049,685 tokens</b> · <b>85.87%</b> cache hit · <b>~65</b> tok/s · <b>6</b> turns · <b>141</b> steps</span>"""
+        + link("Usage", "usage-session")
+        + """<div class="context-pop" id="context-usage-pop" role="note">"""
+          """<b>Two different readings</b>"""
+          """<div class="context-row"><span>Context occupancy — current prompt and conversation: 43,520 of 128,000 tokens. Not cumulative and not spending.</span><strong>34%</strong></div>"""
+          """<div class="context-row"><span>Session usage — cumulative across every model call in this session, including cache reads and output. It never estimates a remaining allowance.</span><strong>8,049,685</strong></div>"""
+          """<small>Cumulative across every model call in this session, including cache reads and output. It never estimates a remaining allowance.</small>"""
+          """<small>Opens on hover or keyboard focus; Escape closes. The compact ring stays in the composer toolbar and compacts the conversation; the full breakdown is in Usage.</small>"""
+        + """</div></div>"""
+    )
+    add("Usage", "chat-context-usage", "Session stats and context meter",
+        """The composer carries two different readings above the box: current context occupancy for the next request and cumulative session usage, with the full two-reading popover. The existing compact ring/compact action stays in the composer toolbar in addition to the strip: the ring opens the compact action, the strip opens the readings; both show the same context share. The session stats follow the selected session. Neither is spend, and neither replaces the Usage page.""",
+        chat_live.replace("""<div class="composer ">""", strip + """<div class="composer ">"""))

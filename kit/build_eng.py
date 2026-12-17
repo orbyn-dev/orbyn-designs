@@ -4,6 +4,11 @@ from pathlib import Path
 import json
 import re
 from engineering.quality import quality_frames
+from engineering.motion import MOTION_CSS, bot_motion_frames
+from engineering.crew_session import crew_session_frames
+from engineering.readiness import readiness_frames
+from engineering.providers import provider_frames
+from engineering.usage import usage_frames
 from engineering.triage import triage
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,6 +44,7 @@ ICONS = {
     "focus": "M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15",
     "account": "M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12M15 9A3 3 0 1 1 9 9A3 3 0 1 1 15 9M6 18Q12 11 18 18",
     "plus": "M4 12H20M12 4V20",
+    "paperclip": "M21 11L12 20C8 24 3 19 7 15L16 6C19 3 22 7 19 10L11 18C9 20 7 18 9 16L17 8",
     "shield": "M12 2L21 6V12Q20 19 12 22Q4 19 3 12V6ZM8 12L11 15L16 10",
     "back": "M20 12H4M10 6L4 12L10 18",
     "refresh": "M21 4V10H15M21 10A9 9 0 1 0 20 16",
@@ -58,14 +64,24 @@ def glyph(name, label, target, cls=""):
     return f'<a class="{cls}" href="#{target}" aria-label="{label}" title="{label}">{icon(name)}</a>'
 
 
-def face(role, motion="", size=24):
+def face(role, motion="", size=24, *, smile=False, halo=False, failed=False):
     name, _, path = ROLES[role]
     assert not motion or size >= 28 or motion in {"waiting", "done", "working"}
     visor = '<rect x="18" y="23" width="28" height="16" rx="8" fill="#06241955"/>' if role == "reviewer" else ""
     crown = '<circle cx="32" cy="5" r="3"/>' if role == "chief" else ""
+    ink = "#202020" if role in ("qa", "chief") else "#fff"
+    halo_svg = (f'<circle class="halo" cx="32" cy="30" r="26" fill="var(--{role})" fill-opacity=".22"/>'
+                if halo else "")
+    mouth = (f'<path class="mouth" d="M25 41Q32 47 39 41" fill="none" stroke="{ink}" '
+             'stroke-width="2.8" stroke-linecap="round"/>') if smile else ""
+    if failed:
+        eyes = (f'<g class="eyes" fill="none" stroke="{ink}" stroke-width="2.6" stroke-linecap="round">'
+                '<path d="M22 28L28 36M28 28L22 36"/><path d="M36 28L42 36M42 28L36 36"/></g>')
+    else:
+        eyes = (f'<g class="eyes" fill="{ink}">'
+                '<rect x="23" y="27" width="5" height="10" rx="2.5"/><rect x="36" y="27" width="5" height="10" rx="2.5"/></g>')
     return (f'<svg class="face {motion}" width="{size}" height="{size}" viewBox="5 2 54 56" fill="var(--{role})" role="img" aria-label="{name}">'
-            f'{crown}<path d="{path}"/>{visor}<g class="eyes" fill="{"#202020" if role in ("qa", "chief") else "#fff"}">'
-            '<rect x="23" y="27" width="5" height="10" rx="2.5"/><rect x="36" y="27" width="5" height="10" rx="2.5"/></g></svg>')
+            f'{halo_svg}{crown}<path d="{path}"/>{visor}{eyes}{mouth}</svg>')
 
 
 def person(role, action, motion=""):
@@ -516,6 +532,29 @@ def device_notifications():
 
 def panel(key, title, content, nav="work", selected="", **nav_options):
     side = link("Return to workspace", "chat-live", "", "back")
+    if nav in {"providers", "usage"}:
+        side += '<input class="field" type="search" aria-label="Search settings" placeholder="Search settings">'
+        if nav == "providers":
+            side += ('<div class="over">Settings</div>' + link("Connections & access", "preferences-access")
+                     + link("Account & usage", "usage-overview") + '<div class="over">Providers</div>'
+                     + "".join(link(label, target, "active" if target == key else "") for target, label in [
+                         ("providers-index", "All providers"), ("provider-codex", "Codex"), ("provider-claude", "Claude Code"),
+                         ("provider-pi", "Pi"), ("provider-deepseek", "DeepSeek Harness"), ("provider-antigravity", "Antigravity"),
+                         ("provider-opencode", "OpenCode"), ("provider-unknown", "Custom adapter")]))
+        else:
+            active = "usage-overview"
+            if key.startswith("usage-limits"):
+                active = "usage-limits"
+            elif key == "usage-billing":
+                active = "usage-billing"
+            elif key == "usage-coverage":
+                active = "usage-coverage"
+            side += ('<div class="over">Account &amp; usage</div>'
+                     + "".join(link(label, target, "active" if target == active else "") for target, label in [
+                         ("usage-overview", "Usage"), ("usage-limits", "Limits"), ("usage-billing", "Account billing"), ("usage-coverage", "Coverage")])
+                     + '<div class="over">Settings</div>' + link("Account & usage", "preferences-account")
+                     + link("Connections & access", "preferences-access"))
+        return f'<aside>{side}</aside><div class="workarea"><div class="scroll"><div class="measure form page-wide"><h1>{title}</h1>{content}</div></div></div>'
     if nav == "settings":
         side += '<input class="field" type="search" aria-label="Search settings" placeholder="Search settings">'
         side += "".join(link(label, target, "active" if target == key else "") for target, label, _ in PREFERENCES)
@@ -752,6 +791,15 @@ def screens():
         ("crew-feature-health","Feature health",line("Verified","Preferences survive restart") + line("At risk","New format not checked") + line("Invalidated","Previous fixture changed") + line("Restored","Smoke test passed · Evidence preserved") + controls(("Propose bounded repair","chat-plan"),("Pause watcher","work-scheduled"))),
     ]:
         crew(key,title,"Open the supporting record from Activity and return to the same run.",content)
+    provider_frames(add=add, panel=panel, link=link, glyph=glyph, face=face, line=line, box=box,
+                    controls=controls, code_lines=code_lines, field=field, icon=icon)
+    usage_frames(add=add, panel=panel, link=link, glyph=glyph, face=face, line=line, box=box,
+                 controls=controls, chat=chat, icon=icon)
+    crew_session_frames(add=add, link=link, glyph=glyph, face=face, line=line, box=box, controls=controls,
+                        chat=chat, chat_nav=chat_nav, icon=icon, person=person, panel=panel)
+    bot_motion_frames(add=add, link=link, face=face, controls=controls)
+    readiness_frames(add=add, link=link, glyph=glyph, face=face, line=line, box=box, controls=controls,
+                     chat=chat, chat_nav=chat_nav, icon=icon)
     futures(view)
 
 
@@ -784,7 +832,8 @@ def futures(view):
 
 
 def styles():
-    css = (SOURCE / "gallery.css").read_text() + (SOURCE / "quality.css").read_text()
+    css = ((SOURCE / "gallery.css").read_text() + (SOURCE / "quality.css").read_text() + (SOURCE / "crew.css").read_text()
+           + (SOURCE / "readiness.css").read_text() + MOTION_CSS)
     layout = TOKENS["layout"]
     motion = TOKENS["motion"]["engineering"]
     values = {name:str(layout[key]) + "px" for name,key in [
@@ -794,6 +843,8 @@ def styles():
         values[name] = str(motion[key+"Ms"]) + "ms"
     for name in ("coding","thinking","reviewing"):
         values[name] = str(TOKENS["motion"]["botFaces"][name]["durationMs"]) + "ms"
+    for name,spec in TOKENS["motion"]["botReactions"].items():
+        values["react-" + name] = str(spec["durationMs"]) + "ms"
     for name,theme in TOKENS["themes"].items():
         pills = theme["statusPills"]
         values.update(side=theme["bg"], main=theme["main"], ink=theme["text"]["primary"], sub=theme["text"]["secondary"],
@@ -823,7 +874,7 @@ def build(filename, name, subset=None):
             title = escape(title)
             toc.append(f'<a href="#{key}">{title}</a>')
             options.append(f'<option value="{key}">{group} · {title}</option>')
-            sections.append(f'<section id="{key}"><h2>{title}</h2><p>Pass 617 · {escape(note)}</p>{body}</section>')
+            sections.append(f'<section id="{key}"><h2>{title}</h2><p>Pass 629 · {escape(note)}</p>{body}</section>')
     newline = "\n"
     html = f'''<!doctype html>
 <html lang="en" data-theme="light"><head><meta charset="utf-8">
@@ -845,15 +896,15 @@ def main():
     screens()
     quality_frames(add, chat, chat_nav, panel, link, glyph, face, line, box, controls, code_lines, icon)
     build("engineer-designs", "Orbyn Engineering")
-    build("engineer-designs-2", "Work and preferences", GROUPS["Work"] + GROUPS["Settings"] + GROUPS["Specialists"] + GROUPS["Desktop quality"])
+    build("engineer-designs-2", "Work and preferences", GROUPS["Work"] + GROUPS["Settings"] + GROUPS["Specialists"] + GROUPS["Desktop quality"] + GROUPS["Providers"] + GROUPS["Usage"])
     build("engineering-phase-0", "Startup and recovery", GROUPS["Startup"])
-    build("crew-designs", "Project Crew", GROUPS["Crew"] + GROUPS["Futures"] + GROUPS["Run states"] + ["chat-approval", "chat-chief-context", "chat-chief-narrow", "crew-setup-narrow", "crew-evidence-missing"] + [key for key in FRAMES if key.startswith("inbox")])
-    build("crew-motion", "Engineering motion", ["launch","chat-solo","chat-live","chat-approval","chat-restored","chat-complete","crew-bots"] + GROUPS["Run states"] + GROUPS["Panels"])
+    build("crew-designs", "Project Crew", GROUPS["Crew"] + GROUPS["Crew session"] + GROUPS["Bot motion"] + GROUPS["Futures"] + GROUPS["Run states"] + ["chat-approval", "chat-chief-context", "chat-chief-narrow", "crew-setup-narrow", "crew-evidence-missing"] + [key for key in FRAMES if key.startswith("inbox")])
+    build("crew-motion", "Engineering motion", ["launch","chat-solo","chat-live","chat-approval","chat-restored","chat-complete","crew-bots"] + GROUPS["Bot motion"] + GROUPS["Run states"] + GROUPS["Panels"])
     ids = [key for keys in GROUPS.values() for key in keys]
     (BRIEF / "ids.txt").write_text("\n".join(ids) + "\n")
     brief = (SOURCE / "brief.md").read_text()
     for group, keys in GROUPS.items():
-        brief += f'\n## {group} · Pass 617\n\n| Frame | View | Interaction |\n|---|---|---|\n'
+        brief += f'\n## {group} · Pass 629\n\n| Frame | View | Interaction |\n|---|---|---|\n'
         for key in keys:
             title,note,_ = FRAMES[key]
             brief += f'| `{key}` | [{title}](../../artifacts/engineer-designs.html#{key}) | {note} |\n'
