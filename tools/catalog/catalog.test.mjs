@@ -2487,7 +2487,7 @@ test("Pass 634 adds provider Permissions & MCP, R16 failed start, plugins overvi
   assert.match(frames.get("provider-mcp-permissions-narrow"), /class="app narrow"/);
 
   const r16 = frames.get("crew-direct-failed-start");
-  for (const text of ["t-approval · U2 · Builder · newest first", "Not started", "data-status=\"declined\" data-direct-failure=\"not-started\"", "Send · The message was not dispatched: The bot session could not be reached.", "Not started · The message was not dispatched: The bot session could not be reached.", "keyboard-focus.png", "18 KB", "focus-trace.log", "2 KB", "data-status=\"uncertain\"", "Uncertain", "Send</span>", "keyboard-spec.png", "9 KB", "Delivery uncertain · The bot session did not confirm the run.", "Local composer · same declined POST", "Retry", "same client id", "data-direct-failure=\"not-started\" role=\"listitem\"", "no buttons", "Acquire/start failure before launch", "no heuristic matching", "crew-attachment-declined", "crew-direct-attachment-error", "Removed before it started.", "W11 landed head aa33033ea", "Draft PR #3566", "QA probe pending"]) assert.ok(r16.includes(text), text);
+  for (const text of ["t-approval · U2 · Builder · newest first", "Not started", "data-status=\"declined\" data-direct-failure=\"not-started\"", "Send · The message was not dispatched: The bot session could not be reached.", "Not started · The message was not dispatched: The bot session could not be reached.", "keyboard-focus.png", "18 KB", "focus-trace.log", "2 KB", "data-status=\"uncertain\"", "Uncertain", "Send</span>", "keyboard-spec.png", "9 KB", "Delivery uncertain · The bot session did not confirm the run.", "Local composer · same declined POST", "Retry", "same client id", "data-direct-failure=\"not-started\" role=\"listitem\"", "no buttons", "Acquire/start failure before launch", "no heuristic matching", "crew-attachment-declined", "crew-direct-attachment-error", "Removed before it started.", "W11 landed head aa33033ea", "Draft PR #3566", "QA probe 14/14 passed"]) assert.ok(r16.includes(text), text);
   assert.ok(r16.includes('data-status="uncertain" role="listitem"'));
   assert.ok(!r16.includes('data-status="uncertain" data-direct-failure'));
   assert.ok(!r16.includes("Send again"));
@@ -2501,14 +2501,17 @@ test("Pass 634 adds provider Permissions & MCP, R16 failed start, plugins overvi
   assert.ok(!hubErr.includes("No matching plugins"));
   assert.ok(!hubErr.includes("illustrative"));
   const detailErr = frames.get("plugins-detail-error");
-  for (const text of ["data-plugins-error=\"detail\"", "Couldn't load plugins. The plugin service did not answer.", "Retry", "aria-disabled=\"true\"", "data-disabled=\"true\"", "plugins-overview-error", "Snap Shot desktop capture requires the Orbyn desktop app"]) assert.ok(detailErr.includes(text), text);
+  for (const text of ["data-plugins-error=\"detail\"", "Couldn't load plugins. The plugin service did not answer.", "Retry", "disabled aria-disabled=\"true\" data-disabled=\"true\"", "plugins-overview-error", "Snap Shot desktop capture requires the Orbyn desktop app"]) assert.ok(detailErr.includes(text), text);
   assert.ok(!detailErr.includes("illustrative"));
   assert.ok(!detailErr.includes("Couldn’t load plugins. The plugin overview is unavailable."));
   assert.ok(!detailErr.includes("Plugin not found"));
 
   const g11p2 = frames.get("crew-explain-delegated-work");
-  for (const text of ["Delegated work status", "Crew board", "data-source-kind=\"delegated_work\"", "delegated_work trust=\"data\"", "running_workers=1", "waiting_workers=1", "open_tasks=1", "awaiting_verification=1", "blocked_tasks=4", "ready_tasks=1", "running_jobs=0", "queued_direct_messages=0", "may change while work runs", "does not prove the model used it", "crew.delegated_work.shown", "spoofed/old-run/forged shown", "bare /compact", "W11 confirms no dedicated Explain mapping/row this round", "data-source-kind=\"delegated_work\""]) assert.ok(g11p2.includes(text), text);
+  for (const text of ["Delegated work status", "Crew board", "data-source-kind=\"delegated_work\"", "delegated_work trust=\"data\"", "running_workers=1", "waiting_workers=1", "open_tasks=1", "awaiting_verification=1", "blocked_tasks=4", "ready_tasks=1", "running_jobs=0", "queued_direct_messages=0", "may change while work runs", "does not prove the model used it", "crew.delegated_work.shown", "latest valid crew.delegated_work run-end marker at attach time", "the referenced marker must exist with the same state (lineage)", "a newer marker written at run end never invalidates the delivered row", "matches the service-written shown event for this attempt", "spoofed/old-run/forged shown or wrong/missing referenced marker", "bare /compact", "W11 confirms no dedicated Explain mapping/row this round", "data-source-kind=\"delegated_work\""]) assert.ok(g11p2.includes(text), text);
   assert.ok(!g11p2.includes("data-direct-failure"));
+  assert.ok(!g11p2.includes("must still be the latest marker"));
+  assert.ok(!g11p2.includes("latest service-written shown event"));
+  assert.ok(!g11p2.includes("QA probe pending"));
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
   assert.match(brief, /^# Orbyn Engineering · Pass 634$/m);
