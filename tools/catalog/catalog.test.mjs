@@ -2051,41 +2051,55 @@ test("Pass 629 adds Plan E skill inventory, attempt comparison, selection basis 
   }
 });
 
+
 test("Pass 630 adds K9-a restore context and S10/S4 session progress", () => {
   const dlg = frames.get("crew-restore-context");
   for (const text of ["Restore recorded context", "Restore recorded items into the next worker run. The worker’s provider history is not changed; restored items are data, not instructions or permissions, and no tool calls are replayed.",
-    "Compacted at 10:08 · episode compaction:42 · U2 · Builder", "data-restore-context=\"dialog\"", "Messages", "Decisions", "Compaction summary", "Tool results", "Worker plan (F5)", "Instruction files",
-    "Assistant text", "User text", "message:m-019", "sha256:4b81…0cd2", "2,140 bytes", "tool:tool-1", "tool:tool-2", "too_large", "Too large — item is 6,120 bytes; the limit is 4,096 bytes. Nothing was trimmed.",
-    "1 secret-bearing recorded item omitted.", "data-restore-secret-omitted=\"1\"", "compaction:42", "AGENTS.md", "are re-read from the trusted checkout at run start; no historical instruction body is restored.",
-    "restore through the existing F5 plan-restore path", "0 of 12,288 bytes · 0 of 8 items", "Confirm restore", "Close", "data-restore-item", "data-restore-selectable", "data-restore-group"]) {
+    "Compacted at 10:08 · episode compaction:42 · U2 · Builder", "data-restore-context=\"dialog\"", "data-restore-mode=\"restore\"", "Messages", "Decisions", "Compaction summary", "Tool results", "Worker plan (F5)", "Instruction files",
+    "User message", "message:m-restore-user", "512 bytes", "10:02", "Assistant message", "message:m-restore-assistant-1", "2,304 bytes", "10:05", "message:m-restore-assistant-2", "420 bytes",
+    "Decision", "decision:decision:d-restore-1", "decision:d-restore-1", "780 bytes", "compaction_summary:compaction:42", "compaction:42", "1,920 bytes",
+    "tool_result:tool:call-1", "tool:call-1", "3,840 bytes", "tool_result:tool:call-2", "3,900 bytes", "tool_result:tool:call-3", "5,120 bytes",
+    "Omitted · item is 5,120 bytes; the limit is 4,096 bytes. Nothing was trimmed.", "data-restore-reason=\"too_large\"",
+    "plan_snapshot:compaction:42", "Worker plan snapshot", "700 bytes", "8 items, 5 unfinished", "instruction:AGENTS.md", "Instruction file", "420 bytes", "Current checkout",
+    "1 secret-bearing item is not restorable.", "data-restore-secret-omitted=\"1\"",
+    "restore through the existing F5 plan-restore path; a plan is restored at most once and never as a second block.",
+    "re-read the current trusted checkout file at apply time; no historical instruction body is stored or restored.",
+    "0 of 8 items · 0 of 12,288 bytes", "Confirm restore", "Close", "data-restore-item", "data-restore-selectable", "data-restore-group"]) {
     assert.ok(dlg.includes(text), text);
   }
+  assert.ok(!dlg.includes("secret-bearing recorded item omitted"));
   assert.match(dlg, /class="primary" disabled>Confirm restore<\/button>/);
   const sel = frames.get("crew-restore-context-selected");
-  for (const text of ["Selection is 13,400 bytes; the limit is 12,288 bytes. Nothing was trimmed.", "Too many items: 9 of 8 selected. Nothing was trimmed; remove items before confirming.", "data-restore-error=\"over-cap\"", "13,400 of 12,288 bytes · 9 of 8 items", "1 secret-bearing recorded item omitted."]) {
+  for (const text of ["5 of 8 items · 12,476 of 12,288 bytes", "Selection is 12,476 bytes; the limit is 12,288 bytes. Nothing was trimmed.",
+    "Selection has 9 items; the limit is 8 items. Nothing was trimmed.", "data-restore-error=\"block\"", "Omitted · item is 5,120 bytes; the limit is 4,096 bytes. Nothing was trimmed.",
+    "1 secret-bearing item is not restorable."]) {
     assert.ok(sel.includes(text), text);
   }
   assert.match(sel, /class="primary" disabled>Confirm restore<\/button>/);
+  assert.ok(sel.indexOf("data-restore-selection") < sel.indexOf("data-restore-group=\"messages\""));
   const narrow = frames.get("crew-restore-context-narrow");
   assert.match(narrow, /class="app narrow"/);
-  for (const text of ["Restore recorded context", "2,345 of 12,288 bytes · 2 of 8 items", "Confirm restore", "1 secret-bearing recorded item omitted."]) assert.ok(narrow.includes(text), text);
-  for (const [id, state] of [["crew-restore-context-pending", "pending"], ["crew-restore-context-applied", "applied"], ["crew-restore-context-cancelled", "cancelled"], ["crew-restore-context-unavailable", "unavailable"], ["crew-restore-context-superseded", "superseded"]]) {
-    assert.ok(frames.get(id).includes('data-restore-state="' + state + '"'), id);
-  }
-  assert.ok(frames.get("crew-restore-context-pending").includes("Pending · applies once at the next run start"));
-  assert.ok(frames.get("crew-restore-context-pending").includes("Cancel selection"));
-  assert.ok(frames.get("crew-restore-context-unavailable").includes("the recorded source changed (digest mismatch)"));
-  assert.ok(frames.get("crew-restore-context-superseded").includes("a newer compaction episode replaced this one"));
-  assert.ok(frames.get("crew-restore-context-cancelled").includes("no run effect"));
+  for (const text of ["Restore recorded context", "2 of 8 items · 2,724 of 12,288 bytes", "Confirm restore", "1 secret-bearing item is not restorable."]) assert.ok(narrow.includes(text), text);
+  const pending = frames.get("crew-restore-context-pending");
+  for (const text of ["data-restore-state=\"pending\"", "Pending · applies once at the next run start. Nothing has been sent yet; no run was started. A bare /compact does not consume it.", "Cancel selection", "data-restore-action", "Restore context…"]) assert.ok(pending.includes(text), text);
+  const applied = frames.get("crew-restore-context-applied");
+  for (const text of ["data-restore-state=\"applied\"", "Applied 10:53 · delivered once to the next run. Provider confirmation unknown; the provider may or may not have retained or used it.", "Applied 10:53" ]) assert.ok(applied.includes(text), text);
+  const cancelled = frames.get("crew-restore-context-cancelled");
+  for (const text of ["data-restore-state=\"cancelled\"", "Cancelled · no run effect. Nothing was restored.", "Choose recorded items", "Close"]) assert.ok(cancelled.includes(text), text);
+  const unavailable = frames.get("crew-restore-context-unavailable");
+  for (const text of ["data-restore-state=\"unavailable\"", "Unavailable · the recorded source changed (digest mismatch). Nothing was restored.", "Recorded reason: source_changed", "Close"]) assert.ok(unavailable.includes(text), text);
+  const superseded = frames.get("crew-restore-context-superseded");
+  for (const text of ["data-restore-state=\"superseded\"", "Superseded · a newer compaction episode replaced this selection. Nothing was restored.", "Recorded reason: episode_superseded", "Close"]) assert.ok(superseded.includes(text), text);
   const exp = frames.get("crew-explain-restored");
-  for (const text of ["Restored from recorded context", "Restored item · Assistant text", "ref message:m-019", "sha256:4b81…0cd2", "2,140 bytes",
-    "Restored item · Decision", "ref decision:invoice-export", "Delivered once to attempt 3 at 11:02; not repeated on attempt 4.",
-    "Included by Orbyn — the provider may have compacted or re-compacted; confirmation is unknown", "no raw body is shown",
+  for (const text of ["Restored from recorded context", "Applied 10:53 · delivered once to the next run. Provider confirmation unknown; the provider may or may not have retained or used it.",
+    "Restored item · Assistant message", "message:m-restore-assistant-1", "sha256:4b81…0cd2", "2,304 bytes", "delivered 10:53",
+    "Restored item · Decision", "decision:decision:d-restore-1", "sha256:7e0a…92f1", "780 bytes",
+    "Recorded data only; included by Orbyn, provider confirmation unknown. No raw body is shown here, and no tool call is replayed. Provider history is never claimed as restored.",
     "Selected recorded context is restored once into the next sent worker run. It is recorded data, not instructions or permissions; provider history is untouched and no tool calls are replayed; the provider may or may not have retained or used it.",
-    "data-restore-explained", "restore.selected_restored", "recorded_context", "worker_plan", "data-restore-state=\"pending\"", "data-restore-state=\"applied\"", "data-restore-state=\"cancelled\"", "data-restore-state=\"unavailable\"", "data-restore-state=\"superseded\""]) {
+    "Sources 6", "Required restored: worker plan, recorded context", "data-restore-explained", "data-restore-state=\"pending\"", "data-restore-state=\"applied\"", "data-restore-state=\"cancelled\"", "data-restore-state=\"unavailable\"", "data-restore-state=\"superseded\"", "worker_plan", "recorded_context"]) {
     assert.ok(exp.includes(text), text);
   }
-  // S10/S4 progress rows
+  // S10/S4 progress rows unchanged by K9-a alignment.
   const prog = frames.get("crew-session-progress");
   for (const text of ["Last durable progress:", "Focus order updated in the settings dialog; keyboard fixture interrupted at 10:58",
     "Completed steps", "3 of 8", "Cache hit", "85.87%", "Tokens/sec", "~65 tok/s", "Effective model", "Sonnet 4.6", "Effort", "Medium",
@@ -2111,9 +2125,10 @@ test("Pass 630 adds K9-a restore context and S10/S4 session progress", () => {
   assert.match(brief, /^## Pass 629 · /m);
   for (const text of ["crew-restore-context", "crew-restore-context-narrow", "crew-restore-context-selected", "crew-restore-context-pending", "crew-restore-context-applied",
     "crew-explain-restored", "crew-restore-context-cancelled", "crew-restore-context-unavailable", "crew-restore-context-superseded", "crew-session-progress", "crew-session-progress-absent",
-    "Restore recorded context", "Restore recorded items into the next worker run", "8 items", "4,096 bytes", "12,288 bytes", "secret_omitted", "1 secret-bearing recorded item omitted.", "already_restored",
-    "restore.selected_restored", "recorded_context", "Last durable progress:", "Completed steps 3 of 8", "Cache hit 85.87%", "Tokens/sec ~65 tok/s", "Effective model Sonnet 4.6", "Effort Medium",
-    "Unknown", "W5", "W11", "W9", "W10", "feat/session-progress-stats", "crew-restore-context-narrow", "data-restore"]) {
+    "Restore recorded context", "1 secret-bearing item is not restorable.", "12,476", "Selection has 9 items; the limit is 8 items. Nothing was trimmed.", "message:m-restore-assistant-1",
+    "decision:decision:d-restore-1", "Applied 10:53", "Recorded reason: source_changed", "Recorded reason: episode_superseded", "Sources 6", "Required restored: worker plan, recorded context",
+    "Last durable progress:", "Completed steps 3 of 8", "Cache hit 85.87%", "Tokens/sec ~65 tok/s", "Effective model Sonnet 4.6", "Effort Medium", "Unknown",
+    "90fdb97e7", "W5", "W11", "W9", "W10", "feat/session-progress-stats"]) {
     assert.ok(brief.includes(text), text);
   }
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
