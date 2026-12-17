@@ -326,7 +326,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   check("Engineer Designs sections", sections.map(({ id }) => id));
   for (const { id, html: frame } of sections) {
     if (!expected.includes(id)) continue;
-    assert.match(frame, /<p>Pass 63[01234]\b/, id);
+    assert.match(frame, /<p>Pass 63[012345]\b/, id);
     assert.doesNotMatch(frame, /(?:Enable|Disable) for this project|Disable Futures|Keep enabled/i, id);
     if (["crew-futures-entry", "crew-futures-setup", "crew-futures-combine", "crew-futures-history"].includes(id)) {
       assert.match(frame, /Preview experiment/, id);
@@ -371,7 +371,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   assert.ok(toc, "Engineer Designs navigation is missing");
   check("Engineer Designs navigation", Array.from(toc.matchAll(/<a\b[^>]*\shref="#([^"]+)"/g), (m) => m[1]));
   const brief = read("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^## Futures .*Pass 63[01234]$/m);
+  assert.match(brief, /^## Futures .*Pass 63[012345]$/m);
   check("BRIEF.md interaction rows", tableIds(brief));
   check("ids.txt", read("briefs/engineering-design-match/ids.txt").split(/\r?\n/).map((id) => id.trim()));
 
@@ -392,7 +392,7 @@ test("Engineering gallery, navigation, brief and focused views use one current i
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
   for (const [id, frame] of frames) {
     assert.ok(brief.includes("engineer-designs.html#" + id + ")"), id);
-    assert.match(frame, /<p>Pass 63[01234] ·/);
+    assert.match(frame, /<p>Pass 63[012345] ·/);
     for (const [, dest] of frame.matchAll(/href="#([^"]+)"/g)) assert.ok(frames.has(dest), id + " → " + dest);
   }
   for (const artifact of ["engineer-designs-2", "engineering-phase-0", "crew-motion", "crew-designs"]) {
@@ -1552,7 +1552,7 @@ test("Pass 625 syncs direct composer attachments and Chief monitoring notice del
 
   // Brief, W3 note and inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (62[56789]|63[01234])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (62[56789]|63[012345])$/m);
   assert.match(brief, /^## Pass 625 · /m);
   assert.match(brief, /Pass 625 · Round-16 surfaces: direct composer attachments and Chief monitoring notice delivery/);
   assert.match(brief, /263 Engineering frames/);
@@ -1742,7 +1742,7 @@ test("Pass 626 syncs F5 plan restore-once, crash-loop held state, reusable Crew 
 
   // Brief (incl. landed rendering notes) + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (62[6789]|63[01234])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (62[6789]|63[012345])$/m);
   assert.match(brief, /^## Pass 626 · /m);
   assert.match(brief, /Pass 626 · Round-17 surfaces: F5 plan restore-once, crash-loop held state, reusable Crew workflows/);
   assert.match(brief, /277 Engineering frames/);
@@ -1834,7 +1834,7 @@ test("Pass 627 aligns held queued prompt under a held/crash-loop task and Pass 6
 
   // Brief + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (62[789]|63[01234])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (62[789]|63[012345])$/m);
   assert.match(brief, /^## Pass 627 · Round-18 held queued prompt under a held\/crash-loop task$/m);
   assert.match(brief, /279 Engineering frames/);
   assert.match(brief, /2 frames are new and 2 are updated/);
@@ -1925,7 +1925,7 @@ test("Pass 628 adds usage per-account breakdown and Accounts section in overview
 
   // Brief + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (62[89]|63[01234])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (62[89]|63[012345])$/m);
   assert.match(brief, /^## Pass 628 · Round-19 usage per-account breakdown$/m);
   assert.match(brief, /281 Engineering frames/);
   assert.match(brief, /2 frames are new and 2 are updated/);
@@ -2020,7 +2020,7 @@ test("Pass 629 adds Plan E skill inventory, attempt comparison, selection basis 
 
   // Brief + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (629|63[01234])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (629|63[012345])$/m);
   assert.match(brief, /^## Pass 629 · Round-20 Plan E surfaces \(K5-a, K7-a, K3-a, compaction counts\)$/m);
   assert.match(brief, /287 Engineering frames/);
   assert.match(brief, /6 frames are new and 1 is updated/);
@@ -2134,7 +2134,7 @@ test("Pass 630 adds K9-a restore context and S10/S4 session progress", () => {
   for (const id of ["crew-context", "crew-compaction", "crew-skill-inventory", "usage-accounts", "crew-workflows-list"]) assert.ok(frames.has(id), id);
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (63[01234])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (63[012345])$/m);
   assert.match(brief, /^## Pass 630 · Round-21 K9-a Restore context \+ S10\/S4 session progress$/m);
   assert.match(brief, /(300|309) Engineering frames/);
   assert.match(brief, /13 frames are new and 4 are updated/);
@@ -2236,7 +2236,7 @@ test("Pass 631 adds Round-22 audit coverage: Config ownership, composer controls
   for (const text of ["Check failed", "Failed to load", "Couldn’t check voice readiness.", "Retry", "Unavailable", "Model name", "—"]) assert.ok(failed.includes(text), text);
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (63[1234])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (63[12345])$/m);
   assert.match(brief, /^## Pass 631 · Round-22 design sync audit \+ landed gaps \(composer controls, Config ownership, Plugins hub\/Streaming Voice\)$/m);
   assert.match(brief, /313 Engineering frames/);
   assert.match(brief, /13 frames are new and 9 updated/);
@@ -2363,7 +2363,7 @@ test("Pass 632 closes Round-23 audit gaps and design-aheads Round-23 slices", ()
   assert.ok(frames.get("provider-models-capabilities-narrow").includes("pw-table-wrap"));
   assert.ok(frames.get("provider-models-capabilities-narrow").includes("no page sideways scroll and no stacked cards"));
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (632|633|634)$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (632|633|634|635)$/m);
   assert.match(brief, /^## Pass 632 · Round-23 design-sync gaps/m);
   assert.match(brief, /342 Engineering frames/);
   assert.match(brief, /29 frames are new and 76 existing frames are updated/);
@@ -2437,7 +2437,7 @@ test("Pass 633 adds G11 completion honesty, plugin details, K9 facts, R2 copy an
   for (const text of ["Composer · t-interrupted", "crew-tseg", "voice-composer-btn", "Talk to Chief of Staff (Option+Space)", "Chief of Staff with Project Crew delegation", "Ask before changes", "Recovery is manual", "no Resume button"]) assert.ok(crash.includes(text), text);
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (633|634)$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (633|634|635)$/m);
   assert.match(brief, /^## Pass 633 · Round-24 design/m);
   assert.match(brief, /363 Engineering frames/);
   assert.match(brief, /21 frames are new and 2 existing frames are updated/);
@@ -2507,14 +2507,14 @@ test("Pass 634 adds provider Permissions & MCP, R16 failed start, plugins overvi
   assert.ok(!detailErr.includes("Plugin not found"));
 
   const g11p2 = frames.get("crew-explain-delegated-work");
-  for (const text of ["Delegated work status", "Crew board", "data-source-kind=\"delegated_work\"", "delegated_work trust=\"data\"", "running_workers=1", "waiting_workers=1", "open_tasks=1", "awaiting_verification=1", "blocked_tasks=4", "ready_tasks=1", "running_jobs=0", "queued_direct_messages=0", "may change while work runs", "does not prove the model used it", "crew.delegated_work.shown", "latest valid crew.delegated_work run-end marker at attach time", "the referenced marker must exist with the same state (lineage)", "a newer marker written at run end never invalidates the delivered row", "matches the service-written shown event for this attempt", "spoofed/old-run/forged shown or wrong/missing referenced marker", "bare /compact", "W11 confirms no dedicated Explain mapping/row this round", "data-source-kind=\"delegated_work\""]) assert.ok(g11p2.includes(text), text);
+  for (const text of ["Delegated work status", "Crew board", "data-kind=\"delegated_work\"", "data-delegated-work-state=\"work_remaining\"", "data-delegated-work-counts", "Included by Orbyn", "may change while work runs", "does not prove the model used it", "crew.delegated_work.shown", "latest valid crew.delegated_work run-end marker at attach time", "the referenced marker must exist with the same state (lineage)", "a newer marker written at run end never invalidates the delivered row", "matches the service-written shown event for this attempt", "spoofed/old-run/wrong/missing referenced marker", "bare /compact", "one per qualifying run"]) assert.ok(g11p2.includes(text), text);
   assert.ok(!g11p2.includes("data-direct-failure"));
   assert.ok(!g11p2.includes("must still be the latest marker"));
   assert.ok(!g11p2.includes("latest service-written shown event"));
   assert.ok(!g11p2.includes("QA probe pending"));
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass 634$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (634|635)$/m);
   assert.match(brief, /^## Pass 634 · Round-25 design/m);
   assert.match(brief, /372 Engineering frames/);
   assert.match(brief, /9 frames are new and 9 existing frames are updated/);
@@ -2524,4 +2524,33 @@ test("Pass 634 adds provider Permissions & MCP, R16 failed start, plugins overvi
   assert.equal(ids.length, 372);
   for (const id of ["provider-mcp-permissions", "provider-mcp-permissions-claude", "provider-mcp-permissions-locked", "provider-mcp-permissions-unknown", "provider-mcp-permissions-absent", "provider-mcp-permissions-empty", "provider-mcp-permissions-narrow", "crew-direct-failed-start", "crew-explain-delegated-work"]) assert.ok(ids.includes(id), id);
   for (const id of ["provider-claude", "provider-pi", "provider-behavior", "provider-behavior-stale", "provider-behavior-variant", "provider-antigravity-behavior", "provider-role-defaults", "plugins-hub-error", "plugins-detail-error", "plugins-browser", "crew-attachment-declined"]) assert.ok(frames.has(id), id);
+});
+
+
+test("Pass 635 amends G11 dedicated Explain row and records K9/R16 no-visual changes", () => {
+  const g11 = frames.get("crew-explain-delegated-work");
+  for (const text of ["Delegated work status", "Crew board · 192 bytes · included", "sha256:7c4e…a91b", 'data-kind="delegated_work"', 'data-delegated-work-state="work_remaining"', 'data-delegated-work-counts="{&quot;running_workers&quot;:1,', "Included by Orbyn", "Recorded 2026-12-17T10:53:00+11:00: state work_remaining; running workers 1, waiting workers 1, open tasks 1, awaiting verification 1, blocked tasks 4, ready tasks 1, running jobs 0, queued messages 0. Counts may change while work runs; does not prove the model used it. Data only; starts no work.", 'data-delegated-work-state="unknown"', 'data-delegated-work-reason="data_incomplete"', "Recorded 2026-12-17T10:53:00+11:00: state unknown (data_incomplete); running workers 200, waiting workers 0, open tasks 0, awaiting verification 0, blocked tasks 0, ready tasks 0, running jobs 0, queued messages 0. Counts may change while work runs; does not prove the model used it. Data only; starts no work. Counts may be incomplete.", "deterministic fallback", "crew-explain-delegated-work", "w-build", "orbyn_context", "provider", "raw fallback", "crew.delegated_work.shown", "latest valid crew.delegated_work run-end marker at attach time", "the referenced marker must exist with the same state (lineage)", "a newer marker written at run end never invalidates the delivered row", "matches the service-written shown event for this attempt", "one per qualifying run", "No data-delegated-work-row hook", "W11 branch feat/k9-a11y-and-g11-explain", "PR/head + captures pending", "0 new / 1 updated", "372 frames"]) assert.ok(g11.includes(text), text);
+  assert.ok(!g11.includes('data-delegated-work-row="dedicated"'));
+  assert.ok(!g11.includes("ctx-row"));
+  assert.ok(!g11.includes("Evidence level Included by Orbyn"));
+  assert.ok(g11.includes("complete/none"));
+  for (const id of ["crew-restore-context", "crew-restore-context-pending", "crew-restore-context-cancelled", "crew-restore-context-applied", "crew-plan-restore-explain"]) {
+    const f = frames.get(id);
+    assert.ok(!f.includes("data-restore-announcement"), id + " no a11y frame annotation");
+    assert.ok(!f.includes('aria-live="polite" data-restore'), id + " no live-region frame annotation");
+  }
+  const r16 = frames.get("crew-direct-failed-start");
+  for (const text of ["Not started · The message was not dispatched: The bot session could not be reached.", 'data-status="declined" data-direct-failure="not-started"', "Delivery uncertain · The bot session did not confirm the run.", 'data-status="uncertain"', "Local composer · same declined POST", "Retry"]) assert.ok(r16.includes(text), text);
+  assert.ok(!r16.includes("reason_code"));
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /^# Orbyn Engineering · Pass 635$/m);
+  assert.match(brief, /^## Pass 635 · Round-26 design/m);
+  assert.match(brief, /372 Engineering frames/);
+  assert.match(brief, /0 frames are new and 1 existing frame is updated/);
+  assert.match(brief, /^## Pass 634 · /m);
+  for (const text of ["crew-explain-delegated-work", "kind: delegated_work", "delegatedWorkEvidence.ts", "data-delegated-work-state", "data-delegated-work-counts", "deterministic fallback", "w-build", "K9 dialog a11y", "aria-describedby", "aria-expanded", "aria-live", "no frame or frame-note", "DirectBotMessage.reason_code", "not_dispatched", "run_unconfirmed", "removed_before_start", "wire/model-only", "R16 distinct failed-start backend state", "designs-pass635-addendum.md", "Narrow coverage follow-up", "plugins", "account-sync", "7 QA follow-up gaps", "W11", "W10", "QA"]) assert.ok(brief.includes(text), text);
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  assert.equal(ids.length, 372);
+  assert.equal(ids.filter((id) => id === "crew-explain-delegated-work").length, 1);
+  assert.ok(!ids.includes("crew-explain-delegated-work-narrow"));
 });

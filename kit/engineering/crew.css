@@ -678,6 +678,20 @@
 .app .crew-timeline b{font-size:11.5px;font-weight:500;overflow-wrap:anywhere}
 .app .crew-timeline small{color:var(--sub);font-size:11px;overflow-wrap:anywhere}
 .app .crew-explain-note{color:var(--sub);font-size:12px;line-height:1.5;margin:6px 0;overflow-wrap:anywhere}
+.app .crew-explain-rows{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:6px;min-width:0}
+.app .crew-explain-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line);min-width:0}
+.app .crew-explain-row:first-child{border-top:0}
+.app .crew-explain-row-main{display:flex;flex-direction:column;gap:2px;min-width:0}
+.app .crew-explain-row-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0}
+.app .crew-explain-row-head b{font-size:12px;font-weight:500;overflow-wrap:anywhere}
+.app .crew-explain-row-main small{color:var(--sub);font-size:11px;overflow-wrap:anywhere}
+.app .crew-explain-digest{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10px;color:var(--sub);background:var(--raise);border-radius:4px;padding:0 4px;white-space:nowrap}
+.app .crew-explain-pill{display:inline-flex;align-items:center;flex:none;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:600;border:1px solid var(--line);background:var(--raise);color:var(--sub);white-space:nowrap}
+.app .crew-explain-pill.good{color:var(--good);background:var(--addition);border-color:transparent}
+.app .crew-explain-pill.info{color:var(--blue);border-color:transparent}
+.app .crew-explain-pill.wait{color:var(--wait);border-color:var(--wait)}
+.app .crew-explain-pill.bad{color:var(--bad);background:var(--removal);border-color:transparent}
+.app .crew-explain-pill.muted{color:var(--sub)}
 .app .crew-explain-card{border:1px solid var(--line);border-radius:10px;background:var(--side);padding:9px 11px;margin:8px 0;font-size:12.5px;line-height:1.45;overflow-wrap:anywhere}
 .app .crew-explain-card > b{display:block;font-size:13px;font-weight:600}
 .app .crew-explain-card > small{display:block;color:var(--sub);font-size:11.5px;margin-top:2px;line-height:1.45}
