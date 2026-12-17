@@ -2284,7 +2284,7 @@ test("Pass 632 closes Round-23 audit gaps and design-aheads Round-23 slices", ()
   const hubLoading = frames.get("plugins-hub-loading");
   for (const text of ["Plugins hub · loading", "Loading plugins", "Refresh", "Add plugin", "Reading built-in, beta and installed plugins"]) assert.ok(hubLoading.includes(text), text);
   const hubError = frames.get("plugins-hub-error");
-  for (const text of ["Plugins hub · error", "Couldn't load plugins. The plugin service did not answer.", "Retry", "Plugins unavailable"]) assert.ok(hubError.includes(text), text);
+  for (const text of ["Plugins hub · error", "Couldn't load plugins. The plugin service did not answer.", "Retry", "plugins-tab-count"]) assert.ok(hubError.includes(text), text);
   const hubEmpty = frames.get("plugins-hub-empty");
   for (const text of ["No matching plugins", "Try clearing your search filter or switching plugin groups.", "No plugins are available in this group.", "No installed extensions", "Configure MCP servers, connectors, or provider plugins using the links above."]) assert.ok(hubEmpty.includes(text), text);
   const add = frames.get("plugins-add-dialog");
@@ -2487,18 +2487,24 @@ test("Pass 634 adds provider Permissions & MCP, R16 failed start, plugins overvi
   assert.match(frames.get("provider-mcp-permissions-narrow"), /class="app narrow"/);
 
   const r16 = frames.get("crew-direct-failed-start");
-  for (const text of ["Not started", "Not started · The message was not dispatched: The bot session could not be reached.", "data-status=\"declined\" data-direct-failure=\"not-started\"", "Delivery uncertain · The bot session did not confirm the run.", "data-status=\"uncertain\"", "Uncertain", "Declined · The project worktree could not be created.", "Local composer · same declined POST", "Local composer · same uncertain ack", "Retry", "Send again", "same client id", "fresh client id", "no heuristic matching", "no new enum", "crew-attachment-declined", "crew-direct-attachment-error", "Attachments on this message · metadata only", "crew-direct-failed-start"]) assert.ok(r16.includes(text), text);
+  for (const text of ["t-approval · U2 · Builder · newest first", "Not started", "data-status=\"declined\" data-direct-failure=\"not-started\"", "Send · The message was not dispatched: The bot session could not be reached.", "Not started · The message was not dispatched: The bot session could not be reached.", "keyboard-focus.png", "18 KB", "focus-trace.log", "2 KB", "data-status=\"uncertain\"", "Uncertain", "Send</span>", "keyboard-spec.png", "9 KB", "Delivery uncertain · The bot session did not confirm the run.", "Local composer · same declined POST", "Retry", "same client id", "data-direct-failure=\"not-started\" role=\"listitem\"", "no buttons", "Acquire/start failure before launch", "no heuristic matching", "crew-attachment-declined", "crew-direct-attachment-error", "Removed before it started.", "W11 landed head aa33033ea", "Draft PR #3566", "QA probe pending"]) assert.ok(r16.includes(text), text);
   assert.ok(r16.includes('data-status="uncertain" role="listitem"'));
   assert.ok(!r16.includes('data-status="uncertain" data-direct-failure'));
-  assert.ok(r16.includes("Removed before it started."));
+  assert.ok(!r16.includes("Send again"));
+  assert.ok(!r16.includes("Local composer · same uncertain ack"));
+  assert.ok(!r16.includes("Declined · The project worktree could not be created."));
+  assert.ok(!r16.includes("Attachments on this message · metadata only"));
 
   const hubErr = frames.get("plugins-hub-error");
-  for (const text of ["data-plugins-error=\"overview\"", "Couldn't load plugins. The plugin service did not answer.", "Retry", "plugins-overview-error", "plugins_unavailable"]) assert.ok(hubErr.includes(text), text);
+  for (const text of ["data-plugins-error=\"overview\"", "Couldn't load plugins. The plugin service did not answer.", "Retry", "plugins-overview-error", "plugins_unavailable", "All <span class=\"plugins-tab-count\">0</span>", "Built-in <span class=\"plugins-tab-count\">0</span>", "Beta <span class=\"plugins-tab-count\">0</span>", "Installed <span class=\"plugins-tab-count\">0</span>", "W11 landed head aa33033ea"]) assert.ok(hubErr.includes(text), text);
+  assert.ok(!hubErr.includes("Plugins unavailable"));
+  assert.ok(!hubErr.includes("No matching plugins"));
   assert.ok(!hubErr.includes("illustrative"));
   const detailErr = frames.get("plugins-detail-error");
   for (const text of ["data-plugins-error=\"detail\"", "Couldn't load plugins. The plugin service did not answer.", "Retry", "aria-disabled=\"true\"", "data-disabled=\"true\"", "plugins-overview-error", "Snap Shot desktop capture requires the Orbyn desktop app"]) assert.ok(detailErr.includes(text), text);
   assert.ok(!detailErr.includes("illustrative"));
   assert.ok(!detailErr.includes("Couldn’t load plugins. The plugin overview is unavailable."));
+  assert.ok(!detailErr.includes("Plugin not found"));
 
   const g11p2 = frames.get("crew-explain-delegated-work");
   for (const text of ["Delegated work status", "Crew board", "data-source-kind=\"delegated_work\"", "delegated_work trust=\"data\"", "running_workers=1", "waiting_workers=1", "open_tasks=1", "awaiting_verification=1", "blocked_tasks=4", "ready_tasks=1", "running_jobs=0", "queued_direct_messages=0", "may change while work runs", "does not prove the model used it", "crew.delegated_work.shown", "spoofed/old-run/forged shown", "bare /compact", "W11 confirms no dedicated Explain mapping/row this round", "data-source-kind=\"delegated_work\""]) assert.ok(g11p2.includes(text), text);
