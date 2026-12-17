@@ -2710,7 +2710,7 @@ test("Pass 638 aligns readiness/repair/update + usage-billing frames to app 1362
   assert.match(brief, /6 frames are new and 4 existing frames are updated/);
   assert.match(brief, /^## Pass 637 · Round-28 design/m);
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 429);
+  assert.equal(ids.length, 435);
   for (const id of newIds) assert.ok(ids.includes(id), "id: "+id);
 });
 
@@ -2746,7 +2746,7 @@ test("Pass 639 aligns Maintenance no-channel UI + R32 billing partial-read/label
   assert.match(brief, /6 existing frames are updated/);
   assert.match(brief, /^## Pass 638 · Round-31 design verification/m);
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 429);
+  assert.equal(ids.length, 435);
   for (const id of ["update-unavailable","update-unavailable-narrow","usage-billing","usage-billing-narrow","usage-overview","usage-overview-narrow"]) assert.ok(ids.includes(id), "id: "+id);
 });
 
@@ -2811,13 +2811,13 @@ test("Pass 641 adds Crew execution policy, Chief wake ceiling, legacy and unknow
   assert.ok(css.includes("@container(max-width:520px)"));
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass 641$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (641|642)$/m);
   assert.match(brief, /^## Pass 641 · Round-33 Crew execution policy and wake ceiling settings$/m);
   assert.match(brief, /6 new frames; 2 existing frames updated; earlier ids stay stable\. 429 Engineering frames/);
   assert.match(brief, /60 pass \/ 0 fail/);
   assert.match(brief, /^## Pass 639 · Round-32 design alignment/m);
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 429);
+  assert.equal(ids.length, 435);
   for (const id of newIds) assert.ok(ids.includes(id), "id: "+id);
 });
 test("Pass 640 aligns Repair provider header Recheck from Round-33 web-preview click-through", () => {
@@ -2834,13 +2834,101 @@ test("Pass 640 aligns Repair provider header Recheck from Round-33 web-preview c
   const upd = frames.get("update-unavailable");
   for (const t of ["Updates aren't set up for this build.","This build has no update channel.","0.1.0 · not checked yet","Check for updates",'data-update-state="unavailable"','data-update-note="no-channel"','data-update-track="unavailable"',"On; with no update channel no check runs and no update is offered."]) assert.ok(upd.includes(t), "update: " + t);
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass 641$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (641|642)$/m);
   assert.match(brief, /^## Pass 640 · Round-33 UI click-through alignment/m);
   assert.match(brief, /423 Engineering frames/);
   assert.match(brief, /4 existing frames/);
   assert.match(brief, /evidence\/round33-ui-clickthrough\.md/);
   assert.match(brief, /^## Pass 639 · Round-32 design alignment/m);
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 429);
+  assert.equal(ids.length, 435);
   for (const id of ["provider-deepseek-repair","provider-deepseek-repair-narrow","provider-deepseek-repair-dialog","provider-deepseek-repair-dialog-narrow"]) assert.ok(ids.includes(id), "id: " + id);
+});
+
+test("Pass 642 adds Crew run status, precise stop reasons, finite/continuous and fail-safe states", () => {
+  const newIds = ["crew-run-limit-paused","crew-run-policy-finite-fallback","crew-run-stop-confirm","crew-run-stop-confirm-narrow","crew-session-progress-continuous","crew-session-progress-stopped"];
+  for (const id of newIds) assert.ok(frames.has(id), id);
+
+  const limit = frames.get("crew-run-limit-paused");
+  for (const t of ["Paused","Stopped · turn budget","Finite · 20 turns","Builder reached the 20-turn budget for this task.","Current step","Add the focus trap to the settings dialog","Last durable progress","12 of 20 audit rows written · recorded 11:56","Turns","20 of 20","effective window (turns_used + step_count − 1); pauses at step 21","Cumulative usage","5,800,000 tokens","Context","51%","Last activity","10:43","No silent re-run. The goal stays Active.","The saved turn limit (20 turns) is preserved.","Continue U2 resets this task’s turn window (turns_used) and gives another 20-turn window explicitly.","data-projection=\"policy-turn-budget-stop-label\"","Continue U2","Stop","Review changes"]) assert.ok(limit.includes(t), "limit: "+t);
+  assert.ok(!limit.includes("Paused · Turn limit reached"));
+  assert.ok(!limit.includes("after the current step"));
+  assert.ok(!limit.includes("Verified ·"));
+
+  const fallback = frames.get("crew-run-policy-finite-fallback");
+  for (const t of ["Running as Finite fallback","This build doesn’t recognize this project’s saved execution policy (version 2). The saved policy is kept. Update Orbyn to use it.","Open app updates","Saved policy version 2 is preserved; no control here rewrites it to Finite.","Paused","Stopped · turn budget","Paused at the 20-turn budget while running as Finite fallback.","Turns","20 of 20","Finite fallback · 20 turns","Stop and Continue stay usable.","Continue U2 resets this task’s turn window (turns_used) and starts another 20-turn window explicitly","the goal stays Active","the saved policy stays version 2","data-projection=\"policy-turn-budget-stop-label\"","Continue U2","Stop","Review changes"]) assert.ok(fallback.includes(t), "fallback: "+t);
+  assert.ok(!fallback.includes("Switch to Finite") && !fallback.includes("Rewrite policy") && !fallback.includes("Save policy"));
+
+  const stop = frames.get("crew-run-stop-confirm");
+  for (const t of ["Running · Continuous","No turn limit","Stop always available","Keep working is the focused/default action.","Stop is always available; Escape or Cancel returns without stopping","Stop this task?","Stop ends the active run; recorded changes, checks and receipts are kept. Queued messages, if any, stay editable.","Read projection: policy, effective turn window and stop labels are design-ahead","Keep working","Stop task","role=\"dialog\"","aria-modal=\"true\"","aria-label=\"Stop this task?\"","No stop reason is recorded while running."]) assert.ok(stop.includes(t), "stop: "+t);
+  assert.ok(stop.includes('<button type="button" class="primary">Keep working</button><button type="button" class="danger">Stop task</button>'));
+  assert.ok(stop.indexOf("Keep working") < stop.indexOf("Stop task"));
+
+  const stopNarrow = frames.get("crew-run-stop-confirm-narrow");
+  assert.match(stopNarrow, /class="app narrow"/);
+  for (const t of ["Stop this task?","Keep working","Stop task","Stop ends the active run; recorded changes, checks and receipts are kept.","aria-modal=\"true\"","Escape or Cancel returns without stopping"]) assert.ok(stopNarrow.includes(t), "stop narrow: "+t);
+
+  const cont = frames.get("crew-session-progress-continuous");
+  for (const t of ["data-session-progress=\"present\"","data-execution-policy=\"continuous\"","Policy:","Continuous","No turn limit","saved turn limit 20 kept for a switch back to Finite","design-ahead read projection","Current step:","Add the focus trap to the settings dialog","Last activity 10:43","Context 51%","Cumulative usage 5,800,000 tokens","never parent or attempt totals","No stop reason is recorded while running","Stop U2","Running continuously · 2 working"]) assert.ok(cont.includes(t), "continuous: "+t);
+
+  const stopped = frames.get("crew-session-progress-stopped");
+  for (const t of ["data-session-progress=\"stopped\"","data-execution-policy=\"finite\"","Paused","Stopped · turn budget","Policy:","Finite · 20 turns","design-ahead read projection","Stop label:","Turns","20 of 20 effective window (turns_used + step_count − 1; pauses at step 21)","Current step:","Last durable progress:","Last activity 10:43","Context 51%","Cumulative usage 5,800,000 tokens","Continue U2 resets this task’s turn window (turns_used)","Continue U2 is offered only when this session is eligible","Continue U2","Review changes","No automatic replacement attempt is started.","Stopped · Stopped by you","after reload not distinguishable without a closed cause","Running as Finite fallback","Paused · Builder paused at the turn budget · goal stays Active"]) assert.ok(stopped.includes(t), "stopped: "+t);
+
+  const prog = frames.get("crew-session-progress");
+  for (const t of ["data-execution-policy=\"finite\"","Policy:","Finite · 20 turns","design-ahead read projection","Current step:","Add the focus trap to the settings dialog","Last activity 10:43","Context 51%","Cumulative usage 5,800,000 tokens","Saved turn limit 20"]) assert.ok(prog.includes(t), "progress: "+t);
+  assert.ok(!prog.includes("Context 34%"));
+  const held = frames.get("crew-session-progress-held");
+  for (const t of ["Policy:","Finite · 20 turns","Held reason:","Restart interrupted","restart_interrupted","paused_for_owner","retry_exhausted","Context Unknown","Cumulative usage Unknown","Held · Builder needs person"]) assert.ok(held.includes(t), "held: "+t);
+  const absent = frames.get("crew-session-progress-absent");
+  for (const t of ["Policy:","Finite · 20 turns","Current step:","Context Unknown","Cumulative usage Unknown"]) assert.ok(absent.includes(t), "absent: "+t);
+  const zero = frames.get("crew-session-progress-zero");
+  for (const t of ["data-execution-policy=\"finite\"","Policy:","Finite · 20 turns","Current step:","Context Unknown","Cumulative usage Unknown"]) assert.ok(zero.includes(t), "zero: "+t);
+  const progNarrow = frames.get("crew-session-progress-narrow");
+  assert.match(progNarrow, /class="app narrow"/);
+  for (const t of ["Policy:","Finite · 20 turns","Current step:","Context 51%","Cumulative usage 5,800,000 tokens"]) assert.ok(progNarrow.includes(t), "narrow: "+t);
+
+  const collapsed = frames.get("crew-todos-collapsed");
+  for (const t of ["data-execution-policy=\"continuous\"","Continuous","No stop reason while running","Stop U2","To-dos"]) assert.ok(collapsed.includes(t), "todos collapsed: "+t);
+  const expanded = frames.get("crew-todos-expanded");
+  for (const t of ["data-execution-policy=\"finite\"","Finite · 20 turns","Paused","Stopped · turn budget","Turns 20 of 20 effective window","Continue U2","Stop U2","Paused at the turn budget (Stopped · turn budget; effective window 20 of 20, pauses at step 21)","data-projection=\"policy-turn-budget-stop-label\""]) assert.ok(expanded.includes(t), "todos expanded: "+t);
+
+  const direct = frames.get("crew-direct-stopped");
+  for (const t of ["Stopped · Changes kept","Stop label: Stopped · Stopped by you","after reload a bare Stopped is not distinguishable without a closed cause","Stop ended the active run; recorded changes, checks and receipts are kept","Policy:","Continuous, no turn limit","design-ahead read projection","Last activity","10:43","Context 51%","Cumulative usage 5,800,000 tokens","Replacement attempts are never used automatically."]) assert.ok(direct.includes(t), "direct stopped: "+t);
+  assert.ok(!direct.includes("Parked"));
+
+  const cancelled = frames.get("crew-cancelled");
+  for (const t of ["Stopped · Changes kept","Stop label:","Stopped · Stopped by you","Stop ended the active run; recorded changes, checks and receipts are kept","Policy:","Continuous · no turn limit","Review changes","View checks","Nothing is marked verified.","Last activity","10:43"]) assert.ok(cancelled.includes(t), "cancelled: "+t);
+
+  const activity = frames.get("crew-activity");
+  for (const t of ["Proof · settings.ts","3 checks passed · current head a41c9e2 · Fresh · 1 reviewer lane","Proof · docs","Stale · docs check covers a41a0; current head e7d03bb","Incomplete local report","Builder interrupted before checks finished; saved on this device","Builder paused at the turn limit","Paused · Stopped · turn budget · Finite · 20 turns · Goal stays Active · No automatic re-run","Builder running as Finite fallback","Saved policy version 2 not supported · Saved policy kept","Builder stopped","Stopped · Stopped by you · Stop ended the active run · recorded changes, checks and receipts kept","Paused after a provider disconnect"]) assert.ok(activity.includes(t), "activity: "+t);
+
+  const briefing = frames.get("crew-return-briefing");
+  for (const t of ["Verified outcomes","3 checks passed · current head a41c9e2 · Fresh","Stale receipt","1 docs check covers a41a0; current head e7d03bb","Incomplete local report","Builder interrupted before checks finished; saved on this device","Unresolved blockers","1 permission request · 1 turn-budget paused · 1 Finite fallback","Paused checkpoints","Routine chain paused · Builder restart interrupted · turn-budget paused has an explicit Continue","Discovered regressions","None observed"]) assert.ok(briefing.includes(t), "briefing: "+t);
+
+  const crewGallery = readDesign("artifacts/crew-designs.html");
+  const engGallery = readDesign("artifacts/engineer-designs.html");
+  const motionGallery = readDesign("artifacts/crew-motion.html");
+  for (const id of newIds) assert.ok(crewGallery.includes('id="' + id + '"'), "crew gallery: "+id);
+  for (const id of ["crew-run-limit-paused","crew-run-policy-finite-fallback","crew-run-stop-confirm","crew-run-stop-confirm-narrow"]) {
+    assert.ok(engGallery.includes('id="' + id + '"'), "engineering gallery: "+id);
+    assert.ok(motionGallery.includes('id="' + id + '"'), "motion gallery: "+id);
+  }
+  assert.match(motionGallery, /<p>Pass 642 · /);
+  assert.doesNotMatch(motionGallery, /<p>Pass 643 · /);
+  const css = readDesign("kit/engineering/crew.css");
+  for (const c of [".app .run-state-card",".app .run-stop-dialog",".app .todo-policy",".app .worker-policy"]) assert.ok(css.includes(c), c);
+
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /^# Orbyn Engineering · Pass 642$/m);
+  assert.match(brief, /^## Pass 642 · Round-35 Crew run status, precise stop reasons and fail-safe states$/m);
+  assert.match(brief, /6 new frames; 11 existing frames updated; earlier ids stay stable\. 435 Engineering frames/);
+  assert.match(brief, /61 pass \/ 0 fail/);
+  assert.match(brief, /^## Pass 641 · Round-33 Crew execution policy and wake ceiling settings/m);
+  assert.match(brief, /^## Pass 640 · Round-33 UI click-through alignment/m);
+  assert.doesNotMatch(brief, /Pass 644/);
+  assert.match(brief, /Pass 643/);
+  assert.match(brief, /captions stay \*\*Pass 642\*\*/);
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  assert.equal(ids.length, 435);
+  for (const id of newIds) assert.ok(ids.includes(id), "id: "+id);
 });

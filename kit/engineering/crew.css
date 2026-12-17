@@ -938,3 +938,46 @@
   .app .provider-dialog-foot{flex-wrap:wrap}
   .app .provider-dialog-foot button{flex:1 1 140px}
 }
+
+
+/* Pass 642 — Crew run status, precise stop reasons, finite/continuous and fallback states */
+.app .worker-policy,.app .worker-readings{margin:4px 0 5px;font-size:12px;line-height:1.45;color:var(--ink);overflow-wrap:anywhere}
+.app .worker-policy .chip,.app .worker-readings .chip{white-space:normal}
+.app .worker-readings small{display:block;color:var(--sub);font-size:11px;line-height:1.4;margin-top:2px}
+.app .todo-policy{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 6px;font-size:11.5px;color:var(--sub);line-height:1.4}
+.app .todo-policy .pill.sm{font-size:10.5px}
+.app .todo-reason b{color:var(--ink);font-weight:600}
+.app .run-state-card{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:11px 12px;margin:10px 0;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}
+.app .run-state-head{display:flex;flex-wrap:wrap;align-items:center;gap:5px 7px}
+.app .run-state-head .pill{font-size:11px;padding:1px 8px}
+.app .run-state-lead{margin:0;font-size:13px;line-height:1.45}
+.app .run-state-card > p{margin:0;font-size:12px;line-height:1.45;color:var(--ink)}
+.app .run-state-card .provider-sub{font-size:11.5px;margin:0}
+.app .run-state-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0}
+.app .run-state-grid > div{min-width:0}
+.app .run-state-grid small{display:block;color:var(--sub);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:1px}
+.app .run-state-grid b{display:block;font-size:12px;font-weight:550;line-height:1.4;overflow-wrap:anywhere}
+.app .run-state-grid b + small{text-transform:none;letter-spacing:0;margin-top:2px}
+.app .run-state-note{font-size:11.5px;line-height:1.45;color:var(--sub);margin:0}
+.app .run-state-card .controls{margin-top:2px;gap:6px}
+.app .run-state-card .controls button,.app .run-state-card .controls a{min-height:28px;padding:4px 9px;border:1px solid var(--line);border-radius:8px;background:var(--main);color:var(--ink);font-size:11.5px;text-decoration:none}
+.app .run-state-card .controls .primary{background:var(--button);color:var(--button-ink);border-color:transparent}
+.app .run-stop-dialog{width:min(500px,100%)}
+.app .run-stop-dialog .provider-dialog-head h3{font-size:14px}
+.app .run-stop-dialog p{margin:0;font-size:12.5px;line-height:1.5}
+.app .run-stop-dialog .provider-dialog-foot{margin-top:4px}
+@container(max-width:520px){
+  .app .worker-policy,.app .worker-readings{font-size:11.5px}
+  .app .todo-policy{padding:0 2px}
+  .app .run-state-card{padding:9px 10px}
+  .app .run-state-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .app .run-state-head{gap:4px 6px}
+  .app .run-stop-dialog{width:calc(100vw - 20px);max-width:calc(100vw - 20px)}
+  .app .run-stop-dialog .provider-dialog-foot button{flex:1 1 160px}
+}
+@media (max-width:560px){
+  .app .run-state-grid{grid-template-columns:1fr 1fr}
+}
+/* Pass 642 — keep the danger label readable when the theme's --bad is a light red */
+.app[data-th="dark"] .run-stop-dialog button.danger,
+.app[data-th="dim"] .run-stop-dialog button.danger{color:var(--main)}

@@ -35,6 +35,10 @@ crew-quota
 crew-stop
 crew-cancelled
 crew-verified
+crew-run-limit-paused
+crew-run-policy-finite-fallback
+crew-run-stop-confirm
+crew-run-stop-confirm-narrow
 crew-team-offline
 crew-team-disconnected
 panel-crew
@@ -314,6 +318,8 @@ crew-restore-context-cancelled
 crew-restore-context-unavailable
 crew-restore-context-superseded
 crew-session-progress
+crew-session-progress-continuous
+crew-session-progress-stopped
 crew-session-progress-held
 crew-session-progress-absent
 crew-session-progress-narrow
