@@ -88,6 +88,12 @@ crew-setup-needs-choice
 crew-settings-needs-choice
 crew-setup-unsupported
 crew-settings-unsupported
+crew-settings-execution-finite
+crew-settings-execution-continuous
+crew-settings-execution-continuous-confirm
+crew-settings-execution-legacy
+crew-settings-execution-unknown
+crew-settings-execution-narrow
 crew-setup-readiness
 crew-setup-readiness-recheck
 crew-setup-readiness-narrow

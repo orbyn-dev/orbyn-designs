@@ -898,3 +898,43 @@
   .app .g11-footer{align-items:flex-start}
   .app .g11-footer [data-g11-status-text]{min-width:0;flex-basis:100%}
 }
+
+
+/* Pass 640 — Crew execution policy and Chief wake ceiling settings */
+.app .execution-card .team-card-head{gap:8px}
+.app .execution-card .execution-lead{margin:0 13px 8px;color:var(--sub);font-size:12.5px;line-height:1.5;overflow-wrap:anywhere}
+.app .execution-card .execution-note{margin:0 13px 12px;color:var(--sub);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.app .execution-card .execution-note b{color:var(--ink);font-weight:600}
+.app .execution-card .settings-lines.execution-lines{margin:0 13px 10px;border:1px solid var(--line);border-radius:10px;background:var(--main)}
+.app .execution-lines .settings-line > div:first-child{flex:1 1 320px}
+.app .team-card .settings-lines.settings-in-card{margin:0;border:0;border-radius:0}
+.app .team-card .settings-lines.settings-in-card .settings-line{padding:8px 13px}
+.app .policy-choices{display:grid;gap:6px;margin:0 13px 9px}
+.app .policy-choice{display:flex;gap:9px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--side);font-size:12.5px;line-height:1.45;overflow-wrap:anywhere;cursor:pointer}
+.app .policy-choice.is-selected{border-color:var(--blue);background:var(--main);box-shadow:0 0 0 1px var(--blue) inset}
+.app .policy-choice.is-disabled{cursor:default;opacity:.62}
+.app .policy-choice input{margin:2px 0 0;flex:none;accent-color:var(--blue)}
+.app .policy-choice b{display:block;font-size:12.5px;font-weight:600}
+.app .policy-choice small{display:block;color:var(--sub);font-size:11.5px;line-height:1.45;margin-top:1px}
+.app .policy-control{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:12px;color:var(--sub)}
+.app .policy-control button{min-width:26px;min-height:26px;padding:2px 7px;border:1px solid var(--line);border-radius:7px;background:var(--main);color:var(--ink);font-size:13px;line-height:1}
+.app .policy-control b{min-width:24px;text-align:center;color:var(--ink);font-size:13px;font-weight:600}
+.app .policy-field{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px;min-width:0}
+.app .policy-readout{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 13px 9px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--side);font-size:12px;color:var(--sub)}
+.app .policy-readout b{color:var(--ink);font-weight:600}
+.app .execution-card .callout{margin:0 13px 10px}
+.app .execution-dialog{width:min(480px,100%)}
+.app .settings-scope button{padding:5px 9px;font-size:12px;min-height:28px;border:1px solid var(--line);border-radius:8px;background:var(--main);color:var(--ink)}
+@container(max-width:520px){
+  .app .settings-scope{gap:5px 8px}
+  .app .settings-scope .grow{display:none}
+  .app .settings-scope > span:last-child{flex:1 0 100%}
+  .app .execution-card .team-card-head{align-items:flex-start;flex-wrap:wrap}
+  .app .policy-choice{padding:8px 9px}
+  .app .policy-field{justify-content:flex-start;width:100%}
+  .app .execution-lines .settings-line{align-items:flex-start}
+  .app .execution-lines .settings-line > div:first-child{flex-basis:100%}
+  .app .execution-dialog{width:100%}
+  .app .provider-dialog-foot{flex-wrap:wrap}
+  .app .provider-dialog-foot button{flex:1 1 140px}
+}

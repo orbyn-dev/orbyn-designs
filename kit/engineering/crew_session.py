@@ -2502,12 +2502,22 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         """Team setup with an unmatched legacy effort: Chief of Staff keeps “Extra high” as needs-choice on sonnet-4.6, the effort control reads “Choose effort” with the “Choose effort/model” status, and the live offered ids are Low, Medium, High, Max and Ultracode (no Extra high). Clicking Save is blocked with the inline alert “Choose effort/model for Chief of Staff before saving.”; no profile or v2 record is saved until a choice is made. A disappeared model shows “Provider default” + the same status and blocks the same way. Light, Dark and Dim.""",
         setup_choice)
 
+    def execution_global_block():
+        return (
+            """<section class="team-card execution-card" aria-label="Execution policy and wake limit">"""
+            """<div class="team-card-head"><h3>Execution policy &amp; wake limit</h3><span class="grow"></span><span class="pill muted">Set per project</span></div>"""
+            """<p class="execution-lead">Execution policy and Chief wake ceiling are saved for each project, not in the global defaults. Select a project under “Applying settings for” to choose Finite or Continuous and set its wake ceiling.</p>"""
+            """<p class="execution-note">New projects start Finite with a 20-wake ceiling. Existing projects keep their saved policy and turn limit.</p>"""
+            """</section>"""
+        )
+
     settings_choice = (
         chat_nav(True, destination="crew-team", selected="crew-team")
         + """<div class="workarea"><div class="team-bar"><span class="sub">Crew</span><span class="sep">/</span><strong>Crew settings</strong><span class="grow"></span>""" + link("Back to Crew", "crew-team") + """</div>"""
         + """<div class="team-setup-scroll"><div class="team-setup">"""
         + """<p class="settings-sub">Set default team roles and behavior for new threads, or customize individual projects.</p>"""
         + """<div class="settings-scope"><span>Applying settings for</span><span class="value">All projects</span><span class="pill good">Applies to projects using global defaults</span><span class="grow"></span><span>Choose a specific project to edit a per-project override</span></div>"""
+        + execution_global_block()
         + """<div class="settings-lines"><div class="settings-line"><div><b>Default mode for new threads</b><small>New threads start with Crew or a single model. Existing threads keep their current mode.</small></div><span class="value">Chief of Staff (Team)</span></div>"""
         + """<div class="settings-line"><div><b>Auto-setup new projects</b><small>Let Chief of Staff detect installed providers and propose a team when a project isn’t set up yet.</small></div><span class="value">On</span></div>"""
         + """<div class="settings-line"><div><b>Bot face animations</b><small>Always respects your system Reduced Motion setting.</small></div><span class="value">Subtle</span></div></div>"""
@@ -2516,11 +2526,11 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         + """</div>"""
         + """<div class="callout"><b>Chief’s default-roster selection</b><p>The default roster edits the global scope through the default-roster selection routes (<code>GET/PUT/DELETE /api/crew/settings/default-roster/bots/{bot_id}/selection</code>). Chief of Staff keeps its legacy “Extra high” as needs-choice: the effort control reads “Choose effort” with “Choose effort/model”, and the live offered ids are Provider default, Low, Medium, High, Max and Ultracode. Choosing one immediately writes a v2 record and clears the status; a refusal (for example an unoffered effort) shows the service message instead of dropping the value; a model or provider change clears the stale view. A project override uses the project selection routes instead.</p></div>"""
         + choice_callout
-        + """<div class="controls">""" + link("Team setup needs-choice", "crew-setup-needs-choice", "primary") + link("Crew setup readiness", "crew-setup-readiness") + """</div>"""
+        + """<div class="controls">""" + link("Execution policy examples", "crew-settings-execution-finite") + link("Team setup needs-choice", "crew-setup-needs-choice", "primary") + link("Crew setup readiness", "crew-setup-readiness") + """</div>"""
         + """</div></div></div>"""
     )
     add("Crew", "crew-settings-needs-choice", "Crew settings · Default roster needs-choice",
-        """Crew settings with global scope: “Applying settings for All projects”, badge “Applies to projects using global defaults”, and the Default team template. Chief of Staff’s default-roster row shows the same needs-choice state — “Choose effort” + “Choose effort/model” status and legacy “Extra high” not offered; live offered ids are Provider default, Low, Medium, High, Max and Ultracode. Choosing a live effort immediately PUTs a v2 global default-roster record and clears the status; an unoffered value is refused with the service message instead of being dropped; a project override uses the project routes. Light, Dark and Dim.""",
+        """Crew settings with global scope: “Applying settings for All projects”, badge “Applies to projects using global defaults”, and the Default team template. Chief of Staff’s default-roster row shows the same needs-choice state — “Choose effort” + “Choose effort/model” status and legacy “Extra high” not offered; live offered ids are Provider default, Low, Medium, High, Max and Ultracode. Choosing a live effort immediately PUTs a v2 global default-roster record and clears the status; an unoffered value is refused with the service message instead of being dropped; a project override uses the project routes. Pass 640 adds the Execution policy &amp; wake limit block (set per project) above the template; no effort-column layout change. Light, Dark and Dim.""",
         settings_choice)
 
     unsupported_callout = (
@@ -2546,14 +2556,176 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         + """<div class="team-setup-scroll"><div class="team-setup">"""
         + """<p class="settings-sub">Set default team roles and behavior for new threads, or customize individual projects.</p>"""
         + """<div class="settings-scope"><span>Applying settings for</span><span class="value">All projects</span><span class="pill good">Applies to projects using global defaults</span><span class="grow"></span><span>Choose a specific project to edit a per-project override</span></div>"""
+        + execution_global_block()
         + """<div class="team-card"><div class="team-card-head"><h3>Default team template</h3><span class="grow"></span><small class="provider-sub" style="margin:0">Global default roster · applies to projects using global defaults</small></div>"""
         + crew_choice_table(with_responsibility=False, mode="unsupported")
         + """</div>""" + unsupported_callout
-        + """<div class="controls">""" + link("Crew setup unsupported", "crew-setup-unsupported", "primary") + link("Crew settings needs-choice", "crew-settings-needs-choice") + """</div></div></div></div>"""
+        + """<div class="controls">""" + link("Execution policy examples", "crew-settings-execution-finite") + link("Crew setup unsupported", "crew-setup-unsupported", "primary") + link("Crew settings needs-choice", "crew-settings-needs-choice") + """</div></div></div></div>"""
     )
     add("Crew", "crew-settings-unsupported", "Crew settings · Saved effort not offered",
-        """Round-22 W2 legacy-selection retirement (Settings › Crew Default team template, effort column only): saved effort not offered shows “Extra high (unsupported)”; option order “Provider default” then “Extra high (unsupported)”; empty option “Provider default” (was legacy “Default”); live advertised labels replace static six-label list where v2/live ids exist; compatibility fallback only when neither exists. No layout/header/column change; Crew settings still PUTs v2 immediately on effort pick (no copy). W2 branch not committed at build time; align/capture when hash lands.""",
+        """Round-22 W2 legacy-selection retirement (Settings › Crew Default team template, effort column only): saved effort not offered shows “Extra high (unsupported)”; option order “Provider default” then “Extra high (unsupported)”; empty option “Provider default” (was legacy “Default”); live advertised labels replace static six-label list where v2/live ids exist; compatibility fallback only when neither exists. No layout/header/column change; Crew settings still PUTs v2 immediately on effort pick (no copy). W2 branch not committed at build time; align/capture when hash lands. Pass 640 adds the Execution policy &amp; wake limit block (set per project) above the template; no effort-column layout change.""",
         settings_unsupported)
+
+    # ---------------------------------------------------------------- Pass 640: execution policy and Chief wake ceiling
+    def policy_choice(value, label, desc, selected=False, disabled=False):
+        cls = "policy-choice" + (" is-selected" if selected else "") + (" is-disabled" if disabled else "")
+        attrs = (" checked" if selected else "") + (" disabled" if disabled else "")
+        return (
+            """<label class="%S%"><input type="radio" name="execution-policy" value="%V%"%A%>"""
+            """<span><b>%L%</b><small>%D%</small></span></label>"""
+        ).replace("%S%", cls).replace("%V%", value).replace("%A%", attrs).replace("%L%", label).replace("%D%", desc)
+
+    def wake_control(legacy=False):
+        badge = """ <span class="pill wait">Kept from saved turn limit</span>""" if legacy else ""
+        return (
+            """<span class="policy-control" role="group" aria-label="Chief wake ceiling">"""
+            """<button type="button" aria-label="Decrease Chief wake ceiling">−</button>"""
+            """<b>20</b><button type="button" aria-label="Increase Chief wake ceiling">+</button>"""
+            """<span>wakes</span></span>""" + badge
+        )
+
+    def execution_card(state):
+        finite_desc = "Pause and ask you before a bot runs past its turn limit."
+        continuous_desc = "Keep working past the turn limit while steps make progress. Continuous work can incur charges until you stop it or a provider or budget limit stops it."
+        legacy = state == "legacy"
+        if state == "unknown":
+            badge = """<span class="pill bad">Policy not supported · read-only</span>"""
+            lead = "This project’s saved execution policy is newer than this build. The policy controls are read-only; the saved policy is kept and other settings still save."
+            choices = (
+                """<div class="policy-choices" role="radiogroup" aria-label="Execution policy" aria-disabled="true">"""
+                + policy_choice("finite", "Finite", finite_desc, False, True)
+                + policy_choice("continuous", "Continuous", continuous_desc, False, True)
+                + """</div><div class="policy-readout"><span>Saved policy</span><b>Version 2 · mode not supported</b></div>"""
+            )
+            callout = (
+                """<div class="callout alert" role="alert"><b>This project uses execution policy version 2, which this build doesn’t support.</b>"""
+                """<p>Running as Finite for safety. The saved policy is kept, and other settings still save; the saved policy is not sent when you change other settings. Update Orbyn to change this project’s execution policy.</p></div>"""
+            )
+            wake_desc = "How many automatic Chief-of-Staff wakes in a row are allowed before it pauses and asks you. Separate from the turn limit."
+            turn_desc = "Saved turn limit. The fail-safe Finite run uses it."
+            note = "No silent downgrade: there is no switch to Finite here; the saved version 2 policy stays stored."
+        elif state == "legacy":
+            badge = """<span class="pill muted">Existing project · legacy limits</span>"""
+            lead = "This project has no saved execution policy or separate wake ceiling. It stays Finite with its saved turn limit."
+            choices = (
+                """<div class="policy-choices" role="radiogroup" aria-label="Execution policy">"""
+                + policy_choice("finite", "Finite", finite_desc, True)
+                + policy_choice("continuous", "Continuous", continuous_desc)
+                + """</div>"""
+            )
+            callout = (
+                """<div class="callout" role="note"><b>Existing limits are kept</b>"""
+                """<p>Your saved turn limit is the effective wake ceiling until you save. Saving pins the wake ceiling separately; later turn-limit changes won’t move it.</p></div>"""
+            )
+            wake_desc = "Kept from your saved 20-turn limit. Saving sets a separate ceiling; later turn-limit changes won’t move it."
+            turn_desc = "Saved turn limit; the existing value is kept."
+            note = "Existing projects without a saved policy stay Finite. Nothing is raised or rewritten silently."
+        elif state == "continuous":
+            badge = """<span class="pill wait">Continuous · saved for Atlas</span>"""
+            lead = "Bots keep working while steps make progress, past the saved turn limit, until you stop them or a provider, budget or permission limit stops them."
+            choices = (
+                """<div class="policy-choices" role="radiogroup" aria-label="Execution policy">"""
+                + policy_choice("finite", "Finite", finite_desc)
+                + policy_choice("continuous", "Continuous", continuous_desc, True)
+                + """</div>"""
+            )
+            callout = (
+                """<div class="callout warn" role="status"><b>Continuous can incur charges</b>"""
+                """<p>Bots keep working past the saved turn limit while steps make progress. Continuous can keep running until you stop it or a provider, budget or permission limit stops it. Stop always ends continuous work after the current step; existing changes, checks and receipts are kept.</p></div>"""
+            )
+            wake_desc = "How many automatic Chief-of-Staff wakes in a row are allowed before it pauses and asks you. Still applies while Continuous."
+            turn_desc = "Saved for when this project switches back to Finite. Not used while Continuous."
+            note = "Continuous is saved for Atlas only. New projects still start Finite; existing projects keep their saved policy."
+        else:
+            badge = """<span class="pill good">Finite · default</span>"""
+            lead = "Choose whether bots stop at the turn limit or may keep working while steps make progress. Continuous is an explicit choice for one project and can incur charges."
+            choices = (
+                """<div class="policy-choices" role="radiogroup" aria-label="Execution policy">"""
+                + policy_choice("finite", "Finite", finite_desc, True)
+                + policy_choice("continuous", "Continuous", continuous_desc)
+                + """</div>"""
+            )
+            callout = """<p class="execution-note"><b>Finite is the default.</b> New projects start Finite with a 20-wake ceiling. Existing projects keep their saved policy and turn limit.</p>"""
+            wake_desc = "How many automatic Chief-of-Staff wakes in a row are allowed before it pauses and asks you. Separate from the turn limit."
+            turn_desc = "Pause and ask you before a bot runs past this limit. Used while Finite."
+            note = "Execution policy and wake ceiling are saved for Atlas. Other projects keep their own; global defaults don’t set them."
+        return (
+            """<section class="team-card execution-card" aria-label="Execution policy and wake limit">"""
+            """<div class="team-card-head"><h3>Execution policy &amp; wake limit</h3><span class="grow"></span>""" + badge + """</div>"""
+            """<p class="execution-lead">""" + lead + """</p>"""
+            + choices + callout
+            + """<div class="settings-lines execution-lines">"""
+            """<div class="settings-line"><div><b>Chief wake ceiling</b><small>""" + wake_desc + """</small></div><div class="policy-field">""" + wake_control(legacy) + """</div></div>"""
+            """<div class="settings-line"><div><b>Turn limit per task</b><small>""" + turn_desc + """</small></div><span class="value">20 turns</span></div>"""
+            """</div>"""
+            """<p class="execution-note">""" + note + """</p>"""
+            """</section>"""
+        )
+
+    def advanced_card():
+        return (
+            """<div class="team-card advanced-card"><div class="team-card-head"><h3>Advanced</h3><span class="grow"></span>"""
+            """<small class="provider-sub" style="margin:0">Concurrency, worktree cleanup, and delegation depth</small></div>"""
+            """<div class="settings-lines settings-in-card">"""
+            """<div class="settings-line"><div><b>Max parallel bots</b><small>How many bots can work at the same time in one repository.</small></div><span class="value">3</span></div>"""
+            """<div class="settings-line"><div><b>Clean up bot worktrees</b><small>Remove temporary worktree folders automatically after work finishes.</small></div><span class="value">On complete</span></div>"""
+            """<div class="settings-line"><div><b>Sub-bot delegation</b><small>Workers finish their assigned slice and never spawn nested teams.</small></div><span class="value">1 level (Chief of Staff only)</span></div>"""
+            """</div></div>"""
+        )
+
+    def execution_page(state, *, dialog=False):
+        controls_map = {
+            "finite": (("Continuous", "crew-settings-execution-continuous"), ("Confirmation dialog", "crew-settings-execution-continuous-confirm"), ("Legacy example", "crew-settings-execution-legacy"), ("Unknown example", "crew-settings-execution-unknown")),
+            "continuous": (("Finite", "crew-settings-execution-finite"), ("Confirmation dialog", "crew-settings-execution-continuous-confirm"), ("Unknown example", "crew-settings-execution-unknown")),
+            "legacy": (("Finite", "crew-settings-execution-finite"), ("Continuous", "crew-settings-execution-continuous")),
+            "unknown": (("Finite", "crew-settings-execution-finite"), ("Open app updates", "update-unavailable", "primary")),
+        }
+        ctl = controls_map[state]
+        links_html = """<div class="controls">""" + "".join(link(x[0], x[1], x[2] if len(x) > 2 else "") for x in ctl) + """</div>"""
+        body = (
+            chat_nav(True, destination="crew-team", selected="crew-team")
+            + """<div class="workarea"><div class="team-bar"><span class="sub">Crew</span><span class="sep">/</span><strong>Crew settings</strong><span class="grow"></span>""" + link("Back to Crew", "crew-team") + """</div>"""
+            + """<div class="team-setup-scroll"><div class="team-setup">"""
+            + """<p class="settings-sub">Set default team roles and behavior for new threads, or customize individual projects.</p>"""
+            + """<div class="settings-scope"><span>Applying settings for</span><span class="value">Atlas</span><span class="pill info">Applies to this project</span><span class="grow"></span><span>Saved for Atlas only</span></div>"""
+            + execution_card(state)
+            + """<div class="settings-lines"><div class="settings-line"><div><b>Default mode for new threads</b><small>New threads start with Crew or a single model. Existing threads keep their current mode.</small></div><span class="value">Chief of Staff (Team)</span></div>"""
+            + """<div class="settings-line"><div><b>Auto-setup new projects</b><small>Let Chief of Staff detect installed providers and propose a team when a project isn’t set up yet.</small></div><span class="value">On</span></div>"""
+            + """<div class="settings-line"><div><b>Bot face animations</b><small>Always respects your system Reduced Motion setting.</small></div><span class="value">Subtle</span></div></div>"""
+            + advanced_card()
+            + links_html
+            + """</div></div></div>"""
+        )
+        if dialog:
+            body += (
+                """<div class="dialog-backdrop"><div class="provider-dialog execution-dialog" role="dialog" aria-modal="true" aria-label="Turn on continuous execution?">"""
+                """<div class="provider-dialog-head"><h3>Turn on continuous execution?</h3></div>"""
+                """<p>Bots can keep working past the 20-turn limit while steps make progress. Continuous work can incur charges until you stop it or a provider or budget limit stops it.</p>"""
+                """<p>The saved turn limit (20 turns) is kept for when you switch back to Finite. The 20-wake ceiling still applies.</p>"""
+                """<p>Stop always ends continuous work after the current step. Existing changes, checks and receipts are kept.</p>"""
+                """<div class="provider-dialog-foot"><button type="button" class="primary">Keep Finite</button><button type="button">Turn on Continuous</button></div>"""
+                """</div></div>"""
+            )
+        return body
+
+    add("Crew", "crew-settings-execution-finite", "Crew settings · Execution policy finite",
+        """Project Crew settings, project scope Atlas: Execution policy Finite selected by default; Chief wake ceiling 20 wakes (independent of the 20-turn window); Turn limit per task 20 turns; Continuous is an explicit opt-in that can incur charges; turn limit moved beside the policy; global defaults and other projects stay unchanged. ProjectCrewProfile fields (not CrewGlobalSettings). Light, Dark and Dim.""",
+        execution_page("finite"))
+    add("Crew", "crew-settings-execution-continuous", "Crew settings · Execution policy continuous",
+        """Project Crew settings, saved Continuous for Atlas: explicit charge warning and Stop truth; 20-wake ceiling still applies; saved 20-turn limit kept for when the project switches back to Finite and not used while Continuous; new projects still start Finite; existing projects keep their saved policy. Light, Dark and Dim.""",
+        execution_page("continuous"))
+    add("Crew", "crew-settings-execution-continuous-confirm", "Crew settings · Turn on continuous execution?",
+        """Choosing Continuous opens a confirmation dialog before saving: charge warning, saved turn limit kept, 20-wake ceiling still applies and Stop truth. Keep Finite is focused; Escape or Cancel returns without saving. Light, Dark and Dim.""",
+        execution_page("finite", dialog=True))
+    add("Crew", "crew-settings-execution-legacy", "Crew settings · Legacy execution limits",
+        """Existing project with no saved execution policy or separate wake ceiling: remains Finite; 20-wake ceiling kept from the saved 20-turn limit; saving pins the ceiling separately and later turn-limit changes do not move it; nothing is raised or rewritten silently. Light, Dark and Dim.""",
+        execution_page("legacy"))
+    add("Crew", "crew-settings-execution-unknown", "Crew settings · Unsupported execution policy",
+        """Saved execution policy version 2 (unknown mode): read-only policy controls and alert that the project runs as Finite for safety; saved policy is kept and not sent when other settings save; no switch to Finite that would overwrite the saved policy; update Orbyn to change it; ceiling and other settings stay editable. Light, Dark and Dim.""",
+        execution_page("unknown"))
+    add("Crew", "crew-settings-execution-narrow", "Crew settings · Execution policy · narrow",
+        """Narrow 420 px project Crew settings: the scope row, policy choices, charge callout, ceiling and turn-limit rows and Advanced rows stack; no sideways scroll; every control and note stays reachable; same copy and states as crew-settings-execution-finite. Light, Dark and Dim.""",
+        execution_page("finite"), narrow=True)
 
     crew_page("crew-progress-report-narrow", "Worker Explain · Progress report · narrow",
         """Narrow 420 px gap for the progress report: the Explain tabs scroll in one row, the Since previous checkpoint card stacks its sections, tool/file/check/blocker/plan rows wrap under their labels (no sideways scroll), the footer stays below, and the recorded timeline remains below the card. Same loaded-records-only derivation, boundary, counts and honest Unknown copy as the desktop frame; if anything does not fit it scrolls vertically only.""",

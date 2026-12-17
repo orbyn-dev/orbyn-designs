@@ -1,4 +1,4 @@
-# Orbyn Engineering · Pass 639
+# Orbyn Engineering · Pass 640
 
 Design reference for the rebuilt desktop workspace. These are illustrative states, not a release or verification record. Open [the gallery](../../artifacts/engineer-designs.html), select a frame, and switch Light, Dark or Dim. Replay restarts the active motion example. Reduce motion and the operating system preference both disable movement. Links simulate navigation without sending data or performing operations.
 
@@ -17,6 +17,36 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Quick jump, tray and archive settings | launcher, tray and archive |
 | Separate Crew setup, activity and status hubs | crew-team, crew-setup and inbox |
 | Settings presets and specialist pages | preferences, project-settings and account |
+
+## Pass 640 · Round-33 Crew execution policy and wake ceiling settings
+
+Adds the project-scoped Crew execution-policy and Chief wake-ceiling controls in the existing Settings › Crew page. **6 new frames; 2 existing frames updated; earlier ids stay stable. 429 Engineering frames.** Branch `feat/crew-continuity-settings` from design main `c6ecd99f` (Pass 639). App linkage: `orbyn-dev/orbyn-engineering#3631` (Crew continuity follow-ups, Order 5 of the Crew continuity plan); the app UI is not built yet and **owner/designer approval of this look and copy is required before UI code starts**.
+
+**Decision needed:** approve the project-scoped placement, exact copy, and the unknown-policy fail-safe wording. The fields are `ProjectCrewProfile.execution_policy` and `ProjectCrewProfile.chief_wake_ceiling` (Orders 1/2; `CrewGlobalSettings` is unchanged), so these controls appear only for a specific project; a global-scope note points to project selection. Continuous defaults off; legacy saved limits are kept; an unsupported stored policy is read-only and runs as Finite for safety.
+
+| Frame | Change |
+|---|---|
+| `crew-settings-execution-finite` (new) | Project scope (Atlas): Execution policy Finite selected by default; Chief wake ceiling 20 wakes; Turn limit per task 20 turns beside the policy; charge warning on the Continuous option; Finite/new-project/default notes; Advanced keeps concurrency/cleanup/delegation only. |
+| `crew-settings-execution-continuous` (new) | Saved Continuous for Atlas: explicit charge/stop warning; 20-wake ceiling still applies; saved 20-turn limit kept for switching back to Finite and not used while Continuous; new projects still start Finite. |
+| `crew-settings-execution-continuous-confirm` (new) | Confirmation dialog before saving Continuous: charge warning, saved turn limit kept, 20-wake ceiling still applies, Stop truth; Keep Finite is the primary/default action; Escape/Cancel returns without saving. |
+| `crew-settings-execution-legacy` (new) | Existing project with no saved policy/ceiling: remains Finite; 20-wake ceiling kept from its saved 20-turn limit; saving pins the ceiling separately; later turn-limit changes do not move it; nothing raised or rewritten silently. |
+| `crew-settings-execution-unknown` (new) | Saved policy version 2 / unknown mode: read-only policy controls and alert that it runs as Finite for safety; saved policy kept and not sent when other settings save; no switch to Finite that would overwrite it; update Orbyn; ceiling/turn limit and other settings still save. |
+| `crew-settings-execution-narrow` (new) | Narrow 420 px project Crew settings: scope row, policy choices, callouts and ceiling/turn-limit rows stack; no sideways scroll; controls and notes reachable. |
+| `crew-settings-needs-choice` (update) | Adds the read-only global-scope “Execution policy & wake limit” block (set per project; select a project to change it) above the default team template; existing needs-choice effort content unchanged; links to execution examples. |
+| `crew-settings-unsupported` (update) | Same global-scope policy note added above the template; existing unsupported-effort content unchanged. |
+
+**Copy and state notes:** “Finite is the default”; “Continuous is an explicit choice for one project and can incur charges”; “Stop always ends continuous work after the current step; existing changes, checks and receipts are kept.” Legacy: “Your saved turn limit is the effective wake ceiling until you save. Saving pins the wake ceiling separately; later turn-limit changes won’t move it.” Unknown: “This project uses execution policy version 2, which this build doesn’t support.” / “Running as Finite for safety. The saved policy is kept, and other settings still save; the saved policy is not sent when you change other settings.” No silent downgrade: there is no switch to Finite in the unknown state. The turn limit moved beside the policy; max parallel bots, worktree cleanup and sub-bot delegation remain under Advanced. No new top-level dashboard, route, artifact page or `artifacts.json` entry. Light, Dark and Dim; narrow 420 px covered.
+
+**Not claimed / follow-ups:** no app code, contract, generated TS, migration or web change in this PR; project-only scope means no global policy/ceiling default (owner/product decision if a global default is wanted later); unknown-policy fail-safe uses Order 2 read fail-safe to Finite, while the rollback plan’s “pause safely” alternative remains a product decision; existing `preferences-crew`/Crew settings drift outside this block is not redesigned here.
+
+### Verification
+
+- `python3 -B kit/build_eng.py` → 429 Engineering frames and four focused views.
+- `npm test` → 59 pass / 0 fail after the Pass 640 catalog test (includes Pass 640 frame/copy checks; title regexes extended past `Pass 63[0-9]`; ids count 423 → 429).
+- Local Playwright renders inspected for all 6 new frames x Light/Dark/Dim (18 PNGs, not committed; narrow at 420 px; 0 horizontal overflow); the design preview workflow will attach before/after screenshots on the PR. No new motion; keyboard/focus copy recorded for the confirm dialog; no local paths, secrets or real names in examples.
+- `artifacts.json` unchanged (frames added to existing Engineering/Crew artifacts); no new page.
+
+Inspect: [finite](../artifacts/crew-designs.html#crew-settings-execution-finite), [continuous](../artifacts/crew-designs.html#crew-settings-execution-continuous), [confirm](../artifacts/crew-designs.html#crew-settings-execution-continuous-confirm), [legacy](../artifacts/crew-designs.html#crew-settings-execution-legacy), [unknown](../artifacts/crew-designs.html#crew-settings-execution-unknown), [narrow](../artifacts/crew-designs.html#crew-settings-execution-narrow).
 
 ## Pass 639 · Round-32 design alignment (Maintenance no-channel + billing partial-read)
 

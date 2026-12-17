@@ -326,7 +326,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   check("Engineer Designs sections", sections.map(({ id }) => id));
   for (const { id, html: frame } of sections) {
     if (!expected.includes(id)) continue;
-    assert.match(frame, /<p>Pass 63[0123456789]\b/, id);
+    assert.match(frame, /<p>Pass 6(?:3[0-9]|4[0-9])\b/, id);
     assert.doesNotMatch(frame, /(?:Enable|Disable) for this project|Disable Futures|Keep enabled/i, id);
     if (["crew-futures-entry", "crew-futures-setup", "crew-futures-combine", "crew-futures-history"].includes(id)) {
       assert.match(frame, /Preview experiment/, id);
@@ -371,7 +371,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   assert.ok(toc, "Engineer Designs navigation is missing");
   check("Engineer Designs navigation", Array.from(toc.matchAll(/<a\b[^>]*\shref="#([^"]+)"/g), (m) => m[1]));
   const brief = read("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^## Futures .*Pass 63[0123456789]$/m);
+  assert.match(brief, /^## Futures .*Pass 6(?:3[0-9]|4[0-9])$/m);
   check("BRIEF.md interaction rows", tableIds(brief));
   check("ids.txt", read("briefs/engineering-design-match/ids.txt").split(/\r?\n/).map((id) => id.trim()));
 
@@ -392,7 +392,7 @@ test("Engineering gallery, navigation, brief and focused views use one current i
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
   for (const [id, frame] of frames) {
     assert.ok(brief.includes("engineer-designs.html#" + id + ")"), id);
-    assert.match(frame, /<p>Pass 63[0123456789] ·/);
+    assert.match(frame, /<p>Pass 6(?:3[0-9]|4[0-9]) ·/);
     for (const [, dest] of frame.matchAll(/href="#([^"]+)"/g)) assert.ok(frames.has(dest), id + " → " + dest);
   }
   for (const artifact of ["engineer-designs-2", "engineering-phase-0", "crew-motion", "crew-designs"]) {
@@ -1552,7 +1552,7 @@ test("Pass 625 syncs direct composer attachments and Chief monitoring notice del
 
   // Brief, W3 note and inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (62[56789]|63[0123456789])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (62[56789]|63[0123456789]|64[0-9])$/m);
   assert.match(brief, /^## Pass 625 · /m);
   assert.match(brief, /Pass 625 · Round-16 surfaces: direct composer attachments and Chief monitoring notice delivery/);
   assert.match(brief, /263 Engineering frames/);
@@ -1742,7 +1742,7 @@ test("Pass 626 syncs F5 plan restore-once, crash-loop held state, reusable Crew 
 
   // Brief (incl. landed rendering notes) + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (62[6789]|63[0123456789])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (62[6789]|63[0123456789]|64[0-9])$/m);
   assert.match(brief, /^## Pass 626 · /m);
   assert.match(brief, /Pass 626 · Round-17 surfaces: F5 plan restore-once, crash-loop held state, reusable Crew workflows/);
   assert.match(brief, /277 Engineering frames/);
@@ -1834,7 +1834,7 @@ test("Pass 627 aligns held queued prompt under a held/crash-loop task and Pass 6
 
   // Brief + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (62[789]|63[0123456789])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (62[789]|63[0123456789]|64[0-9])$/m);
   assert.match(brief, /^## Pass 627 · Round-18 held queued prompt under a held\/crash-loop task$/m);
   assert.match(brief, /279 Engineering frames/);
   assert.match(brief, /2 frames are new and 2 are updated/);
@@ -1925,7 +1925,7 @@ test("Pass 628 adds usage per-account breakdown and Accounts section in overview
 
   // Brief + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (62[89]|63[0123456789])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (62[89]|63[0123456789]|64[0-9])$/m);
   assert.match(brief, /^## Pass 628 · Round-19 usage per-account breakdown$/m);
   assert.match(brief, /281 Engineering frames/);
   assert.match(brief, /2 frames are new and 2 are updated/);
@@ -2020,7 +2020,7 @@ test("Pass 629 adds Plan E skill inventory, attempt comparison, selection basis 
 
   // Brief + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (629|63[0123456789])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (629|63[0123456789]|64[0-9])$/m);
   assert.match(brief, /^## Pass 629 · Round-20 Plan E surfaces \(K5-a, K7-a, K3-a, compaction counts\)$/m);
   assert.match(brief, /287 Engineering frames/);
   assert.match(brief, /6 frames are new and 1 is updated/);
@@ -2134,7 +2134,7 @@ test("Pass 630 adds K9-a restore context and S10/S4 session progress", () => {
   for (const id of ["crew-context", "crew-compaction", "crew-skill-inventory", "usage-accounts", "crew-workflows-list"]) assert.ok(frames.has(id), id);
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (63[0123456789])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (6(?:3[0-9]|4[0-9]))$/m);
   assert.match(brief, /^## Pass 630 · Round-21 K9-a Restore context \+ S10\/S4 session progress$/m);
   assert.match(brief, /(300|309) Engineering frames/);
   assert.match(brief, /13 frames are new and 4 are updated/);
@@ -2236,7 +2236,7 @@ test("Pass 631 adds Round-22 audit coverage: Config ownership, composer controls
   for (const text of ["Check failed", "Failed to load", "Couldn’t check voice readiness.", "Retry", "Unavailable", "Model name", "—"]) assert.ok(failed.includes(text), text);
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (63[123456789])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (6(?:3[1-9]|4[0-9]))$/m);
   assert.match(brief, /^## Pass 631 · Round-22 design sync audit \+ landed gaps \(composer controls, Config ownership, Plugins hub\/Streaming Voice\)$/m);
   assert.match(brief, /313 Engineering frames/);
   assert.match(brief, /13 frames are new and 9 updated/);
@@ -2363,7 +2363,7 @@ test("Pass 632 closes Round-23 audit gaps and design-aheads Round-23 slices", ()
   assert.ok(frames.get("provider-models-capabilities-narrow").includes("pw-table-wrap"));
   assert.ok(frames.get("provider-models-capabilities-narrow").includes("no page sideways scroll and no stacked cards"));
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (632|633|634|635|636|637|638|639)$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (63[2-9]|64[0-9])$/m);
   assert.match(brief, /^## Pass 632 · Round-23 design-sync gaps/m);
   assert.match(brief, /342 Engineering frames/);
   assert.match(brief, /29 frames are new and 76 existing frames are updated/);
@@ -2437,7 +2437,7 @@ test("Pass 633 adds G11 completion honesty, plugin details, K9 facts, R2 copy an
   for (const text of ["Composer · t-interrupted", "crew-tseg", "voice-composer-btn", "Talk to Chief of Staff (Option+Space)", "Chief of Staff with Project Crew delegation", "Ask before changes", "Recovery is manual", "no Resume button"]) assert.ok(crash.includes(text), text);
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (633|634|635|636|637|638|639)$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (63[3-9]|64[0-9])$/m);
   assert.match(brief, /^## Pass 633 · Round-24 design/m);
   assert.match(brief, /363 Engineering frames/);
   assert.match(brief, /21 frames are new and 2 existing frames are updated/);
@@ -2514,7 +2514,7 @@ test("Pass 634 adds provider Permissions & MCP, R16 failed start, plugins overvi
   assert.ok(!g11p2.includes("QA probe pending"));
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (634|635|636|637|638|639)$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (63[4-9]|64[0-9])$/m);
   assert.match(brief, /^## Pass 634 · Round-25 design/m);
   assert.match(brief, /372 Engineering frames/);
   assert.match(brief, /9 frames are new and 9 existing frames are updated/);
@@ -2543,7 +2543,7 @@ test("Pass 635 amends G11 dedicated Explain row and records K9/R16 no-visual cha
   for (const text of ["Not started · The message was not dispatched: The bot session could not be reached.", 'data-status="declined" data-direct-failure="not-started"', "Delivery uncertain · The bot session did not confirm the run.", 'data-status="uncertain"', "Local composer · same declined POST", "Retry"]) assert.ok(r16.includes(text), text);
   assert.ok(!r16.includes("reason_code"));
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (635|636|637|638|639)$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (63[5-9]|64[0-9])$/m);
   assert.match(brief, /^## Pass 635 · Round-26 design/m);
   assert.match(brief, /372 Engineering frames/);
   assert.match(brief, /0 frames are new and 1 existing frame is updated/);
@@ -2608,7 +2608,7 @@ test("Pass 636 adds Codex Config permission editing, prior-gap narrow coverage, 
   const g13 = frames.get("crew-g13-engine-warning");
   for (const t of ["engine.warning","Engine warning","retired-model is not available, so this turn runs on fallback-model.","The engine reported a warning.","handoffAttempt","No fallback when unset","NoSilentModelSwap"]) assert.ok(g13.includes(t), "g13: "+t);
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass 63[6789]$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (63[6-9]|64[0-9])$/m);
   assert.match(brief, /^## Pass 636 · Round-27 design/m);
   assert.match(brief, /396 Engineering frames/);
   assert.match(brief, /24 frames are new and 13 existing frames are updated/);
@@ -2670,7 +2670,7 @@ test("Pass 637 adds Codex Config MCP server editing, missing state and pointer n
   assert.ok(frames.get("provider-config-ownership-fallback").includes("MCP server editing is read-only here."));
   assert.ok(frames.get("provider-config-ownership-narrow").includes("data-config-mcp=\"true\""));
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass 63[789]$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (63[7-9]|64[0-9])$/m);
   assert.match(brief, /^## Pass 637 · Round-28 design/m);
   assert.match(brief, /417 Engineering frames/);
   assert.match(brief, /21 frames are new and 13 existing frames are updated/);
@@ -2705,13 +2705,13 @@ test("Pass 638 aligns readiness/repair/update + usage-billing frames to app 1362
   const ubn = frames.get("usage-billing-narrow");
   for (const t of ["Account statement <b>Reported events</b>","Account billing","$0.00","Provider-reported charges in this window; never added to local estimates","Grok Build (Cursor) account statement","Organization reporting","Not connected","Local measured"]) assert.ok(ubn.includes(t), "usage-billing narrow: "+t);
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass 63[89]$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (63[89]|64[0-9])$/m);
   assert.match(brief, /^## Pass 638 · Round-31 design verification/m);
   assert.match(brief, /423 Engineering frames/);
   assert.match(brief, /6 frames are new and 4 existing frames are updated/);
   assert.match(brief, /^## Pass 637 · Round-28 design/m);
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 423);
+  assert.equal(ids.length, 429);
   for (const id of newIds) assert.ok(ids.includes(id), "id: "+id);
 });
 
@@ -2742,13 +2742,83 @@ test("Pass 639 aligns Maintenance no-channel UI + R32 billing partial-read/label
   for (const t of ["Processed tokens","Account statement","$5.00","Partial read; reported events only","$5.00 billed · partial","Estimated cost","Cache hits"]) assert.ok(ovn.includes(t), "usage-overview narrow: "+t);
   assert.match(ovn, /class="app narrow"/);
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass 639$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (639|64[0-9])$/m);
   assert.match(brief, /^## Pass 639 · Round-32 design alignment/m);
   assert.match(brief, /423 Engineering frames/);
   assert.match(brief, /6 existing frames are updated/);
   assert.match(brief, /^## Pass 638 · Round-31 design verification/m);
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 423);
+  assert.equal(ids.length, 429);
   for (const id of ["update-unavailable","update-unavailable-narrow","usage-billing","usage-billing-narrow","usage-overview","usage-overview-narrow"]) assert.ok(ids.includes(id), "id: "+id);
 });
 
+
+test("Pass 640 adds Crew execution policy, Chief wake ceiling, legacy and unknown-policy settings frames", () => {
+  const newIds = ["crew-settings-execution-finite","crew-settings-execution-continuous","crew-settings-execution-continuous-confirm","crew-settings-execution-legacy","crew-settings-execution-unknown","crew-settings-execution-narrow"];
+  for (const id of newIds) assert.ok(frames.has(id), id);
+
+  const finite = frames.get("crew-settings-execution-finite");
+  for (const t of ["Execution policy &amp; wake limit","Applying settings for","Atlas","Applies to this project","Saved for Atlas only","Finite · default","Pause and ask you before a bot runs past its turn limit.","Keep working past the turn limit while steps make progress. Continuous work can incur charges until you stop it or a provider or budget limit stops it.","Finite is the default.","New projects start Finite with a 20-wake ceiling.","Existing projects keep their saved policy and turn limit.","Chief wake ceiling","20","wakes","Turn limit per task","20 turns","Used while Finite.","Max parallel bots","Clean up bot worktrees","Sub-bot delegation","Legacy example","Unknown example"]) assert.ok(finite.includes(t), "finite: "+t);
+  assert.match(finite, /name="execution-policy" value="finite" checked/);
+  assert.ok(!finite.includes('name="execution-policy" value="continuous" checked'));
+  assert.ok(!finite.includes("name=\"execution-policy\" value=\"continuous\" checked"));
+  assert.ok(finite.includes('data-th="light"'));
+  assert.ok(!finite.includes("/Users/") && !finite.includes("anhdang"));
+
+  const cont = frames.get("crew-settings-execution-continuous");
+  for (const t of ["Continuous · saved for Atlas","Continuous can incur charges","Bots keep working past the saved turn limit while steps make progress.","Stop always ends continuous work after the current step; existing changes, checks and receipts are kept.","Still applies while Continuous.","Not used while Continuous.","New projects still start Finite; existing projects keep their saved policy.","Continuous is saved for Atlas only."]) assert.ok(cont.includes(t), "continuous: "+t);
+  assert.match(cont, /name="execution-policy" value="continuous" checked/);
+  assert.ok(!cont.includes('name="execution-policy" value="finite" checked'));
+  assert.ok(cont.includes("20-wake ceiling still applies"));
+  assert.ok(!cont.includes("name=\"execution-policy\" value=\"finite\" checked"));
+
+  const dlg = frames.get("crew-settings-execution-continuous-confirm");
+  for (const t of ["role=\"dialog\"","aria-modal=\"true\"","aria-label=\"Turn on continuous execution?\"","Turn on continuous execution?","can incur charges until you stop it or a provider or budget limit stops it.","The saved turn limit (20 turns) is kept for when you switch back to Finite. The 20-wake ceiling still applies.","Stop always ends continuous work after the current step. Existing changes, checks and receipts are kept.","Keep Finite","Turn on Continuous","Escape or Cancel returns without saving"]) assert.ok(dlg.includes(t), "confirm: "+t);
+  assert.ok(dlg.includes('<button type="button" class="primary">Keep Finite</button><button type="button">Turn on Continuous</button>'));
+  assert.ok(dlg.includes("Finite · default"));
+
+  const legacy = frames.get("crew-settings-execution-legacy");
+  for (const t of ["Existing project · legacy limits","Kept from saved turn limit","Kept from your saved 20-turn limit.","Saving sets a separate ceiling; later turn-limit changes won’t move it.","Existing limits are kept","Existing projects without a saved policy stay Finite.","Nothing is raised or rewritten silently.","Saved turn limit; the existing value is kept."]) assert.ok(legacy.includes(t), "legacy: "+t);
+  assert.match(legacy, /name="execution-policy" value="finite" checked/);
+  assert.ok(!legacy.includes('name="execution-policy" value="continuous" checked'));
+
+  const unknown = frames.get("crew-settings-execution-unknown");
+  for (const t of ["Policy not supported · read-only","role=\"alert\"","This project uses execution policy version 2, which this build doesn’t support.","Running as Finite for safety. The saved policy is kept, and other settings still save; the saved policy is not sent when you change other settings.","Version 2 · mode not supported","No silent downgrade: there is no switch to Finite here; the saved version 2 policy stays stored.","Open app updates"]) assert.ok(unknown.includes(t), "unknown: "+t);
+  assert.match(unknown, /name="execution-policy" value="finite" disabled/);
+  assert.match(unknown, /name="execution-policy" value="continuous" disabled/);
+  assert.ok(!unknown.includes('name="execution-policy" value="finite" checked'));
+  assert.ok(!unknown.includes('name="execution-policy" value="continuous" checked'));
+  assert.ok(unknown.includes("policy-choice is-disabled"));
+
+  const narrow = frames.get("crew-settings-execution-narrow");
+  assert.match(narrow, /class="app narrow"/);
+  for (const t of ["Execution policy &amp; wake limit","Applies to this project","Finite · default","Chief wake ceiling","Turn limit per task","20 turns"]) assert.ok(narrow.includes(t), "narrow: "+t);
+
+  for (const id of ["crew-settings-needs-choice","crew-settings-unsupported"]) {
+    const f = frames.get(id);
+    for (const t of ["Execution policy &amp; wake limit","Set per project","not in the global defaults","Select a project under “Applying settings for”","Execution policy examples","Default team template"]) assert.ok(f.includes(t), id+": "+t);
+  }
+  assert.ok(frames.get("crew-settings-unsupported").includes("Extra high (unsupported)"));
+  assert.ok(frames.get("crew-settings-needs-choice").includes("Choose effort/model"));
+
+  const crewGallery = readDesign("artifacts/crew-designs.html");
+  const engGallery = readDesign("artifacts/engineer-designs.html");
+  for (const id of newIds) {
+    assert.ok(crewGallery.includes('id="' + id + '"'), "crew gallery: "+id);
+    assert.ok(engGallery.includes('id="' + id + '"'), "engineering gallery: "+id);
+  }
+  const css = readDesign("kit/engineering/crew.css");
+  assert.ok(css.includes(".app .policy-choice.is-disabled"));
+  assert.ok(css.includes(".app .execution-dialog"));
+  assert.ok(css.includes("@container(max-width:520px)"));
+
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /^# Orbyn Engineering · Pass 640$/m);
+  assert.match(brief, /^## Pass 640 · Round-33 Crew execution policy and wake ceiling settings$/m);
+  assert.match(brief, /6 new frames; 2 existing frames updated; earlier ids stay stable\. 429 Engineering frames/);
+  assert.match(brief, /59 pass \/ 0 fail/);
+  assert.match(brief, /^## Pass 639 · Round-32 design alignment/m);
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  assert.equal(ids.length, 429);
+  for (const id of newIds) assert.ok(ids.includes(id), "id: "+id);
+});
