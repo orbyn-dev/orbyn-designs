@@ -2388,7 +2388,7 @@ test("Pass 633 adds G11 completion honesty, plugin details, K9 facts, R2 copy an
   assert.ok(!g11Unknown.includes("data-g11-counts='"));
   assert.ok(!g11Unknown.includes("data-g11-workers-running=\""));
   const g11Session = frames.get("crew-g11-session-open");
-  for (const text of ["data-g11-session-status=\"work_remaining\"", "data-g11-state=\"open\"", "data-delegated-work=\"work_remaining\"", "data-g11-surface=\"session\"", "Work still open — 1 worker running · 1 worker waiting · 1 open task · 1 awaiting verification · 4 blocked tasks · 1 ready task", "Session panel Delegated work", "1 worker running", "3 open tasks", "1 awaiting verification"]) assert.ok(g11Session.includes(text), text);
+  for (const text of ["data-g11-session-status=\"work_remaining\"", "data-g11-state=\"open\"", "data-delegated-work=\"work_remaining\"", "data-g11-surface=\"session\"", "Work still open — 1 worker running · 1 worker waiting · 1 open task · 1 awaiting verification · 4 blocked tasks · 1 ready task", "Session panel Delegated work", "1 worker running", "1 worker waiting", "1 open task", "4 blocked tasks", "1 ready task", "1 awaiting verification"]) assert.ok(g11Session.includes(text), text);
   const g11Queued = frames.get("crew-g11-session-queued-jobs");
   for (const text of ["1 worker waiting", "4 blocked tasks", "1 ready task", "1 queued message", "1 job running", "data-g11-waiting-workers=\"1\"", "data-g11-blocked=\"4\"", "data-g11-ready=\"1\"", "data-g11-queued=\"1\"", "data-g11-jobs=\"1\"", "data-queued-direct-messages=\"1\"", "data-running-jobs=\"1\"", "fixed order", "nonzero"]) assert.ok(g11Queued.includes(text), text);
   const g11SessionComplete = frames.get("crew-g11-session-complete");
@@ -2396,7 +2396,7 @@ test("Pass 633 adds G11 completion honesty, plugin details, K9 facts, R2 copy an
   const g11Waiting = frames.get("crew-g11-waiting");
   for (const text of ["Last reply finished · Work still open — 1 worker waiting", "Work still open — 1 worker waiting", "data-g11-state=\"open\"", "data-g11-workers-running=\"0\"", "data-g11-waiting-workers=\"1\"", "Waiting workers can explain work_remaining alone"]) assert.ok(g11Waiting.includes(text), text);
   assert.match(frames.get("crew-g11-reply-open-narrow"), /class="app narrow"/);
-  assert.ok(frames.get("crew-g11-reply-open-narrow").includes("Work still open — 1 worker running · 3 open tasks · 1 awaiting verification"));
+  assert.ok(frames.get("crew-g11-reply-open-narrow").includes("Work still open — 1 worker running · 1 worker waiting · 1 open task · 1 awaiting verification · 4 blocked tasks · 1 ready task"));
 
   const snap = frames.get("plugins-snap-shot");
   for (const text of ["Snap Shot", "Instant region & window screenshot capture into chat.", "Snap Shot desktop capture requires the Orbyn desktop app", "Capture the window in front of Orbyn and add it to a draft. You send it yourself.", "Press it in any app to capture. At least one modifier key.", "Include accessibility text", "Apps to skip", "None added", "Set up Snap Shot…", "Off. Orbyn registers no shortcut and asks macOS for nothing until you turn this on."]) assert.ok(snap.includes(text), text);
