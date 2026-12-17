@@ -2734,11 +2734,12 @@ test("Pass 639 aligns Maintenance no-channel UI + R32 billing partial-read/label
   for (const t of ["Account statement <b>Reported events</b>","Local window <b>1–31 Dec 2026</b>","Account billing is the provider’s own reported charges for the selected window. It is separate from local estimates and is never added to them. Organization reporting is not connected.","Grok Build (Cursor) account statement","<b>$0.00</b>","Organization reporting","Not connected"]) assert.ok(ubn.includes(t), "usage-billing narrow legacy: "+t);
   assert.ok(!ubn.includes("Account read covers") && !ubn.includes("Partial read"));
   const ov = frames.get("usage-overview");
-  for (const t of ["Account statement","$12.40","Reported by provider","$12.40 billed","Estimated cost","$16.65","API estimate · some usage is unpriced"]) assert.ok(ov.includes(t), "usage-overview: "+t);
+  for (const t of ["Processed tokens","Account statement","$12.40","Reported by provider","$12.40 billed","Estimated cost","$16.65","API estimate · some usage is unpriced"]) assert.ok(ov.includes(t), "usage-overview: "+t);
   assert.ok(ov.indexOf("Estimated cost") < ov.indexOf("Account statement"), "Account statement third after Estimated cost");
+  assert.ok(ov.indexOf("Processed tokens") < ov.indexOf("Estimated cost"), "Processed tokens first");
   assert.ok(ov.indexOf("Account statement") < ov.indexOf("Cache hit"), "Account statement before Cache hit");
   const ovn = frames.get("usage-overview-narrow");
-  for (const t of ["Account statement","$5.00","Partial read; reported events only","$5.00 billed · partial","Estimated cost"]) assert.ok(ovn.includes(t), "usage-overview narrow: "+t);
+  for (const t of ["Processed tokens","Account statement","$5.00","Partial read; reported events only","$5.00 billed · partial","Estimated cost"]) assert.ok(ovn.includes(t), "usage-overview narrow: "+t);
   assert.match(ovn, /class="app narrow"/);
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
   assert.match(brief, /^# Orbyn Engineering · Pass 639$/m);

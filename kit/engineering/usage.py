@@ -71,7 +71,7 @@ def usage_frames(add, panel, link, glyph, face, line, box, controls, chat, icon)
         + """<h3 class="provider-h">Measured tokens</h3>"""
         + """<p class="provider-sub">Measured from provider-reported request-level usage. This is not an estimate and it is never converted into spend.</p>"""
         + """<div class="stat-grid">"""
-        + stat("Total tokens", """1,200""", """Measured · 1 request · input + output""")
+        + stat("Processed tokens", """1,200""", """Measured · 1 request · input + output""")
         + stat("Estimated cost", """$16.65""", """API estimate · some usage is unpriced""")
         + stat("Account statement", """$12.40""", """Reported by provider""")
         + stat("Cache hit", """60%""", """Cache reads ÷ (uncached input + cache reads + cache writes)""")
@@ -349,7 +349,7 @@ def usage_frames(add, panel, link, glyph, face, line, box, controls, chat, icon)
     narrow = (
         """<div class="summary-strip"><span>Window <b>8–14 Dec 2026</b></span><span>Last refresh <b>11:58</b></span></div>"""
         + """<div class="stat-grid">"""
-        + stat("Total tokens", """1,200""", """Measured · 1 request""")
+        + stat("Processed tokens", """1,200""", """Measured · 1 request""")
         + stat("Estimated cost", """$16.65""", """API estimate · some usage is unpriced""")
         + stat("Account statement", """$5.00""", """Partial read; reported events only""")
         + stat("Cache hit", """60%""", """Reads ÷ (uncached + reads + writes)""")
