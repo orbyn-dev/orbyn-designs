@@ -39,7 +39,7 @@ Round 32 aligns the Maintenance no-channel build UI (W10 backend + W11 UI) and W
 ### Verification
 
 - python3 -B kit/build_eng.py -> Built 423 Engineering frames and four focused views.
-- npm test -> 58 pass / 0 fail after Pass 639 test (title regexes allow Pass 639; earlier ids >=; Pass 639 asserts update-unavailable/new DOM, usage-billing partial/connected-zero legacy, usage-overview labels/rows, brief/counts; Pass 638 assertions updated for R32 billing).
+- npm test -> 58 pass / 0 fail after Pass 639 test (npm test = tools/pr-preview/sections.test.mjs + tools/catalog/catalog.test.mjs + studio/server/server.test.mjs; catalog-only node --test tools/catalog/*.test.mjs = 48 pass; title regexes allow Pass 639; earlier ids >=; Pass 639 asserts update-unavailable/new DOM, usage-billing partial/connected-zero legacy, usage-overview labels/rows, brief/counts; Pass 638 assertions updated for R32 billing).
 - Captures: 6 changed frames x Light/Dark/Dim = 18 PNGs in evidence/shots-p639/ (0 overflow; 3 narrow = 9 PNGs; logs p639-all-*.txt); inspected update-unavailable/narrow, usage-billing/narrow, usage-overview/narrow.
 - Pass 638 follow-up evidence/PNG state verified (§1). Packaged captures: W1 control R31/R32 legacy; no final-run arm64 yet; no W1 UI PNGs.
 - No app code; ids stable; 423 frames; 57 -> 58 tests.
