@@ -1,4 +1,4 @@
-# Orbyn Engineering · Pass 636
+# Orbyn Engineering · Pass 637
 
 Design reference for the rebuilt desktop workspace. These are illustrative states, not a release or verification record. Open [the gallery](../../artifacts/engineer-designs.html), select a frame, and switch Light, Dark or Dim. Replay restarts the active motion example. Reduce motion and the operating system preference both disable movement. Links simulate navigation without sending data or performing operations.
 
@@ -17,6 +17,53 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Quick jump, tray and archive settings | launcher, tray and archive |
 | Separate Crew setup, activity and status hubs | crew-team, crew-setup and inbox |
 | Settings presets and specialist pages | preferences, project-settings and account |
+
+## Pass 637 · Round-28 design (Codex Config-tab MCP server editing; remaining-gap audit)
+
+Round 28 adds Codex Config-tab MCP server editing: list names/transport only, add/edit/rename/remove, write-only command/args/url, validation/bounds/duplicate/structured, preview names/transport/actions, applied, restore (whole-file), locked/admin/MDM/fallback, empty/missing, narrow; Behavior stays read-only with the new Codex pointer note. **21 frames are new and 13 existing frames are updated; earlier ids stay stable. 417 Engineering frames** (396 + 21). Branch feat/pass-637-round28 from design main b8788a8c (Pass 636 merged); **Draft PR (provisional)** to designs main. Evidence: evidence/designs-pass637-addendum.md.
+
+**Status:** MCP frames are design-ahead aligned to W10 frozen shape (#3592; no new route; ProviderConfigView.mcp; mcp_edits/mcp_changes; write-only command/args/url; env/headers untouched) and W9 planned DOM/hooks/scenarios (reserved 20 ids + provider-codex-mcp-missing). W9 landed copy/DOM/captures and the refresh of all existing Codex provider-config* frames (gaining the MCP section/list + restore mcp_changes summary) are pending; freeze after W9 lands/captures and align exact strings/hooks. Behavior pointer note updated now: Codex Config edits model, effort, Codex approval and sandbox permissions, and MCP servers; saved commands, arguments and URLs are never shown. Claude unchanged.
+
+| Surface | New | Updated | Notes |
+|---|---|---|---|
+| Codex Config MCP editing | provider-codex-mcp-edit, -preview, -applied, -validation, -remove, -rename, -locked, -fallback, -structured, -empty, -missing; narrow: -narrow, -preview-narrow, -applied-narrow, -validation-narrow, -locked-narrow, -fallback-narrow, -structured-narrow, -empty-narrow, -remove-narrow, -rename-narrow | provider-mcp-permissions, provider-mcp-permissions-empty, provider-mcp-permissions-narrow (Codex pointer note) | 21 new; 10 main + 10 narrow + missing main (W9 reserved 20 + missing). Config tab Codex only; names/transport readback only; no command/args/url/env/headers/tokens rendered. |
+| Existing Codex provider-config* refresh | — | 10 updated (provider-config, -conflict, -recovered, -restored, -restore-confirm, -ownership, -ownership-isolated, -ownership-readonly, -ownership-fallback, -ownership-narrow) | All refreshed Codex provider-config* frames gain the MCP section/list; restored/restore-confirm show 4 managed keys + MCP servers changed: +1 / −2 / transport changed 0.; ownership/readonly/fallback show MCP read-only; ownership-isolated/editable show MCP list. restore-errors unchanged (W9 after-28 refresh list 13 = 10 + 3 pointer). Matches W9 landed captures. |
+
+### Codex Config-tab MCP server editing — W10 frozen shape + W9 hooks
+
+- **Scope (W10 #3592):** Config tab Codex only; no new route; existing ownership preview/PUT/restore/reset + CAS + whole-file snapshot. ProviderConfigView.mcp: servers [{name, transport stdio|http|unknown}], server_count, editable, locked_by?, structured. Requests gain mcp_edits (add/update/remove; name, rename_to?, transport?, write-only command/args/url; no env/headers); preview/apply gain mcp_changes (action, name, rename_to?, transport?, transport_before?, connection_changed) names/transports/actions only, never connection values. Reset is scalar-only and never touches MCP; reset + mcp_edits is 400 Send either reset or MCP edits, not both. Restore is whole-file (MCP included; mcp_changes Add/Remove/Update, connection_changed false); restore with admin MCP lock and differing MCP is 409 config_locked (Orbyn cannot restore a different value for it here). CAS config_conflict unchanged.
+- **Read/preview/log contract:** names/count/transport only; never command, args, URL, env, headers or tokens. Write-only fields are always blank, never prefilled or echoed; leaving a connection field blank on edit preserves the stored value; entering a replacement changes it; transport change always supplies the new transport's required field and removes the old transport's fields; args [] clears args (API-only; W9 blank args on update preserves). env/headers/other fields preserved untouched and never editable here.
+- **Frames (design-ahead):** edit = 3 servers filesystem stdio, linear stdio, notion http (names/transport only) + Add form (MCP server name, Transport stdio|http, Command, Arguments (one per line), URL — write-only blank) + Preview/Reset (reset preserves MCP) + previous version; preview = 4 MCP server changes in one table aria-label MCP server changes: add docs http (Replaced (not shown)), update filesystem connection/command (Replaced (not shown)), update notion → notion-web rename only (Preserved), remove linear (—); summary 4 MCP server changes would change. Nothing is written yet.; applied = Written · 4 changes + readback docs http, filesystem stdio, notion-web http (linear removed) + snapshot/restore; validation = Add form name notion + inline error MCP server notion already exists. + callout of exact W10 400/bounds/duplicate/rename/transport/shape/reset messages; remove = linear Pending remove + pending box/Keep; rename = edit form for notion with New name (optional) notion-web + blank write-only fields; locked = admin readable list, exact Codex admin requirements lock mcp_servers ...; fallback = read-only list + config_read_only; structured = list broken unknown + structured note/exact config_mcp_structured; empty = empty list + Add; missing = missing note The profile does not exist yet; saving a value creates it. + Add; narrows at 420.
+- **Hooks (W9 planned):** [data-config-mcp][data-mcp-editable][data-mcp-locked-by][data-mcp-structured][data-mcp-count]; [data-config-mcp-list] rows [data-config-mcp-server][data-mcp-transport]; [data-mcp-add][data-mcp-edit][data-mcp-remove]; [data-mcp-form][data-mcp-mode=add|edit]; fields [data-mcp-field=name|rename_to|transport|command|args|url]; labels MCP server name / New name (optional) / Transport / Command / Arguments (one per line) / URL; buttons Save server / Cancel; [data-mcp-error] role=alert; [data-mcp-pending][data-mcp-discard]; preview table aria-label MCP server changes; locked note exact; structured note exact; empty label No MCP servers are configured in Codex config.toml.; write-only note. Design matches W9 hooks; W9 landed copy/captures pending.
+- **Empty/missing:** both editable; missing config → servers []/count 0/editable, missing note + expected_generation absent + save creates file; readable empty config exists true/no missing note. provider-codex-mcp-missing reserved per W9 (main only); W9 may capture it or fold into -empty.
+- **Existing refresh pending:** W9 refresh list: provider-config, -conflict, -recovered, -restore-confirm, -restored, -ownership, -ownership-isolated, -ownership-readonly, -ownership-fallback, -ownership-narrow gain MCP section/list; provider-config-restored/-restore-confirm append MCP servers changed: +1 / −2 / transport changed 0.; provider-mcp-permissions/-empty/-narrow new pointer note (already updated). provider-config-unsupported, Claude/others unchanged. W6 will update these existing frames + captures once W9 lands/captures; provisional commit does not include them.
+- **W5 G8 recovery (#3586):** asked W5 whether Round-28 G8 lands visible history/recovery UI; no answer yet — record as pending/audit deferral unless W5 sends visible shape; add frame/narrow only if visible.
+
+### Remaining-gap audit after Pass 636
+
+| Gap | Classification | State | Frame action |
+|---|---|---|---|
+| Codex Config MCP server editing (#3592) | Round-28 visible change (W10/W9) | Design-ahead aligned to W10 freeze + W9 hooks; W9 landed copy/DOM/captures + existing Config refresh pending | 21 new; 3 pointer updated; existing refresh pending |
+| R16 distinct failed-start state | Backend limitation | Still no distinct enum/state; acquire free-form stays Declined · reason; reason_code wire-only | None |
+| K9 real SR speech / live-turn (#3533) | A11y/live, not frame | Round-26 a11y fixes landed; real SR/live follow-up | None |
+| W5 G8 recovery/history (#3586) | Pending W5 shape | W5 implementing Round-28; visible only if W5 lands UI; ask W5 | Pending; add frame+narrow if visible, else deferral |
+| W4 capability baseline | Audit note | PR #3588 merged; no web/DOM/copy diff; dynamic tested-version values (Claude 2.1.351, Codex 0.178.0, OpenCode 2.5.1, Antigravity 1.5.31, DeepSeek 0.3.0-rc.3); no design frame renders the row/literal | Audit note |
+| W5 docs/parity boundaries (G3/S11/G10/G13/#3280/G14) | Docs/audit | G13 frames correct (Pass 636); #3280 handoffWindow behavior only; docs updated; G8 pending | Audit note |
+| MCP structured/unknown/locked/fallback | Covered Round-28 | W10 #3592 structured/unknown/locked/fallback states; frames structured/locked/fallback; unknown admin unreadable folded into locked callout + W9 scenario/tests (no separate frame per W9) | Covered |
+| MCP bounds/duplicate/URL/name/transport | Covered Round-28 | Exact W10 copy in validation callout; W9 validation capture uses inline duplicate; server 400/bounds covered by tests/mock API per W9 (no separate bounds frame) | Covered |
+| Release readiness blocked-live/Windows/signing/production null | Program-level (W1) | Not design | Audit note |
+| W3 perf / W11 fixtures | No design frame | Not visible design change | Audit note |
+
+### Verification (provisional)
+
+- python3 -B kit/build_eng.py -> Built 417 Engineering frames and four focused views.
+- Inventory: 417 ids; 21 new / 3 updated; 34 changed frames x Light/Dark/Dim = 102 PNGs in evidence/shots-p637/ (0 overflow; logs p637-all-*.txt); 12 narrow at 420 px.
+- npm test -> 56 pass / 0 fail after Pass 637 test (title regexes allow Pass 637; earlier ids >=; Pass 637 asserts MCP ids/copy/hooks/pointer note/brief/ids 417).
+- Reduced motion: unchanged; no new motion; alerts/notices static.
+- Pending: W9 landed copy/DOM/captures comparison (new MCP + refreshed existing frames); any W9 missing/unknown capture; align then.
+
+Inspect: [MCP edit](../../artifacts/engineer-designs-2.html#provider-codex-mcp-edit), [preview](../../artifacts/engineer-designs-2.html#provider-codex-mcp-preview), [applied](../../artifacts/engineer-designs-2.html#provider-codex-mcp-applied), [validation](../../artifacts/engineer-designs-2.html#provider-codex-mcp-validation), [remove](../../artifacts/engineer-designs-2.html#provider-codex-mcp-remove), [rename](../../artifacts/engineer-designs-2.html#provider-codex-mcp-rename), [locked](../../artifacts/engineer-designs-2.html#provider-codex-mcp-locked), [fallback](../../artifacts/engineer-designs-2.html#provider-codex-mcp-fallback), [structured](../../artifacts/engineer-designs-2.html#provider-codex-mcp-structured), [empty](../../artifacts/engineer-designs-2.html#provider-codex-mcp-empty), [missing](../../artifacts/engineer-designs-2.html#provider-codex-mcp-missing).
+
 
 ## Pass 636 · Round-27 design (Codex Config permission editing; prior-gap narrow coverage; G13 engine-warning notice; W4/W5 audit)
 
