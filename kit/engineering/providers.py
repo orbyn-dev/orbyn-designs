@@ -1016,6 +1016,30 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         fav_accounts)
 
 
+    # ---------------------------------------------------------------- Pass 632 Round-23: model capabilities (W10 PR-B; design-ahead; Pi + OpenCode native only)
+    cap_body = (
+        """<div class="callout"><b>Capabilities are shown only where the provider reports them</b><p>Context window and Tools are additive, optional model fields: absent means not reported / Unknown, never guessed or hard-coded. Runtime usage contextWindow events stay separate and are not used as model-catalog limits. Favourites and all other provider rows are unchanged.</p></div>"""
+        + pw_facts([("Account", """OpenCode · Work (native host)"""), ("Contract", """context_window?: bigint | null · supports_tools?: boolean | null · input_modalities?: string[]"""), ("Reported sources", """Pi get_available_models; OpenCode native host models RPC (server_url)"""), ("Absent sources", """Codex model/list, Claude supportedModels, Muse, Cursor /v1/models, Antigravity/Kiro/ACP _meta, base OpenCode ACP"""), ("Tools semantics", """Supported = reported true; Not supported = reported false; Not reported = absent"""), ("Last refresh", """11:58""")])
+        + """<h3 class="pw-h">Models · Context, Tools and Input</h3>"""
+        + pw_table(("Model", "Favourite", "Context", "Tools", "Input"), [
+            ("""<b>pi/qwen-coder</b><small>Pi · get_available_models</small>""", """<button type="button">Favourite pi/qwen-coder</button>""", """1,048,576""", """Not reported""", """Text"""),
+            ("""<b>opencode/work/atlas-coder</b><small>OpenCode native host · server_url</small>""", pill("Favourited", "good") + """ <button type="button">Remove favourite</button>""", """1,048,576""", """Supported""", """Text"""),
+            ("""<b>opencode/work/codex-mini</b><small>OpenCode native host · server_url</small>""", """<button type="button">Favourite opencode/work/codex-mini</button>""", """262,144""", """Not supported""", """Text"""),
+            ("""<b>gpt-6-astra</b><small>Codex · model/list reports no per-model limits</small>""", pill("Favourited", "good") + """ <button type="button">Remove favourite</button>""", """Not reported""", """Not reported""", """Not reported"""),
+            ("""<b>claude-sonnet-4-5</b><small>Claude · supportedModels ids only</small>""", """<button type="button">Favourite claude-sonnet-4-5</button>""", """Unknown""", """Not reported""", """Not reported"""),
+            ("""<b>cursor-fast</b><small>Cursor · /v1/models</small>""", """<button type="button">Favourite cursor-fast</button>""", """Not reported""", """Not reported""", """Not reported"""),
+        ], label="Models and capabilities")
+        + callout("What each engine reports", """Pi: contextWindow + input modalities; Pi does not report a tools capability, so Tools stays Not reported. OpenCode native host: limit.context + capabilities.tools (true/false) + capabilities.input. Codex, Claude, Muse, Cursor, Antigravity/Kiro/ACP and base OpenCode ACP report no per-model context/tool capability, so Context reads Not reported/Unknown and Tools reads Not reported — never estimated from runtime usage events or hard-coded.""")
+        + """<div class="callout"><b>W10 PR-B (Draft ETA 40–50 min; stacked on PR-A c48ec405f; W9 captures pending)</b><ul class="key-list"><li><span>UI (W9): Models table gains Context, Tools and Input columns; Context shows formatted tokens when context_window != null else Unknown / Not reported; Tools shows Supported (true), Not supported (false), Not reported (absent); Input uses existing modalities.</span></li><li><span>Visible only for Pi and OpenCode-native rows; every other provider keeps its current Unknown / Not reported state and all other frames are unchanged. Favourites behaviour/copy is unchanged.</span></li><li><span>Additive contract only: context_window?: bigint | null; supports_tools?: boolean | null; existing input_modalities?: string[]. No guessed or hard-coded values; runtime usage contextWindow events remain separate.</span></li></ul></div>"""
+    )
+    fix("provider-models-capabilities", "Codex/OpenCode/Pi · Models · capabilities",
+        """Round-23 Pass 632 design-ahead for W10 PR-B capabilities (Draft ETA 40–50 min; stacked on PR-A c48ec405f; W9 UI/captures pending; not yet landed). Models table Context/Tools/Input columns only where reported: Pi pi/qwen-coder Context 1,048,576 (get_available_models contextWindow), Tools Not reported (Pi reports no tools capability), Input Text; OpenCode native host opencode/work/atlas-coder Context 1,048,576, Tools Supported, Input Text; opencode/work/codex-mini Context 262,144, Tools Not supported, Input Text; Codex gpt-6-astra, Claude claude-sonnet-4-5, Cursor cursor-fast → Not reported/Unknown (never guessed; runtime usage contextWindow events separate). Contract context_window?: bigint | null, supports_tools?: boolean | null, existing input_modalities?: string[]; absent = Unknown/Not reported; honest absent for Codex model/list, Claude supportedModels, Muse, Cursor /v1/models, Antigravity/Kiro/ACP _meta, base OpenCode ACP. Favourites unchanged. Source: W10 PR-B message; align on landed captures. Light/Dark/Dim + narrow; capture pending.""",
+        cap_body)
+    fix("provider-models-capabilities-narrow", "Codex/OpenCode/Pi · Models · capabilities · narrow",
+        """Narrow 420 px capabilities rows stack: model, Favourite, Context (tokens / Unknown / Not reported), Tools (Supported / Not supported / Not reported), Input; Pi/OpenCode-native real values stay visible; other engines Not reported/Unknown; no sideways scroll. Design-ahead W10 PR-B; W9 capture pending.""",
+        cap_body, narrow=True)
+
+
     # ---------------------------------------------------------------- Chosen executable: notice and Locate dialog
     def dialog_frame(key, title, note, provider_title, provider_content, dialog_html):
         body = panel(key, provider_title, provider_content, "providers") + f"""<div class="dialog-backdrop">{dialog_html}</div>"""

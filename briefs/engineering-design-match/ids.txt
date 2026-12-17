@@ -168,6 +168,8 @@ provider-models-favourites-narrow
 provider-models-favourites-empty
 provider-models-favourites-error
 provider-models-favourites-accounts
+provider-models-capabilities
+provider-models-capabilities-narrow
 provider-executable
 provider-executable-missing
 provider-executable-conflict
