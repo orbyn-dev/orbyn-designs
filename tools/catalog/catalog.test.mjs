@@ -2173,22 +2173,30 @@ test("Pass 631 adds Round-22 audit coverage: Config ownership, composer controls
   const iso = frames.get("provider-config-ownership-isolated");
   for (const text of ["Codex · Config ownership · isolated home", "Isolated Codex home", "This connection has its own isolated Codex home; edits here do not change the shared Codex config or other Codex connections.",
     "No local Codex admin requirements lock these values. Cloud-managed or macOS MDM requirements are not read by this service.", "Shared config", "No — this connection has its own isolated Codex home",
-    "Isolated home", "Yes — edits here do not change the shared Codex config", "Locks", "None reported", "Read-only", "No — unmanaged keys can be edited", "Preview changes", "Reset to Orbyn defaults"]) assert.ok(iso.includes(text), text);
+    "Isolated home", "Yes — edits here do not change the shared Codex config", "Locks", "None reported", "Read-only", "No — unmanaged keys can be edited; locked keys are never written", "~/.codex-work/config.toml", "Preview changes", "Reset to Orbyn defaults"]) assert.ok(iso.includes(text), text);
   assert.ok(!iso.includes("This is the shared Codex config used by Codex connections"));
   const ro = frames.get("provider-config-ownership-readonly");
   for (const text of ["Codex · Config ownership · read-only", "Codex admin requirements could not be read", "Codex admin requirements exist but could not be read, so Orbyn cannot tell whether they lock these values. Edits are refused until they can be read.",
-    "pw-ownership-readonly", "Read-only", "Yes — edits are refused; all managed keys are non-editable", "Locks", "Unknown — admin requirements exist but could not be read", "409 config_read_only — nothing is written",
+    "pw-ownership-readonly", "Read-only", "Yes — edits are refused; all managed keys are non-editable", "Locks", "Unknown — admin requirements exist but could not be read", "409 config_read_only / config_locks_unknown — nothing is written", "refused with 409 config_read_only / config_locks_unknown and nothing is written",
     "no ownership choice, Edit, Apply, Preview or Reset", "nothing is written", "Admin defaults", "This is the shared Codex config used by Codex connections without their own isolated home. Edits here can change those other connections.", "Cloud-managed or macOS MDM requirements are not read by this service."]) assert.ok(ro.includes(text), text);
   assert.ok(!ro.includes("Ownership is an explicit choice"));
   assert.ok(!ro.includes("No local Codex admin requirements lock these values."));
   const fb = frames.get("provider-config-ownership-fallback");
   for (const text of ["Codex · Config ownership · shared fallback read-only", "Shared fallback · read-only", "This connection's own Codex home could not be isolated; this is the shared Codex config, so Orbyn will not edit it here to avoid changing other Codex connections.",
     "pw-ownership-readonly", "Yes — this is the shared Codex config", "No — this connection's own Codex home could not be isolated", "Read-only", "Yes — edits are refused; all managed keys are non-editable", "409 config_read_only — nothing is written",
-    "Locks", "None reported — locks_unknown=false", "no ownership choice, Edit, Apply, Preview or Reset", "nothing is written"]) assert.ok(fb.includes(text), text);
+    "Locks", "None reported", "no ownership choice, Edit, Apply, Preview or Reset", "nothing is written"]) assert.ok(fb.includes(text), text);
   assert.ok(!fb.includes("Ownership is an explicit choice"));
   assert.ok(!fb.includes("Isolated instance"));
   assert.ok(!fb.includes("No local Codex admin requirements lock these values."));
   assert.ok(!ro.includes("No local Codex admin requirements lock these values."));
+  for (const id of ["provider-config", "provider-config-conflict", "provider-config-recovered", "provider-config-restored", "provider-config-restore-confirm", "provider-config-restore-errors"]) {
+    const f = frames.get(id);
+    assert.ok(f.includes("Shared Codex config"), id + " shared");
+    assert.ok(f.includes("No local admin file"), id + " no-local");
+  }
+  assert.ok(!frames.get("provider-config-unsupported").includes("Shared Codex config"));
+  assert.ok(own.includes("Ownership is an explicit choice"));
+  assert.ok(own.includes("Edit supported profile"));
   const roNarrow = frames.get("provider-config-ownership-narrow");
   assert.match(roNarrow, /class="app narrow"/);
   assert.ok(roNarrow.includes("Codex · Config ownership · narrow"));
@@ -2230,7 +2238,7 @@ test("Pass 631 adds Round-22 audit coverage: Config ownership, composer controls
   assert.match(brief, /^# Orbyn Engineering · Pass 631$/m);
   assert.match(brief, /^## Pass 631 · Round-22 design sync audit \+ landed gaps \(composer controls, Config ownership, Plugins hub\/Streaming Voice\)$/m);
   assert.match(brief, /313 Engineering frames/);
-  assert.match(brief, /13 frames are new and 3 updated/);
+  assert.match(brief, /13 frames are new and 9 updated/);
   assert.match(brief, /round22-design-sync-audit\.md/);
   assert.match(brief, /^## Pass 630 · /m);
   for (const text of ["provider-config-ownership", "provider-config-ownership-readonly", "provider-config-ownership-narrow", "crew-composer-controls", "crew-composer-controls-narrow",
