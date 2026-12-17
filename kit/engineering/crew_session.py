@@ -1813,8 +1813,9 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
 
 
     # ---------------------------------------------------------------- Pass 633 Round-24: G11 completion honesty (design-ahead from W11 early spec; W5 derived status pending)
-    G11_OPEN = {"running_workers": "1", "waiting_workers": "0", "open_tasks": "3", "awaiting_verification": "1", "blocked_tasks": "0", "ready_tasks": "0", "queued_direct_messages": "0", "running_jobs": "0"}
-    G11_QUEUED = {"running_workers": "1", "waiting_workers": "1", "open_tasks": "3", "awaiting_verification": "1", "blocked_tasks": "1", "ready_tasks": "2", "queued_direct_messages": "1", "running_jobs": "1"}
+    G11_OPEN = {"running_workers": "1", "waiting_workers": "1", "open_tasks": "1", "awaiting_verification": "1", "blocked_tasks": "4", "ready_tasks": "1", "queued_direct_messages": "0", "running_jobs": "0"}
+    G11_QUEUED = {"running_workers": "1", "waiting_workers": "1", "open_tasks": "1", "awaiting_verification": "1", "blocked_tasks": "4", "ready_tasks": "1", "queued_direct_messages": "1", "running_jobs": "1"}
+    G11_WAITING = {"running_workers": "0", "waiting_workers": "1", "open_tasks": "0", "awaiting_verification": "0", "blocked_tasks": "0", "ready_tasks": "0", "queued_direct_messages": "0", "running_jobs": "0"}
     G11_ZERO = {k: "0" for k in G11_OPEN}
     G11_KEYS = ("running_workers", "waiting_workers", "open_tasks", "awaiting_verification", "blocked_tasks", "ready_tasks", "queued_direct_messages", "running_jobs")
     G11_PLURAL = {"running_workers": ("worker running", "workers running"), "waiting_workers": ("worker waiting", "workers waiting"), "open_tasks": ("open task", "open tasks"), "awaiting_verification": ("awaiting verification", "awaiting verification"), "blocked_tasks": ("blocked task", "blocked tasks"), "ready_tasks": ("ready task", "ready tasks"), "queued_direct_messages": ("queued message", "queued messages"), "running_jobs": ("job running", "jobs running")}
@@ -1827,9 +1828,10 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         return "{" + ",".join('"' + k + '":' + counts[k] for k in G11_KEYS) + "}"
 
     def g11_count_attrs(state, counts):
+        mapped = "open" if state == "work_remaining" else state
         if counts is None:
-            return ''' data-g11-state="unknown" data-delegated-work="unknown"'''
-        attrs = " data-g11-state=\"" + state + "\" data-delegated-work=\"" + state + "\" data-g11-counts='" + g11_json_counts(counts) + "'"
+            return ''' data-g11-state="unknown" data-delegated-work="unknown" data-delegated-work-state="unknown" data-g11-at="10:48" data-g11-unknown-reason="data_incomplete"'''
+        attrs = " data-g11-state=\"" + mapped + "\" data-delegated-work=\"" + state + "\" data-delegated-work-state=\"" + state + "\" data-g11-at=\"10:48\" data-g11-counts='" + g11_json_counts(counts) + "'"
         w11 = {"running_workers": "workers-running", "waiting_workers": "waiting-workers", "open_tasks": "open-tasks", "awaiting_verification": "awaiting-verification", "blocked_tasks": "blocked", "ready_tasks": "ready", "queued_direct_messages": "queued", "running_jobs": "jobs"}
         for k in G11_KEYS:
             attrs += " data-g11-" + w11[k] + "=\"" + counts[k] + "\""
@@ -1874,9 +1876,9 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
 
     def g11_footer(state, counts):
         dot = {"work_remaining": "", "complete": "done", "none": "none", "unknown": "unknown"}[state]
-        extra = ' data-g11-reply-key="assistant:m-1042" data-g11-reply-run="run-10:48"'
+        extra = ' data-g11-surface="reply" data-g11-reply-key="assistant:m-1042" data-g11-reply-run="run-10:48"'
         if state == "unknown":
-            extra += ' data-g11-unknown-reason="session-read-unavailable"'
+            extra += ' data-g11-unknown-reason="data_incomplete"'
         return ('''<div class="g11-footer" data-g11-reply-status="''' + state + '''"''' + g11_count_attrs(state, counts) + extra + '''>'''
                 + '''<span class="g11-dot ''' + dot + '''" aria-hidden="true"></span><span data-g11-status-text>''' + g11_reply_text(state, counts) + '''</span>'''
                 + '''<a href="#''' + {"work_remaining": "crew-g11-session-open", "complete": "crew-g11-session-complete", "none": "crew-g11-no-delegated", "unknown": "crew-g11-unknown"}[state] + '''">Open session</a></div>''')
@@ -1885,8 +1887,10 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         return ('''<div class="g11-thread"><p class="user">''' + user + '''</p><p class="say"><b>Chief of Staff</b> · ''' + reply + '''</p>''' + g11_footer(state, counts) + '''</div>''')
 
     def g11_session_inner(state, counts, extra=""):
-        attrs = g11_count_attrs(state, counts) if state != "unknown" else ''' data-g11-state="unknown" data-g11-unknown-reason="session-read-unavailable"'''
-        body = '''<div data-g11-session-status="''' + state + '''"''' + attrs + '''><span data-g11-status-text>''' + g11_session_text(state, counts) + '''</span>'''
+        attrs = g11_count_attrs(state, counts) if state != "unknown" else ''' data-g11-state="unknown" data-delegated-work="unknown" data-delegated-work-state="unknown" data-g11-at="10:48" data-g11-unknown-reason="data_incomplete"'''
+        body = '''<div data-g11-session-status="''' + state + '''" data-g11-surface="session"''' + attrs + '''><span data-g11-status-text>''' + g11_session_text(state, counts) + '''</span>'''
+        if state == "unknown":
+            body += '''<p class="g11-meta">Reason: required data is incomplete or truncated.</p>'''
         if counts is not None and state in ("work_remaining", "complete", "none"):
             body += g11_counts_ul(counts)
         body += '''<p class="g11-meta">Same derived delegated-work status as the Chief reply footer; zero counts are omitted; waiting workers, blocked tasks, ready tasks, queued messages and jobs running appear only when nonzero; task buckets are disjoint (fixed order: running workers, waiting workers, open tasks, awaiting verification, blocked tasks, ready tasks, queued messages, jobs running). Never a plain Done while work remains.</p>''' + extra + '''</div>'''
@@ -1928,6 +1932,11 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         g11_thread("unknown", None, "I’ve finished the reply, but I can’t confirm the delegated-work status right now.")
         + g11_session_panel("unknown", None)
         + """<div class="callout"><b>Unknown is never zero, none or complete</b><ul class="key-list"><li><span><b>Copy:</b> “Delegated work state unknown” (Session panel); “Last reply finished · Delegated work state unknown” (reply footer). No counts are shown and no count attributes are emitted — an absent read is not 0.</span></li><li><span><b>No inference:</b> unknown does not become none (no delegated work), complete (all verified) or a plain Done. It stays unknown until the derived status reads; a later read replaces it with open/complete/none.</span></li><li><span><b>Still no footer while streaming:</b> before the reply finishes there is no footer or session claim; unknown is for a finished reply whose delegated status could not be read.</span></li></ul></div>""")
+    crew_page("crew-g11-waiting", "Completion honesty · waiting workers only (work_remaining)",
+        g11_note + " Surface: work_remaining explained by waiting workers alone — 0 running workers, 1 worker waiting, all other counts 0; footer Last reply finished · Work still open — 1 worker waiting; mapped data-g11-state=open; raw data-delegated-work=work_remaining; scenario crew-g11-waiting (mock-only QA). Source: W5/W11/lead final mapping; design-ahead.",
+        g11_thread("work_remaining", G11_WAITING, "I’ve finished the reply. One worker is waiting, so the delegated work is still open.")
+        + g11_session_panel("work_remaining", G11_WAITING)
+        + """<div class="callout"><b>Waiting workers can explain work_remaining alone</b><ul class="key-list"><li><span><b>Copy:</b> “Last reply finished · Work still open — 1 worker waiting” (reply) / “Work still open — 1 worker waiting” (panel). Running workers, open tasks, awaiting verification, blocked/ready, messages and jobs are all 0 and omitted.</span></li><li><span><b>Never Done/Complete:</b> state is work_remaining (mapped data-g11-state=open) because waiting_workers is nonzero; waiting workers = queued/paused/failed/interrupted/needs-person workers. Complete requires waiting_workers and running_workers 0 plus all task buckets 0 and verification satisfied.</span></li></ul></div>""")
     crew_page("crew-g11-reply-open-narrow", "Completion honesty · Chief reply footer · narrow",
         g11_note + " Narrow 420 px: the Chief reply footer wraps its status text across lines with Open session reachable; counts stay readable and never clip or scroll sideways; waiting workers/blocked tasks/ready tasks/queued messages/jobs running omitted when zero; same hooks/data attributes. Source: W11/QA early spec (narrow scenario 420); design-ahead.",
         g11_thread("work_remaining", G11_OPEN, "I’ve started the shared controls work. U2 is running the keyboard check, three tasks remain open and one change is waiting for verification. I’ll report when they finish.")

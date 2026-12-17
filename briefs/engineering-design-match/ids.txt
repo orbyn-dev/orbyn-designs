@@ -271,6 +271,7 @@ crew-g11-session-queued-jobs
 crew-g11-session-complete
 crew-g11-no-delegated
 crew-g11-unknown
+crew-g11-waiting
 crew-g11-reply-open-narrow
 crew-restore-context-recorded-facts
 crew-explain-restored-recorded-facts
