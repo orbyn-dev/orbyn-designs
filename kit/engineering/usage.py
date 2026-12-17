@@ -74,7 +74,7 @@ def usage_frames(add, panel, link, glyph, face, line, box, controls, chat, icon)
         + stat("Processed tokens", """1,200""", """Measured · 1 request · input + output""")
         + stat("Estimated cost", """$16.65""", """API estimate · some usage is unpriced""")
         + stat("Account statement", """$12.40""", """Reported by provider""")
-        + stat("Cache hit", """60%""", """Cache reads ÷ (uncached input + cache reads + cache writes)""")
+        + stat("Cache hits", """60%""", """Cache reads ÷ (uncached input + cache reads + cache writes)""")
         + """</div>"""
         + """<table class="data-table"><thead><tr><th scope="col">Layer</th><th scope="col">Tokens</th><th scope="col">Evidence</th></tr></thead><tbody>"""
         + """<tr><td><b>Input total</b></td><td>1,000</td><td>""" + tag("Measured", "measured") + """ provider usage</td></tr>"""
@@ -352,7 +352,7 @@ def usage_frames(add, panel, link, glyph, face, line, box, controls, chat, icon)
         + stat("Processed tokens", """1,200""", """Measured · 1 request""")
         + stat("Estimated cost", """$16.65""", """API estimate · some usage is unpriced""")
         + stat("Account statement", """$5.00""", """Partial read; reported events only""")
-        + stat("Cache hit", """60%""", """Reads ÷ (uncached + reads + writes)""")
+        + stat("Cache hits", """60%""", """Reads ÷ (uncached + reads + writes)""")
         + """</div>"""
         + """<div class="reading"><div class="reading-main"><b>Input</b><small>Uncached 400 · cache read 600 · cache write Unavailable (not reported)</small></div><div class="reading-value">1,000</div></div>"""
         + """<div class="reading"><div class="reading-main"><b>Output</b><small>Includes 50 reasoning tokens; do not add again</small></div><div class="reading-value">200</div></div>"""
