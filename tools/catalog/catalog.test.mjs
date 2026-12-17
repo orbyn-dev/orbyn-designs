@@ -2635,7 +2635,9 @@ test("Pass 637 adds Codex Config MCP server editing, missing state and pointer n
   const app = frames.get("provider-codex-mcp-applied");
   for (const t of ["Written · 4 changes","docs","filesystem","notion-web","Snapshot written 23:36","restores over generation","Restore previous version"]) assert.ok(app.includes(t), "mcp applied: "+t);
   const val = frames.get("provider-codex-mcp-validation");
-  for (const t of ['role="alert"','data-mcp-error','MCP server &#96;notion&#96; already exists.','An MCP server name must be 1 to 120 printable characters.','Choose a transport for MCP server','The stdio MCP server','needs a command.','The http MCP server','needs a URL.','must start with http:// or https:// and be at most 2048 characters.','The Codex profile can have at most 64 MCP servers.','was not found.','is listed twice.','Only an update can rename an MCP server.','A removal cannot set other fields','Send either reset or MCP edits, not both.']) assert.ok(val.includes(t), "mcp validation: "+t);
+  for (const t of ['role="alert"','data-mcp-error="true"','MCP server &#96;notion&#96; already exists.','Write-only fields are never prefilled or shown after saving.','data-mcp-form="true"','data-mcp-mode="add"','Save server','Cancel']) assert.ok(val.includes(t), "mcp validation: "+t);
+  assert.ok(!val.includes("MCP validation and bounds"));
+  assert.ok(!val.includes("The Codex profile can have at most 64 MCP servers."));
   const rem = frames.get("provider-codex-mcp-remove");
   for (const t of ['data-mcp-pending="true"','data-mcp-pending-action="remove"','data-mcp-pending-name="linear"','data-mcp-discard="linear"','Pending MCP changes','Remove linear','Remove one server only']) assert.ok(rem.includes(t), "mcp remove: "+t);
   const ren = frames.get("provider-codex-mcp-rename");
@@ -2661,6 +2663,7 @@ test("Pass 637 adds Codex Config MCP server editing, missing state and pointer n
   assert.ok(frames.get("provider-config-recovered").includes("MCP servers are unchanged by this write."));
   assert.ok(frames.get("provider-config-restored").includes("MCP servers changed: +1 / −2 / transport changed 0."));
   assert.ok(frames.get("provider-config-restore-confirm").includes("MCP servers changed: +1 / −2 / transport changed 0."));
+  assert.ok(!frames.get("provider-config-restore-errors").includes("data-config-mcp"), "restore-errors unchanged");
   assert.ok(frames.get("provider-config-ownership").includes("data-mcp-locked-by=\"Codex admin requirements\""));
   assert.ok(frames.get("provider-config-ownership-isolated").includes("data-mcp-editable=\"true\""));
   assert.ok(frames.get("provider-config-ownership-readonly").includes("MCP server editing is read-only here."));
@@ -2670,7 +2673,7 @@ test("Pass 637 adds Codex Config MCP server editing, missing state and pointer n
   assert.match(brief, /^# Orbyn Engineering · Pass 637$/m);
   assert.match(brief, /^## Pass 637 · Round-28 design/m);
   assert.match(brief, /417 Engineering frames/);
-  assert.match(brief, /21 frames are new and 14 existing frames are updated/);
+  assert.match(brief, /21 frames are new and 13 existing frames are updated/);
   assert.match(brief, /^## Pass 636 · Round-27 design/m);
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
   assert.equal(ids.length, 417);
