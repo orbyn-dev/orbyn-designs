@@ -41,6 +41,31 @@ def usage_frames(add, panel, link, glyph, face, line, box, controls, chat, icon)
         + """</tbody></table>"""
         + """<p class="provider-sub">App default mock (6 families · 8 accounts · USD · 0 coverage notes; every row No caveat; no fold). Estimated and Reported stay separate and are never added; Unpriced is never $0.00; currencies are never combined. Accounts are rendered only on Tokens (not Cost); top 4 accounts per family fold behind <b>Show all N accounts</b>. Rich states (EUR, reported, unknown, $0.00, Unavailable, Show all 5 accounts) are in usage-accounts; full section copy/DOM in W3 landed UI.</p>"""
     )
+    # ---------------------------------------------------------------- By agent (Pass 632 Round-23; W3 proposal, landing now)
+    AGENTS_SUB = "Effective local request rows grouped by Crew agent. Unattributed requests stay in their own row and are never folded into a bot; parent, history and account-billing overlaps are not added."
+    agents_overview = (
+        """<h3 class="provider-h">By agent</h3>"""
+        + """<p class="provider-sub">""" + AGENTS_SUB + """</p>"""
+        + """<div class="summary-strip"><span>Agents <b>3</b></span><span>Unattributed <b>2 requests</b></span><span>Currencies <b>USD</b></span><span>Coverage notes <b>3</b></span></div>"""
+        + """<div class="usage-reading-controls"><button type="button" class="usage-tab-link" aria-controls="usage-agents">By agent</button><span class="provider-sub">Compact preview; open By agent for the full table.</span></div>"""
+        + """<table class="data-table usage-agent-table" aria-label="Usage by agent"><thead><tr><th scope="col">Agent</th><th scope="col">Processed tokens</th><th scope="col">Cache</th><th scope="col">Cost</th><th scope="col">Activity</th><th scope="col">Models</th><th scope="col">Coverage</th></tr></thead><tbody>"""
+        + """<tr data-agent="Chief of Staff"><td><b>Chief of Staff</b><small>Claude · 1 account</small></td><td><b>5,750,000</b><small>Input 420,000 · Output 290,000</small></td><td><b>5,000,000 read</b><small>92.59% hit · 40,000 write</small></td><td><b>$9.50 USD</b><small>Estimated · USD</small></td><td><b>2 steps</b><small>2 turns · 1 thread</small></td><td><b>2 models</b><small>claude-sonnet, claude-opus</small></td><td><span class="tag measured">No caveat</span></td></tr>"""
+        + """<tr data-agent="U2 · Builder"><td><b>U2 · Builder</b><small>Codex · 1 account</small></td><td><b>4,200,000</b><small>Input 800,000 · Output 400,000</small></td><td><b>3,000,000 read</b><small>71.43% hit</small></td><td><b>$4.90 USD</b><small>Estimated · USD</small></td><td><b>2 steps</b><small>2 turns · 1 thread</small></td><td><b>1 model</b><small>gpt-5.2-codex</small></td><td><span class="tag measured">No caveat</span></td></tr>"""
+        + """<tr data-agent="U4 · Researcher"><td><b>U4 · Researcher</b><small>Pi · 1 account</small></td><td><b>1,550,000</b><small>Input 900,000 · Output 450,000</small></td><td><b>200,000 read</b><small>18.18% hit</small></td><td><b>$0.90 USD</b><small>Estimated · USD</small><br><b>Unpriced</b><small>450,000 tokens with no rate or reported charge</small></td><td><b>2 steps</b><small>2 turns · 1 thread</small></td><td><b>2 models</b><small>qwen-coder, pi-default</small></td><td><span class="tag measured">No caveat</span></td></tr>"""
+        + """<tr data-agent="Unattributed" data-unattributed><td><b>Unattributed</b><small>No bot identity · kept separate</small></td><td><b>1,550,000</b><small>Input 900,000 · Output 650,000</small></td><td><b>0 read</b><small>Unknown hit</small></td><td><b>$1.35 USD</b><small>Estimated · USD</small><br><b>Unpriced</b><small>650,000 tokens with no rate or reported charge</small></td><td><b>2 steps</b><small>Turns/threads Unknown</small></td><td><b>2 models</b><small>cursor-fast, grok-3</small></td><td><span class="tag unknown">Coverage</span><small>1 counted request has no run or thread attribution; turns and threads are Unknown.</small></td></tr>"""
+        + """</tbody></table>"""
+        + """<div class="callout"><b>By agent</b><p>By agent covers effective local request rows. Rows counted under a parent, local history, or account billing are not added; unattributed requests stay in their own row and are never folded into a bot. Aggregated local history and stored run usage without request rows are not attributed to an agent.</p><p>Agent usage is local: imported device snapshots carry no bot attribution. No Show older or pagination for By agent — rows are aggregate.</p></div>"""
+    )
+    agents_overview_narrow = (
+        """<h3 class="provider-h">By agent</h3>"""
+        + """<p class="provider-sub">""" + AGENTS_SUB + """</p>"""
+        + """<div class="summary-strip"><span>Agents <b>3</b></span><span>Unattributed <b>2 requests</b></span><span>Coverage notes <b>3</b></span></div>"""
+        + """<div class="usage-account-card"><div class="usage-account-head"><b>Chief of Staff</b><small>Claude · 1 account</small></div><p><b>5,750,000</b> · 2 steps · 2 turns · 1 thread · <b>$9.50 USD</b> Estimated</p><small>5,000,000 read · 92.59% hit · claude-sonnet, claude-opus · No caveat</small></div>"""
+        + """<div class="usage-account-card"><div class="usage-account-head"><b>U2 · Builder</b><small>Codex · 1 account</small></div><p><b>4,200,000</b> · 2 steps · 2 turns · 1 thread · <b>$4.90 USD</b> Estimated</p><small>3,000,000 read · 71.43% hit · gpt-5.2-codex · No caveat</small></div>"""
+        + """<div class="usage-account-card"><div class="usage-account-head"><b>U4 · Researcher</b><small>Pi · 1 account</small></div><p><b>1,550,000</b> · 2 steps · 2 turns · 1 thread · <b>$0.90 USD</b> Est + 450,000 Unpriced</p><small>200,000 read · 18.18% hit · qwen-coder, pi-default · No caveat</small></div>"""
+        + """<div class="usage-account-card"><div class="usage-account-head"><b>Unattributed</b><small>No bot identity · kept separate</small></div><p><b>1,550,000</b> · 2 steps · Turns/threads Unknown · <b>$1.35 USD</b> Est + 650,000 Unpriced</p><small>0 read · Unknown hit · cursor-fast, grok-3 · Coverage: 1 counted request has no run or thread attribution; turns and threads are Unknown.</small></div>"""
+    )
+
     overview = (
         """<div class="summary-strip"><span>Scope <b>All projects · all accounts</b></span><span>Window <b>8–14 Dec 2026</b></span><span>Last refresh <b>11:58</b></span><span>Coverage <b>2 of 2 sources</b></span></div>"""
         + """<h3 class="provider-h">Measured tokens</h3>"""
@@ -64,6 +89,7 @@ def usage_frames(add, panel, link, glyph, face, line, box, controls, chat, icon)
         + """<h3 class="provider-h">Session activity</h3>"""
         + """<div class="reading"><div class="reading-main"><b>6 turns · 141 completed steps</b><small>Distinct turns and completed steps, not tool calls or user messages. Context occupancy for the current prompt is separate and appears in the composer meter.</small></div><div class="reading-value">65 tok/s<small>timed output ÷ decode seconds</small></div></div>"""
         + accounts_overview
+        + agents_overview
         + controls(("Open composer context meter", "chat-context-usage", "primary"), ("Session breakdown", "usage-session"), ("Coverage & partial history", "usage-coverage"), ("Accounts", "usage-accounts"))
         + """<div class="callout"><b>Four readings stay separate</b><p>Session tokens and estimated cost are here. Limits are quota remaining and reset time. Account billing is the provider’s own statement over its own window. The composer meter is current context occupancy. None is derived from another.</p><div class="controls">""" + link("Cost", "usage-cost") + link("Limits", "usage-limits") + link("Account billing", "usage-billing") + """</div></div>"""
     )
@@ -112,6 +138,43 @@ def usage_frames(add, panel, link, glyph, face, line, box, controls, chat, icon)
     )
     page("usage-cost", "Usage · Cost",
         """Measured tokens and estimated cost are separate readings. Prefer the request-reported charge; otherwise apply a versioned rate card and show provenance. Zero charge is different from missing pricing; currencies stay separate.""", cost)
+
+    # ---------------------------------------------------------------- Pass 632: Cost request pagination (Show older), EUR/mixed, Unavailable/$0
+    cost_older = (
+        """<div class="summary-strip"><span>Currency <b>Mixed · kept separate</b> (EUR, USD)</span><span>Rate card <b>v2 · effective 1 Dec 2026</b></span><span>Last refresh <b>11:58</b></span></div>"""
+        + """<div class="stat-grid">"""
+        + stat("Estimated", """$0.0022 · €0.0040""", """Rate card applied per currency; currencies never added or converted""")
+        + stat("Reported", """$0.0020 · €0.0100""", """Provider charge replaces the estimate for the same request only""")
+        + stat("Unpriced", """1 request""", """No rate card and no reported charge; counted under Unpriced, never $0""")
+        + stat("Request rows", """10 of 14""", """Showing newest 10; older rows load with Show older""")
+        + """</div>"""
+        + """<p class="provider-sub">Showing newest 10 of 14 requests. Older rows are not dropped or estimated: they load on request via Show older (only when requests.length &lt; total and next_before is non-null).</p>"""
+        + """<table class="data-table"><thead><tr><th scope="col">Request</th><th scope="col">Tokens</th><th scope="col">Reported</th><th scope="col">Estimated</th><th scope="col">Pricing evidence</th></tr></thead><tbody>"""
+        + """<tr><td><b>req_01J…A7</b><small>OpenAI-compatible</small></td><td>1,000 in<br>200 out</td><td><b>$0.0020</b></td><td>$0.0022 <small>superseded for this request</small></td><td>""" + tag("Reported", "reported") + """ provider charge</td></tr>"""
+        + """<tr><td><b>req_01J…A6</b><small>Claude SDK</small></td><td>2,000 in<br>400 out</td><td>—</td><td><b>€0.0040</b> <small>Estimated · EUR</small></td><td>""" + tag("Estimated", "estimated") + """ rate card v2 · EUR kept separate</td></tr>"""
+        + """<tr><td><b>req_01J…A5</b><small>atlas-custom-1</small></td><td>800 in<br>200 out</td><td>—</td><td><b>Unavailable</b> <small>no rate card for this model</small></td><td>""" + tag("Unpriced", "unavailable") + """ no rate card and no reported charge</td></tr>"""
+        + """<tr><td><b>req_01J…A4</b><small>Claude SDK</small></td><td>0 in<br>0 out</td><td><b>$0.00 USD</b></td><td>—</td><td>""" + tag("Reported", "reported") + """ measured zero charge (not missing pricing)</td></tr>"""
+        + """<tr><td><b>req_01J…A3</b><small>Codex</small></td><td>1,400 in<br>300 out</td><td><b>€0.0100</b></td><td>€0.0104 <small>superseded</small></td><td>""" + tag("Reported", "reported") + """ provider charge · EUR</td></tr>"""
+        + """</tbody></table>"""
+        + """<div class="usage-reading-controls"><button type="button" class="usage-tab-link" aria-expanded="false">Show older</button><span class="provider-sub">Showing newest 10 of 14 requests.</span></div>"""
+        + """<div class="callout warn"><b>Unpriced is not zero</b><p>A request with no rate card and no reported charge reads Unavailable and counts under Unpriced; it is never shown as $0. A changed price sheet creates a new rate card version and does not rewrite earlier requests.</p></div>"""
+        + """<div class="callout"><b>Coverage empty</b><p>No coverage warnings in this window. Sources: Claude Code, Codex.</p><p>No model in this window has a rate card or a reported charge; costs read Unavailable.</p></div>"""
+        + """<div class="callout"><b>Design-ahead / mock gap</b><p>Show older appears only when requestPage.requests.length &lt; total and next_before is non-null, with copy “Showing newest {n} of {total} requests.”; no current mock fixture has next_before non-null and none uses EUR (QA), so these states need seeded fixtures. Existing usage-accounts rich fixture already carries EUR, Reported, Unknown, $0.00, Unavailable and Show all 5 accounts; coverage-empty is covered by usage-overview (0 coverage notes) and usage-coverage (No coverage warnings in this window.)</p></div>"""
+        + controls(("Account billing", "usage-billing", "primary"), ("Usage overview", "usage-overview"), ("Coverage & partial history", "usage-coverage"), ("Accounts", "usage-accounts"))
+    )
+    page("usage-cost-older", "Usage · Cost · Show older, mixed currency, Unavailable and $0",
+        """Round-23 Pass 632 (design-ahead; QA mock gap): Cost request pagination and edge states — Showing newest 10 of 14 requests. + Show older (shown only when requests.length < total and next_before non-null); Currency Mixed · kept separate (EUR, USD); per-request Reported vs Estimated never added; Unavailable · no rate card for this model (Unpriced, never $0); measured zero charge $0.00 is distinct from missing pricing; empty rate-card provenance; coverage-empty No coverage warnings in this window. Sources: Claude Code, Codex. No current fixture has next_before non-null or EUR — seed a variant; existing usage-accounts rich covers EUR/$0.00/Unavailable/Show all; usage-overview/usage-coverage cover coverage-empty. Light/Dark/Dim + narrow; capture pending.""",
+        cost_older)
+    page("usage-cost-older-narrow", "Usage · Cost · Show older and edge states · narrow",
+        """Narrow 420 px: currency strip, summary and the 10-of-14 request rows stack as cards; Show older stays reachable; Unavailable/$0/Unpriced notes wrap; no sideways scroll; mixed EUR/USD kept separate. Design-ahead (mock gap noted); capture pending.""",
+        """<div class="summary-strip"><span>Currency <b>Mixed · kept separate</b> (EUR, USD)</span><span>Request rows <b>10 of 14</b></span></div>"""
+        + """<p class="provider-sub">Showing newest 10 of 14 requests. Older rows load with Show older.</p>"""
+        + """<div class="usage-account-card"><div class="usage-account-head"><b>req_01J…A6</b><small>Claude SDK</small></div><p>2,000 in · 400 out</p><p><b>Estimated €0.0040 EUR</b> · EUR kept separate</p></div>"""
+        + """<div class="usage-account-card"><div class="usage-account-head"><b>req_01J…A5</b><small>atlas-custom-1</small></div><p>800 in · 200 out</p><p><b>Unavailable</b> · no rate card for this model · Unpriced, never $0</p></div>"""
+        + """<div class="usage-account-card"><div class="usage-account-head"><b>req_01J…A4</b><small>Claude SDK</small></div><p>0 in · 0 out</p><p><b>Reported $0.00 USD</b> · measured zero charge</p></div>"""
+        + """<button type="button" class="usage-tab-link" aria-expanded="false">Show older</button>"""
+        + """<p class="provider-sub">No coverage warnings in this window. Sources: Claude Code, Codex.</p>""", narrow=True)
+
 
     # ---------------------------------------------------------------- Limits: subscription and model quota
     def window(name, pct, state, reset, source, tone=""):
@@ -173,7 +236,7 @@ def usage_frames(add, panel, link, glyph, face, line, box, controls, chat, icon)
         + controls(("Cost", "usage-cost", "primary"), ("Usage overview", "usage-overview"), ("Coverage", "usage-coverage"))
     )
     page("usage-billing", "Usage · Account billing",
-        """Provider-reported charges over the provider’s own window, reconciled against local records. Unmatched external use, delayed data and overlapping sources are shown separately; never added to local estimates or allocated to a bot.""", billing, active="usage-billing")
+        """Provider-reported charges over the provider’s own window, reconciled against local records. Connected: unmatched external use, delayed data and overlapping sources are shown separately; never added to local estimates or allocated to a bot. Not connected (current state): “When organization reporting is connected, unmatched external use and delayed data stay in their own rows; it is not connected here.” — no org rows exist here; the old unconditional present-tense copy is removed.""", billing, active="usage-billing")
     # ---------------------------------------------------------------- Coverage, partial history and unknown vs zero
     coverage = (
         """<p class="provider-sub">Coverage explains how complete the numbers are before anyone reads them as a total. Older records keep their original attribution; missing values stay Unknown or Unavailable.</p>"""
@@ -260,6 +323,7 @@ def usage_frames(add, panel, link, glyph, face, line, box, controls, chat, icon)
         + line("Provider · Extended-context reasoning model (atlas-coder-2-long)", "1,284 processed tokens", "Details", "usage-cost")
         + """<div class="callout"><b>Long labels wrap before the value</b><p>Model names and provider labels wrap inside their own column; values stay aligned and nothing scrolls sideways. Tabs scroll in one row; tiles stack two across.</p></div>"""
         + accounts_overview_narrow
+        + agents_overview_narrow
         + controls(("Cost", "usage-cost", "primary"), ("Limits", "usage-limits"), ("Composer meter", "chat-context-usage"), ("Accounts", "usage-accounts"))
     )
     page("usage-overview-narrow", "Usage · Narrow",
@@ -281,6 +345,28 @@ def usage_frames(add, panel, link, glyph, face, line, box, controls, chat, icon)
 
     def acct_row(engine, alias, total, processed_small, cache_bold, cache_small, cost_html, models_html, coverage_html):
         return f"""<tr data-engine="{engine}" data-account="{alias}"><td><b>{alias}</b><small>{engine} account</small></td><td><b>{total}</b><small>{processed_small}</small></td><td><b>{cache_bold}</b><small>{cache_small}</small></td><td>{cost_html}</td><td>{models_html}</td><td>{coverage_html}</td></tr>"""
+
+    agents_wide = (
+        """<div class="callout"><b>By agent</b><p>""" + AGENTS_SUB + """</p></div>"""
+        + """<div class="summary-strip"><span>Agents <b>5</b></span><span>Unattributed <b>2 requests</b></span><span>Currencies <b>EUR, USD</b></span><span>Coverage notes <b>6</b></span></div>"""
+        + """<table class="data-table usage-agent-table" aria-label="Usage by agent"><thead><tr><th scope="col">Agent</th><th scope="col">Processed tokens</th><th scope="col">Cache</th><th scope="col">Cost</th><th scope="col">Activity</th><th scope="col">Models</th><th scope="col">Coverage</th></tr></thead><tbody>"""
+        + """<tr data-agent="Chief of Staff"><td><b>Chief of Staff</b><small>Claude · 2 accounts</small></td><td><b>1,200,000</b><small>Input 300,000 · Output 100,000</small></td><td><b>700,000 read</b><small>63.64% hit · 100,000 write</small></td><td><b>$1.20 USD</b><small>Estimated · USD</small><br><b>$1.05 USD</b><small>Reported · USD</small></td><td><b>4 steps</b><small>2 turns · 1 thread</small></td><td><b>4 models</b><small>claude-sonnet-4-5, claude-opus-4-1, claude-haiku-4-5 +1 more</small></td><td><span class="tag measured">No caveat</span></td></tr>"""
+        + """<tr data-agent="U2 · Builder"><td><b>U2 · Builder</b><small>Codex · 1 account</small></td><td><b>500,000</b><small>Input 150,000 · Output 80,000</small></td><td><b>270,000 read</b><small>50% hit</small></td><td><b>€0.42 EUR</b><small>Estimated · EUR only</small></td><td><b>3 steps</b><small>1 turn · 1 thread</small></td><td><b>1 model</b><small>claude-sonnet-4-5</small></td><td><span class="tag measured">No caveat</span></td></tr>"""
+        + """<tr data-agent="U4 · Researcher"><td><b>U4 · Researcher</b><small>Pi · 1 account</small></td><td><b>50,000</b><small>Input 0 · Output 0<br>50,000 tokens with an unknown split · counted in total, not in input</small></td><td><b>0 read</b><small>Unknown hit</small></td><td><b>Unpriced</b><small>50,000 tokens with no rate or reported charge</small></td><td><b>1 step</b><small>Turns/threads Unknown</small></td><td><b>Unavailable</b><small>no model attribution</small></td><td><span class="tag unknown">Coverage</span><small>3 counted requests have no run or thread attribution; turns and threads are Unknown.</small></td></tr>"""
+        + """<tr data-agent="U1 · Triage"><td><b>U1 · Triage</b><small>Claude · 1 account</small></td><td><b>10</b><small>Input 0 · Output 0</small></td><td><b>0 read</b><small>Unknown hit</small></td><td><b>$0.00 USD</b><small>Estimated · USD</small><br><b>$0.00 USD</b><small>Reported · USD</small></td><td><b>1 step</b><small>Turns/threads Unknown</small></td><td><b>1 model</b><small>claude-haiku-4-5</small></td><td><span class="tag unknown">Coverage</span><small>1 counted request has no run or thread attribution; turns and threads are Unknown.</small></td></tr>"""
+        + """<tr data-agent="U5 · Reviewer"><td><b>U5 · Reviewer</b><small>Codex · 1 account</small></td><td><b>10</b><small>Input 10 · Output 0</small></td><td><b>0 read</b><small>0% hit</small></td><td><b>Unavailable</b><small>No rate card or reported charge in this window</small></td><td><b>1 step</b><small>1 turn · 1 thread</small></td><td><b>1 model</b><small>gpt-5.2-codex</small></td><td><span class="tag measured">No caveat</span></td></tr>"""
+        + """<tr data-agent="Unattributed" data-unattributed><td><b>Unattributed</b><small>No bot identity · kept separate</small></td><td><b>75,000</b><small>Input 20,000 · Output 10,000<br>45,000 tokens with no rate or reported charge</small></td><td><b>0 read</b><small>Unknown hit</small></td><td><b>Unpriced</b><small>75,000 tokens with no rate or reported charge</small></td><td><b>2 steps</b><small>Turns/threads Unknown</small></td><td><b>1 model</b><small>gpt-5.2-codex</small></td><td><span class="tag unknown">Coverage</span><small>1 counted request has no run or thread attribution; turns and threads are Unknown.</small></td></tr>"""
+        + """</tbody></table>"""
+        + """<div class="callout"><b>By agent covers effective local request rows</b><p>Rows counted under a parent, local history, or account billing are not added; unattributed requests stay in their own row and are never folded into a bot. Aggregated local history and stored run usage without request rows are not attributed to an agent. No Show older / no pagination — rows are aggregate.</p><p>Empty: No agent-attributed local request rows in this window. Peer device selected: Agent usage is local: imported device snapshots carry no bot attribution.</p></div>"""
+        + """<div class="callout"><b>Activity, turns and threads</b><p>Activity shows steps, turns and threads from counted rows. When some counted rows lack run/thread attribution, turns and threads read Unknown (never 0) with the coverage note “N counted requests have no run or thread attribution; turns and threads are Unknown.” Sorting: known agents by tokens desc then label; Unattributed always last.</p></div>"""
+        + controls(("Usage overview", "usage-overview", "primary"), ("Accounts", "usage-accounts"), ("Cost", "usage-cost"), ("Coverage", "usage-coverage"))
+    )
+    page("usage-agents", "Usage · By agent",
+        """Round-23 Pass 632 design-ahead (W3 proposal; landing now; exact values/captures/hash after): **By agent** section inside Tokens overview, after Accounts and before Coverage (active tab Tokens; no new tab; four readings unchanged); heading By agent; sub “Effective local request rows grouped by Crew agent. Unattributed requests stay in their own row and are never folded into a bot; parent, history and account-billing overlaps are not added.”; summary Agents 5 · Unattributed 2 requests · Currencies EUR, USD · Coverage notes 6; table aria-label Usage by agent; rows tr[data-agent][data-unattributed]; columns Agent | Processed tokens | Cache | Cost | Activity | Models | Coverage; rich fixture: Chief 1,200,000 (USD Est $1.20 + Reported $1.05; 4 models; 4 steps · 2 turns · 1 thread), U2 500,000 (€0.42 EUR only; 3 steps · 1 turn · 1 thread), U4 50,000 (unknown/unpriced; models Unavailable; 1 step; turns/threads Unknown + coverage), U1 10 tokens ($0.00 Reported + Estimated; 1 step; Unknown + coverage), U5 10 tokens (Unavailable, no rate/charge; 0% hit; 1 step · 1 turn · 1 thread; No caveat), Unattributed 75,000 unpriced (2 steps; Unknown; gpt-5.2-codex; coverage); Unattributed always last; no Show older; local only (peer device copy); empty copy; definitions callout. Update usage-overview/-narrow compact section + By agent control; usage-cost/limits/coverage/session unchanged. Source: W3 message; align on landed hash/captures. Light/Dark/Dim + narrow; capture pending.""",
+        agents_wide)
+    page("usage-agents-narrow", "Usage · By agent · narrow",
+        """Narrow 420 px By agent: heading/sub/summary stack; each agent is a card with the same grammar (Agent · engines/accounts; processed/input/output; cache/hit/write; per-currency Estimated/Reported/Unpriced/Unavailable; activity steps/turns/threads or Unknown; models; coverage / No caveat); Unattributed last and separate; no Show older; no sideways scroll. Design-ahead W3; capture pending.""",
+        agents_overview_narrow + """<div class="callout"><b>By agent (narrow)</b><p>Same rows and honesty as desktop; Unattributed always last; turns/threads Unknown where counted rows lack run/thread attribution; no pagination.</p></div>""", narrow=True)
 
     accounts_wide = (
         """<div class="summary-strip"><span>Families <b>3</b></span><span>Accounts <b>7</b></span><span>Currencies <b>EUR, USD</b></span><span>Coverage notes <b>3</b></span></div>"""

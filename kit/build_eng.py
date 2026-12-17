@@ -156,6 +156,8 @@ def work_links(active):
 
 
 def composer(key, live, draft=""):
+    tseg = '<span class="crew-tseg" role="tablist" aria-label="Reply scope"><button type="button" role="tab" aria-selected="true" title="Chief of Staff with Project Crew delegation">Team</button><button type="button" role="tab" aria-selected="false" title="Direct chat with Chief of Staff only">Solo</button></span>'
+    mic = '<button type="button" class="voice-composer-btn" aria-label="Talk to Chief of Staff" aria-pressed="false" title="Talk to Chief of Staff (Option+Space)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>'
     attach = key in {"chat-attachments", "chat-recovery"}
     content = '<div class="sub">settings.ts　 ×</div>' if attach else ""
     configuration = link("Sonnet 4.6 · Medium", "chief-settings", "chief-config")
@@ -173,12 +175,12 @@ def composer(key, live, draft=""):
         actions = glyph("send", "Send", "chat-solo" if key == "chat-empty" else "chat-live", "round primary")
     return (f'<div class="composer {"docking" if key == "chat-solo" else ""}">'
             + (line("Check dark mode too", "Queued", "Edit", "chat-live") if key == "chat-queued" else "")
-            + '<div class="chief-contact">' + face("chief", "", 28) + '<b>Chief of Staff</b>' + SPACER
+            + '<div class="chief-contact">' + face("chief", "", 28) + '<b>Chief of Staff</b>' + tseg + SPACER
             + configuration + glyph("settings", "Chief of Staff settings", "chief-settings") + '</div>'
             + f'<div class="composer-box">{content}<textarea aria-label="Message Chief of Staff" rows="2" placeholder="Ask Chief of Staff…">{draft}</textarea>'
             + '<div class="tools">' + glyph("plus", "Attach context", "chat-attachments")
             + SPACER
-            + actions + '</div></div>'
+            + mic + actions + '</div></div>'
             + '<div class="foot">' + icon("shield") + 'Ask before changes' + SPACER + '<span class="compact-hide">Local workspace</span></div></div>')
 
 
@@ -874,7 +876,7 @@ def build(filename, name, subset=None):
             title = escape(title)
             toc.append(f'<a href="#{key}">{title}</a>')
             options.append(f'<option value="{key}">{group} · {title}</option>')
-            sections.append(f'<section id="{key}"><h2>{title}</h2><p>Pass 631 · {escape(note)}</p>{body}</section>')
+            sections.append(f'<section id="{key}"><h2>{title}</h2><p>Pass 632 · {escape(note)}</p>{body}</section>')
     newline = "\n"
     html = f'''<!doctype html>
 <html lang="en" data-theme="light"><head><meta charset="utf-8">
@@ -904,7 +906,7 @@ def main():
     (BRIEF / "ids.txt").write_text("\n".join(ids) + "\n")
     brief = (SOURCE / "brief.md").read_text()
     for group, keys in GROUPS.items():
-        brief += f'\n## {group} · Pass 631\n\n| Frame | View | Interaction |\n|---|---|---|\n'
+        brief += f'\n## {group} · Pass 632\n\n| Frame | View | Interaction |\n|---|---|---|\n'
         for key in keys:
             title,note,_ = FRAMES[key]
             brief += f'| `{key}` | [{title}](../../artifacts/engineer-designs.html#{key}) | {note} |\n'
