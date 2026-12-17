@@ -1,4 +1,4 @@
-# Orbyn Engineering · Pass 639
+# Orbyn Engineering · Pass 640
 
 Design reference for the rebuilt desktop workspace. These are illustrative states, not a release or verification record. Open [the gallery](../../artifacts/engineer-designs.html), select a frame, and switch Light, Dark or Dim. Replay restarts the active motion example. Reduce motion and the operating system preference both disable movement. Links simulate navigation without sending data or performing operations.
 
@@ -17,6 +17,30 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Quick jump, tray and archive settings | launcher, tray and archive |
 | Separate Crew setup, activity and status hubs | crew-team, crew-setup and inbox |
 | Settings presets and specialist pages | preferences, project-settings and account |
+
+## Pass 640 · Round-33 UI click-through alignment (Repair header Recheck)
+
+Round 33 exercises the real UI click-through in the web preview (app main a1016315e; web/mock + Playwright, no display) for Maintenance update-unavailable fixed + legacy and the DeepSeek Repair dialog/provider states (fixture missing runtime + route-intercepted altered NOTICE / missing node/LICENSE), Open app updates/Recheck/Close and the update-ready Repair Orbyn? confirm branch (fixture-only). Evidence: evidence/designs-pass640-addendum.md, evidence/round33-ui-clickthrough.md, evidence/round33-shots/ (35 PNGs, L/D/Dim + narrow, 0 overflow).
+
+**One real visible delta -> Pass 640 amendment:** live app main a1016315e Repair provider header actions are Copy diagnostics, Recheck, Repair Orbyn; the Pass 638 frame (and its dialog/narrow backgrounds) omitted the header Recheck (the alert row already had it). Pass 640 adds Recheck to repair_actions, updating 4 existing frames: provider-deepseek-repair, provider-deepseek-repair-narrow, provider-deepseek-repair-dialog, provider-deepseek-repair-dialog-narrow. Ids stable; 0 new ids; 423 frames; 59 tests; 12 PNGs in evidence/shots-p640/.
+
+**Verified no delta / audit:**
+- Dialog (no-update branch): title Repair Orbyn; body/bullets/muted/no-update paragraph/footer Close (focused) + Open app updates match frame; Close closes (dialog gone); Open app updates navigates to Maintenance (fixed state row + note, no error/Retry, disabled Check, 0 overflow); Recheck triggers readiness refresh with no repair; update-ready Repair Orbyn? confirm (buttons Cancel/Repair Orbyn) reached via fixture-only route intercept, POST /api/updates/app/apply attempted, dialog remains under mock; blocked as packaged no-channel/two-signed-version follow-up.
+- Provider damaged states: fixture providers-repair models missing runtime only; altered NOTICE and missing node/LICENSE rendered via route-intercepted /api/engines + /api/engines/deepseek/readiness; node/LICENSE detail matches frame; altered NOTICE differs only in the documented altered (detail) variant (capture retained, no new frame); 5 What Repair Orbyn does bullets, Uses the app update or reinstall surface bullet, Repair only callout, alert and actions match; header Recheck amended.
+- Maintenance update-unavailable fixed + legacy: 10 captures (L/D/Dim + narrow); row/note, Version 0.1.0 · not checked yet, disabled Check for updates, Stable Current + Nightly dimmed/disabled, Background checks On disabled + note; no Orbyn is up to date./error banner/Retry/Download/Restart; clicks on disabled Check/track/background are no-ops (no update/settings writes; state unchanged); 0 overflow at 1440 and 420; Semantic VCS (sem) card + PluginAliasBanner existing chrome present (omitted+noted in frame); legacy renders identically via fallback; matches Pass 639.
+- Existing app-shell differences (global sidebar vs Settings sidebar; Settings tabs in main; Applying settings; engine Review update/Roll back chrome above App updates) remain design conventions, not R33 state deltas; recorded.
+- Packaged Tauri click-through/screenshots remain W1/W6 headless follow-up; web preview only; W1 4th-run arm64 fixed API/clean/Repair evidence unchanged (Pass 639 addendum §37).
+
+### Verification
+
+- python3 -B kit/build_eng.py -> Built 423 Engineering frames and four focused views.
+- npm test -> 59 pass / 0 fail after Pass 640 test (npm test = sections + catalog + studio/server; catalog-only 49 pass; title regexes allow Pass 640; Pass 640 asserts Repair header Recheck in repair/narrow/dialog/dialog-narrow, dialog copy/footer, Maintenance hooks, brief/counts).
+- Captures: 4 changed frames x Light/Dark/Dim = 12 PNGs in evidence/shots-p640/ (0 overflow; 2 narrow = 6 PNGs); inspected repair/dialog light/dark/dim + narrow.
+- Click-through evidence: evidence/round33-ui-clickthrough.json (10 Maintenance cases all noOp true, overflow max 0; 13 Repair flows; 0 page errors), evidence/round33-shots/ (35 PNGs), script output/crew-deepseek-1216/scripts/qa/round33-ui-clickthrough.mjs.
+- Pass 638/639 state unchanged; no new ids; packaged app clicks not claimed.
+
+Inspect: [DeepSeek repair](../artifacts/engineer-designs.html#provider-deepseek-repair), [repair narrow](../artifacts/engineer-designs.html#provider-deepseek-repair-narrow), [Repair Orbyn dialog](../artifacts/engineer-designs.html#provider-deepseek-repair-dialog), [dialog narrow](../artifacts/engineer-designs.html#provider-deepseek-repair-dialog-narrow), [update unavailable](../artifacts/engineer-designs.html#update-unavailable).
+
 
 ## Pass 639 · Round-32 design alignment (Maintenance no-channel + billing partial-read)
 
@@ -39,7 +63,7 @@ Round 32 aligns the Maintenance no-channel build UI (W10 backend + W11 UI) and W
 ### Verification
 
 - python3 -B kit/build_eng.py -> Built 423 Engineering frames and four focused views.
-- npm test -> 58 pass / 0 fail after Pass 639 test (npm test = tools/pr-preview/sections.test.mjs + tools/catalog/catalog.test.mjs + studio/server/server.test.mjs; catalog-only node --test tools/catalog/*.test.mjs = 48 pass; title regexes allow Pass 639; earlier ids >=; Pass 639 asserts update-unavailable/new DOM, usage-billing partial/connected-zero legacy, usage-overview labels/rows, brief/counts; Pass 638 assertions updated for R32 billing).
+- npm test -> 59 pass / 0 fail after Pass 640 test (npm test = tools/pr-preview/sections.test.mjs + tools/catalog/catalog.test.mjs + studio/server/server.test.mjs; catalog-only node --test tools/catalog/*.test.mjs = 49 pass; title regexes allow Pass 639; earlier ids >=; Pass 639 asserts update-unavailable/new DOM, usage-billing partial/connected-zero legacy, usage-overview labels/rows, brief/counts; Pass 638 assertions updated for R32 billing).
 - Captures: 6 changed frames x Light/Dark/Dim = 18 PNGs in evidence/shots-p639/ (0 overflow; 3 narrow = 9 PNGs; logs p639-all-*.txt); inspected update-unavailable/narrow, usage-billing/narrow, usage-overview/narrow.
 - Pass 638 follow-up evidence/PNG state verified (§1). Packaged captures: W1 control R31/R32 legacy; no final-run arm64 yet; no W1 UI PNGs.
 - No app code; ids stable; 423 frames; 57 -> 58 tests.
