@@ -169,6 +169,8 @@ provider-models-favourites-empty
 provider-models-favourites-error
 provider-models-favourites-accounts
 provider-models-capabilities
+provider-models-capabilities-pi
+provider-models-capabilities-absent
 provider-models-capabilities-narrow
 provider-executable
 provider-executable-missing

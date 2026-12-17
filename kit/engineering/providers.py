@@ -1016,27 +1016,60 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         fav_accounts)
 
 
-    # ---------------------------------------------------------------- Pass 632 Round-23: model capabilities (W10 PR-B; design-ahead; Pi + OpenCode native only)
+    # ---------------------------------------------------------------- Pass 632 Round-23: model capabilities aligned to W9 landed PR-B copy/hooks (Pi + OpenCode native only)
+    def cap_row(model, sub, fav, ctx, ctx_state, input_label, tools_state, ctx_window=None, favourite_pill=False):
+        attrs = ''' data-tools-state="''' + tools_state + '''"'''
+        if ctx_window is not None:
+            attrs += ''' data-context-window="''' + str(ctx_window) + '''"'''
+        return ('''<tr''' + attrs + '''><td><b>''' + model + '''</b><small>''' + sub + '''</small></td><td>'''
+                + (pill("Favourited", "good") + " " if favourite_pill else "") + fav + '''</td>'''
+                + '''<td data-capability="context"><b>''' + ctx + '''</b><small>''' + ctx_state + '''</small></td>'''
+                + '''<td data-capability="input"><b>''' + input_label + '''</b><small>Tools: ''' + tools_state.replace("-", " ").capitalize() + '''</small></td></tr>''')
+    cap_head = '''<table class="data-table" aria-label="Models and capabilities"><thead><tr><th scope="col">Model</th><th scope="col">Favourite</th><th scope="col">Context</th><th scope="col">Input</th></tr></thead><tbody>'''
+    cap_landed = '''<div class="callout"><b>No new column — existing Context cell and Tools sub-line</b><p>Landed W9 PR-B (feat/model-capabilities-ui commit 09fd67393 on favourites UI 248699ec4; captures evidence/provider-ui-captures/after-23-capabilities 4 frames x 3, 0 failed; PR/hash pending W10 PR-B push + lead-confirmed merge order #3550 → #3551 → PR-B): the existing Context cell shows formatted tokens + Reported by provider when reported, else existing Unknown / Not reported; the existing Tools sub-line under Input becomes Tools: Supported / Tools: Not supported when reported, else existing Tools not reported; Input uses existing modalities, missing reads Unknown. Existing providers/favourites frames are visually unchanged. Hooks: row [data-tools-state="supported|not-supported|not-reported"][data-context-window], cells [data-capability="context"|"input"].</p></div>'''
     cap_body = (
-        """<div class="callout"><b>Capabilities are shown only where the provider reports them</b><p>Context window and Tools are additive, optional model fields: absent means not reported / Unknown, never guessed or hard-coded. Runtime usage contextWindow events stay separate and are not used as model-catalog limits. Favourites and all other provider rows are unchanged.</p></div>"""
-        + pw_facts([("Account", """OpenCode · Work (native host)"""), ("Contract", """context_window?: bigint | null · supports_tools?: boolean | null · input_modalities?: string[]"""), ("Reported sources", """Pi get_available_models; OpenCode native host models RPC (server_url)"""), ("Absent sources", """Codex model/list, Claude supportedModels, Muse, Cursor /v1/models, Antigravity/Kiro/ACP _meta, base OpenCode ACP"""), ("Tools semantics", """Supported = reported true; Not supported = reported false; Not reported = absent"""), ("Last refresh", """11:58""")])
-        + """<h3 class="pw-h">Models · Context, Tools and Input</h3>"""
-        + pw_table(("Model", "Favourite", "Context", "Tools", "Input"), [
-            ("""<b>pi/qwen-coder</b><small>Pi · get_available_models</small>""", """<button type="button">Favourite pi/qwen-coder</button>""", """1,048,576""", """Not reported""", """Text"""),
-            ("""<b>opencode/work/atlas-coder</b><small>OpenCode native host · server_url</small>""", pill("Favourited", "good") + """ <button type="button">Remove favourite</button>""", """1,048,576""", """Supported""", """Text"""),
-            ("""<b>opencode/work/codex-mini</b><small>OpenCode native host · server_url</small>""", """<button type="button">Favourite opencode/work/codex-mini</button>""", """262,144""", """Not supported""", """Text"""),
-            ("""<b>gpt-6-astra</b><small>Codex · model/list reports no per-model limits</small>""", pill("Favourited", "good") + """ <button type="button">Remove favourite</button>""", """Not reported""", """Not reported""", """Not reported"""),
-            ("""<b>claude-sonnet-4-5</b><small>Claude · supportedModels ids only</small>""", """<button type="button">Favourite claude-sonnet-4-5</button>""", """Unknown""", """Not reported""", """Not reported"""),
-            ("""<b>cursor-fast</b><small>Cursor · /v1/models</small>""", """<button type="button">Favourite cursor-fast</button>""", """Not reported""", """Not reported""", """Not reported"""),
-        ], label="Models and capabilities")
-        + callout("What each engine reports", """Pi: contextWindow + input modalities; Pi does not report a tools capability, so Tools stays Not reported. OpenCode native host: limit.context + capabilities.tools (true/false) + capabilities.input. Codex, Claude, Muse, Cursor, Antigravity/Kiro/ACP and base OpenCode ACP report no per-model context/tool capability, so Context reads Not reported/Unknown and Tools reads Not reported — never estimated from runtime usage events or hard-coded.""")
-        + """<div class="callout"><b>W10 PR-B (Draft ETA 40–50 min; stacked on PR-A c48ec405f; W9 captures pending)</b><ul class="key-list"><li><span>UI (W9): Models table gains Context, Tools and Input columns; Context shows formatted tokens when context_window != null else Unknown / Not reported; Tools shows Supported (true), Not supported (false), Not reported (absent); Input uses existing modalities.</span></li><li><span>Visible only for Pi and OpenCode-native rows; every other provider keeps its current Unknown / Not reported state and all other frames are unchanged. Favourites behaviour/copy is unchanged.</span></li><li><span>Additive contract only: context_window?: bigint | null; supports_tools?: boolean | null; existing input_modalities?: string[]. No guessed or hard-coded values; runtime usage contextWindow events remain separate.</span></li></ul></div>"""
+        cap_landed
+        + pw_facts([("Account", """OpenCode · Work (native host)"""), ("Contract", """context_window?: bigint | null · supports_tools?: boolean | null · input_modalities?: string[]"""), ("Reported sources", """Pi get_available_models; OpenCode native host models RPC (server_url)"""), ("Absent sources", """Codex model/list, Claude supportedModels, Muse, Cursor /v1/models, Antigravity/Kiro/ACP _meta, base OpenCode ACP"""), ("Workspace rows", """OpenCode Work atlas-coder-*; Pi example/atlas-*; Codex absent — no Cursor/Muse engine in this workspace"""), ("Last refresh", """11:58""")])
+        + """<h3 class="pw-h">Models for Work</h3>"""
+        + cap_head
+        + cap_row("atlas-coder-2", "OpenCode Work · native host", """<button type="button">Remove favourite</button>""", "1,048,576", "Reported by provider", "Text", "supported", 1048576, True)
+        + cap_row("atlas-mini", "OpenCode Work · native host", """<button type="button">Favourite atlas-mini</button>""", "262,144", "Reported by provider", "Text", "not-supported", 262144)
+        + """</tbody></table>"""
+        + callout("Pi rows", """example/atlas-coder-2: Context 1,048,576 + Reported by provider; Input Text; Tools: Not reported; Favourited. example/atlas-mini: Context 262,144; Input Text; Tools: Not reported. Pi reports no tools capability, so Tools stays Not reported — never guessed.""")
+        + callout("Absent rows", """Codex/Claude/others: Context Unknown or Not reported; Input Unknown; Tools: Not reported. Runtime usage contextWindow events stay separate and are not model-catalog limits.""")
+        + callout("W10 PR-B contract", """Additive optional context_window?: bigint | null; supports_tools?: boolean | null; existing input_modalities?: string[]. No guessed or hard-coded values. Favourites copy/behaviour unchanged; no other frames change.""")
     )
-    fix("provider-models-capabilities", "Codex/OpenCode/Pi · Models · capabilities",
-        """Round-23 Pass 632 design-ahead for W10 PR-B capabilities (Draft ETA 40–50 min; stacked on PR-A c48ec405f; W9 UI/captures pending; not yet landed). Models table Context/Tools/Input columns only where reported: Pi pi/qwen-coder Context 1,048,576 (get_available_models contextWindow), Tools Not reported (Pi reports no tools capability), Input Text; OpenCode native host opencode/work/atlas-coder Context 1,048,576, Tools Supported, Input Text; opencode/work/codex-mini Context 262,144, Tools Not supported, Input Text; Codex gpt-6-astra, Claude claude-sonnet-4-5, Cursor cursor-fast → Not reported/Unknown (never guessed; runtime usage contextWindow events separate). Contract context_window?: bigint | null, supports_tools?: boolean | null, existing input_modalities?: string[]; absent = Unknown/Not reported; honest absent for Codex model/list, Claude supportedModels, Muse, Cursor /v1/models, Antigravity/Kiro/ACP _meta, base OpenCode ACP. Favourites unchanged. Source: W10 PR-B message; align on landed captures. Light/Dark/Dim + narrow; capture pending.""",
+    fix("provider-models-capabilities", "OpenCode Work · Models · capabilities",
+        """Round-23 Pass 632 aligned to W9 landed PR-B copy/hooks (feat/model-capabilities-ui 09fd67393 on 248699ec4; captures after-23-capabilities 4x3 0 failed; PR/hash pending W10 PR-B push + merge order #3550→#3551→PR-B; W10 PR-B base feat/provider-model-capabilities on c48ec405f). NO new column: existing Context cell shows 1,048,576 / 262,144 + Reported by provider; existing Tools sub-line under Input shows Tools: Supported / Tools: Not supported; Input Text; rows data-tools-state + data-context-window, cells data-capability=context/input. OpenCode native Work rows: atlas-coder-2 1,048,576 / Supported / Text + Favourited; atlas-mini 262,144 / Not supported / Text. Favourites unchanged; no other frames change. Source: W9 landed message/captures; Light/Dark/Dim + narrow; capture pending.""",
         cap_body)
-    fix("provider-models-capabilities-narrow", "Codex/OpenCode/Pi · Models · capabilities · narrow",
-        """Narrow 420 px capabilities rows stack: model, Favourite, Context (tokens / Unknown / Not reported), Tools (Supported / Not supported / Not reported), Input; Pi/OpenCode-native real values stay visible; other engines Not reported/Unknown; no sideways scroll. Design-ahead W10 PR-B; W9 capture pending.""",
+    cap_pi = (
+        cap_landed
+        + pw_facts([("Account", """Pi · example compatible endpoint"""), ("Reported source", """get_available_models: contextWindow + input; no tools capability"""), ("Rows", """example/atlas-coder-2, example/atlas-mini"""), ("Last refresh", """11:58""")])
+        + """<h3 class="pw-h">Models</h3>"""
+        + cap_head
+        + cap_row("example/atlas-coder-2", "Pi · get_available_models", """<button type="button">Remove favourite</button>""", "1,048,576", "Reported by provider", "Text", "not-reported", 1048576, True)
+        + cap_row("example/atlas-mini", "Pi · get_available_models", """<button type="button">Favourite example/atlas-mini</button>""", "262,144", "Reported by provider", "Text", "not-reported", 262144)
+        + """</tbody></table>"""
+        + callout("Pi reports context but not tools", """Pi get_available_models reports per-model contextWindow (1,048,576 in the recorded Pi 1.0.0 fixture) and input modalities; it does not report a tools capability, so Tools stays Not reported — never guessed from context or runtime events. Context tokens show Reported by provider; Input Text; Tools: Not reported.""")
+    )
+    fix("provider-models-capabilities-pi", "Pi · Models · capabilities",
+        """Round-23 Pass 632 aligned to W9 landed scenario provider-models-capabilities-pi (captures after-23-capabilities 4x3 0 failed): Pi rows example/atlas-coder-2 (Context 1,048,576 + Reported by provider; Input Text; Tools: Not reported; Favourited) and example/atlas-mini (Context 262,144; Input Text; Tools: Not reported); row data-tools-state=not-reported + data-context-window; cells data-capability=context/input; no new column; no tools capability reported; runtime usage separate. Source: W9 landed message/captures; capture pending.""",
+        cap_pi)
+    cap_absent = (
+        cap_landed
+        + pw_facts([("Account", """Codex · w•••@example.com"""), ("Honest absent", """model/list reports model/display name/default efforts only — no per-model context or tools capability"""), ("Other absent sources", """Claude supportedModels, Muse, Cursor /v1/models, Antigravity/Kiro/ACP _meta, base OpenCode ACP"""), ("Last refresh", """11:58""")])
+        + """<h3 class="pw-h">Models</h3>"""
+        + cap_head
+        + cap_row("gpt-6-astra", "Codex · model/list", """<button type="button">Remove favourite</button>""", "Not reported", "No per-model context reported", "Unknown", "not-reported", None, True)
+        + cap_row("gpt-6-mini", "Codex · model/list", """<button type="button">Favourite gpt-6-mini</button>""", "Unknown", "No per-model context reported", "Unknown", "not-reported")
+        + """</tbody></table>"""
+        + callout("Honest Unknown / Not reported", """Codex, Claude, Muse, Cursor, Antigravity/Kiro/ACP and base OpenCode ACP report no per-model context/tool capability: Context reads Unknown / Not reported, Input reads Unknown, Tools: Not reported. Never estimated from runtime usage contextWindow events or hard-coded; favourites copy/behaviour unchanged.""")
+    )
+    fix("provider-models-capabilities-absent", "Codex · Models · capabilities · absent",
+        """Round-23 Pass 632 aligned to W9 landed scenario provider-models-capabilities-absent (captures after-23-capabilities 4x3 0 failed): Codex gpt-6-astra (Context Not reported; Input Unknown; Tools: Not reported; Favourited) and gpt-6-mini (Context Unknown; Input Unknown; Tools: Not reported); rows data-tools-state=not-reported without data-context-window; cells data-capability=context/input; no new column. Honest absent for Codex/Claude/Muse/Cursor/Antigravity/Kiro/ACP/base ACP; runtime usage separate. Source: W9 landed message/captures; capture pending.""",
+        cap_absent)
+    fix("provider-models-capabilities-narrow", "OpenCode Work · Models · capabilities · narrow",
+        """Narrow 420 px OpenCode Work capabilities: existing Context cell 1,048,576 / 262,144 + Reported by provider; Input Text with Tools: Supported / Tools: Not supported sub-line; Favourite column stays visible; rows data-tools-state + data-context-window, cells data-capability=context/input; no sideways scroll. Landed narrow capture is 420 Work; design stacks/wraps rows — if landed narrow uses table wrap instead, send drift and we amend. Source: W9 landed captures; capture pending.""",
         cap_body, narrow=True)
 
 
