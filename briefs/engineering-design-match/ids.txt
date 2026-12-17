@@ -165,6 +165,9 @@ provider-config-ownership-fallback
 provider-config-ownership-narrow
 provider-models-favourites
 provider-models-favourites-narrow
+provider-models-favourites-empty
+provider-models-favourites-error
+provider-models-favourites-accounts
 provider-executable
 provider-executable-missing
 provider-executable-conflict
