@@ -490,6 +490,7 @@
 .app .verification-check .check-body b{display:block;font-weight:550}
 .app .verification-check .check-body small{display:block;color:var(--sub);font-size:12px;margin-top:1px}
 .app .notice-list{display:grid;gap:7px}
+.app p.notice{margin:0;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--side);font-size:13px;line-height:1.45;overflow-wrap:anywhere}
 .app .notice-row{display:flex;gap:9px;align-items:flex-start;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--side);font-size:13px;overflow-wrap:anywhere;line-height:1.45}
 .app .notice-row .notice-body{flex:1;min-width:0}
 .app .notice-row b{display:block;font-size:13px}

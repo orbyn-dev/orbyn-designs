@@ -1398,8 +1398,8 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         + policy_box(
             policy_input("Model (model)", "model", "gpt-6-mini", note="Editable; admin defaults do not lock it.")
             + policy_input("Reasoning effort (model_reasoning_effort)", "model_reasoning_effort", "medium", note="Editable; admin defaults do not lock it.")
-            + policy_select("Approval policy (approval_policy)", "approval_policy", POLICY_APPROVAL, "on-request", disabled=True, note="Locked by Codex admin requirements. Effective value: on-request (direct admin value).")
-            + policy_select("Sandbox mode (sandbox_mode)", "sandbox_mode", ["Managed by admin policy"], "Managed by admin policy", disabled=True, note="Locked by Codex admin requirements. No direct admin value; effective value is managed by admin policy."),
+            + policy_select("Approval policy (approval_policy)", "approval_policy", POLICY_APPROVAL, "never", disabled=True, note="Locked by Codex admin requirements")
+            + policy_select("Sandbox mode (sandbox_mode)", "sandbox_mode", POLICY_SANDBOX, "read-only", disabled=True, note="Locked by Codex admin requirements"),
             intro="Admin requirements lock both permission keys; their values are not editable here. Model and reasoning effort remain editable and are written normally. Locked keys are never written.",
             controls_note="Locked keys are never written; preview and reset cannot bypass a lock. Only editable keys are written.")
         + callout("Refusals and limits", """<ul class="key-list"><li><span><b>Permission edit:</b> 409 config_locked with the exact sentence naming the key: Codex admin requirements lock &#96;approval_policy&#96;. Orbyn cannot change it here. (and the same form for &#96;sandbox_mode&#96;).</span></li><li><span><b>Admin file unreadable/invalid:</b> the whole file is refused as 409 config_locks_unknown — Codex admin requirements exist but could not be read, so Orbyn cannot tell whether they lock these values. Edits are refused until they can be read. Nothing was changed. No values are shown as editable and nothing is written.</span></li><li><span><b>Shared fallback / forced read-only:</b> 409 config_read_only; see provider-codex-policy-fallback.</span></li><li><span><b>Other editable keys:</b> a preview/write that changes only editable keys (model/effort) can still succeed; preview never bypasses a lock, and reset cannot write locked permission keys.</span></li></ul>""")
@@ -1407,7 +1407,7 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         + rules_callouts
     )
     fix("provider-codex-policy-locked", "Codex · Config · permission editing · admin/MDM locked",
-        """Round-27 Pass 636 design-ahead aligned to W10 freeze: Config tab Codex admin/MDM locked — both permission keys editable=false, locked_by Codex admin requirements; Approval policy locked_value on-request (direct admin value), Sandbox mode locked_value Managed by admin policy; model/effort stay editable (admin defaults not locks); disabled selects with lock notes; preview/reset cannot bypass locks; 409 config_locked exact sentence naming the key (Codex admin requirements lock the key. Orbyn cannot change it here.); admin unreadable whole-file 409 config_locks_unknown; shared fallback 409 config_read_only; editable keys still writable. W9 UI/hooks/captures pending; align.""",
+        """Round-27 Pass 636 design-ahead aligned to W10 freeze: Config tab Codex admin/MDM locked — both permission keys editable=false, locked_by Codex admin requirements; Approval policy locked_value never (direct admin value), Sandbox mode locked_value read-only (direct admin value); model/effort stay editable (admin defaults not locks); disabled selects with locked values never/read-only and notes Locked by Codex admin requirements; preview/reset cannot bypass locks; 409 config_locked exact sentence naming the key (Codex admin requirements lock the key. Orbyn cannot change it here.); admin unreadable whole-file 409 config_locks_unknown; shared fallback 409 config_read_only; editable keys still writable. W9 UI/hooks/captures pending; align.""",
         codex_policy_locked)
 
     POLICY_FALLBACK_EFFECTIVE = (
@@ -1422,7 +1422,7 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         + """<h3 class="pw-h">Managed keys</h3><div class="pw-box"><b>~/.codex/config.toml</b><p>Read-only here: every managed key is non-editable, including approval policy and sandbox mode. There is no ownership choice, Edit, Apply, Preview or Reset in this view; a direct write is refused with 409 config_read_only and nothing is written.</p><div class="pw-inline-form">"""
         + policy_input("Model (model)", "model", "gpt-6-mini", disabled=True, note="Read-only here · 409 config_read_only.")
         + policy_input("Reasoning effort (model_reasoning_effort)", "model_reasoning_effort", "medium", disabled=True, note="Read-only here · 409 config_read_only.")
-        + policy_select("Approval policy (approval_policy)", "approval_policy", POLICY_APPROVAL, "on-request", disabled=True, note="Read-only here · 409 config_read_only.")
+            + policy_select("Approval policy (approval_policy)", "approval_policy", POLICY_APPROVAL, "never", disabled=True, note="Locked by Codex admin requirements")
         + policy_select("Sandbox mode (sandbox_mode)", "sandbox_mode", POLICY_SANDBOX, "workspace-write", disabled=True, note="Read-only here · 409 config_read_only.")
         + """</div></div>"""
         + rules_callouts
