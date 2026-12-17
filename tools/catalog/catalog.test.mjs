@@ -326,7 +326,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   check("Engineer Designs sections", sections.map(({ id }) => id));
   for (const { id, html: frame } of sections) {
     if (!expected.includes(id)) continue;
-    assert.match(frame, /<p>Pass 63[0123456]\b/, id);
+    assert.match(frame, /<p>Pass 63[01234567]\b/, id);
     assert.doesNotMatch(frame, /(?:Enable|Disable) for this project|Disable Futures|Keep enabled/i, id);
     if (["crew-futures-entry", "crew-futures-setup", "crew-futures-combine", "crew-futures-history"].includes(id)) {
       assert.match(frame, /Preview experiment/, id);
@@ -371,7 +371,7 @@ test("Crew Futures frame IDs match the gallery, navigation and design indexes", 
   assert.ok(toc, "Engineer Designs navigation is missing");
   check("Engineer Designs navigation", Array.from(toc.matchAll(/<a\b[^>]*\shref="#([^"]+)"/g), (m) => m[1]));
   const brief = read("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^## Futures .*Pass 63[0123456]$/m);
+  assert.match(brief, /^## Futures .*Pass 63[01234567]$/m);
   check("BRIEF.md interaction rows", tableIds(brief));
   check("ids.txt", read("briefs/engineering-design-match/ids.txt").split(/\r?\n/).map((id) => id.trim()));
 
@@ -392,7 +392,7 @@ test("Engineering gallery, navigation, brief and focused views use one current i
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
   for (const [id, frame] of frames) {
     assert.ok(brief.includes("engineer-designs.html#" + id + ")"), id);
-    assert.match(frame, /<p>Pass 63[0123456] ·/);
+    assert.match(frame, /<p>Pass 63[01234567] ·/);
     for (const [, dest] of frame.matchAll(/href="#([^"]+)"/g)) assert.ok(frames.has(dest), id + " → " + dest);
   }
   for (const artifact of ["engineer-designs-2", "engineering-phase-0", "crew-motion", "crew-designs"]) {
@@ -1552,7 +1552,7 @@ test("Pass 625 syncs direct composer attachments and Chief monitoring notice del
 
   // Brief, W3 note and inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (62[56789]|63[0123456])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (62[56789]|63[01234567])$/m);
   assert.match(brief, /^## Pass 625 · /m);
   assert.match(brief, /Pass 625 · Round-16 surfaces: direct composer attachments and Chief monitoring notice delivery/);
   assert.match(brief, /263 Engineering frames/);
@@ -1742,7 +1742,7 @@ test("Pass 626 syncs F5 plan restore-once, crash-loop held state, reusable Crew 
 
   // Brief (incl. landed rendering notes) + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (62[6789]|63[0123456])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (62[6789]|63[01234567])$/m);
   assert.match(brief, /^## Pass 626 · /m);
   assert.match(brief, /Pass 626 · Round-17 surfaces: F5 plan restore-once, crash-loop held state, reusable Crew workflows/);
   assert.match(brief, /277 Engineering frames/);
@@ -1834,7 +1834,7 @@ test("Pass 627 aligns held queued prompt under a held/crash-loop task and Pass 6
 
   // Brief + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (62[789]|63[0123456])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (62[789]|63[01234567])$/m);
   assert.match(brief, /^## Pass 627 · Round-18 held queued prompt under a held\/crash-loop task$/m);
   assert.match(brief, /279 Engineering frames/);
   assert.match(brief, /2 frames are new and 2 are updated/);
@@ -1925,7 +1925,7 @@ test("Pass 628 adds usage per-account breakdown and Accounts section in overview
 
   // Brief + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (62[89]|63[0123456])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (62[89]|63[01234567])$/m);
   assert.match(brief, /^## Pass 628 · Round-19 usage per-account breakdown$/m);
   assert.match(brief, /281 Engineering frames/);
   assert.match(brief, /2 frames are new and 2 are updated/);
@@ -2020,7 +2020,7 @@ test("Pass 629 adds Plan E skill inventory, attempt comparison, selection basis 
 
   // Brief + inventory.
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (629|63[0123456])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (629|63[01234567])$/m);
   assert.match(brief, /^## Pass 629 · Round-20 Plan E surfaces \(K5-a, K7-a, K3-a, compaction counts\)$/m);
   assert.match(brief, /287 Engineering frames/);
   assert.match(brief, /6 frames are new and 1 is updated/);
@@ -2134,7 +2134,7 @@ test("Pass 630 adds K9-a restore context and S10/S4 session progress", () => {
   for (const id of ["crew-context", "crew-compaction", "crew-skill-inventory", "usage-accounts", "crew-workflows-list"]) assert.ok(frames.has(id), id);
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (63[0123456])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (63[01234567])$/m);
   assert.match(brief, /^## Pass 630 · Round-21 K9-a Restore context \+ S10\/S4 session progress$/m);
   assert.match(brief, /(300|309) Engineering frames/);
   assert.match(brief, /13 frames are new and 4 are updated/);
@@ -2236,7 +2236,7 @@ test("Pass 631 adds Round-22 audit coverage: Config ownership, composer controls
   for (const text of ["Check failed", "Failed to load", "Couldn’t check voice readiness.", "Retry", "Unavailable", "Model name", "—"]) assert.ok(failed.includes(text), text);
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (63[123456])$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (63[1234567])$/m);
   assert.match(brief, /^## Pass 631 · Round-22 design sync audit \+ landed gaps \(composer controls, Config ownership, Plugins hub\/Streaming Voice\)$/m);
   assert.match(brief, /313 Engineering frames/);
   assert.match(brief, /13 frames are new and 9 updated/);
@@ -2363,7 +2363,7 @@ test("Pass 632 closes Round-23 audit gaps and design-aheads Round-23 slices", ()
   assert.ok(frames.get("provider-models-capabilities-narrow").includes("pw-table-wrap"));
   assert.ok(frames.get("provider-models-capabilities-narrow").includes("no page sideways scroll and no stacked cards"));
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (632|633|634|635|636)$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (632|633|634|635|636|637)$/m);
   assert.match(brief, /^## Pass 632 · Round-23 design-sync gaps/m);
   assert.match(brief, /342 Engineering frames/);
   assert.match(brief, /29 frames are new and 76 existing frames are updated/);
@@ -2437,7 +2437,7 @@ test("Pass 633 adds G11 completion honesty, plugin details, K9 facts, R2 copy an
   for (const text of ["Composer · t-interrupted", "crew-tseg", "voice-composer-btn", "Talk to Chief of Staff (Option+Space)", "Chief of Staff with Project Crew delegation", "Ask before changes", "Recovery is manual", "no Resume button"]) assert.ok(crash.includes(text), text);
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (633|634|635|636)$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (633|634|635|636|637)$/m);
   assert.match(brief, /^## Pass 633 · Round-24 design/m);
   assert.match(brief, /363 Engineering frames/);
   assert.match(brief, /21 frames are new and 2 existing frames are updated/);
@@ -2451,7 +2451,7 @@ test("Pass 633 adds G11 completion honesty, plugin details, K9 facts, R2 copy an
 
 test("Pass 634 adds provider Permissions & MCP, R16 failed start, plugins overview error and G11 Phase 2 fallback", () => {
   const codex = frames.get("provider-mcp-permissions");
-  for (const text of ["Permissions &amp; MCP", "Read-only", "Not editable here", "data-policy-section=\"mcp-permissions\"", "data-owner=\"user\"", "data-read-only=\"true\"", "data-locks-unknown=\"false\"", "data-config-pointer=\"true\"", "data-admin-managed=\"false\"", "You (user-owned profile)", "Codex config.toml", "data-policy-row=\"owner\"", "data-policy-row=\"source\"", "Approval policy", "on-request", "Sandbox", "workspace-write", "data-policy-row=\"permissions\"", "data-permissions-configured=\"true\"", "data-policy-row=\"mcp\"", "data-mcp-count=\"3\"", "data-mcp-scope=\"config\"", "data-mcp-omitted=\"0\"", "data-mcp-server=\"filesystem\"", "data-transport=\"stdio\"", "data-mcp-server=\"linear\"", "data-transport=\"sse\"", "data-mcp-server=\"notion\"", "data-transport=\"http\"", "data-open-config=\"true\"", "Open Config", "Config edits model, effort and Codex approval and sandbox permissions; MCP settings are preserved there, not edited.", "Cloud-managed or macOS MDM requirements are not read by this service."]) assert.ok(codex.includes(text), text);
+  for (const text of ["Permissions &amp; MCP", "Read-only", "Not editable here", "data-policy-section=\"mcp-permissions\"", "data-owner=\"user\"", "data-read-only=\"true\"", "data-locks-unknown=\"false\"", "data-config-pointer=\"true\"", "data-admin-managed=\"false\"", "You (user-owned profile)", "Codex config.toml", "data-policy-row=\"owner\"", "data-policy-row=\"source\"", "Approval policy", "on-request", "Sandbox", "workspace-write", "data-policy-row=\"permissions\"", "data-permissions-configured=\"true\"", "data-policy-row=\"mcp\"", "data-mcp-count=\"3\"", "data-mcp-scope=\"config\"", "data-mcp-omitted=\"0\"", "data-mcp-server=\"filesystem\"", "data-transport=\"stdio\"", "data-mcp-server=\"linear\"", "data-transport=\"sse\"", "data-mcp-server=\"notion\"", "data-transport=\"http\"", "data-open-config=\"true\"", "Open Config", "Config edits model, effort, Codex approval and sandbox permissions, and MCP servers; saved commands, arguments and URLs are never shown.", "Cloud-managed or macOS MDM requirements are not read by this service."]) assert.ok(codex.includes(text), text);
   const claudeM = frames.get("provider-mcp-permissions-claude");
   for (const text of ["data-owner=\"user\"", "data-config-pointer=\"true\"", "Claude settings.json", "data-policy-row=\"owner\"", "data-policy-row=\"source\"", "Default mode", "acceptEdits", "Allow rules", "4 rules", "Deny rules", "1 rule", "Ask rules", "2 rules", "Additional directories", "1 directory", "Project .mcp.json", "data-mcp-scope=\"project\"", "atlas-docs", "data-transport=\"http\"", "design-files", "data-transport=\"stdio\"", "data-mcp-omitted=\"0\"", "data-open-config=\"true\"", "Config edits model and effort only; MCP and permission settings are preserved there, not edited."]) assert.ok(claudeM.includes(text), text);
   const locked = frames.get("provider-mcp-permissions-locked");
@@ -2473,7 +2473,7 @@ test("Pass 634 adds provider Permissions & MCP, R16 failed start, plugins overvi
   assert.ok(!absent.includes("data-open-config"));
   assert.ok(!absent.includes("data-policy-row="));
   const empty = frames.get("provider-mcp-permissions-empty");
-  for (const text of ["data-owner=\"user\"", "data-config-pointer=\"true\"", "data-policy-row=\"permissions\"", "data-permissions-configured=\"false\"", "Not configured", "Reported as not configured in Codex config.toml; Orbyn does not guess a policy value.", "data-policy-row=\"mcp\"", "data-mcp-count=\"0\"", "0 servers", "No MCP servers are configured in Codex config.toml.", "data-open-config=\"true\"", "Config edits model, effort and Codex approval and sandbox permissions; MCP settings are preserved there, not edited."]) assert.ok(empty.includes(text), text);
+  for (const text of ["data-owner=\"user\"", "data-config-pointer=\"true\"", "data-policy-row=\"permissions\"", "data-permissions-configured=\"false\"", "Not configured", "Reported as not configured in Codex config.toml; Orbyn does not guess a policy value.", "data-policy-row=\"mcp\"", "data-mcp-count=\"0\"", "0 servers", "No MCP servers are configured in Codex config.toml.", "data-open-config=\"true\"", "Config edits model, effort, Codex approval and sandbox permissions, and MCP servers; saved commands, arguments and URLs are never shown."]) assert.ok(empty.includes(text), text);
   for (const id of ["provider-pi", "provider-behavior", "provider-behavior-stale", "provider-behavior-variant", "provider-antigravity-behavior", "provider-role-defaults"]) {
     const f = frames.get(id);
     assert.ok(f.includes("Permissions &amp; MCP"), id + " section");
@@ -2514,7 +2514,7 @@ test("Pass 634 adds provider Permissions & MCP, R16 failed start, plugins overvi
   assert.ok(!g11p2.includes("QA probe pending"));
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (634|635|636)$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (634|635|636|637)$/m);
   assert.match(brief, /^## Pass 634 · Round-25 design/m);
   assert.match(brief, /372 Engineering frames/);
   assert.match(brief, /9 frames are new and 9 existing frames are updated/);
@@ -2543,7 +2543,7 @@ test("Pass 635 amends G11 dedicated Explain row and records K9/R16 no-visual cha
   for (const text of ["Not started · The message was not dispatched: The bot session could not be reached.", 'data-status="declined" data-direct-failure="not-started"', "Delivery uncertain · The bot session did not confirm the run.", 'data-status="uncertain"', "Local composer · same declined POST", "Retry"]) assert.ok(r16.includes(text), text);
   assert.ok(!r16.includes("reason_code"));
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (635|636)$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (635|636|637)$/m);
   assert.match(brief, /^## Pass 635 · Round-26 design/m);
   assert.match(brief, /372 Engineering frames/);
   assert.match(brief, /0 frames are new and 1 existing frame is updated/);
@@ -2593,8 +2593,8 @@ test("Pass 636 adds Codex Config permission editing, prior-gap narrow coverage, 
     assert.ok(f.includes("Sandbox mode (sandbox_mode)"), id+" sandbox");
   }
   const codexPointer = frames.get("provider-mcp-permissions");
-  assert.ok(codexPointer.includes("Config edits model, effort and Codex approval and sandbox permissions; MCP settings are preserved there, not edited."));
-  assert.ok(frames.get("provider-mcp-permissions-empty").includes("Config edits model, effort and Codex approval and sandbox permissions; MCP settings are preserved there, not edited."));
+  assert.ok(codexPointer.includes("Config edits model, effort, Codex approval and sandbox permissions, and MCP servers; saved commands, arguments and URLs are never shown."));
+  assert.ok(frames.get("provider-mcp-permissions-empty").includes("Config edits model, effort, Codex approval and sandbox permissions, and MCP servers; saved commands, arguments and URLs are never shown."));
   assert.ok(frames.get("provider-mcp-permissions-claude").includes("Config edits model and effort only; MCP and permission settings are preserved there, not edited."));
   // prior-gap narrow frames
   for (const id of ["crew-direct-failed-start-narrow","plugins-hub-error-narrow","plugins-detail-error-narrow"]) assert.match(frames.get(id), /class="app narrow"/, id);
@@ -2608,14 +2608,61 @@ test("Pass 636 adds Codex Config permission editing, prior-gap narrow coverage, 
   const g13 = frames.get("crew-g13-engine-warning");
   for (const t of ["engine.warning","Engine warning","retired-model is not available, so this turn runs on fallback-model.","The engine reported a warning.","handoffAttempt","No fallback when unset","NoSilentModelSwap"]) assert.ok(g13.includes(t), "g13: "+t);
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass 636$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass 63[67]$/m);
   assert.match(brief, /^## Pass 636 · Round-27 design/m);
   assert.match(brief, /396 Engineering frames/);
   assert.match(brief, /24 frames are new and 13 existing frames are updated/);
   assert.match(brief, /^## Pass 635 · /m);
   for (const t of ["provider-codex-policy-edit","provider-codex-policy-validation","provider-codex-policy-preview","provider-codex-policy-applied","provider-codex-policy-restore","provider-codex-policy-locked","provider-codex-policy-fallback","provider-codex-policy-structured","provider-codex-policy-empty","provider-codex-policy-missing","provider-codex-policy-narrow","crew-direct-failed-start-narrow","plugins-hub-error-narrow","plugins-detail-error-narrow","crew-g13-engine-warning","MCP editing deferred","approval_policy","sandbox_mode","config_structured_value","config_locks_unknown","config_read_only","The profile does not exist yet; saving a value creates it.","W4 capability baseline","2.1.351","0.178.0","#3280","handoffAttempt","designs-pass636-addendum.md"]) assert.ok(brief.includes(t), "brief: "+t);
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 396);
+  assert.ok(ids.length >= 396);
   for (const id of [...cfg, ...nar, "crew-direct-failed-start-narrow","plugins-hub-error-narrow","plugins-detail-error-narrow","crew-g13-engine-warning"]) assert.ok(ids.includes(id), "id: "+id);
   for (const id of ["crew-g13-engine-warning-narrow","plugins-hub-error-narrow-x"]) assert.ok(!ids.includes(id), id);
+});
+
+test("Pass 637 adds Codex Config MCP server editing, missing state and pointer note (provisional pending W9 landed refresh)", () => {
+  const main = ["provider-codex-mcp-edit","provider-codex-mcp-preview","provider-codex-mcp-applied","provider-codex-mcp-validation","provider-codex-mcp-remove","provider-codex-mcp-rename","provider-codex-mcp-locked","provider-codex-mcp-fallback","provider-codex-mcp-structured","provider-codex-mcp-empty","provider-codex-mcp-missing"];
+  for (const id of main) assert.ok(frames.has(id), id);
+  const narrow = ["provider-codex-mcp-narrow","provider-codex-mcp-preview-narrow","provider-codex-mcp-applied-narrow","provider-codex-mcp-validation-narrow","provider-codex-mcp-locked-narrow","provider-codex-mcp-fallback-narrow","provider-codex-mcp-structured-narrow","provider-codex-mcp-empty-narrow","provider-codex-mcp-remove-narrow","provider-codex-mcp-rename-narrow"];
+  for (const id of narrow) assert.match(frames.get(id), /class="app narrow"/, id);
+  const edit = frames.get("provider-codex-mcp-edit");
+  for (const t of ['data-config-mcp=""','data-mcp-editable="true"','data-mcp-count="3"','data-config-mcp-server="filesystem"','data-config-mcp-server="linear"','data-config-mcp-server="notion"','data-mcp-transport="stdio"','data-mcp-transport="http"','data-mcp-add','data-mcp-edit="filesystem"','data-mcp-remove="notion"','data-mcp-form=""','data-mcp-mode="add"','MCP server name','Transport','Command','Arguments (one per line)','URL','data-mcp-field="name"','data-mcp-field="command"','data-mcp-field="args"','data-mcp-field="url"','data-mcp-save','data-mcp-cancel','Preview changes','Reset to Orbyn defaults','names and transport only','write-only','never shown']) assert.ok(edit.includes(t), "mcp edit: "+t);
+  assert.ok(!/Command<input[^>]+value="[^"]+"/.test(edit));
+  assert.ok(!/URL<input[^>]+value="[^"]+"/.test(edit));
+  const prev = frames.get("provider-codex-mcp-preview");
+  for (const t of ['aria-label="MCP server changes"','4 MCP server changes would change. Nothing is written yet.','docs','filesystem','notion-web','linear','Add','Update','Remove','Replaced (not shown)','Preserved','Comments preserved','Unknown fields preserved','Apply changes','Discard preview']) assert.ok(prev.includes(t), "mcp preview: "+t);
+  assert.ok(!prev.includes("postgres-dev"));
+  const app = frames.get("provider-codex-mcp-applied");
+  for (const t of ["Written · 4 changes","docs","filesystem","notion-web","Snapshot written 23:36","restores over generation","Restore previous version"]) assert.ok(app.includes(t), "mcp applied: "+t);
+  const val = frames.get("provider-codex-mcp-validation");
+  for (const t of ['role="alert"','data-mcp-error','MCP server &#96;notion&#96; already exists.','An MCP server name must be 1 to 120 printable characters.','Choose a transport for MCP server','The stdio MCP server','needs a command.','The http MCP server','needs a URL.','must start with http:// or https:// and be at most 2048 characters.','The Codex profile can have at most 64 MCP servers.','was not found.','is listed twice.','Only an update can rename an MCP server.','A removal cannot set other fields','Send either reset or MCP edits, not both.']) assert.ok(val.includes(t), "mcp validation: "+t);
+  const rem = frames.get("provider-codex-mcp-remove");
+  for (const t of ['data-mcp-pending="linear"','data-mcp-discard="linear"','Remove linear pending','Remove one server only','linear']) assert.ok(rem.includes(t), "mcp remove: "+t);
+  const ren = frames.get("provider-codex-mcp-rename");
+  for (const t of ['data-mcp-mode="edit"','New name (optional)','data-mcp-field="rename_to"','notion-web','Preserved','connection_changed false']) assert.ok(ren.includes(t), "mcp rename: "+t);
+  const lock = frames.get("provider-codex-mcp-locked");
+  for (const t of ['data-mcp-editable="false"','data-mcp-locked-by="Codex admin requirements"','Codex admin requirements lock &#96;mcp_servers&#96;. Orbyn cannot change it here.','Orbyn cannot restore a different value for it here.','config_locks_unknown','config_read_only','config_mcp_structured']) assert.ok(lock.includes(t), "mcp locked: "+t);
+  const fb = frames.get("provider-codex-mcp-fallback");
+  for (const t of ['Shared fallback · read-only','data-mcp-editable="false"','actions Read-only','409 config_read_only','Nothing was changed.']) assert.ok(fb.includes(t), "mcp fallback: "+t);
+  const st = frames.get("provider-codex-mcp-structured");
+  for (const t of ['data-mcp-structured="true"','data-mcp-editable="false"','broken','unknown',"The Codex profile's &#96;mcp_servers&#96; has a shape Orbyn cannot edit. Edit MCP servers in the provider's own configuration.",'config_mcp_structured','Reset preserves structured MCP']) assert.ok(st.includes(t), "mcp structured: "+t);
+  const em = frames.get("provider-codex-mcp-empty");
+  for (const t of ['No MCP servers are configured in Codex config.toml.','data-mcp-editable="true"','data-mcp-count="0"','Add MCP server']) assert.ok(em.includes(t), "mcp empty: "+t);
+  assert.ok(!em.includes("<b>The profile does not exist yet</b>"));
+  const mi = frames.get("provider-codex-mcp-missing");
+  for (const t of ['The profile does not exist yet; saving a value creates it.','expected_generation: \"absent\"','data-mcp-editable="true"','Add MCP server','409 config_conflict']) assert.ok(mi.includes(t), "mcp missing: "+t);
+  const p1 = frames.get("provider-mcp-permissions");
+  assert.ok(p1.includes("Config edits model, effort, Codex approval and sandbox permissions, and MCP servers; saved commands, arguments and URLs are never shown."));
+  assert.ok(frames.get("provider-mcp-permissions-empty").includes("Config edits model, effort, Codex approval and sandbox permissions, and MCP servers; saved commands, arguments and URLs are never shown."));
+  assert.ok(frames.get("provider-mcp-permissions-narrow").includes("Config edits model, effort, Codex approval and sandbox permissions, and MCP servers; saved commands, arguments and URLs are never shown."));
+  assert.ok(frames.get("provider-mcp-permissions-claude").includes("Config edits model and effort only; MCP and permission settings are preserved there, not edited."));
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /^# Orbyn Engineering · Pass 637$/m);
+  assert.match(brief, /^## Pass 637 · Round-28 design/m);
+  assert.match(brief, /417 Engineering frames/);
+  assert.match(brief, /21 frames are new and 3 existing frames are updated/);
+  assert.match(brief, /^## Pass 636 · Round-27 design/m);
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  assert.equal(ids.length, 417);
+  for (const id of [...main, ...narrow]) assert.ok(ids.includes(id), "id: "+id);
 });

@@ -1,4 +1,4 @@
-# Orbyn Engineering · Pass 636
+# Orbyn Engineering · Pass 637
 
 Design reference for the rebuilt desktop workspace. These are illustrative states, not a release or verification record. Open [the gallery](../../artifacts/engineer-designs.html), select a frame, and switch Light, Dark or Dim. Replay restarts the active motion example. Reduce motion and the operating system preference both disable movement. Links simulate navigation without sending data or performing operations.
 
@@ -17,6 +17,53 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Quick jump, tray and archive settings | launcher, tray and archive |
 | Separate Crew setup, activity and status hubs | crew-team, crew-setup and inbox |
 | Settings presets and specialist pages | preferences, project-settings and account |
+
+## Pass 637 · Round-28 design (Codex Config-tab MCP server editing; remaining-gap audit)
+
+Round 28 adds Codex Config-tab MCP server editing: list names/transport only, add/edit/rename/remove, write-only command/args/url, validation/bounds/duplicate/structured, preview names/transport/actions, applied, restore (whole-file), locked/admin/MDM/fallback, empty/missing, narrow; Behavior stays read-only with the new Codex pointer note. **21 frames are new and 3 existing frames are updated; earlier ids stay stable. 417 Engineering frames** (396 + 21). Branch feat/pass-637-round28 from design main b8788a8c (Pass 636 merged); **Draft PR (provisional)** to designs main. Evidence: evidence/designs-pass637-addendum.md.
+
+**Status:** MCP frames are design-ahead aligned to W10 frozen shape (#3592; no new route; ProviderConfigView.mcp; mcp_edits/mcp_changes; write-only command/args/url; env/headers untouched) and W9 planned DOM/hooks/scenarios (reserved 20 ids + provider-codex-mcp-missing). W9 landed copy/DOM/captures and the refresh of all existing Codex provider-config* frames (gaining the MCP section/list + restore mcp_changes summary) are pending; freeze after W9 lands/captures and align exact strings/hooks. Behavior pointer note updated now: Codex Config edits model, effort, Codex approval and sandbox permissions, and MCP servers; saved commands, arguments and URLs are never shown. Claude unchanged.
+
+| Surface | New | Updated | Notes |
+|---|---|---|---|
+| Codex Config MCP editing | provider-codex-mcp-edit, -preview, -applied, -validation, -remove, -rename, -locked, -fallback, -structured, -empty, -missing; narrow: -narrow, -preview-narrow, -applied-narrow, -validation-narrow, -locked-narrow, -fallback-narrow, -structured-narrow, -empty-narrow, -remove-narrow, -rename-narrow | provider-mcp-permissions, provider-mcp-permissions-empty, provider-mcp-permissions-narrow (Codex pointer note) | 21 new; 10 main + 10 narrow + missing main (W9 reserved 20 + missing). Config tab Codex only; names/transport readback only; no command/args/url/env/headers/tokens rendered. |
+| Existing Codex provider-config* refresh | — | Pending (W9 landed refresh) | All Codex provider-config* frames gain the MCP section/list; restore frames add MCP restore summary; ownership/readonly/fallback show MCP read-only; ownership-isolated/editable show MCP list. Not yet updated in this provisional commit — align with W9 landed captures. |
+
+### Codex Config-tab MCP server editing — W10 frozen shape + W9 hooks
+
+- **Scope (W10 #3592):** Config tab Codex only; no new route; existing ownership preview/PUT/restore/reset + CAS + whole-file snapshot. ProviderConfigView.mcp: servers [{name, transport stdio|http|unknown}], server_count, editable, locked_by?, structured. Requests gain mcp_edits (add/update/remove; name, rename_to?, transport?, write-only command/args/url; no env/headers); preview/apply gain mcp_changes (action, name, rename_to?, transport?, transport_before?, connection_changed) names/transports/actions only, never connection values. Reset is scalar-only and never touches MCP; reset + mcp_edits is 400 Send either reset or MCP edits, not both. Restore is whole-file (MCP included; mcp_changes Add/Remove/Update, connection_changed false); restore with admin MCP lock and differing MCP is 409 config_locked (Orbyn cannot restore a different value for it here). CAS config_conflict unchanged.
+- **Read/preview/log contract:** names/count/transport only; never command, args, URL, env, headers or tokens. Write-only fields are always blank, never prefilled or echoed; leaving a connection field blank on edit preserves the stored value; entering a replacement changes it; transport change always supplies the new transport's required field and removes the old transport's fields; args [] clears args (API-only; W9 blank args on update preserves). env/headers/other fields preserved untouched and never editable here.
+- **Frames (design-ahead):** edit = 3 servers filesystem stdio, linear stdio, notion http (names/transport only) + Add form (MCP server name, Transport stdio|http, Command, Arguments (one per line), URL — write-only blank) + Preview/Reset (reset preserves MCP) + previous version; preview = 4 MCP server changes in one table aria-label MCP server changes: add docs http (Replaced (not shown)), update filesystem connection/command (Replaced (not shown)), update notion → notion-web rename only (Preserved), remove linear (—); summary 4 MCP server changes would change. Nothing is written yet.; applied = Written · 4 changes + readback docs http, filesystem stdio, notion-web http (linear removed) + snapshot/restore; validation = Add form name notion + inline error MCP server notion already exists. + callout of exact W10 400/bounds/duplicate/rename/transport/shape/reset messages; remove = linear Pending remove + pending box/Keep; rename = edit form for notion with New name (optional) notion-web + blank write-only fields; locked = admin readable list, exact Codex admin requirements lock mcp_servers ...; fallback = read-only list + config_read_only; structured = list broken unknown + structured note/exact config_mcp_structured; empty = empty list + Add; missing = missing note The profile does not exist yet; saving a value creates it. + Add; narrows at 420.
+- **Hooks (W9 planned):** [data-config-mcp][data-mcp-editable][data-mcp-locked-by][data-mcp-structured][data-mcp-count]; [data-config-mcp-list] rows [data-config-mcp-server][data-mcp-transport]; [data-mcp-add][data-mcp-edit][data-mcp-remove]; [data-mcp-form][data-mcp-mode=add|edit]; fields [data-mcp-field=name|rename_to|transport|command|args|url]; labels MCP server name / New name (optional) / Transport / Command / Arguments (one per line) / URL; buttons Save server / Cancel; [data-mcp-error] role=alert; [data-mcp-pending][data-mcp-discard]; preview table aria-label MCP server changes; locked note exact; structured note exact; empty label No MCP servers are configured in Codex config.toml.; write-only note. Design matches W9 hooks; W9 landed copy/captures pending.
+- **Empty/missing:** both editable; missing config → servers []/count 0/editable, missing note + expected_generation absent + save creates file; readable empty config exists true/no missing note. provider-codex-mcp-missing reserved per W9 (main only); W9 may capture it or fold into -empty.
+- **Existing refresh pending:** W9 refresh list: provider-config, -conflict, -recovered, -restore-confirm, -restored, -ownership, -ownership-isolated, -ownership-readonly, -ownership-fallback, -ownership-narrow gain MCP section/list; provider-config-restored/-restore-confirm append MCP servers changed: +1 / −2 / transport changed 0.; provider-mcp-permissions/-empty/-narrow new pointer note (already updated). provider-config-unsupported, Claude/others unchanged. W6 will update these existing frames + captures once W9 lands/captures; provisional commit does not include them.
+- **W5 G8 recovery (#3586):** asked W5 whether Round-28 G8 lands visible history/recovery UI; no answer yet — record as pending/audit deferral unless W5 sends visible shape; add frame/narrow only if visible.
+
+### Remaining-gap audit after Pass 636
+
+| Gap | Classification | State | Frame action |
+|---|---|---|---|
+| Codex Config MCP server editing (#3592) | Round-28 visible change (W10/W9) | Design-ahead aligned to W10 freeze + W9 hooks; W9 landed copy/DOM/captures + existing Config refresh pending | 21 new; 3 pointer updated; existing refresh pending |
+| R16 distinct failed-start state | Backend limitation | Still no distinct enum/state; acquire free-form stays Declined · reason; reason_code wire-only | None |
+| K9 real SR speech / live-turn (#3533) | A11y/live, not frame | Round-26 a11y fixes landed; real SR/live follow-up | None |
+| W5 G8 recovery/history (#3586) | Pending W5 shape | W5 implementing Round-28; visible only if W5 lands UI; ask W5 | Pending; add frame+narrow if visible, else deferral |
+| W4 capability baseline | Audit note | PR #3588 merged; no web/DOM/copy diff; dynamic tested-version values (Claude 2.1.351, Codex 0.178.0, OpenCode 2.5.1, Antigravity 1.5.31, DeepSeek 0.3.0-rc.3); no design frame renders the row/literal | Audit note |
+| W5 docs/parity boundaries (G3/S11/G10/G13/#3280/G14) | Docs/audit | G13 frames correct (Pass 636); #3280 handoffWindow behavior only; docs updated; G8 pending | Audit note |
+| MCP structured/unknown/locked/fallback | Covered Round-28 | W10 #3592 structured/unknown/locked/fallback states; frames structured/locked/fallback; unknown admin unreadable folded into locked callout + W9 scenario/tests (no separate frame per W9) | Covered |
+| MCP bounds/duplicate/URL/name/transport | Covered Round-28 | Exact W10 copy in validation callout; W9 validation capture uses inline duplicate; server 400/bounds covered by tests/mock API per W9 (no separate bounds frame) | Covered |
+| Release readiness blocked-live/Windows/signing/production null | Program-level (W1) | Not design | Audit note |
+| W3 perf / W11 fixtures | No design frame | Not visible design change | Audit note |
+
+### Verification (provisional)
+
+- python3 -B kit/build_eng.py -> Built 417 Engineering frames and four focused views.
+- Inventory: 417 ids; 21 new / 3 updated; 24 changed frames x Light/Dark/Dim = 72 PNGs in evidence/shots-p637/ (0 overflow; logs p637-all-*.txt); 13 narrow at 420 px.
+- npm test -> 56 pass / 0 fail after Pass 637 test (title regexes allow Pass 637; earlier ids >=; Pass 637 asserts MCP ids/copy/hooks/pointer note/brief/ids 417).
+- Reduced motion: unchanged; no new motion; alerts/notices static.
+- Pending captures: existing Codex provider-config* refresh (W9 landed) + any W9 missing/unknown capture; regenerate then.
+
+Inspect: [MCP edit](../../artifacts/engineer-designs-2.html#provider-codex-mcp-edit), [preview](../../artifacts/engineer-designs-2.html#provider-codex-mcp-preview), [applied](../../artifacts/engineer-designs-2.html#provider-codex-mcp-applied), [validation](../../artifacts/engineer-designs-2.html#provider-codex-mcp-validation), [remove](../../artifacts/engineer-designs-2.html#provider-codex-mcp-remove), [rename](../../artifacts/engineer-designs-2.html#provider-codex-mcp-rename), [locked](../../artifacts/engineer-designs-2.html#provider-codex-mcp-locked), [fallback](../../artifacts/engineer-designs-2.html#provider-codex-mcp-fallback), [structured](../../artifacts/engineer-designs-2.html#provider-codex-mcp-structured), [empty](../../artifacts/engineer-designs-2.html#provider-codex-mcp-empty), [missing](../../artifacts/engineer-designs-2.html#provider-codex-mcp-missing).
+
 
 ## Pass 636 · Round-27 design (Codex Config permission editing; prior-gap narrow coverage; G13 engine-warning notice; W4/W5 audit)
 
@@ -1008,7 +1055,7 @@ Below 320 CSS px at high zoom, let the whole conversation scroll vertically in C
 
 In Reviews, align the empty state and connection notices with the heading, at least 16 px from the list divider. Match this alignment in Issues. On desktop and phone, show “No open pull requests” on an empty Open tab. Reserve “No matching pull requests” for a search or filter. A failed request offers Retry instead.
 
-## Chat · Pass 636
+## Chat · Pass 637
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1044,7 +1091,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `chat-long-prompts` | [Long chat · prompt navigation](../../artifacts/engineer-designs.html#chat-long-prompts) | The right edge reveals one vertical control for every prompt. Use the arrow keys to move one prompt at a time. |
 | `chat-git-checking` | [Git · checking repository](../../artifacts/engineer-designs.html#chat-git-checking) | The repository picker stays available while Git checks branches and remotes. Wait for a response before enabling actions. |
 
-## Run states · Pass 636
+## Run states · Pass 637
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1057,7 +1104,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-team-offline` | [Project Crew · Offline](../../artifacts/engineer-designs.html#crew-team-offline) | Project Crew → Team tab while the device is offline: reviewed copy keeps “Offline · Reconnect to refresh sessions”, shows last activity from 10:41 and offers no button because sessions refresh when the device reconnects. Role cards use an Offline waiting pill and responsibility text instead of stale Working labels. Last-known faces keep their durable face and settle once, then still; reduced motion keeps them still. Light, Dark and Dim. |
 | `crew-team-disconnected` | [Project Crew · Disconnected](../../artifacts/engineer-designs.html#crew-team-disconnected) | Project Crew → Team tab when the service does not answer: reviewed copy names Disconnected, explains “Can’t reach the Orbyn service”, shows last activity from 10:41 and offers Check again. Offline has no button; unavailable sessions keep Retry. Last-known faces settle once and are never X-eyed; role-card faces stay static; reduced motion keeps them still. Light, Dark and Dim. |
 
-## Panels · Pass 636
+## Panels · Pass 637
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1069,7 +1116,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `panel-closed` | [Files closed](../../artifacts/engineer-designs.html#panel-closed) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
 | `panel-mismatch` | [Pinned preview](../../artifacts/engineer-designs.html#panel-mismatch) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
 
-## Code · Pass 636
+## Code · Pass 637
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1091,7 +1138,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `code-diff-error` | [Source Control](../../artifacts/engineer-designs.html#code-diff-error) | Retain the editor and isolate failures to the active tool. Use distinguishing checkout names. |
 | `code-diff-states` | [Changes](../../artifacts/engineer-designs.html#code-diff-states) | Retain the editor and isolate failures to the active tool. Use distinguishing checkout names. |
 
-## Startup · Pass 636
+## Startup · Pass 637
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1109,7 +1156,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `clone` | [Clone repository](../../artifacts/engineer-designs.html#clone) | Confirm the destination before cloning. Resolve trust separately. |
 | `switch-project` | [Switch projects](../../artifacts/engineer-designs.html#switch-project) | Preserve the active checkout and branch context across switches. |
 
-## Crew · Pass 636
+## Crew · Pass 637
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1131,7 +1178,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-setup-readiness-recheck` | [Team setup · Recheck and recheck error](../../artifacts/engineer-designs.html#crew-setup-readiness-recheck) | Crew setup recheck states: one provider’s Recheck is busy (row kept, one probe in flight); a failed Recheck keeps the last record with the error line and Recheck available again; another row stays unchanged. Success removes the row; a fully ready provider adds no row. Cache and in-flight probe are shared with the picker and Settings. App follow-up: keep the last record and error line instead of returning null on error. |
 | `crew-setup-readiness-narrow` | [Team setup · readiness narrow](../../artifacts/engineer-designs.html#crew-setup-readiness-narrow) | Narrow Team setup: readiness rows stack above the role cards; titles and hints wrap, Recheck stays reachable, and one vertical scroll owner keeps the page and role edits in place. Role cards reuse the narrow Crew setup pattern. Light, Dark and Dim. |
 
-## Settings · Pass 636
+## Settings · Pass 637
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1146,7 +1193,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `project-settings` | [Atlas](../../artifacts/engineer-designs.html#project-settings) | Manage the active checkout separately from account defaults. |
 | `account` | [Account and usage](../../artifacts/engineer-designs.html#account) | Show actual capacity and an actionable connection error near model selection. |
 
-## Work · Pass 636
+## Work · Pass 637
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1177,7 +1224,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `inbox-resolved` | [Inbox · resolved](../../artifacts/engineer-designs.html#inbox-resolved) | Refresh a stale request without sending a duplicate answer. Move focus to the next item. |
 | `inbox-narrow` | [Inbox · ready](../../artifacts/engineer-designs.html#inbox-narrow) | Wrap long requests without displacing the action. |
 
-## Specialists · Pass 636
+## Specialists · Pass 637
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1188,7 +1235,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `launcher` | [Search chats](../../artifacts/engineer-designs.html#launcher) | Resume a specific session, open a file or review a pending request without losing context. |
 | `tray` | [Orbyn Engineering](../../artifacts/engineer-designs.html#tray) | Resume a specific session, open a file or review a pending request without losing context. |
 
-## Providers · Pass 636
+## Providers · Pass 637
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1258,6 +1305,27 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `provider-codex-policy-structured-narrow` | [Codex · Config · permission editing · structured · narrow](../../artifacts/engineer-designs.html#provider-codex-policy-structured-narrow) | Narrow 420 px: structured approval_policy — refusal alert, disabled approval select, editable sandbox/other fields and structured-value rules wrap; no sideways scroll; Light/Dark/Dim. Same copy/hooks as provider-codex-policy-structured. |
 | `provider-codex-policy-empty-narrow` | [Codex · Config · permission editing · empty · narrow](../../artifacts/engineer-designs.html#provider-codex-policy-empty-narrow) | Narrow 420 px: readable empty profile — Not set fields/selects and facts wrap; editable; no missing note; no sideways scroll; Light/Dark/Dim. Same copy/hooks as provider-codex-policy-empty. |
 | `provider-codex-policy-missing-narrow` | [Codex · Config · permission editing · missing · narrow](../../artifacts/engineer-designs.html#provider-codex-policy-missing-narrow) | Narrow 420 px: missing profile — missing note (The profile does not exist yet; saving a value creates it.), Not set fields/selects and facts wrap; editable; no sideways scroll; Light/Dark/Dim. Same copy/hooks as provider-codex-policy-missing. |
+| `provider-codex-mcp-edit` | [Codex · Config · MCP server editing (list + add/edit)](../../artifacts/engineer-designs.html#provider-codex-mcp-edit) | Round-28 Pass 637 design-ahead aligned to W10 #3592 frozen shape + W9 DOM/hooks plan (Config tab Codex MCP editing; no new route; ProviderConfigView.mcp; mcp_edits/mcp_changes; write-only command/args/url; env/headers preserved untouched; names/transport only). Section [data-config-mcp][data-mcp-editable=true]; list [data-config-mcp-list] rows [data-config-mcp-server][data-mcp-transport] filesystem stdio / linear http / notion http, only name/transport; controls [data-mcp-add][data-mcp-edit][data-mcp-remove]; Add form [data-mcp-form][data-mcp-mode=add] fields MCP server name, Transport (stdio/http), Command, Arguments (one per line), URL — all write-only and blank; [data-mcp-save]/[data-mcp-cancel]; Preview changes/Reset (reset preserves MCP)/Open profile file; previous version; rules. No command/args/url/env/headers/tokens rendered. W9 landed copy/hooks/captures pending; align exact button labels/order/hover and list examples. |
+| `provider-codex-mcp-preview` | [Codex · Config · MCP server editing · preview](../../artifacts/engineer-designs.html#provider-codex-mcp-preview) | Round-28 Pass 637 design-ahead aligned to W10 #3592 frozen shape + W9 hook plan: preview table aria-label MCP server changes, columns Server/Transport/Action/Connection; rows: docs http Add Connection Replaced (not shown); filesystem stdio Update connection Replaced (not shown); notion-web (renamed from notion) http Update rename only Connection Preserved; linear stdio Remove Connection —. Only names/transport/actions + Preserved/Replaced (not shown); never command/args/url/env/headers. Tags Comments/Unknown fields/Other MCP servers preserved/env-headers untouched; Apply/Discard; 409 config_conflict; scalar keys unchanged; previous version. W9 landed copy/hooks/captures pending; align exact action labels/order (request order) and unchanged copy. |
+| `provider-codex-mcp-applied` | [Codex · Config · MCP server editing · applied](../../artifacts/engineer-designs.html#provider-codex-mcp-applied) | Round-28 Pass 637 design-ahead aligned to W10 #3592 frozen shape: applied state — Written · 4 changes notice + atomic/comment/unknown/other-server preservation; readback list docs http, filesystem stdio, notion-web http (linear removed), names/transport only; previous version snapshot 23:36 sha 9b3f…4e2a restores over generation 7f3a; restore includes MCP (mcp_changes Add/Remove/Update, connection_changed false); reset scalar-only preserves MCP; no connection values. W9 exact notice title/count (mcp_changes vs scalar total) + timestamps/captures pending; align. |
+| `provider-codex-mcp-validation` | [Codex · Config · MCP server editing · validation/bounds](../../artifacts/engineer-designs.html#provider-codex-mcp-validation) | Round-28 Pass 637 design-ahead aligned to W10 #3592 exact copy + W9 hooks: validation/bounds frame — add form with name linear, transport http, error p[data-mcp-error] role=alert exact MCP server linear already exists.; nothing written; list/facts unchanged; previous version. Callout lists exact 400 messages: name 1 to 120 printable; rename bad; add existing; missing; duplicate; rename collision; transport closed; stdio needs command / cannot set URL; command 1 to 1024; args max 32 each 512; http needs URL; URL http/https max 2048; http cannot set command/args; max 64 servers; only update can rename; removal cannot set other fields; update no-op; reset+mcp Send either reset or MCP edits, not both.; config_locked/config_locks_unknown/config_read_only/config_mcp_structured. No command/args/URL values echoed. W9 validation scenario/captures pending; align primary error to W9 capture. |
+| `provider-codex-mcp-remove` | [Codex · Config · MCP server editing · remove](../../artifacts/engineer-designs.html#provider-codex-mcp-remove) | Round-28 Pass 637 design-ahead aligned to W10 #3592 + W9 hooks: remove state — MCP list names/transport only; notion Pending remove + Keep; Preview changes; removing deletes only that server's table; other servers/connection fields/env/headers/top-level keys/comments/unknown fields preserved; remove is name-only, removal+fields rejected; preview Remove notion only, no connection values. W9 remove confirm/undo affordance pending; align copy/hooks/captures. |
+| `provider-codex-mcp-rename` | [Codex · Config · MCP server editing · rename](../../artifacts/engineer-designs.html#provider-codex-mcp-rename) | Round-28 Pass 637 design-ahead aligned to W10 #3592 + W9 hooks: rename — edit form [data-mcp-form][data-mcp-mode=edit] name local-files transport stdio; connection fields blank/write-only; rename changes name only, preserves command/args/URL/env/headers/other fields; rename collision; only update can rename; rename_to==name no rename; preview Update filesystem to local-files, connection_changed false, Connection Preserved; no connection values. W9 inline rename/edit affordance + copy/hooks/captures pending; align. |
+| `provider-codex-mcp-locked` | [Codex · Config · MCP server editing · admin/MDM locked](../../artifacts/engineer-designs.html#provider-codex-mcp-locked) | Round-28 Pass 637 design-ahead aligned to W10 #3592 + W9 hooks: admin/MDM locked — section [data-config-mcp][data-mcp-editable=false][data-mcp-locked-by="Codex admin requirements"]; list names/transport only, actions Read-only, no add/edit/remove; exact 409 config_locked Codex admin requirements lock mcp_servers. Orbyn cannot change it here.; restore differing MCP 409 config_locked Orbyn cannot restore a different value for it here.; admin unreadable/unknown 409 config_locks_unknown + Nothing was changed. (names/transport read-only, no connection values); fallback config_read_only; structured config_mcp_structured; scalar keys own locks. W9 unknown scenario may share this frame or separate -unknown; confirm mapping; align copy/hooks/captures. |
+| `provider-codex-mcp-fallback` | [Codex · Config · MCP server editing · shared fallback read-only](../../artifacts/engineer-designs.html#provider-codex-mcp-fallback) | Round-28 Pass 637 design-ahead aligned to W10 #3592 + W9 hooks: shared fallback read-only — alert Shared fallback read-only + reason; MCP section editable=false; list names/transport only, actions Read-only; no MCP add/edit/remove/preview/reset; 409 config_read_only + Nothing was changed.; no snapshot; no connection values. W9 copy/DOM/hooks/captures pending; align. |
+| `provider-codex-mcp-structured` | [Codex · Config · MCP server editing · structured](../../artifacts/engineer-designs.html#provider-codex-mcp-structured) | Round-28 Pass 637 design-ahead aligned to W10 #3592 + W9 hooks: structured existing MCP — [data-config-mcp][data-mcp-editable=false][data-mcp-structured=true]; list names + transport unknown where unparseable (filesystem stdio, legacy-sse unknown), no add/edit/remove controls; exact 409 config_mcp_structured The Codex profile's mcp_servers has a shape Orbyn cannot edit. Edit MCP servers in the provider's own configuration.; shapes; entries preserved; scalar edits still allowed; reset preserves structured MCP; restore whole-file; no connection values. W9 copy/hooks/captures pending; align. |
+| `provider-codex-mcp-empty` | [Codex · Config · MCP server editing · empty (no servers)](../../artifacts/engineer-designs.html#provider-codex-mcp-empty) | Round-28 Pass 637 design-ahead aligned to W10 #3592 + W9 hooks: readable Codex config with no MCP servers — [data-config-mcp][data-mcp-editable=true][data-mcp-structured=false]; mcp.servers [], count 0; labels No MCP servers are configured in Codex config.toml.; Add MCP server form editable; adding creates mcp_servers table; other keys/comments/unknown fields preserved; reset never touches MCP; no shared warning, no missing note (exists true); missing profile also editable with exact note The profile does not exist yet; saving a value creates it. — covered by provider-codex-mcp-missing (reserved) or fold into this frame if W9 captures only empty; no connection values. W9 copy/hooks/captures pending; align. |
+| `provider-codex-mcp-missing` | [Codex · Config · MCP server editing · missing (no local file)](../../artifacts/engineer-designs.html#provider-codex-mcp-missing) | Round-28 Pass 637 design-ahead aligned to W10 #3592 + W9 hooks: missing Codex profile (exists false, generation absent, expected_generation absent) — mcp.servers [], count 0, editable true, structured false; exact note The profile does not exist yet; saving a value creates it.; Add form editable; save creates file; concurrent create 409 config_conflict; no shared warning; readable empty has no missing note; names/transport only; write-only fields blank. W9 scenarios include -missing; reserved provider-codex-mcp-missing + -missing-narrow (QA recommended; W9 confirm capture or fold into -empty). |
+| `provider-codex-mcp-narrow` | [Codex · Config · MCP server editing · narrow](../../artifacts/engineer-designs.html#provider-codex-mcp-narrow) | Narrow 420 px: MCP list (names/transport, action buttons wrap) + Add MCP server form (name, transport, write-only command/args/URL fields, bounds notes, buttons) stack; no sideways scroll; Light/Dark/Dim. Same copy/hooks as provider-codex-mcp-edit. |
+| `provider-codex-mcp-preview-narrow` | [Codex · Config · MCP server editing · preview · narrow](../../artifacts/engineer-designs.html#provider-codex-mcp-preview-narrow) | Narrow 420 px: MCP server changes table rows (Server/Transport/Action/Connection) wrap/stack; Apply/Discard reachable; preserved tags wrap; no sideways scroll; Light/Dark/Dim. Same copy/hooks as provider-codex-mcp-preview. |
+| `provider-codex-mcp-applied-narrow` | [Codex · Config · MCP server editing · applied · narrow](../../artifacts/engineer-designs.html#provider-codex-mcp-applied-narrow) | Narrow 420 px: applied MCP readback list, written notice and previous-version restore stack/wrap; no sideways scroll; Light/Dark/Dim. Same copy/hooks as provider-codex-mcp-applied. |
+| `provider-codex-mcp-validation-narrow` | [Codex · Config · MCP server editing · validation · narrow](../../artifacts/engineer-designs.html#provider-codex-mcp-validation-narrow) | Narrow 420 px: MCP validation error/alert, form and bounds callout wrap; no sideways scroll; Light/Dark/Dim. Same copy/hooks as provider-codex-mcp-validation. |
+| `provider-codex-mcp-locked-narrow` | [Codex · Config · MCP server editing · locked · narrow](../../artifacts/engineer-designs.html#provider-codex-mcp-locked-narrow) | Narrow 420 px: admin-locked MCP list/alert/refusals wrap; no sideways scroll; Light/Dark/Dim. Same copy/hooks as provider-codex-mcp-locked. |
+| `provider-codex-mcp-fallback-narrow` | [Codex · Config · MCP server editing · fallback · narrow](../../artifacts/engineer-designs.html#provider-codex-mcp-fallback-narrow) | Narrow 420 px: shared fallback MCP list/alert/reason wrap; no controls; no sideways scroll; Light/Dark/Dim. Same copy/hooks as provider-codex-mcp-fallback. |
+| `provider-codex-mcp-structured-narrow` | [Codex · Config · MCP server editing · structured · narrow](../../artifacts/engineer-designs.html#provider-codex-mcp-structured-narrow) | Narrow 420 px: structured MCP note, list/rules wrap; no sideways scroll; Light/Dark/Dim. Same copy/hooks as provider-codex-mcp-structured. |
+| `provider-codex-mcp-empty-narrow` | [Codex · Config · MCP server editing · empty · narrow](../../artifacts/engineer-designs.html#provider-codex-mcp-empty-narrow) | Narrow 420 px: empty MCP list, add form and facts wrap; no sideways scroll; Light/Dark/Dim. Same copy/hooks as provider-codex-mcp-empty. |
+| `provider-codex-mcp-remove-narrow` | [Codex · Config · MCP server editing · remove · narrow](../../artifacts/engineer-designs.html#provider-codex-mcp-remove-narrow) | Narrow 420 px: Pending remove row/actions and remove note wrap; no sideways scroll; Light/Dark/Dim. Same copy/hooks as provider-codex-mcp-remove. |
+| `provider-codex-mcp-rename-narrow` | [Codex · Config · MCP server editing · rename · narrow](../../artifacts/engineer-designs.html#provider-codex-mcp-rename-narrow) | Narrow 420 px: rename form (name/transport) and rename note wrap; no sideways scroll; Light/Dark/Dim. Same copy/hooks as provider-codex-mcp-rename. |
 | `provider-executable` | [Locate executable · saved override](../../artifacts/engineer-designs.html#provider-executable) | Chosen executable, saved and usable: the Runtime page shows the “Using a chosen executable” notice with the Executable found pill and Change executable; the Locate executable dialog reads the current executable as chosen by you, shows Executable found and Chosen override, and confirms “Executable saved · Recheck to probe the runtime, models and readiness with the chosen file”. Use default clears the override; Close, Recheck, Use default and Save executable stay reachable. A connection inherits its base engine’s override until it saves its own. |
 | `provider-executable-missing` | [Locate executable · missing override](../../artifacts/engineer-designs.html#provider-executable-missing) | Saved but unusable override: the Codex Runtime page shows the “Chosen executable isn’t usable” alert naming ~/bin/old-codex, Not ready with the first failing step Installed, and Locate executable; the dialog shows Missing and Chosen override with “Saved, but not usable yet”. The saved choice is kept and explained; Orbyn never falls back to another path silently. Fix it, choose another file, or Use default. |
 | `provider-executable-conflict` | [Locate executable · conflict](../../artifacts/engineer-designs.html#provider-executable-conflict) | Executable conflict: saving hits 409 executable_conflict, so the dialog says “Executable wasn’t saved · Another window changed the chosen executable. The current choice is reloaded; review it and try again.” The Current executable box shows the reloaded choice; the path field keeps the attempted path for review. Close, Recheck, Use default and Save executable stay available; nothing is switched silently. |
@@ -1267,7 +1335,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `provider-readiness-shared` | [One readiness record](../../artifacts/engineer-designs.html#provider-readiness-shared) | Settings, Crew setup and the chat picker read the same readiness record per executable, profile, account and host. Every surface shows the same failure, timestamp, capability and next action; one in-flight probe is shared. |
 | `provider-narrow` | [Antigravity · Narrow](../../artifacts/engineer-designs.html#provider-narrow) | Narrow layout keeps the first failing step, the required action and role capabilities reachable. Tabs scroll in one row; readiness steps and facts stack; nothing clips or scrolls sideways. |
 
-## Usage · Pass 636
+## Usage · Pass 637
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1289,7 +1357,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `usage-accounts-narrow` | [Usage · Accounts · Narrow](../../artifacts/engineer-designs.html#usage-accounts-narrow) | Narrow Accounts section: same heading/sub/summary/family rows and empty engine state with W3 exact rich fixture values (Claude 1,750,000 · 5 accounts: claude-work, claude-personal, claude-legacy, claude-bonus, hidden claude-dormant; Codex 2,300,000 · 2 accounts: codex, linux-ws; OpenCode 0 accounts); per-account cards stack the same copy (alias + {engine} account; processed total + Input/Output/reasoning/unknown; N read + hit % + write only >0; Estimated/Reported per currency; Unpriced/Unavailable/$0.00 honesty; models count + first 3 + +N more or Unavailable/no model attribution; Coverage/Engine notes/No caveat), 4-of-5 fold + Show all 5 accounts. **App narrow currently uses the existing .usage-table horizontal scroll + wrapped .usage-data-table cells (W3 known gap 7); this stacked card layout is the design proposal for a follow-up CSS change — align to W3/QA capture or keep as proposal per lead.** No sideways page scroll; no tab change. |
 | `chat-context-usage` | [Session stats and context meter](../../artifacts/engineer-designs.html#chat-context-usage) | The composer carries two different readings above the box: current context occupancy for the next request and cumulative session usage, with the full two-reading popover. The existing compact ring/compact action stays in the composer toolbar in addition to the strip: the ring opens the compact action, the strip opens the readings; both show the same context share. The session stats follow the selected session. Neither is spend, and neither replaces the Usage page. |
 
-## Crew session · Pass 636
+## Crew session · Pass 637
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1401,7 +1469,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-timeline` | [Timeline checkpoints and progress reports](../../artifacts/engineer-designs.html#crew-timeline) | Explain → Timeline: the Since previous checkpoint report above the recorded timeline rows (checkpoints, context assembly, plan updates, failed calls and pending approvals in event order). The report derives from the same loaded records only; it never interrupts the run and is not a second board, and records not loaded stay Unknown. The timeline note replaces the old “progress reports not reported yet” placeholder. |
 | `crew-progress-report-narrow` | [Worker Explain · Progress report · narrow](../../artifacts/engineer-designs.html#crew-progress-report-narrow) | Narrow 420 px gap for the progress report: the Explain tabs scroll in one row, the Since previous checkpoint card stacks its sections, tool/file/check/blocker/plan rows wrap under their labels (no sideways scroll), the footer stays below, and the recorded timeline remains below the card. Same loaded-records-only derivation, boundary, counts and honest Unknown copy as the desktop frame; if anything does not fit it scrolls vertically only. |
 
-## Plugins · Pass 636
+## Plugins · Pass 637
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1433,7 +1501,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `plugins-detail-error` | [Plugins · detail error](../../artifacts/engineer-designs.html#plugins-detail-error) | Round-25 Pass 634 aligned to W11 scenario plugins-overview-error (GET /api/plugins → 500 {code:"plugins_unavailable", message:"Couldn't load plugins. The plugin service did not answer."}): plugin detail route when the overview read failed — Snap Shot fallback title/description with role=alert data-plugins-error="detail" StoreErrorBanner exact service message + Retry; toggle disabled (aria-disabled=true; no saved metadata/toggle state claimed); Snap Shot keeps the desktop-required banner; sem/browser/devices keep their local read errors; unknown id still routes to the not-found state; Retry re-reads overview only, never enables/installs; no new plugins-overview-error frame id; W11 landing hooks/captures pending; no saved metadata/toggle state claimed; Snap Shot keeps the desktop-required banner; sem/browser/devices keep their local read errors; unknown id still routes to the not-found state; Retry re-reads overview only, never enables/installs. Light/Dark/Dim; capture pending. |
 | `plugins-detail-error-narrow` | [Plugins · detail error · narrow](../../artifacts/engineer-designs.html#plugins-detail-error-narrow) | Pass 636 Round-27 narrow coverage: Snap Shot detail error at 420 px. Same landed copy/hooks as plugins-detail-error (W11 PR #3566/app main afeec6970; scenario plugins-overview-error): PluginDetailChrome title Snap Shot; banner role=alert data-plugins-error=detail with exact message Couldn't load plugins. The plugin service did not answer. + Retry; enable toggle disabled (Enable Snap Shot); Snap Shot desktop note still shows; no not-found. Narrow shows banner/Retry, desktop note and disabled toggle wrapping without sideways scroll; no new copy/hooks; coverage frame for prior-gap narrow. Light/Dark/Dim; 0 overflow. |
 
-## Bot motion · Pass 636
+## Bot motion · Pass 637
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1447,7 +1515,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `bot-motion-controls` | [Bot face animations](../../artifacts/engineer-designs.html#bot-motion-controls) | Subtle, Expressive and Off; reduced motion wins. Identities, faces, colours, halos and personalities are preserved; Pass 619 reconciles expressive halo, the waiting durable pose, the failure static alternative and reading lean. Twenty faces under synthetic load, static small icons, and validation checks for load, layout shift and hidden work. |
 | `bot-motion-spec` | [Bot motion specification](../../artifacts/engineer-designs.html#bot-motion-spec) | Complete motion spec: triggers, timings, easing, bounds, guards, dedupe by event and attempt, reduced-motion alternatives and the mapping from the current app reactions. Pass 619 reconciles reading, expressive halo, waiting, failure, handoff direction and Team-tab connection states. |
 
-## Futures · Pass 636
+## Futures · Pass 637
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1465,7 +1533,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-futures-review` | [Review an experiment](../../artifacts/engineer-designs.html#crew-futures-review) | Compare consequences from the current plan. A preview never edits project files. |
 | `crew-futures-narrow` | [Narrow decision](../../artifacts/engineer-designs.html#crew-futures-narrow) | Compare consequences from the current plan. A preview never edits project files. |
 
-## Desktop quality · Pass 636
+## Desktop quality · Pass 637
 
 | Frame | View | Interaction |
 |---|---|---|
