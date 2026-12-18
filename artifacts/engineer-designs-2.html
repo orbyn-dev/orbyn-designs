@@ -1351,13 +1351,20 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
 .app .goal-task-pause p{margin:0;color:var(--sub)}
 .app .goal-reasons{margin:10px 0 8px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--side);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
 .app .goal-reasons h3{font-size:12.5px;margin:0 0 5px}
-.app .goal-reasons dl{margin:6px 0;display:grid;grid-template-columns:minmax(130px,190px) minmax(0,1fr);gap:4px 10px}
-.app .goal-reasons dt{font-weight:600;color:var(--ink)}
-.app .goal-reasons dd{margin:0;color:var(--sub)}
+.app .goal-reasons dl{margin:6px 0;display:grid;grid-template-columns:minmax(160px,240px) minmax(0,1fr);gap:4px 10px;align-items:start}
+.app .goal-reasons dt{font-weight:600;color:var(--ink);white-space:normal;min-width:0;overflow-wrap:anywhere}
+.app .goal-reasons dd{margin:0;color:var(--sub);min-width:0;overflow-wrap:anywhere}
 .app .goal-reasons code{font-size:11.5px;overflow-wrap:anywhere}
+.app .goal-row .chip{flex:none}
+.app .goal-row b{overflow-wrap:anywhere}
 @container(max-width:520px){
   .app .goal-reasons dl{grid-template-columns:minmax(0,1fr)}
   .app .goal-task-head{align-items:flex-start}
+  .app .goal-row{row-gap:4px}
+  .app .goal-row > div{flex:1 1 180px;min-width:0}
+  .app .goal-row .pill{margin-left:0}
+  .app .goal-row:has(.chip) > div{flex:1 1 calc(100% - 16px)}
+  .app .goal-row:has(.chip) .pill{margin-left:0}
 }
 /* Pass 619 · Provider readiness in the chat model picker and Crew setup. */
 /* Mirrors the app model-picker, eh-gap and Team setup styling with gallery tokens. */
