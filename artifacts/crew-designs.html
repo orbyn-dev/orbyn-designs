@@ -163,8 +163,10 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
 .app :is(a,button,summary){min-height:28px}
 .app :is(a,button,summary):active{background:var(--sel);box-shadow:inset 0 0 0 1px var(--border)}
 .app .slim{width:48px;padding:8px 4px;gap:6px}
-.app .slim a{justify-content:center}
-.quality-dialog{position:absolute;z-index:4;inset:5% 0 auto;width:min(520px,calc(100% - 24px));max-height:88%;margin:auto;padding:16px 20px 24px;overflow:auto;background:var(--main);border:1px solid var(--line);border-radius:15px;box-shadow:var(--composer),0 0 0 120vmax #0003}
+.app .slim a{justify-content:center;position:relative}
+.app .slim .slim-count{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--button);color:var(--button-ink);font-size:10px;font-weight:700;line-height:16px;text-align:center;box-shadow:0 0 0 1.5px var(--side);pointer-events:none}
+.quality-dialog{position:absolute;z-index:4;inset:5% 0 auto;width:min(520px,calc(100% - 24px));max-height:88%;margin:auto;padding:16px 20px 24px;overflow:auto;background:var(--main);color:var(--ink);border:1px solid var(--border);border-radius:15px;box-shadow:var(--composer),0 0 0 120vmax rgba(0,0,0,.45)}
+.app:not([data-th=light]) .quality-dialog{box-shadow:var(--composer),0 0 0 120vmax rgba(0,0,0,.62)}
 .app .quality-dialog h3{margin:10px 0}
 .quality-dialog [hidden]{display:none!important}
 .app :is(.quality-dialog,.request,.quality-setting,.quality-pane,.notice){overflow-wrap:anywhere}
@@ -414,19 +416,13 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
 .app .stat-strip{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:7px 0 8px;font-size:12px;color:var(--sub);line-height:1.4}
 .app .stat-strip b{color:var(--ink);font-weight:600}
 .app .stat-strip a{padding:2px 5px;font-size:12px;border-radius:5px}
-.app .context-strip{width:min(calc(100% - 56px),var(--reading));margin:0 auto;position:relative;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:6px 4px 4px;font-size:12px;color:var(--sub);flex:none}
-.app .context-strip-meter{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 9px;border:1px solid var(--line);border-radius:999px;background:var(--raise);color:var(--sub);min-height:28px;white-space:nowrap}
-.app .context-strip-meter b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
-.app .context-strip-bar{display:inline-block;width:56px;height:4px;overflow:hidden;border-radius:2px;background:var(--line)}
-.app .context-strip-bar i{display:block;height:100%;border-radius:2px;background:var(--blue)}
-.app .context-strip-stats{flex:1 1 auto;min-width:0;font-variant-numeric:tabular-nums;line-height:1.45}
-.app .context-strip-stats b{color:var(--ink);font-weight:600}
-.app .context-strip-link{flex:none;padding:0;border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;text-underline-offset:3px}
-.app .context-strip-link:hover{color:var(--ink)}
-/* The compact ContextMeter ring stays in the composer toolbar beside the strip; click compacts. */
-.app .context-meter{display:inline-flex;flex:none;align-items:center;gap:4px;color:var(--sub);font-size:12px;font-variant-numeric:tabular-nums;padding:4px 5px;min-height:28px}
+/* Consolidated ContextMeter trigger in the composer toolbar; click/hover opens #context-usage-pop above it. */
+.app .tools{position:relative}
+.app .context-meter{display:inline-flex;flex:none;align-items:center;gap:6px;padding:4px 9px;min-height:28px;border:1px solid var(--border);border-radius:999px;background:var(--raise);color:var(--ink);font-size:12px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.app .context-meter:hover,.app .context-meter[aria-expanded="true"]{background:var(--sel);color:var(--ink)}
+.app .context-meter b{color:var(--ink);font-weight:600}
 .app .context-meter svg{flex:none;width:16px;height:16px;rotate:-90deg}
-.app .context-meter circle{fill:none;stroke:var(--line);stroke-width:3}
+.app .context-meter circle{fill:none;stroke:var(--border);stroke-width:3}
 .app .context-meter circle + circle{stroke:var(--blue);stroke-linecap:round}
 .app .toolbar-meter{display:inline-flex;align-items:center;gap:6px}
 .app .usage-inline-link{border:0;background:none;padding:0;color:var(--blue);font:inherit;font-size:12px;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
@@ -595,22 +591,29 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
 .app .usage-account-grid b .tag{margin-right:3px}
 .app .usage-account-grid p{margin:2px 0 0;font-size:11.5px;line-height:1.45;overflow-wrap:anywhere}
 .app .usage-account-grid p small{display:block;color:var(--sub);font-size:11px;line-height:1.4}
-.app .context-strip .stat-strip{padding:0;border:0;margin:0}
-.app .context-pop{position:absolute;left:0;bottom:calc(100% + 4px);z-index:3;border:1px solid var(--border);border-radius:12px;background:var(--main);padding:10px 12px;margin:0;width:min(360px,100%);font-size:12px;line-height:1.5;box-shadow:var(--composer);overflow-wrap:anywhere}
-.app .context-pop b{display:block;font-size:13px;margin-bottom:3px}
-.app .context-pop .context-row{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-top:1px solid var(--line)}
-.app .context-pop .context-row:first-of-type{border-top:0}
-.app .context-pop .context-row span{flex:1;min-width:0}
-.app .context-pop .context-row strong{white-space:nowrap;font-weight:600}
-.app .context-pop small{display:block;margin-top:4px;color:var(--sub)}
+.app .context-pop{position:absolute;right:0;left:auto;bottom:calc(100% + 10px);z-index:5;border:1px solid var(--border);border-radius:12px;background:var(--main);color:var(--ink);padding:12px 14px;margin:0;width:min(380px,100%);max-width:100%;max-height:360px;overflow-y:auto;font-size:12px;line-height:1.5;box-shadow:var(--composer);overflow-wrap:anywhere}
+.app .context-pop .context-row{padding:9px 0;border-top:1px solid var(--line)}
+.app .context-pop .context-row:first-child{padding-top:0;border-top:0}
+.app .context-pop .context-row-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:3px}
+.app .context-pop .context-row-head b{font-size:12.5px;font-weight:600;color:var(--ink)}
+.app .context-pop .context-row-head strong{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
+.app .context-pop .context-row-detail{margin:0;color:var(--ink);font-size:12px;line-height:1.45;font-variant-numeric:tabular-nums}
+.app .context-pop .context-row-actions{margin-top:8px;display:flex;align-items:center;gap:6px}
+.app .context-pop button.context-pop-btn{display:inline-flex;align-items:center;justify-content:center;padding:5px 10px;min-height:28px;border:1px solid var(--border);border-radius:8px;background:var(--raise);color:var(--ink);font-size:12px;font-weight:500;line-height:1.35}
+.app .context-pop button.context-pop-btn:hover{background:var(--sel)}
+.app .context-pop small{display:block;margin-top:4px;color:var(--sub);font-size:11.5px;line-height:1.45}
+.app .context-pop .context-pop-foot{display:flex;align-items:center;justify-content:flex-end;margin-top:2px;padding-top:8px;border-top:1px solid var(--line)}
+.app .context-pop a.context-pop-link{padding:2px 4px;border-radius:6px;font-size:12px;font-weight:500;color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.app .context-pop a.context-pop-link:hover{background:var(--sel)}
 
 /* To-dos above the composer */
 .app .todo-dock{margin:0 14px 6px;border:1px solid var(--line);border-radius:12px;background:var(--side);overflow:hidden;flex:none}
+.app .workarea>.todo-dock{width:min(var(--reading,760px),calc(100% - 28px));margin:0 auto 6px}
 .app .todo-head{display:flex;align-items:center;gap:8px;width:100%;padding:8px 11px;font-size:13px;min-height:36px;text-align:left}
 .app .todo-head b{font-weight:600;white-space:nowrap}
 .app .todo-head .todo-summary{color:var(--sub);font-size:12px;overflow-wrap:anywhere;flex:1;line-height:1.4}
 .app .todo-head .chev{margin-left:auto;color:var(--sub);font-size:16px;line-height:1;flex:none}
-.app .todo-list{list-style:none;margin:0;padding:0 11px 6px;border-top:1px solid var(--line)}
+.app .todo-list{list-style:none;margin:0;padding:0 11px 6px;border-top:1px solid var(--line);max-height:min(240px,34vh);overflow-y:auto}
 .app .todo-list li{display:flex;gap:8px;align-items:flex-start;padding:7px 0;font-size:13px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;line-height:1.4}
 .app .todo-list li:last-child{border-bottom:0}
 .app .todo-state{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:650;white-space:nowrap;color:var(--sub);flex:none;margin-top:2px;min-width:78px}
@@ -1113,7 +1116,6 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
   .app .usage-account-grid > div > small:first-child{display:inline;text-transform:none;letter-spacing:0;margin:0 4px 0 0}
   .app .usage-account-grid b{display:inline;font-size:11.5px}
   .app .usage-cap{gap:5px}
-  .app .context-strip{width:calc(100% - 32px)}
   .app .reading{grid-template-columns:minmax(0,1fr)}
   .app .reading .reading-value{text-align:left;white-space:normal}
   .app .sp-section-head{flex-wrap:wrap}

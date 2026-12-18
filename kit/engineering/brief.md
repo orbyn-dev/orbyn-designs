@@ -18,10 +18,9 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Separate Crew setup, activity and status hubs | crew-team, crew-setup and inbox |
 | Settings presets and specialist pages | preferences, project-settings and account |
 
-
 ## Pass 641 · Round-33 Crew execution policy and wake ceiling settings
 
-Adds the project-scoped Crew execution-policy and Chief wake-ceiling controls in the existing Settings › Crew page. **6 new frames; 2 existing frames updated; earlier ids stay stable. 429 Engineering frames.** Branch `feat/crew-continuity-settings` from design main `c3e427f6` (Pass 640). App linkage: `orbyn-dev/orbyn-engineering#3631` (Crew continuity follow-ups, Order 5 of the Crew continuity plan); the app UI is not built yet and **owner/designer approval of this look and copy is required before UI code starts**.
+Adds the project-scoped Crew execution-policy and Chief wake-ceiling controls in the existing Settings › Crew page. **6 new frames; 2 existing frames updated; earlier ids stay stable. 429 Engineering frames.** Branch `feat/crew-continuity-settings` from design main `c3e427f6` (Pass 640), synced with main `f665f0cb` (UX Audit Slices 2–5). App linkage: `orbyn-dev/orbyn-engineering#3631` (Crew continuity follow-ups, Order 5 of the Crew continuity plan); the app UI is not built yet and **owner/designer approval of this look and copy is required before UI code starts**.
 
 **Decision needed:** approve the project-scoped placement, exact copy, and the unknown-policy fail-safe wording. The fields are `ProjectCrewProfile.execution_policy` and `ProjectCrewProfile.chief_wake_ceiling` (Orders 1/2; `CrewGlobalSettings` is unchanged), so these controls appear only for a specific project; a global-scope note points to project selection. Continuous defaults off; legacy saved limits are kept; an unsupported stored policy is read-only and runs as Finite for safety.
 
@@ -48,6 +47,18 @@ Adds the project-scoped Crew execution-policy and Chief wake-ceiling controls in
 - `artifacts.json` unchanged (frames added to existing Engineering/Crew artifacts); no new page.
 
 Inspect: [finite](../artifacts/crew-designs.html#crew-settings-execution-finite), [continuous](../artifacts/crew-designs.html#crew-settings-execution-continuous), [confirm](../artifacts/crew-designs.html#crew-settings-execution-continuous-confirm), [legacy](../artifacts/crew-designs.html#crew-settings-execution-legacy), [unknown](../artifacts/crew-designs.html#crew-settings-execution-unknown), [narrow](../artifacts/crew-designs.html#crew-settings-execution-narrow).
+
+## UX Audit Slices 2–5 · Surfaces alignment
+
+Tracks visible UI/UX audit updates from Slices 2–5 across main’s existing Engineering frames (**423 main frames, 0 new IDs**; all earlier IDs remain stable; our Pass 641 adds 6 frames after this section):
+
+- **Aligned reading-width To-do dock (Slice 2 `UX-03`):** `.app .todo-dock` matches `.pane-composer` edges inside `.pane` (`margin: 0 14px 6px`), while `.app .workarea > .todo-dock` aligns horizontally to the centered reading column (`width: min(var(--reading, 760px), calc(100% - 28px)); margin: 0 auto 6px;`), and `.app .todo-list` bounds expanded height (`max-height: min(240px, 34vh); overflow-y: auto;`) so short windows never let an expanded plan crush the composer.
+- **Session header & narrow composer ergonomics (Slices 2 & 4):** Single Session header trigger paired with inline workflow actions and a single-row narrow composer overflow menu keep controls compact without crowding narrow viewports.
+- **DeepSeek bundled recovery routing (Slice 3 `UX-05`):** In `provider-readiness-states`, bundled DeepSeek Harness explicitly never suggests external CLI sign-in (`dsh login`) or a path picker; sign-in and account recovery route to `"Open connection settings"`, and runtime damage routes to `"Repair Orbyn"`.
+- **Opaque Command Palette & complete destinations (Slice 4 / PR `#3658`):** `.quality-dialog` uses an opaque surface (`var(--main)`) with backdrop scrim and crisp `var(--border)` across Light, Dark, and Dim; `search-chats`, `search-empty`, and `search-narrow` list all newly reachable work and settings destinations under `Commands` (`Usage`, `Scheduled tasks`, `Skills`, `Memory`, `Reviews`, `Issues`, `Review gate`, `Security review`).
+- **Collapsed Inbox unread badge & target floors (Slice 5 / PR `#3666`):** `chat-collapsed` displays a compact high-contrast unread count pill (`.slim-count`) on the collapsed Inbox shortcut (preserving `aria-label="Inbox, 2 decisions"`), alongside 24–26 px interactive target floors for compact controls.
+
+**Conflict avoidance note:** `kit/engineering/crew_session.py` markup frames and `kit/engineering/usage.py` remain intentionally untouched here (and `.context-strip`/`.context-pop` rules in `kit/engineering/crew.css` are unchanged) to avoid conflicting with open PRs `#1060`, `#1062`, `#1064`, and `#1063`.
 
 ## Pass 640 · Round-33 UI click-through alignment (Repair header Recheck)
 
