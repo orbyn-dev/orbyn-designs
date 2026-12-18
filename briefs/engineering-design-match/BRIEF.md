@@ -18,6 +18,15 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Separate Crew setup, activity and status hubs | crew-team, crew-setup and inbox |
 | Settings presets and specialist pages | preferences, project-settings and account |
 
+## UX Audit DeepScan (Round 6) · Visual alignment, Providers, Usage & Settings declutter
+
+Tracks merged full-app visual deep-scan PRs (`#3727`, `#3729`–`#3731`) verified across 52 live `1440×900` screenshots (**423 frames, 0 new IDs**; all earlier IDs remain stable):
+
+- **Providers layout, logos, scope bar & Role capabilities (`#3727`):** Aligns `.settings-head` and `.preferences-details` to `1120px` alongside `.provider-workspace`, restricts `SCOPE_LINE_SECTIONS` to `projects`, adds the missing 6th `In use` header on `Other providers`, replaces 2-letter text circles with `<ProviderLogo />`, removes internal jargon (`Ready · session unverified`, `Effort Medium (advertised)`, `First failing step`, `Truthful limited UI`), and moves the 6-card `Role capabilities` wall inside collapsed `Runtime diagnostics`.
+- **Provider detail tabs (`#3729`):** Suppresses false red `FIRST FAILING STEP` flags on healthy `Ready` providers, collapses the 5-step readiness probe + summary strip into `Runtime diagnostics` when healthy, hides `Copy sign-in command` when signed in, slims `Connections` account cards, removes `Refresh does not spend tokens` and collapses `Accounts & defaults` on `Models`, renames `Config ownership` → `Config`, and replaces the `No cost or usage claims` essay box on `Usage`.
+- **Usage sub-tabs, Welcome & Pulls (`#3730`):** Collapses unreported engines on `Usage · Limits` into `Other providers` (preserving `ClaudeResetCredits`), removes top prose walls on `Account billing` and `Sessions`, drops `Not verified` / `runs over ACP` noise on `Welcome`, and replaces `Open on the forge` with `Open in browser` / `Open on GitHub`.
+- **Settings rows, Chat, Source control & Worktrees (`#3731`):** Hides `Default` text and the `Layers` icon in `All projects` when zero overrides exist, drops the read-only `Finished steps` row in `General`, groups secondary `Chat` toggles into `More chat & links`, splits `Follow change request templates` into its own scope-keyed row, hides the dead `Repository access` box when no project is selected, and collapses per-project `WorktreeCleanup` inside `Automatic worktree cleanup` (anchored for Settings search).
+
 ## UX Audit Round 5 · Whole-app simplification (T3 Code / DeepSeek Harness / Codex bar)
 
 Tracks merged Round 5 whole-app simplification PRs (`#3716`–`#3721`) across Chat, Settings, Crew, Panels, Devices, Maintenance, Account, Onboarding, Plugins, Pulls, Issues, Memory, Skills, Library, and Repos (**423 frames, 0 new IDs**; all earlier IDs remain stable):
