@@ -135,7 +135,7 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
             (provider_row("Codex", "External CLI", "provider-codex"), "0.14.2 · found", pill("Ready · session unverified", "good"), "Signed in · <b>w•••@example.com</b>", """<b>gpt-6-astra</b><small>Effort Medium (advertised)</small>""", in_use("Codex")),
             (provider_row("Claude Code", "External CLI", "provider-claude"), "2.1.318 · found", pill("Ready · session unverified", "good"), "Signed in · <b>p•••@example.com</b>", """<b>Sonnet 4.6</b><small>Effort High</small>""", in_use("Claude Code")),
             (provider_row("Pi", "External CLI", "provider-pi"), "0.9.4 · found", pill("Ready", "good"), "Signed in · <b>w•••@example.com</b>", """<b>example/atlas-coder-2</b><small>Thinking Off</small>""", in_use("Pi")),
-            (provider_row("DeepSeek Harness", "Bundled runtime", "provider-deepseek"), "0.3.0-rc.4 · bundled", pill("Ready", "good"), "Sign-in not required", """<b>deepseek-chat</b><small>Reasoning effort High</small>""", in_use("DeepSeek Harness")),
+            (provider_row("DeepSeek Harness", "Bundled runtime", "provider-deepseek"), "0.3.0-rc.4 · bundled", pill("Ready", "good"), "Connected", """<b>deepseek-chat</b><small>Reasoning effort High</small>""", in_use("DeepSeek Harness")),
             (provider_row("Antigravity", "External CLI", "provider-antigravity", anti_disabled), anti_runtime, anti_ready, anti_account, anti_model, in_use("Antigravity", antigravity == "install_done", anti_disabled)),
             (provider_row("OpenCode", "External server", "provider-opencode"), "2.2.5 · reachable", pill("Ready", "good"), "Work · compatible endpoint<small>and Personal · native login</small>", """<b>atlas-coder-2</b><small>Variant balanced · Work</small>""", in_use("OpenCode")),
             (provider_row("Custom adapter", "acme-agent 1.4.2", "provider-unknown"), "External · untested", pill("Limited", "wait"), "Declared only", """<b>acme-default</b><small>Default only · unverified</small>""", in_use("Custom adapter", False, True)),
@@ -237,7 +237,7 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         + steps([
             ("Installed", "pass", """Passed · Bundled runtime 0.3.0-rc.4 is present."""),
             ("Reachable", "pass", """Passed · The installed runtime reported no problem."""),
-            ("Authenticated", "pass", """Passed · Sign-in is not required for this adapter."""),
+            ("Authenticated", "pass", """Passed · Connected via DEEPSEEK_API_KEY in Orbyn’s system keychain."""),
             ("Model available", "pass", """Passed · 2 models offered (default deepseek-chat)."""),
             ("Able to start a session", "pass", """Passed · A session started during discovery (ACP model discovery opens and closes one; no prompt was sent)."""),
         ])
@@ -260,12 +260,74 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
             ("Runtime source", """Orbyn package (bundled)"""),
             ("Last probe", """11:58 · 2 min ago · Live probe"""),
             ("Last good probe", """11:58 · 2 min ago"""),
-            ("Auth", """Sign-in not required"""),
+            ("Auth", """Connected"""),
         ])
-        + callout("No Locate executable for DeepSeek Harness", """The runtime resolves only from the signed Orbyn package. An external dsh on PATH, a saved path override or another app installation is ignored and never invoked. Existing external installations and user data stay untouched.""", "", link("Readiness states", "provider-readiness-states") + glyph("refresh", "Recheck DeepSeek readiness", "provider-deepseek"))
+        + callout("No Locate executable for DeepSeek Harness", """The runtime resolves only from the signed Orbyn package. An external dsh on PATH, a saved path override or another app installation is ignored and never invoked. Existing external installations and user data stay untouched.""", "", link("Connections", "provider-deepseek-connections") + link("Readiness states", "provider-readiness-states") + glyph("refresh", "Recheck DeepSeek readiness", "provider-deepseek"))
     )
     fix("provider-deepseek", "DeepSeek Harness",
-        """Round-31 Pass 638 aligned to app main 1362ef259 (ProviderWorkspace.tsx / providerRuntimeArea.tsx / tests). Bundled runtime rc.4: version 0.3.0-rc.4 (pin dsh-v0.3.0-rc.4 tag commit 22a53e17; app mock still rc.2 but real packaged runtime is rc.4). Ready state: five stage copy exactly (Bundled runtime 0.3.0-rc.4 is present.; The installed runtime reported no problem.; Sign-in is not required for this adapter.; 2 models offered (default deepseek-chat).; ACP session discovery); footer none/all five. Role capabilities truth from packaged clean readiness (W1 clean-result/clean-readiness on control 50113266642): follow_up/steer/stop/resume/skills all true -> all Supported; Role fit Chat · Chief · Crew roles; no masked native account; Auth Sign-in not required. App jsdom fixture (steer:false/role-limited) is stale vs real rc.4. Runtime source Orbyn package (bundled); summary strip Last probe/Runtime source/Evidence Live probe; facts Last probe/Last good probe; No Locate callout actions Readiness states + Recheck. Drift fixed vs prior rc.2/all-Supported/masked-account frame (app ProviderWorkspace.test.tsx comment noted the design frame was stale). Packaged-app capture blocked until W1 macOS bundle; follow-up compare.""", deepseek)
+        """Bundled runtime rc.4: version 0.3.0-rc.4. Ready state: five stages passed, with Authenticated connected via DEEPSEEK_API_KEY stored in Orbyn’s system keychain. Role capabilities all Supported; Role fit Chat · Chief · Crew roles; Auth Connected. Runtime source Orbyn package (bundled); No Locate callout links to Connections, Readiness states and Recheck.""", deepseek)
+
+    # ---------------------------------------------------------------- DeepSeek Harness · Connections (built-in DEEPSEEK_API_KEY)
+    deepseek_conn_logged_out = (
+        head("DSH", """Bundled runtime · Orbyn-owned ACP profile · Local service on this Mac""", "Installed · not usable", "wait", recheck + """<button class="primary">Sign in</button>""")
+        + tabs("Connections")
+        + """<div class="summary-strip"><span>Account <b>Not connected</b></span><span>Backend <b>DeepSeek via Orbyn ACP profile</b></span><span>Endpoint <b>https://api.deepseek.com</b></span><span>Accounts <b>1</b></span></div>"""
+        + """<h3 class="provider-h">Accounts</h3>"""
+        + """<div class="task-detail"><div class="task-meta"><h3>DeepSeek Harness</h3>""" + pill("Not connected", "wait") + """<span class="grow"></span>""" + in_use("DeepSeek Harness", True, False) + """</div>"""
+        + facts([
+            ("Masked alias", """—"""),
+            ("Backend", """DeepSeek via Orbyn ACP profile"""),
+            ("Endpoint", """https://api.deepseek.com"""),
+            ("Organization / project", """—"""),
+            ("Credential", """API key required (DEEPSEEK_API_KEY)"""),
+            ("Default model", """—"""),
+        ])
+        + """</div>"""
+        + """<h3 class="provider-h">Sign in and connection</h3>"""
+        + callout("API key required", """Not connected. Save your <code>DEEPSEEK_API_KEY</code> in Orbyn’s system keychain below to connect built-in DeepSeek Harness, or add a named account for an additional key or custom endpoint.""", "warn")
+        + """<div class="task-detail"><div class="task-meta"><h3>API key</h3>""" + pill("Not asked", "muted") + """<span class="grow"></span><button class="primary">Choose…</button></div>"""
+        + """<p class="provider-sub">Orbyn stores nothing until you choose. Saved in your system keychain as <code>DEEPSEEK_API_KEY</code> when enabled; saving or removing immediately triggers a readiness re-probe.</p></div>"""
+        + """<h3 class="provider-h">Add an account</h3>"""
+        + """<p class="provider-sub">Choose how the account authenticates. Orbyn stores credentials in the approved secret store or uses the provider’s own login; public settings never contain the secret. A named account keeps its own endpoint, secret keys and project scope.</p>"""
+        + """<div class="controls"><button>API key</button><button>Named account</button>""" + link("Saved state", "provider-deepseek-connections-saved") + """</div>"""
+    )
+    fix("provider-deepseek-connections", "DeepSeek Harness · Connections · API key required",
+        """DeepSeek Harness Connections tab when built-in DEEPSEEK_API_KEY is not saved: honest Not connected / API key required status, built-in KeyStorageRow for DEEPSEEK_API_KEY with Choose… opt-in flow that refreshes 5-stage readiness immediately on save/remove, plus Add an account (API key / Named account) keeping named deepseek:<slug> connections working. Light, Dark and Dim.""", deepseek_conn_logged_out)
+
+    deepseek_conn_saved = (
+        head("DSH", """Bundled runtime · Orbyn-owned ACP profile · Local service on this Mac""", "Ready", "good", recheck)
+        + tabs("Connections")
+        + """<div class="summary-strip"><span>Account <b>Connected</b></span><span>Backend <b>DeepSeek via Orbyn ACP profile</b></span><span>Endpoint <b>https://api.deepseek.com</b></span><span>Accounts <b>2</b></span></div>"""
+        + """<h3 class="provider-h">Accounts</h3>"""
+        + """<div class="task-detail"><div class="task-meta"><h3>DeepSeek Harness</h3>""" + pill("Connected", "good") + """<span class="grow"></span>""" + in_use("DeepSeek Harness", True, False) + """</div>"""
+        + facts([
+            ("Masked alias", """—"""),
+            ("Backend", """DeepSeek via Orbyn ACP profile"""),
+            ("Endpoint", """https://api.deepseek.com"""),
+            ("Organization / project", """—"""),
+            ("Credential", """DEEPSEEK_API_KEY (keychain or environment)"""),
+            ("Default model", """deepseek-chat · Reasoning effort High"""),
+        ])
+        + """</div>"""
+        + """<div class="task-detail"><div class="task-meta"><h3>DeepSeek Work · router endpoint</h3>""" + pill("Connected", "good") + """<span class="grow"></span><button>Edit account</button><button>Remove…</button></div>"""
+        + facts([
+            ("Masked alias", """work-key"""),
+            ("Backend", """Anthropic-compatible router"""),
+            ("Endpoint", """https://work.deepseek.example"""),
+            ("Organization / project", """—"""),
+            ("Credential", """Orbyn secret store · DEEPSEEK_API_KEY"""),
+            ("Binding", """Bound to work.deepseek.example · DEEPSEEK_API_KEY"""),
+            ("Default model", """deepseek-chat · Reasoning effort High"""),
+        ])
+        + """</div>"""
+        + """<h3 class="provider-h">Sign in and connection</h3>"""
+        + """<div class="task-detail"><div class="task-meta"><h3>API key</h3>""" + pill("Saved", "good") + """<span class="grow"></span><button>Replace…</button><button>Remove…</button></div>"""
+        + """<p class="provider-sub">Saved in your keychain. Saved in your system keychain as <code>DEEPSEEK_API_KEY</code> when enabled; replacing or removing immediately re-probes readiness.</p></div>"""
+        + """<h3 class="provider-h">Add an account</h3>"""
+        + """<div class="controls"><button>API key</button><button>Named account</button>""" + link("Not connected state", "provider-deepseek-connections") + """</div>"""
+    )
+    fix("provider-deepseek-connections-saved", "DeepSeek Harness · Connections · Connected",
+        """DeepSeek Harness Connections tab after saving built-in DEEPSEEK_API_KEY in Orbyn’s system keychain: Ready header, Connected pill, KeyStorageRow showing Saved with Replace… and Remove… (immediately re-probing readiness on change), alongside a named deepseek:<slug> account with explicit endpoint binding. Light, Dark and Dim.""", deepseek_conn_saved)
 
     # ---------------------------------------------------------------- DeepSeek Harness · Repair Orbyn
     repair_actions = """<button>Copy diagnostics</button>""" + recheck + link("Repair Orbyn", "provider-deepseek-repair-dialog", "primary")

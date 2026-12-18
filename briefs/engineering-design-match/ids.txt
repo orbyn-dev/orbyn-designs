@@ -149,6 +149,8 @@ provider-setup-card-rechecked
 provider-setup-card-narrow
 provider-setup-card-rechecked-narrow
 provider-deepseek
+provider-deepseek-connections
+provider-deepseek-connections-saved
 provider-deepseek-repair
 provider-deepseek-repair-dialog
 provider-deepseek-repair-narrow

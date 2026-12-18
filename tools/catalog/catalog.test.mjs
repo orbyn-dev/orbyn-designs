@@ -2685,8 +2685,8 @@ test("Pass 638 aligns readiness/repair/update + usage-billing frames to app 1362
   for (const id of newIds) assert.ok(frames.has(id), id);
   for (const id of ["provider-deepseek-repair-dialog-narrow","provider-deepseek-repair-narrow","update-unavailable-narrow","usage-billing-narrow"]) assert.match(frames.get(id), /class="app narrow"/, id);
   const ds = frames.get("provider-deepseek");
-  for (const t of ["0.3.0-rc.4","Bundled runtime 0.3.0-rc.4 is present.","The installed runtime reported no problem.","Sign-in is not required for this adapter.","2 models offered (default deepseek-chat).","ACP model discovery opens and closes one; no prompt was sent","Steer","Supported","Chat · Chief · Crew roles","Sign-in not required","Orbyn package (bundled)","Last good probe","Evidence","Live probe","Readiness states"]) assert.ok(ds.includes(t), "deepseek: "+t);
-  for (const t of ["0.3.0-rc.2","masked alias","integrity check passed","ACP handshake on --profile acp"]) assert.ok(!ds.includes(t), "deepseek old: "+t);
+  for (const t of ["0.3.0-rc.4","Bundled runtime 0.3.0-rc.4 is present.","The installed runtime reported no problem.","Connected via DEEPSEEK_API_KEY in Orbyn’s system keychain.","2 models offered (default deepseek-chat).","ACP model discovery opens and closes one; no prompt was sent","Steer","Supported","Chat · Chief · Crew roles","Connected","Orbyn package (bundled)","Last good probe","Evidence","Live probe","Readiness states"]) assert.ok(ds.includes(t), "deepseek: "+t);
+  for (const t of ["0.3.0-rc.2","masked alias","integrity check passed","ACP handshake on --profile acp","Sign-in not required","Sign-in is not required"]) assert.ok(!ds.includes(t), "deepseek old: "+t);
   const idx = frames.get("providers-index");
   assert.ok(idx.includes("0.3.0-rc.4 · bundled"));
   assert.ok(!idx.includes("0.3.0-rc.2"));
@@ -2710,7 +2710,7 @@ test("Pass 638 aligns readiness/repair/update + usage-billing frames to app 1362
   assert.match(brief, /6 frames are new and 4 existing frames are updated/);
   assert.match(brief, /^## Pass 637 · Round-28 design/m);
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 444);
+  assert.ok(ids.length >= 444);
   for (const id of newIds) assert.ok(ids.includes(id), "id: "+id);
 });
 
@@ -2746,7 +2746,7 @@ test("Pass 639 aligns Maintenance no-channel UI + R32 billing partial-read/label
   assert.match(brief, /6 existing frames are updated/);
   assert.match(brief, /^## Pass 638 · Round-31 design verification/m);
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 444);
+  assert.ok(ids.length >= 444);
   for (const id of ["update-unavailable","update-unavailable-narrow","usage-billing","usage-billing-narrow","usage-overview","usage-overview-narrow"]) assert.ok(ids.includes(id), "id: "+id);
 });
 
@@ -2817,7 +2817,7 @@ test("Pass 641 adds Crew execution policy, Chief wake ceiling, legacy and unknow
   assert.match(brief, /60 pass \/ 0 fail/);
   assert.match(brief, /^## Pass 639 · Round-32 design alignment/m);
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 444);
+  assert.ok(ids.length >= 444);
   for (const id of newIds) assert.ok(ids.includes(id), "id: "+id);
 });
 test("Pass 640 aligns Repair provider header Recheck from Round-33 web-preview click-through", () => {
@@ -2841,7 +2841,7 @@ test("Pass 640 aligns Repair provider header Recheck from Round-33 web-preview c
   assert.match(brief, /evidence\/round33-ui-clickthrough\.md/);
   assert.match(brief, /^## Pass 639 · Round-32 design alignment/m);
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 444);
+  assert.ok(ids.length >= 444);
   for (const id of ["provider-deepseek-repair","provider-deepseek-repair-narrow","provider-deepseek-repair-dialog","provider-deepseek-repair-dialog-narrow"]) assert.ok(ids.includes(id), "id: " + id);
 });
 
@@ -2929,7 +2929,7 @@ test("Pass 642 adds Crew run status, precise stop reasons, finite/continuous and
   assert.match(brief, /Pass 643/);
   assert.match(brief, /captions stay \*\*Pass 642\*\*/);
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 444);
+  assert.ok(ids.length >= 444);
   for (const id of newIds) assert.ok(ids.includes(id), "id: "+id);
 });
 
@@ -3011,6 +3011,26 @@ test("Pass 643 adds Crew goal activity and proof detail frames with explicit fre
   assert.doesNotMatch(brief, /Pass 644/);
   assert.match(brief, /captions stay \*\*Pass 642\*\*/);
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 444);
+  assert.ok(ids.length >= 444);
   for (const id of newIds) assert.ok(ids.includes(id), "id: "+id);
+});
+
+test("DeepSeek built-in DEEPSEEK_API_KEY connections frames reflect honest Not connected / Connected state and keychain storage", () => {
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  assert.equal(ids.length, 446);
+  for (const id of ["provider-deepseek", "provider-deepseek-connections", "provider-deepseek-connections-saved"]) {
+    assert.ok(ids.includes(id), "id: " + id);
+    assert.ok(frames.has(id), "frame: " + id);
+  }
+  const notConn = frames.get("provider-deepseek-connections");
+  for (const t of ["Not connected", "API key required", "DEEPSEEK_API_KEY", "Choose…", "Named account", "readiness re-probe"]) {
+    assert.ok(notConn.includes(t), "provider-deepseek-connections: " + t);
+  }
+  for (const stale of ["Sign-in not required", "zero keys stored"]) {
+    assert.ok(!notConn.includes(stale), "provider-deepseek-connections stale: " + stale);
+  }
+  const saved = frames.get("provider-deepseek-connections-saved");
+  for (const t of ["Connected", "Saved", "Replace…", "Remove…", "DEEPSEEK_API_KEY", "DeepSeek Work · router endpoint"]) {
+    assert.ok(saved.includes(t), "provider-deepseek-connections-saved: " + t);
+  }
 });
