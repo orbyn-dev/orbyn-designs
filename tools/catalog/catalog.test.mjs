@@ -2764,14 +2764,14 @@ test("Pass 641 adds Crew execution policy, Chief wake ceiling, legacy and unknow
   assert.ok(!finite.includes("/Users/") && !finite.includes("anhdang"));
 
   const cont = frames.get("crew-settings-execution-continuous");
-  for (const t of ["Continuous · saved for Atlas","Continuous can incur charges","Bots keep working past the saved turn limit while steps make progress.","Stop always ends continuous work after the current step; existing changes, checks and receipts are kept.","Still applies while Continuous.","Not used while Continuous.","New projects still start Finite; existing projects keep their saved policy.","Continuous is saved for Atlas only."]) assert.ok(cont.includes(t), "continuous: "+t);
+  for (const t of ["Continuous · saved for Atlas","Continuous can incur charges","Bots keep working past the saved turn limit while steps make progress.","Stop always ends the active run; recorded changes, checks and receipts are kept.","Still applies while Continuous.","Not used while Continuous.","New projects still start Finite; existing projects keep their saved policy.","Continuous is saved for Atlas only."]) assert.ok(cont.includes(t), "continuous: "+t);
   assert.match(cont, /name="execution-policy" value="continuous" checked/);
   assert.ok(!cont.includes('name="execution-policy" value="finite" checked'));
   assert.ok(cont.includes("20-wake ceiling still applies"));
   assert.ok(!cont.includes("name=\"execution-policy\" value=\"finite\" checked"));
 
   const dlg = frames.get("crew-settings-execution-continuous-confirm");
-  for (const t of ["role=\"dialog\"","aria-modal=\"true\"","aria-label=\"Turn on continuous execution?\"","Turn on continuous execution?","can incur charges until you stop it or a provider or budget limit stops it.","The saved turn limit (20 turns) is kept for when you switch back to Finite. The 20-wake ceiling still applies.","Stop always ends continuous work after the current step. Existing changes, checks and receipts are kept.","Keep Finite","Turn on Continuous","Escape or Cancel returns without saving"]) assert.ok(dlg.includes(t), "confirm: "+t);
+  for (const t of ["role=\"dialog\"","aria-modal=\"true\"","aria-label=\"Turn on continuous execution?\"","Turn on continuous execution?","can incur charges until you stop it or a provider or budget limit stops it.","The saved turn limit (20 turns) is kept for when you switch back to Finite. The 20-wake ceiling still applies.","Stop always ends the active run; recorded changes, checks and receipts are kept.","Keep Finite","Turn on Continuous","Escape or Cancel returns without saving"]) assert.ok(dlg.includes(t), "confirm: "+t);
   assert.ok(dlg.includes('<button type="button" class="primary">Keep Finite</button><button type="button">Turn on Continuous</button>'));
   assert.ok(dlg.includes("Finite · default"));
 

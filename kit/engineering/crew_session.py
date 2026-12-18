@@ -2631,7 +2631,7 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
             )
             callout = (
                 """<div class="callout warn" role="status"><b>Continuous can incur charges</b>"""
-                """<p>Bots keep working past the saved turn limit while steps make progress. Continuous can keep running until you stop it or a provider, budget or permission limit stops it. Stop always ends continuous work after the current step; existing changes, checks and receipts are kept.</p></div>"""
+                """<p>Bots keep working past the saved turn limit while steps make progress. Continuous can keep running until you stop it or a provider, budget or permission limit stops it. Stop always ends the active run; recorded changes, checks and receipts are kept.</p></div>"""
             )
             wake_desc = "How many automatic Chief-of-Staff wakes in a row are allowed before it pauses and asks you. Still applies while Continuous."
             turn_desc = "Saved for when this project switches back to Finite. Not used while Continuous."
@@ -2702,7 +2702,7 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
                 """<div class="provider-dialog-head"><h3>Turn on continuous execution?</h3></div>"""
                 """<p>Bots can keep working past the 20-turn limit while steps make progress. Continuous work can incur charges until you stop it or a provider or budget limit stops it.</p>"""
                 """<p>The saved turn limit (20 turns) is kept for when you switch back to Finite. The 20-wake ceiling still applies.</p>"""
-                """<p>Stop always ends continuous work after the current step. Existing changes, checks and receipts are kept.</p>"""
+                """<p>Stop always ends the active run; recorded changes, checks and receipts are kept.</p>"""
                 """<div class="provider-dialog-foot"><button type="button" class="primary">Keep Finite</button><button type="button">Turn on Continuous</button></div>"""
                 """</div></div>"""
             )
