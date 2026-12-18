@@ -776,15 +776,16 @@ def screens():
          + box("Reviewer needs a connection","Chief of Staff can continue without Reviewer.",("Return to chat","chat-live"),("Connect provider","sign-in","primary")))
     crew("crew-activity", "Project activity", "keep failed calls separate from the run outcome, and show precise run/proof state in place. In trusted local projects, load the briefing or a record only when expanded under All. Clear the briefing on collapse or loss of trust. Show loading, empty and retry states in place. Discard old records when the project changes. Adds turn-budget paused, Finite-fallback and stopped rows plus proof freshness/incomplete rows; policy/turn-budget/stop-label rows are design-ahead read projections; existing Continuity/provider pause, loading, empty and retry unchanged.",
          '<details><summary>While you were away</summary>' + line("Project briefing", "Two updates", "Inspect", "crew-return-briefing") + '</details>'
-         + line("11:41　 Proof · settings.ts", "3 checks passed · current head a41c9e2 · Fresh · 1 reviewer lane", "Open proof", "crew-verified", face("qa"))
-         + line("11:40　 Proof · docs", "Stale · docs check covers a41a0; current head e7d03bb", "Open proof", "verification-evidence", face("qa"))
-         + line("11:39　 Incomplete local report", "Builder interrupted before checks finished; saved on this device", "Open report", "crew-session-progress-held", face("builder"))
+         + line("11:41　 Proof · settings.ts", "3 checks passed · current head a41c9e2 · Fresh · 1 reviewer lane", "Open proof", "crew-proof-detail", face("qa"))
+         + line("11:40　 Proof · docs", "Stale · docs check covers a41a0; current head e7d03bb", "Open proof", "crew-proof-stale", face("qa"))
+         + line("11:39　 Incomplete local report", "Builder interrupted before checks finished; saved on this device", "Open report", "crew-proof-incomplete", face("builder"))
          + '<section aria-label="Crew records">'
          + '<details><summary>Continuity</summary>' + line("Builder", "Paused after a provider disconnect", "Inspect", "crew-continuity-fallback") + '</details>'
          + '</section>'
          + line("11:36　 Builder paused at the turn limit", "Paused · Stopped · turn budget · Finite · 20 turns · Goal stays Active · No automatic re-run", "Inspect", "crew-run-limit-paused", face("builder"))
          + line("11:35　 Builder running as Finite fallback", "Saved policy version 2 not supported · Saved policy kept", "Inspect", "crew-run-policy-finite-fallback", face("builder"))
          + line("11:34　 Builder stopped", "Stopped · Stopped by you · Stop ended the active run · recorded changes, checks and receipts kept", "Inspect", "crew-cancelled", face("builder"))
+         + line("11:33　 Goal activity", "Goal active · Builder paused at turn budget · Continue resets task window · Stop goal", "Open goal", "crew-goal-activity-stopped", face("chief"))
          + '<section aria-label="Crew records">'
          + '<details><summary>Workspace access</summary>' + line("Builder", "Read access", "Inspect", "crew-workspaces-takeover") + '</details>'
          + '<details><summary>Compare evidence</summary>' + line("Notifications", "No winner", "Inspect", "crew-reality-compare") + '</details>'
@@ -884,7 +885,7 @@ def screens():
         ("crew-continuity-fallback","Continuity",line("Current policy","Strict (NoSilentModelSwap)") + line("Authorized fallback","None · PauseForOwner") + box("Provider disconnected","Persisted hold reset requires a decision.",("Abandon","crew-cancelled"),("Resume","chat-restored","primary"))),
         ("crew-workspaces-takeover","Workspace access",line("Read","Granted","Revoke","trust") + line("Write","Ask first") + line("Deploy preview","Denied") + box("SecretGuard active","Control lasts until you release this device.",("Take control","preview"),("Release control","preview-devices"))),
         ("crew-reality-compare","Compare evidence",line("Base revision · Fixture","e421c7 · notifications") + line("Hard gates","Migration · Offline · Accessibility · Security") + line("p95 latency · Peak memory","42 ms · Not measured") + box("No winner · Inconclusive","The second run is missing memory evidence.",("Compare again","crew-futures-review"))),
-        ("crew-return-briefing","While you were away",line("Verified outcomes","3 checks passed · current head a41c9e2 · Fresh","Evidence","crew-verified") + line("Stale receipt","1 docs check covers a41a0; current head e7d03bb","Open proof","verification-evidence") + line("Incomplete local report","Builder interrupted before checks finished; saved on this device","Open report","crew-session-progress-held") + line("Unresolved blockers","1 permission request · 1 turn-budget paused · 1 Finite fallback","Review","inbox") + line("Challenged decisions","1 rule needs review","Compare","crew-futures-entry") + line("Paused checkpoints","Routine chain paused · Builder restart interrupted · turn-budget paused has an explicit Continue","Inspect","crew-session-progress-held") + line("Discovered regressions","None observed")),
+        ("crew-return-briefing","While you were away",line("Verified outcomes","3 checks passed · current head a41c9e2 · Fresh","Evidence","crew-proof-detail") + line("Stale receipt","1 docs check covers a41a0; current head e7d03bb","Open proof","crew-proof-stale") + line("Incomplete local report","Builder interrupted before checks finished; saved on this device","Open report","crew-proof-incomplete") + line("Unresolved blockers","1 permission request · 1 turn-budget paused · 1 Finite fallback","Review","inbox") + line("Challenged decisions","1 rule needs review","Compare","crew-futures-entry") + line("Paused checkpoints","Routine chain paused · Builder restart interrupted · turn-budget paused has an explicit Continue","Inspect","crew-goal-activity-stopped") + line("Discovered regressions","None observed")),
         ("crew-feature-health","Feature health",line("Verified","Preferences survive restart") + line("At risk","New format not checked") + line("Invalidated","Previous fixture changed") + line("Restored","Smoke test passed · Evidence preserved") + controls(("Propose bounded repair","chat-plan"),("Pause watcher","work-scheduled"))),
     ]:
         crew(key,title,"Open the supporting record from Activity and return to the same run.",content)
@@ -971,7 +972,7 @@ def build(filename, name, subset=None, caption_pass=None):
             title = escape(title)
             toc.append(f'<a href="#{key}">{title}</a>')
             options.append(f'<option value="{key}">{group} · {title}</option>')
-            sections.append(f'<section id="{key}"><h2>{title}</h2><p>{caption_pass or "Pass 642"} · {escape(note)}</p>{body}</section>')
+            sections.append(f'<section id="{key}"><h2>{title}</h2><p>{caption_pass or "Pass 643"} · {escape(note)}</p>{body}</section>')
     newline = "\n"
     html = f'''<!doctype html>
 <html lang="en" data-theme="light"><head><meta charset="utf-8">
@@ -1001,7 +1002,7 @@ def main():
     (BRIEF / "ids.txt").write_text("\n".join(ids) + "\n")
     brief = (SOURCE / "brief.md").read_text()
     for group, keys in GROUPS.items():
-        brief += f'\n## {group} · Pass 642\n\n| Frame | View | Interaction |\n|---|---|---|\n'
+        brief += f'\n## {group} · Pass 643\n\n| Frame | View | Interaction |\n|---|---|---|\n'
         for key in keys:
             title,note,_ = FRAMES[key]
             brief += f'| `{key}` | [{title}](../../artifacts/engineer-designs.html#{key}) | {note} |\n'

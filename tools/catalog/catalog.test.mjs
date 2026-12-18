@@ -395,7 +395,7 @@ test("Engineering gallery, navigation, brief and focused views use one current i
   for (const artifact of ["engineer-designs-2", "engineering-phase-0", "crew-motion", "crew-designs"]) {
     const { sections } = extractSectionsWithBounds(readDesign("artifacts/" + artifact + ".html"));
     assert.ok(sections.length);
-    for (const { id, html } of sections) assert.equal(html, frames.get(id), artifact + "/" + id);
+    for (const { id, html } of sections) { const normalized = artifact === "crew-motion" ? html.replace("<p>Pass 642 · ", "<p>Pass 643 · ") : html; assert.equal(normalized, frames.get(id), artifact + "/" + id); }
   }
   assert.ok(engineering.includes(".app :is(input,textarea)::placeholder{color:var(--sub);opacity:1}"));
   assert.ok(engineering.includes(readDesign("assets/engineering-logo/symbol-24.svg").trim()));
@@ -2710,7 +2710,7 @@ test("Pass 638 aligns readiness/repair/update + usage-billing frames to app 1362
   assert.match(brief, /6 frames are new and 4 existing frames are updated/);
   assert.match(brief, /^## Pass 637 · Round-28 design/m);
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 435);
+  assert.equal(ids.length, 444);
   for (const id of newIds) assert.ok(ids.includes(id), "id: "+id);
 });
 
@@ -2746,7 +2746,7 @@ test("Pass 639 aligns Maintenance no-channel UI + R32 billing partial-read/label
   assert.match(brief, /6 existing frames are updated/);
   assert.match(brief, /^## Pass 638 · Round-31 design verification/m);
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 435);
+  assert.equal(ids.length, 444);
   for (const id of ["update-unavailable","update-unavailable-narrow","usage-billing","usage-billing-narrow","usage-overview","usage-overview-narrow"]) assert.ok(ids.includes(id), "id: "+id);
 });
 
@@ -2811,13 +2811,13 @@ test("Pass 641 adds Crew execution policy, Chief wake ceiling, legacy and unknow
   assert.ok(css.includes("@container(max-width:520px)"));
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (641|642)$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (641|642|643)$/m);
   assert.match(brief, /^## Pass 641 · Round-33 Crew execution policy and wake ceiling settings$/m);
   assert.match(brief, /6 new frames; 2 existing frames updated; earlier ids stay stable\. 429 Engineering frames/);
   assert.match(brief, /60 pass \/ 0 fail/);
   assert.match(brief, /^## Pass 639 · Round-32 design alignment/m);
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 435);
+  assert.equal(ids.length, 444);
   for (const id of newIds) assert.ok(ids.includes(id), "id: "+id);
 });
 test("Pass 640 aligns Repair provider header Recheck from Round-33 web-preview click-through", () => {
@@ -2834,14 +2834,14 @@ test("Pass 640 aligns Repair provider header Recheck from Round-33 web-preview c
   const upd = frames.get("update-unavailable");
   for (const t of ["Updates aren't set up for this build.","This build has no update channel.","0.1.0 · not checked yet","Check for updates",'data-update-state="unavailable"','data-update-note="no-channel"','data-update-track="unavailable"',"On; with no update channel no check runs and no update is offered."]) assert.ok(upd.includes(t), "update: " + t);
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (641|642)$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (641|642|643)$/m);
   assert.match(brief, /^## Pass 640 · Round-33 UI click-through alignment/m);
   assert.match(brief, /423 Engineering frames/);
   assert.match(brief, /4 existing frames/);
   assert.match(brief, /evidence\/round33-ui-clickthrough\.md/);
   assert.match(brief, /^## Pass 639 · Round-32 design alignment/m);
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 435);
+  assert.equal(ids.length, 444);
   for (const id of ["provider-deepseek-repair","provider-deepseek-repair-narrow","provider-deepseek-repair-dialog","provider-deepseek-repair-dialog-narrow"]) assert.ok(ids.includes(id), "id: " + id);
 });
 
@@ -2893,7 +2893,7 @@ test("Pass 642 adds Crew run status, precise stop reasons, finite/continuous and
   for (const t of ["data-execution-policy=\"finite\"","Finite · 20 turns","Paused","Stopped · turn budget","Turns 20 of 20 effective window","Continue U2","Stop U2","Paused at the turn budget (Stopped · turn budget; effective window 20 of 20, pauses at step 21)","data-projection=\"policy-turn-budget-stop-label\""]) assert.ok(expanded.includes(t), "todos expanded: "+t);
 
   const direct = frames.get("crew-direct-stopped");
-  for (const t of ["Stopped · Changes kept","Stop label: Stopped · Stopped by you","after reload a bare Stopped is not distinguishable without a closed cause","Stop ended the active run; recorded changes, checks and receipts are kept","Policy:","Continuous, no turn limit","design-ahead read projection","Last activity","10:43","Context 51%","Cumulative usage 5,800,000 tokens","Replacement attempts are never used automatically."]) assert.ok(direct.includes(t), "direct stopped: "+t);
+  for (const t of ["Stopped · Changes kept","Stop label: Stopped · Stopped by you","after reload a bare","is not distinguishable without a closed cause","Stop ended the active run; recorded changes, checks and receipts are kept","Policy:","Continuous, no turn limit","design-ahead read projection","Last activity","10:43","Context 51%","Cumulative usage 5,800,000 tokens","Replacement attempts are never used automatically."]) assert.ok(direct.includes(t), "direct stopped: "+t);
   assert.ok(!direct.includes("Parked"));
 
   const cancelled = frames.get("crew-cancelled");
@@ -2919,7 +2919,7 @@ test("Pass 642 adds Crew run status, precise stop reasons, finite/continuous and
   for (const c of [".app .run-state-card",".app .run-stop-dialog",".app .todo-policy",".app .worker-policy"]) assert.ok(css.includes(c), c);
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass 642$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (642|643)$/m);
   assert.match(brief, /^## Pass 642 · Round-35 Crew run status, precise stop reasons and fail-safe states$/m);
   assert.match(brief, /6 new frames; 11 existing frames updated; earlier ids stay stable\. 435 Engineering frames/);
   assert.match(brief, /61 pass \/ 0 fail/);
@@ -2929,6 +2929,88 @@ test("Pass 642 adds Crew run status, precise stop reasons, finite/continuous and
   assert.match(brief, /Pass 643/);
   assert.match(brief, /captions stay \*\*Pass 642\*\*/);
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 435);
+  assert.equal(ids.length, 444);
+  for (const id of newIds) assert.ok(ids.includes(id), "id: "+id);
+});
+
+test("Pass 643 adds Crew goal activity and proof detail frames with explicit freshness/stale/incomplete states", () => {
+  const newIds = ["crew-goal-activity-continuous","crew-goal-activity-stopped","crew-goal-activity-goal-paused","crew-goal-activity-goal-paused-narrow","crew-goal-activity-narrow","crew-proof-detail","crew-proof-stale","crew-proof-incomplete","crew-proof-narrow"];
+  for (const id of newIds) assert.ok(frames.has(id), id);
+
+  const goal = frames.get("crew-goal-activity-continuous");
+  for (const t of ["data-goal-state=\"active\"","data-execution-policy=\"continuous\"","Parallel runs · Active · Pull request","Keep notification preferences when defaults change","Steer in chat","Pause","Stop goal","Acceptance","Keyboard check passes for the current revision","Policy: Continuous · no turn limit","No turn limit","saved turn limit 20 kept for a switch back to Finite","design-ahead read projection","Current step","Add the focus trap to the settings dialog","Last durable progress","12 of 20 audit rows written · recorded 11:56","Last activity","10:43","Context","51%","Cumulative usage","5,800,000 tokens","Builder worker session; goal total not summed","Builder worker session; goal total Unknown","No stop reason while active.","goal pause reason is a free-text summary","Stop always wins over automatic continuation","Stop ends the active run; recorded changes, checks and receipts are kept","Goal resume only clears the pause summary and wakes the lead","Stop this goal?","Stop work on “Keep notification preferences when defaults change” and cancel its queued assignments. Existing changes are kept.","Cancel is focused by default","Escape or Cancel returns without stopping","no automatic replacement goal","role=\"dialog\"","aria-modal=\"true\"","aria-label=\"Stop this goal?\""]) assert.ok(goal.includes(t), "goal continuous: "+t);
+  assert.ok(goal.includes('<button type="button" class="primary">Cancel</button><button type="button" class="danger">Stop goal</button>'));
+  assert.ok(goal.indexOf('<button type="button" class="primary">Cancel</button>') < goal.indexOf('<button type="button" class="danger">Stop goal</button>'));
+  assert.ok(!goal.includes("after the current step"));
+
+  const stopped = frames.get("crew-goal-activity-stopped");
+  for (const t of ["data-goal-state=\"active\"","data-execution-policy=\"finite-fallback\"","Running as Finite fallback","This build doesn’t recognize this project’s saved execution policy (version 2). The saved policy is kept. Update Orbyn to use it.","Open app updates","Saved policy version 2 is preserved; no control here rewrites it.","Parallel runs · Active · Pull request","Goal Active · no goal pause reason.","Stopped · turn budget","Builder reached the 20-turn budget for this task.","Turns 20 of 20","effective window (turns_used + step_count − 1); pauses at step 21","Continue Builder","resets this task’s turn window","another explicit 20-turn window","Review changes","Stop goal","Resume goal is not shown here because the goal is not paused","does not reset a task’s turn window","Finite fallback · 20 turns","data-projection=\"policy-turn-budget-stop-label\"","data-legend=\"partial\"","Partial legend.","Stopped · repeated failure","Stopped · unacknowledged stall","Stopped · write outcome unknown","Stopped · stalled","invalid_plan","attempt budget exhausted","stale_wait","missing_wake_condition","CI waits","worker stopped","restart pauses","Stopped by you","after reload a bare","is not distinguishable without a closed cause","Goal paused · free-text summary","no fabricated progress"]) assert.ok(stopped.includes(t), "goal stopped: "+t);
+  assert.ok(!stopped.includes(">Resume goal<"));
+  assert.ok(!stopped.includes("Paused · Turn limit reached"));
+
+  const goalPaused = frames.get("crew-goal-activity-goal-paused");
+  for (const t of ["data-goal-state=\"paused\"","data-execution-policy=\"finite\"","Parallel runs · Paused · Pull request","Pause reason:","A worker was stopped. Review its changes before resuming.","free-text summary","Resume goal","Stop goal","does not reset this task’s turn window or restart a stopped worker","Continue on the task gives another explicit 20-turn window when eligible","Stopped · repeated failure","Stopped · turn budget","Stopped · unacknowledged stall","Stopped · write outcome unknown","Stopped · stalled","Partial legend.","no fabricated progress"]) assert.ok(goalPaused.includes(t), "goal paused: "+t);
+  assert.ok(!goalPaused.includes("Paused at the 20-turn limit"));
+
+  const goalPausedNarrow = frames.get("crew-goal-activity-goal-paused-narrow");
+  assert.match(goalPausedNarrow, /class="app narrow"/);
+  for (const t of ["data-goal-state=\"paused\"","data-execution-policy=\"finite\"","Pause reason:","The lead did not advance the goal after one corrective planning turn. Resume with guidance, a changed approach, or action=ask for a person decision.","no_progress_after_corrective_turn","Stopped · unacknowledged stall","Resume goal","Stop goal","does not reset this task’s turn window","Goal-paused desktop + legend"]) assert.ok(goalPausedNarrow.includes(t), "goal paused narrow: "+t);
+
+  const goalNarrow = frames.get("crew-goal-activity-narrow");
+  assert.match(goalNarrow, /class="app narrow"/);
+  for (const t of ["data-goal-state=\"active\"","data-execution-policy=\"finite\"","Parallel runs · Active · Patch","Goal Active · no goal pause reason.","Stopped · turn budget","Turns 20 of 20","Continue Builder","Stop goal","Finite · 20 turns","Steer in chat","Context","Cumulative usage"]) assert.ok(goalNarrow.includes(t), "goal narrow: "+t);
+  assert.ok(!goalNarrow.includes(">Resume goal<"));
+  assert.ok(!goalNarrow.includes("Parallel runs · Paused"));
+
+  const detail = frames.get("crew-proof-detail");
+  for (const t of ["data-proof-state=\"fresh\"","Run proof · settings.ts","Claim: Passed for the current head a41c9e2 · 3 checks · 1 reviewer lane","Fresh","Run proof","Run proof: Verified on this device (signed_at 11:58)","signed only for the final work task","Check and review receipts stay separate","Verified on current head a41c9e2","3 checks passed","1 reviewer lane (Codex)","Inputs","Goal acceptance: Keyboard check passes for the current revision","Checks: keyboard, unit, docs","Brief digest (brief_digest):","2a9c","worker context brief","Scenario/fixture and input/grant freshness: design-ahead read-only projection","Commit a41c9e2","Tree: Not recorded for this task","Clean checkout: Not recorded","Environment: Not recorded for this check","RunnerTree","tree_digest","binary_digest","ui_digest","Not recorded is never inferred","Check and review receipt","Review gate: 1 lane (Codex) Pass","individual check and review receipts are not device-signed","Not verified: dark-mode live contrast; provider telemetry.","Fresh · current head a41c9e2 matches the proof head","scenario/input/grant freshness is a design-ahead read-only projection","Current head read from the pull request: a41c9e2","missing-head Unknown","Run proof recorded 11:58","no new ledger or table"]) assert.ok(detail.includes(t), "proof detail: "+t);
+  assert.ok(!detail.includes("Brief sha256"));
+  assert.ok(!detail.includes("Signed proof:"));
+  for (const href of ["#crew-activity","#crew-return-briefing","#crew-proof-stale","#crew-proof-incomplete","#verification-evidence"]) assert.ok(detail.includes('href="' + href + '"'), "proof detail link: "+href);
+
+  const stale = frames.get("crew-proof-stale");
+  for (const t of ["data-proof-state=\"stale\"","data-stale-reasons=\"head,scenario,inputs,grant\"","Stale","Historical","Run proof · settings.ts","Run-proof receipt for a41c9e2 · current head e7d03bb","this pull request is now at e7d03bb; the run-proof receipt covers a41c9e2.","historical and are not relabelled current","The run proof does not cover e7d03bb.","Passed on a41c9e2 (historical)","never shown as Verified for the new head","Receipt inputs remain a41c9e2","Brief digest (brief_digest):","Commit a41c9e2","Tree: Not recorded for this task","RunnerTree","tree_digest","Historical receipt retained","run proof signed_at 11:58 (final work task only)","no old run proof clears a newer-head stale state","Head moved","Scenario/fixture changed","Inputs changed","Grant revoked or expired","Current head or input unread","design-ahead read-only projection","never show Fresh","missing evidence is Unverified/Unknown","Historical run proof recorded 11:58"]) assert.ok(stale.includes(t), "proof stale: "+t);
+  assert.ok(!stale.includes('class="pill good"'));
+  assert.ok(!stale.includes("Brief sha256"));
+
+  const incomplete = frames.get("crew-proof-incomplete");
+  for (const t of ["data-proof-state=\"incomplete\"","Incomplete local report · Builder","Incomplete","No pass claimed","design-ahead read-only projection","local-report states, not shipped FlowRunCheck outcomes","shipped outcomes: pass, fail, error, skipped","Nothing here is a pass or Verified","missing evidence stays Unverified/Unknown","Incomplete — no final CrewResult; no pass claim","Held · needs person (restart_interrupted)","No signed run proof (run proof is signed only for the final work task)","A late worker cannot revive a stopped or cancelled task","2 of 3 checks ran before interruption: unit Passed; keyboard Interrupted; docs Not run","No review gate, no signed run proof","Brief digest (brief_digest):","Not recorded (no final work-task brief digest)","Commit a41c9e2 (last durable checkout)","Tree: Not recorded","Clean checkout: Not recorded","Environment: Not recorded","Last durable progress: 12 of 20 audit rows written · recorded 11:56","Context 51%","Cumulative usage 5,800,000 tokens","Incomplete local report · saved 11:57 · live task not on this device · design-ahead read-only projection","Local only; nothing uploaded","no automatic retry or replacement attempt","Retry only where safe","Resume in chat","Save local report"]) assert.ok(incomplete.includes(t), "proof incomplete: "+t);
+  assert.ok(!incomplete.includes('class="pill good"'));
+  assert.ok(!incomplete.includes("no signed proof"));
+
+  const proofNarrow = frames.get("crew-proof-narrow");
+  assert.match(proofNarrow, /class="app narrow"/);
+  for (const t of ["data-proof-state=\"fresh\"","Run proof · settings.ts","Fresh","Run proof","signed_at","final work task","Brief digest (brief_digest)","design-ahead read-only projections","Not recorded","Unknown","Commit a41c9e2","Tree: Not recorded for this task","Current head read from the pull request: a41c9e2"]) assert.ok(proofNarrow.includes(t), "proof narrow: "+t);
+  for (const href of ["#crew-activity","#crew-proof-stale","#crew-proof-incomplete"]) assert.ok(proofNarrow.includes('href="' + href + '"'), "proof narrow link: "+href);
+
+  const activity = frames.get("crew-activity");
+  for (const href of ["#crew-proof-detail","#crew-proof-stale","#crew-proof-incomplete","#crew-goal-activity-stopped"]) assert.ok(activity.includes('href="' + href + '"'), "activity link: "+href);
+  const briefing = frames.get("crew-return-briefing");
+  for (const href of ["#crew-proof-detail","#crew-proof-stale","#crew-proof-incomplete","#crew-goal-activity-stopped"]) assert.ok(briefing.includes('href="' + href + '"'), "briefing link: "+href);
+
+  const crewGallery = readDesign("artifacts/crew-designs.html");
+  const engGallery = readDesign("artifacts/engineer-designs.html");
+  for (const id of newIds) {
+    assert.ok(crewGallery.includes('id="' + id + '"'), "crew gallery: "+id);
+    assert.ok(engGallery.includes('id="' + id + '"'), "engineering gallery: "+id);
+  }
+  const motionGallery = readDesign("artifacts/crew-motion.html");
+  assert.match(motionGallery, /<p>Pass 642 · /);
+  assert.doesNotMatch(motionGallery, /<p>Pass 643 · /);
+  const css = readDesign("kit/engineering/crew.css");
+  for (const c of [".app .goal-activity",".app .goal-grid",".app .proof-card",".app .proof-row"]) assert.ok(css.includes(c), c);
+
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /^# Orbyn Engineering · Pass 643$/m);
+  assert.match(brief, /^## Pass 643 · Round-36 Crew goal activity and proof detail$/m);
+  assert.match(brief, /9 new frames \(7 prior ids \+ 2 added goal-paused frames\); 2 existing frames updated; earlier ids stay stable\. 444 Engineering frames/);
+  assert.match(brief, /62 pass \/ 0 fail/);
+  assert.match(brief, /^## Pass 642 · Round-35 Crew run status, precise stop reasons and fail-safe states/m);
+  assert.match(brief, /^## Pass 641 · Round-33 Crew execution policy and wake ceiling settings/m);
+  assert.match(brief, /^## Pass 640 · Round-33 UI click-through alignment/m);
+  assert.doesNotMatch(brief, /Pass 644/);
+  assert.match(brief, /captions stay \*\*Pass 642\*\*/);
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  assert.equal(ids.length, 444);
   for (const id of newIds) assert.ok(ids.includes(id), "id: "+id);
 });

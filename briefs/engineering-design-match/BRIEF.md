@@ -1,4 +1,4 @@
-# Orbyn Engineering · Pass 642
+# Orbyn Engineering · Pass 643
 
 Design reference for the rebuilt desktop workspace. These are illustrative states, not a release or verification record. Open [the gallery](../../artifacts/engineer-designs.html), select a frame, and switch Light, Dark or Dim. Replay restarts the active motion example. Reduce motion and the operating system preference both disable movement. Links simulate navigation without sending data or performing operations.
 
@@ -18,6 +18,41 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Separate Crew setup, activity and status hubs | crew-team, crew-setup and inbox |
 | Settings presets and specialist pages | preferences, project-settings and account |
 
+
+## Pass 643 · Round-36 Crew goal activity and proof detail
+
+Adds the undesigned goal activity surface and the compact run-proof detail family, and links the existing proof rows to it. **9 new frames (7 prior ids + 2 added goal-paused frames); 2 existing frames updated; earlier ids stay stable. 444 Engineering frames.** Branch `feat/crew-continuity-proof`, stacked on `feat/crew-continuity-status` @ `076c41df` (Pass 642; PR #1062), which stacks on `feat/crew-continuity-settings` @ `68a59419` (Pass 641; PR #1060); synced with design main `692d43bc` (UX Audit Rounds 2–6 + Slices 2–5). **Renumbering note:** proof passes were shifted +1 after main’s separate Pass 640 click-through (`#1061`); this is Pass 643 (goal activity + run-proof detail).
+
+**Decision needed:** approve the backend-aligned goal/worker pause split (goal stays Active while the worker/task pauses at `Stopped · turn budget`; goal pause is a free-text summary), the E1/E2 stop-label legend and its partial/deferred list, the design-ahead read projections (policy, effective turn window, stop labels, scenario/input/grant freshness, missing-head Unknown, incomplete local report), the G4 Stop copy (**Stop ends the active run; recorded changes, checks and receipts are kept.**), and the RUN PROOF wording (Verified on this device, signed_at; signed only for the final work task; Brief digest = `brief_digest`). **Owner/designer approval is required before app UI code starts.**
+
+**Look at first:** `crew-goal-activity-stopped` (Active goal + worker/task paused at the turn budget), `crew-goal-activity-goal-paused` and `crew-goal-activity-goal-paused-narrow` (goal paused with real free-text summaries), `crew-run-limit-paused` (Pass 642), `crew-proof-detail` (RUN PROOF), `crew-proof-stale` and `crew-proof-incomplete`.
+
+| Frame | Change |
+|---|---|
+| `crew-goal-activity-continuous` (new) | Active Continuous goal: `Parallel runs · Active · Pull request`; objective; `Steer in chat`, `Pause`, `Stop goal`; Acceptance; Policy Continuous · no turn limit (saved turn limit 20 kept for a switch back to Finite; design-ahead read projection); current step, last durable progress 12 of 20 audit rows written · recorded 11:56, Last activity 10:43, Context 51%, Cumulative usage 5,800,000 tokens as Builder worker-session readings (goal total Unknown, never summed); no stop reason while active; pause stops new assignments and already assigned work can finish; pause reason is a free-text summary; Stop ends the active run; recorded changes, checks and receipts are kept; goal resume only clears the summary and wakes the lead (does not reset a task’s turn window); Stop goal confirm uses shipped copy and records `Cancel` focused/default, `Stop goal` danger, Escape/Cancel returns; no automatic replacement goal; no fabricated progress. |
+| `crew-goal-activity-stopped` (new) | **Goal Active; worker/task paused at the turn budget** under `Running as Finite fallback` (saved policy version 2 kept; `Open app updates`; no rewrite control). `Parallel runs · Active · Pull request`; no goal pause reason; worker/task `Paused` + `Stopped · turn budget` — Builder reached the 20-turn budget for this task; **Turns 20 of 20 effective window (`turns_used + step_count − 1`; pauses at step 21)**; `Continue Builder` resets `task_turns_used` and gives another explicit 20-turn window (if it hits the budget again it pauses); `Review changes`; `Stop goal`; **no Resume goal** (goal is not paused; goal resume only clears a summary and wakes the lead and does not reset a task window); Policy Finite fallback · 20 turns (design-ahead read projection); full legend: `Stopped · turn budget`, E1/E2 labels (`Stopped · repeated failure`, `Stopped · unacknowledged stall`, `Stopped · write outcome unknown`, fallback `Stopped · stalled`), goal pause free-text summaries, partial/deferred other goal pause reasons, `Stopped by you` reload caveat; unknown never rendered as reason. |
+| `crew-goal-activity-goal-paused` (new) | **Goal paused with a real free-text summary:** `Pause reason: A worker was stopped. Review its changes before resuming.`; `Parallel runs · Paused · Pull request`; `Steer in chat`, `Resume goal`, `Stop goal`; Policy Finite · 20 turns (design-ahead read projection); **Resume goal resumes the goal and wakes the lead; it does not reset this task’s turn window or restart a stopped worker**; Continue on the task gives another explicit 20-turn window when eligible (resets `task_turns_used`); Stop goal is final and cancels queued assignments; recorded changes, checks and receipts are kept; worker row `Paused` + `Stopped · repeated failure` (E1); full legend incl. E1/E2, free-text goal pause summaries, partial/deferred list (`invalid_plan`, attempt budget exhausted, `stale_wait`, `missing_wake_condition`, CI waits, worker stopped, restart pauses), `Stopped by you` reload caveat; no invented backend behavior. |
+| `crew-goal-activity-goal-paused-narrow` (new) | Narrow 420 px goal paused with a second real free-text summary: `The lead did not advance the goal after one corrective planning turn. Resume with guidance, a changed approach, or action=ask for a person decision.` + shipped `no_progress_after_corrective_turn` code; `Steer in chat`, `Resume goal`, `Stop goal` reachable; worker row `Paused` + `Stopped · unacknowledged stall` (E1); Resume goal only clears the summary and wakes the lead, does not reset this task’s turn window; Continue on task new window when eligible; Stop goal final; policy/turn-budget/stop-label design-ahead read projections; no sideways scroll. |
+| `crew-goal-activity-narrow` (new) | Narrow 420 px **Active goal + worker/task paused at the turn budget** under Finite · 20 turns; `Paused` + `Stopped · turn budget`; Turns 20 of 20 effective window (pauses at step 21); no goal pause reason; **no Resume goal**; `Continue Builder` (resets `task_turns_used`; explicit new 20-turn window; goal stays Active) and `Stop goal` reachable; goal grid wraps; goal rows stack; no sideways scroll; legend and goal-paused variants linked; read-projection note; no fabricated progress. |
+| `crew-proof-detail` (new) | **RUN PROOF** detail: `Run proof · settings.ts`; `Run proof: Verified on this device (signed_at 11:58)`; signed only for the final work task; check and review receipts are separate and not individually device-signed. Claim → inputs → commit/tree/environment → check/review receipt → freshness → recorded/links. **Brief digest (`brief_digest`): 2a9c…** is the worker context brief hash (not a check/review receipt). Scenario/input/grant freshness and missing-head Unknown are **design-ahead read-only projections**; shipped comparison covers the proof head. Explicit Not recorded for ordinary-task tree/clean/environment; RunnerTree fields only when the record exists; 3 checks passed, 1 reviewer lane; links to Activity/return briefing/stale/incomplete/verification evidence. |
+| `crew-proof-stale` (new) | Stale run proof: receipt for a41c9e2 while current head e7d03bb; Historical pill (no green Verified); claim/inputs/receipt preserved; `Brief digest (brief_digest)` shown; historical run proof `signed_at 11:58` (final work task only), check/review receipts not signed; freshness causes: head moved, scenario/fixture changed, inputs changed, grant revoked/expired, current head or input unread → Unknown — **scenario/input/grant freshness and missing-head Unknown marked design-ahead read-only projections**; old run proof never clears a newer-head stale state; no automatic re-run. |
+| `crew-proof-incomplete` (new) | **Incomplete local report** (design-ahead read-only projection): `Incomplete` · `No pass claimed`; State Held · needs person (`restart_interrupted`); 2 of 3 checks ran: `unit Passed; keyboard Interrupted; docs Not run`; **Interrupted and Not run are local-report states, not shipped FlowRunCheck outcomes (pass/fail/error/skipped)**; no review gate, no signed run proof (signed only for final work task), no final acceptance; commit a41c9e2 last durable; tree/clean/environment Not recorded; `Brief digest (brief_digest): Not recorded`; last durable progress 12 of 20 audit rows written · recorded 11:56; Context 51% and Cumulative 5,800,000 tokens retained from last report; saved 11:57 local only, not uploaded, no final paid call; late worker cannot revive/overwrite; save local report, Activity, return briefing, explicit Resume in chat only; no automatic retry/replacement. |
+| `crew-proof-narrow` (new) | Narrow 420 px run proof: same claim → inputs → commit/tree/environment → check/review receipt → freshness → recorded/links as `crew-proof-detail`; labeled RUN PROOF with `signed_at` only for final work task; `brief_digest`; Not recorded/Unknown explicit; Fresh on current head a41c9e2; scenario/input/grant freshness and missing-head Unknown marked design-ahead read-only projections; rows and links stack; no sideways scroll; stale/incomplete headers not color-only. |
+| `crew-activity` (update) | Proof rows now link to `crew-proof-detail`, `crew-proof-stale`, `crew-proof-incomplete`; adds Goal activity row linking to `crew-goal-activity-stopped` with `Goal active · Builder paused at turn budget · Continue resets task window · Stop goal`; existing Continuity rows unchanged. |
+| `crew-return-briefing` (update) | Verified outcomes → `crew-proof-detail`; Stale receipt → `crew-proof-stale`; Incomplete local report → `crew-proof-incomplete`; unresolved blockers include turn-budget paused and Finite fallback; paused checkpoints include restart interrupted and explicit turn-budget Continue, linking to `crew-goal-activity-stopped`; counts honest. |
+
+**Copy and state notes (review G1–G5 decisions):** Shipped backend semantics are modeled, not new behavior: at the turn limit the **worker/task** pauses (bot `Paused`, label `Stopped · turn budget`), the **goal stays Active**, `Continue` resets `task_turns_used` and starts another explicit 20-turn window; **goal pause** reasons are free-text summaries, and **goal resume only clears the summary and wakes the lead** — it does not reset a task turn window. `Turns 20 of 20` is the effective window (`turns_used + step_count − 1`; pauses at step 21). E1/E2 shipped stop labels: `Stopped · repeated failure`, `Stopped · unacknowledged stall`, `Stopped · write outcome unknown`, fallback `Stopped · stalled`; goal pause legend is partial/deferred for other reasons (`invalid_plan`, attempt budget exhausted, `stale_wait`, `missing_wake_condition`, CI waits, worker stopped, restart pauses) which render from their free-text summary. `Stopped · Stopped by you` is live copy; after reload a bare `Stopped` is not distinguishable without a closed cause. Policy, effective turn window and structured stop labels are design-ahead read projections from project profile + run fields; SessionWorker/CrewGoal do not persist them today; no new ledger/table. Proof language: **RUN PROOF** (`Run proof: Verified on this device`, signed_at, signed only for the final work task), not check/review receipts; **Brief sha256 → Brief digest (`brief_digest`)**; scenario/input/grant freshness, missing-head Unknown and incomplete local report are design-ahead read-only projections; `Interrupted`/`Not run` are local-report states, not shipped FlowRunCheck outcomes. Stop copy: **Stop ends the active run; recorded changes, checks and receipts are kept.**
+
+**G linkage (Order 4 Slice G + G5):** active proof rows link to the run-proof detail family; the local incomplete report is design-ahead read-only and never a pass; no new ledger/table. `runpage-*` design frames remain absent from current design main; this pass does not reopen them.
+
+**Not claimed / follow-ups:** no app code, contract, generated TS, migration or web change in this PR. Goal/task pause, policy, turn budget, proof freshness and structured labels are design-ahead projections or shipped labels as noted; owner/designer approval and a small read projection are required before app UI code. Existing `crew-activity`/`crew-return-briefing` shells are reused; two new goal-paused ids were added for real free-text goal pause summaries; existing ids stay stable. `crew-motion.html` captions stay **Pass 642** (Pass 643 adds no motion).
+
+### Verification
+
+- `python3 -B kit/build_eng.py` → **444 Engineering frames** and four focused views; 2 new goal-paused ids (`crew-goal-activity-goal-paused`, `crew-goal-activity-goal-paused-narrow`); Pass 643 = 9 new / 2 updated.
+- `npm test` → 62 pass / 0 fail (61 base + Pass 643 catalog test); catalog 52; title regexes and ids counts 444.
+- Review fixes G1–G5 applied: goal-active/worker-paused split vs goal-paused free-text, E1/E2 legend + partial/deferred, backend labels + read projections, G4 stop copy, RUN PROOF/brief_digest/design-ahead projections/local-report states; G6 motion captions stay Pass 642.
+- No new backend behavior invented; no new ledger/table; no new motion. Owner/maintainer visual check required for the changed/added frames before approval; prior local Light/Dark/Dim + 420 px narrow renders cover unchanged geometry, and the added frames use the same goal/proof layout families. PNGs remain in `/tmp` only, not committed.
 
 ## Pass 642 · Round-35 Crew run status, precise stop reasons and fail-safe states
 
@@ -128,7 +163,7 @@ Syncs merged whole-app visual polish from Rounds 2 and 3 across existing Enginee
 
 ## UX Audit Slices 2–5 · Surfaces alignment
 
-Tracks visible UI/UX audit updates from Slices 2–5 across main’s existing Engineering frames (**423 main frames, 0 new IDs**; all earlier IDs remain stable; Pass 641/642 add 12 frames above the main UX-audit sections):
+Tracks visible UI/UX audit updates from Slices 2–5 across main’s existing Engineering frames (**423 main frames, 0 new IDs**; all earlier IDs remain stable; Pass 641–643 add 21 frames above the main UX-audit sections):
 
 - **Aligned reading-width To-do dock (Slice 2 `UX-03`):** `.app .todo-dock` matches `.pane-composer` edges inside `.pane` (`margin: 0 14px 6px`), while `.app .workarea > .todo-dock` aligns horizontally to the centered reading column (`width: min(var(--reading, 760px), calc(100% - 28px)); margin: 0 auto 6px;`), and `.app .todo-list` bounds expanded height (`max-height: min(240px, 34vh); overflow-y: auto;`) so short windows never let an expanded plan crush the composer.
 - **Session header & narrow composer ergonomics (Slices 2 & 4):** Single Session header trigger paired with inline workflow actions and a single-row narrow composer overflow menu keep controls compact without crowding narrow viewports.
@@ -1269,7 +1304,7 @@ Below 320 CSS px at high zoom, let the whole conversation scroll vertically in C
 
 In Reviews, align the empty state and connection notices with the heading, at least 16 px from the list divider. Match this alignment in Issues. On desktop and phone, show “No open pull requests” on an empty Open tab. Reserve “No matching pull requests” for a search or filter. A failed request offers Retry instead.
 
-## Chat · Pass 642
+## Chat · Pass 643
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1305,7 +1340,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `chat-long-prompts` | [Long chat · prompt navigation](../../artifacts/engineer-designs.html#chat-long-prompts) | The right edge reveals one vertical control for every prompt. Use the arrow keys to move one prompt at a time. |
 | `chat-git-checking` | [Git · checking repository](../../artifacts/engineer-designs.html#chat-git-checking) | The repository picker stays available while Git checks branches and remotes. Wait for a response before enabling actions. |
 
-## Run states · Pass 642
+## Run states · Pass 643
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1322,7 +1357,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-team-offline` | [Project Crew · Offline](../../artifacts/engineer-designs.html#crew-team-offline) | Project Crew → Team tab while the device is offline: reviewed copy keeps “Offline · Reconnect to refresh sessions”, shows last activity from 10:41 and offers no button because sessions refresh when the device reconnects. Role cards use an Offline waiting pill and responsibility text instead of stale Working labels. Last-known faces keep their durable face and settle once, then still; reduced motion keeps them still. Light, Dark and Dim. |
 | `crew-team-disconnected` | [Project Crew · Disconnected](../../artifacts/engineer-designs.html#crew-team-disconnected) | Project Crew → Team tab when the service does not answer: reviewed copy names Disconnected, explains “Can’t reach the Orbyn service”, shows last activity from 10:41 and offers Check again. Offline has no button; unavailable sessions keep Retry. Last-known faces settle once and are never X-eyed; role-card faces stay static; reduced motion keeps them still. Light, Dark and Dim. |
 
-## Panels · Pass 642
+## Panels · Pass 643
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1334,7 +1369,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `panel-closed` | [Files closed](../../artifacts/engineer-designs.html#panel-closed) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
 | `panel-mismatch` | [Pinned preview](../../artifacts/engineer-designs.html#panel-mismatch) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
 
-## Code · Pass 642
+## Code · Pass 643
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1356,7 +1391,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `code-diff-error` | [Source Control](../../artifacts/engineer-designs.html#code-diff-error) | Retain the editor and isolate failures to the active tool. Use distinguishing checkout names. |
 | `code-diff-states` | [Changes](../../artifacts/engineer-designs.html#code-diff-states) | Retain the editor and isolate failures to the active tool. Use distinguishing checkout names. |
 
-## Startup · Pass 642
+## Startup · Pass 643
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1374,7 +1409,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `clone` | [Clone repository](../../artifacts/engineer-designs.html#clone) | Confirm the destination before cloning. Resolve trust separately. |
 | `switch-project` | [Switch projects](../../artifacts/engineer-designs.html#switch-project) | Preserve the active checkout and branch context across switches. |
 
-## Crew · Pass 642
+## Crew · Pass 643
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1402,7 +1437,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-setup-readiness-recheck` | [Team setup · Recheck and recheck error](../../artifacts/engineer-designs.html#crew-setup-readiness-recheck) | Crew setup recheck states: one provider’s Recheck is busy (row kept, one probe in flight); a failed Recheck keeps the last record with the error line and Recheck available again; another row stays unchanged. Success removes the row; a fully ready provider adds no row. Cache and in-flight probe are shared with the picker and Settings. App follow-up: keep the last record and error line instead of returning null on error. |
 | `crew-setup-readiness-narrow` | [Team setup · readiness narrow](../../artifacts/engineer-designs.html#crew-setup-readiness-narrow) | Narrow Team setup: readiness rows stack above the role cards; titles and hints wrap, Recheck stays reachable, and one vertical scroll owner keeps the page and role edits in place. Role cards reuse the narrow Crew setup pattern. Light, Dark and Dim. |
 
-## Settings · Pass 642
+## Settings · Pass 643
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1417,7 +1452,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `project-settings` | [Atlas](../../artifacts/engineer-designs.html#project-settings) | Manage the active checkout separately from account defaults. |
 | `account` | [Account and usage](../../artifacts/engineer-designs.html#account) | Show actual capacity and an actionable connection error near model selection. |
 
-## Work · Pass 642
+## Work · Pass 643
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1448,7 +1483,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `inbox-resolved` | [Inbox · resolved](../../artifacts/engineer-designs.html#inbox-resolved) | Refresh a stale request without sending a duplicate answer. Move focus to the next item. |
 | `inbox-narrow` | [Inbox · ready](../../artifacts/engineer-designs.html#inbox-narrow) | Wrap long requests without displacing the action. |
 
-## Specialists · Pass 642
+## Specialists · Pass 643
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1459,7 +1494,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `launcher` | [Search chats](../../artifacts/engineer-designs.html#launcher) | Resume a specific session, open a file or review a pending request without losing context. |
 | `tray` | [Orbyn Engineering](../../artifacts/engineer-designs.html#tray) | Resume a specific session, open a file or review a pending request without losing context. |
 
-## Providers · Pass 642
+## Providers · Pass 643
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1564,7 +1599,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `provider-readiness-shared` | [One readiness record](../../artifacts/engineer-designs.html#provider-readiness-shared) | Settings, Crew setup and the chat picker read the same readiness record per executable, profile, account and host. Every surface shows the same failure, timestamp, capability and next action; one in-flight probe is shared. |
 | `provider-narrow` | [Antigravity · Narrow](../../artifacts/engineer-designs.html#provider-narrow) | Narrow layout keeps the first failing step, the required action and role capabilities reachable. Tabs scroll in one row; readiness steps and facts stack; nothing clips or scrolls sideways. |
 
-## Usage · Pass 642
+## Usage · Pass 643
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1587,7 +1622,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `usage-accounts-narrow` | [Usage · Accounts · Narrow](../../artifacts/engineer-designs.html#usage-accounts-narrow) | Narrow Accounts section: same heading/sub/summary/family rows and empty engine state with W3 exact rich fixture values (Claude 1,750,000 · 5 accounts: claude-work, claude-personal, claude-legacy, claude-bonus, hidden claude-dormant; Codex 2,300,000 · 2 accounts: codex, linux-ws; OpenCode 0 accounts); per-account cards stack the same copy (alias + {engine} account; processed total + Input/Output/reasoning/unknown; N read + hit % + write only >0; Estimated/Reported per currency; Unpriced/Unavailable/$0.00 honesty; models count + first 3 + +N more or Unavailable/no model attribution; Coverage/Engine notes/No caveat), 4-of-5 fold + Show all 5 accounts. **App narrow currently uses the existing .usage-table horizontal scroll + wrapped .usage-data-table cells (W3 known gap 7); this stacked card layout is the design proposal for a follow-up CSS change — align to W3/QA capture or keep as proposal per lead.** No sideways page scroll; no tab change. |
 | `chat-context-usage` | [Session stats and context meter](../../artifacts/engineer-designs.html#chat-context-usage) | One compact Context 34% meter trigger with ring sits in the composer toolbar and opens the #context-usage-pop popover above it, with no duplicate strip or Usage link above the composer. The popover separates Context window (43,520 of 128,000 tokens, current prompt and conversation, not spend, 34%, and secondary Compact conversation button) from Session usage (8,049,685 tokens, cache hit, speed, turns and steps across all model calls; missing data stays Unknown, never 0), with one Open Usage link in the footer. |
 
-## Crew session · Pass 642
+## Crew session · Pass 643
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1699,9 +1734,18 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-history` | [Worker history boundary](../../artifacts/engineer-designs.html#crew-history) | Default to brief only; explicitly capture selected finished turns for continuation work at dispatch. Never include unfinished turns, later messages, another workspace or inherited authority; resolve policy and skills fresh. |
 | `crew-progress-report` | [Worker Explain · Progress report](../../artifacts/engineer-designs.html#crew-progress-report) | Explain → Timeline progress report card, derived only from this worker's loaded records: header “Since previous checkpoint” + “Loaded records only” chip; previous committed checkpoint 10:08 · 18,100 → 10,420 tokens · 10:08 → 10:14 · 6 min. Sections: Tools run (3 calls · Commands 2 · Edits 1); Files changed (narrow.ts +18 −4; docs/shared-controls.md +22 −0); Checks and evidence (1 passed · 1 failed: npm test -- keyboard 10:10, cargo test -p orbyn-core approval 10:12); Blockers and waits (pending approval and question, instruction discovery incomplete, context omitted docs/CLAUDE.md); Worker plan changes (Added 1 · Changed 3, bot-local rows; latest 5 complete · 1 in progress · 5 pending); footer says loaded records only, never interrupts the run, not a second board, missing or unloaded data stays Unknown. No prior committed checkpoint and no-activity-since states are honest empty copies; only committed compaction checkpoints count as the boundary. |
 | `crew-timeline` | [Timeline checkpoints and progress reports](../../artifacts/engineer-designs.html#crew-timeline) | Explain → Timeline: the Since previous checkpoint report above the recorded timeline rows (checkpoints, context assembly, plan updates, failed calls and pending approvals in event order). The report derives from the same loaded records only; it never interrupts the run and is not a second board, and records not loaded stay Unknown. The timeline note replaces the old “progress reports not reported yet” placeholder. |
+| `crew-goal-activity-continuous` | [Goal activity · Controlled continuous goal](../../artifacts/engineer-designs.html#crew-goal-activity-continuous) | Design-ahead (Order 5): the Crew goal activity surface (CrewGoalActivity/CrewGoalSummary/CrewGoalRows) for an Active Continuous goal with Pause, Stop goal and Stop goal confirmation. Parallel runs · Active · Pull request; objective “Keep notification preferences when defaults change”; Acceptance Keyboard check passes for the current revision; Policy Continuous · no turn limit (saved turn limit 20 kept for a switch back to Finite; design-ahead read projection); current step, last durable progress 12 of 20 audit rows written · recorded 11:56, Last activity 10:43, Context 51%, Cumulative usage 5,800,000 tokens as Builder worker-session readings (goal total Unknown, never summed); no stop reason while active; human Stop wins; Stop ends the active run and recorded changes, checks and receipts are kept; goal pause is free text; goal resume only clears the summary and wakes the lead (does not reset a task’s turn window); Stop this goal? confirm with shipped copy “Stop work on … and cancel its queued assignments. Existing changes are kept.”; Cancel focused/default (primary) and Stop goal (danger); Escape/Cancel returns without stopping; no automatic replacement goal; no fabricated progress. Light/Dark/Dim; narrow at 420 px in crew-goal-activity-narrow. |
+| `crew-goal-activity-stopped` | [Goal activity · Active goal, worker paused at the turn budget (Finite fallback)](../../artifacts/engineer-designs.html#crew-goal-activity-stopped) | Design-ahead (Order 5 + Order 1/2/4 codes): Goal ACTIVE, worker/task paused at the turn budget under an unsupported saved policy. Running as Finite fallback alert (saved policy version 2 kept; Open app updates; no rewrite control); Parallel runs · Active · Pull request; no goal pause reason; worker/task Stopped · turn budget — Builder reached the 20-turn budget for this task; Turns 20 of 20 effective window (turns_used + step_count − 1; pauses at step 21); Continue Builder resets task_turns_used and gives another 20-turn window explicitly; Stop goal always available (human Stop wins; Stop ends the active run; recorded changes/checks/receipts kept); no Resume goal (goal is not paused; Resume goal only clears a summary and wakes the lead and does not reset a task window); Policy Finite fallback · 20 turns (design-ahead read projection); current step/last durable progress/Last activity 10:43/Context 51%/Cumulative usage 5,800,000 tokens (worker session, goal total Unknown); rows show Build Paused + Stopped · turn budget + waiting steps; full legend: Stopped · turn budget, E1/E2 labels (repeated failure, unacknowledged stall, write outcome unknown; fallback stalled), goal pause free-text summaries, partial/deferred other goal pause reasons, Stopped by you reload caveat; unknown never rendered as reason; no fabricated progress. Light/Dark/Dim. |
+| `crew-goal-activity-goal-paused` | [Goal activity · Paused goal with free-text summary](../../artifacts/engineer-designs.html#crew-goal-activity-goal-paused) | Design-ahead (Order 5 + Order 1/2/4 codes): GOAL paused with a real free-text summary (“A worker was stopped. Review its changes before resuming.”), separate from the worker/task turn-budget pause. Parallel runs · Paused · Pull request; actions Steer in chat, Resume goal, Stop goal; Policy Finite · 20 turns (design-ahead read projection); Pause reason free-text summary (no invented closed code); Resume goal resumes the goal and wakes the lead, does not reset this task’s turn window or restart a stopped worker; Continue on the task gives another explicit 20-turn window when eligible (resets task_turns_used); Stop goal is final, cancels queued assignments, keeps recorded changes/checks/receipts; worker row Paused + Stopped · repeated failure (E1); full legend: Stopped · turn budget, E1/E2 labels (repeated failure, unacknowledged stall, write outcome unknown; fallback stalled), goal pause free-text summaries and partial/deferred other goal pause reasons, Stopped by you reload caveat; no fabricated progress. Light/Dark/Dim. |
+| `crew-goal-activity-narrow` | [Goal activity · narrow](../../artifacts/engineer-designs.html#crew-goal-activity-narrow) | Narrow 420 px Crew goal activity: Goal ACTIVE, worker/task paused at the turn budget under Finite · 20 turns; Paused + Stopped · turn budget; Turns 20 of 20 effective window (pauses at step 21); Goal Active · no goal pause reason; no Resume goal; Continue Builder (resets task_turns_used; explicit new 20-turn window; goal stays Active) and Stop goal reachable; goal grid wraps; goal rows stack; no sideways scroll; legend and goal-paused variants linked; policy/turn-budget/stop-label read-projection note; no fabricated progress. Light/Dark/Dim. |
+| `crew-goal-activity-goal-paused-narrow` | [Goal activity · paused goal narrow](../../artifacts/engineer-designs.html#crew-goal-activity-goal-paused-narrow) | Narrow 420 px goal paused: real free-text summary (“The lead did not advance the goal after one corrective planning turn. Resume with guidance, a changed approach, or action=ask for a person decision.”) with shipped no_progress_after_corrective_turn code; Actions Steer in chat, Resume goal, Stop goal reachable; Resume goal only clears the summary and wakes the lead, does not reset this task’s turn window; Continue on the task gives another explicit 20-turn window when eligible; Stop goal final; worker row Paused + Stopped · unacknowledged stall (E1); policy/turn-budget/stop-label design-ahead read projection; no sideways scroll; no fabricated progress. Light/Dark/Dim. |
+| `crew-proof-detail` | [Run proof · settings.ts](../../artifacts/engineer-designs.html#crew-proof-detail) | Design-ahead (Order 4 Slice G + Order 5 review G5): compact run-proof detail assembled from existing records, no new ledger/table. Claim → inputs → commit/tree/environment → check/review receipt → freshness → recorded/links. Labeled RUN PROOF: “Run proof: Verified on this device (signed_at 11:58)”, signed only for the final work task; check/review receipts are separate and not individually device-signed. Brief digest (brief_digest) 2a9c… is the worker context brief hash. Fresh on current head a41c9e2; 3 checks passed; 1 reviewer lane (Codex); explicit Not recorded for ordinary-task tree/clean/environment; RunnerTree reuse for comparisons. Scenario/input/grant freshness, missing-head Unknown and incomplete local report are design-ahead read-only projections; links to Activity/return briefing/stale/incomplete/verification evidence. Light/Dark/Dim; narrow in crew-proof-narrow. |
+| `crew-proof-stale` | [Run proof · stale and historical](../../artifacts/engineer-designs.html#crew-proof-stale) | Design-ahead (Order 4 Slice G + G5): freshness invalidation frame. Stale run-proof receipt for a41c9e2 while current head is e7d03bb; Historical pill (no green Verified); claim/inputs/receipt preserved; Brief digest (brief_digest) shown, not check receipt; commit/tree/environment show Not recorded for ordinary task and RunnerTree fields for comparisons; freshness causes: head moved, scenario/fixture changed, inputs changed, grant revoked/expired, current head unread → Unknown — scenario/input/grant freshness and missing-head Unknown marked design-ahead read-only projections; old run proof never clears a newer-head stale state; no automatic re-run. Run proof signed_at 11:58 only for final work task; links to Activity, return briefing, fresh and incomplete examples. Light/Dark/Dim. |
+| `crew-proof-incomplete` | [Run proof · incomplete local report](../../artifacts/engineer-designs.html#crew-proof-incomplete) | Design-ahead (Order 4 Slice G + Order 3 recovery codes + G5): incomplete local report for an interrupted run; design-ahead read-only projection. Incomplete · No pass claimed pills; no green Verified; State Held · needs person (restart_interrupted); 2 of 3 checks ran (unit Passed; keyboard Interrupted; docs Not run) — Interrupted and Not run are local-report states, not shipped FlowRunCheck outcomes (pass/fail/error/skipped); no review gate, no signed run proof (signed only for final work task), no final acceptance; commit a41c9e2 last durable; tree/clean/environment Not recorded; brief_digest Not recorded; last durable progress 12 of 20 audit rows written · recorded 11:56; Context 51% and Cumulative 5,800,000 tokens retained from last report; saved 11:57 local only, not uploaded, no final paid call; late worker cannot revive/overwrite; save local report, Activity, return briefing, explicit Resume in chat only; no automatic retry/replacement. Light/Dark/Dim. |
+| `crew-proof-narrow` | [Run proof · narrow](../../artifacts/engineer-designs.html#crew-proof-narrow) | Narrow 420 px run-proof detail: same claim → inputs → commit/tree/environment → check/review receipt → freshness → recorded/links as crew-proof-detail; Labeled Run proof, signed_at only for final work task; Brief digest (brief_digest); Not recorded/Unknown explicit; Fresh on current head a41c9e2; scenario/input/grant freshness and missing-head Unknown marked design-ahead read-only projections; all proof rows and links stack; no sideways scroll; buttons/links reachable; stale/incomplete headers are not color-only. Light/Dark/Dim. |
 | `crew-progress-report-narrow` | [Worker Explain · Progress report · narrow](../../artifacts/engineer-designs.html#crew-progress-report-narrow) | Narrow 420 px gap for the progress report: the Explain tabs scroll in one row, the Since previous checkpoint card stacks its sections, tool/file/check/blocker/plan rows wrap under their labels (no sideways scroll), the footer stays below, and the recorded timeline remains below the card. Same loaded-records-only derivation, boundary, counts and honest Unknown copy as the desktop frame; if anything does not fit it scrolls vertically only. |
 
-## Plugins · Pass 642
+## Plugins · Pass 643
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1733,7 +1777,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `plugins-detail-error` | [Plugins · detail error](../../artifacts/engineer-designs.html#plugins-detail-error) | Round-25 Pass 634 aligned to W11 scenario plugins-overview-error (GET /api/plugins → 500 {code:"plugins_unavailable", message:"Couldn't load plugins. The plugin service did not answer."}): plugin detail route when the overview read failed — Snap Shot fallback title/description with role=alert data-plugins-error="detail" StoreErrorBanner exact service message + Retry; toggle disabled (aria-disabled=true; no saved metadata/toggle state claimed); Snap Shot keeps the desktop-required banner; sem/browser/devices keep their local read errors; unknown id still routes to the not-found state; Retry re-reads overview only, never enables/installs; no new plugins-overview-error frame id; W11 landing hooks/captures pending; no saved metadata/toggle state claimed; Snap Shot keeps the desktop-required banner; sem/browser/devices keep their local read errors; unknown id still routes to the not-found state; Retry re-reads overview only, never enables/installs. Light/Dark/Dim; capture pending. |
 | `plugins-detail-error-narrow` | [Plugins · detail error · narrow](../../artifacts/engineer-designs.html#plugins-detail-error-narrow) | Pass 636 Round-27 narrow coverage: Snap Shot detail error at 420 px. Same landed copy/hooks as plugins-detail-error (W11 PR #3566/app main afeec6970; scenario plugins-overview-error): PluginDetailChrome title Snap Shot; banner role=alert data-plugins-error=detail with exact message Couldn't load plugins. The plugin service did not answer. + Retry; enable toggle disabled (Enable Snap Shot); Snap Shot desktop note still shows; no not-found. Narrow shows banner/Retry, desktop note and disabled toggle wrapping without sideways scroll; no new copy/hooks; coverage frame for prior-gap narrow. Light/Dark/Dim; 0 overflow. |
 
-## Bot motion · Pass 642
+## Bot motion · Pass 643
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1747,7 +1791,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `bot-motion-controls` | [Bot face animations](../../artifacts/engineer-designs.html#bot-motion-controls) | Subtle, Expressive and Off; reduced motion wins. Identities, faces, colours, halos and personalities are preserved; Pass 619 reconciles expressive halo, the waiting durable pose, the failure static alternative and reading lean. Twenty faces under synthetic load, static small icons, and validation checks for load, layout shift and hidden work. |
 | `bot-motion-spec` | [Bot motion specification](../../artifacts/engineer-designs.html#bot-motion-spec) | Complete motion spec: triggers, timings, easing, bounds, guards, dedupe by event and attempt, reduced-motion alternatives and the mapping from the current app reactions. Pass 619 reconciles reading, expressive halo, waiting, failure, handoff direction and Team-tab connection states. |
 
-## Futures · Pass 642
+## Futures · Pass 643
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1765,7 +1809,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-futures-review` | [Review an experiment](../../artifacts/engineer-designs.html#crew-futures-review) | Compare consequences from the current plan. A preview never edits project files. |
 | `crew-futures-narrow` | [Narrow decision](../../artifacts/engineer-designs.html#crew-futures-narrow) | Compare consequences from the current plan. A preview never edits project files. |
 
-## Desktop quality · Pass 642
+## Desktop quality · Pass 643
 
 | Frame | View | Interaction |
 |---|---|---|
