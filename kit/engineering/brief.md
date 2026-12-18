@@ -18,6 +18,14 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Separate Crew setup, activity and status hubs | crew-team, crew-setup and inbox |
 | Settings presets and specialist pages | preferences, project-settings and account |
 
+## UX Audit Round 4 · Usage & Connections/Access simplification
+
+Tracks merged Round 4 simplification PRs (`#3706`–`#3708`) across Usage, Providers, Connections, Tools & Connectors, and Secrets (**423 frames, 0 new IDs**; all earlier IDs remain stable):
+
+- **Usage dashboard (`#3706`):** Single clean KPI row per tab (removes duplicate embedded `usage-tiles`, `usage-detail`, and inactive provider chip wall), moves `Sessions` directly into the top tab bar and `Refreshing usage…` inline into the scan line, collapses secondary breakdowns (`Token breakdown`, `Coverage & notes`, `Request breakdown`, `Rate provenance & notes`, `About account billing`, `Notes & definitions`, `Accounts`, `By agent`) into `<UsageDisclosure>`, hides single-computer `Connected computers`, and drops `No caveat` pills on clean rows.
+- **Providers index & sidebar (`#3707`):** Replaces the info banner, architecture prose, bottom spec callouts, and duplicate action bars with a one-line subtitle and single top-right `Recheck` / `Add provider` bar; condenses `SetupCards` into a compact one-line setup strip; removes the `Readiness states` / `Shared readiness record` prose block from the left provider sidebar.
+- **Provider detail tabs, Connections & Secrets (`#3708`):** Removes spec-essay `<Callout>` boxes across provider tabs, moves `Account default` and `RoleDefaults` above collapsed `Resolution details`, collapses runtime/usage `<Facts>`, deduplicates `Last checked` in `ToolsConnectors`, collapses `Engine hosts` and `Installed providers` in `ConnectionsSection` (auto-expanding on `reveal-setting` search jumps), and collapses `Built-in formats` and `Recent redaction log` in `SecretsSection`.
+
 ## UX Audit Rounds 2–3 · Whole-app visual polish
 
 Syncs merged whole-app visual polish from Rounds 2 and 3 across existing Engineering frames (**423 frames, 0 new IDs**; all earlier IDs remain stable):
