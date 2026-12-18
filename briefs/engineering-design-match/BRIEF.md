@@ -1,4 +1,4 @@
-# Orbyn Engineering · Pass 640
+# Orbyn Engineering · Pass 641
 
 Design reference for the rebuilt desktop workspace. These are illustrative states, not a release or verification record. Open [the gallery](../../artifacts/engineer-designs.html), select a frame, and switch Light, Dark or Dim. Replay restarts the active motion example. Reduce motion and the operating system preference both disable movement. Links simulate navigation without sending data or performing operations.
 
@@ -18,9 +18,39 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Separate Crew setup, activity and status hubs | crew-team, crew-setup and inbox |
 | Settings presets and specialist pages | preferences, project-settings and account |
 
+## Pass 641 · Round-33 Crew execution policy and wake ceiling settings
+
+Adds the project-scoped Crew execution-policy and Chief wake-ceiling controls in the existing Settings › Crew page. **6 new frames; 2 existing frames updated; earlier ids stay stable. 429 Engineering frames.** Branch `feat/crew-continuity-settings` from design main `c3e427f6` (Pass 640), synced with main `692d43bc` (UX Audit Rounds 2–6 + Slices 2–5). App linkage: `orbyn-dev/orbyn-engineering#3631` (Crew continuity follow-ups, Order 5 of the Crew continuity plan); the app UI is not built yet and **owner/designer approval of this look and copy is required before UI code starts**.
+
+**Decision needed:** approve the project-scoped placement, exact copy, and the unknown-policy fail-safe wording. The fields are `ProjectCrewProfile.execution_policy` and `ProjectCrewProfile.chief_wake_ceiling` (Orders 1/2; `CrewGlobalSettings` is unchanged), so these controls appear only for a specific project; a global-scope note points to project selection. Continuous defaults off; legacy saved limits are kept; an unsupported stored policy is read-only and runs as Finite for safety.
+
+| Frame | Change |
+|---|---|
+| `crew-settings-execution-finite` (new) | Project scope (Atlas): Execution policy Finite selected by default; Chief wake ceiling 20 wakes; Turn limit per task 20 turns beside the policy; charge warning on the Continuous option; Finite/new-project/default notes; Advanced keeps concurrency/cleanup/delegation only. |
+| `crew-settings-execution-continuous` (new) | Saved Continuous for Atlas: explicit charge/stop warning; 20-wake ceiling still applies; saved 20-turn limit kept for switching back to Finite and not used while Continuous; new projects still start Finite. |
+| `crew-settings-execution-continuous-confirm` (new) | Confirmation dialog before saving Continuous: charge warning, saved turn limit kept, 20-wake ceiling still applies, Stop truth; Keep Finite is the primary/default action; Escape/Cancel returns without saving. |
+| `crew-settings-execution-legacy` (new) | Existing project with no saved policy/ceiling: remains Finite; 20-wake ceiling kept from its saved 20-turn limit; saving pins the ceiling separately; later turn-limit changes do not move it; nothing raised or rewritten silently. |
+| `crew-settings-execution-unknown` (new) | Saved policy version 2 / unknown mode: read-only policy controls and alert that it runs as Finite for safety; saved policy kept and not sent when other settings save; no switch to Finite that would overwrite it; update Orbyn; ceiling/turn limit and other settings still save. |
+| `crew-settings-execution-narrow` (new) | Narrow 420 px project Crew settings: scope row, policy choices, callouts and ceiling/turn-limit rows stack; no sideways scroll; controls and notes reachable. |
+| `crew-settings-needs-choice` (update) | Adds the read-only global-scope “Execution policy & wake limit” block (set per project; select a project to change it) above the default team template; existing needs-choice effort content unchanged; links to execution examples. |
+| `crew-settings-unsupported` (update) | Same global-scope policy note added above the template; existing unsupported-effort content unchanged. |
+
+**Copy and state notes:** “Finite is the default”; “Continuous is an explicit choice for one project and can incur charges”; “Stop always ends the active run; recorded changes, checks and receipts are kept.” Legacy: “Your saved turn limit is the effective wake ceiling until you save. Saving pins the wake ceiling separately; later turn-limit changes won’t move it.” Unknown: “This project uses execution policy version 2, which this build doesn’t support.” / “Running as Finite for safety. The saved policy is kept, and other settings still save; the saved policy is not sent when you change other settings.” No silent downgrade: there is no switch to Finite in the unknown state. The turn limit moved beside the policy; max parallel bots, worktree cleanup and sub-bot delegation remain under Advanced. No new top-level dashboard, route, artifact page or `artifacts.json` entry. Light, Dark and Dim; narrow 420 px covered.
+
+**Not claimed / follow-ups:** no app code, contract, generated TS, migration or web change in this PR; project-only scope means no global policy/ceiling default (owner/product decision if a global default is wanted later); unknown-policy fail-safe uses Order 2 read fail-safe to Finite, while the rollback plan’s “pause safely” alternative remains a product decision; existing `preferences-crew`/Crew settings drift outside this block is not redesigned here.
+
+### Verification
+
+- `python3 -B kit/build_eng.py` → 429 Engineering frames and four focused views.
+- `npm test` → 60 pass / 0 fail after the Pass 641 catalog test (includes Pass 641 frame/copy checks; title regexes allow Pass 64[0-9]; ids count 423 → 429).
+- Local Playwright renders inspected for all 6 new frames x Light/Dark/Dim (18 PNGs, not committed; narrow at 420 px; 0 horizontal overflow); the design preview workflow will attach before/after screenshots on the PR. No new motion; keyboard/focus copy recorded for the confirm dialog; no local paths, secrets or real names in examples.
+- `artifacts.json` unchanged (frames added to existing Engineering/Crew artifacts); no new page.
+
+Inspect: [finite](../artifacts/crew-designs.html#crew-settings-execution-finite), [continuous](../artifacts/crew-designs.html#crew-settings-execution-continuous), [confirm](../artifacts/crew-designs.html#crew-settings-execution-continuous-confirm), [legacy](../artifacts/crew-designs.html#crew-settings-execution-legacy), [unknown](../artifacts/crew-designs.html#crew-settings-execution-unknown), [narrow](../artifacts/crew-designs.html#crew-settings-execution-narrow).
+
 ## UX Audit DeepScan (Round 6) · Visual alignment, Providers, Usage & Settings declutter
 
-Tracks merged full-app visual deep-scan PRs (`#3727`, `#3729`–`#3731`) verified across 52 live `1440×900` screenshots (**423 frames, 0 new IDs**; all earlier IDs remain stable):
+Tracks merged full-app visual deep-scan PRs (`#3727`, `#3729`–`#3731`) verified across 52 live `1440×900` screenshots (**423 main frames, 0 new IDs**; all earlier IDs remain stable):
 
 - **Providers layout, logos, scope bar & Role capabilities (`#3727`):** Aligns `.settings-head` and `.preferences-details` to `1120px` alongside `.provider-workspace`, restricts `SCOPE_LINE_SECTIONS` to `projects`, adds the missing 6th `In use` header on `Other providers`, replaces 2-letter text circles with `<ProviderLogo />`, removes internal jargon (`Ready · session unverified`, `Effort Medium (advertised)`, `First failing step`, `Truthful limited UI`), and moves the 6-card `Role capabilities` wall inside collapsed `Runtime diagnostics`.
 - **Provider detail tabs (`#3729`):** Suppresses false red `FIRST FAILING STEP` flags on healthy `Ready` providers, collapses the 5-step readiness probe + summary strip into `Runtime diagnostics` when healthy, hides `Copy sign-in command` when signed in, slims `Connections` account cards, removes `Refresh does not spend tokens` and collapses `Accounts & defaults` on `Models`, renames `Config ownership` → `Config`, and replaces the `No cost or usage claims` essay box on `Usage`.
@@ -29,7 +59,7 @@ Tracks merged full-app visual deep-scan PRs (`#3727`, `#3729`–`#3731`) verifie
 
 ## UX Audit Round 5 · Whole-app simplification (T3 Code / DeepSeek Harness / Codex bar)
 
-Tracks merged Round 5 whole-app simplification PRs (`#3716`–`#3721`) across Chat, Settings, Crew, Panels, Devices, Maintenance, Account, Onboarding, Plugins, Pulls, Issues, Memory, Skills, Library, and Repos (**423 frames, 0 new IDs**; all earlier IDs remain stable):
+Tracks merged Round 5 whole-app simplification PRs (`#3716`–`#3721`) across Chat, Settings, Crew, Panels, Devices, Maintenance, Account, Onboarding, Plugins, Pulls, Issues, Memory, Skills, Library, and Repos (**423 main frames, 0 new IDs**; all earlier IDs remain stable):
 
 - **Chat TopBar, Composer, Session Panel & Plan Dialogs (`#3716`):** Drops duplicate `ImportedThreadPill` from TopBar and replaces the 2-sentence `ThreadEngineMarks` header essay with a compact `Unmanaged` pill; collapses `WorktreeSetupCard` into a single status bar; strips defensive spec prose across `ComposerExtras`, `ConnectionStatus`, `ModeRefusedCard`, `RestoreContextDialog` (removing leaked `F5` phase code), `ExplainContext`, and `SessionPlanDialog`; groups diagnostic sections in `SessionPanel` under collapsed `Technical details`.
 - **Settings Chrome & Core Sections (`#3717`):** Renders `SettingsCrumbs` only on sub-pages, removes redundant `Applies to this computer` scope banners and the fake 1-item `LocalEnvironmentSelect` dropdown; hides finished `WelcomeStepsRows`, folds `BackgroundPauseBlock` cadence into `Activity profile`, removes duplicate `Not granted.` text and permanent macOS restart banner in `DesktopApp`; simplifies `Appearance` (tucking secondary controls into `More appearance`), removes permanently-disabled `idle_compaction`, trims `DiffsSection` micro-notes, and consolidates `Threads` / `TextGenerators` pickers.
@@ -40,7 +70,7 @@ Tracks merged Round 5 whole-app simplification PRs (`#3716`–`#3721`) across Ch
 
 ## UX Audit Round 4 · Usage & Connections/Access simplification
 
-Tracks merged Round 4 simplification PRs (`#3706`–`#3708`) across Usage, Providers, Connections, Tools & Connectors, and Secrets (**423 frames, 0 new IDs**; all earlier IDs remain stable):
+Tracks merged Round 4 simplification PRs (`#3706`–`#3708`) across Usage, Providers, Connections, Tools & Connectors, and Secrets (**423 main frames, 0 new IDs**; all earlier IDs remain stable):
 
 - **Usage dashboard (`#3706`):** Single clean KPI row per tab (removes duplicate embedded `usage-tiles`, `usage-detail`, and inactive provider chip wall), moves `Sessions` directly into the top tab bar and `Refreshing usage…` inline into the scan line, collapses secondary breakdowns (`Token breakdown`, `Coverage & notes`, `Request breakdown`, `Rate provenance & notes`, `About account billing`, `Notes & definitions`, `Accounts`, `By agent`) into `<UsageDisclosure>`, hides single-computer `Connected computers`, and drops `No caveat` pills on clean rows.
 - **Providers index & sidebar (`#3707`):** Replaces the info banner, architecture prose, bottom spec callouts, and duplicate action bars with a one-line subtitle and single top-right `Recheck` / `Add provider` bar; condenses `SetupCards` into a compact one-line setup strip; removes the `Readiness states` / `Shared readiness record` prose block from the left provider sidebar.
@@ -48,14 +78,14 @@ Tracks merged Round 4 simplification PRs (`#3706`–`#3708`) across Usage, Provi
 
 ## UX Audit Rounds 2–3 · Whole-app visual polish
 
-Syncs merged whole-app visual polish from Rounds 2 and 3 across existing Engineering frames (**423 frames, 0 new IDs**; all earlier IDs remain stable):
+Syncs merged whole-app visual polish from Rounds 2 and 3 across existing Engineering frames (**423 main frames, 0 new IDs**; all earlier IDs remain stable):
 
 - **Round 2 (`#3681`–`#3684`):** Calm desktop `DraftView`, slim `SessionPanel`, floating `Jump to latest`, 2-column `ApprovalCard` grid, unified 32 px Sidebar Work row and smooth `DisclosureRow`, 24 px hover targets, styled Usage `Details` pill, human Providers setup copy (`Antigravity setup` replacing raw `Recoverable setup card · Antigravity` in `providers-index` and `provider-setup-card*` while keeping `Needs recheck`, failing step, and recovery buttons intact), and clean Pulls & Plugins cards.
 - **Round 3 (`#3692`–`#3694`):** Horizontal scroll on Read/Edit code blocks, code-card divider and touch actions, `DiffSummary` chevron and alignment, `.ctx-more` inline-flex, crisp segmented controls, rounded Inbox cards with Lucide disclosures on Inbox & Crew Activity, Dark/Dim Crew drawer shadows and scrim tokens, Archive `NarrowBack` and calm empty state, aligned Skills heading, Maintenance Semantic Code group, and `--color-rowActive` hover contrast across Light, Dark, and Dim.
 
 ## UX Audit Slices 2–5 · Surfaces alignment
 
-Tracks visible UI/UX audit updates from Slices 2–5 across existing Engineering frames (**423 frames, 0 new IDs**; all earlier IDs remain stable):
+Tracks visible UI/UX audit updates from Slices 2–5 across main’s existing Engineering frames (**423 main frames, 0 new IDs**; all earlier IDs remain stable; our Pass 641 adds 6 frames after this section):
 
 - **Aligned reading-width To-do dock (Slice 2 `UX-03`):** `.app .todo-dock` matches `.pane-composer` edges inside `.pane` (`margin: 0 14px 6px`), while `.app .workarea > .todo-dock` aligns horizontally to the centered reading column (`width: min(var(--reading, 760px), calc(100% - 28px)); margin: 0 auto 6px;`), and `.app .todo-list` bounds expanded height (`max-height: min(240px, 34vh); overflow-y: auto;`) so short windows never let an expanded plan crush the composer.
 - **Session header & narrow composer ergonomics (Slices 2 & 4):** Single Session header trigger paired with inline workflow actions and a single-row narrow composer overflow menu keep controls compact without crowding narrow viewports.
@@ -88,7 +118,6 @@ Round 33 exercises the real UI click-through in the web preview (app main a10163
 
 Inspect: [DeepSeek repair](../artifacts/engineer-designs.html#provider-deepseek-repair), [repair narrow](../artifacts/engineer-designs.html#provider-deepseek-repair-narrow), [Repair Orbyn dialog](../artifacts/engineer-designs.html#provider-deepseek-repair-dialog), [dialog narrow](../artifacts/engineer-designs.html#provider-deepseek-repair-dialog-narrow), [update unavailable](../artifacts/engineer-designs.html#update-unavailable).
 
-
 ## Pass 639 · Round-32 design alignment (Maintenance no-channel + billing partial-read)
 
 Round 32 aligns the Maintenance no-channel build UI (W10 backend + W11 UI) and W3's billing partial-read/label changes. **6 existing frames are updated; earlier ids stay stable. 423 Engineering frames.** Branch feat/pass-639-round32 from design main 0dcf9410 (Pass 638 merged + #1058 capture follow-up). Evidence: evidence/designs-pass639-addendum.md.
@@ -110,7 +139,7 @@ Round 32 aligns the Maintenance no-channel build UI (W10 backend + W11 UI) and W
 ### Verification
 
 - python3 -B kit/build_eng.py -> Built 423 Engineering frames and four focused views.
-- npm test -> 59 pass / 0 fail after Pass 640 test (npm test = tools/pr-preview/sections.test.mjs + tools/catalog/catalog.test.mjs + studio/server/server.test.mjs; catalog-only node --test tools/catalog/*.test.mjs = 49 pass; title regexes allow Pass 639; earlier ids >=; Pass 639 asserts update-unavailable/new DOM, usage-billing partial/connected-zero legacy, usage-overview labels/rows, brief/counts; Pass 638 assertions updated for R32 billing).
+- npm test -> 58 pass / 0 fail after Pass 639 test (npm test = tools/pr-preview/sections.test.mjs + tools/catalog/catalog.test.mjs + studio/server/server.test.mjs; catalog-only node --test tools/catalog/*.test.mjs = 48 pass; title regexes allow Pass 639; earlier ids >=; Pass 639 asserts update-unavailable/new DOM, usage-billing partial/connected-zero legacy, usage-overview labels/rows, brief/counts; Pass 638 assertions updated for R32 billing).
 - Captures: 6 changed frames x Light/Dark/Dim = 18 PNGs in evidence/shots-p639/ (0 overflow; 3 narrow = 9 PNGs; logs p639-all-*.txt); inspected update-unavailable/narrow, usage-billing/narrow, usage-overview/narrow.
 - Pass 638 follow-up evidence/PNG state verified (§1). Packaged captures: W1 control R31/R32 legacy; no final-run arm64 yet; no W1 UI PNGs.
 - No app code; ids stable; 423 frames; 57 -> 58 tests.
@@ -1197,7 +1226,7 @@ Below 320 CSS px at high zoom, let the whole conversation scroll vertically in C
 
 In Reviews, align the empty state and connection notices with the heading, at least 16 px from the list divider. Match this alignment in Issues. On desktop and phone, show “No open pull requests” on an empty Open tab. Reserve “No matching pull requests” for a search or filter. A failed request offers Retry instead.
 
-## Chat · Pass 640
+## Chat · Pass 641
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1233,7 +1262,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `chat-long-prompts` | [Long chat · prompt navigation](../../artifacts/engineer-designs.html#chat-long-prompts) | The right edge reveals one vertical control for every prompt. Use the arrow keys to move one prompt at a time. |
 | `chat-git-checking` | [Git · checking repository](../../artifacts/engineer-designs.html#chat-git-checking) | The repository picker stays available while Git checks branches and remotes. Wait for a response before enabling actions. |
 
-## Run states · Pass 640
+## Run states · Pass 641
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1246,7 +1275,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-team-offline` | [Project Crew · Offline](../../artifacts/engineer-designs.html#crew-team-offline) | Project Crew → Team tab while the device is offline: reviewed copy keeps “Offline · Reconnect to refresh sessions”, shows last activity from 10:41 and offers no button because sessions refresh when the device reconnects. Role cards use an Offline waiting pill and responsibility text instead of stale Working labels. Last-known faces keep their durable face and settle once, then still; reduced motion keeps them still. Light, Dark and Dim. |
 | `crew-team-disconnected` | [Project Crew · Disconnected](../../artifacts/engineer-designs.html#crew-team-disconnected) | Project Crew → Team tab when the service does not answer: reviewed copy names Disconnected, explains “Can’t reach the Orbyn service”, shows last activity from 10:41 and offers Check again. Offline has no button; unavailable sessions keep Retry. Last-known faces settle once and are never X-eyed; role-card faces stay static; reduced motion keeps them still. Light, Dark and Dim. |
 
-## Panels · Pass 640
+## Panels · Pass 641
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1258,7 +1287,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `panel-closed` | [Files closed](../../artifacts/engineer-designs.html#panel-closed) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
 | `panel-mismatch` | [Pinned preview](../../artifacts/engineer-designs.html#panel-mismatch) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
 
-## Code · Pass 640
+## Code · Pass 641
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1280,7 +1309,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `code-diff-error` | [Source Control](../../artifacts/engineer-designs.html#code-diff-error) | Retain the editor and isolate failures to the active tool. Use distinguishing checkout names. |
 | `code-diff-states` | [Changes](../../artifacts/engineer-designs.html#code-diff-states) | Retain the editor and isolate failures to the active tool. Use distinguishing checkout names. |
 
-## Startup · Pass 640
+## Startup · Pass 641
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1298,7 +1327,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `clone` | [Clone repository](../../artifacts/engineer-designs.html#clone) | Confirm the destination before cloning. Resolve trust separately. |
 | `switch-project` | [Switch projects](../../artifacts/engineer-designs.html#switch-project) | Preserve the active checkout and branch context across switches. |
 
-## Crew · Pass 640
+## Crew · Pass 641
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1313,14 +1342,20 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-return-briefing` | [While you were away](../../artifacts/engineer-designs.html#crew-return-briefing) | Open the supporting record from Activity and return to the same run. |
 | `crew-feature-health` | [Feature health](../../artifacts/engineer-designs.html#crew-feature-health) | Open the supporting record from Activity and return to the same run. |
 | `crew-setup-needs-choice` | [Team setup · Needs-choice effort](../../artifacts/engineer-designs.html#crew-setup-needs-choice) | Team setup with an unmatched legacy effort: Chief of Staff keeps “Extra high” as needs-choice on sonnet-4.6, the effort control reads “Choose effort” with the “Choose effort/model” status, and the live offered ids are Low, Medium, High, Max and Ultracode (no Extra high). Clicking Save is blocked with the inline alert “Choose effort/model for Chief of Staff before saving.”; no profile or v2 record is saved until a choice is made. A disappeared model shows “Provider default” + the same status and blocks the same way. Light, Dark and Dim. |
-| `crew-settings-needs-choice` | [Crew settings · Default roster needs-choice](../../artifacts/engineer-designs.html#crew-settings-needs-choice) | Crew settings with global scope: “Applying settings for All projects”, badge “Applies to projects using global defaults”, and the Default team template. Chief of Staff’s default-roster row shows the same needs-choice state — “Choose effort” + “Choose effort/model” status and legacy “Extra high” not offered; live offered ids are Provider default, Low, Medium, High, Max and Ultracode. Choosing a live effort immediately PUTs a v2 global default-roster record and clears the status; an unoffered value is refused with the service message instead of being dropped; a project override uses the project routes. Light, Dark and Dim. |
+| `crew-settings-needs-choice` | [Crew settings · Default roster needs-choice](../../artifacts/engineer-designs.html#crew-settings-needs-choice) | Crew settings with global scope: “Applying settings for All projects”, badge “Applies to projects using global defaults”, and the Default team template. Chief of Staff’s default-roster row shows the same needs-choice state — “Choose effort” + “Choose effort/model” status and legacy “Extra high” not offered; live offered ids are Provider default, Low, Medium, High, Max and Ultracode. Choosing a live effort immediately PUTs a v2 global default-roster record and clears the status; an unoffered value is refused with the service message instead of being dropped; a project override uses the project routes. Pass 640 adds the Execution policy &amp; wake limit block (set per project) above the template; no effort-column layout change. Light, Dark and Dim. |
 | `crew-setup-unsupported` | [Team setup · Saved effort not offered](../../artifacts/engineer-designs.html#crew-setup-unsupported) | Round-22 W2 legacy-selection retirement (visible effort-column changes; Crew setup + Settings › Crew only): a saved effort not offered by the live list shows “Extra high (unsupported)” (existing copy) and the select option order is now “Provider default” then “Extra high (unsupported)” (previously unsupported first, then Default); empty option is “Provider default” (was legacy “Default”); live advertised labels replace the static six-label list where a v2 view or live v2 offered ids exist; compatibility fallback remains only when neither exists (model/provider switch before reload/save, selection routes/models unavailable, engine-level non-effort engines like DeepSeek config:reasoning_effort). No layout/header/column changes; no new Save block claimed. Hover title on ambiguous legacy: Saved legacy effort: Extra high (on crew-setup-needs-choice). W2 branch not committed at build time; align/capture when hash lands. |
-| `crew-settings-unsupported` | [Crew settings · Saved effort not offered](../../artifacts/engineer-designs.html#crew-settings-unsupported) | Round-22 W2 legacy-selection retirement (Settings › Crew Default team template, effort column only): saved effort not offered shows “Extra high (unsupported)”; option order “Provider default” then “Extra high (unsupported)”; empty option “Provider default” (was legacy “Default”); live advertised labels replace static six-label list where v2/live ids exist; compatibility fallback only when neither exists. No layout/header/column change; Crew settings still PUTs v2 immediately on effort pick (no copy). W2 branch not committed at build time; align/capture when hash lands. |
+| `crew-settings-unsupported` | [Crew settings · Saved effort not offered](../../artifacts/engineer-designs.html#crew-settings-unsupported) | Round-22 W2 legacy-selection retirement (Settings › Crew Default team template, effort column only): saved effort not offered shows “Extra high (unsupported)”; option order “Provider default” then “Extra high (unsupported)”; empty option “Provider default” (was legacy “Default”); live advertised labels replace static six-label list where v2/live ids exist; compatibility fallback only when neither exists. No layout/header/column change; Crew settings still PUTs v2 immediately on effort pick (no copy). W2 branch not committed at build time; align/capture when hash lands. Pass 640 adds the Execution policy &amp; wake limit block (set per project) above the template; no effort-column layout change. |
+| `crew-settings-execution-finite` | [Crew settings · Execution policy finite](../../artifacts/engineer-designs.html#crew-settings-execution-finite) | Project Crew settings, project scope Atlas: Execution policy Finite selected by default; Chief wake ceiling 20 wakes (independent of the 20-turn window); Turn limit per task 20 turns; Continuous is an explicit opt-in that can incur charges; turn limit moved beside the policy; global defaults and other projects stay unchanged. ProjectCrewProfile fields (not CrewGlobalSettings). Light, Dark and Dim. |
+| `crew-settings-execution-continuous` | [Crew settings · Execution policy continuous](../../artifacts/engineer-designs.html#crew-settings-execution-continuous) | Project Crew settings, saved Continuous for Atlas: explicit charge warning and Stop truth; 20-wake ceiling still applies; saved 20-turn limit kept for when the project switches back to Finite and not used while Continuous; new projects still start Finite; existing projects keep their saved policy. Light, Dark and Dim. |
+| `crew-settings-execution-continuous-confirm` | [Crew settings · Turn on continuous execution?](../../artifacts/engineer-designs.html#crew-settings-execution-continuous-confirm) | Choosing Continuous opens a confirmation dialog before saving: charge warning, saved turn limit kept, 20-wake ceiling still applies and Stop truth. Keep Finite is focused; Escape or Cancel returns without saving. Light, Dark and Dim. |
+| `crew-settings-execution-legacy` | [Crew settings · Legacy execution limits](../../artifacts/engineer-designs.html#crew-settings-execution-legacy) | Existing project with no saved execution policy or separate wake ceiling: remains Finite; 20-wake ceiling kept from the saved 20-turn limit; saving pins the ceiling separately and later turn-limit changes do not move it; nothing is raised or rewritten silently. Light, Dark and Dim. |
+| `crew-settings-execution-unknown` | [Crew settings · Unsupported execution policy](../../artifacts/engineer-designs.html#crew-settings-execution-unknown) | Saved execution policy version 2 (unknown mode): read-only policy controls and alert that the project runs as Finite for safety; saved policy is kept and not sent when other settings save; no switch to Finite that would overwrite the saved policy; update Orbyn to change it; ceiling and other settings stay editable. Light, Dark and Dim. |
+| `crew-settings-execution-narrow` | [Crew settings · Execution policy · narrow](../../artifacts/engineer-designs.html#crew-settings-execution-narrow) | Narrow 420 px project Crew settings: the scope row, policy choices, charge callout, ceiling and turn-limit rows and Advanced rows stack; no sideways scroll; every control and note stays reachable; same copy and states as crew-settings-execution-finite. Light, Dark and Dim. |
 | `crew-setup-readiness` | [Team setup · Provider readiness](../../artifacts/engineer-designs.html#crew-setup-readiness) | Crew setup (Team setup) readiness rows from the same shared record: one row per unique enabled role provider that needs attention, above the role table. Claude SDK (models available), DeepSeek Harness (runtime installed → Repair Orbyn) and Codex (session start unverified) name the first failing stage, sentence, fix hint and Recheck. Reviewer shares Claude SDK’s single row; OpenCode is fully ready and adds no row. Copy matches the picker and provider-readiness-*. Light, Dark and Dim; narrow in crew-setup-readiness-narrow. |
 | `crew-setup-readiness-recheck` | [Team setup · Recheck and recheck error](../../artifacts/engineer-designs.html#crew-setup-readiness-recheck) | Crew setup recheck states: one provider’s Recheck is busy (row kept, one probe in flight); a failed Recheck keeps the last record with the error line and Recheck available again; another row stays unchanged. Success removes the row; a fully ready provider adds no row. Cache and in-flight probe are shared with the picker and Settings. App follow-up: keep the last record and error line instead of returning null on error. |
 | `crew-setup-readiness-narrow` | [Team setup · readiness narrow](../../artifacts/engineer-designs.html#crew-setup-readiness-narrow) | Narrow Team setup: readiness rows stack above the role cards; titles and hints wrap, Recheck stays reachable, and one vertical scroll owner keeps the page and role edits in place. Role cards reuse the narrow Crew setup pattern. Light, Dark and Dim. |
 
-## Settings · Pass 640
+## Settings · Pass 641
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1335,7 +1370,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `project-settings` | [Atlas](../../artifacts/engineer-designs.html#project-settings) | Manage the active checkout separately from account defaults. |
 | `account` | [Account and usage](../../artifacts/engineer-designs.html#account) | Show actual capacity and an actionable connection error near model selection. |
 
-## Work · Pass 640
+## Work · Pass 641
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1366,7 +1401,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `inbox-resolved` | [Inbox · resolved](../../artifacts/engineer-designs.html#inbox-resolved) | Refresh a stale request without sending a duplicate answer. Move focus to the next item. |
 | `inbox-narrow` | [Inbox · ready](../../artifacts/engineer-designs.html#inbox-narrow) | Wrap long requests without displacing the action. |
 
-## Specialists · Pass 640
+## Specialists · Pass 641
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1377,7 +1412,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `launcher` | [Search chats](../../artifacts/engineer-designs.html#launcher) | Resume a specific session, open a file or review a pending request without losing context. |
 | `tray` | [Orbyn Engineering](../../artifacts/engineer-designs.html#tray) | Resume a specific session, open a file or review a pending request without losing context. |
 
-## Providers · Pass 640
+## Providers · Pass 641
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1482,7 +1517,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `provider-readiness-shared` | [One readiness record](../../artifacts/engineer-designs.html#provider-readiness-shared) | Settings, Crew setup and the chat picker read the same readiness record per executable, profile, account and host. Every surface shows the same failure, timestamp, capability and next action; one in-flight probe is shared. |
 | `provider-narrow` | [Antigravity · Narrow](../../artifacts/engineer-designs.html#provider-narrow) | Narrow layout keeps the first failing step, the required action and role capabilities reachable. Tabs scroll in one row; readiness steps and facts stack; nothing clips or scrolls sideways. |
 
-## Usage · Pass 640
+## Usage · Pass 641
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1505,7 +1540,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `usage-accounts-narrow` | [Usage · Accounts · Narrow](../../artifacts/engineer-designs.html#usage-accounts-narrow) | Narrow Accounts section: same heading/sub/summary/family rows and empty engine state with W3 exact rich fixture values (Claude 1,750,000 · 5 accounts: claude-work, claude-personal, claude-legacy, claude-bonus, hidden claude-dormant; Codex 2,300,000 · 2 accounts: codex, linux-ws; OpenCode 0 accounts); per-account cards stack the same copy (alias + {engine} account; processed total + Input/Output/reasoning/unknown; N read + hit % + write only >0; Estimated/Reported per currency; Unpriced/Unavailable/$0.00 honesty; models count + first 3 + +N more or Unavailable/no model attribution; Coverage/Engine notes/No caveat), 4-of-5 fold + Show all 5 accounts. **App narrow currently uses the existing .usage-table horizontal scroll + wrapped .usage-data-table cells (W3 known gap 7); this stacked card layout is the design proposal for a follow-up CSS change — align to W3/QA capture or keep as proposal per lead.** No sideways page scroll; no tab change. |
 | `chat-context-usage` | [Session stats and context meter](../../artifacts/engineer-designs.html#chat-context-usage) | One compact Context 34% meter trigger with ring sits in the composer toolbar and opens the #context-usage-pop popover above it, with no duplicate strip or Usage link above the composer. The popover separates Context window (43,520 of 128,000 tokens, current prompt and conversation, not spend, 34%, and secondary Compact conversation button) from Session usage (8,049,685 tokens, cache hit, speed, turns and steps across all model calls; missing data stays Unknown, never 0), with one Open Usage link in the footer. |
 
-## Crew session · Pass 640
+## Crew session · Pass 641
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1617,7 +1652,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-timeline` | [Timeline checkpoints and progress reports](../../artifacts/engineer-designs.html#crew-timeline) | Explain → Timeline: the Since previous checkpoint report above the recorded timeline rows (checkpoints, context assembly, plan updates, failed calls and pending approvals in event order). The report derives from the same loaded records only; it never interrupts the run and is not a second board, and records not loaded stay Unknown. The timeline note replaces the old “progress reports not reported yet” placeholder. |
 | `crew-progress-report-narrow` | [Worker Explain · Progress report · narrow](../../artifacts/engineer-designs.html#crew-progress-report-narrow) | Narrow 420 px gap for the progress report: the Explain tabs scroll in one row, the Since previous checkpoint card stacks its sections, tool/file/check/blocker/plan rows wrap under their labels (no sideways scroll), the footer stays below, and the recorded timeline remains below the card. Same loaded-records-only derivation, boundary, counts and honest Unknown copy as the desktop frame; if anything does not fit it scrolls vertically only. |
 
-## Plugins · Pass 640
+## Plugins · Pass 641
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1649,7 +1684,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `plugins-detail-error` | [Plugins · detail error](../../artifacts/engineer-designs.html#plugins-detail-error) | Round-25 Pass 634 aligned to W11 scenario plugins-overview-error (GET /api/plugins → 500 {code:"plugins_unavailable", message:"Couldn't load plugins. The plugin service did not answer."}): plugin detail route when the overview read failed — Snap Shot fallback title/description with role=alert data-plugins-error="detail" StoreErrorBanner exact service message + Retry; toggle disabled (aria-disabled=true; no saved metadata/toggle state claimed); Snap Shot keeps the desktop-required banner; sem/browser/devices keep their local read errors; unknown id still routes to the not-found state; Retry re-reads overview only, never enables/installs; no new plugins-overview-error frame id; W11 landing hooks/captures pending; no saved metadata/toggle state claimed; Snap Shot keeps the desktop-required banner; sem/browser/devices keep their local read errors; unknown id still routes to the not-found state; Retry re-reads overview only, never enables/installs. Light/Dark/Dim; capture pending. |
 | `plugins-detail-error-narrow` | [Plugins · detail error · narrow](../../artifacts/engineer-designs.html#plugins-detail-error-narrow) | Pass 636 Round-27 narrow coverage: Snap Shot detail error at 420 px. Same landed copy/hooks as plugins-detail-error (W11 PR #3566/app main afeec6970; scenario plugins-overview-error): PluginDetailChrome title Snap Shot; banner role=alert data-plugins-error=detail with exact message Couldn't load plugins. The plugin service did not answer. + Retry; enable toggle disabled (Enable Snap Shot); Snap Shot desktop note still shows; no not-found. Narrow shows banner/Retry, desktop note and disabled toggle wrapping without sideways scroll; no new copy/hooks; coverage frame for prior-gap narrow. Light/Dark/Dim; 0 overflow. |
 
-## Bot motion · Pass 640
+## Bot motion · Pass 641
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1663,7 +1698,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `bot-motion-controls` | [Bot face animations](../../artifacts/engineer-designs.html#bot-motion-controls) | Subtle, Expressive and Off; reduced motion wins. Identities, faces, colours, halos and personalities are preserved; Pass 619 reconciles expressive halo, the waiting durable pose, the failure static alternative and reading lean. Twenty faces under synthetic load, static small icons, and validation checks for load, layout shift and hidden work. |
 | `bot-motion-spec` | [Bot motion specification](../../artifacts/engineer-designs.html#bot-motion-spec) | Complete motion spec: triggers, timings, easing, bounds, guards, dedupe by event and attempt, reduced-motion alternatives and the mapping from the current app reactions. Pass 619 reconciles reading, expressive halo, waiting, failure, handoff direction and Team-tab connection states. |
 
-## Futures · Pass 640
+## Futures · Pass 641
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1681,7 +1716,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-futures-review` | [Review an experiment](../../artifacts/engineer-designs.html#crew-futures-review) | Compare consequences from the current plan. A preview never edits project files. |
 | `crew-futures-narrow` | [Narrow decision](../../artifacts/engineer-designs.html#crew-futures-narrow) | Compare consequences from the current plan. A preview never edits project files. |
 
-## Desktop quality · Pass 640
+## Desktop quality · Pass 641
 
 | Frame | View | Interaction |
 |---|---|---|
