@@ -18,6 +18,13 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Separate Crew setup, activity and status hubs | crew-team, crew-setup and inbox |
 | Settings presets and specialist pages | preferences, project-settings and account |
 
+## UX Audit Rounds 2–3 · Whole-app visual polish
+
+Syncs merged whole-app visual polish from Rounds 2 and 3 across existing Engineering frames (**423 frames, 0 new IDs**; all earlier IDs remain stable):
+
+- **Round 2 (`#3681`–`#3684`):** Calm desktop `DraftView`, slim `SessionPanel`, floating `Jump to latest`, 2-column `ApprovalCard` grid, unified 32 px Sidebar Work row and smooth `DisclosureRow`, 24 px hover targets, styled Usage `Details` pill, human Providers setup copy (`Antigravity setup` replacing raw `Recoverable setup card · Antigravity` in `providers-index` and `provider-setup-card*` while keeping `Needs recheck`, failing step, and recovery buttons intact), and clean Pulls & Plugins cards.
+- **Round 3 (`#3692`–`#3694`):** Horizontal scroll on Read/Edit code blocks, code-card divider and touch actions, `DiffSummary` chevron and alignment, `.ctx-more` inline-flex, crisp segmented controls, rounded Inbox cards with Lucide disclosures on Inbox & Crew Activity, Dark/Dim Crew drawer shadows and scrim tokens, Archive `NarrowBack` and calm empty state, aligned Skills heading, Maintenance Semantic Code group, and `--color-rowActive` hover contrast across Light, Dark, and Dim.
+
 ## UX Audit Slices 2–5 · Surfaces alignment
 
 Tracks visible UI/UX audit updates from Slices 2–5 across existing Engineering frames (**423 frames, 0 new IDs**; all earlier IDs remain stable):

@@ -147,8 +147,8 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
     draft_note = """<div class="callout"><b>Draft preservation across Recheck</b><p>Unsaved Config, Behavior and Connections editable state survives Recheck and model refresh while Settings → Providers stays mounted: Config target/edit mode/values/preview/conflict, the Behavior account default and role-default form, and the Connections endpoint/binding form. Explicit Save, Clear, Discard, Use default, Cancel and Close still discard; leaving Settings clears the in-memory drafts. Nothing resets silently.</p></div>"""
 
     index_card_signin = (
-        """<section class="pw-setup-card" aria-label="Recoverable setup card · Antigravity">"""
-        """<div class="pw-account-head"><h3>Recoverable setup card · Antigravity</h3><span class="pill wait">Needs recheck</span><span class="pw-grow"></span><span class="pill muted">Authenticated</span></div>"""
+        """<section class="pw-setup-card" aria-label="Antigravity setup">"""
+        """<div class="pw-account-head"><h3>Antigravity setup</h3><span class="pill wait">Needs recheck</span><span class="pw-grow"></span><span class="pill muted">Authenticated</span></div>"""
         """<p>Another window may finish setting up Antigravity. Authenticated is failing: Session expired at 10:42. Sign in again in your browser. Use Sign in to fix it here, or Recheck once another window has finished; your unsent draft is kept and no second installation is started.</p>"""
         """<div class="pw-controls"><button type="button" class="primary">Sign in</button><button type="button">Recheck</button></div></section>"""
     )
@@ -165,8 +165,8 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         """The entry point for the six priority harnesses and a truthful limited adapter. A recoverable setup card sits above the list when the first failing step is install, executable or sign-in: wait pill, failing step and detail, the applicable action and Recheck; Use/Open stay disabled while the card waits, while ready providers keep their actions. Readiness, account and default model are visible before opening a provider; one record is shared everywhere.""", index)
 
     setup_waiting = (
-        """<section class="pw-setup-card" aria-label="Recoverable setup card · Antigravity">"""
-        """<div class="pw-account-head"><h3>Recoverable setup card · Antigravity</h3><span class="pill wait">Needs recheck</span><span class="pw-grow"></span><span class="pill muted">Installed</span></div>"""
+        """<section class="pw-setup-card" aria-label="Antigravity setup">"""
+        """<div class="pw-account-head"><h3>Antigravity setup</h3><span class="pill wait">Needs recheck</span><span class="pw-grow"></span><span class="pill muted">Installed</span></div>"""
         """<p>Another window may finish setting up Antigravity. Installed is failing: Antigravity was not found. Another window may be installing it. Use Locate executable to fix it here, or Recheck once another window has finished; your unsent draft is kept and no second installation is started.</p>"""
         """<div class="pw-controls"><button type="button" class="primary">Locate executable</button><button type="button">Recheck</button></div></section>"""
     )
@@ -180,11 +180,11 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
         + controls(("All providers", "providers-index"), ("Readiness states", "provider-readiness-states"))
     )
     fix("provider-setup-card", "Antigravity · Recoverable setup card",
-        """A recoverable setup card for an install/executable/sign-in failure: “Recoverable setup card · Antigravity”, wait pill “Needs recheck”, the failing step and detail, the applicable action (Locate executable / Sign in / Repair Orbyn) and Recheck. Another window may finish setup; Use/Open stay disabled while the card waits; ready rows keep their actions. The unsent draft is kept and no second installation is started. Light, Dark and Dim.""", setup_page)
+        """A recoverable setup card for an install/executable/sign-in failure: “Antigravity setup”, wait pill “Needs recheck”, the failing step and detail, the applicable action (Locate executable / Sign in / Repair Orbyn) and Recheck. Another window may finish setup; Use/Open stay disabled while the card waits; ready rows keep their actions. The unsent draft is kept and no second installation is started. Light, Dark and Dim.""", setup_page)
 
     setup_done = (
-        """<section class="pw-setup-card" data-pw-setup-done="true" aria-label="Recoverable setup card · Antigravity">"""
-        """<div class="pw-account-head"><h3>Recoverable setup card · Antigravity</h3><span class="pill good">Ready</span></div>"""
+        """<section class="pw-setup-card" data-pw-setup-done="true" aria-label="Antigravity setup">"""
+        """<div class="pw-account-head"><h3>Antigravity setup</h3><span class="pill good">Ready</span></div>"""
         """<p>Another window finished setting up Antigravity. Installed completed at 22:03. The existing provider actions are enabled; open or use Antigravity from the list. Your unsent draft is kept and no second installation is started.</p>"""
         """<div class="pw-controls"><button type="button">Recheck</button></div></section>"""
     )

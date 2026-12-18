@@ -964,7 +964,7 @@ test("Pass 621 syncs the Explain progress report, setup card and direct queue", 
 
   // Provider index and recoverable setup cards.
   const index = frames.get("providers-index");
-  for (const text of ["Recoverable setup card · Antigravity", "Needs recheck", "Authenticated", "Sign in", "Session expired at 10:42",
+  for (const text of ["Antigravity setup", "Needs recheck", "Authenticated", "Sign in", "Session expired at 10:42",
     "unsent draft is kept and no second installation is started", "Installed providers appear below", ">In use</th>",
     "Draft preservation across Recheck"]) {
     assert.ok(index.includes(text), text);
@@ -974,7 +974,7 @@ test("Pass 621 syncs the Explain progress report, setup card and direct queue", 
   assert.match(index, /<button type="button" class="pw-row-open" aria-label="Open Codex">/);
 
   const setup = frames.get("provider-setup-card");
-  for (const text of ["Recoverable setup card · Antigravity", "Needs recheck", "Installed is failing: Antigravity was not found. Another window may be installing it.",
+  for (const text of ["Antigravity setup", "Needs recheck", "Installed is failing: Antigravity was not found. Another window may be installing it.",
     "Use Locate executable to fix it here, or Recheck once another window has finished", "your unsent draft is kept and no second installation is started",
     "Use and Open wait for Recheck", "Use Antigravity", "Open Antigravity", "Draft preservation across Recheck",
     "Unsaved Config, Behavior and Connections editable state survives Recheck"]) {
@@ -986,7 +986,7 @@ test("Pass 621 syncs the Explain progress report, setup card and direct queue", 
   assert.match(setup, /aria-label="Open Codex">/);
 
   const recovered = frames.get("provider-setup-card-rechecked");
-  for (const text of ["Recoverable setup card · Antigravity", "Ready", "Another window finished setting up Antigravity. Installed completed at 22:03.",
+  for (const text of ["Antigravity setup", "Ready", "Another window finished setting up Antigravity. Installed completed at 22:03.",
     "The existing provider actions are enabled; open or use Antigravity from the list.", "Your unsent draft is kept and no second installation is started.",
     "Recovered without a reload", "Draft preservation across Recheck"]) {
     assert.ok(recovered.includes(text), text);
@@ -1088,7 +1088,7 @@ test("Pass 622 syncs needs-choice, restore snapshot, queue ids and narrow gaps",
   }
   const setupNarrow = frames.get("provider-setup-card-narrow");
   assert.match(setupNarrow, /class="app narrow"/);
-  for (const text of ["Recoverable setup card · Antigravity", "Needs recheck", "Locate executable", "Antigravity · External CLI",
+  for (const text of ["Antigravity setup", "Needs recheck", "Locate executable", "Antigravity · External CLI",
     "First failing step: <b>Installed</b>", "Use Antigravity", "Open Antigravity", "Draft preservation across Recheck"]) {
     assert.ok(setupNarrow.includes(text), text);
   }
