@@ -1260,6 +1260,112 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
 /* Pass 642 — keep the danger label readable when the theme's --bad is a light red */
 .app[data-th="dark"] .run-stop-dialog button.danger,
 .app[data-th="dim"] .run-stop-dialog button.danger{color:var(--main)}
+
+
+/* Pass 643 — Crew goal activity and proof detail */
+.app .goal-activity{display:flex;flex-direction:column;gap:8px}
+.app .goal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.app .goal-head small{display:block;color:var(--sub);font-size:11.5px}
+.app .goal-head h2{font-size:18px;margin:2px 0 0;line-height:1.25;overflow-wrap:anywhere}
+.app .goal-actions{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.app .goal-actions button,.app .goal-actions a{min-height:28px;padding:4px 9px;border:1px solid var(--line);border-radius:8px;background:var(--main);color:var(--ink);font-size:12px;text-decoration:none}
+.app .goal-actions .primary{background:var(--button);color:var(--button-ink);border-color:transparent}
+.app .goal-actions .danger-outline{color:var(--bad);border-color:var(--bad)}
+.app .goal-acceptance{font-size:12.5px;margin:0;overflow-wrap:anywhere}
+.app .goal-policy-row{display:flex;flex-wrap:wrap;gap:5px 8px;align-items:center;font-size:12px;color:var(--sub);line-height:1.4}
+.app .goal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 10px;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--card)}
+.app .goal-grid > div{min-width:0}
+.app .goal-grid small{display:block;color:var(--sub);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em}
+.app .goal-grid b{display:block;font-size:12px;font-weight:550;line-height:1.4;overflow-wrap:anywhere}
+.app .goal-grid b + small{text-transform:none;letter-spacing:0;margin-top:2px}
+.app .goal-reason{border:1px solid var(--line);border-left:3px solid var(--wait);border-radius:8px;padding:7px 9px;background:var(--side);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.app .goal-reason[data-reason="none"]{border-left-color:var(--good)}
+.app .goal-reason[data-reason="final"]{border-left-color:var(--bad)}
+.app .goal-state-note{font-size:11.5px;color:var(--sub);margin:0;line-height:1.45;overflow-wrap:anywhere}
+.app .goal-summary{display:flex;flex-wrap:wrap;gap:5px 9px;align-items:center;border-top:1px solid var(--line);padding-top:7px;font-size:12px}
+.app .goal-summary .chip{font-size:10.5px}
+.app .goal-attempts{font-size:11.5px;color:var(--sub)}
+.app .goal-attempts summary{cursor:pointer}
+.app .goal-rows{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;background:var(--main);overflow:hidden}
+.app .goal-row{display:flex;gap:8px;align-items:flex-start;padding:7px 9px;border-top:1px solid var(--line);font-size:12px;line-height:1.4}
+.app .goal-row:first-child{border-top:0}
+.app .goal-row .goal-dot{width:7px;height:7px;border-radius:50%;background:var(--sub);margin-top:5px;flex:none}
+.app .goal-row .goal-dot.blue{background:var(--blue)}.app .goal-row .goal-dot.wait{background:var(--wait)}.app .goal-row .goal-dot.good{background:var(--good)}
+.app .goal-row > div{flex:1;min-width:0}
+.app .goal-row b{display:block;font-size:12px}
+.app .goal-row small{display:block;color:var(--sub);font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+.app .goal-row .pill{margin-left:auto;flex:none}
+.app .goal-reasons{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--side);font-size:11.5px;line-height:1.45}
+.app .goal-reasons h3{font-size:12px;margin:0 0 5px}
+.app .goal-reasons dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;margin:0}
+.app .goal-reasons dt{font-weight:600;color:var(--ink);white-space:nowrap;overflow-wrap:anywhere}
+.app .goal-reasons dd{margin:0;color:var(--sub);overflow-wrap:anywhere}
+.app .goal-reasons .provider-sub{margin:5px 0 0}
+.app .proof-card{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:11px 12px;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}
+.app .proof-head{display:flex;gap:9px;align-items:flex-start;flex-wrap:wrap}
+.app .proof-head > div{flex:1;min-width:160px}
+.app .proof-head b{display:block;font-size:13px}
+.app .proof-head small{display:block;color:var(--sub);font-size:11.5px;line-height:1.45}
+.app .proof-pills{display:flex;flex-wrap:wrap;gap:5px}
+.app .proof-banner{border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-size:12px;line-height:1.45;background:var(--side);margin:0;overflow-wrap:anywhere}
+.app .proof-banner.good{border-color:var(--good);background:var(--main)}
+.app .proof-banner.warn{border-color:var(--wait);background:var(--main)}
+.app .proof-banner.bad{border-color:var(--bad);background:var(--main)}
+.app .proof-rows{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;background:var(--main);overflow:hidden}
+.app .proof-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 12px;padding:8px 10px;border-top:1px solid var(--line);font-size:12px;line-height:1.45}
+.app .proof-row:first-child{border-top:0}
+.app .proof-row > small{color:var(--sub);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.app .proof-row > div{min-width:0}
+.app .proof-row b{display:block;font-size:12px;font-weight:550;margin-bottom:2px;overflow-wrap:anywhere}
+.app .proof-row p{margin:0 0 4px;color:var(--ink);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.app .proof-row p:last-child{margin-bottom:0}
+.app .proof-row ul{margin:0;padding-left:16px}
+.app .proof-row li{margin:1px 0;overflow-wrap:anywhere}
+.app .proof-causes{display:grid;gap:5px;margin:0;padding:0;list-style:none}
+.app .proof-causes li{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--side);font-size:11.5px;line-height:1.45;overflow-wrap:anywhere}
+.app .proof-causes b{display:block;font-size:11.5px}
+.app .proof-sources{font-size:11px;color:var(--sub);line-height:1.45;margin:0;overflow-wrap:anywhere}
+.app .goal-stop-dialog{width:min(480px,100%)}
+.app .goal-stop-dialog p{margin:0;font-size:12.5px;line-height:1.5}
+@container(max-width:520px){
+  .app .goal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .app .goal-head h2{font-size:16px}
+  .app .goal-reasons dl{grid-template-columns:1fr}
+  .app .goal-reasons dt{white-space:normal}
+  .app .goal-row{flex-wrap:wrap}
+  .app .goal-row .pill{margin-left:0}
+  .app .proof-row{grid-template-columns:1fr;gap:3px}
+  .app .proof-head b{font-size:12.5px}
+  .app .goal-stop-dialog{width:calc(100vw - 20px);max-width:calc(100vw - 20px)}
+  .app .goal-stop-dialog .provider-dialog-foot button{flex:1 1 150px}
+}
+/* Pass 643 — keep the danger label readable when the theme's --bad is a light red */
+.app[data-th="dark"] .goal-stop-dialog button.danger,
+.app[data-th="dim"] .goal-stop-dialog button.danger{color:var(--main)}
+
+/* Pass 643 review — goal task pause + goal paused layout */
+.app .goal-task-pause{display:flex;flex-direction:column;gap:6px;margin:0 0 10px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--main);font-size:12.5px;line-height:1.5;overflow-wrap:anywhere}
+.app .goal-task-head{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px}
+.app .goal-task-head b{color:var(--ink);font-weight:600}
+.app .goal-task-pause .controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.app .goal-task-pause p{margin:0;color:var(--sub)}
+.app .goal-reasons{margin:10px 0 8px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--side);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.app .goal-reasons h3{font-size:12.5px;margin:0 0 5px}
+.app .goal-reasons dl{margin:6px 0;display:grid;grid-template-columns:minmax(160px,240px) minmax(0,1fr);gap:4px 10px;align-items:start}
+.app .goal-reasons dt{font-weight:600;color:var(--ink);white-space:normal;min-width:0;overflow-wrap:anywhere}
+.app .goal-reasons dd{margin:0;color:var(--sub);min-width:0;overflow-wrap:anywhere}
+.app .goal-reasons code{font-size:11.5px;overflow-wrap:anywhere}
+.app .goal-row .chip{flex:none}
+.app .goal-row b{overflow-wrap:anywhere}
+@container(max-width:520px){
+  .app .goal-reasons dl{grid-template-columns:minmax(0,1fr)}
+  .app .goal-task-head{align-items:flex-start}
+  .app .goal-row{row-gap:4px}
+  .app .goal-row > div{flex:1 1 180px;min-width:0}
+  .app .goal-row .pill{margin-left:0}
+  .app .goal-row:has(.chip) > div{flex:1 1 calc(100% - 16px)}
+  .app .goal-row:has(.chip) .pill{margin-left:0}
+}
 /* Pass 619 · Provider readiness in the chat model picker and Crew setup. */
 /* Mirrors the app model-picker, eh-gap and Team setup styling with gallery tokens. */
 .app .eh-gap{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:8px 9px;border-radius:10px;color:var(--sub)}

@@ -369,6 +369,15 @@ crew-questions
 crew-history
 crew-progress-report
 crew-timeline
+crew-goal-activity-continuous
+crew-goal-activity-stopped
+crew-goal-activity-goal-paused
+crew-goal-activity-narrow
+crew-goal-activity-goal-paused-narrow
+crew-proof-detail
+crew-proof-stale
+crew-proof-incomplete
+crew-proof-narrow
 crew-progress-report-narrow
 plugins-hub
 plugins-hub-narrow
