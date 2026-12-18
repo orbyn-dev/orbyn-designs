@@ -350,15 +350,15 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         delivery_row("queued", "Queued", "wait", "Also check Escape returns focus to the trigger.", "Queued · not sent · editable", actions=queue_actions)
         + delivery_row("queued", "Queued", "wait", "Focus the dialog when it opens.", "Queued · not sent · editable", actions=queue_actions)
     ) + """<p class="draft-note">A stopped bot keeps queued messages editable and removable until they start. Queued rows say “Queued · not sent · editable”; removing one reads Declined · Removed before it started. and never delivered; editing or removing a queued message never starts a run. Controls disappear once a message is accepted, delivered or removed. A one-shot child stays read-only with no Continue and offers a new linked assignment instead.</p>"""
-    stopped_right = pane("builder", "U2 · Builder", "Stopped · Changes kept · Attempt 2 · stopped 10:58", u2_transcript,
-                         banner="""<div class="pane-banner warn"><span><b>Replacement attempts are never used automatically.</b> This pane stays on U2’s history and its queued messages.</span></div>""",
+    stopped_right = pane("builder", "U2 · Builder", "Stopped · Changes kept · Attempt 2", u2_transcript,
+                         banner="""<div class="pane-banner warn"><span><b>Stop label: Stopped · Stopped by you</b> (shown while live; after reload a bare Stopped is not distinguishable without a closed cause) · Stop ended the active run; recorded changes, checks and receipts are kept · <b>Policy:</b> Continuous, no turn limit (design-ahead read projection) · <b>Last activity</b> 10:43 · <b>Context 51%</b> · <b>Cumulative usage 5,800,000 tokens</b> · <b>Replacement attempts are never used automatically.</b> This pane stays on U2’s history and its queued messages.</span></div>""",
                          composer_html=composer("direct", "Continue U2", "Continue U2 with a new message…", "",
                                                  link("Ask Chief about history", "crew-direct-stopped") + link("Continue U2", "crew-direct-empty", "primary"),
                                                  extra=stopped_queue,
                                                  foot=icon("shield") + """Stopped or finished · Continue resumes the same eligible session<span class="grow"></span>Edit/Remove while queued · one-shot stays read-only"""),
                          stats_html=u2_stats)
     page("crew-direct-stopped", "Two conversations · stopped bot",
-         """A stopped bot keeps its queued messages with Edit and Remove while they wait (“Queued · not sent · editable”). Removing a queued message reads Declined · Removed before it started. and never delivered; editing or removing never starts a run. Continue U2 resumes the same eligible session explicitly; a one-shot child stays read-only. There is no automatic redirect to a replacement attempt and no run starts from inspecting history. Matches W11 round 12.""",
+         """A stopped bot keeps its queued messages with Edit and Remove while they wait (“Queued · not sent · editable”). Removing a queued message reads Declined · Removed before it started. and never delivered; editing or removing never starts a run. Continue U2 resumes the same eligible session explicitly; a one-shot child stays read-only. There is no automatic redirect to a replacement attempt and no run starts from inspecting history. Matches W11 round 12. Pass 642 adds Stop label: Stopped · Stopped by you (or Stopped · turn budget / Running as Finite fallback), Policy Continuous (design-ahead read projection) and Last activity/Context/Cumulative readings; after reload a bare Stopped is not distinguishable without a closed cause; queued messages stay editable, Continue U2 stays explicit and eligible-only.""",
          two(stopped_left, stopped_right))
 
     # Direct queue: inline edit of a queued message; controls gone once accepted/delivered
@@ -444,21 +444,26 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         ("pending", "Pending", "Compare with the settings dialog"),
         ("pending", "Pending", "Report evidence and open questions to Chief"),
     ]
-    def todo_pane(dock, composer_extra="", composer_draft="", foot_extra="", actions=None):
+    def todo_pane(dock, composer_extra="", composer_draft="", foot_extra="", actions=None, policy="Finite · 20 turns", policy_attr="finite", show_policy=False, status=None, paused_reason=""):
         transcript = u2_transcript
         act = actions if actions is not None else link("Stop U2", "crew-direct-stopped", "primary")
-        return pane("builder", "U2 · Builder", "Working · Shared controls · Last activity 10:43", transcript,
+        policy_line = ""
+        if show_policy:
+            state = (f'<span class="todo-reason"><b>Stop reason:</b> {paused_reason}</span>' if paused_reason
+                     else '<span class="todo-reason">No stop reason while running</span>')
+            policy_line = f'<p class="todo-policy" data-execution-policy="{policy_attr}"><span class="pill sm">{policy}</span>{state}</p>'
+        return pane("builder", "U2 · Builder", status or "Working · Shared controls · Last activity 10:43", transcript,
                     todos=dock,
                     composer_html=composer("direct", "Message U2", "Message U2 directly…", composer_draft, act,
-                                            extra=composer_extra,
+                                            extra=composer_extra + policy_line,
                                             foot=icon("shield") + """Direct to U2 · sends once · no Chief turn""" + foot_extra),
                     stats_html=u2_stats, motion="type")
     page("crew-todos-collapsed", "To-dos · collapsed",
-         """With ten items the dock starts collapsed and shows 3 complete · 1 in progress · 6 pending. Zero-count segments are omitted. The header is the trigger; expanding lists every item in source order.""",
-         single(todo_pane(todo_dock(False, summary="3 complete · 1 in progress · 6 pending", note="10 items · collapsed by default. A summary with zero in progress reads 3 complete · 7 pending."))))
+         """with ten items the dock starts collapsed and shows 3 complete · 1 in progress · 6 pending. Zero-count segments are omitted. The header is the trigger; expanding lists every item in source order. Adds Policy Continuous (no turn limit; no stop reason while running) and keeps Last activity 10:43, To-dos summary, Stop U2 and footer turns · completed steps · Cumulative 5,800,000 tokens · Context 51%.""",
+         single(todo_pane(todo_dock(False, summary="3 complete · 1 in progress · 6 pending", note="10 items · collapsed by default. A summary with zero in progress reads 3 complete · 7 pending."), show_policy=True, policy="Continuous", policy_attr="continuous")))
     page("crew-todos-expanded", "To-dos · expanded",
-         """Expanded in source order. Starting a second task at 10:43 updates both active rows and the summary without closing or reopening the dock; a polite live region announces the change. Each row states Complete, In progress or Pending in text, not colour alone.""",
-         single(todo_pane(todo_dock(True, summary="3 complete · 2 in progress · 5 pending", items=todo_items, note="Source order. Second active task started at 10:43: the key handling and the dialog focus trap are both In progress."))))
+         """expanded in source order for a worker paused at the turn budget. Starting a second task at 10:43 updates both active rows and the summary without closing or reopening the dock; a polite live region announces the change. Each row states Complete, In progress or Pending in text, not colour alone. Adds Paused + Stopped · turn budget and Policy Finite · 20 turns (design-ahead read projection); Turns 20 of 20 effective window (turns_used + step_count − 1; pauses at step 21); the current step remains the In progress rows; Continue U2 resets task_turns_used and gives another 20-turn window explicitly (goal stays Active; no automatic replacement attempt); Stop U2 stays available; footer readings retained; projection note visible.""",
+         single(todo_pane(todo_dock(True, summary="3 complete · 2 in progress · 5 pending", items=todo_items, note="Source order. Second active task started at 10:43: the key handling and the dialog focus trap are both In progress. Paused at the turn budget (Stopped · turn budget; effective window 20 of 20, pauses at step 21); the goal stays Active; nothing re-runs automatically."), show_policy=True, policy="Finite · 20 turns", policy_attr="finite", status="Paused · Stopped · turn budget · Attempt 2 · Last activity 10:43", paused_reason="Stopped · turn budget", actions=link("Continue U2", "chat-live", "primary") + link("Stop U2", "crew-direct-stopped")) + """<p class="provider-sub" data-projection="policy-turn-budget-stop-label">Design-ahead read projection: policy, effective turn window and structured stop label are derived for display from the project profile and run fields; SessionWorker/CrewGoal do not persist them today. No new ledger or table; read-only projection.</p>"""))
     page("crew-todos-empty", "To-dos · no items",
          """With no items the dock renders nothing and reserves no space. The composer stays in place when the first item arrives; the shared board and provider steps are never mixed into this list.""",
          single(todo_pane("", composer_extra="""<p class="provider-sub" style="margin:0 0 6px">No to-dos yet. Nothing is reserved above the composer until a list exists.</p>""")))
@@ -1327,38 +1332,76 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
     stats_absent = """<div class="sp-stats" data-session-stats-state="absent" aria-label="Session statistics"><div><small>Completed steps</small><b>Unknown</b><small>not reported for this attempt</small></div><div><small>Cache hit</small><b>Unknown</b><small>not reported for this attempt</small></div><div><small>Tokens/sec</small><b>Unknown</b><small>not reported for this attempt</small></div><div><small>Effective model</small><b>Unknown</b><small>not reported</small></div><div><small>Effort</small><b>Unknown</b><small>not reported</small></div></div>"""
     stats_held = """<div class="sp-stats" data-session-stats-state="held" aria-label="Session statistics"><div><small>Completed steps</small><b>Unknown</b><small>not reported for this attempt</small></div><div><small>Cache hit</small><b>Unknown</b><small>not reported for this attempt</small></div><div><small>Tokens/sec</small><b>Unknown</b><small>not reported for this attempt</small></div><div><small>Effective model</small><b>claude-sonnet-4.5</b><small>resolved for the header</small></div><div><small>Effort</small><b>Medium</b><small>resolved for the header</small></div></div>"""
     prog_present = (
-        """<div class="crew-sp-detail-card" data-session-progress="present" role="note" aria-label="Details for Builder">"""
-        + """<div class="task-meta"><h3>U2 · Builder</h3><span class="pill sm blue">Running</span><span class="chip">Keyboard check · 12 min · attempt 2</span></div>"""
+        """<div class="crew-sp-detail-card" data-session-progress="present" data-execution-policy="finite" role="note" aria-label="Details for Builder">"""
+        + """<div class="task-meta"><h3>U2 · Builder</h3><span class="pill sm blue">Running</span><span class="chip">Keyboard check · 12 min · attempt 2</span><span class="chip">Finite · 20 turns</span></div>"""
+        + """<p class="worker-policy"><b>Policy:</b> Finite · 20 turns <span class="chip">Saved turn limit 20</span> <span class="chip">design-ahead read projection</span></p>"""
+        + """<p><b>Current step:</b> Add the focus trap to the settings dialog</p>"""
         + """<p><b>Last durable progress:</b> Event-log replay fixtures pass; the resume boundary is recorded · recorded 12:05</p>"""
+        + """<p class="worker-readings"><b>Last activity 10:43</b> · <b>Context 51%</b> · <b>Cumulative usage 5,800,000 tokens</b><small>Worker-session readings; never parent or attempt totals. Context and cumulative usage stay Unknown when not reported.</small></p>"""
         + """<div class="task-grid" aria-label="Worker statistics" data-session-stats-state="present"><div><small>Completed steps</small><b>4</b><small>completed steps recorded for this attempt</small></div><div><small>Cache hit</small><b>85.87%</b><small>reads ÷ (uncached + reads + writes)</small></div><div><small>Tokens/sec</small><b>~65 tok/s</b><small>timed output ÷ decode seconds</small></div><div><small>Effective model</small><b>claude-sonnet-4.5</b><small>resolved for this attempt</small></div><div><small>Effort</small><b>Medium</b><small>resolved for this attempt</small></div></div>"""
-        + """<p class="provider-sub">Worker detail after mode/elapsed/attributable usage; existing fields stay: Context 34% · Elapsed 12 min · Permission mode Local · Attributable usage 5,800,000 tokens (this attempt, not parent total). W10 SessionStats exposes steps_completed only — no N of M denominator is shown; Unknown is never 0, 0% or 0 tok/s; parent/other-worker totals are never substituted.</p></div>"""
+        + """<p class="provider-sub">Worker detail after mode/elapsed/attributable usage; existing fields stay: Context 51% (this worker session) · Elapsed 12 min · Permission mode Local · Attributable usage 5,800,000 tokens (this attempt, not parent total). W10 SessionStats exposes steps_completed only — no N of M denominator is shown; Unknown is never 0, 0% or 0 tok/s; parent/other-worker totals are never substituted.</p></div>"""
+    )
+    prog_continuous = (
+        """<div class="crew-sp-detail-card" data-session-progress="present" data-execution-policy="continuous" role="note" aria-label="Details for Builder">"""
+        + """<div class="task-meta"><h3>U2 · Builder</h3><span class="pill sm blue">Running</span><span class="chip">Keyboard check · 12 min · attempt 2</span><span class="chip">Continuous</span></div>"""
+        + """<p class="worker-policy"><b>Policy:</b> Continuous <span class="chip">No turn limit</span> · saved turn limit 20 kept for a switch back to Finite <span class="chip">design-ahead read projection</span></p>"""
+        + """<p><b>Current step:</b> Add the focus trap to the settings dialog</p>"""
+        + """<p><b>Last durable progress:</b> Event-log replay fixtures pass; the resume boundary is recorded · recorded 12:05</p>"""
+        + """<p class="worker-readings"><b>Last activity 10:43</b> · <b>Context 51%</b> · <b>Cumulative usage 5,800,000 tokens</b><small>Worker-session readings; never parent or attempt totals. No stop reason is recorded while running; Stop stays available.</small></p>"""
+        + """<div class="task-grid" aria-label="Worker statistics" data-session-stats-state="present"><div><small>Completed steps</small><b>4</b><small>completed steps recorded for this attempt</small></div><div><small>Cache hit</small><b>85.87%</b><small>reads ÷ (uncached + reads + writes)</small></div><div><small>Tokens/sec</small><b>~65 tok/s</b><small>timed output ÷ decode seconds</small></div><div><small>Effective model</small><b>claude-sonnet-4.5</b><small>resolved for this attempt</small></div><div><small>Effort</small><b>Medium</b><small>resolved for this attempt</small></div></div>"""
+        + """<div class="controls"><button type="button">Stop U2</button></div>"""
+        + """<p class="provider-sub">Continuous work proceeds while steps make progress; the saved turn limit is kept for when this project switches back to Finite and is not used here. No stop reason, turns denominator or replacement attempt is invented while the worker is running; unreported readings stay Unknown.</p></div>"""
+    )
+    prog_stopped = (
+        """<div class="crew-sp-detail-card" data-session-progress="stopped" data-execution-policy="finite" role="note" aria-label="Details for Builder">"""
+        + """<div class="task-meta"><h3>U2 · Builder</h3><span class="pill sm wait">Paused</span><span class="chip">Stopped · turn budget</span><span class="chip">Keyboard check · 12 min · attempt 2</span><span class="chip">Finite · 20 turns</span></div>"""
+        + """<p class="worker-policy"><b>Policy:</b> Finite · 20 turns <span class="chip">design-ahead read projection</span></p>"""
+        + """<p><b>Stop label:</b> Stopped · turn budget · <b>Turns</b> 20 of 20 effective window (turns_used + step_count − 1; pauses at step 21)</p>"""
+        + """<p><b>Current step:</b> Add the focus trap to the settings dialog</p>"""
+        + """<p><b>Last durable progress:</b> 12 of 20 audit rows written · recorded 11:56</p>"""
+        + """<p class="worker-readings"><b>Last activity 10:43</b> · <b>Context 51%</b> · <b>Cumulative usage 5,800,000 tokens</b><small>Worker-session readings retained from the last report; never parent or attempt totals. Continue U2 is offered only when this session is eligible.</small></p>"""
+        + """<div class="task-grid" aria-label="Worker statistics" data-session-stats-state="present"><div><small>Completed steps</small><b>4</b><small>completed steps recorded for this attempt</small></div><div><small>Cache hit</small><b>85.87%</b><small>reads ÷ (uncached + reads + writes)</small></div><div><small>Tokens/sec</small><b>~65 tok/s</b><small>timed output ÷ decode seconds</small></div><div><small>Effective model</small><b>claude-sonnet-4.5</b><small>resolved for this attempt</small></div><div><small>Effort</small><b>Medium</b><small>resolved for this attempt</small></div></div>"""
+        + """<div class="controls"><button type="button" class="primary">Continue U2</button><button type="button">Review changes</button></div>"""
+        + """<p class="provider-sub">No automatic replacement attempt is started. The saved turn limit (20 turns) is preserved; Continue U2 resets this task’s turn window (turns_used) and starts another 20-turn window explicitly; the goal stays Active. The same row uses stop labels: “Stopped · Stopped by you” (after reload not distinguishable without a closed cause), or the Running as Finite fallback state; unreported readings stay Unknown. Design-ahead read projection: policy, turn budget and stop label are derived from the project profile and run fields; SessionWorker/CrewGoal do not persist them today; no new ledger or table.</p></div>"""
     )
     prog_absent = (
-        """<div class="crew-sp-detail-card" data-session-progress="absent" data-session-stats-state="absent" role="note" aria-label="Details for Researcher">"""
-        + """<div class="task-meta"><h3>U4 · Researcher</h3><span class="pill sm wait">Attention</span><span class="chip">attempt 1 · 4 min</span></div>"""
+        """<div class="crew-sp-detail-card" data-session-progress="absent" data-session-stats-state="absent" data-execution-policy="finite" role="note" aria-label="Details for Researcher">"""
+        + """<div class="task-meta"><h3>U4 · Researcher</h3><span class="pill sm wait">Attention</span><span class="chip">attempt 1 · 4 min</span><span class="chip">Finite · 20 turns</span></div>"""
+        + """<p class="worker-policy"><b>Policy:</b> Finite · 20 turns</p>"""
+        + """<p><b>Current step:</b> Unknown <span class="chip">not reported</span> · <b>Last activity:</b> Unknown</p>"""
         + """<p><b>Last durable progress:</b> Unknown</p><p class="provider-sub">No durable progress was recorded for this attempt; nothing is inferred.</p>"""
+        + """<p class="worker-readings"><b>Context Unknown</b> · <b>Cumulative usage Unknown</b><small>No context occupancy or cumulative usage was reported for this attempt; nothing is inferred and 0 is never substituted.</small></p>"""
         + """<div class="task-grid" aria-label="Worker statistics"><div><small>Completed steps</small><b>Unknown</b><small>not reported for this attempt</small></div><div><small>Cache hit</small><b>Unknown</b><small>not reported for this attempt</small></div><div><small>Tokens/sec</small><b>Unknown</b><small>not reported for this attempt</small></div><div><small>Effective model</small><b>Unknown</b><small>not reported</small></div><div><small>Effort</small><b>Unknown</b><small>not reported</small></div></div>"""
-        + """<p class="provider-sub">All five stats Unknown; details read not reported for this attempt (usage) or not reported (selection); session block Unknown; never 0, 0% or 0 tok/s; no time/summary invented; recorded values elsewhere are not borrowed.</p></div>"""
+        + """<p class="provider-sub">All five stats Unknown; details read not reported for this attempt (usage) or not reported (selection); session block Unknown; never 0, 0% or 0 tok/s; no time/summary invented; recorded values elsewhere are not borrowed. Current step, Context and Cumulative usage are also Unknown, never 0.</p></div>"""
     )
     prog_held = (
-        """<div class="crew-sp-detail-card" data-session-progress="held" data-session-stats-state="held" role="note" aria-label="Details for Builder">"""
-        + """<div class="task-meta"><h3>U2 · Builder</h3><span class="pill sm wait">Held · needs person</span><span class="chip">t-interrupted · attempt 2</span></div>"""
+        """<div class="crew-sp-detail-card" data-session-progress="held" data-session-stats-state="held" data-execution-policy="finite" role="note" aria-label="Details for Builder">"""
+        + """<div class="task-meta"><h3>U2 · Builder</h3><span class="pill sm wait">Held · needs person</span><span class="chip">t-interrupted · attempt 2</span><span class="chip">Finite · 20 turns</span></div>"""
+        + """<p class="worker-policy"><b>Policy:</b> Finite · 20 turns</p>"""
+        + """<p><b>Held reason:</b> Restart interrupted <span class="chip">restart_interrupted</span> · Automatic resume paused; a person must resume.</p>"""
         + """<p><b>Last durable progress:</b> 12 of 20 audit rows written · recorded 11:56</p>"""
+        + """<p class="worker-readings"><b>Current step:</b> Add the focus trap to the settings dialog · <b>Last activity 11:56</b> · <b>Context Unknown</b> · <b>Cumulative usage Unknown</b><small>Context and cumulative usage were not reported for this attempt; nothing is inferred. Paused for owner (paused_for_owner) and Retry exhausted (retry_exhausted) use the same precise reason row.</small></p>"""
         + """<div class="task-grid" aria-label="Worker statistics"><div><small>Completed steps</small><b>Unknown</b><small>not reported for this attempt</small></div><div><small>Cache hit</small><b>Unknown</b><small>not reported for this attempt</small></div><div><small>Tokens/sec</small><b>Unknown</b><small>not reported for this attempt</small></div><div><small>Effective model</small><b>claude-sonnet-4.5</b><small>resolved for the header</small></div><div><small>Effort</small><b>Medium</b><small>resolved for the header</small></div></div>"""
-        + """<p class="provider-sub">Recovery row: last durable progress: 12 of 20 audit rows written. Stats Unknown; header Effective model claude-sonnet-4.5 / Effort Medium with usage Unknown. Crash-loop copy unchanged; durable progress comes only from the resume/hold audit row.</p></div>"""
+        + """<p class="provider-sub">Recovery row: last durable progress: 12 of 20 audit rows written. Stats Unknown; header Effective model claude-sonnet-4.5 / Effort Medium with usage Unknown. Crash-loop copy unchanged; durable progress comes only from the resume/hold audit row. Held reason is a closed code; no automatic replacement attempt is started.</p></div>"""
     )
     page("crew-session-progress", "Session progress and stats · present",
-        """Round 21 S10/S4 aligned to W9/W10 landed labels (feat/session-progress-ui abc79fc9a+c5ed0f630 on W10 dcaeae6f1): selected-thread Session stats block at top of SessionPanel (five bars: Completed steps 4, Cache hit 85.87%, Tokens/sec ~65 tok/s, Effective model claude-sonnet-4.5, Effort Medium); worker detail .crew-sp-detail-card[data-session-progress=present] role=note aria-label=Details for Builder, stats group aria-label=Worker statistics; Last durable progress: Event-log replay fixtures pass; the resume boundary is recorded · recorded 12:05. Completed steps is a completed count only (W10 has no steps_total; no N of M); measured_zero shows 0 only for Completed steps; no Turns bar. No Turns bar; no N of M for steps (W10 steps_completed only); no new section heading other than Session stats; existing Context/Elapsed/Permission mode/Attributable usage kept; cumulative vs attempt distinct. data-session-progress=present, data-session-stats-state=present. W9 after-21 captures confirmed: present recorded 12:05; 11 frames x 3 themes, 0 failed.""",
-        chat("chat-live") + panel_scrolled([("Session stats", "", stats_present), ("Workers", "2", sp_row("blue", "U2 · Builder", "Working · Keyboard check · 12 min", """<span class="blue">Running</span>""", True) + prog_present + sp_row("", "U4 · Researcher", "Waiting for U2 · 4 min", "Waiting") + prog_absent)], sub="Remember notifications · Atlas / main", foot="Session stats at panel top; worker detail after mode/elapsed/attributable usage. Present t-done; absent t-approval."))
+        """Round 21 S10/S4 aligned to W9/W10 landed labels (feat/session-progress-ui abc79fc9a+c5ed0f630 on W10 dcaeae6f1): selected-thread Session stats block at top of SessionPanel (five bars: Completed steps 4, Cache hit 85.87%, Tokens/sec ~65 tok/s, Effective model claude-sonnet-4.5, Effort Medium); worker detail .crew-sp-detail-card[data-session-progress=present] role=note aria-label=Details for Builder, stats group aria-label=Worker statistics; Last durable progress: Event-log replay fixtures pass; the resume boundary is recorded · recorded 12:05. Completed steps is a completed count only (W10 has no steps_total; no N of M); measured_zero shows 0 only for Completed steps; no Turns bar. No Turns bar; no N of M for steps (W10 steps_completed only); no new section heading other than Session stats; existing Context/Elapsed/Permission mode/Attributable usage kept; cumulative vs attempt distinct. data-session-progress=present, data-session-stats-state=present. W9 after-21 captures confirmed: present recorded 12:05; 11 frames x 3 themes, 0 failed. Pass 642 adds Policy (Finite · 20 turns; design-ahead read projection), Current step, Last activity, explicit Context 51% and Cumulative usage 5,800,000 tokens worker-session readings; values stay Unknown when unreported and are never parent/attempt totals; SessionWorker/CrewGoal do not persist policy/turn-budget/closed-cause fields today.""",
+        chat("chat-live") + panel_scrolled([("Session stats", "", stats_present), ("Workers", "2", sp_row("blue", "U2 · Builder", "Working · Keyboard check · 12 min · Finite · 20 turns", """<span class="blue">Running</span>""", True) + prog_present + sp_row("", "U4 · Researcher", "Waiting for U2 · 4 min", "Waiting") + prog_absent)], sub="Remember notifications · Atlas / main", foot="Session stats at panel top; worker detail after mode/elapsed/attributable usage. Present t-done; absent t-approval. Policy, Current step, Context and Cumulative usage are worker-session readings; no stop reason while running."))
+    page("crew-session-progress-continuous", "Session progress and stats · continuous running",
+        """Design-ahead (Order 2 execution policy + Order 5 status): selected-thread Session stats and worker detail for a running Continuous worker. Policy: Continuous (no turn limit; saved turn limit 20 kept for a switch back to Finite); Current step from the worker plan (Add the focus trap to the settings dialog); Last activity 10:43; Context 51%; Cumulative usage 5,800,000 tokens (worker-session readings, never parent/attempt totals); stats grid retained; Stop U2 available; no stop reason while running; Unknown when a reading is absent. No Turns denominator or automatic replacement attempt is invented. Copy agrees with crew-settings-execution-continuous; Light/Dark/Dim; capture pending.""",
+        chat("chat-live").replace("Updating settings · 2 working", "Running continuously · 2 working") + panel_scrolled([("Session stats", "", stats_present), ("Workers", "1", sp_row("blue", "U2 · Builder", "Working · Keyboard check · 12 min · Continuous", """<span class="blue">Running</span>""", True) + prog_continuous)], sub="Remember notifications · Atlas / main", foot="Continuous: work proceeds while steps make progress; Stop stays available; no stop reason is recorded while running; saved turn limit is kept for Finite and not used here."))
+    page("crew-session-progress-stopped", "Session progress and stats · stopped",
+        """Design-ahead (Order 1/2 limits + Order 5 status): worker/task pause at the turn budget; the goal stays Active. Paused + Stopped · turn budget; Policy Finite · 20 turns (design-ahead read projection); Turns 20 of 20 effective window (turns_used + step_count − 1; pauses at step 21); Current step Add the focus trap to the settings dialog; Last durable progress 12 of 20 audit rows written · recorded 11:56; Last activity 10:43; Context 51%; Cumulative usage 5,800,000 tokens retained; Continue U2 resets task_turns_used and is offered only when the session is eligible; Review changes; no automatic replacement attempt; saved turn limit preserved. Stop labels: Stopped · Stopped by you (after reload not distinguishable without a closed cause) and Running as Finite fallback; unknown readings stay Unknown. Policy/turn-budget/stop-label are design-ahead read projections; no new ledger/table. Light/Dark/Dim; capture pending.""",
+        chat("chat-live").replace("Updating settings · 2 working", "Paused · Builder paused at the turn budget · goal stays Active") + panel_scrolled([("Session stats", "", stats_present), ("Workers", "1", sp_row("wait", "U2 · Builder", "Paused · Stopped · turn budget · Finite · 20 turns", """<span class="wait">Paused</span>""", True) + prog_stopped)], sub="Remember notifications · Atlas / main", foot="Paused at the turn budget; Continue U2 resets this task’s turn window and is explicit and only when eligible; goal stays Active; no automatic replacement attempt; Policy/turn-budget/stop label are design-ahead read projections; Context/Cumulative remain Unknown when unreported."))
     page("crew-session-progress-held", "Session progress and stats · held",
-        """Round 21 S10/S4 held state (crew-crash-loop t-interrupted): Last durable progress: 12 of 20 audit rows written · recorded 11:56; Recovery row last durable progress: 12 of 20 audit rows written; worker stats Unknown; header Session stats Effective model claude-sonnet-4.5 / Effort Medium with usage Unknown; data-session-progress=held, data-session-stats-state=held; crash-loop copy unchanged. W9 after-21 captures confirmed: present recorded 12:05 / held recorded 11:56; 11 frames x 3 themes, 0 failed.""",
-        chat("chat-live") + panel_scrolled([("Session stats", "", stats_held), ("Workers", "1", sp_row("wait", "U2 · Builder", "Needs person · automatic resume paused", """<span class="wait">Needsperson</span>""", True) + prog_held)], sub="Remember notifications · Atlas / main", foot="Held: progress from the hold audit row; usage/steps/cache/speed Unknown; header resolved model/effort only."))
+        """Round 21 S10/S4 held state (crew-crash-loop t-interrupted) with Policy Finite · 20 turns and Held reason Restart interrupted (restart_interrupted); automatic resume paused, a person must resume; Paused for owner (paused_for_owner) and Retry exhausted (retry_exhausted) use the same precise reason row. Last durable progress: 12 of 20 audit rows written · recorded 11:56; Recovery row last durable progress: 12 of 20 audit rows written; worker stats Unknown; header Session stats Effective model claude-sonnet-4.5 / Effort Medium with usage Unknown; Current step, Context and Cumulative usage shown/Unknown; data-session-progress=held, data-session-stats-state=held; crash-loop copy unchanged. W9 after-21 captures confirmed: present recorded 12:05 / held recorded 11:56; 11 frames x 3 themes, 0 failed.""",
+        chat("chat-live").replace("Updating settings · 2 working", "Held · Builder needs person") + panel_scrolled([("Session stats", "", stats_held), ("Workers", "1", sp_row("wait", "U2 · Builder", "Needs person · automatic resume paused · restart_interrupted", """<span class="wait">Needsperson</span>""", True) + prog_held)], sub="Remember notifications · Atlas / main", foot="Held: progress from the hold audit row; usage/steps/cache/speed Unknown; header resolved model/effort only. Held reason and recovery closed codes are precise; no automatic resume or replacement attempt."))
     page("crew-session-progress-absent", "Session progress and stats · absent / Unknown",
-        """Round 21 S10/S4 absent state (crew t-approval): worker detail Last durable progress: Unknown + No durable progress was recorded for this attempt; nothing is inferred.; all five stats Unknown, details not reported for this attempt (usage) / not reported (selection); Session stats block Unknown; data-session-progress=absent, data-session-stats-state=absent; never 0/0%/0 tok/s; no time/summary invented; no parent/other-worker substitution. Record with no report: N attempts recorded; no report yet (e.g. 2 attempts recorded; no report yet) — no summary/time invented. measured_zero shows 0 only for Completed steps; other stats stay Unknown. W9 after-21 captures confirmed: present recorded 12:05 / held recorded 11:56; 11 frames x 3 themes, 0 failed.""",
-        chat("chat-live") + panel_scrolled([("Session stats", "", stats_absent), ("Workers", "2", sp_row("wait", "U4 · Researcher", "Needs permission to read fixtures/keyboard.json · 4 min", """<span class="wait">Attention</span>""", True) + prog_absent + sp_row("blue", "U2 · Builder", "Working · Keyboard check · 12 min", """<span class="blue">Running</span>"""))], sub="Remember notifications · Atlas / main", foot="Absent t-approval: session block and worker stats all Unknown; nothing inferred; no zero substitution. Record with no report: 2 attempts recorded; no report yet; no summary or time is invented. measured_zero shows 0 only for Completed steps (0); Cache hit, Tokens/sec, Effective model and Effort remain Unknown, and the details read not reported for this attempt / not reported."))
+        """Round 21 S10/S4 absent state (crew t-approval) with Policy Finite · 20 turns; Current step Unknown, Last activity Unknown, Context Unknown, Cumulative usage Unknown; worker detail Last durable progress: Unknown + No durable progress was recorded for this attempt; nothing is inferred.; all five stats Unknown, details not reported for this attempt (usage) / not reported (selection); Session stats block Unknown; data-session-progress=absent, data-session-stats-state=absent; never 0/0%/0 tok/s; no time/summary invented; no parent/other-worker substitution. Record with no report: N attempts recorded; no report yet (e.g. 2 attempts recorded; no report yet) — no summary/time invented. measured_zero shows 0 only for Completed steps; other stats stay Unknown. W9 after-21 captures confirmed: present recorded 12:05 / held recorded 11:56; 11 frames x 3 themes, 0 failed.""",
+        chat("chat-live") + panel_scrolled([("Session stats", "", stats_absent), ("Workers", "2", sp_row("wait", "U4 · Researcher", "Needs permission to read fixtures/keyboard.json · 4 min", """<span class="wait">Attention</span>""", True) + prog_absent + sp_row("blue", "U2 · Builder", "Working · Keyboard check · 12 min", """<span class="blue">Running</span>"""))], sub="Remember notifications · Atlas / main", foot="Absent t-approval: session block and worker stats all Unknown; Current step, Context and Cumulative usage Unknown too; nothing inferred; no zero substitution. Record with no report: 2 attempts recorded; no report yet; no summary or time is invented. measured_zero shows 0 only for Completed steps (0); Cache hit, Tokens/sec, Effective model and Effort remain Unknown, and the details read not reported for this attempt / not reported."))
     page("crew-session-progress-narrow", "Session progress and stats · narrow",
-        """Narrow 420 px S10/S4: selected-thread Session stats wraps to two columns; worker detail progress line and five stats wrap to two columns; no sideways scroll; focus/scroll to worker detail; no Turns; reduced motion unchanged. data-session-progress=present. W9 after-21 narrow capture pending.""",
-        NAV() + """<div class="crew-workspace">""" + session_panel("""<dl class="sp-env"><dt>Execution host</dt><dd>Local service · this Mac</dd><dt>Runtime</dt><dd>DeepSeek Harness 0.3.0-rc.2</dd></dl>""", [("Session stats", "", stats_present), ("Workers", "1", sp_row("blue", "U2 · Builder", "Working · Keyboard check · 12 min", """<span class="blue">Running</span>""", True) + prog_present)], note="Narrow: Session stats and worker statistics wrap to two columns; no sideways scroll; existing Context/Elapsed/Permission mode kept.") + """</div>""", narrow=True)
+        """Narrow 420 px S10/S4: selected-thread Session stats wraps to two columns; worker detail policy line, Current step, Last durable progress, Last activity/Context/Cumulative readings and five stats wrap to two columns; no sideways scroll; focus/scroll to worker detail; no Turns; reduced motion unchanged. data-session-progress=present; Policy Finite · 20 turns; Current step Add the focus trap to the settings dialog; Context 51%; Cumulative usage 5,800,000 tokens. W9 after-21 narrow capture pending.""",
+        NAV() + """<div class="crew-workspace">""" + session_panel("""<dl class="sp-env"><dt>Execution host</dt><dd>Local service · this Mac</dd><dt>Runtime</dt><dd>DeepSeek Harness 0.3.0-rc.2</dd></dl>""", [("Session stats", "", stats_present), ("Workers", "1", sp_row("blue", "U2 · Builder", "Working · Keyboard check · 12 min · Finite · 20 turns", """<span class="blue">Running</span>""", True) + prog_present)], note="Narrow: Session stats and worker statistics wrap to two columns; Policy, Current step, Last activity, Context and Cumulative usage wrap without sideways scroll; no stop reason while running; existing Context/Elapsed/Permission mode kept.") + """</div>""", narrow=True)
 
     # ---------------------------------------------------------------- Pass 631 Round-22: composer controls (main #3521 voice + #3531 Team/Solo)
     CC_MIC = """<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>"""
@@ -1671,14 +1714,17 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
 
     # S10 — measured_zero
     prog_zero = (
-        """<div class="crew-sp-detail-card" data-session-progress="present" data-session-stats-state="measured_zero" role="note" aria-label="Details for Builder">"""
-        + """<div class="task-meta"><h3>U2 · Builder</h3><span class="pill sm wait">Not started</span><span class="chip">attempt 1</span></div>"""
+        """<div class="crew-sp-detail-card" data-session-progress="present" data-session-stats-state="measured_zero" data-execution-policy="finite" role="note" aria-label="Details for Builder">"""
+        + """<div class="task-meta"><h3>U2 · Builder</h3><span class="pill sm wait">Not started</span><span class="chip">attempt 1</span><span class="chip">Finite · 20 turns</span></div>"""
+        + """<p class="worker-policy"><b>Policy:</b> Finite · 20 turns</p>"""
+        + """<p><b>Current step:</b> Unknown <span class="chip">not reported</span> · <b>Last activity:</b> Unknown</p>"""
         + """<p><b>Last durable progress:</b> Unknown</p><p class="provider-sub">No durable progress was recorded for this attempt; nothing is inferred.</p>"""
+        + """<p class="worker-readings"><b>Context Unknown</b> · <b>Cumulative usage Unknown</b><small>No context occupancy or cumulative usage was reported for this attempt; measured_zero covers Completed steps only, never Context or Cumulative usage.</small></p>"""
         + """<div class="task-grid" aria-label="Worker statistics" data-session-stats-state="measured_zero"><div><small>Completed steps</small><b>0</b><small>measured zero for Completed steps</small></div><div><small>Cache hit</small><b>Unknown</b><small>not reported for this attempt</small></div><div><small>Tokens/sec</small><b>Unknown</b><small>not reported for this attempt</small></div><div><small>Effective model</small><b>Unknown</b><small>not reported</small></div><div><small>Effort</small><b>Unknown</b><small>not reported</small></div></div>"""
         + """<p class="provider-sub">measured_zero: a recorded zero session — Completed steps shows a real 0 (strip: Session 0 tokens · not started); usage is Unknown, so Cache hit, Tokens/sec, Effective model and Effort stay Unknown (never 0/0%/0 tok/s). Usage-session copy: No call has run in this session yet: a measured zero, not missing data. Session stats block and worker grid both carry data-session-stats-state=measured_zero. Source-derived from sessionProgress.ts/sessionStatsRows + SessionPanel.tsx; Light/Dark/Dim; capture pending.</p></div>"""
     )
     crew_page("crew-session-progress-zero", "Session progress · measured zero",
-        """Round-23 Pass 632: S10 measured_zero (Completed steps 0 + usage Unknown) — recorded zero session: worker detail Last durable progress: Unknown + No durable progress was recorded for this attempt; nothing is inferred.; Completed steps 0 (the only measured zero); Cache hit, Tokens/sec, Effective model and Effort Unknown with not reported for this attempt / not reported; session stats state measured_zero; strip reading Session 0 tokens · not started; never 0 for the other bars. data-session-stats-state=measured_zero. Source-derived from main 1b19e8e4c (sessionStatsRows: zero only for counts; ContextUsageStrip measured_zero); Light/Dark/Dim; capture pending.""",
+        """Round-23 Pass 632: S10 measured_zero (Completed steps 0 + usage Unknown) — recorded zero session: worker detail Last durable progress: Unknown + No durable progress was recorded for this attempt; nothing is inferred.; Completed steps 0 (the only measured zero); Cache hit, Tokens/sec, Effective model and Effort Unknown with not reported for this attempt / not reported; session stats state measured_zero; strip reading Session 0 tokens · not started; never 0 for the other bars. data-session-stats-state=measured_zero. Source-derived from main 1b19e8e4c (sessionStatsRows: zero only for counts; ContextUsageStrip measured_zero); Light/Dark/Dim; capture pending. Pass 642 adds Policy Finite · 20 turns, Current step Unknown, Context Unknown and Cumulative usage Unknown; only Completed steps is a measured zero.""",
         """<div class="callout"><b>measured_zero is not an all-zero row</b><p>A recorded zero session shows Completed steps 0; usage was not reported, so Cache hit, Tokens/sec, Effective model and Effort read Unknown. The session strip says Session 0 tokens · not started. An absent/unknown row (crew-session-progress-absent) still shows Unknown for all five bars.</p></div>"""
         + """<div class="cc-cards">""" + prog_zero + """</div>""")
 
@@ -2502,12 +2548,22 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         """Team setup with an unmatched legacy effort: Chief of Staff keeps “Extra high” as needs-choice on sonnet-4.6, the effort control reads “Choose effort” with the “Choose effort/model” status, and the live offered ids are Low, Medium, High, Max and Ultracode (no Extra high). Clicking Save is blocked with the inline alert “Choose effort/model for Chief of Staff before saving.”; no profile or v2 record is saved until a choice is made. A disappeared model shows “Provider default” + the same status and blocks the same way. Light, Dark and Dim.""",
         setup_choice)
 
+    def execution_global_block():
+        return (
+            """<section class="team-card execution-card" aria-label="Execution policy and wake limit">"""
+            """<div class="team-card-head"><h3>Execution policy &amp; wake limit</h3><span class="grow"></span><span class="pill muted">Set per project</span></div>"""
+            """<p class="execution-lead">Execution policy and Chief wake ceiling are saved for each project, not in the global defaults. Select a project under “Applying settings for” to choose Finite or Continuous and set its wake ceiling.</p>"""
+            """<p class="execution-note">New projects start Finite with a 20-wake ceiling. Existing projects keep their saved policy and turn limit.</p>"""
+            """</section>"""
+        )
+
     settings_choice = (
         chat_nav(True, destination="crew-team", selected="crew-team")
         + """<div class="workarea"><div class="team-bar"><span class="sub">Crew</span><span class="sep">/</span><strong>Crew settings</strong><span class="grow"></span>""" + link("Back to Crew", "crew-team") + """</div>"""
         + """<div class="team-setup-scroll"><div class="team-setup">"""
         + """<p class="settings-sub">Set default team roles and behavior for new threads, or customize individual projects.</p>"""
         + """<div class="settings-scope"><span>Applying settings for</span><span class="value">All projects</span><span class="pill good">Applies to projects using global defaults</span><span class="grow"></span><span>Choose a specific project to edit a per-project override</span></div>"""
+        + execution_global_block()
         + """<div class="settings-lines"><div class="settings-line"><div><b>Default mode for new threads</b><small>New threads start with Crew or a single model. Existing threads keep their current mode.</small></div><span class="value">Chief of Staff (Team)</span></div>"""
         + """<div class="settings-line"><div><b>Auto-setup new projects</b><small>Let Chief of Staff detect installed providers and propose a team when a project isn’t set up yet.</small></div><span class="value">On</span></div>"""
         + """<div class="settings-line"><div><b>Bot face animations</b><small>Always respects your system Reduced Motion setting.</small></div><span class="value">Subtle</span></div></div>"""
@@ -2516,11 +2572,11 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         + """</div>"""
         + """<div class="callout"><b>Chief’s default-roster selection</b><p>The default roster edits the global scope through the default-roster selection routes (<code>GET/PUT/DELETE /api/crew/settings/default-roster/bots/{bot_id}/selection</code>). Chief of Staff keeps its legacy “Extra high” as needs-choice: the effort control reads “Choose effort” with “Choose effort/model”, and the live offered ids are Provider default, Low, Medium, High, Max and Ultracode. Choosing one immediately writes a v2 record and clears the status; a refusal (for example an unoffered effort) shows the service message instead of dropping the value; a model or provider change clears the stale view. A project override uses the project selection routes instead.</p></div>"""
         + choice_callout
-        + """<div class="controls">""" + link("Team setup needs-choice", "crew-setup-needs-choice", "primary") + link("Crew setup readiness", "crew-setup-readiness") + """</div>"""
+        + """<div class="controls">""" + link("Execution policy examples", "crew-settings-execution-finite") + link("Team setup needs-choice", "crew-setup-needs-choice", "primary") + link("Crew setup readiness", "crew-setup-readiness") + """</div>"""
         + """</div></div></div>"""
     )
     add("Crew", "crew-settings-needs-choice", "Crew settings · Default roster needs-choice",
-        """Crew settings with global scope: “Applying settings for All projects”, badge “Applies to projects using global defaults”, and the Default team template. Chief of Staff’s default-roster row shows the same needs-choice state — “Choose effort” + “Choose effort/model” status and legacy “Extra high” not offered; live offered ids are Provider default, Low, Medium, High, Max and Ultracode. Choosing a live effort immediately PUTs a v2 global default-roster record and clears the status; an unoffered value is refused with the service message instead of being dropped; a project override uses the project routes. Light, Dark and Dim.""",
+        """Crew settings with global scope: “Applying settings for All projects”, badge “Applies to projects using global defaults”, and the Default team template. Chief of Staff’s default-roster row shows the same needs-choice state — “Choose effort” + “Choose effort/model” status and legacy “Extra high” not offered; live offered ids are Provider default, Low, Medium, High, Max and Ultracode. Choosing a live effort immediately PUTs a v2 global default-roster record and clears the status; an unoffered value is refused with the service message instead of being dropped; a project override uses the project routes. Pass 640 adds the Execution policy &amp; wake limit block (set per project) above the template; no effort-column layout change. Light, Dark and Dim.""",
         settings_choice)
 
     unsupported_callout = (
@@ -2546,14 +2602,397 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         + """<div class="team-setup-scroll"><div class="team-setup">"""
         + """<p class="settings-sub">Set default team roles and behavior for new threads, or customize individual projects.</p>"""
         + """<div class="settings-scope"><span>Applying settings for</span><span class="value">All projects</span><span class="pill good">Applies to projects using global defaults</span><span class="grow"></span><span>Choose a specific project to edit a per-project override</span></div>"""
+        + execution_global_block()
         + """<div class="team-card"><div class="team-card-head"><h3>Default team template</h3><span class="grow"></span><small class="provider-sub" style="margin:0">Global default roster · applies to projects using global defaults</small></div>"""
         + crew_choice_table(with_responsibility=False, mode="unsupported")
         + """</div>""" + unsupported_callout
-        + """<div class="controls">""" + link("Crew setup unsupported", "crew-setup-unsupported", "primary") + link("Crew settings needs-choice", "crew-settings-needs-choice") + """</div></div></div></div>"""
+        + """<div class="controls">""" + link("Execution policy examples", "crew-settings-execution-finite") + link("Crew setup unsupported", "crew-setup-unsupported", "primary") + link("Crew settings needs-choice", "crew-settings-needs-choice") + """</div></div></div></div>"""
     )
     add("Crew", "crew-settings-unsupported", "Crew settings · Saved effort not offered",
-        """Round-22 W2 legacy-selection retirement (Settings › Crew Default team template, effort column only): saved effort not offered shows “Extra high (unsupported)”; option order “Provider default” then “Extra high (unsupported)”; empty option “Provider default” (was legacy “Default”); live advertised labels replace static six-label list where v2/live ids exist; compatibility fallback only when neither exists. No layout/header/column change; Crew settings still PUTs v2 immediately on effort pick (no copy). W2 branch not committed at build time; align/capture when hash lands.""",
+        """Round-22 W2 legacy-selection retirement (Settings › Crew Default team template, effort column only): saved effort not offered shows “Extra high (unsupported)”; option order “Provider default” then “Extra high (unsupported)”; empty option “Provider default” (was legacy “Default”); live advertised labels replace static six-label list where v2/live ids exist; compatibility fallback only when neither exists. No layout/header/column change; Crew settings still PUTs v2 immediately on effort pick (no copy). W2 branch not committed at build time; align/capture when hash lands. Pass 640 adds the Execution policy &amp; wake limit block (set per project) above the template; no effort-column layout change.""",
         settings_unsupported)
+
+    # ---------------------------------------------------------------- Pass 640: execution policy and Chief wake ceiling
+    def policy_choice(value, label, desc, selected=False, disabled=False):
+        cls = "policy-choice" + (" is-selected" if selected else "") + (" is-disabled" if disabled else "")
+        attrs = (" checked" if selected else "") + (" disabled" if disabled else "")
+        return (
+            """<label class="%S%"><input type="radio" name="execution-policy" value="%V%"%A%>"""
+            """<span><b>%L%</b><small>%D%</small></span></label>"""
+        ).replace("%S%", cls).replace("%V%", value).replace("%A%", attrs).replace("%L%", label).replace("%D%", desc)
+
+    def wake_control(legacy=False):
+        badge = """ <span class="pill wait">Kept from saved turn limit</span>""" if legacy else ""
+        return (
+            """<span class="policy-control" role="group" aria-label="Chief wake ceiling">"""
+            """<button type="button" aria-label="Decrease Chief wake ceiling">−</button>"""
+            """<b>20</b><button type="button" aria-label="Increase Chief wake ceiling">+</button>"""
+            """<span>wakes</span></span>""" + badge
+        )
+
+    def execution_card(state):
+        finite_desc = "Pause and ask you before a bot runs past its turn limit."
+        continuous_desc = "Keep working past the turn limit while steps make progress. Continuous work can incur charges until you stop it or a provider or budget limit stops it."
+        legacy = state == "legacy"
+        if state == "unknown":
+            badge = """<span class="pill bad">Policy not supported · read-only</span>"""
+            lead = "This project’s saved execution policy is newer than this build. The policy controls are read-only; the saved policy is kept and other settings still save."
+            choices = (
+                """<div class="policy-choices" role="radiogroup" aria-label="Execution policy" aria-disabled="true">"""
+                + policy_choice("finite", "Finite", finite_desc, False, True)
+                + policy_choice("continuous", "Continuous", continuous_desc, False, True)
+                + """</div><div class="policy-readout"><span>Saved policy</span><b>Version 2 · mode not supported</b></div>"""
+            )
+            callout = (
+                """<div class="callout alert" role="alert"><b>This project uses execution policy version 2, which this build doesn’t support.</b>"""
+                """<p>Running as Finite for safety. The saved policy is kept, and other settings still save; the saved policy is not sent when you change other settings. Update Orbyn to change this project’s execution policy.</p></div>"""
+            )
+            wake_desc = "How many automatic Chief-of-Staff wakes in a row are allowed before it pauses and asks you. Separate from the turn limit."
+            turn_desc = "Saved turn limit. The fail-safe Finite run uses it."
+            note = "No silent downgrade: there is no switch to Finite here; the saved version 2 policy stays stored."
+        elif state == "legacy":
+            badge = """<span class="pill muted">Existing project · legacy limits</span>"""
+            lead = "This project has no saved execution policy or separate wake ceiling. It stays Finite with its saved turn limit."
+            choices = (
+                """<div class="policy-choices" role="radiogroup" aria-label="Execution policy">"""
+                + policy_choice("finite", "Finite", finite_desc, True)
+                + policy_choice("continuous", "Continuous", continuous_desc)
+                + """</div>"""
+            )
+            callout = (
+                """<div class="callout" role="note"><b>Existing limits are kept</b>"""
+                """<p>Your saved turn limit is the effective wake ceiling until you save. Saving pins the wake ceiling separately; later turn-limit changes won’t move it.</p></div>"""
+            )
+            wake_desc = "Kept from your saved 20-turn limit. Saving sets a separate ceiling; later turn-limit changes won’t move it."
+            turn_desc = "Saved turn limit; the existing value is kept."
+            note = "Existing projects without a saved policy stay Finite. Nothing is raised or rewritten silently."
+        elif state == "continuous":
+            badge = """<span class="pill wait">Continuous · saved for Atlas</span>"""
+            lead = "Bots keep working while steps make progress, past the saved turn limit, until you stop them or a provider, budget or permission limit stops them."
+            choices = (
+                """<div class="policy-choices" role="radiogroup" aria-label="Execution policy">"""
+                + policy_choice("finite", "Finite", finite_desc)
+                + policy_choice("continuous", "Continuous", continuous_desc, True)
+                + """</div>"""
+            )
+            callout = (
+                """<div class="callout warn" role="status"><b>Continuous can incur charges</b>"""
+                """<p>Bots keep working past the saved turn limit while steps make progress. Continuous can keep running until you stop it or a provider, budget or permission limit stops it. Stop always ends the active run; recorded changes, checks and receipts are kept.</p></div>"""
+            )
+            wake_desc = "How many automatic Chief-of-Staff wakes in a row are allowed before it pauses and asks you. Still applies while Continuous."
+            turn_desc = "Saved for when this project switches back to Finite. Not used while Continuous."
+            note = "Continuous is saved for Atlas only. New projects still start Finite; existing projects keep their saved policy."
+        else:
+            badge = """<span class="pill good">Finite · default</span>"""
+            lead = "Choose whether bots stop at the turn limit or may keep working while steps make progress. Continuous is an explicit choice for one project and can incur charges."
+            choices = (
+                """<div class="policy-choices" role="radiogroup" aria-label="Execution policy">"""
+                + policy_choice("finite", "Finite", finite_desc, True)
+                + policy_choice("continuous", "Continuous", continuous_desc)
+                + """</div>"""
+            )
+            callout = """<p class="execution-note"><b>Finite is the default.</b> New projects start Finite with a 20-wake ceiling. Existing projects keep their saved policy and turn limit.</p>"""
+            wake_desc = "How many automatic Chief-of-Staff wakes in a row are allowed before it pauses and asks you. Separate from the turn limit."
+            turn_desc = "Pause and ask you before a bot runs past this limit. Used while Finite."
+            note = "Execution policy and wake ceiling are saved for Atlas. Other projects keep their own; global defaults don’t set them."
+        return (
+            """<section class="team-card execution-card" aria-label="Execution policy and wake limit">"""
+            """<div class="team-card-head"><h3>Execution policy &amp; wake limit</h3><span class="grow"></span>""" + badge + """</div>"""
+            """<p class="execution-lead">""" + lead + """</p>"""
+            + choices + callout
+            + """<div class="settings-lines execution-lines">"""
+            """<div class="settings-line"><div><b>Chief wake ceiling</b><small>""" + wake_desc + """</small></div><div class="policy-field">""" + wake_control(legacy) + """</div></div>"""
+            """<div class="settings-line"><div><b>Turn limit per task</b><small>""" + turn_desc + """</small></div><span class="value">20 turns</span></div>"""
+            """</div>"""
+            """<p class="execution-note">""" + note + """</p>"""
+            """</section>"""
+        )
+
+    def advanced_card():
+        return (
+            """<div class="team-card advanced-card"><div class="team-card-head"><h3>Advanced</h3><span class="grow"></span>"""
+            """<small class="provider-sub" style="margin:0">Concurrency, worktree cleanup, and delegation depth</small></div>"""
+            """<div class="settings-lines settings-in-card">"""
+            """<div class="settings-line"><div><b>Max parallel bots</b><small>How many bots can work at the same time in one repository.</small></div><span class="value">3</span></div>"""
+            """<div class="settings-line"><div><b>Clean up bot worktrees</b><small>Remove temporary worktree folders automatically after work finishes.</small></div><span class="value">On complete</span></div>"""
+            """<div class="settings-line"><div><b>Sub-bot delegation</b><small>Workers finish their assigned slice and never spawn nested teams.</small></div><span class="value">1 level (Chief of Staff only)</span></div>"""
+            """</div></div>"""
+        )
+
+    def execution_page(state, *, dialog=False):
+        controls_map = {
+            "finite": (("Continuous", "crew-settings-execution-continuous"), ("Confirmation dialog", "crew-settings-execution-continuous-confirm"), ("Legacy example", "crew-settings-execution-legacy"), ("Unknown example", "crew-settings-execution-unknown")),
+            "continuous": (("Finite", "crew-settings-execution-finite"), ("Confirmation dialog", "crew-settings-execution-continuous-confirm"), ("Unknown example", "crew-settings-execution-unknown")),
+            "legacy": (("Finite", "crew-settings-execution-finite"), ("Continuous", "crew-settings-execution-continuous")),
+            "unknown": (("Finite", "crew-settings-execution-finite"), ("Open app updates", "update-unavailable", "primary")),
+        }
+        ctl = controls_map[state]
+        links_html = """<div class="controls">""" + "".join(link(x[0], x[1], x[2] if len(x) > 2 else "") for x in ctl) + """</div>"""
+        body = (
+            chat_nav(True, destination="crew-team", selected="crew-team")
+            + """<div class="workarea"><div class="team-bar"><span class="sub">Crew</span><span class="sep">/</span><strong>Crew settings</strong><span class="grow"></span>""" + link("Back to Crew", "crew-team") + """</div>"""
+            + """<div class="team-setup-scroll"><div class="team-setup">"""
+            + """<p class="settings-sub">Set default team roles and behavior for new threads, or customize individual projects.</p>"""
+            + """<div class="settings-scope"><span>Applying settings for</span><span class="value">Atlas</span><span class="pill info">Applies to this project</span><span class="grow"></span><span>Saved for Atlas only</span></div>"""
+            + execution_card(state)
+            + """<div class="settings-lines"><div class="settings-line"><div><b>Default mode for new threads</b><small>New threads start with Crew or a single model. Existing threads keep their current mode.</small></div><span class="value">Chief of Staff (Team)</span></div>"""
+            + """<div class="settings-line"><div><b>Auto-setup new projects</b><small>Let Chief of Staff detect installed providers and propose a team when a project isn’t set up yet.</small></div><span class="value">On</span></div>"""
+            + """<div class="settings-line"><div><b>Bot face animations</b><small>Always respects your system Reduced Motion setting.</small></div><span class="value">Subtle</span></div></div>"""
+            + advanced_card()
+            + links_html
+            + """</div></div></div>"""
+        )
+        if dialog:
+            body += (
+                """<div class="dialog-backdrop"><div class="provider-dialog execution-dialog" role="dialog" aria-modal="true" aria-label="Turn on continuous execution?">"""
+                """<div class="provider-dialog-head"><h3>Turn on continuous execution?</h3></div>"""
+                """<p>Bots can keep working past the 20-turn limit while steps make progress. Continuous work can incur charges until you stop it or a provider or budget limit stops it.</p>"""
+                """<p>The saved turn limit (20 turns) is kept for when you switch back to Finite. The 20-wake ceiling still applies.</p>"""
+                """<p>Stop always ends the active run; recorded changes, checks and receipts are kept.</p>"""
+                """<div class="provider-dialog-foot"><button type="button" class="primary">Keep Finite</button><button type="button">Turn on Continuous</button></div>"""
+                """</div></div>"""
+            )
+        return body
+
+    add("Crew", "crew-settings-execution-finite", "Crew settings · Execution policy finite",
+        """Project Crew settings, project scope Atlas: Execution policy Finite selected by default; Chief wake ceiling 20 wakes (independent of the 20-turn window); Turn limit per task 20 turns; Continuous is an explicit opt-in that can incur charges; turn limit moved beside the policy; global defaults and other projects stay unchanged. ProjectCrewProfile fields (not CrewGlobalSettings). Light, Dark and Dim.""",
+        execution_page("finite"))
+    add("Crew", "crew-settings-execution-continuous", "Crew settings · Execution policy continuous",
+        """Project Crew settings, saved Continuous for Atlas: explicit charge warning and Stop truth; 20-wake ceiling still applies; saved 20-turn limit kept for when the project switches back to Finite and not used while Continuous; new projects still start Finite; existing projects keep their saved policy. Light, Dark and Dim.""",
+        execution_page("continuous"))
+    add("Crew", "crew-settings-execution-continuous-confirm", "Crew settings · Turn on continuous execution?",
+        """Choosing Continuous opens a confirmation dialog before saving: charge warning, saved turn limit kept, 20-wake ceiling still applies and Stop truth. Keep Finite is focused; Escape or Cancel returns without saving. Light, Dark and Dim.""",
+        execution_page("finite", dialog=True))
+    add("Crew", "crew-settings-execution-legacy", "Crew settings · Legacy execution limits",
+        """Existing project with no saved execution policy or separate wake ceiling: remains Finite; 20-wake ceiling kept from the saved 20-turn limit; saving pins the ceiling separately and later turn-limit changes do not move it; nothing is raised or rewritten silently. Light, Dark and Dim.""",
+        execution_page("legacy"))
+    add("Crew", "crew-settings-execution-unknown", "Crew settings · Unsupported execution policy",
+        """Saved execution policy version 2 (unknown mode): read-only policy controls and alert that the project runs as Finite for safety; saved policy is kept and not sent when other settings save; no switch to Finite that would overwrite the saved policy; update Orbyn to change it; ceiling and other settings stay editable. Light, Dark and Dim.""",
+        execution_page("unknown"))
+    add("Crew", "crew-settings-execution-narrow", "Crew settings · Execution policy · narrow",
+        """Narrow 420 px project Crew settings: the scope row, policy choices, charge callout, ceiling and turn-limit rows and Advanced rows stack; no sideways scroll; every control and note stays reachable; same copy and states as crew-settings-execution-finite. Light, Dark and Dim.""",
+        execution_page("finite"), narrow=True)
+
+    # ---------------------------------------------------------------- Pass 643: goal activity and proof detail
+    def goal_grid(policy, *, current_step="Add the focus trap to the settings dialog", progress="12 of 20 audit rows written · recorded 11:56", last_activity="10:43", context="51%", cumulative="5,800,000 tokens", turns=None):
+        turns_cell = ("""<div><small>Turns</small><b>""" + turns + """</b><small>effective window (turns_used + step_count − 1); pauses at step 21</small></div>""") if turns else ""
+        return (
+            """<div class="goal-grid" aria-label="Goal status">"""
+            """<div><small>Policy</small><b>""" + policy + """</b><small>design-ahead read projection</small></div>"""
+            """<div><small>Current step</small><b>""" + current_step + """</b></div>"""
+            """<div><small>Last durable progress</small><b>""" + progress + """</b></div>"""
+            """<div><small>Last activity</small><b>""" + last_activity + """</b></div>"""
+            + turns_cell +
+            """<div><small>Context</small><b>""" + context + """</b><small>Builder worker session; goal total not summed</small></div>"""
+            """<div><small>Cumulative usage</small><b>""" + cumulative + """</b><small>Builder worker session; goal total Unknown</small></div>"""
+            """</div>"""
+        )
+
+    def goal_rows(mode="working"):
+        if mode == "working":
+            build_row = """<div class="goal-row" role="listitem"><span class="goal-dot blue" aria-hidden="true"></span><div><b>Build · Shared controls</b><small>Builder · Working · Attempt 1 · Current step: Add the focus trap to the settings dialog</small></div><span class="pill sm blue">Working</span></div>"""
+        elif mode == "worker_paused":
+            build_row = """<div class="goal-row" role="listitem"><span class="goal-dot wait" aria-hidden="true"></span><div><b>Build · Shared controls</b><small>Builder · Paused · Attempt 1 · Stopped · turn budget · Turns 20 of 20 effective window (pauses at step 21); goal stays Active</small></div><span class="pill sm wait">Paused</span><span class="chip">Stopped · turn budget</span></div>"""
+        elif mode == "goal_paused_repeat":
+            build_row = """<div class="goal-row" role="listitem"><span class="goal-dot wait" aria-hidden="true"></span><div><b>Build · Shared controls</b><small>Builder · Paused · Attempt 1 · Stopped · repeated failure (E1) · Last durable progress recorded 11:56</small></div><span class="pill sm wait">Paused</span><span class="chip">Stopped · repeated failure</span></div>"""
+        elif mode == "goal_paused_stall":
+            build_row = """<div class="goal-row" role="listitem"><span class="goal-dot wait" aria-hidden="true"></span><div><b>Build · Shared controls</b><small>Builder · Paused · Attempt 1 · Stopped · unacknowledged stall (E1) · Last durable progress recorded 11:56</small></div><span class="pill sm wait">Paused</span><span class="chip">Stopped · unacknowledged stall</span></div>"""
+        else:
+            build_row = """<div class="goal-row" role="listitem"><span class="goal-dot wait" aria-hidden="true"></span><div><b>Build · Shared controls</b><small>Builder · Paused · Attempt 1 · Last durable progress recorded 11:56</small></div><span class="pill sm wait">Paused</span></div>"""
+        return (
+            """<div class="goal-rows" role="list" aria-label="Goal steps">"""
+            + build_row
+            + """<div class="goal-row" role="listitem"><span class="goal-dot" aria-hidden="true"></span><div><b>Check · Keyboard check</b><small>Waiting for Build · Keyboard check passes for the current revision</small></div><span class="pill sm">Waiting</span></div>"""
+            + """<div class="goal-row" role="listitem"><span class="goal-dot" aria-hidden="true"></span><div><b>Review · Shared controls</b><small>Waiting for Check · independent Reviewer</small></div><span class="pill sm">Waiting</span></div>"""
+            + """<div class="goal-row" role="listitem"><span class="goal-dot" aria-hidden="true"></span><div><b>Deliver · Pull request</b><small>Waiting for Review · Patch delivery</small></div><span class="pill sm">Waiting</span></div>"""
+            + """</div>"""
+        )
+
+    def goal_summary(role_label="1 active writer"):
+        return (
+            """<div class="goal-summary" role="group" aria-label="Role counts"><span class="pill sm">""" + role_label + """</span><span class="chip">Queue time excluded</span><span class="chip">1 Reviewer</span>"""
+            """<details class="goal-attempts"><summary>Attempts (2) · Current evidence + superseded history</summary><p>Attempt 1 · Builder · Build · running or paused; superseded prior attempts stay listed and are never deleted. No overlap duration is claimed in this example.</p></details></div>"""
+        )
+
+    goal_reasons = (
+        """<div class="goal-reasons" aria-label="Stop labels and goal pause reasons">"""
+        """<h3>Stop labels (worker/task) and goal pause reasons</h3>"""
+        """<p class="provider-sub" data-legend="partial"><b>Partial legend.</b> Shipped bot stop labels: <code>Stopped · turn budget</code> (worker/task pauses at the budget; goal stays Active; Continue resets <code>task_turns_used</code>), <code>Stopped · repeated failure</code> (E1), <code>Stopped · unacknowledged stall</code> (E1), <code>Stopped · write outcome unknown</code> (E1), and fallback <code>Stopped · stalled</code> (E2, older/unclassified stalls). <code>Stopped · Stopped by you</code> is live copy; after reload a bare <code>Stopped</code> is not distinguishable without a closed cause.</p>"""
+        """<p class="provider-sub">Goal pause reasons are free-text summaries (for example “A worker was stopped. Review its changes before resuming.” or “The lead did not advance the goal after one corrective planning turn…”), with structured codes only where shipped: <code>no_progress_after_corrective_turn</code>, <code>wake_ceiling_reached</code>, <code>paused_for_owner</code>, <code>restart_interrupted</code>, <code>retry_exhausted</code>. <b>Partial / deferred:</b> other goal pause reasons — <code>invalid_plan</code>, attempt budget exhausted, <code>stale_wait</code>, <code>missing_wake_condition</code>, CI waits, worker stopped and restart pauses — render from their free-text summary; no closed code is invented.</p>"""
+        """<dl>"""
+        """<dt>Stopped · turn budget</dt><dd>Worker/task paused at the turn budget; goal stays Active; Turns 20 of 20 effective window (<code>turns_used + step_count − 1</code>; pauses at step 21); Continue resets <code>task_turns_used</code> for an explicit new 20-turn window; no silent re-run.</dd>"""
+        """<dt>Stopped · repeated failure (E1)</dt><dd>Worker stopped after repeated failures; goal stays Active unless paused separately; existing changes are kept.</dd>"""
+        """<dt>Stopped · unacknowledged stall (E1)</dt><dd>Worker stopped after an unacknowledged stall; no automatic retry or replacement.</dd>"""
+        """<dt>Stopped · write outcome unknown (E1)</dt><dd>Worker stopped with an unknown write outcome; verify the checkout before retrying; nothing is marked verified.</dd>"""
+        """<dt>Stopped · stalled (E2 fallback)</dt><dd>Older/unclassified stall; shown only when no E1 label applies.</dd>"""
+        """<dt>Goal paused · free-text summary</dt><dd>“A worker was stopped. Review its changes before resuming.” Resume goal only clears the summary and wakes the lead; it does not reset a task’s turn window; Stop goal is final.</dd>"""
+        """</dl>"""
+        """<p class="provider-sub" data-projection="policy-turn-budget-stop-label">Design-ahead read projection: policy, effective turn window and structured stop labels are derived from the project profile + run fields; SessionWorker/CrewGoal do not persist them today. No new ledger or table; read-only projection.</p>"""
+        """</div>"""
+    )
+
+    goal_continuous = (
+        """<div class="goal-activity" data-goal-state="active" data-execution-policy="continuous">"""
+        """<div class="goal-head"><div><small>Parallel runs · Active · Pull request</small><h2>Keep notification preferences when defaults change</h2></div><div class="goal-actions"><a href="#chat-live">Steer in chat</a><button type="button">Pause</button><button type="button" class="danger-outline">Stop goal</button></div></div>"""
+        """<p class="goal-acceptance"><b>Acceptance</b> · Keyboard check passes for the current revision</p>"""
+        """<div class="goal-policy-row"><span class="pill blue" data-execution-policy="continuous">Continuous</span><span class="chip">No turn limit</span><span>Policy: Continuous · no turn limit · saved turn limit 20 kept for a switch back to Finite</span><span class="chip">design-ahead read projection</span></div>"""
+        + goal_grid("Continuous · no turn limit")
+        + """<div class="goal-reason" data-reason="none" role="status"><b>No stop reason while active.</b> Pause stops new assignments; already assigned work can finish; the goal pause reason is a free-text summary. Stop always wins over automatic continuation; Stop ends the active run; recorded changes, checks and receipts are kept. Goal resume only clears the pause summary and wakes the lead; it does not reset a task’s turn window.</div>"""
+        + goal_summary("1 active writer")
+        + goal_rows("working")
+        + """<p class="goal-state-note">Attempts, current step and worker-session readings come from recorded goal and session data. Goal-total usage is Unknown, never summed from workers; no progress is fabricated. Pause/resume semantics follow the shipped backend: goal pause reason is free text; goal resume only clears the summary and wakes the lead; task Continue resets <code>task_turns_used</code>.</p>"""
+        + """<div class="controls">""" + link("Goal-paused examples", "crew-goal-activity-goal-paused", "primary") + link("Worker-paused / fallback", "crew-goal-activity-stopped") + link("Narrow goal activity", "crew-goal-activity-narrow") + link("Activity", "crew-activity") + """</div>"""
+        + """</div>"""
+    )
+    goal_stop_dialog = (
+        """<div class="dialog-backdrop"><div class="provider-dialog goal-stop-dialog" role="dialog" aria-modal="true" aria-label="Stop this goal?">"""
+        """<div class="provider-dialog-head"><h3>Stop this goal?</h3></div>"""
+        """<p>Stop work on “Keep notification preferences when defaults change” and cancel its queued assignments. Existing changes are kept.</p>"""
+        """<p class="provider-sub">Cancel is focused by default; Escape or Cancel returns without stopping. Stop always wins over automatic continuation; Stop goal is final; recorded changes, checks and receipts are kept; no automatic replacement goal is started.</p>"""
+        """<div class="provider-dialog-foot"><button type="button" class="primary">Cancel</button><button type="button" class="danger">Stop goal</button></div>"""
+        """</div></div>"""
+    )
+    crew_page("crew-goal-activity-continuous", "Goal activity · Controlled continuous goal",
+        """Design-ahead (Order 5): the Crew goal activity surface (CrewGoalActivity/CrewGoalSummary/CrewGoalRows) for an Active Continuous goal with Pause, Stop goal and Stop goal confirmation. Parallel runs · Active · Pull request; objective “Keep notification preferences when defaults change”; Acceptance Keyboard check passes for the current revision; Policy Continuous · no turn limit (saved turn limit 20 kept for a switch back to Finite; design-ahead read projection); current step, last durable progress 12 of 20 audit rows written · recorded 11:56, Last activity 10:43, Context 51%, Cumulative usage 5,800,000 tokens as Builder worker-session readings (goal total Unknown, never summed); no stop reason while active; human Stop wins; Stop ends the active run and recorded changes, checks and receipts are kept; goal pause is free text; goal resume only clears the summary and wakes the lead (does not reset a task’s turn window); Stop this goal? confirm with shipped copy “Stop work on … and cancel its queued assignments. Existing changes are kept.”; Cancel focused/default (primary) and Stop goal (danger); Escape/Cancel returns without stopping; no automatic replacement goal; no fabricated progress. Light/Dark/Dim; narrow at 420 px in crew-goal-activity-narrow.""",
+        goal_continuous + goal_stop_dialog)
+
+    goal_stopped = (
+        """<div class="goal-activity" data-goal-state="active" data-execution-policy="finite-fallback">"""
+        """<div class="callout alert" role="alert" data-policy-fallback="finite" data-saved-policy-version="2"><b>Running as Finite fallback</b><p>This build doesn’t recognize this project’s saved execution policy (version 2). The saved policy is kept. Update Orbyn to use it. <a href="#update-unavailable">Open app updates</a> Saved policy version 2 is preserved; no control here rewrites it.</p></div>"""
+        """<div class="goal-head"><div><small>Parallel runs · Active · Pull request</small><h2>Keep notification preferences when defaults change</h2></div><div class="goal-actions"><a href="#chat-live">Steer in chat</a><button type="button">Pause</button><button type="button" class="danger-outline">Stop goal</button></div></div>"""
+        """<p class="goal-acceptance"><b>Acceptance</b> · Keyboard check passes for the current revision</p>"""
+        """<div class="goal-policy-row"><span class="pill wait" data-execution-policy="finite-fallback">Finite fallback · 20 turns</span><span>Policy: Finite fallback · 20 turns · saved policy version 2 kept as stored</span><span class="chip">design-ahead read projection</span></div>"""
+        """<div class="goal-reason" data-reason="worker-turn-budget" role="status"><b>Goal Active · no goal pause reason.</b> Worker/task paused at the turn budget: <b>Stopped · turn budget</b> — Builder reached the 20-turn budget for this task. Turns 20 of 20 is the effective window (<code>turns_used + step_count − 1</code>); the next step pauses at 21.</div>"""
+        + goal_grid("Finite fallback · 20 turns", turns="20 of 20")
+        + """<div class="goal-task-pause" data-run-state="turn-limit-paused" role="status" aria-label="Builder paused at the turn budget"><div class="goal-task-head"><b>Builder paused at the turn budget</b><span class="pill wait">Paused</span><span class="pill wait">Stopped · turn budget</span></div><p>Goal stays Active; only this task is paused. <b>Continue Builder</b> resets this task’s turn window (<code>task_turns_used</code>) and gives another explicit 20-turn window; if it hits the budget again it pauses for you. No automatic replacement attempt.</p><div class="controls"><button type="button" class="primary">Continue Builder</button><a href="#work-diff">Review changes</a><button type="button">Stop goal</button></div><p class="provider-sub">Resume goal is not shown here because the goal is not paused. Goal resume only clears a goal pause summary and wakes the lead; it does not reset a task’s turn window.</p></div>"""
+        + """<p class="goal-state-note"><b>Goal stays Active.</b> This task is paused at the turn budget; Continue Builder resets <code>task_turns_used</code> and is explicit. Stop goal is final; human Stop wins; recorded changes, checks and receipts are kept; the saved policy stays version 2 and no control here rewrites it. Policy, effective turn window and structured stop label are design-ahead read projections; E1/E2 labels and partial goal-pause list are in the legend.</p>"""
+        + goal_summary("1 writer paused")
+        + goal_rows("worker_paused")
+        + goal_reasons
+        + """<div class="controls">""" + link("Continuous goal activity", "crew-goal-activity-continuous", "primary") + link("Goal paused examples", "crew-goal-activity-goal-paused") + link("Narrow goal activity", "crew-goal-activity-narrow") + link("Activity", "crew-activity") + """</div>"""
+        + """</div>"""
+    )
+    crew_page("crew-goal-activity-stopped", "Goal activity · Active goal, worker paused at the turn budget (Finite fallback)",
+        """Design-ahead (Order 5 + Order 1/2/4 codes): Goal ACTIVE, worker/task paused at the turn budget under an unsupported saved policy. Running as Finite fallback alert (saved policy version 2 kept; Open app updates; no rewrite control); Parallel runs · Active · Pull request; no goal pause reason; worker/task Stopped · turn budget — Builder reached the 20-turn budget for this task; Turns 20 of 20 effective window (turns_used + step_count − 1; pauses at step 21); Continue Builder resets task_turns_used and gives another 20-turn window explicitly; Stop goal always available (human Stop wins; Stop ends the active run; recorded changes/checks/receipts kept); no Resume goal (goal is not paused; Resume goal only clears a summary and wakes the lead and does not reset a task window); Policy Finite fallback · 20 turns (design-ahead read projection); current step/last durable progress/Last activity 10:43/Context 51%/Cumulative usage 5,800,000 tokens (worker session, goal total Unknown); rows show Build Paused + Stopped · turn budget + waiting steps; full legend: Stopped · turn budget, E1/E2 labels (repeated failure, unacknowledged stall, write outcome unknown; fallback stalled), goal pause free-text summaries, partial/deferred other goal pause reasons, Stopped by you reload caveat; unknown never rendered as reason; no fabricated progress. Light/Dark/Dim.""",
+        goal_stopped)
+
+    goal_paused = (
+        """<div class="goal-activity" data-goal-state="paused" data-execution-policy="finite">"""
+        """<div class="goal-head"><div><small>Parallel runs · Paused · Pull request</small><h2>Keep notification preferences when defaults change</h2></div><div class="goal-actions"><a href="#chat-live">Steer in chat</a><button type="button" class="primary">Resume goal</button><button type="button" class="danger-outline">Stop goal</button></div></div>"""
+        """<p class="goal-acceptance"><b>Acceptance</b> · Keyboard check passes for the current revision</p>"""
+        """<div class="goal-policy-row"><span class="pill wait" data-execution-policy="finite">Finite · 20 turns</span><span>Policy: Finite · 20 turns</span><span class="chip">design-ahead read projection</span></div>"""
+        """<div class="goal-reason" data-reason="goal-paused-free-text" role="status"><b>Pause reason:</b> A worker was stopped. Review its changes before resuming. <span class="chip">free-text summary</span></div>"""
+        + goal_grid("Finite · 20 turns")
+        + """<p class="goal-state-note"><b>Goal paused.</b> Already assigned work can finish; new assignments are paused. <b>Resume goal</b> resumes the goal and wakes the lead; it does not reset this task’s turn window or restart a stopped worker. Continue on the task gives another explicit 20-turn window when eligible (resets <code>task_turns_used</code>). <b>Stop goal</b> is final and cancels queued assignments; recorded changes, checks and receipts are kept. Goal pause reason is a free-text summary; stop labels are shipped bot labels (E1/E2); other goal pause reasons are partial/deferred; policy is a design-ahead read projection.</p>"""
+        + goal_summary("1 writer recorded")
+        + goal_rows("goal_paused_repeat")
+        + goal_reasons
+        + """<div class="controls">""" + link("Worker paused at the limit", "crew-goal-activity-stopped", "primary") + link("Goal-paused narrow", "crew-goal-activity-goal-paused-narrow") + link("Continuous goal activity", "crew-goal-activity-continuous") + link("Activity", "crew-activity") + """</div>"""
+        + """</div>"""
+    )
+    crew_page("crew-goal-activity-goal-paused", "Goal activity · Paused goal with free-text summary",
+        """Design-ahead (Order 5 + Order 1/2/4 codes): GOAL paused with a real free-text summary (“A worker was stopped. Review its changes before resuming.”), separate from the worker/task turn-budget pause. Parallel runs · Paused · Pull request; actions Steer in chat, Resume goal, Stop goal; Policy Finite · 20 turns (design-ahead read projection); Pause reason free-text summary (no invented closed code); Resume goal resumes the goal and wakes the lead, does not reset this task’s turn window or restart a stopped worker; Continue on the task gives another explicit 20-turn window when eligible (resets task_turns_used); Stop goal is final, cancels queued assignments, keeps recorded changes/checks/receipts; worker row Paused + Stopped · repeated failure (E1); full legend: Stopped · turn budget, E1/E2 labels (repeated failure, unacknowledged stall, write outcome unknown; fallback stalled), goal pause free-text summaries and partial/deferred other goal pause reasons, Stopped by you reload caveat; no fabricated progress. Light/Dark/Dim.""",
+        goal_paused)
+
+    goal_narrow = (
+        """<div class="goal-activity" data-goal-state="active" data-execution-policy="finite">"""
+        """<div class="goal-head"><div><small>Parallel runs · Active · Patch</small><h2>Keep notification preferences when defaults change</h2></div><div class="goal-actions"><a href="#chat-live">Steer in chat</a><button type="button">Pause</button><button type="button" class="danger-outline">Stop goal</button></div></div>"""
+        """<p class="goal-acceptance"><b>Acceptance</b> · Keyboard check passes for the current revision</p>"""
+        """<div class="goal-policy-row"><span class="pill wait" data-execution-policy="finite">Finite · 20 turns</span><span>Policy: Finite · 20 turns</span><span class="chip">design-ahead read projection</span></div>"""
+        """<div class="goal-reason" data-reason="worker-turn-budget" role="status"><b>Goal Active · no goal pause reason.</b> Worker/task paused at the turn budget: <b>Stopped · turn budget</b>; Turns 20 of 20 effective window (pauses at step 21).</div>"""
+        + goal_grid("Finite · 20 turns", turns="20 of 20")
+        + """<div class="goal-task-pause" data-run-state="turn-limit-paused" role="status"><div class="goal-task-head"><b>Builder paused at the turn budget</b><span class="pill wait">Paused</span><span class="pill wait">Stopped · turn budget</span></div><p>Goal stays Active. Continue Builder resets task_turns_used and gives another explicit 20-turn window; Stop goal stays available and human Stop wins; no automatic replacement goal.</p><div class="controls"><button type="button" class="primary">Continue Builder</button><button type="button">Stop goal</button></div></div>"""
+        + """<p class="goal-state-note">Resume goal is not shown because the goal is not paused; goal resume only clears a summary and wakes the lead. Policy/turn-budget/stop label are design-ahead read projections; E1/E2 legend and partial goal-pause list link to the worker-paused and goal-paused frames.</p>"""
+        + goal_summary("1 writer paused")
+        + goal_rows("worker_paused")
+        + """<div class="controls">""" + link("Worker-paused + legend", "crew-goal-activity-stopped", "primary") + link("Goal-paused narrow", "crew-goal-activity-goal-paused-narrow") + link("Continuous goal activity", "crew-goal-activity-continuous") + link("Activity", "crew-activity") + """</div>"""
+        + """</div>"""
+    )
+    crew_page("crew-goal-activity-narrow", "Goal activity · narrow",
+        """Narrow 420 px Crew goal activity: Goal ACTIVE, worker/task paused at the turn budget under Finite · 20 turns; Paused + Stopped · turn budget; Turns 20 of 20 effective window (pauses at step 21); Goal Active · no goal pause reason; no Resume goal; Continue Builder (resets task_turns_used; explicit new 20-turn window; goal stays Active) and Stop goal reachable; goal grid wraps; goal rows stack; no sideways scroll; legend and goal-paused variants linked; policy/turn-budget/stop-label read-projection note; no fabricated progress. Light/Dark/Dim.""",
+        goal_narrow, narrow=True)
+
+    goal_paused_narrow = (
+        """<div class="goal-activity" data-goal-state="paused" data-execution-policy="finite">"""
+        """<div class="goal-head"><div><small>Parallel runs · Paused · Patch</small><h2>Keep notification preferences when defaults change</h2></div><div class="goal-actions"><a href="#chat-live">Steer in chat</a><button type="button" class="primary">Resume goal</button><button type="button" class="danger-outline">Stop goal</button></div></div>"""
+        """<p class="goal-acceptance"><b>Acceptance</b> · Keyboard check passes for the current revision</p>"""
+        """<div class="goal-policy-row"><span class="pill wait" data-execution-policy="finite">Finite · 20 turns</span><span>Policy: Finite · 20 turns</span><span class="chip">design-ahead read projection</span></div>"""
+        """<div class="goal-reason" data-reason="goal-paused-free-text" role="status"><b>Pause reason:</b> The lead did not advance the goal after one corrective planning turn. Resume with guidance, a changed approach, or action=ask for a person decision. <span class="chip">no_progress_after_corrective_turn</span></div>"""
+        + goal_grid("Finite · 20 turns")
+        + """<p class="goal-state-note">Goal paused with a real free-text summary plus the shipped structured code where available. Resume goal resumes the goal and wakes the lead; it does not reset this task’s turn window or restart a stopped worker. Continue on the task gives another explicit 20-turn window when eligible. Stop goal is final; recorded changes, checks and receipts are kept. Other goal pause reasons are partial/deferred; E1/E2 legend links to the desktop goal-paused frame.</p>"""
+        + goal_summary("1 writer recorded")
+        + goal_rows("goal_paused_stall")
+        + """<div class="controls">""" + link("Goal-paused desktop + legend", "crew-goal-activity-goal-paused", "primary") + link("Worker paused at the limit", "crew-goal-activity-stopped") + link("Activity", "crew-activity") + """</div>"""
+        + """</div>"""
+    )
+    crew_page("crew-goal-activity-goal-paused-narrow", "Goal activity · paused goal narrow",
+        """Narrow 420 px goal paused: real free-text summary (“The lead did not advance the goal after one corrective planning turn. Resume with guidance, a changed approach, or action=ask for a person decision.”) with shipped no_progress_after_corrective_turn code; Actions Steer in chat, Resume goal, Stop goal reachable; Resume goal only clears the summary and wakes the lead, does not reset this task’s turn window; Continue on the task gives another explicit 20-turn window when eligible; Stop goal final; worker row Paused + Stopped · unacknowledged stall (E1); policy/turn-budget/stop-label design-ahead read projection; no sideways scroll; no fabricated progress. Light/Dark/Dim.""",
+        goal_paused_narrow, narrow=True)
+
+    def proof_sources():
+        return """<p class="proof-sources">Sources: immutable check Evidence rows, verification and review gates, the device-signed <b>run proof</b> (final work task only: brief_digest + result + commit + evidence IDs; signed_at), and existing goal/PR reads. Scenario/input/grant freshness, missing-head Unknown and the incomplete local report are design-ahead read-only projections; no new ledger or table; local only, nothing uploaded; all values are fictional examples.</p>"""
+    proof_links = """<div class="controls">""" + link("Open Activity", "crew-activity", "primary") + link("While you were away", "crew-return-briefing") + link("Stale example", "crew-proof-stale") + link("Incomplete example", "crew-proof-incomplete") + link("Verification evidence", "verification-evidence") + """</div>"""
+
+    proof_fresh = (
+        """<div class="proof-card" data-proof-state="fresh" data-proof-source="activity-return-briefing">"""
+        """<div class="proof-head">""" + face("qa", "", 28, halo=True) + """<div><b>Run proof · settings.ts</b><small>Claim: Passed for the current head a41c9e2 · 3 checks · 1 reviewer lane</small></div><div class="proof-pills"><span class="pill good">Fresh</span><span class="pill good">Run proof</span></div></div>"""
+        """<p class="proof-banner good" role="status"><b>Fresh on the current head a41c9e2.</b> Run proof: Verified on this device (signed_at 11:58); signed only for the final work task. Check and review receipts stay separate.</p>"""
+        """<div class="proof-rows">"""
+        """<div class="proof-row"><small>Claim</small><div><b>Verified on current head a41c9e2</b><p>3 checks passed · 1 reviewer lane (Codex) · 0 open findings · acceptance met: keyboard check passes for the current revision.</p></div></div>"""
+        """<div class="proof-row"><small>Inputs</small><div><b>What this claim depends on</b><p>Goal acceptance: Keyboard check passes for the current revision · Checks: keyboard, unit, docs · <b>Brief digest (brief_digest):</b> 2a9c… (worker context brief; not a check or review receipt) · Scenario/fixture and input/grant freshness: design-ahead read-only projection.</p><p>Check commands and proves are shown only once the task is final; this run proof covers the final work task.</p></div></div>"""
+        """<div class="proof-row"><small>Commit, tree and environment</small><div><b>Commit a41c9e2 · Tree: Not recorded for this task · Clean checkout: Not recorded · Environment: Not recorded for this check</b><p>Ordinary task Evidence records commit, command, outcome, log hash and artifacts; it does not record a tree id, clean flag or environment digest. Comparison runs use RunnerTree (commit, tree, tree_digest, clean, workspace, binary_digest, ui_digest); those fields are shown only when that record exists. Not recorded is never inferred or filled with a passing value. Run proof binds commit a41c9e2 + brief_digest + evidence IDs.</p></div></div>"""
+        """<div class="proof-row"><small>Check and review receipt</small><div><b>Checks: 3 passed (unit, keyboard, docs) · Review gate: 1 lane (Codex) Pass · 0 findings</b><p>Receipt: unit Passed · keyboard Passed · docs Passed · outcomes and exit codes recorded · log hashes recorded · commands and proves present after final. Not verified: dark-mode live contrast; provider telemetry. <b>Run proof: Verified on this device (signed_at 11:58)</b>; signed only for the final work task — individual check and review receipts are not device-signed; merge gate not opened.</p></div></div>"""
+        """<div class="proof-row"><small>Freshness</small><div><b>Fresh · current head a41c9e2 matches the proof head; scenario/input/grant freshness is a design-ahead read-only projection; task final</b><p>Current head read from the pull request: a41c9e2. Changing the head, scenario/base or fixture, check inputs or goal acceptance, or revoking/expiring a grant invalidates freshness; when the current head or an input cannot be read, show Unknown — never Fresh. Scenario/input/grant freshness and missing-head Unknown are design-ahead read-only projections (shipped comparison covers the proof head); see the stale example.</p></div></div>"""
+        """<div class="proof-row"><small>Recorded and links</small><div><b>Run proof recorded 11:58 · local only · original receipts immutable</b><p>Open the source records from Activity, While you were away, the task’s verification evidence or the review record. Nothing is uploaded; a missing record is Unverified/Unknown, never a pass.</p></div></div>"""
+        """</div>""" + proof_sources() + proof_links + """</div>"""
+    )
+    crew_page("crew-proof-detail", "Run proof · settings.ts",
+        """Design-ahead (Order 4 Slice G + Order 5 review G5): compact run-proof detail assembled from existing records, no new ledger/table. Claim → inputs → commit/tree/environment → check/review receipt → freshness → recorded/links. Labeled RUN PROOF: “Run proof: Verified on this device (signed_at 11:58)”, signed only for the final work task; check/review receipts are separate and not individually device-signed. Brief digest (brief_digest) 2a9c… is the worker context brief hash. Fresh on current head a41c9e2; 3 checks passed; 1 reviewer lane (Codex); explicit Not recorded for ordinary-task tree/clean/environment; RunnerTree reuse for comparisons. Scenario/input/grant freshness, missing-head Unknown and incomplete local report are design-ahead read-only projections; links to Activity/return briefing/stale/incomplete/verification evidence. Light/Dark/Dim; narrow in crew-proof-narrow.""",
+        proof_fresh)
+
+    proof_stale = (
+        """<div class="proof-card" data-proof-state="stale" data-stale-reasons="head,scenario,inputs,grant">"""
+        """<div class="proof-head">""" + face("qa", "", 28) + """<div><b>Run proof · settings.ts</b><small>Run-proof receipt for a41c9e2 · current head e7d03bb</small></div><div class="proof-pills"><span class="pill wait">Stale</span><span class="pill muted">Historical</span></div></div>"""
+        """<p class="proof-banner warn" role="alert"><b>Stale · this pull request is now at e7d03bb; the run-proof receipt covers a41c9e2.</b> The checks below are historical and are not relabelled current. The run proof does not cover e7d03bb.</p>"""
+        """<div class="proof-rows">"""
+        """<div class="proof-row"><small>Claim</small><div><b>Passed on a41c9e2 (historical) · 3 checks · 1 reviewer lane</b><p>This was a valid claim for a41c9e2 only. It is not a claim about the current head e7d03bb and is never shown as Verified for the new head.</p></div></div>"""
+        """<div class="proof-row"><small>Inputs</small><div><b>Receipt inputs remain a41c9e2</b><p>Goal acceptance: Keyboard check passes for the current revision · Checks: keyboard, unit, docs · <b>Brief digest (brief_digest):</b> 2a9c… (worker context brief) · Scenario/fixture and input/grant freshness: design-ahead read-only projections.</p></div></div>"""
+        """<div class="proof-row"><small>Commit, tree and environment</small><div><b>Commit a41c9e2 · Tree: Not recorded for this task · Clean checkout: Not recorded · Environment: Not recorded for this check</b><p>For a Reality or counterexample comparison, RunnerTree records commit, tree, tree_digest, clean, workspace, binary_digest and ui_digest; a changed base revision, fixture digest, tree or dirty workspace invalidates that proof. Those fields are Not recorded for this ordinary task receipt.</p></div></div>"""
+        """<div class="proof-row"><small>Check and review receipt</small><div><b>Historical receipt retained: 3 passed (unit, keyboard, docs) · 1 review lane Pass · 0 findings · run proof signed_at 11:58 (final work task only)</b><p>The original receipts stay immutable and readable; no result is rewritten, no old run proof clears a newer-head stale state. Check/review receipts are not device-signed. Not verified for the new head.</p></div></div>"""
+        """<div class="proof-row"><small>Freshness</small><div><b>Stale · reasons that invalidate a claim</b><ul class="proof-causes">"""
+        """<li><b>Head moved</b> — current head e7d03bb differs from the run-proof receipt’s a41c9e2; stale (this example).</li>"""
+        """<li><b>Scenario/fixture changed</b> — a different base revision, fixture digest or RunnerTree tree/tree_digest/clean state invalidates a comparison receipt; <b>design-ahead read-only projection</b> (shipped head comparison covers the proof head); the old result is historical and a new run is required.</li>"""
+        """<li><b>Inputs changed</b> — a changed check command/key, brief_digest or goal acceptance means the receipt does not prove the new inputs; <b>design-ahead read-only projection</b>; re-run needed.</li>"""
+        """<li><b>Grant revoked or expired</b> — a revoked/expired grant, consent or workspace authority invalidates the claim for current use; <b>design-ahead read-only projection</b>; the old receipt remains historical, never silently fresh.</li>"""
+        """<li><b>Current head or input unread</b> — show Unknown; never show Fresh. <b>Design-ahead read-only projection</b>; missing evidence is Unverified/Unknown.</li>"""
+        """</ul></div></div>"""
+        """<div class="proof-row"><small>Recorded and links</small><div><b>Historical run proof recorded 11:58 · local only · not relabelled current</b><p>Open Activity, While you were away, verification evidence or the fresh run-proof example. Re-check the current head only through the existing explicit action; no automatic re-run.</p></div></div>"""
+        """</div>""" + proof_sources() + """<div class="controls">""" + link("Open Activity", "crew-activity", "primary") + link("While you were away", "crew-return-briefing") + link("Fresh run proof", "crew-proof-detail") + link("Incomplete example", "crew-proof-incomplete") + """</div>""" + """</div>"""
+    )
+    crew_page("crew-proof-stale", "Run proof · stale and historical",
+        """Design-ahead (Order 4 Slice G + G5): freshness invalidation frame. Stale run-proof receipt for a41c9e2 while current head is e7d03bb; Historical pill (no green Verified); claim/inputs/receipt preserved; Brief digest (brief_digest) shown, not check receipt; commit/tree/environment show Not recorded for ordinary task and RunnerTree fields for comparisons; freshness causes: head moved, scenario/fixture changed, inputs changed, grant revoked/expired, current head unread → Unknown — scenario/input/grant freshness and missing-head Unknown marked design-ahead read-only projections; old run proof never clears a newer-head stale state; no automatic re-run. Run proof signed_at 11:58 only for final work task; links to Activity, return briefing, fresh and incomplete examples. Light/Dark/Dim.""",
+        proof_stale)
+
+    proof_incomplete = (
+        """<div class="proof-card" data-proof-state="incomplete">"""
+        """<div class="proof-head">""" + face("builder", "", 28) + """<div><b>Incomplete local report · Builder</b><small>Interrupted before checks finished · no final result</small></div><div class="proof-pills"><span class="pill wait">Incomplete</span><span class="pill muted">No pass claimed</span></div></div>"""
+        """<p class="proof-banner warn" role="alert"><b>Incomplete local report · saved on this device.</b> Builder was interrupted before checks finished. This is a design-ahead read-only projection; <b>Interrupted</b> and <b>Not run</b> are local-report states, not shipped FlowRunCheck outcomes (shipped outcomes: pass, fail, error, skipped). Nothing here is a pass or Verified; missing evidence stays Unverified/Unknown.</p>"""
+        """<div class="proof-rows">"""
+        """<div class="proof-row"><small>Claim</small><div><b>Incomplete — no final CrewResult; no pass claim</b><p>State: Held · needs person (restart_interrupted). A late worker cannot revive a stopped or cancelled task, and cannot overwrite a newer result; this report is historical and local. No signed run proof (run proof is signed only for the final work task).</p></div></div>"""
+        """<div class="proof-row"><small>Inputs</small><div><b>Known inputs only</b><p>Goal acceptance: Keyboard check passes for the current revision · Checks known: keyboard, unit, docs · Current step: Add the focus trap to the settings dialog · <b>Brief digest (brief_digest):</b> Not recorded (no final work-task brief digest).</p></div></div>"""
+        """<div class="proof-row"><small>Commit, tree and environment</small><div><b>Commit a41c9e2 (last durable checkout) · Tree: Not recorded · Clean checkout: Not recorded · Environment: Not recorded</b><p>These values were not recorded for this interrupted attempt; they stay Not recorded rather than being guessed from the last known checkout.</p></div></div>"""
+        """<div class="proof-row"><small>Check and review receipt</small><div><b>2 of 3 checks ran before interruption: unit Passed; keyboard Interrupted; docs Not run</b><p><b>Interrupted</b> and <b>Not run</b> are local-report states, not shipped FlowRunCheck outcomes (pass/fail/error/skipped). No review gate, no signed run proof (signed only for the final work task), no final acceptance. Not verified: dark-mode live contrast; provider telemetry; any check not completed. Last durable progress: 12 of 20 audit rows written · recorded 11:56 · Context 51% · Cumulative usage 5,800,000 tokens retained from the last report (Builder worker session); Unknown stays Unknown.</p></div></div>"""
+        """<div class="proof-row"><small>Freshness</small><div><b>Incomplete local report · saved 11:57 · live task not on this device · design-ahead read-only projection</b><p>Local only; nothing uploaded. Missing evidence is Unverified/Unknown, never a pass. Re-check only after an explicit eligible resume; no automatic retry or replacement attempt.</p></div></div>"""
+        """<div class="proof-row"><small>Recorded and links</small><div><b>Saved on this device · not uploaded · no final paid call</b><p>Retry only where safe: Resume in chat is explicit and eligibility-checked; no automatic retry, replacement or re-run. Open Activity or While you were away for the recorded state.</p></div></div>"""
+        """</div>""" + proof_sources() + """<div class="controls"><button type="button" class="primary">Save local report</button>""" + link("Open Activity", "crew-activity") + link("While you were away", "crew-return-briefing") + link("Resume in chat", "chat-live") + link("Fresh run proof", "crew-proof-detail") + """</div>""" + """</div>"""
+    )
+    crew_page("crew-proof-incomplete", "Run proof · incomplete local report",
+        """Design-ahead (Order 4 Slice G + Order 3 recovery codes + G5): incomplete local report for an interrupted run; design-ahead read-only projection. Incomplete · No pass claimed pills; no green Verified; State Held · needs person (restart_interrupted); 2 of 3 checks ran (unit Passed; keyboard Interrupted; docs Not run) — Interrupted and Not run are local-report states, not shipped FlowRunCheck outcomes (pass/fail/error/skipped); no review gate, no signed run proof (signed only for final work task), no final acceptance; commit a41c9e2 last durable; tree/clean/environment Not recorded; brief_digest Not recorded; last durable progress 12 of 20 audit rows written · recorded 11:56; Context 51% and Cumulative 5,800,000 tokens retained from last report; saved 11:57 local only, not uploaded, no final paid call; late worker cannot revive/overwrite; save local report, Activity, return briefing, explicit Resume in chat only; no automatic retry/replacement. Light/Dark/Dim.""",
+        proof_incomplete)
+
+    crew_page("crew-proof-narrow", "Run proof · narrow",
+        """Narrow 420 px run-proof detail: same claim → inputs → commit/tree/environment → check/review receipt → freshness → recorded/links as crew-proof-detail; Labeled Run proof, signed_at only for final work task; Brief digest (brief_digest); Not recorded/Unknown explicit; Fresh on current head a41c9e2; scenario/input/grant freshness and missing-head Unknown marked design-ahead read-only projections; all proof rows and links stack; no sideways scroll; buttons/links reachable; stale/incomplete headers are not color-only. Light/Dark/Dim.""",
+        proof_fresh, narrow=True)
 
     crew_page("crew-progress-report-narrow", "Worker Explain · Progress report · narrow",
         """Narrow 420 px gap for the progress report: the Explain tabs scroll in one row, the Since previous checkpoint card stacks its sections, tool/file/check/blocker/plan rows wrap under their labels (no sideways scroll), the footer stays below, and the recorded timeline remains below the card. Same loaded-records-only derivation, boundary, counts and honest Unknown copy as the desktop frame; if anything does not fit it scrolls vertically only.""",

@@ -260,12 +260,12 @@ def provider_frames(add, panel, link, glyph, face, line, box, controls, code_lin
             ("Runtime source", """Orbyn package (bundled)"""),
             ("Last probe", """11:58 · 2 min ago · Live probe"""),
             ("Last good probe", """11:58 · 2 min ago"""),
-            ("Auth", """Connected · DEEPSEEK_API_KEY"""),
+            ("Auth", """Connected"""),
         ])
         + callout("No Locate executable for DeepSeek Harness", """The runtime resolves only from the signed Orbyn package. An external dsh on PATH, a saved path override or another app installation is ignored and never invoked. Existing external installations and user data stay untouched.""", "", link("Connections", "provider-deepseek-connections") + link("Readiness states", "provider-readiness-states") + glyph("refresh", "Recheck DeepSeek readiness", "provider-deepseek"))
     )
     fix("provider-deepseek", "DeepSeek Harness",
-        """Bundled runtime rc.4: version 0.3.0-rc.4. Ready state: five stages passed, with Authenticated connected via DEEPSEEK_API_KEY stored in Orbyn’s system keychain. Role capabilities all Supported; Role fit Chat · Chief · Crew roles; Auth Connected · DEEPSEEK_API_KEY. Runtime source Orbyn package (bundled); No Locate callout links to Connections, Readiness states and Recheck.""", deepseek)
+        """Bundled runtime rc.4: version 0.3.0-rc.4. Ready state: five stages passed, with Authenticated connected via DEEPSEEK_API_KEY stored in Orbyn’s system keychain. Role capabilities all Supported; Role fit Chat · Chief · Crew roles; Auth Connected. Runtime source Orbyn package (bundled); No Locate callout links to Connections, Readiness states and Recheck.""", deepseek)
 
     # ---------------------------------------------------------------- DeepSeek Harness · Connections (built-in DEEPSEEK_API_KEY)
     deepseek_conn_logged_out = (

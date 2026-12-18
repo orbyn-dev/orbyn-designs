@@ -167,6 +167,12 @@ def composer(key, live, draft=""):
             configuration = '<span role="status">Loading configuration…</span>'
         else:
             configuration = '<span role="status">Configuration unavailable</span>' + link("Retry", "chat-chief-loading")
+    elif key == "crew-run-limit-paused":
+        actions = link("Continue U2", "chat-live", "primary") + link("Stop", "crew-cancelled")
+    elif key == "crew-run-policy-finite-fallback":
+        actions = link("Continue U2", "chat-live", "primary") + link("Stop", "crew-cancelled") + link("Review changes", "work-diff")
+    elif key == "crew-run-stop-confirm":
+        actions = link("Stop", "crew-run-stop-confirm", "active")
     elif live:
         actions = link("Stop", "crew-stop", "active") + (link("Queue", "chat-queued", "primary") if draft else "")
     elif key == "chat-recovery":
@@ -343,7 +349,9 @@ def chat(key):
     if key == "chat-recovery":
         content += box("Your message may have been sent", "Reconnect to check the run before sending again.")
     if end:
-        content += '<p>' + {"chat-complete":"Your preferences now survive a team update. Tests haven’t run yet.", "crew-verified":"All three tests passed, including the case where a saved choice is off.", "crew-cancelled":"Builder stopped before verification. The local edits are still in your checkout."}[key] + '</p>'
+        content += '<p>' + {"chat-complete":"Your preferences now survive a team update. Tests haven’t run yet.", "crew-verified":"All three tests passed, including the case where a saved choice is off.", "crew-cancelled":"<b>Stop label:</b> Stopped · Stopped by you (live; after reload a bare Stopped is not distinguishable without a closed cause). Stop ended the active run; recorded changes, checks and receipts are kept. Builder stopped before verification. The local edits are still in your checkout. Nothing is marked verified."}[key] + '</p>'
+        if key == "crew-cancelled":
+            content += '<p><b>Policy:</b> Continuous · no turn limit · <b>Last activity</b> 10:43 · <b>Context</b> 51% · <b>Cumulative usage</b> 5,800,000 tokens</p>'
         content += controls(("Review changes", "work-diff"), ("View checks", "crew-verified"))
     draft = "Check dark mode too" if key in {"chat-live", "chat-approval", "narrow-chat", "chat-recovery", "chat-attachments", "crew-stop"} else ""
     return (chat_nav(True) + f'<div class="workarea">{bar}<div class="scroll"><div class="measure copy">{content}</div></div>'
@@ -583,6 +591,79 @@ def panel(key, title, content, nav="work", selected="", **nav_options):
     return f'{sidebar}<div class="workarea"><div class="scroll"><div class="measure form"><h1>{title}</h1>{content}</div></div></div>'
 
 
+def run_state_frames():
+    bar = f'<div class="bar"><span class="sub wide">Atlas　 /</span><strong>Remember notifications</strong>{SPACER}' + link("main", "code-git", "wide", "branch") + '</div>'
+    def state_thread(key, summary, state_html, *, motion="", live=False, dialog="", narrow=False):
+        content = state_html
+        body = (chat_nav(True) + f'<div class="workarea">{bar}<div class="scroll"><div class="measure copy">{content}</div></div>'
+                + composer(key, live, "") + '</div>' + dialog)
+        return body
+
+    limit_grid = ('<div class="run-state-grid">'
+                  '<div><small>Current step</small><b>Add the focus trap to the settings dialog</b></div>'
+                  '<div><small>Last durable progress</small><b>12 of 20 audit rows written · recorded 11:56</b></div>'
+                  '<div><small>Turns</small><b>20 of 20</b><small>effective window (turns_used + step_count − 1); pauses at step 21</small></div>'
+                  '<div><small>Cumulative usage</small><b>5,800,000 tokens</b><small>worker session · never parent total</small></div>'
+                  '<div><small>Context</small><b>51%</b></div>'
+                  '<div><small>Last activity</small><b>10:43</b></div>'
+                  '</div>')
+    projection_note = '<p class="provider-sub" data-projection="policy-turn-budget-stop-label">Design-ahead read projection: policy, effective turn window and structured stop label are derived for display from the project profile and run fields; SessionWorker/CrewGoal do not persist them today. No new ledger or table; read-only projection.</p>' 
+    limit_paused = ('<div class="run-state-card" data-run-state="turn-limit-paused" data-execution-policy="finite" role="status" aria-label="Task paused at turn budget">'
+                    '<div class="run-state-head"><span class="pill wait">Paused</span><span class="pill wait">Stopped · turn budget</span><span class="chip">Finite · 20 turns</span></div>'
+                    '<p class="run-state-lead"><b>Builder reached the 20-turn budget for this task.</b></p>'
+                    + limit_grid +
+                    '<p class="run-state-note"><b>No silent re-run. The goal stays Active.</b> The saved turn limit (20 turns) is preserved. Continue U2 resets this task’s turn window (turns_used) and gives another 20-turn window explicitly. If it hits the budget again, it pauses for you.</p>'
+                    + projection_note +
+                    '<div class="controls"><a href="#work-diff">Review changes</a></div>'
+                    '</div>')
+    add("Run states", "crew-run-limit-paused", "Paused at the turn budget",
+        "task paused at the turn budget, goal stays Active. Paused + Stopped · turn budget; Builder reached the 20-turn budget for this task; policy Finite · 20 turns (design-ahead read projection); current step, last durable progress, Turns 20 of 20 effective window (turns_used + step_count − 1; pauses at step 21), cumulative usage 5,800,000 tokens, context 51%, last activity 10:43; actions Continue U2 (resets task_turns_used; explicit new 20-turn window; if it hits the budget again it pauses), Stop, Review changes; no silent re-run; saved turn limit preserved; projection note visible. Light/Dark/Dim; narrow run-state rows wrap.",
+        state_thread("crew-run-limit-paused", "Paused · Stopped · turn budget", limit_paused, motion="waiting"))
+
+    fallback_state = ('<div class="callout alert" role="alert" data-policy-fallback="finite" data-saved-policy-version="2">'
+                      '<b>Running as Finite fallback</b>'
+                      '<p>This build doesn’t recognize this project’s saved execution policy (version 2). The saved policy is kept. Update Orbyn to use it. <a href="#update-unavailable">Open app updates</a> Saved policy version 2 is preserved; no control here rewrites it to Finite.</p>'
+                      '</div>'
+                      '<div class="run-state-card" data-run-state="turn-limit-paused-fallback" data-execution-policy="finite-fallback" role="status" aria-label="Task paused at turn budget while running as Finite fallback">'
+                      '<div class="run-state-head"><span class="pill wait">Paused</span><span class="pill wait">Stopped · turn budget</span><span class="chip">Finite fallback · 20 turns</span></div>'
+                      '<p class="run-state-lead"><b>Paused at the 20-turn budget while running as Finite fallback.</b></p>'
+                      + limit_grid +
+                      '<p class="run-state-note"><b>Stop and Continue stay usable.</b> Continue U2 resets this task’s turn window (turns_used) and starts another 20-turn window explicitly; the goal stays Active; no automatic replacement attempt is started; the saved policy stays version 2.</p>'
+                      + projection_note +
+                      '</div>')
+    add("Run states", "crew-run-policy-finite-fallback", "Running as Finite fallback",
+        "saved policy unsupported (rollback/future version). Running as Finite fallback; This build doesn’t recognize this project’s saved execution policy (version 2). The saved policy is kept. Update Orbyn to use it.; Paused + Stopped · turn budget; Paused at the 20-turn budget while running as Finite fallback; Turns 20 of 20 effective window (pauses at step 21); controls Stop and Continue remain usable; Continue resets task_turns_used; goal stays Active; Open app updates; no control rewrites the saved policy; saved policy version 2 stays stored; no automatic replacement attempt; policy/turn-budget/stop-label read projection noted. Light/Dark/Dim.",
+        state_thread("crew-run-policy-finite-fallback", "Paused · Stopped · turn budget", fallback_state, motion="waiting"))
+
+    running_state = ('<div class="run-state-card" data-run-state="running-continuous" data-execution-policy="continuous" role="status" aria-label="Continuous run running">'
+                     '<div class="run-state-head"><span class="pill blue">Running · Continuous</span><span class="chip">No turn limit</span><span class="chip">Stop always available</span></div>'
+                     '<p class="run-state-lead"><b>Builder is past the 20-turn finite window and still making progress.</b></p>'
+                     '<div class="run-state-grid">'
+                     '<div><small>Current step</small><b>Add the focus trap to the settings dialog</b></div>'
+                     '<div><small>Last durable progress</small><b>12 of 20 audit rows written · recorded 11:56</b></div>'
+                     '<div><small>Turns</small><b>24</b></div>'
+                     '<div><small>Cumulative usage</small><b>5,800,000 tokens</b><small>worker session · never parent total</small></div>'
+                     '<div><small>Context</small><b>51%</b></div>'
+                     '<div><small>Last activity</small><b>10:43</b></div>'
+                     '</div>'
+                     '<p class="run-state-note">No stop reason is recorded while running. Stop ends the active run; recorded changes, checks and receipts are kept.</p>'
+                     '<div class="controls"><button type="button">Stop</button><a href="#work-diff">Review changes</a></div>'
+                     '</div>')
+    stop_dialog = ('<div class="dialog-backdrop"><div class="provider-dialog run-stop-dialog" role="dialog" aria-modal="true" aria-label="Stop this task?">'
+                   '<div class="provider-dialog-head"><h3>Stop this task?</h3></div>'
+                   '<p>Stop ends the active run; recorded changes, checks and receipts are kept. Queued messages, if any, stay editable.</p>'
+                   '<p class="provider-sub">Keep working is the focused/default action. Stop is always available; Escape or Cancel returns without stopping, and nothing is cancelled before you confirm. Read projection: policy, effective turn window and stop labels are design-ahead (project profile + run fields), not persisted on SessionWorker/CrewGoal today; no new ledger/table.</p>'
+                   '<div class="provider-dialog-foot"><button type="button" class="primary">Keep working</button><button type="button" class="danger">Stop task</button></div>'
+                   '</div></div>')
+    stop_note = "human stop confirmation over a running Continuous task. Stop this task?; body Stop ends the active run; recorded changes, checks and receipts are kept. Queued messages, if any, stay editable.; Keep working focused/default (primary) and Stop task (danger); Stop always available; Escape/Cancel returns without stopping; nothing is cancelled before confirm; no stop reason while running; focused/default order and close return; Stop ends the active run; read projection note visible. Light/Dark/Dim; narrow variant at 420 px."
+    add("Run states", "crew-run-stop-confirm", "Stop this task?",
+        stop_note,
+        state_thread("crew-run-stop-confirm", "Running · Continuous", running_state, motion="type", dialog=stop_dialog))
+    add("Run states", "crew-run-stop-confirm-narrow", "Stop this task? · narrow",
+        "Narrow 420 px stop confirmation: dialog stacks within the 420 px sheet; Keep working and Stop task remain reachable in order; copy wraps without sideways scroll; focus trap and Escape/Cancel semantics unchanged; Light/Dark/Dim.",
+        state_thread("crew-run-stop-confirm", "Running · Continuous", running_state, motion="type", dialog=stop_dialog), narrow=True)
+
+
 def screens():
     for key, title, note in [
         ("chat-empty", "New chat", "Show the new chat plus on an empty project without hover. Start with the composer ready. Every new chat starts a Chief of Staff session."),
@@ -603,10 +684,12 @@ def screens():
         ("crew-waiting", "Waiting for you", "No worker is running. Resolve the first of two scoped decisions."),
         ("crew-quota", "Model limit reached", "Keep one still face and no active typing. Name the model and show the next safe action."),
         ("crew-stop", "Stop failed", "State the remaining work and keep the failed stop visible until resolved."),
-        ("crew-cancelled", "Stopped", "Keep partial changes available for review. Do not mark them verified."),
+        ("crew-cancelled", "Stopped · Changes kept", "Stopped · Stopped by you (live; after reload a bare Stopped is not distinguishable without a closed cause); Stop ended the active run; recorded changes, checks and receipts are kept; Continuous policy; Review changes and View checks stay available; nothing is marked verified."),
         ("crew-verified", "Verified", "Present actual successful checks separately from the result."),
     ]:
         add("Run states" if key.startswith("crew-") else "Chat", key, title, note, chat(key), narrow=key=="narrow-chat", windows=key=="windows")
+    run_state_frames()
+
 
     crew_tabs = ["Background", "Merge queue", "Dashboard", "Capacity", "Coverage"]
     samples = ["Builder · Checking settings.ts", "One change ready for review", "3 checks passed", "2 of 3 slots available", "All active roles are assigned"]
@@ -691,10 +774,19 @@ def screens():
     crew("crew-setup", "Set up your team", "Chief of Staff coordinates the available roles. A missing worker does not block a new chat.",
          person("chief","Coordinates work · Local") + person("builder","Edits project files · Local") + person("reviewer","Provider connection required")
          + box("Reviewer needs a connection","Chief of Staff can continue without Reviewer.",("Return to chat","chat-live"),("Connect provider","sign-in","primary")))
-    crew("crew-activity", "Project activity", "Keep failed calls separate from the run outcome. In trusted local projects, load the briefing or a record only when expanded under All. Clear the briefing on collapse or loss of trust. Show loading, empty and retry states in place. Discard old records when the project changes.",
+    crew("crew-activity", "Project activity", "keep failed calls separate from the run outcome, and show precise run/proof state in place. In trusted local projects, load the briefing or a record only when expanded under All. Clear the briefing on collapse or loss of trust. Show loading, empty and retry states in place. Discard old records when the project changes. Adds turn-budget paused, Finite-fallback and stopped rows plus proof freshness/incomplete rows; policy/turn-budget/stop-label rows are design-ahead read projections; existing Continuity/provider pause, loading, empty and retry unchanged.",
          '<details><summary>While you were away</summary>' + line("Project briefing", "Two updates", "Inspect", "crew-return-briefing") + '</details>'
+         + line("11:41　 Proof · settings.ts", "3 checks passed · current head a41c9e2 · Fresh · 1 reviewer lane", "Open proof", "crew-proof-detail", face("qa"))
+         + line("11:40　 Proof · docs", "Stale · docs check covers a41a0; current head e7d03bb", "Open proof", "crew-proof-stale", face("qa"))
+         + line("11:39　 Incomplete local report", "Builder interrupted before checks finished; saved on this device", "Open report", "crew-proof-incomplete", face("builder"))
          + '<section aria-label="Crew records">'
          + '<details><summary>Continuity</summary>' + line("Builder", "Paused after a provider disconnect", "Inspect", "crew-continuity-fallback") + '</details>'
+         + '</section>'
+         + line("11:36　 Builder paused at the turn limit", "Paused · Stopped · turn budget · Finite · 20 turns · Goal stays Active · No automatic re-run", "Inspect", "crew-run-limit-paused", face("builder"))
+         + line("11:35　 Builder running as Finite fallback", "Saved policy version 2 not supported · Saved policy kept", "Inspect", "crew-run-policy-finite-fallback", face("builder"))
+         + line("11:34　 Builder stopped", "Stopped · Stopped by you · Stop ended the active run · recorded changes, checks and receipts kept", "Inspect", "crew-cancelled", face("builder"))
+         + line("11:33　 Goal activity", "Goal active · Builder paused at turn budget · Continue resets task window · Stop goal", "Open goal", "crew-goal-activity-stopped", face("chief"))
+         + '<section aria-label="Crew records">'
          + '<details><summary>Workspace access</summary>' + line("Builder", "Read access", "Inspect", "crew-workspaces-takeover") + '</details>'
          + '<details><summary>Compare evidence</summary>' + line("Notifications", "No winner", "Inspect", "crew-reality-compare") + '</details>'
          + '<details><summary>Feature health</summary>' + line("Notification preferences", "At risk", "Inspect", "crew-feature-health") + '</details></section>'
@@ -793,7 +885,7 @@ def screens():
         ("crew-continuity-fallback","Continuity",line("Current policy","Strict (NoSilentModelSwap)") + line("Authorized fallback","None · PauseForOwner") + box("Provider disconnected","Persisted hold reset requires a decision.",("Abandon","crew-cancelled"),("Resume","chat-restored","primary"))),
         ("crew-workspaces-takeover","Workspace access",line("Read","Granted","Revoke","trust") + line("Write","Ask first") + line("Deploy preview","Denied") + box("SecretGuard active","Control lasts until you release this device.",("Take control","preview"),("Release control","preview-devices"))),
         ("crew-reality-compare","Compare evidence",line("Base revision · Fixture","e421c7 · notifications") + line("Hard gates","Migration · Offline · Accessibility · Security") + line("p95 latency · Peak memory","42 ms · Not measured") + box("No winner · Inconclusive","The second run is missing memory evidence.",("Compare again","crew-futures-review"))),
-        ("crew-return-briefing","While you were away",line("Verified outcomes","3 checks passed","Evidence","crew-verified") + line("Unresolved blockers","1 permission request","Review","inbox") + line("Challenged decisions","1 rule needs review","Compare","crew-futures-entry") + line("Paused checkpoints","Routine chain paused") + line("Discovered regressions","None observed")),
+        ("crew-return-briefing","While you were away",line("Verified outcomes","3 checks passed · current head a41c9e2 · Fresh","Evidence","crew-proof-detail") + line("Stale receipt","1 docs check covers a41a0; current head e7d03bb","Open proof","crew-proof-stale") + line("Incomplete local report","Builder interrupted before checks finished; saved on this device","Open report","crew-proof-incomplete") + line("Unresolved blockers","1 permission request · 1 turn-budget paused · 1 Finite fallback","Review","inbox") + line("Challenged decisions","1 rule needs review","Compare","crew-futures-entry") + line("Paused checkpoints","Routine chain paused · Builder restart interrupted · turn-budget paused has an explicit Continue","Inspect","crew-goal-activity-stopped") + line("Discovered regressions","None observed")),
         ("crew-feature-health","Feature health",line("Verified","Preferences survive restart") + line("At risk","New format not checked") + line("Invalidated","Previous fixture changed") + line("Restored","Smoke test passed · Evidence preserved") + controls(("Propose bounded repair","chat-plan"),("Pause watcher","work-scheduled"))),
     ]:
         crew(key,title,"Open the supporting record from Activity and return to the same run.",content)
@@ -865,7 +957,7 @@ def styles():
     return css
 
 
-def build(filename, name, subset=None):
+def build(filename, name, subset=None, caption_pass=None):
     toc = []
     options = []
     sections = []
@@ -880,7 +972,7 @@ def build(filename, name, subset=None):
             title = escape(title)
             toc.append(f'<a href="#{key}">{title}</a>')
             options.append(f'<option value="{key}">{group} · {title}</option>')
-            sections.append(f'<section id="{key}"><h2>{title}</h2><p>Pass 640 · {escape(note)}</p>{body}</section>')
+            sections.append(f'<section id="{key}"><h2>{title}</h2><p>{caption_pass or "Pass 643"} · {escape(note)}</p>{body}</section>')
     newline = "\n"
     html = f'''<!doctype html>
 <html lang="en" data-theme="light"><head><meta charset="utf-8">
@@ -905,12 +997,12 @@ def main():
     build("engineer-designs-2", "Work and preferences", GROUPS["Work"] + GROUPS["Settings"] + GROUPS["Specialists"] + GROUPS["Desktop quality"] + GROUPS["Providers"] + GROUPS["Usage"])
     build("engineering-phase-0", "Startup and recovery", GROUPS["Startup"])
     build("crew-designs", "Project Crew", GROUPS["Crew"] + GROUPS["Crew session"] + GROUPS["Bot motion"] + GROUPS["Futures"] + GROUPS["Run states"] + ["chat-approval", "chat-chief-context", "chat-chief-narrow", "crew-setup-narrow", "crew-evidence-missing"] + [key for key in FRAMES if key.startswith("inbox")])
-    build("crew-motion", "Engineering motion", ["launch","chat-solo","chat-live","chat-approval","chat-restored","chat-complete","crew-bots"] + GROUPS["Bot motion"] + GROUPS["Run states"] + GROUPS["Panels"])
+    build("crew-motion", "Engineering motion", ["launch","chat-solo","chat-live","chat-approval","chat-restored","chat-complete","crew-bots"] + GROUPS["Bot motion"] + GROUPS["Run states"] + GROUPS["Panels"], caption_pass="Pass 642")
     ids = [key for keys in GROUPS.values() for key in keys]
     (BRIEF / "ids.txt").write_text("\n".join(ids) + "\n")
     brief = (SOURCE / "brief.md").read_text()
     for group, keys in GROUPS.items():
-        brief += f'\n## {group} · Pass 640\n\n| Frame | View | Interaction |\n|---|---|---|\n'
+        brief += f'\n## {group} · Pass 643\n\n| Frame | View | Interaction |\n|---|---|---|\n'
         for key in keys:
             title,note,_ = FRAMES[key]
             brief += f'| `{key}` | [{title}](../../artifacts/engineer-designs.html#{key}) | {note} |\n'
