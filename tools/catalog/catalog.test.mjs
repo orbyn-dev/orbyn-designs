@@ -888,13 +888,29 @@ test("Pass 620 syncs Questions, Deliverables, provider workspace and usage", () 
     assert.ok(exeConflict.includes(text), text);
   }
 
-  // Usage: strip + compact ring; loading/error are callout restyles with the app copy.
+  // Usage: single consolidated context-meter trigger in .tools + #context-usage-pop; loading/error are callout restyles with the app copy.
   const contextUsage = frames.get("chat-context-usage");
-  for (const text of ["context-strip-meter", "context-strip-bar", "context-strip-stats", 'class="context-meter"',
-    "Compact the conversation", "compact ring stays in the composer toolbar", "Two different readings",
-    "Cumulative across every model call in this session"]) {
+  for (const text of [
+    'class="context-meter"',
+    'aria-expanded="true"',
+    'aria-controls="context-usage-pop"',
+    'id="context-usage-pop"',
+    "Context <b>34%</b>",
+    "Context window",
+    "43,520 of 128,000 tokens · Current prompt and conversation, not spend",
+    "Compact conversation",
+    "Session usage",
+    "8,049,685 tokens · 85.87% cache hit · ~65 tok/s · 6 turns · 141 steps",
+    "Cumulative across all model calls, including cache reads and output; missing data stays Unknown, never 0.",
+    "Open Usage",
+  ]) {
     assert.ok(contextUsage.includes(text), text);
   }
+  for (const removed of ["context-strip", "context-strip-meter", "context-strip-bar", "context-strip-stats", "Two different readings"]) {
+    assert.ok(!contextUsage.includes(removed), "unexpected old markup: " + removed);
+  }
+  assert.equal(contextUsage.split("Cumulative across all model calls").length - 1, 1);
+  assert.equal(contextUsage.split('href="#usage-session"').length - 1, 1);
   assert.match(contextUsage, /<svg viewBox="0 0 24 24" width="16" height="16"/);
   const loading = frames.get("usage-loading");
   for (const text of ["Refreshing usage…", "One request is in flight per source.", "App alignment: a callout restyle"]) {

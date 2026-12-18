@@ -455,27 +455,32 @@ def usage_frames(add, panel, link, glyph, face, line, box, controls, chat, icon)
     # ---------------------------------------------------------------- Composer context meter versus cumulative usage
     chat_live = chat("chat-live")
     assert """<div class="composer ">""" in chat_live
-    ring = ("""<button type="button" class="context-meter" aria-label="Context 34% used, 43,520 of 128,000 tokens. Compact the conversation" """
-            """title="Context 34% used, 43,520 of 128,000 tokens. Compact the conversation"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">"""
-            """<circle cx="12" cy="12" r="9.75" pathLength="100"></circle><circle cx="12" cy="12" r="9.75" pathLength="100" stroke-dasharray="34 100"></circle></svg>"""
-            """<span aria-hidden="true">34%</span></button>""")
+    ring = (
+        """<button type="button" class="context-meter" aria-expanded="true" aria-controls="context-usage-pop" """
+        """aria-label="Context 34% used, 43,520 of 128,000 tokens; session 8,049,685 tokens">"""
+        """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">"""
+        """<circle cx="12" cy="12" r="9.75" pathLength="100"></circle><circle cx="12" cy="12" r="9.75" pathLength="100" stroke-dasharray="34 100"></circle></svg>"""
+        """<span>Context <b>34%</b></span></button>"""
+    )
+    popover = (
+        """<div class="context-pop" id="context-usage-pop" role="region" aria-label="Context and session usage">"""
+        """<div class="context-row">"""
+        """<div class="context-row-head"><b>Context window</b><strong>34%</strong></div>"""
+        """<p class="context-row-detail">43,520 of 128,000 tokens · Current prompt and conversation, not spend</p>"""
+        """<div class="context-row-actions"><button type="button" class="context-pop-btn">Compact conversation</button></div>"""
+        """</div>"""
+        """<div class="context-row">"""
+        """<div class="context-row-head"><b>Session usage</b></div>"""
+        """<p class="context-row-detail">8,049,685 tokens · 85.87% cache hit · ~65 tok/s · 6 turns · 141 steps</p>"""
+        """<small>Cumulative across all model calls, including cache reads and output; missing data stays Unknown, never 0.</small>"""
+        """</div>"""
+        """<div class="context-pop-foot">""" + link("Open Usage", "usage-session", "context-pop-link") + """</div>"""
+        """</div>"""
+    )
     tools_head, tools_sep, tools_tail = chat_live.partition("""<div class="tools">""")
     assert tools_sep
-    tools_tail = tools_tail.replace("""<span class="grow"></span>""", """<span class="grow"></span>""" + ring, 1)
+    tools_tail = tools_tail.replace("""<span class="grow"></span>""", """<span class="grow"></span>""" + ring + popover, 1)
     chat_live = tools_head + tools_sep + tools_tail
-    strip = (
-        """<div class="context-strip">"""
-        """<button type="button" class="context-strip-meter" aria-expanded="true" aria-controls="context-usage-pop" aria-label="Two readings: context 34% used, session 8,049,685 tokens">Context <b>34%</b><span class="context-strip-bar" aria-hidden="true"><i style="width:34%"></i></span></button>"""
-        """<span class="context-strip-stats">Session <b>8,049,685 tokens</b> · <b>85.87%</b> cache hit · <b>~65</b> tok/s · <b>6</b> turns · <b>141</b> steps</span>"""
-        + link("Usage", "usage-session")
-        + """<div class="context-pop" id="context-usage-pop" role="note">"""
-          """<b>Two different readings</b>"""
-          """<div class="context-row"><span>Context occupancy — current prompt and conversation: 43,520 of 128,000 tokens. Not cumulative and not spending.</span><strong>34%</strong></div>"""
-          """<div class="context-row"><span>Session usage — cumulative across every model call in this session, including cache reads and output. It never estimates a remaining allowance.</span><strong>8,049,685</strong></div>"""
-          """<small>Cumulative across every model call in this session, including cache reads and output. It never estimates a remaining allowance.</small>"""
-          """<small>Opens on hover or keyboard focus; Escape closes. The compact ring stays in the composer toolbar and compacts the conversation; the full breakdown is in Usage.</small>"""
-        + """</div></div>"""
-    )
     add("Usage", "chat-context-usage", "Session stats and context meter",
-        """The composer carries two different readings above the box: current context occupancy for the next request and cumulative session usage, with the full two-reading popover. The existing compact ring/compact action stays in the composer toolbar in addition to the strip: the ring opens the compact action, the strip opens the readings; both show the same context share. The session stats follow the selected session. Neither is spend, and neither replaces the Usage page.""",
-        chat_live.replace("""<div class="composer ">""", strip + """<div class="composer ">"""))
+        """One compact Context 34% meter trigger with ring sits in the composer toolbar and opens the #context-usage-pop popover above it, with no duplicate strip or Usage link above the composer. The popover separates Context window (43,520 of 128,000 tokens, current prompt and conversation, not spend, 34%, and secondary Compact conversation button) from Session usage (8,049,685 tokens, cache hit, speed, turns and steps across all model calls; missing data stays Unknown, never 0), with one Open Usage link in the footer.""",
+        chat_live)
