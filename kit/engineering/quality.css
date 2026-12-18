@@ -8,8 +8,10 @@
 .app :is(a,button,summary){min-height:28px}
 .app :is(a,button,summary):active{background:var(--sel);box-shadow:inset 0 0 0 1px var(--border)}
 .app .slim{width:48px;padding:8px 4px;gap:6px}
-.app .slim a{justify-content:center}
-.quality-dialog{position:absolute;z-index:4;inset:5% 0 auto;width:min(520px,calc(100% - 24px));max-height:88%;margin:auto;padding:16px 20px 24px;overflow:auto;background:var(--main);border:1px solid var(--line);border-radius:15px;box-shadow:var(--composer),0 0 0 120vmax #0003}
+.app .slim a{justify-content:center;position:relative}
+.app .slim .slim-count{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--button);color:var(--button-ink);font-size:10px;font-weight:700;line-height:16px;text-align:center;box-shadow:0 0 0 1.5px var(--side);pointer-events:none}
+.quality-dialog{position:absolute;z-index:4;inset:5% 0 auto;width:min(520px,calc(100% - 24px));max-height:88%;margin:auto;padding:16px 20px 24px;overflow:auto;background:var(--main);color:var(--ink);border:1px solid var(--border);border-radius:15px;box-shadow:var(--composer),0 0 0 120vmax rgba(0,0,0,.45)}
+.app:not([data-th=light]) .quality-dialog{box-shadow:var(--composer),0 0 0 120vmax rgba(0,0,0,.62)}
 .app .quality-dialog h3{margin:10px 0}
 .quality-dialog [hidden]{display:none!important}
 .app :is(.quality-dialog,.request,.quality-setting,.quality-pane,.notice){overflow-wrap:anywhere}

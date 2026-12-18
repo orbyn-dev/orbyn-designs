@@ -329,11 +329,12 @@
 
 /* To-dos above the composer */
 .app .todo-dock{margin:0 14px 6px;border:1px solid var(--line);border-radius:12px;background:var(--side);overflow:hidden;flex:none}
+.app .workarea>.todo-dock{width:min(var(--reading,760px),calc(100% - 28px));margin:0 auto 6px}
 .app .todo-head{display:flex;align-items:center;gap:8px;width:100%;padding:8px 11px;font-size:13px;min-height:36px;text-align:left}
 .app .todo-head b{font-weight:600;white-space:nowrap}
 .app .todo-head .todo-summary{color:var(--sub);font-size:12px;overflow-wrap:anywhere;flex:1;line-height:1.4}
 .app .todo-head .chev{margin-left:auto;color:var(--sub);font-size:16px;line-height:1;flex:none}
-.app .todo-list{list-style:none;margin:0;padding:0 11px 6px;border-top:1px solid var(--line)}
+.app .todo-list{list-style:none;margin:0;padding:0 11px 6px;border-top:1px solid var(--line);max-height:min(240px,34vh);overflow-y:auto}
 .app .todo-list li{display:flex;gap:8px;align-items:flex-start;padding:7px 0;font-size:13px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;line-height:1.4}
 .app .todo-list li:last-child{border-bottom:0}
 .app .todo-state{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:650;white-space:nowrap;color:var(--sub);flex:none;margin-top:2px;min-width:78px}

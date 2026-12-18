@@ -68,7 +68,9 @@ def quality_frames(add, chat, chat_nav, panel, link, glyph, face, line, box, con
         chat("chat-empty").replace(link("Sonnet 4.6 · Medium", "chief-settings", "chief-config"), narrow_values), narrow=True)
     history = chat("chat-history").removeprefix(chat_nav(True))
     slim = ('<aside class="slim">' + glyph("side", "Expand sidebar", "chat-history") + glyph("new", "New chat", "chat-empty")
-            + glyph("search", "Search chats", "search-chats") + glyph("inbox", "Inbox, 2 decisions", "inbox") + '</aside>')
+            + glyph("search", "Search chats", "search-chats")
+            + '<a class="" href="#inbox" aria-label="Inbox, 2 decisions" title="Inbox, 2 decisions">'
+            + icon("inbox") + '<span class="slim-count" aria-hidden="true">2</span></a></aside>')
     for key in ("panel-resize", "panel-maximized", "panel-overlay", "panel-recovery", "panel-closed", "panel-mismatch"):
         closed = key == "panel-closed"
         full = key == "panel-maximized"
@@ -104,7 +106,17 @@ def quality_frames(add, chat, chat_nav, panel, link, glyph, face, line, box, con
                   '<div class="matches"><h3>Recent chats</h3>'
                   + line("Remember notifications", "Atlas · main", "Open", "panel-resize", prefix=icon("chat")) + line("Remember notifications", "Atlas docs · draft", "Open", "inbox-source", prefix=icon("chat"))
                   + '<h3>Projects</h3>' + line("Atlas", "…/clients/atlas", "Open", "project-picker", prefix=icon("folder"))
-                  + '<h3>Commands</h3>' + line("Focus view", "⌘⌥F", "Enter", "chat-focus") + line("Search chats", "⌘K", "Show", "search-chats")
+                  + '<h3>Commands</h3>'
+                  + line("Focus view", "⌘⌥F", "Enter", "chat-focus")
+                  + line("Search chats", "⌘K", "Show", "search-chats")
+                  + line("Usage", "Account & usage", "Open", "usage-overview")
+                  + line("Scheduled tasks", "Work · Automations", "Open", "work-scheduled")
+                  + line("Skills", "Project guidance", "Open", "skills")
+                  + line("Memory", "Project memory", "Open", "memory")
+                  + line("Reviews", "Work · Pull requests", "Open", "work-reviews")
+                  + line("Issues", "Work · Issue queue", "Open", "work-issues")
+                  + line("Review gate", "Verification · Required checks", "Open", "verification-evidence")
+                  + line("Security review", "Connections & access · Permissions", "Open", "preferences-access")
                   + '</div><p role="status" hidden>No results. Try another name.</p></div>')
         add("Chat", key, "Search chats" + (" · narrow" if narrow else " · no results" if query else ""),
             "Type to filter. Enter opens the first match. Escape restores the control that opened Search chats.", slim + (history if narrow else dirty) + search, narrow=narrow)
