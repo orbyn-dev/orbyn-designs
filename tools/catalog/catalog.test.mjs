@@ -1065,7 +1065,7 @@ test("Pass 622 syncs needs-choice, restore snapshot, queue ids and narrow gaps",
 
   // Crew settings global default-roster selection state.
   const settings = frames.get("crew-settings-needs-choice");
-  for (const text of ["Crew settings", "Applying settings for", "All projects", "Applies to projects using global defaults",
+  for (const text of ["Crew settings", "Applying settings for", "All projects", "Global defaults",
     "Default team template", "Global default roster", "Chief’s default-roster selection",
     "GET/PUT/DELETE /api/crew/settings/default-roster/bots/{bot_id}/selection",
     "Choose effort", "Choose effort/model", "Legacy value: Extra high — not offered", "immediately writes a v2 record",
@@ -2756,45 +2756,52 @@ test("Pass 641 adds Crew execution policy, Chief wake ceiling, legacy and unknow
   for (const id of newIds) assert.ok(frames.has(id), id);
 
   const finite = frames.get("crew-settings-execution-finite");
-  for (const t of ["Execution policy &amp; wake limit","Applying settings for","Atlas","Applies to this project","Saved for Atlas only","Finite · default","Pause and ask you before a bot runs past its turn limit.","Keep working past the turn limit while steps make progress. Continuous work can incur charges until you stop it or a provider or budget limit stops it.","Finite is the default.","New projects start Finite with a 20-wake ceiling.","Existing projects keep their saved policy and turn limit.","Chief wake ceiling","20","wakes","Turn limit per task","20 turns","Used while Finite.","Max parallel bots","Clean up bot worktrees","Sub-bot delegation","Legacy example","Unknown example"]) assert.ok(finite.includes(t), "finite: "+t);
+  for (const t of ["Execution policy &amp; wake limit","Applying settings for","Atlas","Project override","Reset to global defaults","Finite · saved for Atlas","Pause and ask you before a bot runs past its turn limit.","Keep working past the turn limit while steps make progress. Continuous work can incur charges until you stop it or a provider or budget limit stops it.","Choose whether bots stop at the turn limit or may keep working while steps make progress. New projects start Continuous and can incur charges; Finite pauses at the turn limit.","Finite is saved for this project.","New projects start Continuous with a 20-wake ceiling. Existing projects keep their saved policy and turn limit.","Chief wake ceiling","20","wakes","Turn limit per task","20 turns","Used while Finite.","Execution policy and wake ceiling are saved for Atlas. Other projects keep their own; global defaults don’t set them.","Max parallel bots","Clean up bot worktrees","Sub-bot delegation","Legacy example","Unknown example"]) assert.ok(finite.includes(t), "finite: "+t);
   assert.match(finite, /name="execution-policy" value="finite" checked/);
   assert.ok(!finite.includes('name="execution-policy" value="continuous" checked'));
-  assert.ok(!finite.includes("name=\"execution-policy\" value=\"continuous\" checked"));
   assert.ok(finite.includes('data-th="light"'));
   assert.ok(!finite.includes("/Users/") && !finite.includes("anhdang"));
+  for (const stale of ["Finite · default","Finite is the default.","New projects start Finite","Continuous is an explicit choice for one project"]) assert.ok(!finite.includes(stale), "finite stale: "+stale);
 
   const cont = frames.get("crew-settings-execution-continuous");
-  for (const t of ["Continuous · saved for Atlas","Continuous can incur charges","Bots keep working past the saved turn limit while steps make progress.","Stop always ends the active run; recorded changes, checks and receipts are kept.","Still applies while Continuous.","Not used while Continuous.","New projects still start Finite; existing projects keep their saved policy.","Continuous is saved for Atlas only."]) assert.ok(cont.includes(t), "continuous: "+t);
+  for (const t of ["Continuous · default","Not set up yet","Saved for Atlas only","Continuous can incur charges","Bots keep working past the saved turn limit while steps make progress.","Stop always ends the active run; recorded changes, checks and receipts are kept.","Still applies while Continuous.","Not used while Continuous.","New projects start Continuous; existing projects keep their saved policy.","Continuous is saved for Atlas only."]) assert.ok(cont.includes(t), "continuous: "+t);
   assert.match(cont, /name="execution-policy" value="continuous" checked/);
   assert.ok(!cont.includes('name="execution-policy" value="finite" checked'));
   assert.ok(cont.includes("20-wake ceiling still applies"));
-  assert.ok(!cont.includes("name=\"execution-policy\" value=\"finite\" checked"));
+  assert.ok(!cont.includes("Reset to global defaults"));
+  for (const stale of ["Continuous · saved for Atlas","Finite · default","Finite is the default.","New projects still start Finite"]) assert.ok(!cont.includes(stale), "continuous stale: "+stale);
 
   const dlg = frames.get("crew-settings-execution-continuous-confirm");
-  for (const t of ["role=\"dialog\"","aria-modal=\"true\"","aria-label=\"Turn on continuous execution?\"","Turn on continuous execution?","can incur charges until you stop it or a provider or budget limit stops it.","The saved turn limit (20 turns) is kept for when you switch back to Finite. The 20-wake ceiling still applies.","Stop always ends the active run; recorded changes, checks and receipts are kept.","Keep Finite","Turn on Continuous","Escape or Cancel returns without saving"]) assert.ok(dlg.includes(t), "confirm: "+t);
+  for (const t of ["role=\"dialog\"","aria-modal=\"true\"","aria-label=\"Turn on continuous execution?\"","Turn on continuous execution?","can incur charges until you stop it or a provider or budget limit stops it.","The saved turn limit (20 turns) is kept for when you switch back to Finite. The 20-wake ceiling still applies.","Stop always ends the active run; recorded changes, checks and receipts are kept.","Keep Finite","Turn on Continuous","Escape or Cancel returns without saving","Finite · saved for Atlas","Project override","Reset to global defaults"]) assert.ok(dlg.includes(t), "confirm: "+t);
   assert.ok(dlg.includes('<button type="button" class="primary">Keep Finite</button><button type="button">Turn on Continuous</button>'));
-  assert.ok(dlg.includes("Finite · default"));
+  assert.ok(!dlg.includes("Finite · default"));
 
   const legacy = frames.get("crew-settings-execution-legacy");
-  for (const t of ["Existing project · legacy limits","Kept from saved turn limit","Kept from your saved 20-turn limit.","Saving sets a separate ceiling; later turn-limit changes won’t move it.","Existing limits are kept","Existing projects without a saved policy stay Finite.","Nothing is raised or rewritten silently.","Saved turn limit; the existing value is kept."]) assert.ok(legacy.includes(t), "legacy: "+t);
+  for (const t of ["Existing project · legacy limits","Using global defaults","Kept from saved turn limit","Kept from your saved 20-turn limit.","Saving sets a separate ceiling; later turn-limit changes won’t move it.","Existing limits are kept","Existing projects without a saved policy stay Finite.","Nothing is raised or rewritten silently.","Saved turn limit; the existing value is kept."]) assert.ok(legacy.includes(t), "legacy: "+t);
   assert.match(legacy, /name="execution-policy" value="finite" checked/);
   assert.ok(!legacy.includes('name="execution-policy" value="continuous" checked'));
+  assert.ok(!legacy.includes("Reset to global defaults"));
+  for (const stale of ["Finite · default","Finite is the default.","New projects start Finite"]) assert.ok(!legacy.includes(stale), "legacy stale: "+stale);
 
   const unknown = frames.get("crew-settings-execution-unknown");
-  for (const t of ["Policy not supported · read-only","role=\"alert\"","This project uses execution policy version 2, which this build doesn’t support.","Running as Finite for safety. The saved policy is kept, and other settings still save; the saved policy is not sent when you change other settings.","Version 2 · mode not supported","No silent downgrade: there is no switch to Finite here; the saved version 2 policy stays stored.","Open app updates"]) assert.ok(unknown.includes(t), "unknown: "+t);
+  for (const t of ["Policy not supported · read-only","Project override","role=\"alert\"","This project uses execution policy version 2, which this build doesn’t support.","Running as Finite for safety. The saved policy is kept, and other settings still save; the saved policy is not sent when you change other settings.","Version 2 · mode not supported","No silent downgrade: there is no switch to Finite here; the saved version 2 policy stays stored.","Open app updates"]) assert.ok(unknown.includes(t), "unknown: "+t);
   assert.match(unknown, /name="execution-policy" value="finite" disabled/);
   assert.match(unknown, /name="execution-policy" value="continuous" disabled/);
   assert.ok(!unknown.includes('name="execution-policy" value="finite" checked'));
   assert.ok(!unknown.includes('name="execution-policy" value="continuous" checked'));
   assert.ok(unknown.includes("policy-choice is-disabled"));
+  assert.ok(!unknown.includes("Reset to global defaults"));
+  for (const stale of ["Finite · default","Finite is the default.","New projects start Finite"]) assert.ok(!unknown.includes(stale), "unknown stale: "+stale);
 
   const narrow = frames.get("crew-settings-execution-narrow");
   assert.match(narrow, /class="app narrow"/);
-  for (const t of ["Execution policy &amp; wake limit","Applies to this project","Finite · default","Chief wake ceiling","Turn limit per task","20 turns"]) assert.ok(narrow.includes(t), "narrow: "+t);
+  for (const t of ["Execution policy &amp; wake limit","Project override","Reset to global defaults","Finite · saved for Atlas","Finite is saved for this project.","Chief wake ceiling","Turn limit per task","20 turns"]) assert.ok(narrow.includes(t), "narrow: "+t);
+  for (const stale of ["Finite · default","Finite is the default.","New projects start Finite"]) assert.ok(!narrow.includes(stale), "narrow stale: "+stale);
 
   for (const id of ["crew-settings-needs-choice","crew-settings-unsupported"]) {
     const f = frames.get(id);
-    for (const t of ["Execution policy &amp; wake limit","Set per project","not in the global defaults","Select a project under “Applying settings for”","Execution policy examples","Default team template"]) assert.ok(f.includes(t), id+": "+t);
+    for (const t of ["Execution policy &amp; wake limit","Set per project","not in the global defaults","Select a project under “Applying settings for”","Execution policy examples","Default team template","Global defaults","New projects start Continuous with a 20-wake ceiling. Existing projects keep their saved policy and turn limit."]) assert.ok(f.includes(t), id+": "+t);
+    for (const stale of ["New projects start Finite","Finite is the default.","Applies to projects using global defaults"]) assert.ok(!f.includes(stale), id+" stale: "+stale);
   }
   assert.ok(frames.get("crew-settings-unsupported").includes("Extra high (unsupported)"));
   assert.ok(frames.get("crew-settings-needs-choice").includes("Choose effort/model"));
@@ -2813,11 +2820,15 @@ test("Pass 641 adds Crew execution policy, Chief wake ceiling, legacy and unknow
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
   assert.match(brief, /^# Orbyn Engineering · Pass (641|642|643)$/m);
   assert.match(brief, /^## Pass 641 · Round-33 Crew execution policy and wake ceiling settings$/m);
-  assert.match(brief, /6 new frames; 2 existing frames updated; earlier ids stay stable\. 429 Engineering frames/);
-  assert.match(brief, /60 pass \/ 0 fail/);
+  assert.match(brief, /6 new frames; 2 existing frames updated; earlier ids stay stable\. 446 Engineering frames/);
+  assert.match(brief, /63 pass \/ 0 fail/);
   assert.match(brief, /^## Pass 639 · Round-32 design alignment/m);
+  for (const doc of [readDesign("kit/engineering/brief.md"), brief]) {
+    for (const t of ["Continuous · default","Finite · saved for Atlas","Finite is saved for this project","New projects start Continuous","Global defaults"]) assert.ok(doc.includes(t), "brief refresh: "+t);
+    for (const stale of ["Finite is the default","New projects start Finite","Finite · default","New projects still start Finite"]) assert.ok(!doc.includes(stale), "brief stale: "+stale);
+  }
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.ok(ids.length >= 444);
+  assert.ok(ids.length >= 446);
   for (const id of newIds) assert.ok(ids.includes(id), "id: "+id);
 });
 test("Pass 640 aligns Repair provider header Recheck from Round-33 web-preview click-through", () => {
