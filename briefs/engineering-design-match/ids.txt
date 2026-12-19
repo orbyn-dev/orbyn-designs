@@ -21,6 +21,13 @@ chat-plan
 picker-readiness
 picker-readiness-recheck
 picker-readiness-narrow
+ux-sidebar-calm
+ux-sidebar-rail
+ux-thread-inline-receipts
+ux-onboarding-card
+todo-pill-collapsed
+todo-pill-expanded
+todo-pill-narrow
 chat-unscoped
 chat-draft-narrow
 chat-collapsed
@@ -111,6 +118,8 @@ preferences-account
 preferences-unsaved
 project-settings
 account
+settings-sidebar-synced
+settings-sidebar-narrow
 work-reviews
 work-diff
 work-review-failed
@@ -381,6 +390,8 @@ crew-proof-stale
 crew-proof-incomplete
 crew-proof-narrow
 crew-progress-report-narrow
+session-solo-clean
+session-team-clean
 plugins-hub
 plugins-hub-narrow
 plugins-streaming-voice
