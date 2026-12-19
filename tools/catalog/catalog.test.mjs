@@ -3028,7 +3028,7 @@ test("Pass 643 adds Crew goal activity and proof detail frames with explicit fre
 
 test("DeepSeek built-in DEEPSEEK_API_KEY connections frames reflect honest Not connected / Connected state and keychain storage", () => {
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 446);
+  assert.ok(ids.length >= 446);
   for (const id of ["provider-deepseek", "provider-deepseek-connections", "provider-deepseek-connections-saved"]) {
     assert.ok(ids.includes(id), "id: " + id);
     assert.ok(frames.has(id), "frame: " + id);
@@ -3043,5 +3043,104 @@ test("DeepSeek built-in DEEPSEEK_API_KEY connections frames reflect honest Not c
   const saved = frames.get("provider-deepseek-connections-saved");
   for (const t of ["Connected", "Saved", "Replace…", "Remove…", "DEEPSEEK_API_KEY", "DeepSeek Work · router endpoint"]) {
     assert.ok(saved.includes(t), "provider-deepseek-connections-saved: " + t);
+  }
+});
+
+test("Wave 2 UX consolidation frames (#3811, #3795, #3796, #3797) keep Orbyn tokens and restraint", () => {
+  const wave2Ids = [
+    "ux-sidebar-calm",
+    "ux-sidebar-rail",
+    "ux-thread-inline-receipts",
+    "ux-onboarding-card",
+    "todo-pill-collapsed",
+    "todo-pill-expanded",
+    "todo-pill-narrow",
+    "session-solo-clean",
+    "session-team-clean",
+    "settings-sidebar-synced",
+    "settings-sidebar-narrow",
+  ];
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  assert.equal(ids.length, 457);
+  for (const id of wave2Ids) {
+    assert.ok(ids.includes(id), "id: " + id);
+    assert.ok(frames.has(id), "frame: " + id);
+    const frame = frames.get(id);
+    assert.ok(!frame.includes("/Users/") && !frame.includes("anhdang"), id + " no private paths");
+    assert.ok(frame.includes('data-th="light"'), id + " themed");
+  }
+
+  // #3811
+  const sidebar = frames.get("ux-sidebar-calm");
+  for (const t of ["ux-sidebar", "Search", "New chat", "Chief of Staff", "Builder", "Reviewer", "QA", "Designer", "Personal · Atlas", "Settings"]) {
+    assert.ok(sidebar.includes(t), "ux-sidebar-calm: " + t);
+  }
+  const rail = frames.get("ux-sidebar-rail");
+  assert.ok(rail.includes("ux-rail") && rail.includes("Expand sidebar"));
+  assert.doesNotMatch(rail, /slim-count|data-count/);
+
+  const thread = frames.get("ux-thread-inline-receipts");
+  for (const t of ["ux-thread-head", "Toggle panel", "ux-receipt", "Messages from <b>@Builder</b> and <b>@Reviewer</b>", "Created routine", "Morning checks", "ux-composer-pill"]) {
+    assert.ok(thread.includes(t), "ux-thread-inline-receipts: " + t);
+  }
+  assert.equal((thread.match(/class="ux-panel-toggle"/g) ?? []).length, 1);
+
+  const onboard = frames.get("ux-onboarding-card");
+  for (const t of ["ux-onboard-card", "Chief of Staff", "Start chat", "Create my own"]) {
+    assert.ok(onboard.includes(t), "ux-onboarding-card: " + t);
+  }
+
+  // #3795
+  const todoCol = frames.get("todo-pill-collapsed");
+  for (const t of ["ux-todo-pill", 'aria-expanded="false"', "To-dos", "3 done", "1 active", "6 pending"]) {
+    assert.ok(todoCol.includes(t), "todo-pill-collapsed: " + t);
+  }
+  assert.doesNotMatch(todoCol, /Finite|turn limit|Design-ahead read projection/);
+
+  const todoExp = frames.get("todo-pill-expanded");
+  for (const t of ['aria-expanded="true"', "ux-todo-list", "ux-todo-dot done", "ux-todo-dot ongoing", "ux-todo-dot idle", "ux-todo-dot failed"]) {
+    assert.ok(todoExp.includes(t), "todo-pill-expanded: " + t);
+  }
+  const todoNarrow = frames.get("todo-pill-narrow");
+  assert.match(todoNarrow, /class="app narrow"/);
+  assert.ok(todoNarrow.includes('data-width="390"'));
+
+  // #3796
+  const soloSession = frames.get("session-solo-clean");
+  const soloPanelHtml = soloSession.split('class="session-panel ux-sp"')[1] ?? "";
+  for (const t of ["Plan", "Edit", "Files", "<details class=\"ux-sp-details\"><summary>Details</summary>"]) {
+    assert.ok(soloPanelHtml.includes(t), "session-solo-clean: " + t);
+  }
+  assert.doesNotMatch(soloPanelHtml, /sp-stats|Unknown|No workers|No shared tasks/);
+
+  const teamSession = frames.get("session-team-clean");
+  const teamPanelHtml = teamSession.split('class="session-panel ux-sp"')[1] ?? "";
+  for (const t of ["Workers", "Shared tasks", "Deliverables", "Continue", "<details class=\"ux-sp-details\"><summary>Details</summary>"]) {
+    assert.ok(teamPanelHtml.includes(t), "session-team-clean: " + t);
+  }
+  assert.doesNotMatch(teamPanelHtml, /owned lease|task_turns_used|brief_digest|SessionWorker|CrewGoal|sp-stats/);
+
+  // #3797
+  const settingsSynced = frames.get("settings-sidebar-synced");
+  for (const t of ["ux-settings-aside", "Return to workspace", "Search settings", "ux-toast", "Saved · Preferences updated"]) {
+    assert.ok(settingsSynced.includes(t), "settings-sidebar-synced: " + t);
+  }
+  const settingsNarrow = frames.get("settings-sidebar-narrow");
+  assert.match(settingsNarrow, /class="app narrow"/);
+  assert.ok(settingsNarrow.includes('data-width="640"'));
+  assert.ok(settingsNarrow.includes("is-drawer"));
+
+  // Focused galleries & CSS checks
+  const eng2 = readDesign("artifacts/engineer-designs-2.html");
+  for (const id of ["settings-sidebar-synced", "settings-sidebar-narrow"]) {
+    assert.ok(eng2.includes('id="' + id + '"'), "eng2: " + id);
+  }
+  const crewGallery = readDesign("artifacts/crew-designs.html");
+  for (const id of ["session-solo-clean", "session-team-clean"]) {
+    assert.ok(crewGallery.includes('id="' + id + '"'), "crewGallery: " + id);
+  }
+  const css = readDesign("kit/engineering/simplification.css");
+  for (const sel of [".app .ux-sidebar", ".app .ux-todo-pill", ".app .ux-todo-list", "max-height: 180px", ".app .ux-settings-aside", "min-height: 32px", "scrollbar-width: none"]) {
+    assert.ok(css.includes(sel), "css: " + sel);
   }
 });

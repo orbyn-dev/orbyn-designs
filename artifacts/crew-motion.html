@@ -1463,6 +1463,808 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
   .app .model-picker .eh-gap{flex-wrap:wrap}
   .app .model-picker .eh-gap-end{max-width:100%;justify-content:flex-start}
 }
+/* Wave 2 UX simplification frames (#3811, #3795, #3796, #3797). */
+
+/* #3811 — Calm teammate-first sidebar & collapsed avatar rail */
+.app .ux-sidebar {
+  width: var(--sidebar, 260px);
+  background: var(--side);
+  border-right: 1px solid var(--line);
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  flex: none;
+}
+.app .ux-sidebar::-webkit-scrollbar { display: none; }
+
+.app .ux-sb-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.app .ux-sb-search {
+  flex: 1;
+  min-width: 0;
+  min-height: 32px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--raise);
+  color: var(--sub);
+  font-size: 13px;
+  font-weight: 400;
+}
+.app .ux-sb-search .ux-kbd {
+  margin-left: auto;
+  font-size: 11px;
+  opacity: .72;
+}
+.app .ux-sb-new {
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 8px;
+  flex: none;
+}
+
+.app .ux-sb-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sub);
+  padding: 8px 8px 2px;
+  letter-spacing: .01em;
+}
+.app .ux-sb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.app .ux-sb-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  min-height: 46px;
+}
+.app .ux-sb-row:hover,
+.app .ux-sb-row.active {
+  background: var(--sel);
+}
+.app .ux-sb-row-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.app .ux-sb-row-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+.app .ux-sb-row-head b {
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.app .ux-sb-row.active .ux-sb-row-head b {
+  font-weight: 650;
+}
+.app .ux-sb-row-head small {
+  font-size: 11px;
+  color: var(--sub);
+  flex: none;
+}
+.app .ux-sb-preview {
+  font-size: 12px;
+  color: var(--sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.35;
+}
+
+.app .ux-sb-project {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.app .ux-sb-project small {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--sub);
+}
+
+.app .ux-sb-foot {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.app .ux-sb-profile {
+  flex: 1;
+  min-width: 0;
+  min-height: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.app .ux-sb-profile span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.app .ux-sb-gear {
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 8px;
+  flex: none;
+}
+
+/* Collapsed pure expressive avatar rail */
+.app .ux-rail {
+  width: 56px;
+  background: var(--side);
+  border-right: 1px solid var(--line);
+  padding: 10px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.app .ux-rail a {
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 10px;
+}
+.app .ux-rail-sep {
+  width: 24px;
+  height: 1px;
+  background: var(--line);
+  margin: 2px 0;
+}
+.app .ux-rail-bots {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+/* #3811 — One-icon thread header, inline receipts, handoffs, clean composer pill */
+.app .ux-thread-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 18px;
+  min-height: 46px;
+  border-bottom: 1px solid var(--line);
+}
+.app .ux-thread-id {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.app .ux-thread-id strong {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.app .ux-thread-id .sub {
+  white-space: nowrap;
+}
+.app .ux-panel-toggle {
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 8px;
+  flex: none;
+}
+
+.app .ux-receipts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 14px 0;
+}
+.app .ux-receipt {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: var(--side);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.4;
+  min-width: 0;
+}
+.app .ux-rc-mark {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  flex: none;
+}
+.app .ux-rc-mark.good {
+  background: var(--addition);
+  color: var(--good);
+}
+.app .ux-rc-mark.blue {
+  background: var(--raise);
+  color: var(--blue);
+}
+.app .ux-rc-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.app .ux-rc-text b {
+  font-weight: 600;
+}
+.app .ux-rc-text a {
+  display: inline;
+  padding: 0;
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.app .ux-rc-arrow {
+  color: var(--sub);
+  margin: 0 2px;
+}
+.app .ux-handoff {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 11px;
+  margin: 10px 0;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--main);
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.app .ux-handoff-faces {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+}
+
+.app .ux-composer {
+  width: min(calc(100% - 56px), var(--reading, 760px));
+  margin: 0 auto;
+  padding: 6px 0 14px;
+  flex: none;
+}
+.app .ux-composer-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--main);
+  box-shadow: var(--composer);
+}
+.app .ux-composer-pill textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 24px;
+  height: 24px;
+  padding: 2px 4px;
+  font-size: 14px;
+  line-height: 1.4;
+  resize: none;
+  background: transparent;
+}
+.app .ux-pill-btn {
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+  flex: none;
+  color: var(--sub);
+}
+.app .ux-pill-send {
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+  flex: none;
+}
+
+/* #3811 — Calm 1-card onboarding */
+.app .ux-onboard-wrap {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.app .ux-onboard-card {
+  width: min(100%, 380px);
+  padding: 26px 24px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--side);
+  box-shadow: var(--composer);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+.app .ux-onboard-card h1 {
+  margin: 2px 0 0;
+  font-size: 20px;
+  letter-spacing: -.02em;
+}
+.app .ux-onboard-card p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--sub);
+  line-height: 1.5;
+}
+.app .ux-onboard-card .controls {
+  margin-top: 6px;
+  justify-content: center;
+}
+
+/* #3795 — Unified composer-tucked To-do pill */
+.app .ux-todo-pill {
+  box-sizing: border-box;
+  flex: none;
+  overflow: hidden;
+  width: min(calc(100% - 88px), calc(var(--reading, 760px) - 32px));
+  margin: 0 auto 6px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--main);
+  box-shadow: var(--composer);
+}
+.app .ux-todo-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px 12px;
+}
+.app .ux-todo-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  min-height: 24px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-size: 13px;
+}
+.app .ux-todo-lead {
+  width: 16px;
+  height: 16px;
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: var(--sub);
+}
+.app .ux-todo-title {
+  flex: none;
+  font-size: 13px;
+  line-height: 24px;
+  font-weight: 550;
+  color: var(--ink);
+}
+.app .ux-todo-progress {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+  color: var(--sub);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app .ux-todo-chev {
+  width: 16px;
+  height: 16px;
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: var(--sub);
+}
+.app .ux-todo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0 0 2px;
+  list-style: none;
+  max-height: 180px;
+  overflow-y: auto;
+}
+.app .ux-todo-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--ink);
+}
+.app .ux-todo-item[data-status="done"] .ux-todo-content {
+  color: var(--sub);
+}
+.app .ux-todo-glyph {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+}
+.app .ux-todo-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: block;
+}
+.app .ux-todo-dot.done {
+  background: var(--good);
+}
+.app .ux-todo-dot.ongoing {
+  background: var(--blue);
+  box-shadow: 0 0 0 3px var(--raise);
+}
+.app .ux-todo-dot.idle {
+  background: transparent;
+  border: 1.5px solid var(--sub);
+}
+.app .ux-todo-dot.failed {
+  background: var(--bad);
+}
+.app .ux-todo-content {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app.narrow:has([data-width="390"]) {
+  max-width: 390px;
+}
+
+/* #3796 — Simplified Session Panel */
+.app .ux-sp {
+  width: min(100%, 352px);
+}
+.app .ux-sp-section {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.app .ux-sp-section:last-of-type {
+  border-bottom: 0;
+}
+.app .ux-sp-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.app .ux-sp-count {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--sub);
+}
+.app .ux-sp-edit {
+  margin-left: auto;
+  padding: 3px 9px;
+  min-height: 26px;
+  font-size: 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--side);
+}
+.app .ux-sp-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.app .ux-sp-step span:last-child {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.app .ux-sp-worker {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--side);
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+.app .ux-sp-worker summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  width: 100%;
+}
+.app .ux-sp-worker summary::after {
+  margin-left: 6px;
+}
+.app .ux-sp-wname {
+  flex: 1;
+  min-width: 0;
+}
+.app .ux-sp-wname b {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+}
+.app .ux-sp-wname small {
+  display: block;
+  font-size: 12px;
+  color: var(--sub);
+}
+.app .ux-sp-worker-body {
+  padding: 0 10px 10px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--sub);
+}
+.app .ux-sp-worker-body p {
+  margin: 8px 0 0;
+  line-height: 1.45;
+}
+.app .ux-sp-worker-body .controls {
+  margin-top: 8px;
+}
+.app .ux-sp-deliv {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 13px;
+}
+.app .ux-sp-deliv-meta {
+  flex: 1;
+  min-width: 0;
+}
+.app .ux-sp-deliv-meta b {
+  display: block;
+  font-weight: 550;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.app .ux-sp-deliv-meta small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--sub);
+}
+.app .ux-sp-details {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.app .ux-sp-details summary {
+  padding: 4px 0;
+  font-size: 12.5px;
+  color: var(--sub);
+  font-weight: 500;
+}
+
+/* #3797 — Synced Settings sidebar */
+.app .ux-settings-aside {
+  --sidebar-w: var(--sidebar, 260px);
+  width: var(--sidebar-w);
+  padding: 12px 10px;
+  background: var(--side);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  flex: none;
+}
+.app .ux-settings-aside::-webkit-scrollbar { display: none; }
+.app .ux-settings-aside a {
+  min-height: 32px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.app .ux-settings-aside a:hover {
+  background: var(--sel);
+}
+.app .ux-settings-aside a.active {
+  background: var(--sel);
+  font-weight: 600;
+}
+.app .ux-settings-aside .ux-sb-search-input {
+  margin: 6px 0 8px;
+  padding: 6px 10px;
+  min-height: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--main);
+  font-size: 13px;
+  width: 100%;
+}
+.app .ux-settings-workarea {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.app .ux-settings-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 76px;
+}
+.app .ux-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+.app .ux-setting-row > div {
+  flex: 1;
+  min-width: 0;
+}
+.app .ux-setting-row b {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 550;
+}
+.app .ux-setting-row small {
+  display: block;
+  font-size: 12px;
+  color: var(--sub);
+  margin-top: 2px;
+}
+.app .ux-switch {
+  appearance: none;
+  flex: none;
+  display: flex;
+  align-items: center;
+  width: 34px;
+  height: 20px;
+  margin: 0;
+  padding: 2px;
+  border-radius: 99px;
+  background: var(--sub);
+  cursor: pointer;
+}
+.app .ux-switch::after {
+  content: "";
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px #0003;
+}
+.app .ux-switch:checked {
+  background: var(--blue);
+}
+.app .ux-switch:checked::after {
+  transform: translateX(14px);
+}
+.app .ux-toast {
+  position: absolute;
+  right: 20px;
+  bottom: 16px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--main);
+  box-shadow: var(--composer);
+  font-size: 12.5px;
+  color: var(--ink);
+  max-width: calc(100% - 32px);
+}
+.app .ux-toast .ux-rc-mark {
+  width: 16px;
+  height: 16px;
+  font-size: 10px;
+}
+
+.app.narrow:has([data-width="640"]) {
+  max-width: 640px;
+}
+.app.narrow:has([data-width="640"]) .ux-settings-aside.is-drawer {
+  display: flex;
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 3;
+  width: var(--sidebar-w, 260px);
+  box-shadow: 16px 0 44px #0003;
+}
+.app .ux-settings-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #0002;
+}
+.app .ux-settings-narrow-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+
+@container(max-width:520px) {
+  .app .ux-composer {
+    width: calc(100% - 24px);
+  }
+  .app .ux-todo-pill {
+    width: calc(100% - 40px);
+  }
+  .app .ux-thread-head {
+    padding: 8px 12px;
+  }
+}
 
 /* Pass 619 · Bot reactions: transform and opacity only, inside fixed face slots. */
 .app .face .eyes{transform-box:fill-box;transform-origin:center}
