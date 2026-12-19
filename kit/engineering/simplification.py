@@ -17,11 +17,11 @@ _CHEV_DOWN_SVG = (
 )
 
 
-def simplification_frames(*, add, link, glyph, face, line, box, controls, icon):
+def simplification_frames(*, add, link, glyph, face, line, controls, icon):
     def calm_sidebar(active="chief"):
         rows = [
             ("chief", "Chief of Staff", "2m", "Keep explicit notification choices", "ux-thread-inline-receipts"),
-            ("builder", "Builder", "14m", "Added focus trap to settings.ts", "crew-direct-empty"),
+            ("builder", "Builder", "14m", "Added focus trap to settings.ts", "ux-sidebar-calm"),
             ("reviewer", "Reviewer", "1h", "Checked explicit false preference", "crew-worker-record"),
             ("qa", "QA", "Yesterday", "3 keyboard tests passed", "crew-verified"),
             ("designer", "Designer", "Tue", "Checked narrow settings spacing", "settings-sidebar-synced"),
@@ -123,10 +123,22 @@ def simplification_frames(*, add, link, glyph, face, line, box, controls, icon):
             '</div></div>'
         )
 
+    def builder_thread_body():
+        return (
+            '<div class="scroll"><div class="measure copy">'
+            '<p class="user">Add a focus trap to the settings dialog and return focus to the trigger on close.</p>'
+            '<div class="ux-receipts" aria-label="Work receipts">'
+            '<div class="ux-receipt"><span class="ux-rc-mark good" aria-hidden="true">✓</span>'
+            '<span class="ux-rc-text"><b>Edit</b> <code>settings.ts</code> <span class="ux-rc-arrow">→</span> added focus trap and trigger return</span></div>'
+            '</div>'
+            '<p class="reply">Added the focus trap to the settings dialog. Escape returns focus to the trigger button.</p>'
+            '</div></div>'
+        )
+
     # ---------------------------------------------------------------- #3811
     add("Chat", "ux-sidebar-calm", "Calm sidebar · teammate-first",
-        "Minimalist teammate-first sidebar (#3811): Search + New chat at top, clean [Avatar] Name + Timestamp + 1-line preview rows with Orbyn bot faces, quiet Atlas project link, and a single profile/settings footer.",
-        calm_sidebar() + f'<div class="workarea">{thread_header()}{calm_thread_body()}{clean_composer()}</div>')
+        "Minimalist teammate-first sidebar (#3811): Search + New chat at top, clean [Avatar] Name + Timestamp + 1-line preview rows with Orbyn bot faces (Builder active), quiet Atlas project link, and a single profile/settings footer.",
+        calm_sidebar("builder") + f'<div class="workarea">{thread_header("Settings dialog focus trap", "Atlas · Builder")}{builder_thread_body()}{clean_composer()}</div>')
 
     add("Chat", "ux-sidebar-rail", "Collapsed avatar rail",
         "Collapsed pure expressive avatar rail (#3811): expand, new chat, search, pure Orbyn bot face identities, and a single settings icon at the foot with zero dense multi-badge chrome.",
@@ -205,7 +217,7 @@ def simplification_frames(*, add, link, glyph, face, line, box, controls, icon):
 
     # ---------------------------------------------------------------- #3796
     solo_panel = (
-        '<aside class="session-panel ux-sp" role="complementary" aria-label="Session panel">'
+        '<div class="session-panel ux-sp" role="complementary" aria-label="Session panel">'
         '<div class="sp-head"><div class="sp-title"><b>Session</b><small>Remember notifications · Atlas</small></div>'
         '<a href="#ux-thread-inline-receipts" aria-label="Close session panel">×</a></div>'
         '<div class="sp-scroll">'
@@ -223,14 +235,14 @@ def simplification_frames(*, add, link, glyph, face, line, box, controls, icon):
         '<details class="ux-sp-details"><summary>Details</summary>'
         '<dl class="sp-env"><dt>Project</dt><dd>Atlas · main</dd><dt>Workspace</dt><dd>Local</dd></dl>'
         '</details>'
-        '</div></aside>'
+        '</div></div>'
     )
     add("Crew session", "session-solo-clean", "Session panel · Solo clean",
         "Simplified Solo Session panel (#3796): shows plan steps inline with Edit (no modal bounce), changed files, and a single collapsed Details disclosure. Zero 5× Unknown stats wall and zero empty Crew placeholders.",
         calm_sidebar() + f'<div class="workarea">{thread_header("Remember notifications", "Atlas · Solo", panel_open=True)}{calm_thread_body()}{clean_composer()}</div>' + solo_panel)
 
     team_panel = (
-        '<aside class="session-panel ux-sp" role="complementary" aria-label="Session panel">'
+        '<div class="session-panel ux-sp" role="complementary" aria-label="Session panel">'
         '<div class="sp-head"><div class="sp-title"><b>Session</b><small>Remember notifications · Atlas</small></div>'
         '<a href="#ux-thread-inline-receipts" aria-label="Close session panel">×</a></div>'
         '<div class="sp-scroll">'
@@ -260,7 +272,7 @@ def simplification_frames(*, add, link, glyph, face, line, box, controls, icon):
         '<details class="ux-sp-details"><summary>Details</summary>'
         '<dl class="sp-env"><dt>Project</dt><dd>Atlas · main</dd><dt>Workspace</dt><dd>Local</dd></dl>'
         '</details>'
-        '</div></aside>'
+        '</div></div>'
     )
     add("Crew session", "session-team-clean", "Session panel · Team clean",
         "Simplified Team Session panel (#3796): 3 calm sections (Workers with click-to-expand disclosure + reachable Continue, Shared tasks, Deliverables) plus a single collapsed Details disclosure. Zero internal jargon or duplicated metrics.",

@@ -3066,7 +3066,7 @@ test("Wave 2 UX consolidation frames (#3811, #3795, #3796, #3797) keep Orbyn tok
     assert.ok(ids.includes(id), "id: " + id);
     assert.ok(frames.has(id), "frame: " + id);
     const frame = frames.get(id);
-    assert.ok(!frame.includes("/Users/") && !frame.includes("anhdang"), id + " no private paths");
+    assert.ok(!/\/(Users|home)\//.test(frame) && !frame.includes("C:\\"), id + " no private paths");
     assert.ok(frame.includes('data-th="light"'), id + " themed");
   }
 
@@ -3075,11 +3075,13 @@ test("Wave 2 UX consolidation frames (#3811, #3795, #3796, #3797) keep Orbyn tok
   for (const t of ["ux-sidebar", "Search", "New chat", "Chief of Staff", "Builder", "Reviewer", "QA", "Designer", "Personal · Atlas", "Settings"]) {
     assert.ok(sidebar.includes(t), "ux-sidebar-calm: " + t);
   }
+  assert.ok(sidebar.includes('class="ux-sb-row active" href="#ux-sidebar-calm" aria-current="page"'));
   const rail = frames.get("ux-sidebar-rail");
   assert.ok(rail.includes("ux-rail") && rail.includes("Expand sidebar"));
   assert.doesNotMatch(rail, /slim-count|data-count/);
 
   const thread = frames.get("ux-thread-inline-receipts");
+  assert.notEqual(sidebar, thread);
   for (const t of ["ux-thread-head", "Toggle panel", "ux-receipt", "Messages from <b>@Builder</b> and <b>@Reviewer</b>", "Created routine", "Morning checks", "ux-composer-pill"]) {
     assert.ok(thread.includes(t), "ux-thread-inline-receipts: " + t);
   }
@@ -3140,7 +3142,7 @@ test("Wave 2 UX consolidation frames (#3811, #3795, #3796, #3797) keep Orbyn tok
     assert.ok(crewGallery.includes('id="' + id + '"'), "crewGallery: " + id);
   }
   const css = readDesign("kit/engineering/simplification.css");
-  for (const sel of [".app .ux-sidebar", ".app .ux-todo-pill", ".app .ux-todo-list", "max-height: 180px", ".app .ux-settings-aside", "min-height: 32px", "scrollbar-width: none"]) {
+  for (const sel of [".app .ux-sidebar", ".app .ux-todo-pill", ".app .ux-todo-list", "max-height: 180px", ".app .ux-settings-aside", "min-height: 32px", "scrollbar-width: none", "@container(max-width:860px)", "background: #0005"]) {
     assert.ok(css.includes(sel), "css: " + sel);
   }
 });

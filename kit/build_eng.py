@@ -899,7 +899,7 @@ def screens():
     bot_motion_frames(add=add, link=link, face=face, controls=controls)
     readiness_frames(add=add, link=link, glyph=glyph, face=face, line=line, box=box, controls=controls,
                      chat=chat, chat_nav=chat_nav, icon=icon)
-    simplification_frames(add=add, link=link, glyph=glyph, face=face, line=line, box=box, controls=controls, icon=icon)
+    simplification_frames(add=add, link=link, glyph=glyph, face=face, line=line, controls=controls, icon=icon)
     futures(view)
 
 
