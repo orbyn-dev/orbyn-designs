@@ -2553,7 +2553,7 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
             """<section class="team-card execution-card" aria-label="Execution policy and wake limit">"""
             """<div class="team-card-head"><h3>Execution policy &amp; wake limit</h3><span class="grow"></span><span class="pill muted">Set per project</span></div>"""
             """<p class="execution-lead">Execution policy and Chief wake ceiling are saved for each project, not in the global defaults. Select a project under “Applying settings for” to choose Finite or Continuous and set its wake ceiling.</p>"""
-            """<p class="execution-note">New projects start Finite with a 20-wake ceiling. Existing projects keep their saved policy and turn limit.</p>"""
+            """<p class="execution-note">New projects start Continuous with a 20-wake ceiling. Existing projects keep their saved policy and turn limit.</p>"""
             """</section>"""
         )
 
@@ -2562,7 +2562,7 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         + """<div class="workarea"><div class="team-bar"><span class="sub">Crew</span><span class="sep">/</span><strong>Crew settings</strong><span class="grow"></span>""" + link("Back to Crew", "crew-team") + """</div>"""
         + """<div class="team-setup-scroll"><div class="team-setup">"""
         + """<p class="settings-sub">Set default team roles and behavior for new threads, or customize individual projects.</p>"""
-        + """<div class="settings-scope"><span>Applying settings for</span><span class="value">All projects</span><span class="pill good">Applies to projects using global defaults</span><span class="grow"></span><span>Choose a specific project to edit a per-project override</span></div>"""
+        + """<div class="settings-scope"><span>Applying settings for</span><span class="value">All projects</span><span class="pill muted">Global defaults</span><span class="grow"></span><span>Choose a specific project to edit a per-project override</span></div>"""
         + execution_global_block()
         + """<div class="settings-lines"><div class="settings-line"><div><b>Default mode for new threads</b><small>New threads start with Crew or a single model. Existing threads keep their current mode.</small></div><span class="value">Chief of Staff (Team)</span></div>"""
         + """<div class="settings-line"><div><b>Auto-setup new projects</b><small>Let Chief of Staff detect installed providers and propose a team when a project isn’t set up yet.</small></div><span class="value">On</span></div>"""
@@ -2576,7 +2576,7 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         + """</div></div></div>"""
     )
     add("Crew", "crew-settings-needs-choice", "Crew settings · Default roster needs-choice",
-        """Crew settings with global scope: “Applying settings for All projects”, badge “Applies to projects using global defaults”, and the Default team template. Chief of Staff’s default-roster row shows the same needs-choice state — “Choose effort” + “Choose effort/model” status and legacy “Extra high” not offered; live offered ids are Provider default, Low, Medium, High, Max and Ultracode. Choosing a live effort immediately PUTs a v2 global default-roster record and clears the status; an unoffered value is refused with the service message instead of being dropped; a project override uses the project routes. Pass 640 adds the Execution policy &amp; wake limit block (set per project) above the template; no effort-column layout change. Light, Dark and Dim.""",
+        """Crew settings with global scope: “Applying settings for All projects”, badge “Global defaults”, and the Default team template. Chief of Staff’s default-roster row shows the same needs-choice state — “Choose effort” + “Choose effort/model” status and legacy “Extra high” not offered; live offered ids are Provider default, Low, Medium, High, Max and Ultracode. Choosing a live effort immediately PUTs a v2 global default-roster record and clears the status; an unoffered value is refused with the service message instead of being dropped; a project override uses the project routes. Pass 640 adds the Execution policy &amp; wake limit block (set per project) above the template; no effort-column layout change. Light, Dark and Dim.""",
         settings_choice)
 
     unsupported_callout = (
@@ -2601,7 +2601,7 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         + """<div class="workarea"><div class="team-bar"><span class="sub">Crew</span><span class="sep">/</span><strong>Crew settings</strong><span class="grow"></span>""" + link("Back to Crew", "crew-team") + """</div>"""
         + """<div class="team-setup-scroll"><div class="team-setup">"""
         + """<p class="settings-sub">Set default team roles and behavior for new threads, or customize individual projects.</p>"""
-        + """<div class="settings-scope"><span>Applying settings for</span><span class="value">All projects</span><span class="pill good">Applies to projects using global defaults</span><span class="grow"></span><span>Choose a specific project to edit a per-project override</span></div>"""
+        + """<div class="settings-scope"><span>Applying settings for</span><span class="value">All projects</span><span class="pill muted">Global defaults</span><span class="grow"></span><span>Choose a specific project to edit a per-project override</span></div>"""
         + execution_global_block()
         + """<div class="team-card"><div class="team-card-head"><h3>Default team template</h3><span class="grow"></span><small class="provider-sub" style="margin:0">Global default roster · applies to projects using global defaults</small></div>"""
         + crew_choice_table(with_responsibility=False, mode="unsupported")
@@ -2667,7 +2667,7 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
             turn_desc = "Saved turn limit; the existing value is kept."
             note = "Existing projects without a saved policy stay Finite. Nothing is raised or rewritten silently."
         elif state == "continuous":
-            badge = """<span class="pill wait">Continuous · saved for Atlas</span>"""
+            badge = """<span class="pill wait">Continuous · default</span>"""
             lead = "Bots keep working while steps make progress, past the saved turn limit, until you stop them or a provider, budget or permission limit stops them."
             choices = (
                 """<div class="policy-choices" role="radiogroup" aria-label="Execution policy">"""
@@ -2681,17 +2681,17 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
             )
             wake_desc = "How many automatic Chief-of-Staff wakes in a row are allowed before it pauses and asks you. Still applies while Continuous."
             turn_desc = "Saved for when this project switches back to Finite. Not used while Continuous."
-            note = "Continuous is saved for Atlas only. New projects still start Finite; existing projects keep their saved policy."
+            note = "Continuous is saved for Atlas only. New projects start Continuous; existing projects keep their saved policy."
         else:
-            badge = """<span class="pill good">Finite · default</span>"""
-            lead = "Choose whether bots stop at the turn limit or may keep working while steps make progress. Continuous is an explicit choice for one project and can incur charges."
+            badge = """<span class="pill good">Finite · saved for Atlas</span>"""
+            lead = "Choose whether bots stop at the turn limit or may keep working while steps make progress. New projects start Continuous and can incur charges; Finite pauses at the turn limit."
             choices = (
                 """<div class="policy-choices" role="radiogroup" aria-label="Execution policy">"""
                 + policy_choice("finite", "Finite", finite_desc, True)
                 + policy_choice("continuous", "Continuous", continuous_desc)
                 + """</div>"""
             )
-            callout = """<p class="execution-note"><b>Finite is the default.</b> New projects start Finite with a 20-wake ceiling. Existing projects keep their saved policy and turn limit.</p>"""
+            callout = """<p class="execution-note"><b>Finite is saved for this project.</b> New projects start Continuous with a 20-wake ceiling. Existing projects keep their saved policy and turn limit.</p>"""
             wake_desc = "How many automatic Chief-of-Staff wakes in a row are allowed before it pauses and asks you. Separate from the turn limit."
             turn_desc = "Pause and ask you before a bot runs past this limit. Used while Finite."
             note = "Execution policy and wake ceiling are saved for Atlas. Other projects keep their own; global defaults don’t set them."
@@ -2728,12 +2728,19 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         }
         ctl = controls_map[state]
         links_html = """<div class="controls">""" + "".join(link(x[0], x[1], x[2] if len(x) > 2 else "") for x in ctl) + """</div>"""
+        scope_map = {
+            "continuous": """<div class="settings-scope"><span>Applying settings for</span><span class="value">Atlas</span><span class="pill wait">Not set up yet</span><span class="grow"></span><span>Saved for Atlas only</span></div>""",
+            "finite": """<div class="settings-scope"><span>Applying settings for</span><span class="value">Atlas</span><span class="pill info">Project override</span><span class="grow"></span><button type="button">Reset to global defaults</button></div>""",
+            "legacy": """<div class="settings-scope"><span>Applying settings for</span><span class="value">Atlas</span><span class="pill muted">Using global defaults</span><span class="grow"></span><span>Saved for Atlas only</span></div>""",
+            "unknown": """<div class="settings-scope"><span>Applying settings for</span><span class="value">Atlas</span><span class="pill info">Project override</span><span class="grow"></span><span>Saved for Atlas only</span></div>""",
+        }
+        scope = scope_map[state]
         body = (
             chat_nav(True, destination="crew-team", selected="crew-team")
             + """<div class="workarea"><div class="team-bar"><span class="sub">Crew</span><span class="sep">/</span><strong>Crew settings</strong><span class="grow"></span>""" + link("Back to Crew", "crew-team") + """</div>"""
             + """<div class="team-setup-scroll"><div class="team-setup">"""
             + """<p class="settings-sub">Set default team roles and behavior for new threads, or customize individual projects.</p>"""
-            + """<div class="settings-scope"><span>Applying settings for</span><span class="value">Atlas</span><span class="pill info">Applies to this project</span><span class="grow"></span><span>Saved for Atlas only</span></div>"""
+            + scope
             + execution_card(state)
             + """<div class="settings-lines"><div class="settings-line"><div><b>Default mode for new threads</b><small>New threads start with Crew or a single model. Existing threads keep their current mode.</small></div><span class="value">Chief of Staff (Team)</span></div>"""
             + """<div class="settings-line"><div><b>Auto-setup new projects</b><small>Let Chief of Staff detect installed providers and propose a team when a project isn’t set up yet.</small></div><span class="value">On</span></div>"""
@@ -2755,22 +2762,22 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         return body
 
     add("Crew", "crew-settings-execution-finite", "Crew settings · Execution policy finite",
-        """Project Crew settings, project scope Atlas: Execution policy Finite selected by default; Chief wake ceiling 20 wakes (independent of the 20-turn window); Turn limit per task 20 turns; Continuous is an explicit opt-in that can incur charges; turn limit moved beside the policy; global defaults and other projects stay unchanged. ProjectCrewProfile fields (not CrewGlobalSettings). Light, Dark and Dim.""",
+        """Project Crew settings, project scope Atlas, saved explicit Finite override: badge `Finite · saved for Atlas`; scope Project override with Reset to global defaults (Reset returns to the Continuous default); Finite selected; lead copy says new projects start Continuous and can incur charges; note `Finite is saved for this project. New projects start Continuous with a 20-wake ceiling. Existing projects keep their saved policy and turn limit.`; Chief wake ceiling 20 wakes (separate from the 20-turn window); Turn limit per task 20 turns beside the policy (`Used while Finite.`); Advanced keeps concurrency/cleanup/delegation only. ProjectCrewProfile fields (not CrewGlobalSettings). Light, Dark and Dim.""",
         execution_page("finite"))
-    add("Crew", "crew-settings-execution-continuous", "Crew settings · Execution policy continuous",
-        """Project Crew settings, saved Continuous for Atlas: explicit charge warning and Stop truth; 20-wake ceiling still applies; saved 20-turn limit kept for when the project switches back to Finite and not used while Continuous; new projects still start Finite; existing projects keep their saved policy. Light, Dark and Dim.""",
+    add("Crew", "crew-settings-execution-continuous", "Crew settings · Continuous default",
+        """Project Crew settings, new/no-row project on the new default: badge `Continuous · default`; scope `Not set up yet` with no Reset; Continuous selected; lead says bots keep working past the saved turn limit; `Continuous can incur charges` callout with Stop truth; 20-wake ceiling still applies; saved 20-turn limit kept for switching back to Finite and not used while Continuous; note `Continuous is saved for Atlas only. New projects start Continuous; existing projects keep their saved policy.` Light, Dark and Dim.""",
         execution_page("continuous"))
     add("Crew", "crew-settings-execution-continuous-confirm", "Crew settings · Turn on continuous execution?",
-        """Choosing Continuous opens a confirmation dialog before saving: charge warning, saved turn limit kept, 20-wake ceiling still applies and Stop truth. Keep Finite is focused; Escape or Cancel returns without saving. Light, Dark and Dim.""",
+        """Choosing Continuous from an explicit Finite override opens a confirmation dialog before saving: charge warning, saved turn limit kept, 20-wake ceiling still applies and Stop truth. Keep Finite is focused; Escape or Cancel returns without saving. Behind the dialog: `Finite · saved for Atlas`, Project override and Reset to global defaults. Light, Dark and Dim.""",
         execution_page("finite", dialog=True))
     add("Crew", "crew-settings-execution-legacy", "Crew settings · Legacy execution limits",
-        """Existing project with no saved execution policy or separate wake ceiling: remains Finite; 20-wake ceiling kept from the saved 20-turn limit; saving pins the ceiling separately and later turn-limit changes do not move it; nothing is raised or rewritten silently. Light, Dark and Dim.""",
+        """Existing project with no saved execution policy or separate wake ceiling: scope `Using global defaults`; remains Finite; 20-wake ceiling kept from the saved 20-turn limit; saving pins the ceiling separately and later turn-limit changes do not move it; new projects start Continuous with a 20-wake ceiling; nothing is raised or rewritten silently. Light, Dark and Dim.""",
         execution_page("legacy"))
     add("Crew", "crew-settings-execution-unknown", "Crew settings · Unsupported execution policy",
-        """Saved execution policy version 2 (unknown mode): read-only policy controls and alert that the project runs as Finite for safety; saved policy is kept and not sent when other settings save; no switch to Finite that would overwrite the saved policy; update Orbyn to change it; ceiling and other settings stay editable. Light, Dark and Dim.""",
+        """Saved execution policy version 2 (unknown mode): scope `Project override` with Reset hidden while unsupported; read-only policy controls and alert that the project runs as Finite for safety; saved policy is kept and not sent when other settings save; no switch to Finite that would overwrite the saved policy; update Orbyn to change it; ceiling and other settings stay editable. New projects start Continuous; existing projects keep their saved policy. Light, Dark and Dim.""",
         execution_page("unknown"))
     add("Crew", "crew-settings-execution-narrow", "Crew settings · Execution policy · narrow",
-        """Narrow 420 px project Crew settings: the scope row, policy choices, charge callout, ceiling and turn-limit rows and Advanced rows stack; no sideways scroll; every control and note stays reachable; same copy and states as crew-settings-execution-finite. Light, Dark and Dim.""",
+        """Narrow 420 px project Crew settings: scope row (`Project override`, Reset), policy choices, `Finite is saved for this project.` note, ceiling and turn-limit rows and Advanced rows stack; no sideways scroll; every control and note stays reachable; same copy and states as the explicit Finite override crew-settings-execution-finite. Light, Dark and Dim.""",
         execution_page("finite"), narrow=True)
 
     # ---------------------------------------------------------------- Pass 643: goal activity and proof detail
