@@ -3851,3 +3851,183 @@ test("Next-Gen Crew checkpoint inspect, expiring grants and Always-On cards (#38
   for (const id of newIds) assert.ok(brief.includes("engineer-designs.html#" + id + ")"), "brief link: " + id);
   assert.doesNotMatch(brief, /Pass 645/);
 });
+
+test("Reality, Routine approval and Maintenance controls (#3920) publish #3805 controls, narrow twins and destination specs", () => {
+  const newIds = [
+    "crew-reality-start", "crew-reality-start-narrow",
+    "crew-reality-bind-import", "crew-reality-bind-import-narrow",
+    "crew-routine-approval", "crew-routine-approval-narrow",
+    "crew-routine-create", "crew-routine-create-narrow",
+    "crew-routine-link", "crew-routine-link-narrow",
+    "crew-feature-health-controls", "crew-feature-health-controls-narrow",
+    "crew-feature-health-paused", "crew-feature-health-paused-narrow",
+    "crew-feature-bound-decision", "crew-feature-bound-decision-narrow",
+    "inbox-repair-proposal", "inbox-repair-proposal-narrow",
+    "crew-control-destinations",
+  ];
+  const narrowIds = newIds.filter((id) => id.endsWith("-narrow"));
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  assert.ok(ids.length >= 513);
+  for (const id of newIds) {
+    assert.ok(ids.includes(id), "id: " + id);
+    assert.ok(frames.has(id), "frame: " + id);
+    const frame = frames.get(id);
+    assert.ok(!/\/(Users|home)\//.test(frame) && !frame.includes("C:\\"), id + " no private paths");
+    assert.ok(!frame.includes("anhdang"), id + " no local names");
+    assert.ok(frame.includes('data-th="light"'), id + " themed");
+  }
+  for (const id of narrowIds) assert.match(frames.get(id), /class="app narrow"/, id + " narrow");
+  for (const id of newIds.filter((one) => !one.startsWith("inbox-"))) {
+    assert.match(frames.get(id), /<h1>[^<]+<\/h1><nav class="row"><a class="" href="#crew-team">Team<\/a><a class="active" href="#crew-activity">Activity<\/a><\/nav>/, id + " panel heading then tabs");
+  }
+
+  const start = frames.get("crew-reality-start");
+  for (const t of [
+    'data-reality="start"', 'data-reality-form="start"', "Start a Parallel Reality run", "Close", "Start run",
+    "Title", "Compare index structures", "Requirement", "Speed up search queries under 50ms",
+    "Base revision", "a41c9e2", "Fixture digest", "fixture-e421c7", "Time budget (seconds)", "600",
+    "Spend budget (cents)", "0", "Candidate 1 label", "BTree index", "Candidate 1 branch", "reality/btree",
+    "Candidate 1 worktree path (optional)", "Candidate 2 label", "Hash index", "Candidate 2 branch", "reality/hash",
+    "Candidate 2 worktree path (optional)", "Require offline compatibility", "Require accessibility",
+    "A run starts Proposed with both candidates queued.",
+  ]) assert.ok(start.includes(t), "reality start: " + t);
+
+  const bind = frames.get("crew-reality-bind-import");
+  for (const t of [
+    'data-reality="bind-import"', 'data-binding-state="bound"', 'data-gate-profile="optional"',
+    "Comparison running", "Base rev a41c9e2", "Fixture fixture-e421c7",
+    "Parallel Reality Testing · Candidate matrix", "Candidate comparison matrix", "Check / Metric",
+    "Hard gates", "Fail · 0/4", "p95 latency", "Peak memory", "Migration", "Offline", "Accessibility", "Security",
+    "N/A", "Trade-off summary", "No trade-off summary recorded yet.", "Inspect BTree index", "Inspect Hash index", "Cancel",
+    "Bind and import Counterexamples measurements",
+    'aria-label="Bind comparison to Compare index structures"', "Comparison ID", "cmp-index-7",
+    "Comparison candidate ID for BTree index", "cmp-a", "Comparison candidate ID for Hash index", "cmp-b",
+    "Bind comparison", "Reality binding", "Bound comparison", "bound", "digest", "7f3a9c2e1b4d…",
+    'aria-label="Import measurements for Compare index structures"', "Bound comparison ID",
+    "Independent gate profile JSON (optional)", "gateProfile", "Import measurements", "Gate profile must be valid JSON.",
+    "Unmeasured optional gates read N/A; a required unmeasured gate reads Unknown, never Fail.",
+  ]) assert.ok(bind.includes(t), "reality bind: " + t);
+
+  const approval = frames.get("crew-routine-approval");
+  for (const t of [
+    "While you were away", "Return Briefing", "LLM-free · Ledger only", "2026-11-07T15:00:00Z",
+    "Deterministic summary compiled directly from verified ledger events. Zero generative text.",
+    "Ledger outcomes", "Unresolved blockers", "Challenged decisions", "Paused checkpoints", "Discovered regressions",
+    "Recommended next actions", 'data-routine="rt-review"', 'data-routine-status="paused_for_approval"',
+    "Routine chain paused · Approval needed", "Check design drift", "compare_design_drift", "a41c9e2",
+    "No further routine steps will run until you approve.", "Approve next step", "Stop routine",
+    'data-routine-action="approve"', 'data-routine-action="stop"', "paused_for_approval",
+    "an enabled approval routine that has never paused shows no banner.", "Only the action in flight disables.",
+  ]) assert.ok(approval.includes(t), "routine approval: " + t);
+  assert.ok(!approval.includes("Keep paused"));
+
+  const create = frames.get("crew-routine-create");
+  for (const t of [
+    'data-routine-view="create"', 'data-routine-form="create"', "Routines", "New routine", "Nightly smoke check",
+    "Name", "Trigger", "Action", "Next routine", "Quiet hours start (UTC)", "Quiet hours end (UTC)",
+    "Require approval", "Enabled", "Require approval defaults on; mutating actions always require approval.",
+    "Quiet hours use both fields or neither, 0–23 UTC, and start must differ from end. Links are cycle-checked.",
+    "Cancel", "Create routine", "Design change", "CI failure", "Dependency update", "Decision challenged", "Schedule",
+    "Compare design drift", "Run visual check", "Prepare correction", "Independent review", "Prepare linked PR", "Revalidate feature",
+    "Design-ahead destination",
+  ]) assert.ok(create.includes(t), "routine create: " + t);
+
+  const linkFrame = frames.get("crew-routine-link");
+  for (const t of [
+    'data-routine-view="link"', 'data-routine-form="link"', 'data-routine="rt-review"', 'data-routine="rt-ci"',
+    "Check design drift", "Review CI fix", "None (end chain)", "Next routine", "Routine chain preview",
+    "Check design drift → Review CI fix", "Cancel", "Link next routine", "Design-ahead destination",
+    "Choosing None (end chain) clears the link. A loop is refused before save:",
+    "routine chain link would create a cycle.",
+  ]) assert.ok(linkFrame.includes(t), "routine link: " + t);
+
+  const controlsFrame = frames.get("crew-feature-health-controls");
+  for (const t of [
+    'data-feature-health="controls"', 'data-bulk-watcher="false"', "Continuous Feature Maintenance", "Pause watcher",
+    "Reversible pause stops scheduled checks while preserving all bound decisions and recorded evidence.",
+    "Maintained features", "Preferences survive restart", "New format not checked", "Previous fixture changed", "Smoke test passed",
+    "Verified", "At risk", "Invalidated", "Restored", "Propose bounded repair", "Pause watcher",
+    "View bound decision", 'aria-label="Register feature watcher"', 'data-feature-form="register"',
+    "Register feature", "Feature key", "csv-export", "Title", "Invoice CSV export", "Bound paths", "export/csv.ts",
+    "Bound design frames", "crew-activity", "Bound check IDs", "chk-export", "Bound decision IDs", "dec-export",
+    "Register watcher", 'href="#crew-feature-bound-decision"',
+  ]) assert.ok(controlsFrame.includes(t), "feature health controls: " + t);
+  assert.ok(!controlsFrame.includes(">Resume watcher<"), "active controls frame has all watchers on");
+  assert.ok(!controlsFrame.includes("Watcher paused · Evidence preserved"), "active controls frame shows no paused card");
+
+  const paused = frames.get("crew-feature-health-paused");
+  for (const t of [
+    'data-feature-health="paused"', 'data-bulk-watcher="true"', "checked", "Resume watcher", "Pause watcher",
+    "Watcher paused · Evidence preserved", "2 bound decisions and 2 check records remain intact on this device while paused.",
+    "Propose bounded repair", "View bound decision", "Register feature",
+    "Bulk pause updates every watcher in one atomic request so it cannot race per-row writes.",
+  ]) assert.ok(paused.includes(t), "feature health paused: " + t);
+  assert.ok(paused.includes('<input type="checkbox" name="pauseAll" checked>'));
+
+  const decision = frames.get("crew-feature-bound-decision");
+  for (const t of [
+    'data-bound-decision="dec-theme"', 'data-feature="feat-prefs"', "Back to Feature health",
+    "Explore consequences · Project rules", "1 bound decision", "Keep explicit choices", "Project rule", "v1",
+    "Evidence: Verified", "Only use the team default when there is no saved choice.", "notifications · Revision a41c9e2 · Bound decision dec-theme",
+    "Revise rule", "Delete", "Open Explore consequences", 'href="#crew-futures-entry"', 'href="#crew-feature-health-controls"',
+    "Feature health never edits decisions.",
+  ]) assert.ok(decision.includes(t), "bound decision: " + t);
+  assert.ok(!decision.includes("Keep explicit notification choices"));
+  assert.ok(!decision.includes('href="#crew-futures-recorded"'));
+
+  const inbox = frames.get("inbox-repair-proposal");
+  for (const t of [
+    "Filter needs you", "Needs you", "Approvals", "Main", "Repairs", 'aria-pressed="true">Repairs',
+    '<option value="inbox">All projects</option>', '<option value="inbox-project" selected>Atlas</option>', '<option value="inbox-docs">Atlas docs</option>',
+    'data-needs-kind="repair"', 'data-service-kind="repair_proposal"', 'data-service-id="prop-format"', 'data-feature="feat-format"',
+    "New format not checked", "Waiting on you", "Atlas", "Feature health",
+    "bounded repair proposal authorized; independent review required before restoration.",
+    "View feature health", 'href="#crew-feature-health-controls"', "not dismissible",
+  ]) assert.ok(inbox.includes(t), "inbox repair: " + t);
+  assert.ok(!inbox.includes("Dismiss"));
+
+  const destinations = frames.get("crew-control-destinations");
+  for (const t of [
+    'data-control-destinations="#3920"', "Control destinations", "Control", "Where it lives", "Action and route", "Result and destination",
+    "/api/crew/projects/{id}/reality", "/reality/{run_id}/bind", "/reality/{run_id}/import", "/routines",
+    "/routines/{routine_id}/approve", "/routines/{routine_id}/link", "/maintenance/watcher", "/maintenance/features",
+    "/maintenance/features/{id}/watcher", "/maintenance/features/{id}/repair", "gateProfile", "PausedForApproval",
+    "routine chain link would create a cycle.", "Watcher paused · Evidence preserved", "Unknown", "never Fail",
+    "No new route, tab or dashboard.", "Existing frames reused: crew-activity, crew-return-briefing, crew-reality-compare, crew-feature-health.",
+  ]) assert.ok(destinations.includes(t), "destinations: " + t);
+  for (const href of ["#crew-reality-start", "#crew-reality-bind-import", "#crew-routine-approval", "#crew-routine-create", "#crew-routine-link", "#crew-feature-health-controls", "#crew-feature-health-paused", "#crew-feature-bound-decision", "#inbox-repair-proposal"]) {
+    assert.ok(destinations.includes('href="' + href + '"'), "destination link: " + href);
+  }
+
+  for (const [id, targets] of [
+    ["crew-reality-compare", ["crew-reality-start"]],
+    ["crew-return-briefing", ["crew-routine-approval", "crew-routine-create", "crew-routine-link"]],
+    ["crew-feature-health", ["crew-feature-health-paused", "crew-feature-health-controls", "inbox-repair-proposal", "crew-feature-bound-decision"]],
+  ]) {
+    const frame = frames.get(id);
+    for (const target of targets) assert.ok(frame.includes('href="#' + target + '"'), id + " → " + target);
+  }
+  assert.ok(!frames.get("crew-reality-compare").includes("crew-reality-bind-import"), "bind/import stays off the no-winner frame");
+
+  const engGallery = readDesign("artifacts/engineer-designs.html");
+  const crewGallery = readDesign("artifacts/crew-designs.html");
+  const eng2 = readDesign("artifacts/engineer-designs-2.html");
+  for (const id of newIds) assert.ok(engGallery.includes('id="' + id + '"'), "engineering gallery: " + id);
+  for (const id of newIds.filter((one) => !one.startsWith("inbox-"))) assert.ok(crewGallery.includes('id="' + id + '"'), "crew gallery: " + id);
+  for (const id of ["inbox-repair-proposal", "inbox-repair-proposal-narrow"]) {
+    assert.ok(crewGallery.includes('id="' + id + '"'), "crew inbox gallery: " + id);
+    assert.ok(eng2.includes('id="' + id + '"'), "engineer-designs-2 inbox: " + id);
+  }
+
+  const css = readDesign("kit/engineering/nextgen.css");
+  for (const sel of [".app .measure.form:has(.cng-section)", ".app .cng-card", ".app .cng-card-amber", ".app .cng-tag-amber", ".app[data-th=\"light\"] .cng-tag-amber", ".app .cng-btn", ".app .cng-btn-danger", ".app .cng-input", ".app .cng-textarea", ".app .cng-form", ".app .cng-table", ".app .cng-disclosure", ".app .cng-dest-table", ".app .cng-chip", ".app .cng-item", "@container(max-width:560px)"]) {
+    assert.ok(css.includes(sel), "nextgen css: " + sel);
+  }
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /^# Orbyn Engineering · Pass 644$/m);
+  assert.match(brief, /^## Reality, routine approval and maintenance controls \(#3920\)$/m);
+  assert.match(brief, /19 new Engineering frames\*\* \(\*\*513 Engineering frames/);
+  assert.match(brief, /Amber tags use `#8f5004` on an 8% amber tint in Light/);
+  assert.match(brief, /Keep explicit choices in Explore consequences/);
+  for (const id of newIds) assert.ok(brief.includes("engineer-designs.html#" + id + ")"), "brief link: " + id);
+});

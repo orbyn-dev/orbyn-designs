@@ -12,6 +12,7 @@ from engineering.receipts import receipts_frames
 from engineering.decisions import decision_callout_frames
 from engineering.navigation import navigation_frames
 from engineering.crew_records import crew_records_frames
+from engineering.nextgen import nextgen_frames
 from engineering.providers import provider_frames
 from engineering.usage import usage_frames
 from engineering.triage import triage
@@ -594,8 +595,10 @@ def panel(key, title, content, nav="work", selected="", **nav_options):
     if selected in {"work-reviews", "work-issues"}:
         return sidebar + triage(key, selected, title, content, link)
     if selected == "crew-team":
-        content = ('<nav class="row">' + link("Team", "crew-team", "active" if key != "crew-activity" else "")
-                   + link("Activity", "crew-activity", "active" if key == "crew-activity" else "") + '</nav>' + content)
+        activity = (key == "crew-activity" or key == "crew-return-briefing"
+                    or key.startswith(("crew-reality-", "crew-routine-", "crew-feature-", "crew-control-")))
+        content = ('<nav class="row">' + link("Team", "crew-team", "" if activity else "active")
+                   + link("Activity", "crew-activity", "active" if activity else "") + '</nav>' + content)
     return f'{sidebar}<div class="workarea"><div class="scroll"><div class="measure form"><h1>{title}</h1>{content}</div></div></div>'
 
 
@@ -893,9 +896,9 @@ def screens():
     for key,title,content in [
         ("crew-continuity-fallback","Continuity",line("Current policy","Strict (NoSilentModelSwap)") + line("Authorized fallback","None · PauseForOwner") + box("Provider disconnected","Persisted hold reset requires a decision.",("Abandon","crew-cancelled"),("Resume","chat-restored","primary")) + controls(("Inspect checkpoint","crew-checkpoint-inspect"))),
         ("crew-workspaces-takeover","Workspace access",line("Read","Granted","Revoke","trust") + line("Write","Ask first") + line("Deploy preview","Denied") + box("SecretGuard active","Control lasts until you release this device.",("Take control","preview"),("Release control","preview-devices")) + controls(("Create grant","crew-workspace-grant-create"))),
-        ("crew-reality-compare","Compare evidence",line("Base revision · Fixture","e421c7 · notifications") + line("Hard gates","Migration · Offline · Accessibility · Security") + line("p95 latency · Peak memory","42 ms · Not measured") + box("No winner · Inconclusive","The second run is missing memory evidence.",("Compare again","crew-futures-review"))),
-        ("crew-return-briefing","While you were away",line("Verified outcomes","3 checks passed · current head a41c9e2 · Fresh","Evidence","crew-proof-detail") + line("Stale receipt","1 docs check covers a41a0; current head e7d03bb","Open proof","crew-proof-stale") + line("Incomplete local report","Builder interrupted before checks finished; saved on this device","Open report","crew-proof-incomplete") + line("Unresolved blockers","1 permission request · 1 turn-budget paused · 1 Finite fallback","Review","inbox") + line("Challenged decisions","1 rule needs review","Compare","crew-futures-entry") + line("Paused checkpoints","Routine chain paused · Builder restart interrupted · turn-budget paused has an explicit Continue","Inspect","crew-goal-activity-stopped") + line("Discovered regressions","None observed")),
-        ("crew-feature-health","Feature health",line("Verified","Preferences survive restart") + line("At risk","New format not checked") + line("Invalidated","Previous fixture changed") + line("Restored","Smoke test passed · Evidence preserved") + controls(("Propose bounded repair","chat-plan"),("Pause watcher","work-scheduled"))),
+        ("crew-reality-compare","Compare evidence",line("Base revision · Fixture","e421c7 · notifications") + line("Hard gates","Migration · Offline · Accessibility · Security") + line("p95 latency · Peak memory","42 ms · Not measured") + box("No winner · Inconclusive","The second run is missing memory evidence.",("Compare again","crew-futures-review")) + controls(("Start comparison","crew-reality-start"),)),
+        ("crew-return-briefing","While you were away",line("Verified outcomes","3 checks passed · current head a41c9e2 · Fresh","Evidence","crew-proof-detail") + line("Stale receipt","1 docs check covers a41a0; current head e7d03bb","Open proof","crew-proof-stale") + line("Incomplete local report","Builder interrupted before checks finished; saved on this device","Open report","crew-proof-incomplete") + line("Unresolved blockers","1 permission request · 1 turn-budget paused · 1 Finite fallback","Review","inbox") + line("Challenged decisions","1 rule needs review","Compare","crew-futures-entry") + line("Paused checkpoints","Routine chain paused · Builder restart interrupted · turn-budget paused has an explicit Continue","Inspect","crew-goal-activity-stopped") + line("Discovered regressions","None observed") + controls(("Routine approval","crew-routine-approval"),("New routine","crew-routine-create"),("Link next step","crew-routine-link"))),
+        ("crew-feature-health","Feature health",line("Verified","Preferences survive restart") + line("At risk","New format not checked") + line("Invalidated","Previous fixture changed") + line("Restored","Smoke test passed · Evidence preserved") + controls(("Pause watcher","crew-feature-health-paused"),("Register feature","crew-feature-health-controls"),("Propose bounded repair","inbox-repair-proposal"),("View bound decision","crew-feature-bound-decision"))),
     ]:
         note = "Open the supporting record from Activity and return to the same run."
         if key == "crew-continuity-fallback":
@@ -917,6 +920,8 @@ def screens():
     simplification_frames(add=add, link=link, glyph=glyph, face=face, line=line, controls=controls, icon=icon)
     receipts_frames(add=add, link=link, glyph=glyph, face=face, line=line, controls=controls, icon=icon)
     crew_records_frames(add=add, panel=panel)
+    nextgen_frames(add=add, panel=panel, chat_nav=chat_nav, link=link, face=face, line=line, box=box,
+                   controls=controls, field=field, icon=icon, glyph=glyph)
     futures(view)
     decision_callout_frames(add=add, face=face, glyph=glyph, icon=icon)
 
@@ -954,7 +959,7 @@ def styles():
            + (SOURCE / "readiness.css").read_text() + (SOURCE / "simplification.css").read_text()
            + (SOURCE / "receipts.css").read_text() + (SOURCE / "org_billing.css").read_text()
            + (SOURCE / "navigation.css").read_text() + (SOURCE / "decisions.css").read_text()
-           + (SOURCE / "crew_records.css").read_text() + MOTION_CSS)
+           + (SOURCE / "crew_records.css").read_text() + (SOURCE / "nextgen.css").read_text() + MOTION_CSS)
     layout = TOKENS["layout"]
     motion = TOKENS["motion"]["engineering"]
     values = {name:str(layout[key]) + "px" for name,key in [
