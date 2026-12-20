@@ -119,9 +119,9 @@ def receipts_frames(*, add, link, glyph, face, line, controls, icon):
         + receipt(
             "always-on", "Always-On", "wait", "!",
             "1 open observation · 1 runner lease",
-            destination="crew-record-destinations", meta="· Design drift at e7d03bb",
+            destination="crew-always-on", meta="· Design drift at e7d03bb",
             actions='<button type="button" class="ux-rec-act">Dismiss</button>'
-                    + '<a class="ux-rec-act" href="#crew-record-destinations" aria-label="Open Always-On destination spec">Open</a>',
+                    + '<a class="ux-rec-act" href="#crew-always-on" aria-label="Open Always-On detail">Open</a>',
         )
         + receipt(
             "compare", "Compare evidence", "wait", "!",
@@ -138,7 +138,7 @@ def receipts_frames(*, add, link, glyph, face, line, controls, icon):
     )
 
     add("Crew", "crew-activity-receipts", "Activity · inline record receipts",
-        "Inline project-record receipts (#3976) replace the closed ActivityRecords disclosures and the top While you were away disclosure. One calm receipt row each for While you were away, Continuity, Workspace access (Workspaces), Always-On, Compare evidence and Feature health with a visible summary, tone mark, safe one-click action (Resume, Dismiss) and destination link; zero details cards, zero Project records wrapper and no record telemetry wall. Destinations: crew-return-briefing, crew-continuity-fallback, crew-workspaces-takeover, Always-On detail (#3863 pending), crew-reality-compare, crew-feature-health; destination specs in crew-record-destinations. Existing run-proof, run-state and goal rows stay in Activity. Light/Dark/Dim; narrow in crew-activity-receipts-narrow.",
+        "Inline project-record receipts (#3976) replace the closed ActivityRecords disclosures and the top While you were away disclosure. One calm receipt row each for While you were away, Continuity, Workspace access (Workspaces), Always-On, Compare evidence and Feature health with a visible summary, tone mark, safe one-click action (Resume, Dismiss) and destination link; zero details cards, zero Project records wrapper and no record telemetry wall. Destinations: crew-return-briefing, crew-continuity-fallback, crew-workspaces-takeover, crew-always-on (Always-On detail, #3863), crew-reality-compare, crew-feature-health; checkpoint inspect and create grant frames are crew-checkpoint-inspect and crew-workspace-grant-create (#3863); destination specs in crew-record-destinations. Existing run-proof, run-state and goal rows stay in Activity. Light/Dark/Dim; narrow in crew-activity-receipts-narrow.",
         activity_shell(filter_bar() + records_section(records) + feed()))
 
     state_rows = (
@@ -162,9 +162,9 @@ def receipts_frames(*, add, link, glyph, face, line, controls, icon):
         + receipt(
             "always-on", "Always-On", "wait", "!",
             "Design drift open · 1 runner lease",
-            destination="crew-record-destinations", meta="· Design drift at e7d03bb", state="busy",
+            destination="crew-always-on", meta="· Design drift at e7d03bb", state="busy",
             actions='<button type="button" class="ux-rec-act" disabled>Dismissing…</button>'
-                    + '<a class="ux-rec-act" href="#crew-record-destinations" aria-label="Open Always-On destination spec">Open</a>',
+                    + '<a class="ux-rec-act" href="#crew-always-on" aria-label="Open Always-On detail">Open</a>',
         )
         + receipt(
             "compare", "Compare evidence", "blue", "↻",
@@ -204,13 +204,13 @@ def receipts_frames(*, add, link, glyph, face, line, controls, icon):
          dest_cell("Return briefing", "crew-return-briefing", "ledger buckets, proof/run rows; routine approval only for an actual PausedForApproval receipt (#3805)"),
          "Back to Activity keeps All and scroll; no second records stack"),
         ("continuity", "Continuity", "<b>Resume</b> · <b>Open</b>",
-         dest_cell("Continuity", "crew-continuity-fallback", "checkpoint inspect (#3863), Authorized fallback policy, active holds Clear hold"),
+         dest_cell("Continuity", "crew-continuity-fallback", "checkpoint inspect (crew-checkpoint-inspect, #3863), Authorized fallback policy, active holds Clear hold"),
          "Resume refreshes the receipt in place; Abandon and policy stay in the destination"),
         ("workspace", "Workspace access", "<b>Open</b>",
-         dest_cell("Workspace access", "crew-workspaces-takeover", "workspaces, grants Revoke, takeover Take control / Release control, create grant (#3863)"),
+         dest_cell("Workspace access", "crew-workspaces-takeover", "workspaces, grants Revoke, takeover Take control / Release control, create grant (crew-workspace-grant-create, #3863)"),
          "Leaving releases the takeover heartbeat; Back returns to Activity"),
         ("always-on", "Always-On", "<b>Dismiss</b> · <b>Open</b>",
-         dest_cell("Always-On detail", None, "observations and runner leases card (#3863; not redesigned here)"),
+         dest_cell("Always-On detail", "crew-always-on", "observations and runner leases card (#3863)"),
          "Dismiss updates the receipt count in place; Back returns to Activity"),
         ("compare", "Compare evidence", "<b>Open</b>",
          dest_cell("Compare evidence", "crew-reality-compare", "candidate matrix, unmeasured optional gates N/A not Fail (#3805), Inspect candidate, start/bind/import (#3920)"),
@@ -224,7 +224,7 @@ def receipts_frames(*, add, link, glyph, face, line, controls, icon):
         for rid, label, inline, dest, ret in rows
     )
     dest_content = (
-        '<p class="ux-dest-lead">Each receipt opens one focused destination with Back to Activity. Inline keeps only the summary and safe one-click confirmations; new #3805 controls stay in destinations (frames tracked by #3920; Always-On card by #3863).</p>'
+        '<p class="ux-dest-lead">Each receipt opens one focused destination with Back to Activity. Inline keeps only the summary and safe one-click confirmations; new #3805 controls stay in destinations (frames tracked by #3920; Always-On card, checkpoint inspect and create grant by #3863).</p>'
         '<div class="ux-dest-demo" aria-label="Destination header pattern"><a href="#crew-activity-receipts">← Activity</a><b>Continuity</b><span class="pill wait">Paused</span><span class="sub">Back keeps All and scroll</span></div>'
         '<div class="ux-dest-scroll"><table class="ux-dest-table" aria-label="Record receipt destinations">'
         '<thead><tr><th scope="col">Receipt</th><th scope="col">Inline in Activity</th><th scope="col">Destination</th><th scope="col">Return and state</th></tr></thead>'
@@ -232,5 +232,5 @@ def receipts_frames(*, add, link, glyph, face, line, controls, icon):
         '<p class="ux-dest-foot">Inline receipts replace the closed ActivityRecords and Project records disclosures. No new route, tab or dashboard: destinations keep existing record content and add Back to Activity. #3805 updates stay in destinations; states are in crew-activity-receipts-states.</p>'
     )
     add("Crew", "crew-record-destinations", "Project records · receipt destinations",
-        "Destination specs (#3976) for the six inline record receipts. Each receipt opens one focused destination with Back to Activity preserving the All filter and scroll; destination content stays in existing record frames (crew-return-briefing, crew-continuity-fallback, crew-workspaces-takeover, crew-reality-compare, crew-feature-health; Always-On detail card requested in #3863). Inline keeps the summary plus safe one-click confirmations (Resume, Dismiss); #3805 updates stay in destinations — actual PausedForApproval routine approval only, optional gates N/A not Fail, bounded repair → Inbox proposal, bulk watcher; frames tracked in #3920. No new route, tab or dashboard. Light/Dark/Dim.",
+        "Destination specs (#3976) for the six inline record receipts. Each receipt opens one focused destination with Back to Activity preserving the All filter and scroll; destination content stays in existing record frames (crew-return-briefing, crew-continuity-fallback, crew-workspaces-takeover, crew-always-on, crew-reality-compare, crew-feature-health; checkpoint inspect is crew-checkpoint-inspect and create grant is crew-workspace-grant-create, #3863). Inline keeps the summary plus safe one-click confirmations (Resume, Dismiss); #3805 updates stay in destinations — actual PausedForApproval routine approval only, optional gates N/A not Fail, bounded repair → Inbox proposal, bulk watcher; frames tracked in #3920. No new route, tab or dashboard. Light/Dark/Dim.",
         activity_shell(dest_content, title="Receipt destinations", with_tabs=False, wrap_class="ux-cr-wrap ux-dest-wrap"))
