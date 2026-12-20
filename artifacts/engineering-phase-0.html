@@ -3880,6 +3880,410 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
     padding: 5px 4px;
   }
 }
+/* Pass 644 · Wave #4283 missing Engineering design frames (#4286, #4288, #4287, #4290, #4285). */
+
+.app .w4283-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--side);
+  font-size: 13px;
+  line-height: 1.45;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.app .w4283-card.warn {
+  border-color: var(--wait);
+}
+
+.app .w4283-card.bad-card {
+  border-color: var(--bad);
+}
+
+.app .w4283-card.good-card {
+  border-color: var(--good);
+}
+
+.app .w4283-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.app .w4283-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.app .w4283-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  min-width: 0;
+}
+
+.app .w4283-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--raise);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.app .w4283-pill.queued {
+  background: var(--main);
+  color: var(--sub);
+}
+
+.app .w4283-pill.executing {
+  border-color: var(--blue);
+  color: var(--blue);
+  background: var(--main);
+}
+
+.app .w4283-pill.waiting {
+  border-color: var(--wait);
+  color: var(--wait);
+  background: var(--main);
+}
+
+.app .w4283-pill.failed {
+  border-color: var(--bad);
+  color: var(--bad);
+  background: var(--removal);
+}
+
+.app .w4283-pill.verified {
+  border-color: var(--good);
+  color: var(--good);
+  background: var(--addition);
+}
+
+.app .w4283-pill.unknown {
+  border-style: dashed;
+  border-color: var(--sub);
+  color: var(--sub);
+  background: var(--main);
+}
+
+.app .w4283-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--main);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: normal;
+  text-align: center;
+}
+
+.app .w4283-btn:hover {
+  background: var(--sel);
+}
+
+.app .w4283-btn.primary {
+  background: var(--button);
+  color: var(--button-ink);
+  border-color: var(--button);
+}
+
+.app .w4283-btn.danger {
+  color: var(--bad);
+  border-color: var(--bad);
+  background: var(--main);
+}
+
+.app .w4283-btn.danger:hover {
+  background: var(--removal);
+}
+
+.app .w4283-btn.icon-btn {
+  min-width: 28px;
+  padding: 4px 7px;
+}
+
+.app .w4283-focus-ring {
+  outline: 2px solid #4285ef;
+  outline-offset: 2px;
+}
+
+.app .w4283-mono {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.app .w4283-muted {
+  color: var(--sub);
+  font-size: 12px;
+  margin: 0;
+}
+
+/* #4286 Parallel overlap summary strip & inspector */
+.app .w4283-overlap-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 12px;
+  margin: 10px 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--side);
+  font-size: 12.5px;
+}
+
+.app .w4283-inspector {
+  width: min(100%, 400px);
+  flex: none;
+  border-left: 1px solid var(--line);
+  background: var(--main);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px 14px 16px;
+  gap: 10px;
+}
+
+.app .w4283-state-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.app .w4283-state-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--side);
+  font-size: 12.5px;
+}
+
+.app .w4283-dep-chain {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--main);
+  font-size: 12px;
+}
+
+/* #4288 Composer queue reorder */
+.app .w4283-queue-tray {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--side);
+  font-size: 12.5px;
+}
+
+.app .w4283-queue-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.app .w4283-queue-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--main);
+  min-width: 0;
+}
+
+.app .w4283-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--sub);
+  cursor: grab;
+  font-size: 13px;
+  letter-spacing: -1px;
+  user-select: none;
+  flex: none;
+}
+
+.app .w4283-queue-text {
+  flex: 1 1 160px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.app .w4283-stale-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--wait);
+  border-radius: 10px;
+  background: var(--main);
+  font-size: 12px;
+}
+
+/* #4287 Schedule checkout target & TaskRun history */
+.app .w4283-run-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.app .w4283-run-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--side);
+  font-size: 12.5px;
+}
+
+/* #4290 Files worktree restore */
+.app .w4283-restore-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 14px 16px;
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+}
+
+.app .w4283-kv {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.app .w4283-kv > div {
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--main);
+  min-width: 0;
+}
+
+.app .w4283-kv small {
+  display: block;
+}
+
+/* #4285 API key paste review */
+.app .w4283-paste-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 11px 13px;
+  border: 1px solid var(--wait);
+  border-radius: 14px;
+  background: var(--side);
+  font-size: 12.5px;
+}
+
+.app .w4283-key-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--main);
+}
+
+.app .w4283-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.app .w4283-check input[type="checkbox"] {
+  margin-top: 2px;
+  flex: none;
+}
+
+.app .w4283-select {
+  width: 100%;
+  min-height: 31px;
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--main);
+  color: var(--ink);
+  font-size: 12.5px;
+}
+
+@container (max-width: 520px) {
+  .app .w4283-inspector {
+    width: 100%;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 10px 12px 14px;
+  }
+  .app .w4283-kv {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app .w4283-card,
+  .app .w4283-queue-tray,
+  .app .w4283-paste-card {
+    padding: 10px;
+  }
+}
 
 /* Pass 619 · Bot reactions: transform and opacity only, inside fixed face slots. */
 .app .face .eyes{transform-box:fill-box;transform-origin:center}

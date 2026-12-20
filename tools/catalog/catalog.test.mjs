@@ -4142,3 +4142,103 @@ test("F1 wake suppression (#3905) publishes Explain Timeline row and Session Det
   for (const id of newIds) assert.ok(brief.includes("engineer-designs.html#" + id + ")"), "brief link: " + id);
   assert.doesNotMatch(brief, /Pass 645/);
 });
+
+test("Wave #4283 missing frames (#4286, #4288, #4287, #4290, #4285) cover wide, narrow, states and placeholder hygiene", () => {
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  const newIds = [
+    "crew-parallel-overlap-inspector", "crew-parallel-overlap-inspector-narrow",
+    "chat-queued-reorder", "chat-queued-reorder-narrow",
+    "schedule-checkout-target", "schedule-checkout-target-narrow",
+    "files-worktree-restore", "files-worktree-restore-narrow",
+    "chat-paste-key-review", "chat-paste-key-review-narrow",
+  ];
+  assert.ok(ids.length >= 527);
+  for (const id of newIds) {
+    assert.ok(ids.includes(id), "missing id in ids.txt: " + id);
+    assert.ok(frames.has(id), "missing frame in engineer-designs.html: " + id);
+    const frame = frames.get(id);
+    assert.ok(!/\/(Users|home)\//.test(frame) && !frame.includes("C:\\"), id + " no private paths");
+    assert.ok(!frame.includes("anhdang"), id + " no local names");
+    assert.ok(frame.includes('data-th="light"'), id + " themed");
+    if (id.endsWith("-narrow")) {
+      assert.ok(frame.includes('class="app narrow"'), "narrow class missing: " + id);
+    }
+  }
+
+  for (const id of ["crew-parallel-overlap-inspector", "crew-parallel-overlap-inspector-narrow"]) {
+    const html = frames.get(id);
+    for (const t of [
+      'data-parallel-summary="active"', "2 executing in parallel", "1 waiting on U2", "Overlap 1m 42s",
+      "Elapsed overlap from actual events", "10:40:18–10:42:00 UTC",
+      "Dependency chain", "U2 Builder", "U5 Reviewer (blocked)", "U6 Docs (queued)",
+      "Queued", "Executing", "Waiting", "Failed", "Verified", "Unknown evidence",
+      "Stop scope", "Stop U2 only", "Stop parallel run (2 active)",
+      'data-keyboard-focus="true"', "w4283-focus-ring",
+    ]) assert.ok(html.includes(t), id + ": " + t);
+  }
+
+  for (const id of ["chat-queued-reorder", "chat-queued-reorder-narrow"]) {
+    const html = frames.get(id);
+    for (const t of [
+      'data-queue-count="3"', "Queued · 3", 'aria-label="Drag to reorder"',
+      'aria-label="Move up"', 'aria-label="Move down"', 'data-keyboard-focus="true"',
+      'data-queue-action="edit"', 'data-queue-action="send-now"', 'data-queue-action="remove"',
+      'data-queue-stale="409"', "Queue order changed (409)", "Refresh order",
+    ]) assert.ok(html.includes(t), id + ": " + t);
+  }
+
+  for (const id of ["schedule-checkout-target", "schedule-checkout-target-narrow"]) {
+    const html = frames.get(id);
+    for (const t of [
+      'data-schedule-checkout="true"', "Checkout or worktree",
+      "Atlas · main (~/Projects/Atlas)", "Atlas · wt/docs-refresh (~/Projects/Atlas-wt/docs-refresh)",
+      "TaskRun history", 'data-run-destination-verified="true"', "data-destination-badge",
+      "Verified · Atlas · main · a41c9e2", "Verified · Atlas · wt/docs-refresh · 9b3e110",
+    ]) assert.ok(html.includes(t), id + ": " + t);
+  }
+
+  for (const id of ["files-worktree-restore", "files-worktree-restore-narrow"]) {
+    const html = frames.get(id);
+    for (const t of [
+      'data-worktree-state="missing"', 'data-restore-preview="true"', "Managed worktree missing",
+      "feat/notifications · a41c9e2", "~/Projects/Atlas-wt/notifications", "Uncommitted work:",
+      'data-restore-action="confirm"', "Restore worktree",
+      'data-worktree-state="error"', "Retry restore",
+      'data-worktree-state="restored"', "Worktree restored", "src/settings.ts",
+    ]) assert.ok(html.includes(t), id + ": " + t);
+  }
+
+  for (const id of ["chat-paste-key-review", "chat-paste-key-review-narrow"]) {
+    const html = frames.get(id);
+    for (const t of [
+      'data-paste-key-review="active"', "Not saved or uploaded",
+      "before draft persistence or upload", "sk-••••1234", "sk-ant-••••9876",
+      'data-key-destination="openai"', 'data-key-overwrite="true"',
+      "Confirm overwriting the existing keychain secret",
+      "Store in connection keychain", "Remove from message", "Keep as text",
+      'data-paste-batch-actions="true"', "Remove all from message", "Store selected in keychain", "Keep all as text",
+      'data-paste-partial-failure="true"', "Stored 1 of 2 keys", "Retry failed", "Remove remaining",
+    ]) assert.ok(html.includes(t), id + ": " + t);
+  }
+
+  const engGallery = readDesign("artifacts/engineer-designs.html");
+  const eng2Gallery = readDesign("artifacts/engineer-designs-2.html");
+  const crewGallery = readDesign("artifacts/crew-designs.html");
+  for (const id of newIds) assert.ok(engGallery.includes('id="' + id + '"'), "eng gallery: " + id);
+  for (const id of ["crew-parallel-overlap-inspector", "crew-parallel-overlap-inspector-narrow"]) {
+    assert.ok(crewGallery.includes('id="' + id + '"'), "crew gallery: " + id);
+  }
+  for (const id of ["schedule-checkout-target", "schedule-checkout-target-narrow"]) {
+    assert.ok(eng2Gallery.includes('id="' + id + '"'), "eng2 gallery: " + id);
+  }
+
+  const css = readDesign("kit/engineering/wave4283.css");
+  for (const sel of [".app .w4283-overlap-strip", ".app .w4283-queue-tray", ".app .w4283-paste-card", ".app .w4283-focus-ring"]) {
+    assert.ok(css.includes(sel), "wave4283 css: " + sel);
+  }
+
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /^## Wave #4283 · Parallel inspector, queue reorder, scheduled checkout, worktree restore & paste key review \(#4286, #4288, #4287, #4290, #4285\)$/m);
+  assert.match(brief, /10 new Engineering frames\*\* \(\*\*527 Engineering frames/);
+  for (const id of newIds) assert.ok(brief.includes("engineer-designs.html#" + id + ")"), "brief link: " + id);
+});
