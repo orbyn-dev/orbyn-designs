@@ -4031,3 +4031,114 @@ test("Reality, Routine approval and Maintenance controls (#3920) publish #3805 c
   assert.match(brief, /Keep explicit choices in Explore consequences/);
   for (const id of newIds) assert.ok(brief.includes("engineer-designs.html#" + id + ")"), "brief link: " + id);
 });
+
+test("F1 wake suppression (#3905) publishes Explain Timeline row and Session Details record", () => {
+  const newIds = [
+    "crew-wake-suppression-details", "crew-wake-suppression-details-narrow",
+    "crew-wake-suppression-timeline", "crew-wake-suppression-timeline-narrow",
+  ];
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  assert.ok(ids.length >= 517);
+  for (const id of newIds) {
+    assert.ok(ids.includes(id), "id: " + id);
+    assert.ok(frames.has(id), "frame: " + id);
+    const frame = frames.get(id);
+    assert.ok(!/\/(Users|home)\//.test(frame) && !frame.includes("C:\\"), id + " no private paths");
+    assert.ok(!frame.includes("anhdang"), id + " no local names");
+    assert.ok(frame.includes('data-th="light"'), id + " themed");
+  }
+  for (const id of newIds.filter((one) => one.endsWith("-narrow"))) assert.match(frames.get(id), /class="app narrow"/, id + " narrow");
+
+  const details = frames.get("crew-wake-suppression-details");
+  for (const t of [
+    "Session Details · Wake suppression record",
+    '<section class="sp-section" aria-label="Wake suppression record">',
+    '<span class="sp-count">1</span>',
+    '<ul class="crew-sp-mlist" aria-label="Wake suppression record">',
+    '<li class="crew-sp-mrow" data-state="skipped">',
+    "<b>CI recheck wake skipped · 10:41</b>",
+    '<span class="crew-sp-pill muted">Skipped</span>',
+    "Recheck 1 · redundant state · next check in 60 s · useful work active · authority rechecked. No wake was consumed.",
+    "Skipped only after the live goal, useful work, lease and authority checks passed. Nothing was cancelled or stopped.",
+    'class="crew-sp-note"',
+    "inside the Details disclosure of Session Details directly after Monitoring record and before Delegated work (Recovery and Deliverables come earlier)",
+    "optional and nullable", "absent or null when empty",
+    "ThreadSessionView.wake_suppressed?: SessionWakeSuppressed[] | null",
+    "SessionWakeSuppressed {at, edge, reason, recheck, next_check_secs, useful_work, authority_recheck}",
+    "sessionWakeSuppressedOf caps at 20 and drops malformed rows",
+    "GET /api/crew/threads/{id}/session",
+    "crew.wake_suppressed",
+    "F1", "default OFF", "No new route, tab or storage",
+    "crew-wake-suppression on t-done",
+    "kept even when unparseable", "missing, empty or non-string", "the clock then reads <b>Unknown</b>",
+    "short clock of <code>at</code>; <b>Unknown</b> when <code>at</code> cannot be parsed",
+  ]) assert.ok(details.includes(t), "wake details: " + t);
+  for (const href of ['href="#crew-wake-suppression-timeline"', 'href="#crew-wake-suppression-details-narrow"', 'href="#crew-monitoring-delivery"']) {
+    assert.ok(details.includes(href), "details link: " + href);
+  }
+
+  const detailsNarrow = frames.get("crew-wake-suppression-details-narrow");
+  for (const t of [
+    "Session Details · Wake suppression record · narrow",
+    "Wake suppression record", "CI recheck wake skipped · 10:41", "Skipped",
+    "Recheck 1 · redundant state · next check in 60 s · useful work active · authority rechecked. No wake was consumed.",
+    "Nothing was cancelled or stopped.", "default OFF", 'href="#crew-wake-suppression-details"',
+  ]) assert.ok(detailsNarrow.includes(t), "wake details narrow: " + t);
+
+  const timeline = frames.get("crew-wake-suppression-timeline");
+  for (const t of [
+    "Explain Timeline · CI recheck wake skipped",
+    '<li data-tone="neutral"><b>10:41 · CI recheck wake skipped</b><small>Recheck 1 · redundant state · next check in 60 s · useful work active · authority rechecked</small></li>',
+    'aria-selected="true" class="crew-explain-tab active">Timeline</button>',
+    "crew.wake_suppressed", "schema 1", "ci_recheck", "redundant_unchanged",
+    "recheck</code> 1 or 2", "next_check_secs</code> 60 or 120",
+    "useful_work</code> true", "authority_recheck</code> true",
+    "Closed fields only", "no task, thread, prompt, path or error ids",
+    "Clock fallback", "shortClock(asText(body.at) ?? wire.ts)", "any non-empty string",
+    "used even when it is not a parseable date", "only when <code>at</code> is missing, empty or non-string",
+    "if the chosen timestamp fails to parse", "without a clock prefix",
+    "Session Details keeps any non-empty", 'shortClock(at) ?? "Unknown"',
+    "dropping only missing, empty or non-string",
+    "F1", "default OFF", "Budget at cap never suppresses", "no wake was consumed",
+    "crew-wake-suppression-timeline-before", 'href="#crew-timeline"', 'href="#crew-wake-suppression-details"', 'href="#crew-wake-suppression-timeline-narrow"',
+  ]) assert.ok(timeline.includes(t), "wake timeline: " + t);
+  assert.ok(timeline.indexOf('<li data-tone="neutral"><b>10:41 · CI recheck wake skipped</b>') > timeline.indexOf('<li data-tone="attention"><b>10:13 · Approval pending</b>'), "wake row stays in event order");
+
+  const timelineNarrow = frames.get("crew-wake-suppression-timeline-narrow");
+  for (const t of [
+    "Explain Timeline · narrow",
+    '<li data-tone="neutral"><b>10:41 · CI recheck wake skipped</b>',
+    "Recheck 1 · redundant state · next check in 60 s · useful work active · authority rechecked",
+    "default OFF", 'href="#crew-wake-suppression-timeline"',
+  ]) assert.ok(timelineNarrow.includes(t), "wake timeline narrow: " + t);
+
+  const engGallery = readDesign("artifacts/engineer-designs.html");
+  const crewGallery = readDesign("artifacts/crew-designs.html");
+  for (const id of newIds) {
+    assert.ok(engGallery.includes('id="' + id + '"'), "engineering gallery: " + id);
+    assert.ok(crewGallery.includes('id="' + id + '"'), "crew gallery: " + id);
+  }
+  const css = readDesign("kit/engineering/crew.css");
+  for (const sel of [".app .crew-sp-mlist", ".app .crew-sp-mrow", ".app .crew-sp-mrow-head", ".app .crew-sp-pill", ".app .crew-sp-pill.muted", ".app .crew-sp-note"]) {
+    assert.ok(css.includes(sel), "wake css: " + sel);
+  }
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /^# Orbyn Engineering · Pass 644$/m);
+  assert.match(brief, /^## F1 wake suppression · Explain Timeline and Session Details \(#3905\)$/m);
+  assert.match(brief, /4 new Engineering frames\*\* \(\*\*517 Engineering frames/);
+  assert.match(brief, /F1 \(the automatic CI-recheck suppression gate\) stays default OFF/);
+  assert.match(brief, /crew-wake-suppression on t-done/);
+  assert.match(brief, /inside Details directly after Monitoring record and before Delegated work \(Recovery and Deliverables come earlier\)/);
+  assert.match(brief, /optional and nullable `ThreadSessionView.wake_suppressed`/);
+  assert.match(brief, /falls back to the event timestamp \(`ts`\) only when `at` is missing, empty or non-string/);
+  assert.match(brief, /keeps any non-empty `at` even when unparseable/);
+  assert.match(brief, /any non-empty string `at` even when it is not a parseable date/);
+  assert.match(brief, /shortClock\(at\) \?\? "Unknown"/);
+  assert.ok(!brief.includes("missing or unparseable"), "brief must not treat unparseable at as a fallback trigger");
+  assert.ok(!details.includes("missing or unparseable"), "details must not treat unparseable at as a drop/fallback trigger");
+  assert.ok(!timeline.includes("missing or unparseable"), "timeline must not treat unparseable at as a fallback trigger");
+  assert.ok(!brief.includes("before Recovery, Delegated work and Deliverables"), "brief must not claim the old order");
+  assert.ok(!details.includes("before Recovery, Delegated work and Deliverables"), "frame must not claim the old order");
+  for (const id of newIds) assert.ok(brief.includes("engineer-designs.html#" + id + ")"), "brief link: " + id);
+  assert.doesNotMatch(brief, /Pass 645/);
+});
