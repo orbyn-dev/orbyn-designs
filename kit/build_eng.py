@@ -557,7 +557,7 @@ def panel(key, title, content, nav="work", selected="", **nav_options):
             active = "usage-overview"
             if key.startswith("usage-limits"):
                 active = "usage-limits"
-            elif key == "usage-billing":
+            elif key == "usage-billing" or key.startswith("usage-org-billing"):
                 active = "usage-billing"
             elif key == "usage-coverage":
                 active = "usage-coverage"
@@ -936,7 +936,7 @@ def futures(view):
 def styles():
     css = ((SOURCE / "gallery.css").read_text() + (SOURCE / "quality.css").read_text() + (SOURCE / "crew.css").read_text()
            + (SOURCE / "readiness.css").read_text() + (SOURCE / "simplification.css").read_text()
-           + (SOURCE / "receipts.css").read_text() + MOTION_CSS)
+           + (SOURCE / "receipts.css").read_text() + (SOURCE / "org_billing.css").read_text() + MOTION_CSS)
     layout = TOKENS["layout"]
     motion = TOKENS["motion"]["engineering"]
     values = {name:str(layout[key]) + "px" for name,key in [
