@@ -9,6 +9,7 @@ from engineering.crew_session import crew_session_frames
 from engineering.readiness import readiness_frames
 from engineering.simplification import simplification_frames
 from engineering.receipts import receipts_frames
+from engineering.navigation import navigation_frames
 from engineering.providers import provider_frames
 from engineering.usage import usage_frames
 from engineering.triage import triage
@@ -109,12 +110,12 @@ def field(label, value):
     return f'<label>{label}<input class="field" value="{escape(value)}"></label>'
 
 
-def add(group, key, title, note, body, *, narrow=False, code=False, plain=False, windows=False):
+def add(group, key, title, note, body, *, narrow=False, code=False, plain=False, windows=False, drawer=False):
     assert key not in FRAMES, key
     GROUPS.setdefault(group, []).append(key)
     chrome = ('<span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>' if not windows else "")
     if not plain:
-        chrome += (f'<button data-drawer aria-expanded="false" aria-label="Toggle sidebar">{icon("side")}</button>'
+        chrome += (f'<button data-drawer aria-expanded="{"true" if drawer else "false"}" aria-label="Toggle sidebar">{icon("side")}</button>'
                    + link(PROJECT, "switch-project", "wide") + '<div class="tabs">'
                    + link("Chat", "chat-live", "" if code else "active") + link("Code", "code-editor", "active" if code else "") + '</div>')
     if not plain and not code:
@@ -127,11 +128,11 @@ def add(group, key, title, note, body, *, narrow=False, code=False, plain=False,
     if windows:
         chrome += '<span aria-label="Window controls">—　　 □　　 ×</span>'
     checkout = ' data-checkout="atlas-main"' if key in {"chat-live", "code-editor"} else ""
-    app = f'<div class="app{" narrow" if narrow else ""}" data-th="light"{checkout}><div class="title">{chrome}</div><div class="body">{body}</div></div>'
+    app = f'<div class="app{" narrow" if narrow else ""}{" drawer-open" if drawer else ""}" data-th="light"{checkout}><div class="title">{chrome}</div><div class="body">{body}</div></div>'
     FRAMES[key] = title, note, app
 
 
-def chat_nav(current, *, destination="", selected="", extra="", count="2", project_count=True):
+def chat_nav(current, *, destination="", selected="", extra="", count="2", project_count=True, full_work=True):
     project = link("Atlas", "project-settings", "", "folder")
     if current:
         badge = link("1 decision", "inbox-project", "project-count") if project_count else ""
@@ -145,16 +146,19 @@ def chat_nav(current, *, destination="", selected="", extra="", count="2", proje
     work = '<details open>' if destination and not inbox else '<details>'
     return ('<aside>' + link("New chat", "chat-empty", "", "new") + link("Search chats" + SPACER + "⌘K", "search-chats", "", "search")
             + link("Inbox" + SPACER + f'<span data-count>{count}</span>', "inbox", "active" if inbox else "", "inbox")
-            + work + '<summary>' + icon("work") + 'Work</summary>' + work_links(selected or destination) + extra + '</details>'
+            + work + '<summary>' + icon("work") + 'Work</summary>' + work_links(selected or destination, full_work) + extra + '</details>'
             + ('<div class="over">Pinned</div>' + link("Checkout states", "chat-history") + '<div class="over">Recent</div>' + link("Review notes", "chat-complete") if current else "")
             + link("Projects　⌄", "project-picker", "over") + project
             + SPACER + link("Archived chats", "archive", "", "files") + link("Updates" + SPACER + "<small>1</small>", "updates", "", "refresh")
             + link("Account", "account", "", "account") + link("Settings", "preferences", "", "settings") + '</aside>')
 
 
-def work_links(active):
-    return "".join(link(name, target, "active" if target == active else "") for name, target in [
-        ("Crew", "crew-team"), ("Reviews", "work-reviews"), ("Issues", "work-issues"), ("Scheduled", "work-scheduled")])
+def work_links(active, full=True):
+    items = [("Crew", "crew-team"), ("Reviews", "work-reviews"), ("Issues", "work-issues"), ("Scheduled", "work-scheduled")]
+    if full:
+        items += [("Plugins", "plugins-hub"), ("Usage", "work-usage"), ("Skills", "work-skills"),
+                  ("Memory", "work-memory"), ("Security review", "work-security-review")]
+    return "".join(link(name, target, "active" if target == active else "") for name, target in items)
 
 
 def composer(key, live, draft=""):
@@ -894,7 +898,9 @@ def screens():
     provider_frames(add=add, panel=panel, link=link, glyph=glyph, face=face, line=line, box=box,
                     controls=controls, code_lines=code_lines, field=field, icon=icon)
     usage_frames(add=add, panel=panel, link=link, glyph=glyph, face=face, line=line, box=box,
-                 controls=controls, chat=chat, icon=icon)
+                 controls=controls, chat=chat, icon=icon, chat_nav=chat_nav)
+    navigation_frames(add=add, link=link, glyph=glyph, face=face, line=line, box=box, controls=controls,
+                      icon=icon, chat_nav=chat_nav, field=field)
     crew_session_frames(add=add, link=link, glyph=glyph, face=face, line=line, box=box, controls=controls,
                         chat=chat, chat_nav=chat_nav, icon=icon, person=person, panel=panel)
     bot_motion_frames(add=add, link=link, face=face, controls=controls)
@@ -936,7 +942,8 @@ def futures(view):
 def styles():
     css = ((SOURCE / "gallery.css").read_text() + (SOURCE / "quality.css").read_text() + (SOURCE / "crew.css").read_text()
            + (SOURCE / "readiness.css").read_text() + (SOURCE / "simplification.css").read_text()
-           + (SOURCE / "receipts.css").read_text() + (SOURCE / "org_billing.css").read_text() + MOTION_CSS)
+           + (SOURCE / "receipts.css").read_text() + (SOURCE / "org_billing.css").read_text()
+           + (SOURCE / "navigation.css").read_text() + MOTION_CSS)
     layout = TOKENS["layout"]
     motion = TOKENS["motion"]["engineering"]
     values = {name:str(layout[key]) + "px" for name,key in [

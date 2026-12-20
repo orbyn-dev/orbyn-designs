@@ -21,7 +21,7 @@ def tag(text, kind="unknown"):
     return f"""<span class="tag {kind}">{text}</span>"""
 
 
-def usage_frames(add, panel, link, glyph, face, line, box, controls, chat, icon):
+def usage_frames(add, panel, link, glyph, face, line, box, controls, chat, icon, chat_nav):
     def page(key, title, note, content, narrow=False, active=None):
         tabs_html = usage_tabs(active or key)
         add("Usage", key, title, note, panel(key, title, tabs_html + content, "usage"), narrow=narrow)
@@ -95,6 +95,14 @@ def usage_frames(add, panel, link, glyph, face, line, box, controls, chat, icon)
     )
     page("usage-overview", "Usage",
         """Measured tokens from request-level evidence, with cache reads, reasoning and unknown splits shown honestly. Separate from cost, limits, account billing and the composer context meter.""", overview)
+
+    # Work sidebar active state (#3918): same Usage overview content, new Work entries listed in the existing sidebar.
+    work_usage = (chat_nav(True, destination="work-usage", selected="work-usage", full_work=True)
+                  + """<div class="workarea"><div class="scroll"><div class="measure form page-wide"><h1>Usage</h1>"""
+                  + usage_tabs("usage-overview") + overview + """</div></div></div>""")
+    add("Work", "work-usage", "Usage",
+        """Sidebar Work frame (#3918): the existing sidebar Work section lists Crew, Reviews, Issues, Scheduled, Plugins, Usage, Skills, Memory and Security review; Usage is active. Page content reuses the Usage Tokens overview (no new readings or claims). Light, Dark and Dim.""",
+        work_usage)
 
     # ---------------------------------------------------------------- Session usage: per agent and per session
     session = (
