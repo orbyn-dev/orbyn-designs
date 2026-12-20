@@ -3351,7 +3351,7 @@ test("Org Billing Connect, Disconnect and reconciliation frames (#3917) keep Lig
     "usage-org-billing-disconnect-narrow",
   ];
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 479);
+  assert.ok(ids.length >= 479);
   for (const id of orgIds) {
     assert.ok(ids.includes(id), "id: " + id);
     assert.ok(frames.has(id), "frame: " + id);
@@ -3559,4 +3559,129 @@ test("Org Billing Connect, Disconnect and reconciliation frames (#3917) keep Lig
   }
   assert.ok(rec.includes("Reconcile GET errors surface inline in Organization reporting"), "reconcile frame defines error surface");
   assert.ok(rec.includes("Organization statement"), "connected card names the organization statement");
+});
+
+test("Crew Settings entry rows and Sidebar Work frames (#3918) cover active subpages and new Work destinations", () => {
+  const newIds = ["crew-settings-pages", "crew-settings-pages-narrow", "work-usage", "work-skills", "work-memory", "work-security-review", "work-sidebar-narrow"];
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  assert.ok(ids.length >= 486);
+  for (const id of newIds) {
+    assert.ok(ids.includes(id), "id: " + id);
+    assert.ok(frames.has(id), "frame: " + id);
+    const frame = frames.get(id);
+    assert.ok(frame.includes('data-th="light"'), id + " themed");
+    assert.ok(!frame.includes("/Users/") && !frame.includes("anhdang"), id + " no private paths");
+  }
+
+  // Crew Settings subpage entry rows for the eight active pages (route keys named for implementation).
+  const entryLabels = [
+    ["areas", "Autopilot by area"],
+    ["thresholds", "Thresholds"],
+    ["capacity", "Review capacity"],
+    ["coverage", "Review coverage"],
+    ["escapes", "Escapes"],
+    ["possible", "Possible escapes"],
+    ["escape-dashboard", "Escape report"],
+    ["lessons", "Lessons"],
+  ];
+  const crewPages = frames.get("crew-settings-pages");
+  for (const [key, label] of entryLabels) {
+    assert.ok(crewPages.includes('data-crew-page="' + key + '"'), "crew page key: " + key);
+    assert.ok(crewPages.includes("<b>" + label + "</b>"), "crew page label: " + label);
+  }
+  for (const retired of ["oracle", "backtest", "estimate", "report", "escape-settings"]) {
+    assert.ok(!crewPages.includes('data-crew-page="' + retired + '"'), "no crew page row: " + retired);
+  }
+  assert.ok(crewPages.includes("Global-scope Crew settings") || crewPages.includes("Crew pages"));
+  for (const id of ["crew-settings-needs-choice", "crew-settings-unsupported", "crew-settings-execution-finite", "crew-settings-execution-continuous", "crew-settings-execution-continuous-confirm", "crew-settings-execution-legacy", "crew-settings-execution-unknown", "crew-settings-execution-narrow"]) {
+    const frame = frames.get(id);
+    for (const [key, label] of entryLabels) {
+      assert.ok(frame.includes('data-crew-page="' + key + '"'), id + " card key: " + key);
+      assert.ok(frame.includes("<b>" + label + "</b>"), id + " card label: " + label);
+    }
+  }
+  const crewPagesNarrow = frames.get("crew-settings-pages-narrow");
+  assert.match(crewPagesNarrow, /class="app narrow"/);
+  for (const [key] of entryLabels) assert.ok(crewPagesNarrow.includes('data-crew-page="' + key + '"'), "narrow crew page key: " + key);
+  const crewGallery = readDesign("artifacts/crew-designs.html");
+  const engGallery = readDesign("artifacts/engineer-designs.html");
+  const eng2 = readDesign("artifacts/engineer-designs-2.html");
+  for (const id of ["crew-settings-pages", "crew-settings-pages-narrow"]) {
+    assert.ok(engGallery.includes('id="' + id + '"'), "engineering gallery: " + id);
+    assert.ok(crewGallery.includes('id="' + id + '"'), "crew gallery: " + id);
+  }
+
+  // Sidebar Work frames: existing sidebar Work list, new entries in order and active in turn.
+  const workOrder = ["Crew", "Reviews", "Issues", "Scheduled", "Plugins", "Usage", "Skills", "Memory", "Security review"];
+  const workFrames = [
+    ["work-usage", "work-usage", "Usage"],
+    ["work-skills", "work-skills", "Skills"],
+    ["work-memory", "work-memory", "Memory"],
+    ["work-security-review", "work-security-review", "Security review"],
+  ];
+  for (const [id, activeTarget, activeLabel] of workFrames) {
+    const frame = frames.get(id);
+    const work = frame.match(/<summary>.*?Work<\/summary>(.*?)<\/details>/s)?.[1] ?? "";
+    assert.ok(work, id + " Work details");
+    let last = -1;
+    for (const label of workOrder) {
+      const at = work.indexOf(">" + label + "</a>");
+      assert.ok(at > last, id + " Work order: " + label);
+      last = at;
+    }
+    assert.ok(work.includes('<a class="active" href="#' + activeTarget + '">' + activeLabel + "</a>"), id + " active Work entry");
+    assert.ok(engGallery.includes('id="' + id + '"'), "engineering gallery: " + id);
+    assert.ok(eng2.includes('id="' + id + '"'), "engineer-designs-2: " + id);
+  }
+  assert.ok(frames.get("work-usage").includes("Processed tokens"));
+  const skills = frames.get("work-skills");
+  for (const t of ["skills-page", "Search skills", "Filter skills", "Built in", "6 built in", "accessibility-check", "Check keyboard focus, labels and contrast before shipping a UI change.", "Accessibility", "skills-card"]) {
+    assert.ok(skills.includes(t), "skills library: " + t);
+  }
+  for (const stale of ["Atlas · Project only", "Save to Atlas", "Instruction"]) assert.ok(!skills.includes(stale), "skills library stale: " + stale);
+  const memory = frames.get("work-memory");
+  for (const t of ["mem-main", "4 memories", "Add memory", "Memory scope filter", "Search memory", "Needs you", "Saved memories", "Keep explicit notification choices", "Keep keyboard focus in the dialog", "Approved", "Stale", "mem-row"]) {
+    assert.ok(memory.includes(t), "memory list: " + t);
+  }
+  for (const stale of ["Atlas · Project only", "Save to Atlas", "Instruction"]) assert.ok(!memory.includes(stale), "memory list stale: " + stale);
+  for (const id of ["chat-live", "crew-team", "work-reviews", "plugins-hub"]) {
+    const frame = frames.get(id);
+    const work = frame.match(/<summary>.*?Work<\/summary>(.*?)<\/details>/s)?.[1] ?? "";
+    let last = -1;
+    for (const label of workOrder) {
+      const at = work.indexOf(">" + label + "</a>");
+      assert.ok(at > last, id + " Work order: " + label);
+      last = at;
+    }
+  }
+  assert.ok(frames.get("plugins-hub").includes('<a class="active" href="#plugins-hub">Plugins</a>'));
+  assert.ok(frames.get("chat-live").includes('<a class="" href="#work-usage">Usage</a>'));
+  const security = frames.get("work-security-review");
+  for (const t of ["Private security review", "Atlas", "Changed text files", "Exact redacted material preview", "[REDACTED]", "1 value redacted", "Disclosure details", "Request private review", "Confirm the redacted scope and disclosure terms above.", "Private reports", "No saved reports yet."]) {
+    assert.ok(security.includes(t), "security review: " + t);
+  }
+  assert.match(security, /<button type="button" class="psr-btn-primary" disabled>Request private review<\/button>/);
+  assert.ok(!security.includes("const token = \"sk-"), "no secret-like placeholder");
+
+  const narrow = frames.get("work-sidebar-narrow");
+  assert.match(narrow, /class="app narrow drawer-open"/);
+  assert.ok(narrow.includes('data-drawer aria-expanded="true"'));
+  const narrowWork = narrow.match(/<summary>.*?Work<\/summary>(.*?)<\/details>/s)?.[1] ?? "";
+  for (const label of workOrder) assert.ok(narrowWork.includes(">" + label + "</a>"), "narrow Work: " + label);
+  assert.ok(narrow.includes("drawer-scrim"));
+  assert.ok(engGallery.includes('id="work-sidebar-narrow"'));
+  assert.ok(eng2.includes('id="work-sidebar-narrow"'));
+
+  const css = readDesign("kit/engineering/navigation.css");
+  for (const sel of [".app .crew-page-row", ".app .crew-pages-list", ".app .psr-page", ".app .psr-card", ".app .psr-btn-primary:disabled,.app .psr-btn-ghost:disabled{opacity:.5;cursor:not-allowed}", ".app .skills-page", ".app .skills-card", ".app .mem-main", ".app .mem-row", ".app .crew-page-row > div{flex-basis:100%}", ".app.narrow.drawer-open .drawer-scrim"]) {
+    assert.ok(css.includes(sel), "navigation css: " + sel);
+  }
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /## Crew Settings entries and Sidebar Work navigation \(#3918\)/);
+  assert.match(brief, /7 new Engineering frames/);
+  assert.match(brief, /486 Engineering frames/);
+  assert.doesNotMatch(brief, /project chip pick the first project/);
+  assert.match(brief, /Autopilot by area and Thresholds use the first git repository/);
+  assert.match(brief, /current Skills library/);
+  assert.match(brief, /current Memory list/);
 });

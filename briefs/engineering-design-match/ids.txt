@@ -115,6 +115,8 @@ crew-settings-execution-continuous-confirm
 crew-settings-execution-legacy
 crew-settings-execution-unknown
 crew-settings-execution-narrow
+crew-settings-pages
+crew-settings-pages-narrow
 crew-setup-readiness
 crew-setup-readiness-recheck
 crew-setup-readiness-narrow
@@ -151,6 +153,11 @@ updates
 work-scheduled
 work-schedule-edit
 archive
+work-usage
+work-skills
+work-memory
+work-security-review
+work-sidebar-narrow
 inbox
 inbox-checking
 inbox-project

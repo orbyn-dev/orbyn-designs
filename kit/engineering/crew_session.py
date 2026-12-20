@@ -1471,7 +1471,7 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
 
     # ---------------------------------------------------------------- Pass 631 Round-22: Plugins hub + Streaming Voice (source-derived from main 0c79f1498)
     def plugin_page(key, title, note, content, narrow=False):
-        nav = chat_nav(True, destination="plugins", selected="plugins", extra=link("Plugins", "plugins-hub", "active"))
+        nav = chat_nav(True, destination="plugins", selected="plugins-hub")
         bar = f"""<div class="bar"><span class="sub wide">Atlas　 /　 Plugins</span><strong>{title}</strong><span class="grow"></span>""" + link("Return to session", "chat-live") + """</div>"""
         body = nav + f"""<div class="workarea">{bar}<div class="scroll"><div class="plugins-page">{content}</div></div></div>"""
         add("Plugins", key, title, note, body, narrow=narrow)
@@ -2491,8 +2491,9 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
 
     # ---------------------------------------------------------------- Crew setup and settings needs-choice selection (Pass 622)
     def crew_choice_table(*, with_responsibility=True, width="840", mode="needs"):
+        chief_effort = "Provider default" if mode == "plain" else ("needs" if mode == "needs" else "unsupported")
         roles = [
-            ("chief", "Chief of Staff", "Coordinates work", "sonnet-4.6", "needs" if mode == "needs" else "unsupported", False),
+            ("chief", "Chief of Staff", "Coordinates work", "sonnet-4.6", chief_effort, False),
             ("builder", "Builder", "Implements changes", "Provider default · Codex", "High", True),
             ("reviewer", "Reviewer", "Reviews the diff", "Provider default · Claude SDK", "High", False),
             ("researcher", "Researcher", "Finds supporting evidence", "Provider default · OpenCode", "Provider default", False),
@@ -2526,6 +2527,26 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
     choice_save_callout = (
         """<div class="callout warn"><b>Save is blocked naming the bot</b><p>Save team setup refuses while any enabled bot needs a choice and shows the inline alert “Choose effort/model for Chief of Staff before saving.” No profile write and no v2 record is saved until every blocked bot has a chosen value; a later save failure keeps the draft. Selecting a value saves after the profile save as a v2 record.</p></div>"""
     )
+
+    def crew_pages_card():
+        pages = [
+            ("areas", "Autopilot by area", "Where each area sits now, its ceiling, and what the merge record says."),
+            ("thresholds", "Thresholds", "The window, merges and reverts that let an area earn Full or drop to On."),
+            ("capacity", "Review capacity", "How many changes can wait for your review before Crew slows new starts."),
+            ("coverage", "Review coverage", "Which changes the review lanes covered, and where the gaps are."),
+            ("escapes", "Escapes", "Confirmed reverts and post-merge bugs, why they got through, and checks from them."),
+            ("possible", "Possible escapes", "Reverts and post-merge bugs waiting for you to confirm or dismiss."),
+            ("escape-dashboard", "Escape report", "Merges, escapes, reverts and gaps by week, engine, area and lane."),
+            ("lessons", "Lessons", "What Crew learned on this device from failures, escapes and your corrections."),
+        ]
+        rows = "".join(
+            f'<div class="crew-page-row" data-crew-page="{key}"><div><b>{title}</b><small>{desc}</small></div>'
+            f'<button type="button" aria-label="Open {title}">Open</button></div>'
+            for key, title, desc in pages)
+        return ('<section class="team-card crew-pages-card" aria-label="Crew pages">'
+                '<div class="team-card-head"><h3>Crew pages</h3><span class="grow"></span>'
+                '<small class="provider-sub" style="margin:0">Autopilot, review, escapes and lessons</small></div>'
+                '<div class="crew-pages-list">' + rows + '</div></section>')
 
     setup_choice = (
         chat_nav(True, destination="crew-team", selected="crew-team")
@@ -2563,6 +2584,7 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         + """<div class="team-setup-scroll"><div class="team-setup">"""
         + """<p class="settings-sub">Set default team roles and behavior for new threads, or customize individual projects.</p>"""
         + """<div class="settings-scope"><span>Applying settings for</span><span class="value">All projects</span><span class="pill muted">Global defaults</span><span class="grow"></span><span>Choose a specific project to edit a per-project override</span></div>"""
+        + crew_pages_card()
         + execution_global_block()
         + """<div class="settings-lines"><div class="settings-line"><div><b>Default mode for new threads</b><small>New threads start with Crew or a single model. Existing threads keep their current mode.</small></div><span class="value">Chief of Staff (Team)</span></div>"""
         + """<div class="settings-line"><div><b>Auto-setup new projects</b><small>Let Chief of Staff detect installed providers and propose a team when a project isn’t set up yet.</small></div><span class="value">On</span></div>"""
@@ -2602,6 +2624,7 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
         + """<div class="team-setup-scroll"><div class="team-setup">"""
         + """<p class="settings-sub">Set default team roles and behavior for new threads, or customize individual projects.</p>"""
         + """<div class="settings-scope"><span>Applying settings for</span><span class="value">All projects</span><span class="pill muted">Global defaults</span><span class="grow"></span><span>Choose a specific project to edit a per-project override</span></div>"""
+        + crew_pages_card()
         + execution_global_block()
         + """<div class="team-card"><div class="team-card-head"><h3>Default team template</h3><span class="grow"></span><small class="provider-sub" style="margin:0">Global default roster · applies to projects using global defaults</small></div>"""
         + crew_choice_table(with_responsibility=False, mode="unsupported")
@@ -2741,6 +2764,7 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
             + """<div class="team-setup-scroll"><div class="team-setup">"""
             + """<p class="settings-sub">Set default team roles and behavior for new threads, or customize individual projects.</p>"""
             + scope
+            + crew_pages_card()
             + execution_card(state)
             + """<div class="settings-lines"><div class="settings-line"><div><b>Default mode for new threads</b><small>New threads start with Crew or a single model. Existing threads keep their current mode.</small></div><span class="value">Chief of Staff (Team)</span></div>"""
             + """<div class="settings-line"><div><b>Auto-setup new projects</b><small>Let Chief of Staff detect installed providers and propose a team when a project isn’t set up yet.</small></div><span class="value">On</span></div>"""
@@ -2779,6 +2803,31 @@ def crew_session_frames(add, link, glyph, face, line, box, controls, chat, chat_
     add("Crew", "crew-settings-execution-narrow", "Crew settings · Execution policy · narrow",
         """Narrow 420 px project Crew settings: scope row (`Project override`, Reset), policy choices, `Finite is saved for this project.` note, ceiling and turn-limit rows and Advanced rows stack; no sideways scroll; every control and note stays reachable; same copy and states as the explicit Finite override crew-settings-execution-finite. Light, Dark and Dim.""",
         execution_page("finite"), narrow=True)
+
+    def pages_page():
+        return (
+            chat_nav(True, destination="crew-team", selected="crew-team")
+            + """<div class="workarea"><div class="team-bar"><span class="sub">Crew</span><span class="sep">/</span><strong>Crew settings</strong><span class="grow"></span>""" + link("Back to Crew", "crew-team") + """</div>"""
+            + """<div class="team-setup-scroll"><div class="team-setup">"""
+            + """<p class="settings-sub">Set default team roles and behavior for new threads, or customize individual projects.</p>"""
+            + """<div class="settings-scope"><span>Applying settings for</span><span class="value">All projects</span><span class="pill muted">Global defaults</span><span class="grow"></span><span>Choose a specific project to edit a per-project override</span></div>"""
+            + crew_pages_card()
+            + execution_global_block()
+            + """<div class="settings-lines"><div class="settings-line"><div><b>Default mode for new threads</b><small>New threads start with Crew or a single model. Existing threads keep their current mode.</small></div><span class="value">Chief of Staff (Team)</span></div>"""
+            + """<div class="settings-line"><div><b>Auto-setup new projects</b><small>Let Chief of Staff detect installed providers and propose a team when a project isn’t set up yet.</small></div><span class="value">On</span></div>"""
+            + """<div class="settings-line"><div><b>Bot face animations</b><small>Always respects your system Reduced Motion setting.</small></div><span class="value">Subtle</span></div></div>"""
+            + """<div class="team-card"><div class="team-card-head"><h3>Default team template</h3><span class="grow"></span><small class="provider-sub" style="margin:0">Global default roster · applies to projects using global defaults</small></div>"""
+            + crew_choice_table(with_responsibility=False, mode="plain")
+            + """</div>"""
+            + """<div class="controls">""" + link("Default roster needs-choice", "crew-settings-needs-choice") + link("Execution policy finite", "crew-settings-execution-finite", "primary") + """</div>"""
+            + """</div></div></div>"""
+        )
+    add("Crew", "crew-settings-pages", "Crew settings · Crew pages",
+        """Global-scope Crew settings with the Crew pages entry rows above the Execution policy & wake limit block: Autopilot by area (areas), Thresholds (thresholds), Review capacity (capacity), Review coverage (coverage), Escapes (escapes), Possible escapes (possible), Escape report (escape-dashboard) and Lessons (lessons). Each row has a one-line description and an Open action; retired oracle/backtest/estimate/report pages get no row, and Escape settings stays reachable from the Escapes header. The rows are present at both scopes and pass the selected project's repo when a project is selected. With All projects selected, Autopilot by area and Thresholds use the first git repository, the other pages use the first visible project, and Review coverage, Escapes, Possible escapes, Escape report and Lessons keep their own project chip; Review capacity has no project chip. Light, Dark and Dim.""",
+        pages_page())
+    add("Crew", "crew-settings-pages-narrow", "Crew settings · Crew pages · narrow",
+        """Narrow 420 px Crew settings: the Crew pages rows stack description above Open, long labels wrap without sideways scroll, and all eight page actions stay reachable. Same rows and copy as crew-settings-pages. Light, Dark and Dim.""",
+        pages_page(), narrow=True)
 
     # ---------------------------------------------------------------- Pass 643: goal activity and proof detail
     def goal_grid(policy, *, current_step="Add the focus trap to the settings dialog", progress="12 of 20 audit rows written · recorded 11:56", last_activity="10:43", context="51%", cumulative="5,800,000 tokens", turns=None):
