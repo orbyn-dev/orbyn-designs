@@ -2971,6 +2971,75 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
     display: none;
   }
 }
+/* Organization billing (#3917): connect, disconnect and UTC-day reconciliation inside Account billing. */
+.app .org-section{border:1px solid var(--line);border-radius:12px;padding:12px 13px;margin:14px 0 0;background:var(--side);overflow-wrap:anywhere}
+.app .org-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 4px}
+.app .org-head h3{margin:0;font-size:15px;letter-spacing:-.02em}
+.app .org-head .grow{flex:1}
+.app .org-section > .provider-sub{margin:0 0 8px;font-size:12px;line-height:1.45}
+.app .org-section > .provider-sub code{font-size:11px;overflow-wrap:anywhere}
+.app .org-provider{border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:8px 0;background:var(--main)}
+.app .org-provider-head{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;margin-bottom:3px}
+.app .org-provider-head b{font-size:13px}
+.app .org-provider-head .grow{flex:1}
+.app .org-provider p{margin:2px 0 0;font-size:12px;line-height:1.45;color:var(--ink)}
+.app .org-endpoints{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.app .org-endpoints code{font-size:10.5px;line-height:1.4;overflow-wrap:anywhere;word-break:break-word}
+.app .org-connect,.app .org-secondary,.app .org-danger{min-height:28px;padding:4px 9px;border:1px solid var(--line);border-radius:8px;background:var(--main);color:var(--ink);font-size:12px;text-decoration:none}
+.app .org-connect.primary{background:var(--button);color:var(--button-ink);border-color:transparent}
+.app .org-secondary{background:var(--raise)}
+.app .org-secondary:hover,.app .org-connect:not(.primary):hover{background:var(--sel)}
+.app .org-connect.primary:hover{background:var(--button);opacity:.84}
+.app .org-danger{color:var(--bad);border-color:var(--bad)}
+.app .org-danger:hover{background:var(--removal)}
+.app .org-unsupported{margin:8px 0 0;font-size:12px}
+.app .org-unsupported summary{padding:4px 0;color:var(--ink);font-weight:550}
+.app .org-unsupported .key-list li{font-size:12px;padding:3px 0}
+.app .org-unsupported .key-list b{color:var(--ink);font-weight:600}
+.app .org-section .stat-grid{margin:8px 0 10px}
+.app .org-section .stat{padding:9px 10px}
+.app .org-section .stat b{font-size:17px}
+.app .org-section .stat span{font-size:11.5px}
+.app .org-reconcile-table th{white-space:normal}
+.app .org-billing-table td:first-child{min-width:92px}
+.app .org-section .facts b{display:block}
+.app .org-section .facts em{display:block;margin-top:2px;line-height:1.4}
+.app .org-reconcile-table td{font-size:12px}
+.app .org-reconcile-table .tag{display:inline-block;margin-top:2px}
+.app .org-reconcile-table small{font-size:11px}
+.app .org-day-list{display:grid;gap:7px;margin:8px 0 0}
+.app .org-day-card{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--main);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.app .org-day-head{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;margin-bottom:4px}
+.app .org-day-head .grow{flex:1}
+.app .org-day-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 10px}
+.app .org-day-grid > div{min-width:0}
+.app .org-day-grid small{display:block;color:var(--sub);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em}
+.app .org-day-grid b{display:block;font-size:12px;font-weight:600;overflow-wrap:anywhere}
+.app .org-day-grid em{display:block;font-style:normal;color:var(--sub);font-size:11px;overflow-wrap:anywhere}
+.app .org-dialog{width:min(480px,100%)}
+.app .org-dialog p{margin:0;font-size:12.5px;line-height:1.5}
+.app .org-dialog .provider-sub{margin:0;font-size:11.5px;line-height:1.45}
+.app .org-form{display:grid;gap:8px}
+.app .org-field{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:600;color:var(--ink)}
+.app .org-field small{font-weight:400;color:var(--sub);font-size:11px;line-height:1.4}
+.app .org-field small code{font-size:10.5px;overflow-wrap:anywhere}
+.app .org-field input,.app .org-field select{width:100%;min-width:0;min-height:32px;padding:5px 8px;border:1px solid var(--border);border-radius:8px;background:var(--side);color:var(--ink);font-size:12.5px;font-weight:400}
+.app .org-field input::placeholder{color:var(--sub);opacity:1}
+.app .org-advanced{border:1px solid var(--line);border-radius:9px;padding:6px 9px;background:var(--side)}
+.app .org-advanced summary{padding:2px 0;font-size:12px;font-weight:550}
+.app .org-advanced[open] summary{margin-bottom:6px}
+.app .org-advanced .org-form{gap:7px}
+.app .org-dialog .org-dialog-note{color:var(--sub);font-size:11.5px;line-height:1.45}
+.app[data-th="dark"] .org-dialog button.danger,
+.app[data-th="dim"] .org-dialog button.danger{color:var(--main)}
+@container(max-width:520px){
+  .app .org-section{padding:10px}
+  .app .org-head{align-items:flex-start}
+  .app .org-head .grow,.app .org-provider-head .grow{display:none}
+  .app .org-provider{padding:8px 9px}
+  .app .org-dialog{width:100%}
+  .app .org-section .stat b{font-size:16px}
+}
 
 /* Pass 619 · Bot reactions: transform and opacity only, inside fixed face slots. */
 .app .face .eyes{transform-box:fill-box;transform-origin:center}

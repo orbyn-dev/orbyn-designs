@@ -213,7 +213,7 @@ def usage_frames(add, panel, link, glyph, face, line, box, controls, chat, icon)
         """Limits for providers beyond Claude and Codex: OpenCode’s reported allowance, Antigravity quota where reported, and explicit Not reported, Unavailable or Unknown states for Pi, DeepSeek direct API and limited adapters.""", providers_limits, active="usage-limits")
 
     # ---------------------------------------------------------------- Account billing (Pass 639 Round-32: W3 partial-read state; org reporting not connected)
-    def billing_page(*, state="absent"):
+    def billing_page(*, state="absent", org=None, org_section=""):
         partial = state in {"partial_known", "partial_zero"}
         connected = state in {"connected_zero", "partial_known", "partial_zero"}
         summary_value = "Reported events" if state == "connected_zero" else ("Partial read" if partial else "Not connected")
@@ -253,24 +253,269 @@ def usage_frames(add, panel, link, glyph, face, line, box, controls, chat, icon)
             statement_row = '<tr><td><b>Grok Build (Cursor) account statement (partial)</b></td><td><b>Not complete</b></td><td>' + partial_cell + '</td></tr>'
         else:
             statement_row = '<tr><td><b>Account statement</b></td><td>Not reported</td><td>' + tag("Not connected", "unavailable") + ' No provider account statement in this window.</td></tr>'
+        if org == "disconnected":
+            org_row = '<tr><td><b>Organization reporting</b></td><td>Not connected</td><td>' + tag("Not connected", "unavailable") + ' Optional organization billing — not connected. Connect OpenAI or Anthropic below.</td></tr>'
+        elif org == "connected":
+            org_row = '<tr><td><b>Organization reporting</b></td><td>Connected</td><td>' + tag("Connected", "measured") + ' Organization statement shown below; org-wide and never added to local estimates or attributed to bots.</td></tr>'
+        else:
+            org_row = '<tr><td><b>Organization reporting</b></td><td>Not connected</td><td>' + tag("Not connected", "unavailable") + ' Organization reporting is optional and separately authorized; not implemented. No organization total is claimed; unmatched external use and delayed data would stay in their own rows only after it is connected.</td></tr>'
         table = (
-            '<table class="data-table"><thead><tr><th scope="col">Row</th><th scope="col">Amount</th><th scope="col">Handling</th></tr></thead><tbody>'
+            '<table class="' + ('data-table org-billing-table' if org else 'data-table') + '"><thead><tr><th scope="col">Row</th><th scope="col">Amount</th><th scope="col">Handling</th></tr></thead><tbody>'
             + '<tr><td><b>Local measured requests</b></td><td>$0.0020 <small>1,200 tokens</small></td><td>From this device, local history and imported devices. Estimated from the rate card; no reported charge in this window.</td></tr>'
             + statement_row
-            + '<tr><td><b>Organization reporting</b></td><td>Not connected</td><td>' + tag("Not connected", "unavailable") + ' Organization reporting is optional and separately authorized; not implemented. No organization total is claimed; unmatched external use and delayed data would stay in their own rows only after it is connected.</td></tr>'
+            + org_row
             + '</tbody></table>'
         )
         callouts = (
             '<div class="callout warn"><b>Never add a provider statement to local estimates</b><p>A reported charge replaces the estimate for that request only. A separate organization total is never added. Where aggregation prevents exact reconciliation, both sources are shown with a coverage warning instead of one made-up number.</p></div>'
             + '<div class="callout"><b>What is authorized</b><p>Reporting is optional and read-only and can be revoked without affecting chat. Orbyn never stores admin credentials for ordinary use and never allocates team-wide spend to a single bot. When organization reporting is connected, unmatched external use and delayed data stay in their own rows; it is not connected here.</p></div>'
         )
-        return summary + sub + cards + table + callouts + controls(("Cost", "usage-cost", "primary"), ("Usage overview", "usage-overview"))
+        return summary + sub + cards + table + org_section + callouts + controls(("Cost", "usage-cost", "primary"), ("Usage overview", "usage-overview"))
 
     page("usage-billing", "Usage · Account billing",
         """Pass 639 Round-32 aligned to W3 partial-read copy (branch audit/r32-billing-followups; landed hash/PR pending): partial-read state main — read 13–18 Dec 2026, selected 19 Nov – 18 Dec 2026, known $5.00. Summary Account statement Partial read; Local window 19 Nov – 18 Dec 2026; Last refresh 11:58; sub with Account read covers 13–18 Dec 2026 and does not cover the full selected window, so reported events are partial. + Organization reporting is not connected.; cards Local measured 1,200 / Account billing $5.00 + note Partial read (13–18 Dec 2026); reported events known so far; never added to local estimates; table Grok Build (Cursor) account statement (partial) $5.00 [Partial] Read 13–18 Dec 2026; selected window 19 Nov – 18 Dec 2026. Reported events are partial and never added to local estimates.; Organization reporting Not connected; callouts/controls unchanged. Partial zero state (Partial read / Not complete / no $0.00) supported in code and noted; absent state strings unchanged from Pass 638 (not shown in the two frames; connected-zero in usage-billing-narrow; audit note/tests). No $0.00 for partial zero. Current f8d986f25/R31 billing baseline verified; W3 landed hash/tests pending.""", billing_page(state="partial_known"), active="usage-billing")
     page("usage-billing-narrow", "Usage · Account billing · narrow",
         """Pass 639 Round-32 narrow connected-zero legacy state (no read metadata): summary Account statement Reported events; Local window 1–31 Dec 2026; Last refresh 11:58; sub without coverage sentence (legacy/no-read keeps Pass 638 behavior); Account billing card $0.00; table Grok Build (Cursor) account statement $0.00 [Reported] Provider-reported charges in this window; shown separately and never added to local estimates.; Organization reporting Not connected; Local measured 1,200; callouts/controls unchanged. Partial known state is usage-billing; partial-zero supported and never shows $0.00; absent strings unchanged from Pass 638.""", billing_page(state="connected_zero"), narrow=True, active="usage-billing")
 
+    # ---------------------------------------------------------------- Organization billing (#3917)
+    ORG_SUPPORTED = [
+        ("openai", "OpenAI", "OpenAI Organization Usage &amp; Costs API (requires a separate Admin API key).",
+         ["/v1/organization/usage/completions", "/v1/organization/costs"]),
+        ("anthropic", "Anthropic", "Anthropic Usage &amp; Cost Analytics API (requires a separate Admin API key).",
+         ["/v1/organizations/usage_report/messages", "/v1/organizations/cost_report"]),
+    ]
+    ORG_UNSUPPORTED = [
+        ("DeepSeek", "DeepSeek does not expose an organization billing reconciliation API; local measured usage remains separate."),
+        ("OpenCode", "OpenCode does not expose an organization billing reconciliation API."),
+        ("Antigravity", "Antigravity does not expose an organization billing reconciliation API."),
+        ("Pi", "Pi does not expose an organization billing reconciliation API."),
+        ("Cursor", "Cursor uses account dashboard billing reads rather than an organization billing reconciliation API."),
+        ("Personal", "Personal subscriptions do not expose an organization billing reconciliation API."),
+    ]
+
+    def org_disconnected_section():
+        providers = ""
+        for provider, label, reason, endpoints in ORG_SUPPORTED:
+            cls = "org-connect primary" if provider == "openai" else "org-connect"
+            providers += (
+                f'<div class="org-provider" data-org-provider="{provider}" data-org-support="supported">'
+                f'<div class="org-provider-head"><b>{label}</b><span class="pill good sm">Supported</span><span class="grow"></span>'
+                f'<a class="{cls}" href="#usage-org-billing-connect" data-org-connect="{provider}">Connect {label}</a></div>'
+                f'<p>{reason}</p>'
+                f'<div class="org-endpoints">' + "".join(f'<code>{endpoint}</code>' for endpoint in endpoints) + '</div>'
+                f'</div>'
+            )
+        unsupported = "".join(
+            f'<li><span><b>{label}</b> — {reason}</span></li>' for label, reason in ORG_UNSUPPORTED
+        )
+        return (
+            '<section class="org-section" aria-label="Organization reporting" data-org-billing="disconnected" data-org-status="disconnected">'
+            '<div class="org-head"><h3>Organization reporting</h3><span class="pill muted">Not connected</span></div>'
+            '<p class="provider-sub">Optional, read-only organization statements from a supported provider. Kept separate from local estimates and never attributed to individual bots. Requires a separate Admin API key stored in the system keychain.</p>'
+            + providers
+            + '<details class="org-unsupported"><summary>Other providers (6) are not supported for organization billing</summary><ul class="key-list">'
+            + unsupported
+            + '</ul></details>'
+            + '</section>'
+        )
+
+    ORG_DAYS = [
+        {"day": "2026-12-18", "label": "18 Dec 2026", "delay": True, "local": (1200, 0.35), "org": (800, 0.25), "matched": (800, 0.25), "unmatched": None, "delayed": (400, 0.10)},
+        {"day": "2026-12-17", "label": "17 Dec 2026", "delay": True, "local": (4000, 1.50), "org": (4200, 1.60), "matched": (4000, 1.50), "unmatched": (200, 0.10), "delayed": None},
+        {"day": "2026-12-16", "label": "16 Dec 2026", "delay": False, "local": (4500, 1.95), "org": (4500, 1.95), "matched": (4500, 1.95), "unmatched": None, "delayed": None},
+        {"day": "2026-12-15", "label": "15 Dec 2026", "delay": False, "local": (2500, 1.00), "org": (2900, 1.20), "matched": (2500, 1.00), "unmatched": (400, 0.20), "delayed": None},
+    ]
+    ORG_CAVEATS = [
+        "Organization billing statements are kept strictly separate from local rate-card estimates and are never summed into local totals.",
+        "Organization-wide spend is never allocated to individual bots or agents.",
+        "Local measured totals include all local requests for this provider family and may include personal or subscription usage alongside organization API keys.",
+        "OpenAI token counts reflect <code>/v1/organization/usage/completions</code>, whereas <code>/v1/organization/costs</code> covers organization-wide spend across all OpenAI endpoints.",
+        "Local usage within the last 24h reporting lag window is marked delayed, not missing.",
+    ]
+
+    def org_tokens(value):
+        return f"{value:,} tokens"
+
+    def org_cell(bucket, empty_note):
+        if not bucket:
+            return f'<b>—</b><small>{empty_note}</small>'
+        return f'<b>{org_tokens(bucket[0])}</b><small>${bucket[1]:,.2f} USD</small>'
+
+    def org_connected_section(narrow=False):
+        facts = (
+            '<div class="facts">'
+            '<div><small>Organization tokens</small><b>12,400</b><em>Input 8,000 · output 3,300 · cache read 1,100 · cache write 0</em></div>'
+            '<div><small>Organization cost</small><b>$5.00 USD</b><em>Never added to local estimates</em></div>'
+            '<div><small>Local measured</small><b>12,200 tokens · 4 requests</b><em>USD estimated $4.80</em></div>'
+            '<div><small>Pages fetched</small><b>1 usage · 1 cost</b></div>'
+            '</div>'
+        )
+        buckets = (
+            '<div class="stat-grid">'
+            + '<div class="stat" data-org-bucket="matched"><small>Matched</small><b>11,800 tokens</b><span>$4.70 USD · Local and organization records agree</span></div>'
+            + '<div class="stat" data-org-bucket="unmatched_external"><small>Unmatched external</small><b>600 tokens</b><span>$0.30 USD · In the organization statement, not in local rows; external use or teammates</span></div>'
+            + '<div class="stat" data-org-bucket="delayed"><small>Delayed</small><b>400 tokens</b><span>$0.10 USD · Local usage within the 24h lag window; not missing</span></div>'
+            + '</div>'
+        )
+        if narrow:
+            daily = '<div class="org-day-list">'
+            for row in ORG_DAYS:
+                delay = '<span class="tag">Within 24h lag</span>' if row["delay"] else ""
+                def cell(bucket, empty_note):
+                    if not bucket:
+                        return f'<b>—</b><em>{empty_note}</em>'
+                    return f'<b>{org_tokens(bucket[0])}</b><em>${bucket[1]:,.2f} USD</em>'
+                daily += (
+                    f'<div class="org-day-card" data-org-day="{row["day"]}" data-within-delay="{str(row["delay"]).lower()}">'
+                    f'<div class="org-day-head"><b>{row["label"]}</b>{delay}<span class="grow"></span></div>'
+                    '<div class="org-day-grid">'
+                    f'<div><small>Local measured</small>{cell(row["local"], "None")}</div>'
+                    f'<div><small>Organization</small>{cell(row["org"], "None")}</div>'
+                    f'<div><small>Matched</small>{cell(row["matched"], "None")}</div>'
+                    f'<div><small>Unmatched external</small>{cell(row["unmatched"], "No external use")}</div>'
+                    f'<div><small>Delayed</small>{cell(row["delayed"], "No delayed use")}</div>'
+                    '</div></div>'
+                )
+            daily += '</div>'
+        else:
+            rows = ""
+            for row in ORG_DAYS:
+                delay = '<span class="tag">Within 24h lag</span>' if row["delay"] else ""
+                rows += (
+                    f'<tr data-org-day="{row["day"]}" data-within-delay="{str(row["delay"]).lower()}">'
+                    f'<td><b>{row["label"]}</b>{delay}</td>'
+                    f'<td>{org_cell(row["local"], "None")}</td>'
+                    f'<td>{org_cell(row["org"], "None")}</td>'
+                    f'<td>{org_cell(row["matched"], "None")}</td>'
+                    f'<td>{org_cell(row["unmatched"], "No external use")}</td>'
+                    f'<td>{org_cell(row["delayed"], "No delayed use")}</td>'
+                    '</tr>'
+                )
+            daily = (
+                '<table class="data-table org-reconcile-table" aria-label="Organization reconciliation by UTC day">'
+                '<thead><tr><th scope="col">UTC day</th><th scope="col">Local measured</th><th scope="col">Organization</th>'
+                '<th scope="col">Matched</th><th scope="col">Unmatched external</th><th scope="col">Delayed</th></tr></thead>'
+                '<tbody>' + rows + '</tbody></table>'
+            )
+        caveats = '<div class="callout"><b>Caveats</b><ul class="key-list">' + "".join(
+            f'<li><span>{caveat}</span></li>' for caveat in ORG_CAVEATS
+        ) + '</ul></div>'
+        return (
+            '<section class="org-section" aria-label="Organization reporting" data-org-billing="connected" data-org-status="connected" data-org-provider="openai" data-org-org-id="org-example-atlas" data-org-label="Atlas Example Org">'
+            '<div class="org-head"><h3>Organization reporting</h3><span class="pill good">Connected</span><span class="grow"></span>'
+            '<button type="button" class="org-secondary" data-org-reconcile>Reconcile again</button>'
+            '<a class="org-danger" href="#usage-org-billing-disconnect" data-org-disconnect>Disconnect</a></div>'
+            '<p class="provider-sub">Atlas Example Org · <code>org-example-atlas</code> · Connected 18 Dec 2026 · 09:12 UTC · Last synced 12:04 UTC · Admin API key stored in the system keychain under Orbyn’s org-billing namespace.</p>'
+            + facts + buckets
+            + '<p class="provider-sub">UTC days, 12–18 Dec 2026 · Windows snap to UTC days; provider reporting can lag by up to 24 hours. Currencies stay separate. Organization-wide spend is never attributed to individual bots or added to local estimates.</p>'
+            + '<h3 class="provider-h">By UTC day</h3>' + daily + caveats
+            + '</section>'
+        )
+
+    def org_connected_content(narrow=False):
+        summary = (
+            '<div class="summary-strip"><span>Organization <b>Atlas Example Org</b></span><span>Provider <b>OpenAI</b></span>'
+            '<span>Window <b>12–18 Dec 2026 UTC</b></span><span>Reconciled <b>12:04 UTC</b></span></div>'
+        )
+        sub = (
+            '<p class="provider-sub">Account billing is the provider’s own reported charges for the selected window. '
+            'It is separate from local estimates and is never added to them. Organization reporting is connected for '
+            'Atlas Example Org (OpenAI); organization spend is org-wide and never attributed to individual bots.</p>'
+        )
+        cards = (
+            '<div class="stat-grid">'
+            + stat("Local measured", "12,200", "USD estimated $4.80 · from request-level evidence, history and imports")
+            + stat("Account billing", "$5.00", "USD organization statement · never added to local estimates")
+            + '</div>'
+        )
+        table = (
+            '<table class="data-table"><thead><tr><th scope="col">Row</th><th scope="col">Amount</th><th scope="col">Handling</th></tr></thead><tbody>'
+            '<tr><td><b>Local measured requests</b></td><td>USD estimated $4.80 <small>12,200 tokens</small></td><td>From this device, local history and imported devices. A reported charge replaces the estimate for the same request and is never added. Each currency is shown separately.</td></tr>'
+            '<tr><td><b>Organization reporting</b></td><td>$5.00 USD <small>12,400 tokens</small></td><td>' + tag("Connected", "measured") + ' Atlas Example Org · OpenAI. Organization statement kept separate from local estimates and never attributed to individual bots.</td></tr>'
+            '</tbody></table>'
+        )
+        callouts = (
+            '<div class="callout warn"><b>Never add a provider statement to local estimates</b><p>A reported charge replaces the estimate for that request only. A separate organization total is never added. Where aggregation prevents exact reconciliation, both sources are shown with a coverage warning instead of one made-up number. Organization statements are org-wide and never allocated to bots or agents.</p></div>'
+            '<div class="callout"><b>What is authorized</b><p>Reporting is optional and read-only and can be revoked without affecting chat. Orbyn never stores admin credentials for ordinary use and never allocates team-wide spend to a single bot. Disconnect removes the stored Admin API key and connection metadata; local measured usage, estimates and chat stay.</p></div>'
+        )
+        return summary + sub + cards + table + org_connected_section(narrow=narrow) + callouts + controls(
+            ("Cost", "usage-cost", "primary"), ("Usage overview", "usage-overview"))
+
+    def org_connect_dialog():
+        return (
+            '<div class="dialog-backdrop"><div class="provider-dialog org-dialog" role="dialog" aria-modal="true" aria-label="Connect OpenAI organization billing" data-org-connect-dialog data-org-provider="openai">'
+            '<div class="provider-dialog-head"><h3>Connect OpenAI organization billing</h3></div>'
+            '<p>Add a separate Admin API key with organization usage and cost read access. Orbyn keeps it in the system keychain and never shows it again.</p>'
+            '<div class="org-form" data-org-connect-form>'
+            '<label class="org-field">Provider<select aria-label="Provider" data-org-provider-select><option selected>OpenAI</option><option>Anthropic</option></select>'
+            '<small>OpenAI Organization Usage &amp; Costs API · <code>/v1/organization/usage/completions</code> and <code>/v1/organization/costs</code>. Read-only.</small></label>'
+            '<label class="org-field">Admin API key<input type="password" placeholder="Paste a separate Admin API key" autocomplete="off" required aria-required="true" data-org-key-input>'
+            '<small>Stored only in the system keychain under Orbyn’s org-billing namespace, separate from model keys. Never returned after saving.</small></label>'
+            '<details class="org-advanced"><summary>Optional details</summary><div class="org-form">'
+            '<label class="org-field">Organization ID<input placeholder="org-example-atlas" autocomplete="off" data-org-org-id-input><small>Sent as the OpenAI-Organization header when set.</small></label>'
+            '<label class="org-field">Label<input placeholder="Atlas Example Org" autocomplete="off" data-org-label-input><small>Shown on Account billing.</small></label>'
+            '<label class="org-field">Base URL<input placeholder="https://api.openai.com" autocomplete="off" data-org-base-url-input><small>https://, or http:// only for localhost or loopback hosts. No embedded credentials, query or fragment.</small></label>'
+            '</div></details>'
+            '</div>'
+            '<p class="org-dialog-note">Organization reporting is read-only and can be disconnected at any time without affecting chat. Organization-wide spend is never assigned to a single bot.</p>'
+            '<div class="provider-dialog-foot"><button type="button" data-dialog-focus>Cancel</button><button type="button" class="primary">Connect OpenAI</button></div>'
+            '</div></div>'
+        )
+
+    def org_disconnect_dialog():
+        return (
+            '<div class="dialog-backdrop"><div class="provider-dialog org-dialog" role="dialog" aria-modal="true" aria-label="Disconnect OpenAI organization billing?" data-org-disconnect-dialog data-org-provider="openai">'
+            '<div class="provider-dialog-head"><h3>Disconnect OpenAI organization billing?</h3></div>'
+            '<p>Remove the Admin API key for <b>Atlas Example Org</b> from the system keychain and delete this connection. Organization statements and reconciliation stop updating.</p>'
+            '<ul class="key-list">'
+            '<li><span>Local measured usage, estimates and imported history stay on this device.</span></li>'
+            '<li><span>Chat and model connections are not affected.</span></li>'
+            '<li><span>You can reconnect at any time with a new Admin API key.</span></li>'
+            '</ul>'
+            '<p class="provider-sub">If the keychain refuses to delete the key, the connection stays listed so you can retry. Nothing is forgotten quietly.</p>'
+            '<div class="provider-dialog-foot"><button type="button" data-dialog-focus>Cancel</button><button type="button" class="danger">Disconnect</button></div>'
+            '</div></div>'
+        )
+
+    def org_dialog_page(key, title, note, content, dialog, narrow=False):
+        html = panel(key, title, usage_tabs("usage-billing") + content, "usage") + dialog
+        add("Usage", key, title, note, html, narrow=narrow)
+
+    org_disconnected = org_disconnected_section()
+    page("usage-org-billing", "Usage · Account billing · Organization reporting",
+        """#3917 Organization billing, disconnected entry state (Light/Dark/Dim; narrow in usage-org-billing-narrow), based on usage-billing partial-read. Organization reporting row reads Not connected / Optional organization billing — not connected. Connect OpenAI or Anthropic below; the old “not implemented” copy is removed. Organization reporting section: optional, read-only, kept separate from local estimates, never attributed to bots, separate Admin API key stored in the system keychain. Provider capability cards come from GET /api/usage/billing/org providers: OpenAI Supported — OpenAI Organization Usage & Costs API (requires a separate Admin API key). endpoints /v1/organization/usage/completions and /v1/organization/costs; Anthropic Supported — Anthropic Usage & Cost Analytics API (requires a separate Admin API key). endpoints /v1/organizations/usage_report/messages and /v1/organizations/cost_report; Connect buttons open usage-org-billing-connect with the provider preselected. Other providers (6) are unsupported with exact reasons: DeepSeek, OpenCode, Antigravity, Pi, Cursor (account dashboard billing reads) and Personal subscriptions; unsupported providers never show Connect. Existing summary, Local measured/Account billing cards, partial statement row and callouts unchanged.""",
+        billing_page(state="partial_known", org="disconnected", org_section=org_disconnected), active="usage-billing")
+
+    org_connect_dialog_html = org_connect_dialog()
+    org_dialog_page("usage-org-billing-connect", "Usage · Account billing · Connect organization",
+        """#3917 Connect organization billing dialog over the disconnected Account billing frame (Light/Dark/Dim; narrow in usage-org-billing-connect-narrow). role=dialog aria-modal=true aria-label Connect OpenAI organization billing. Provider select OpenAI (selected) / Anthropic; required Admin API key password field is a separate admin key with organization usage and cost read permissions, stored only in the system keychain under Orbyn’s org-billing namespace, separate from model keys, never returned after saving. Optional details disclosure holds Organization ID (sent as OpenAI-Organization when set), Label (shown on Account billing), Base URL (https remote; http only for localhost/loopback; no embedded credentials, query or fragment). Read-only authority note; Cancel focused and Connect OpenAI. PUT /api/usage/billing/org/{provider} saves key + metadata; reconcile afterwards with GET /api/usage/billing/org/{provider}/reconcile. Failures show inline error and save nothing: invalid_key, invalid_input/invalid_base_url, keychain_blocked/unavailable/failed, provider auth 401/403, 429, upstream.""",
+        billing_page(state="partial_known", org="disconnected", org_section=org_disconnected), org_connect_dialog_html)
+
+    org_connected = org_connected_content()
+    page("usage-org-billing-reconcile", "Usage · Account billing · Organization reconciliation",
+        """#3917 Connected organization billing reconciliation (Light/Dark/Dim; narrow in usage-org-billing-reconcile-narrow), OpenAI fixture. Summary Organization Atlas Example Org, Provider OpenAI, Window 12–18 Dec 2026 UTC, Reconciled 12:04 UTC. Cards Local measured 12,200 / USD estimated $4.80 and Account billing $5.00 organization statement; rows Local measured requests and Organization reporting Connected. Organization section data-org-billing=connected: Atlas Example Org · org-example-atlas · Connected 18 Dec 2026 · 09:12 UTC · Last synced 12:04 UTC; organization tokens 12,400 (input 8,000 · output 3,300 · cache read 1,100 · cache write 0), organization cost $5.00 USD, local 12,200 tokens · 4 requests, pages fetched 1 usage · 1 cost. Buckets Matched 11,800 tokens $4.70 USD, Unmatched external 600 tokens $0.30 USD, Delayed 400 tokens $0.10 USD. Per-UTC-day rows 18–15 Dec: 18 Dec within 24h lag (local 1,200/$0.35, organization 800/$0.25, matched 800/$0.25, delayed 400/$0.10); 17 Dec within 24h lag (local 4,000/$1.50, organization 4,200/$1.60, matched 4,000/$1.50, unmatched 200/$0.10); 16 Dec (both 4,500/$1.95); 15 Dec (local 2,500/$1.00, organization 2,900/$1.20, matched 2,500/$1.00, unmatched 400/$0.20). Caveats: statements kept strictly separate and never summed into local totals; organization-wide spend never allocated to bots/agents; local measured includes all local provider-family requests incl. personal/subscription use; OpenAI token counts reflect /v1/organization/usage/completions while /v1/organization/costs covers all OpenAI endpoints; local usage inside the 24h lag is delayed, not missing. Conditional caveats (settled UTC day local exceeds organization; statement truncated at page cap) specified in the brief. Actions Reconcile again and Disconnect. Organization spend is never added to local totals or attributed to bots; currencies stay separate.""",
+        org_connected, active="usage-billing")
+
+    org_disconnect_dialog_html = org_disconnect_dialog()
+    org_dialog_page("usage-org-billing-disconnect", "Usage · Account billing · Disconnect organization",
+        """#3917 Disconnect confirmation dialog over the connected reconciliation frame (Light/Dark/Dim; narrow in usage-org-billing-disconnect-narrow). role=dialog aria-modal=true aria-label Disconnect OpenAI organization billing?. Body: Remove the Admin API key for Atlas Example Org from the system keychain and delete this connection. Organization statements and reconciliation stop updating. Bullets: local measured usage, estimates and imported history stay on this device; chat and model connections are not affected; reconnect anytime with a new Admin API key. If keychain deletion fails, the connection stays listed so the person can retry; nothing is forgotten quietly. Footer Cancel (focused) and danger Disconnect. DELETE /api/usage/billing/org/{provider} removes the keychain key and connection metadata; success returns to usage-org-billing Not connected with local history untouched; failure keeps the connection with an error and retry.""",
+        org_connected, org_disconnect_dialog_html)
+
+    page("usage-org-billing-narrow", "Usage · Account billing · Organization reporting · narrow",
+        """Narrow 420 px disconnected organization billing based on usage-billing-narrow (connected-zero Cursor statement base): same organization reporting section, supported provider cards with Connect OpenAI/Connect Anthropic, unsupported details and copy; cards, endpoints, buttons and summary wrap; no sideways scroll; Light/Dark/Dim.""",
+        billing_page(state="connected_zero", org="disconnected", org_section=org_disconnected), narrow=True, active="usage-billing")
+
+    org_dialog_page("usage-org-billing-connect-narrow", "Usage · Account billing · Connect organization · narrow",
+        """Narrow 420 px connect dialog over the narrow disconnected frame: provider select, required Admin API key password field and Optional details disclosure stack vertically; footer Cancel/Connect OpenAI wrap and stay reachable; same copy and hooks as usage-org-billing-connect; no sideways scroll; Light/Dark/Dim.""",
+        billing_page(state="connected_zero", org="disconnected", org_section=org_disconnected), org_connect_dialog_html, narrow=True)
+
+    page("usage-org-billing-reconcile-narrow", "Usage · Account billing · Organization reconciliation · narrow",
+        """Narrow 420 px connected reconciliation: summary, cards, facts and Matched/Unmatched external/Delayed buckets stack (2-col/cards); by UTC day renders as org-day-card list with the same 18–15 Dec values and Within 24h lag markers; caveats and Reconcile again/Disconnect wrap; no horizontal table scroll and no sideways page scroll; same copy and hooks as usage-org-billing-reconcile; Light/Dark/Dim.""",
+        org_connected_content(narrow=True), narrow=True, active="usage-billing")
+
+    org_dialog_page("usage-org-billing-disconnect-narrow", "Usage · Account billing · Disconnect organization · narrow",
+        """Narrow 420 px disconnect dialog over the narrow reconciliation frame: title, body, bullets and keychain-failure note wrap; Cancel and danger Disconnect stack and stay reachable; same copy and hooks as usage-org-billing-disconnect; no sideways scroll; Light/Dark/Dim.""",
+        org_connected_content(narrow=True), org_disconnect_dialog_html, narrow=True)
     # ---------------------------------------------------------------- Coverage, partial history and unknown vs zero
     coverage = (
         """<p class="provider-sub">Coverage explains how complete the numbers are before anyone reads them as a total. Older records keep their original attribution; missing values stay Unknown or Unavailable.</p>"""

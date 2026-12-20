@@ -277,6 +277,14 @@ usage-limits
 usage-limits-providers
 usage-billing
 usage-billing-narrow
+usage-org-billing
+usage-org-billing-connect
+usage-org-billing-reconcile
+usage-org-billing-disconnect
+usage-org-billing-narrow
+usage-org-billing-connect-narrow
+usage-org-billing-reconcile-narrow
+usage-org-billing-disconnect-narrow
 usage-coverage
 usage-loading
 usage-error
