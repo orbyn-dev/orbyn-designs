@@ -42,6 +42,18 @@ Adds **10 new Engineering frames** (**467 Engineering frames** total; all earlie
 
 **Not claimed / follow-ups:** only #3975 design frames and their generator/CSS/brief/tests. #3976 telemetry receipts are out of scope; no app code, backend behavior, or motion was added. The composer menu values use existing app labels (Sonnet 4.6, Medium, Supervised, Snap Shot, Talk to Chief of Staff, Stashed prompts, Reply scope Team | Solo).
 
+## Inline project-record receipts (#3976)
+
+Adds **4 new Engineering frames** (**471 Engineering frames** total; all earlier IDs stay stable) replacing the closed ActivityRecords disclosures with calm inline receipts and destination specs. Coordinates with #3805; no other issue scope is redesigned here (Routine approval, Reality forms, Feature Health controls and the Always-On detail card stay tracked in #3920 and #3863).
+
+- **`crew-activity-receipts` (new):** Activity in the calm #3811 shell with one inline receipt row each for While you were away, Continuity, Workspace access (Workspaces), Always-On, Compare evidence and Feature health. Every row shows a tone mark, visible summary, safe one-click confirmation where already shipped (Resume, Dismiss) and its destination link; zero closed details cards, zero Project records wrapper and no telemetry wall. Existing proof/run-state/goal rows stay.
+- **`crew-activity-receipts-states` (new):** inline loading, error with Retry and no stale data, empty copy, attention summary, an action in flight and watcher paused (evidence preserved). Failed writes keep the last good summary and offer Retry; project change or loss of trust clears values before refetching.
+- **`crew-activity-receipts-narrow` (new):** 420 px narrow Activity with the same six receipts; text and action strip wrap inside each receipt, no horizontal scroll.
+- **`crew-record-destinations` (new):** destination specs for all six receipts. Each opens one focused destination with Back to Activity preserving All and scroll; list/approval/repair/start/bind/import controls stay in the existing record frames (Always-On detail card requested in #3863). #3805 behaviours stay in the destinations: only an actual `PausedForApproval` receipt shows routine approval, unmeasured optional gates show N/A (not Fail), bounded repair creates an Inbox proposal and watcher pause uses one bulk request; new control frames are tracked in #3920.
+
+**Look at first:** `crew-activity-receipts` (six inline receipts in Activity), `crew-record-destinations` (destination specs), `crew-activity-receipts-states` and `crew-activity-receipts-narrow`.
+
+
 ## UX Consolidation Wave 2 · Minimalist layout, To-do pill, Session panel & Settings sidebar (#3811, #3795, #3796, #3797)
 
 Adds **11 new Engineering frames** (**457 Engineering frames** total; all earlier frame IDs stay stable) across four UX consolidation slices borrowing layout simplicity and restraint ("three places only: Sidebar, Chat, focused Panel"; "calm by default"; "name it, don't explain it"; "plain words"; "no new header buttons"; "simple mode first") while strictly preserving Orbyn Engineering's tokens, Light/Dark/Dim themes, Geist/JetBrains Mono typography, Orbyn mark, and Orbyn Bot Faces:

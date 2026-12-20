@@ -2684,6 +2684,293 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
     max-width: 112px;
   }
 }
+/* Pass 644 — inline project-record receipts replacing ActivityRecords disclosures (#3976). */
+
+/* Activity tabs and filter pills in the calm #3811 shell */
+.app .ux-crew-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 18px 0;
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+.app .ux-crew-tabs a {
+  padding: 6px 10px;
+  min-height: 32px;
+  border-radius: 8px 8px 0 0;
+  color: var(--sub);
+  font-size: 13px;
+}
+.app .ux-crew-tabs a.active {
+  color: var(--ink);
+  background: transparent;
+  box-shadow: inset 0 -2px var(--blue);
+  font-weight: 600;
+}
+.app .ux-crew-tabs a:hover {
+  background: var(--sel);
+}
+
+.app .ux-cr-wrap {
+  width: min(calc(100% - 40px), var(--reading, 760px));
+  margin: 0 auto;
+  padding: 12px 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.app .ux-dest-wrap {
+  width: min(calc(100% - 40px), 880px);
+  gap: 7px;
+}
+.app .ux-cr-filters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.app .ux-filter-pill {
+  min-height: 28px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--sub);
+  font-size: 12px;
+}
+.app .ux-filter-pill[aria-pressed="true"] {
+  background: var(--sel);
+  color: var(--ink);
+  border-color: transparent;
+  font-weight: 600;
+}
+
+/* Inline record receipts */
+.app .ux-records {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.app .ux-records-head,
+.app .ux-feed-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 2px 0;
+  color: var(--sub);
+  font-size: 12px;
+  font-weight: 550;
+}
+.app .ux-records .ux-receipts {
+  margin: 0;
+  gap: 6px;
+}
+.app .ux-rec {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 9px;
+  padding: 8px 10px;
+  background: var(--side);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.app .ux-rec .ux-rc-text {
+  flex: 1 1 260px;
+  line-height: 1.45;
+}
+.app .ux-rec .ux-rc-text b {
+  color: var(--ink);
+}
+.app .ux-rec .ux-rec-meta {
+  color: var(--sub);
+  font-size: 12px;
+}
+.app .ux-rec .ux-rc-mark.wait {
+  background: var(--raise);
+  color: var(--wait);
+}
+.app .ux-rec .ux-rc-mark.bad {
+  background: var(--removal);
+  color: var(--bad);
+}
+.app .ux-rec .ux-rc-mark.muted {
+  background: var(--raise);
+  color: var(--sub);
+}
+.app .ux-rec-acts {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+  flex: none;
+}
+.app .ux-rec-act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 2px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--main);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.app .ux-rec-act:hover {
+  background: var(--sel);
+}
+.app .ux-rec-act.primary {
+  background: var(--button);
+  color: var(--button-ink);
+  border-color: transparent;
+}
+.app .ux-rec-act.primary:hover {
+  background: var(--button);
+  opacity: .86;
+}
+.app .ux-rec-act:disabled {
+  opacity: .5;
+  cursor: default;
+}
+.app .ux-rec-note {
+  margin: 0 2px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--sub);
+}
+
+/* Calm activity feed beneath records */
+.app .ux-feed {
+  display: flex;
+  flex-direction: column;
+}
+.app .ux-feed .line {
+  padding: 10px 2px;
+  align-items: flex-start;
+}
+.app .ux-feed .line > a {
+  flex: none;
+}
+
+/* Destination specs */
+.app .ux-dest-lead {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--sub);
+}
+.app .ux-dest-demo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--side);
+  font-size: 13px;
+}
+.app .ux-dest-demo a {
+  color: var(--blue);
+  padding: 2px 0;
+}
+.app .ux-dest-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.app .ux-dest-table th {
+  text-align: left;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+  color: var(--sub);
+  font-weight: 600;
+  padding: 4px 7px;
+  border-bottom: 1px solid var(--line);
+}
+.app .ux-dest-table td {
+  vertical-align: top;
+  padding: 5px 7px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+}
+.app .ux-dest-table th:first-child,
+.app .ux-dest-table td:first-child {
+  padding-left: 2px;
+}
+.app .ux-dest-table td:first-child {
+  width: 13%;
+}
+.app .ux-dest-table td:nth-child(2) {
+  width: 15%;
+}
+.app .ux-dest-table td:nth-child(4) {
+  width: 23%;
+  color: var(--sub);
+}
+.app .ux-dest-table td b {
+  font-weight: 600;
+}
+.app .ux-dest-table a {
+  display: inline;
+  padding: 0;
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-size: inherit;
+  font-weight: inherit;
+}
+.app .ux-dest-table code {
+  font-size: 11px;
+}
+.app .ux-dest-foot {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--sub);
+}
+
+@container(max-width:520px) {
+  .app .ux-cr-wrap {
+    width: calc(100% - 28px);
+    padding: 10px 0 20px;
+    gap: 10px;
+  }
+  .app .ux-crew-tabs {
+    padding: 6px 12px 0;
+  }
+  .app .ux-rec {
+    flex-wrap: nowrap;
+    align-items: center;
+    padding: 7px 8px;
+    gap: 5px 7px;
+  }
+  .app .ux-rec .ux-rc-text {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .app .ux-rec-acts {
+    margin-left: 0;
+    flex: none;
+    gap: 4px;
+  }
+  .app .ux-rec-act {
+    padding: 2px 7px;
+    min-height: 24px;
+  }
+  .app .ux-rec-acts:empty {
+    display: none;
+  }
+}
 
 /* Pass 619 · Bot reactions: transform and opacity only, inside fixed face slots. */
 .app .face .eyes{transform-box:fill-box;transform-origin:center}

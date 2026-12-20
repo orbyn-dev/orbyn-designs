@@ -3061,7 +3061,7 @@ test("Wave 2 UX consolidation frames (#3811, #3795, #3796, #3797) keep Orbyn tok
     "settings-sidebar-narrow",
   ];
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 467);
+  assert.ok(ids.length >= 467);
   for (const id of wave2Ids) {
     assert.ok(ids.includes(id), "id: " + id);
     assert.ok(frames.has(id), "frame: " + id);
@@ -3161,7 +3161,7 @@ test("Pass 644 #3975 follow-ups add narrow #3811 frames, composer + menu, minima
     "ux-panel-tabs-narrow",
   ];
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 467);
+  assert.ok(ids.length >= 467);
   for (const id of followIds) {
     assert.ok(ids.includes(id), "id: " + id);
     assert.ok(frames.has(id), "frame: " + id);
@@ -3245,4 +3245,90 @@ test("Pass 644 #3975 follow-ups add narrow #3811 frames, composer + menu, minima
   assert.match(brief, /^## Pass 644 · #3975 narrow #3811 frames, composer \+ menu, minimal PanelHost tabs and expanded sidebar$/m);
   assert.match(brief, /10 new Engineering frames\*\* \(\*\*467 Engineering frames/);
   for (const id of followIds) assert.ok(brief.includes("engineer-designs.html#" + id + ")"), "brief link: " + id);
+});
+
+test("Inline project-record receipts and destination specs replace ActivityRecords disclosures (#3976)", () => {
+  const newIds = [
+    "crew-activity-receipts",
+    "crew-activity-receipts-states",
+    "crew-activity-receipts-narrow",
+    "crew-record-destinations",
+  ];
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  assert.ok(ids.length >= 471);
+  for (const id of newIds) {
+    assert.ok(ids.includes(id), "id: " + id);
+    assert.ok(frames.has(id), "frame: " + id);
+    const frame = frames.get(id);
+    assert.ok(!/\/(Users|home)\//.test(frame) && !frame.includes("C:\\"), id + " no private paths");
+    assert.ok(frame.includes('data-th="light"'), id + " themed");
+    assert.ok(!frame.includes("<details"), id + " no closed record disclosure");
+  }
+
+  const receipts = frames.get("crew-activity-receipts");
+  for (const t of [
+    'data-record="while-away"', 'data-record="continuity"', 'data-record="workspace"',
+    'data-record="always-on"', 'data-record="compare"', 'data-record="feature-health"',
+    "While you were away", "Continuity", "Workspace access", "Workspaces", "Always-On", "Compare evidence", "Feature health",
+    "1 blocker · 1 challenged decision · 1 approval needed",
+    "Builder paused after a provider disconnect", "Strict (NoSilentModelSwap)",
+    "1 workspace · 1 grant · browser control idle",
+    "1 open observation · 1 runner lease", "Design drift",
+    "No winner · Inconclusive", "Base e421c7 · Fixture notifications",
+    "1 at risk · 1 invalidated · 1 restored", "Watcher on",
+    "ux-rec", "ux-rec-act primary", "Resume", "Dismiss", "Review", "Open",
+    'href="#crew-return-briefing"', 'href="#crew-continuity-fallback"',
+    'href="#crew-workspaces-takeover"', 'href="#crew-reality-compare"', 'href="#crew-feature-health"',
+    "Project records", "Recent activity", "ux-cr-filters", "All", "Reviewer",
+  ]) assert.ok(receipts.includes(t), "receipts: " + t);
+  assert.ok(!receipts.includes("<summary>Continuity</summary>"));
+  assert.ok(!receipts.includes("Project records</summary>"));
+  assert.ok(!receipts.includes("While you were away</summary>"));
+  assert.ok(!receipts.includes("cng-card"));
+
+  const states = frames.get("crew-activity-receipts-states");
+  for (const t of [
+    'data-state="loading"', 'data-state="error"', "Could not refresh continuity.", "Retry",
+    'data-state="empty"', "No active workspaces or grants",
+    'data-state="busy"', "Dismissing…", "disabled",
+    'data-state="running"', "Comparison running · 2 candidates",
+    'data-state="paused"', "Watcher paused · Evidence preserved",
+    "clears record values before refetching", "No closed disclosure returns.",
+  ]) assert.ok(states.includes(t), "states: " + t);
+  assert.ok(!states.includes("Loading…</details>"));
+
+  const narrow = frames.get("crew-activity-receipts-narrow");
+  assert.match(narrow, /class="app narrow"/);
+  for (const t of ["While you were away", "Continuity", "Workspace access", "Always-On", "Compare evidence", "Feature health", "No winner · Inconclusive"]) assert.ok(narrow.includes(t), "narrow: " + t);
+  assert.ok(!narrow.includes("<details"));
+
+  const destinations = frames.get("crew-record-destinations");
+  for (const t of [
+    "Receipt destinations", "Back to Activity", "Inline in Activity", "Return and state",
+    "crew-return-briefing", "crew-continuity-fallback", "crew-workspaces-takeover",
+    "crew-reality-compare", "crew-feature-health",
+    "PausedForApproval", "N/A not Fail", "#3805", "#3920", "#3863",
+    "Propose bounded repair", "Inbox proposal", "bulk watcher", "Back keeps All and scroll",
+    "No new route, tab or dashboard",
+  ]) assert.ok(destinations.includes(t), "destinations: " + t);
+  for (const t of ["While you were away", "Continuity", "Workspace access", "Always-On", "Compare evidence", "Feature health"]) assert.ok(destinations.includes(t), "destinations row: " + t);
+  for (const href of ["#crew-return-briefing","#crew-continuity-fallback","#crew-workspaces-takeover","#crew-reality-compare","#crew-feature-health","#crew-activity-receipts"]) assert.ok(destinations.includes('href="' + href + '"'), "dest link: " + href);
+
+  const crewGallery = readDesign("artifacts/crew-designs.html");
+  const engGallery = readDesign("artifacts/engineer-designs.html");
+  for (const id of newIds) {
+    assert.ok(crewGallery.includes('id="' + id + '"'), "crew gallery: " + id);
+    assert.ok(engGallery.includes('id="' + id + '"'), "engineering gallery: " + id);
+  }
+  const motionGallery = readDesign("artifacts/crew-motion.html");
+  assert.match(motionGallery, /<p>Pass 642 · /);
+  const css = readDesign("kit/engineering/receipts.css");
+  for (const c of [".app .ux-rec", ".app .ux-rec-act", ".ux-rec .ux-rc-mark.wait", "@container(max-width:520px)", ".app .ux-dest-table"]) assert.ok(css.includes(c), "css: " + c);
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /^# Orbyn Engineering · Pass 644$/m);
+  assert.match(brief, /^## Inline project-record receipts \(#3976\)$/m);
+  assert.match(brief, /471 Engineering frames/);
+  assert.match(brief, /## Crew · Pass 644/);
+  assert.ok(brief.includes("engineer-designs.html#crew-activity-receipts)"));
+  assert.ok(brief.includes("engineer-designs.html#crew-record-destinations)"));
 });
