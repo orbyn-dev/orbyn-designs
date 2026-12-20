@@ -38,6 +38,10 @@ ux-panel-tabs-narrow
 todo-pill-collapsed
 todo-pill-expanded
 todo-pill-narrow
+chat-queued-reorder
+chat-queued-reorder-narrow
+chat-paste-key-review
+chat-paste-key-review-narrow
 chat-unscoped
 chat-draft-narrow
 chat-collapsed
@@ -79,6 +83,8 @@ code-quit-failed
 code-readonly
 code-disconnected
 narrow-code
+files-worktree-restore
+files-worktree-restore-narrow
 code-recent
 code-diff-error
 code-diff-states
@@ -183,6 +189,8 @@ work-security-review
 work-sidebar-narrow
 inbox-repair-proposal
 inbox-repair-proposal-narrow
+schedule-checkout-target
+schedule-checkout-target-narrow
 inbox
 inbox-checking
 inbox-project
@@ -450,6 +458,8 @@ crew-wake-suppression-timeline
 crew-wake-suppression-timeline-narrow
 session-solo-clean
 session-team-clean
+crew-parallel-overlap-inspector
+crew-parallel-overlap-inspector-narrow
 plugins-hub
 plugins-hub-narrow
 plugins-streaming-voice
