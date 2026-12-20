@@ -124,6 +124,12 @@ crew-activity-receipts
 crew-activity-receipts-states
 crew-activity-receipts-narrow
 crew-record-destinations
+crew-checkpoint-inspect
+crew-checkpoint-inspect-narrow
+crew-workspace-grant-create
+crew-workspace-grant-create-narrow
+crew-always-on
+crew-always-on-narrow
 chief-settings
 preferences
 preferences-chat

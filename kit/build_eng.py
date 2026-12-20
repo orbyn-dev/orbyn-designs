@@ -11,6 +11,7 @@ from engineering.simplification import simplification_frames
 from engineering.receipts import receipts_frames
 from engineering.decisions import decision_callout_frames
 from engineering.navigation import navigation_frames
+from engineering.crew_records import crew_records_frames
 from engineering.providers import provider_frames
 from engineering.usage import usage_frames
 from engineering.triage import triage
@@ -781,7 +782,7 @@ def screens():
     crew("crew-setup", "Set up your team", "Chief of Staff coordinates the available roles. A missing worker does not block a new chat.",
          person("chief","Coordinates work · Local") + person("builder","Edits project files · Local") + person("reviewer","Provider connection required")
          + box("Reviewer needs a connection","Chief of Staff can continue without Reviewer.",("Return to chat","chat-live"),("Connect provider","sign-in","primary")))
-    crew("crew-activity", "Project activity", "keep failed calls separate from the run outcome, and show precise run/proof state in place. In trusted local projects, load the briefing or a record only when expanded under All. Clear the briefing on collapse or loss of trust. Show loading, empty and retry states in place. Discard old records when the project changes. Adds turn-budget paused, Finite-fallback and stopped rows plus proof freshness/incomplete rows; policy/turn-budget/stop-label rows are design-ahead read projections; existing Continuity/provider pause, loading, empty and retry unchanged.",
+    crew("crew-activity", "Project activity", "keep failed calls separate from the run outcome, and show precise run/proof state in place. In trusted local projects, load the briefing or a record only when expanded under All. Clear the briefing on collapse or loss of trust. Show loading, empty and retry states in place. Discard old records when the project changes. Adds turn-budget paused, Finite-fallback and stopped rows plus proof freshness/incomplete rows; policy/turn-budget/stop-label rows are design-ahead read projections; existing Continuity/provider pause, loading, empty and retry unchanged. Includes an Always-On record row linking to crew-always-on (#3863).",
          '<details><summary>While you were away</summary>' + line("Project briefing", "Two updates", "Inspect", "crew-return-briefing") + '</details>'
          + line("11:41　 Proof · settings.ts", "3 checks passed · current head a41c9e2 · Fresh · 1 reviewer lane", "Open proof", "crew-proof-detail", face("qa"))
          + line("11:40　 Proof · docs", "Stale · docs check covers a41a0; current head e7d03bb", "Open proof", "crew-proof-stale", face("qa"))
@@ -795,6 +796,7 @@ def screens():
          + line("11:33　 Goal activity", "Goal active · Builder paused at turn budget · Continue resets task window · Stop goal", "Open goal", "crew-goal-activity-stopped", face("chief"))
          + '<section aria-label="Crew records">'
          + '<details><summary>Workspace access</summary>' + line("Builder", "Read access", "Inspect", "crew-workspaces-takeover") + '</details>'
+         + '<details><summary>Always-On</summary>' + line("Design drift", "1 open observation · 1 runner lease", "Inspect", "crew-always-on") + '</details>'
          + '<details><summary>Compare evidence</summary>' + line("Notifications", "No winner", "Inspect", "crew-reality-compare") + '</details>'
          + '<details><summary>Feature health</summary>' + line("Notification preferences", "At risk", "Inspect", "crew-feature-health") + '</details></section>'
          + line("11:42　 Reviewer checked settings.ts", "Finished · two changes", "Inspect", "crew-worker-record",face("reviewer"))
@@ -889,13 +891,18 @@ def screens():
                    + line("settings.ts","Atlas · src","Open file","code-editor") + line("Remember notifications","Atlas · main","Resume","chat-live") + line("1 decision","QA · Atlas","Review","inbox"),("New chat","chat-empty","primary")), plain=True,narrow=key=="tray")
 
     for key,title,content in [
-        ("crew-continuity-fallback","Continuity",line("Current policy","Strict (NoSilentModelSwap)") + line("Authorized fallback","None · PauseForOwner") + box("Provider disconnected","Persisted hold reset requires a decision.",("Abandon","crew-cancelled"),("Resume","chat-restored","primary"))),
-        ("crew-workspaces-takeover","Workspace access",line("Read","Granted","Revoke","trust") + line("Write","Ask first") + line("Deploy preview","Denied") + box("SecretGuard active","Control lasts until you release this device.",("Take control","preview"),("Release control","preview-devices"))),
+        ("crew-continuity-fallback","Continuity",line("Current policy","Strict (NoSilentModelSwap)") + line("Authorized fallback","None · PauseForOwner") + box("Provider disconnected","Persisted hold reset requires a decision.",("Abandon","crew-cancelled"),("Resume","chat-restored","primary")) + controls(("Inspect checkpoint","crew-checkpoint-inspect"))),
+        ("crew-workspaces-takeover","Workspace access",line("Read","Granted","Revoke","trust") + line("Write","Ask first") + line("Deploy preview","Denied") + box("SecretGuard active","Control lasts until you release this device.",("Take control","preview"),("Release control","preview-devices")) + controls(("Create grant","crew-workspace-grant-create"))),
         ("crew-reality-compare","Compare evidence",line("Base revision · Fixture","e421c7 · notifications") + line("Hard gates","Migration · Offline · Accessibility · Security") + line("p95 latency · Peak memory","42 ms · Not measured") + box("No winner · Inconclusive","The second run is missing memory evidence.",("Compare again","crew-futures-review"))),
         ("crew-return-briefing","While you were away",line("Verified outcomes","3 checks passed · current head a41c9e2 · Fresh","Evidence","crew-proof-detail") + line("Stale receipt","1 docs check covers a41a0; current head e7d03bb","Open proof","crew-proof-stale") + line("Incomplete local report","Builder interrupted before checks finished; saved on this device","Open report","crew-proof-incomplete") + line("Unresolved blockers","1 permission request · 1 turn-budget paused · 1 Finite fallback","Review","inbox") + line("Challenged decisions","1 rule needs review","Compare","crew-futures-entry") + line("Paused checkpoints","Routine chain paused · Builder restart interrupted · turn-budget paused has an explicit Continue","Inspect","crew-goal-activity-stopped") + line("Discovered regressions","None observed")),
         ("crew-feature-health","Feature health",line("Verified","Preferences survive restart") + line("At risk","New format not checked") + line("Invalidated","Previous fixture changed") + line("Restored","Smoke test passed · Evidence preserved") + controls(("Propose bounded repair","chat-plan"),("Pause watcher","work-scheduled"))),
     ]:
-        crew(key,title,"Open the supporting record from Activity and return to the same run.",content)
+        note = "Open the supporting record from Activity and return to the same run."
+        if key == "crew-continuity-fallback":
+            note = "Continuity record destination (#3976). Open the supporting record from Activity and return to the same run; Inspect checkpoint opens crew-checkpoint-inspect for the expanded checkpoint details (#3863). Light/Dark/Dim."
+        elif key == "crew-workspaces-takeover":
+            note = "Workspace access record destination (#3976). Open the supporting record from Activity and return to the same run; Create grant opens crew-workspace-grant-create for the create-expiring-grant form and grants table (#3863). Light/Dark/Dim."
+        crew(key,title,note,content)
     provider_frames(add=add, panel=panel, link=link, glyph=glyph, face=face, line=line, box=box,
                     controls=controls, code_lines=code_lines, field=field, icon=icon)
     usage_frames(add=add, panel=panel, link=link, glyph=glyph, face=face, line=line, box=box,
@@ -909,6 +916,7 @@ def screens():
                      chat=chat, chat_nav=chat_nav, icon=icon)
     simplification_frames(add=add, link=link, glyph=glyph, face=face, line=line, controls=controls, icon=icon)
     receipts_frames(add=add, link=link, glyph=glyph, face=face, line=line, controls=controls, icon=icon)
+    crew_records_frames(add=add, panel=panel)
     futures(view)
     decision_callout_frames(add=add, face=face, glyph=glyph, icon=icon)
 
@@ -945,7 +953,8 @@ def styles():
     css = ((SOURCE / "gallery.css").read_text() + (SOURCE / "quality.css").read_text() + (SOURCE / "crew.css").read_text()
            + (SOURCE / "readiness.css").read_text() + (SOURCE / "simplification.css").read_text()
            + (SOURCE / "receipts.css").read_text() + (SOURCE / "org_billing.css").read_text()
-           + (SOURCE / "navigation.css").read_text() + (SOURCE / "decisions.css").read_text() + MOTION_CSS)
+           + (SOURCE / "navigation.css").read_text() + (SOURCE / "decisions.css").read_text()
+           + (SOURCE / "crew_records.css").read_text() + MOTION_CSS)
     layout = TOKENS["layout"]
     motion = TOKENS["motion"]["engineering"]
     values = {name:str(layout[key]) + "px" for name,key in [

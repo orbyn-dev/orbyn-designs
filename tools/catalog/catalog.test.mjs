@@ -3734,3 +3734,120 @@ test("Inline Team thread stale-decision callout frames (#3939) stay inline with 
   for (const id of newIds) assert.ok(brief.includes("engineer-designs.html#" + id + ")"), "brief link: " + id);
   assert.match(brief, /\| \`crew-decision-callout\` \| \[Stale decision callout\]\(..\/..\/artifacts\/engineer-designs\.html#crew-decision-callout\) \|/);
 });
+
+test("Next-Gen Crew checkpoint inspect, expiring grants and Always-On cards (#3863)", () => {
+  const newIds = [
+    "crew-checkpoint-inspect", "crew-checkpoint-inspect-narrow",
+    "crew-workspace-grant-create", "crew-workspace-grant-create-narrow",
+    "crew-always-on", "crew-always-on-narrow",
+  ];
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  assert.ok(ids.length >= 494);
+  for (const id of newIds) {
+    assert.ok(ids.includes(id), "id: " + id);
+    assert.ok(frames.has(id), "frame: " + id);
+    const frame = frames.get(id);
+    assert.ok(frame.includes('data-th="light"'), id + " themed");
+    assert.ok(!/\/(Users|home)\//.test(frame) && !frame.includes("anhdang"), id + " no private paths");
+  }
+
+  const inspect = frames.get("crew-checkpoint-inspect");
+  for (const t of [
+    'aria-label="Continuity pause"', "Continuity paused · PauseForOwner",
+    "Persisted hold reset", "After external action",
+    "Provider quota reached after pushing feat/invoice-export. Crew paused at checkpoint",
+    "ckpt-4f91a2", "instead of silently swapping models.",
+    "Resume", "Abandon", "Inspect checkpoint",
+    'aria-expanded="true"', 'role="region" aria-label="Checkpoint details"',
+    "Completed steps", "unit tests", "Changed files", "src/export.ts",
+    "Remaining tasks", "open PR", "Assumptions", "None recorded.",
+    "Verified evidence", "48/48 tests", "cng-card-amber",
+  ]) assert.ok(inspect.includes(t), "checkpoint inspect: " + t);
+  const buttonAt = label => inspect.indexOf(">" + label + "</button>");
+  assert.ok(buttonAt("Resume") > 0 && buttonAt("Resume") < buttonAt("Abandon"));
+  assert.ok(buttonAt("Abandon") < buttonAt("Inspect checkpoint"));
+  let lastDetail = -1;
+  for (const label of ["Completed steps", "Changed files", "Remaining tasks", "Assumptions", "Verified evidence"]) {
+    const at = inspect.indexOf(">" + label + "<");
+    assert.ok(at > lastDetail, "checkpoint detail order: " + label);
+    lastDetail = at;
+  }
+  const inspectNarrow = frames.get("crew-checkpoint-inspect-narrow");
+  assert.match(inspectNarrow, /class="app narrow"/);
+  for (const t of ["Continuity paused · PauseForOwner", "Resume", "Abandon", "Inspect checkpoint", "Completed steps", "Verified evidence", "None recorded."]) {
+    assert.ok(inspectNarrow.includes(t), "checkpoint inspect narrow: " + t);
+  }
+
+  const grant = frames.get("crew-workspace-grant-create");
+  for (const t of [
+    'aria-label="Role-scoped workspaces and browser takeover"', "Role-scoped workspaces",
+    "3 isolated grants", "wt/invoice-export", "Active", "staging-pr-412",
+    "Paused for takeover", "Teardown", 'aria-label="Create role grant"',
+    "Create expiring grant", "Role", "Scope", "App id", "Expiry TTL",
+    "Builder", "Backend", "Designer", "QA", "Reviewer", "Previewer",
+    "Read", "Write", "Deploy preview", 'placeholder="github"', 'value="github"',
+    "5 minutes", "15 minutes", "1 hour", "24 hours", "Create grant",
+    'class="cng-table" aria-label="Expiring role grants"', "Revoke",
+    "wt/invoice-ro", "42m left", "18m left", "9m left", "cng-amber-txt",
+    'data-grant-scope="read"', 'data-grant-scope="write"', 'data-grant-scope="deploy_preview"',
+  ]) assert.ok(grant.includes(t), "grant create: " + t);
+  assert.match(grant, /<option value="delivery" selected>Previewer<\/option>/);
+  assert.match(grant, /<option value="read" selected>Read<\/option>/);
+  assert.match(grant, /<option value="300" selected>5 minutes<\/option>/);
+  assert.equal((grant.match(/>Revoke<\/button>/g) || []).length, 3);
+  const grantNarrow = frames.get("crew-workspace-grant-create-narrow");
+  assert.match(grantNarrow, /class="app narrow"/);
+  for (const t of ["Role-scoped workspaces", "Create expiring grant", "Create grant", "Expiring role grants", "wt/invoice-ro", "staging-pr-412"]) {
+    assert.ok(grantNarrow.includes(t), "grant create narrow: " + t);
+  }
+
+  const always = frames.get("crew-always-on");
+  for (const t of [
+    'aria-label="Always-On observations and runner leases"',
+    "Always-On observations", "1 open observation", "CI failure", "Open", "Unit test failed",
+    "github:ci", "abc1234", "seen 2026-12-14T06:00:00Z", "1 linked decision", "Dismiss",
+    "Design drift", "Unknown coverage", "Dark-mode contrast changed in the settings dialog",
+    "e7d03bb", "https://example.com/evidence/design-drift-e7d03bb",
+    "Issue triage", "Dismissed", "Flaky keyboard test already triaged",
+    'disabled>Dismissed</button>', "Runner leases", "1 lease", "step-watch",
+    "atlas-dev-mac", "Acquired 2026-12-14T06:00:00Z", "expires 2026-12-14T07:00:00Z",
+    "stuck deadline 2026-12-14T07:30:00Z", "cng-tag-amber", "cng-tag-red", "cng-tag-muted",
+  ]) assert.ok(always.includes(t), "always-on: " + t);
+  assert.equal((always.match(/>Dismiss<\/button>/g) || []).length, 2);
+  const alwaysNarrow = frames.get("crew-always-on-narrow");
+  assert.match(alwaysNarrow, /class="app narrow"/);
+  for (const t of ["Always-On observations", "Runner leases", "CI failure", "step-watch", "Dismiss", "Dismissed"]) {
+    assert.ok(alwaysNarrow.includes(t), "always-on narrow: " + t);
+  }
+
+  // Existing Crew records link to the new frames and the Activity receipts open the Always-On detail.
+  assert.ok(frames.get("crew-continuity-fallback").includes('href="#crew-checkpoint-inspect"'));
+  assert.ok(frames.get("crew-workspaces-takeover").includes('href="#crew-workspace-grant-create"'));
+  assert.ok(frames.get("crew-activity").includes('href="#crew-always-on"'));
+  const receipts = frames.get("crew-activity-receipts");
+  assert.ok(receipts.includes('href="#crew-always-on"'), "receipts Always-On link");
+  assert.ok(receipts.includes('data-destination="crew-always-on"'), "receipts Always-On destination");
+  const destinations = frames.get("crew-record-destinations");
+  assert.ok(destinations.includes('href="#crew-always-on"'), "destinations Always-On link");
+  assert.ok(destinations.includes("crew-checkpoint-inspect") && destinations.includes("crew-workspace-grant-create"));
+  assert.ok(destinations.includes("#3863"));
+
+  const crewGallery = readDesign("artifacts/crew-designs.html");
+  const engGallery = readDesign("artifacts/engineer-designs.html");
+  for (const id of newIds) {
+    assert.ok(crewGallery.includes('id="' + id + '"'), "crew gallery: " + id);
+    assert.ok(engGallery.includes('id="' + id + '"'), "engineering gallery: " + id);
+  }
+  const css = readDesign("kit/engineering/crew_records.css");
+  for (const sel of [
+    ".app .cng-section", ".app .cng-card", ".app .cng-card-amber", ".app .cng-list",
+    ".app .cng-tag-red", ".app .cng-grid2", ".app .cng-input", ".app .cng-table",
+    ".app .cng-btn-danger", ".app .cng-actions", "@container(max-width:520px)",
+  ]) assert.ok(css.includes(sel), "css: " + sel);
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /## Next-Gen Crew checkpoint inspect, expiring grants and Always-On cards \(#3863\)/);
+  assert.match(brief, /6 new Engineering frames/);
+  assert.match(brief, /494 Engineering frames/);
+  for (const id of newIds) assert.ok(brief.includes("engineer-designs.html#" + id + ")"), "brief link: " + id);
+  assert.doesNotMatch(brief, /Pass 645/);
+});
