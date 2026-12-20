@@ -25,6 +25,16 @@ ux-sidebar-calm
 ux-sidebar-rail
 ux-thread-inline-receipts
 ux-onboarding-card
+ux-sidebar-calm-narrow
+ux-sidebar-rail-narrow
+ux-thread-inline-receipts-narrow
+ux-onboarding-card-narrow
+ux-sidebar-expanded
+ux-composer-menu
+ux-composer-menu-narrow
+ux-panel-tabs
+ux-panel-tabs-menu
+ux-panel-tabs-narrow
 todo-pill-collapsed
 todo-pill-expanded
 todo-pill-narrow

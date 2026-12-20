@@ -18,8 +18,30 @@ _CHEV_DOWN_SVG = (
 
 
 def simplification_frames(*, add, link, glyph, face, line, controls, icon):
-    def calm_sidebar(active="chief"):
-        rows = [
+    _UX_ICON = {
+        "attach": "M21 11L12 20C8 24 3 19 7 15L16 6C19 3 22 7 19 10L11 18C9 20 7 18 9 16L17 8",
+        "model": "M12 3L14.2 9.8L21 12L14.2 14.2L12 21L9.8 14.2L3 12L9.8 9.8Z",
+        "effort": "M4 7H20M4 12H20M4 17H20M8 5V9M16 10V14M10 15V19",
+        "permissions": "M12 2L21 6V12Q20 19 12 22Q4 19 3 12V6ZM8 12L11 15L16 10",
+        "snapshot": "M4 8V4H8M20 8V4H16M4 16V20H8M20 16V20H16M8 12H16",
+        "voice": "M9 3H15V11A3 3 0 0 1 9 11ZM5 11A7 7 0 0 0 19 11M12 18V21",
+        "stash": "M3 7H21V20H3ZM8 7V4H16V7M9 12H15",
+        "changes": "M14 3H6V21H18V7ZM9 12H15M9 16H13",
+        "terminal": "M4 6H20V18H4ZM7 10L10 12L7 14M12 14H16",
+        "browser": "M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12M3 12H21M12 3Q17 12 12 21Q7 12 12 3",
+        "review": "M3 5H21V17H10L5 21V17H3Z",
+        "activity": "M3 12H7L10 4L14 20L17 12H21",
+        "tools": "M9 3V8M15 3V8M6 8H18V12A6 6 0 0 1 6 12ZM12 18V21",
+        "crew": "M5 5H10V10H5ZM14 14H19V19H14ZM10 7H17V14M7 10V17H14",
+        "devices": "M8 3H16V21H8ZM11 18H13",
+        "files": "M7 7H16L20 11V21H7ZM4 17H3V3H13V5",
+    }
+
+    def ux_icon(name):
+        return f'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="{_UX_ICON[name]}"/></svg>'
+
+    def calm_sidebar(active="chief", *, rows=None, drawer=False, new_target="ux-onboarding-card"):
+        rows = rows or [
             ("chief", "Chief of Staff", "2m", "Keep explicit notification choices", "ux-thread-inline-receipts"),
             ("builder", "Builder", "14m", "Added focus trap to settings.ts", "ux-sidebar-calm"),
             ("reviewer", "Reviewer", "1h", "Checked explicit false preference", "crew-worker-record"),
@@ -27,20 +49,23 @@ def simplification_frames(*, add, link, glyph, face, line, controls, icon):
             ("designer", "Designer", "Tue", "Checked narrow settings spacing", "settings-sidebar-synced"),
         ]
         items = []
-        for role, name, time, preview, target in rows:
+        for row in rows:
+            role, name, time, preview, target = row[:5]
+            motion = row[5] if len(row) > 5 else ""
             cls = "ux-sb-row active" if role == active else "ux-sb-row"
             cur = ' aria-current="page"' if role == active else ""
             items.append(
                 f'<a class="{cls}" href="#{target}"{cur}>'
-                + face(role, "", 28)
+                + face(role, motion, 28)
                 + f'<span class="ux-sb-row-body"><span class="ux-sb-row-head"><b>{name}</b><small>{time}</small></span>'
                 + f'<span class="ux-sb-preview">{preview}</span></span></a>'
             )
+        cls = "ux-sidebar is-drawer" if drawer else "ux-sidebar"
         return (
-            '<aside class="ux-sidebar" aria-label="Workspace sidebar">'
+            f'<aside class="{cls}" aria-label="Workspace sidebar">'
             '<div class="ux-sb-top">'
             f'<a class="ux-sb-search" href="#search-chats">{icon("search")}<span>Search</span><span class="ux-kbd">⌘K</span></a>'
-            f'<a class="ux-sb-new" href="#ux-onboarding-card" aria-label="New chat" title="New chat">{icon("plus")}</a>'
+            f'<a class="ux-sb-new" href="#{new_target}" aria-label="New chat" title="New chat">{icon("plus")}</a>'
             '</div>'
             '<div class="ux-sb-label">Teammates</div>'
             '<nav class="ux-sb-list" aria-label="Conversations">' + "".join(items) + '</nav>'
@@ -52,7 +77,7 @@ def simplification_frames(*, add, link, glyph, face, line, controls, icon):
             '</div></aside>'
         )
 
-    def calm_rail(active="chief"):
+    def calm_rail(active="chief", *, expand_target="ux-sidebar-calm", new_target="ux-onboarding-card"):
         bots = [
             ("chief", "Chief of Staff", "", "ux-thread-inline-receipts"),
             ("builder", "Builder · Working", "working", "crew-direct-empty"),
@@ -68,8 +93,8 @@ def simplification_frames(*, add, link, glyph, face, line, controls, icon):
             )
         return (
             '<aside class="ux-rail" aria-label="Collapsed sidebar">'
-            + glyph("side", "Expand sidebar", "ux-sidebar-calm")
-            + glyph("plus", "New chat", "ux-onboarding-card")
+            + glyph("side", "Expand sidebar", expand_target)
+            + glyph("plus", "New chat", new_target)
             + glyph("search", "Search chats", "search-chats")
             + '<span class="ux-rail-sep" aria-hidden="true"></span>'
             + '<div class="ux-rail-bots">' + "".join(bot_links) + '</div>'
@@ -89,10 +114,36 @@ def simplification_frames(*, add, link, glyph, face, line, controls, icon):
             '</div>'
         )
 
-    def clean_composer(placeholder="Message Chief of Staff…"):
+    def plus_menu():
         return (
-            '<div class="ux-composer"><div class="ux-composer-pill">'
-            f'<a class="ux-pill-btn" href="#chat-attachments" aria-label="Attach" title="Attach">{icon("plus")}</a>'
+            '<div class="ux-plus-menu" role="menu" aria-label="Composer actions">'
+            f'<a class="ux-pm-item" role="menuitem" href="#chat-attachments">{ux_icon("attach")}<span class="ux-pm-label">Attach files</span></a>'
+            '<div class="ux-pm-sep" role="separator"></div>'
+            f'<a class="ux-pm-item" role="menuitem" href="#picker-readiness">{ux_icon("model")}<span class="ux-pm-label">Model</span><span class="ux-pm-val">Sonnet 4.6</span><span class="ux-pm-chev" aria-hidden="true">›</span></a>'
+            f'<a class="ux-pm-item" role="menuitem" href="#crew-composer-controls">{ux_icon("effort")}<span class="ux-pm-label">Effort</span><span class="ux-pm-val">Medium</span><span class="ux-pm-chev" aria-hidden="true">›</span></a>'
+            f'<a class="ux-pm-item" role="menuitem" href="#crew-composer-controls">{ux_icon("permissions")}<span class="ux-pm-label">Permissions</span><span class="ux-pm-val">Supervised</span><span class="ux-pm-chev" aria-hidden="true">›</span></a>'
+            '<div class="ux-pm-sep" role="separator"></div>'
+            '<div class="ux-pm-chief" role="group" aria-label="Chief of Staff and reply scope">'
+            + face("chief", "", 24)
+            + '<span class="ux-pm-chief-name"><b>Chief of Staff</b><small>Reply scope</small></span>'
+            + '<span class="ux-mode-toggle" role="tablist" aria-label="Reply scope">'
+            + '<button type="button" role="tab" aria-selected="true" tabindex="0">Team</button>'
+            + '<button type="button" role="tab" aria-selected="false" tabindex="-1">Solo</button>'
+            + '</span></div>'
+            f'<a class="ux-pm-item" role="menuitem" href="#plugins-snap-shot">{ux_icon("snapshot")}<span class="ux-pm-label">Snap Shot</span></a>'
+            f'<a class="ux-pm-item" role="menuitem" href="#plugins-streaming-voice">{ux_icon("voice")}<span class="ux-pm-label">Talk to Chief of Staff</span></a>'
+            f'<a class="ux-pm-item" role="menuitem" href="#chat-queued">{ux_icon("stash")}<span class="ux-pm-label">Stashed prompts</span><span class="ux-pm-val">2</span></a>'
+            '</div>'
+        )
+
+    def clean_composer(placeholder="Message Chief of Staff…", *, menu_open=False, plus_target="ux-composer-menu", close_target="ux-thread-inline-receipts"):
+        menu = plus_menu() if menu_open else ""
+        plus_cls = "ux-pill-btn open" if menu_open else "ux-pill-btn"
+        expanded = "true" if menu_open else "false"
+        target = close_target if menu_open else plus_target
+        return (
+            '<div class="ux-composer">' + menu + '<div class="ux-composer-pill">'
+            f'<a class="{plus_cls}" href="#{target}" aria-label="Composer actions" title="Composer actions" aria-haspopup="menu" aria-expanded="{expanded}">{icon("plus")}</a>'
             f'<textarea rows="1" aria-label="Message Chief of Staff" placeholder="{placeholder}"></textarea>'
             f'<a class="ux-pill-send primary" href="#ux-thread-inline-receipts" aria-label="Send" title="Send">{icon("send")}</a>'
             '</div></div>'
@@ -161,6 +212,132 @@ def simplification_frames(*, add, link, glyph, face, line, controls, icon):
     add("Chat", "ux-onboarding-card", "Onboarding · calm single card",
         "Calm 1-card onboarding (#3811): [Chief Bot Face] + Chief of Staff + 1-line description + Start chat / Create my own. Simple mode first; zero multi-step setup walls or telemetry prose.",
         onboarding_body)
+
+    # ---------------------------------------------------------------- #3811 follow-ups (#3975)
+    def short_thread_body():
+        return (
+            '<div class="scroll"><div class="measure copy">'
+            '<p class="user">Keep my notification choices when the team changes its defaults.</p>'
+            '<p class="reply">Explicit notification choices now stay intact when team defaults change.</p>'
+            '</div></div>'
+        )
+
+    narrow_sidebar_rows = [
+        ("chief", "Chief of Staff", "2m", "Keep explicit notification choices", "ux-thread-inline-receipts"),
+        ("builder", "Builder", "14m", "Added focus trap to settings.ts", "ux-sidebar-calm-narrow"),
+        ("reviewer", "Reviewer", "1h", "Checked explicit false preference", "crew-worker-record"),
+        ("qa", "QA", "Yesterday", "3 keyboard tests passed", "crew-verified"),
+        ("designer", "Designer", "Tue", "Checked narrow settings spacing", "settings-sidebar-synced"),
+    ]
+    add("Chat", "ux-sidebar-calm-narrow", "Calm sidebar · teammate-first · narrow",
+        "390px narrow expanded sidebar (#3811): teammate-first list opens as a 260px drawer over the thread with a scrim; Search + New chat, [Avatar] Name + Timestamp + 1-line preview rows (Builder active), quiet Atlas project link, and a single profile/settings footer stay reachable without sideways scroll.",
+        calm_sidebar("builder", rows=narrow_sidebar_rows, drawer=True, new_target="ux-onboarding-card-narrow")
+        + '<div class="ux-scrim" aria-hidden="true"></div>'
+        + f'<div class="workarea" data-width="390">{thread_header("Settings dialog focus trap", "Atlas · Builder", panel_target="ux-panel-tabs-narrow")}{builder_thread_body()}{clean_composer(plus_target="ux-composer-menu-narrow")}</div>',
+        narrow=True)
+
+    add("Chat", "ux-sidebar-rail-narrow", "Collapsed avatar rail · narrow",
+        "390px narrow collapsed avatar rail (#3811): the 56px rail keeps 40px expand, new chat, search, recent bot faces, separator and a single settings control while the thread keeps its one-icon header, inline receipts and clean composer; no overflow or dense badges.",
+        calm_rail("chief", expand_target="ux-sidebar-calm-narrow", new_target="ux-onboarding-card-narrow")
+        + f'<div class="workarea" data-width="390">{thread_header(panel_target="ux-panel-tabs-narrow")}{calm_thread_body()}{clean_composer(plus_target="ux-composer-menu-narrow")}</div>',
+        narrow=True)
+
+    add("Chat", "ux-thread-inline-receipts-narrow", "Thread · one-icon header & inline receipts · narrow",
+        "390px narrow thread (#3811): one-icon header with only the panel toggle, inline ✓ Tool → outcome receipts, Messages from @Builder and @Reviewer handoff, inline approval and Created routine receipts, and the single composer pill [+], message, send; rows wrap and the composer + menu opens as ux-composer-menu-narrow with no sideways scroll.",
+        f'<div class="workarea" data-width="390">{thread_header(panel_target="ux-panel-tabs-narrow")}{calm_thread_body()}{clean_composer(plus_target="ux-composer-menu-narrow")}</div>',
+        narrow=True)
+
+    onboarding_body_narrow = (
+        f'<div class="workarea" data-width="390">{thread_header("New chat", "Atlas")}'
+        + '<div class="ux-onboard-wrap"><div class="ux-onboard-card">'
+        + face("chief", "", 48, halo=True)
+        + '<h1>Chief of Staff</h1>'
+        + '<p>Coordinates tasks, code changes, and checks for Atlas.</p>'
+        + controls(("Start chat", "ux-thread-inline-receipts-narrow", "primary"), ("Create my own", "crew-setup"))
+        + '</div></div></div>'
+    )
+    add("Chat", "ux-onboarding-card-narrow", "Onboarding · calm single card · narrow",
+        "390px narrow calm 1-card onboarding (#3811): Chief Bot Face + Chief of Staff + 1-line description + Start chat / Create my own; the card fits within the narrow window with no sideways scroll and no setup walls or telemetry prose.",
+        onboarding_body_narrow, narrow=True)
+
+    expanded_rows = [
+        ("chief", "Chief of Staff", "2m", "Keep explicit notification choices", "ux-sidebar-expanded"),
+        ("builder", "Builder", "14m", "Added focus trap to settings.ts", "ux-sidebar-calm", "working"),
+        ("reviewer", "Reviewer", "1h", "Checked explicit false preference", "crew-worker-record"),
+        ("qa", "QA", "Yesterday", "3 keyboard tests passed", "crew-verified"),
+        ("designer", "Designer", "Tue", "Checked narrow settings spacing and button focus", "settings-sidebar-synced"),
+        ("researcher", "Researcher", "Mon", "Compared saved notification defaults", "crew-worker-record"),
+    ]
+    add("Chat", "ux-sidebar-expanded", "Expanded sidebar · teammate-first",
+        "Teammate-first expanded sidebar list treatment (#3811): the 260px expanded sidebar lists teammates as [Avatar] Name + Timestamp + 1-line preview rows (active Chief of Staff, Builder face working, long Designer preview ellipsized, Researcher), with Search + New chat, quiet Atlas project link, and a single profile/settings footer; follows ux-sidebar-calm and uses ux-sidebar-calm-narrow for the 390px drawer.",
+        calm_sidebar("chief", rows=expanded_rows)
+        + f'<div class="workarea">{thread_header("Remember notifications", "Atlas · Chief of Staff")}{calm_thread_body()}{clean_composer()}</div>')
+
+    add("Chat", "ux-composer-menu", "Composer · + menu",
+        "Composer + menu (#3811): + opens a calm popover above the composer anchored to its left edge; the pill stays [+], message, send. Rows cover Attach files, Model (Sonnet 4.6), Effort (Medium), Permissions (Supervised), Chief of Staff face with Reply scope Team | Solo, Snap Shot, Talk to Chief of Staff (voice), and Stashed prompts (2). Each value row shows its current value; Escape or an outside click closes and returns focus to +.",
+        calm_sidebar()
+        + f'<div class="workarea">{thread_header()}{short_thread_body()}{clean_composer(menu_open=True)}</div>')
+
+    add("Chat", "ux-composer-menu-narrow", "Composer · + menu · narrow",
+        "390px narrow composer + menu (#3811): the menu opens upward from + inside the composer width, stays within the window, and wraps values without sideways scroll; the pill keeps [+], message, send. Rows: Attach files, Model (Sonnet 4.6), Effort (Medium), Permissions (Supervised), Chief face + Reply scope Team | Solo, Snap Shot, Talk to Chief of Staff, Stashed prompts (2). Escape or an outside click closes and returns focus to +.",
+        f'<div class="workarea" data-width="390">{thread_header(panel_target="ux-panel-tabs-narrow")}{short_thread_body()}{clean_composer(menu_open=True, plus_target="ux-thread-inline-receipts-narrow", close_target="ux-thread-inline-receipts-narrow")}</div>',
+        narrow=True)
+
+    def panel_host(*, menu_open=False, close_target="ux-thread-inline-receipts"):
+        plus_target = "ux-panel-tabs" if menu_open else "ux-panel-tabs-menu"
+        menu = ""
+        if menu_open:
+            items = [
+                ("changes", "Changes"), ("terminal", "Terminal"), ("browser", "Browser"), ("review", "Review"),
+                ("activity", "Activity"), ("tools", "Tools"), ("crew", "Crew"), ("devices", "Devices"),
+            ]
+            menu = (
+                '<div class="ux-tabmenu" role="menu" aria-label="Open a tab">'
+                '<div class="ux-tabmenu-h">Open a tab</div>'
+                + "".join(
+                    f'<button type="button" class="ux-tabmi" role="menuitem">{ux_icon(key)}<span>{label}</span></button>'
+                    for key, label in items
+                )
+                + '</div>'
+            )
+        return (
+            '<section class="ux-panelhost" aria-label="Panel">'
+            '<header class="ux-pstrip">'
+            '<div class="ux-ptabs" role="tablist" aria-label="Panel tabs">'
+            f'<button type="button" class="ux-ptab active" role="tab" aria-selected="true">{ux_icon("changes")}<span>Changes</span><span class="ux-ptab-x" aria-hidden="true">×</span></button>'
+            f'<button type="button" class="ux-ptab" role="tab" aria-selected="false" tabindex="-1">{ux_icon("terminal")}<span>Terminal</span></button>'
+            '</div>'
+            f'<a class="ux-padd{" open" if menu_open else ""}" href="#{plus_target}" aria-label="Open a tab" title="Open a tab" aria-haspopup="menu" aria-expanded="{str(menu_open).lower()}">{icon("plus")}</a>'
+            '<span class="grow"></span>'
+            f'<a class="ux-pclose" href="#{close_target}" aria-label="Close side panel" title="Close side panel">×</a>'
+            '</header>'
+            + menu
+            + '<div class="ux-pbody" role="tabpanel" aria-label="Changes">'
+            '<div class="ux-phead"><div><b>2 files changed</b><small>Uncommitted · Atlas</small></div>'
+            '<span class="ux-pdiff"><span class="good">+18</span><span class="bad">−4</span></span></div>'
+            '<div class="ux-pfiles">'
+            f'<a class="ux-pfile" href="#work-diff"><span class="ux-pfile-ico">{ux_icon("files")}</span><span class="ux-pfile-meta"><b>src/settings.ts</b><small>Modified</small></span><span class="ux-pcount"><span class="good">+12</span><span class="bad">−3</span></span></a>'
+            f'<a class="ux-pfile" href="#work-diff"><span class="ux-pfile-ico">{ux_icon("files")}</span><span class="ux-pfile-meta"><b>src/settings.test.ts</b><small>Modified</small></span><span class="ux-pcount"><span class="good">+6</span><span class="bad">−1</span></span></a>'
+            '</div>'
+            '</div></section>'
+        )
+
+    add("Chat", "ux-panel-tabs", "Panel · minimal tabs",
+        "Minimal PanelHost tabs (#3811 follow-up): the focused panel shows only open tabs (Changes active, Terminal) plus +, and the thread header's single panel toggle closes it; all 8 built-in tabs remain available from + (Changes, Terminal, Browser, Review, Activity, Tools, Crew, Devices); no nested tab groups or extra bar rows; the active tab closes back to the next open tab.",
+        calm_sidebar()
+        + f'<div class="workarea">{thread_header("Remember notifications", "Atlas · main", panel_open=True, panel_target="ux-panel-tabs")}{short_thread_body()}{clean_composer()}</div>'
+        + panel_host())
+
+    add("Chat", "ux-panel-tabs-menu", "Panel · Open a tab",
+        "Minimal PanelHost tabs + menu (#3811 follow-up, 8 built-in tabs remain): + opens the Open a tab menu with Changes, Terminal, Browser, Review, Activity, Tools, Crew, and Devices; the strip stays just Changes, Terminal and +; choosing one opens or focuses that tab. Crew appears only while Crew Preview is on; Devices only when the service reports devices.",
+        calm_sidebar()
+        + f'<div class="workarea">{thread_header("Remember notifications", "Atlas · main", panel_open=True, panel_target="ux-panel-tabs-menu")}{short_thread_body()}{clean_composer()}</div>'
+        + panel_host(menu_open=True))
+
+    add("Chat", "ux-panel-tabs-narrow", "Panel · minimal tabs · narrow",
+        "390px narrow PanelHost (#3811 follow-up): the focused panel is a full-width sheet in place of the thread; the strip keeps Changes active, Terminal, +, and Close side panel; all 8 built-in tabs stay reachable from +; Changes summary and file rows stack with change counts at the right and no sideways scroll; closing returns to the thread.",
+        '<div class="workarea" data-width="390">' + panel_host(close_target="ux-thread-inline-receipts-narrow") + '</div>',
+        narrow=True)
 
     # ---------------------------------------------------------------- #3795
     def todo_pill(*, expanded=False, items=None, summary="3 done&ensp;·&ensp;1 active&ensp;·&ensp;6 pending"):

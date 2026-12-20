@@ -1,4 +1,4 @@
-# Orbyn Engineering · Pass 643
+# Orbyn Engineering · Pass 644
 
 Design reference for the rebuilt desktop workspace. These are illustrative states, not a release or verification record. Open [the gallery](../../artifacts/engineer-designs.html), select a frame, and switch Light, Dark or Dim. Replay restarts the active motion example. Reduce motion and the operating system preference both disable movement. Links simulate navigation without sending data or performing operations.
 
@@ -18,6 +18,29 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Separate Crew setup, activity and status hubs | crew-team, crew-setup and inbox |
 | Settings presets and specialist pages | preferences, project-settings and account |
 
+
+## Pass 644 · #3975 narrow #3811 frames, composer + menu, minimal PanelHost tabs and expanded sidebar
+
+Adds **10 new Engineering frames** (**467 Engineering frames** total; all earlier frame IDs stay stable) for the #3811 follow-ups tracked in #3975: narrow/desktop frames for the existing #3811 set, the composer `+` menu, minimal PanelHost tabs with all 8 built-in tabs still reachable, and the teammate-first expanded sidebar list treatment. Light/Dark/Dim and 390 px narrow validation; Orbyn tokens, Geist/JetBrains Mono typography, Orbyn mark and Orbyn Bot Faces are unchanged. No #3976 telemetry-receipt scope is included.
+
+**Decision needed:** approve the composer `+` menu contents/placement (Attach files, Model, Effort, Permissions, Chief of Staff face + Reply scope Team | Solo, Snap Shot, Talk to Chief of Staff, Stashed prompts — secondary actions tucked behind `+` so the pill stays `[+], message, send`), the minimal PanelHost tab strip (only open tabs + `+`; the `Open a tab` menu keeps the 8 built-in tabs Changes, Terminal, Browser, Review, Activity, Tools, Crew and Devices), and the teammate-first expanded sidebar list treatment. **Owner/designer approval is required before app UI code starts.**
+
+**Look at first:** `ux-composer-menu` and `ux-composer-menu-narrow` (all secondary controls and placement), `ux-panel-tabs-menu` (all 8 built-in tabs remain), `ux-sidebar-expanded` (expanded teammate-first list), and the narrow set `ux-sidebar-calm-narrow`, `ux-sidebar-rail-narrow`, `ux-thread-inline-receipts-narrow`, `ux-onboarding-card-narrow`.
+
+| Frame | Change |
+|---|---|
+| `ux-sidebar-calm-narrow` | 390 px narrow expanded sidebar drawer over the thread with scrim; Search + New chat, teammate rows `[Avatar] Name + Timestamp + 1-line preview` (Builder active), quiet Atlas project link, single profile/settings footer; no sideways scroll. |
+| `ux-sidebar-rail-narrow` | 390 px narrow collapsed pure avatar rail (56 px, 40 px controls, recent bot faces, one settings control) beside the thread; clean header, inline receipts and composer; no dense badges. |
+| `ux-thread-inline-receipts-narrow` | 390 px narrow thread: one-icon header with one panel toggle, inline `✓ Tool → outcome` receipts, `Messages from @Builder and @Reviewer` handoff, inline approval and `Created routine` receipts, single composer pill `[+], message, send`; rows wrap without sideways scroll. |
+| `ux-onboarding-card-narrow` | 390 px narrow calm 1-card onboarding: Chief Bot Face + Chief of Staff + 1-line description + Start chat / Create my own; fits the window, no setup walls. |
+| `ux-sidebar-expanded` | Teammate-first expanded sidebar list treatment: 260 px expanded sidebar with `[Avatar] Name + Timestamp + 1-line preview` rows (active Chief of Staff, Builder working face, ellipsized long preview, Researcher), Search + New chat, quiet Atlas project link, single profile/settings footer. |
+| `ux-composer-menu` | Desktop composer `+` menu: opens above the composer anchored to `+`; pill stays `[+], message, send`; rows Attach files · Model (Sonnet 4.6) · Effort (Medium) · Permissions (Supervised) · Chief of Staff face + Reply scope Team \| Solo · Snap Shot · Talk to Chief of Staff (voice) · Stashed prompts (2); current values visible; Escape/outside click closes to `+`. |
+| `ux-composer-menu-narrow` | 390 px narrow `+` menu: same rows, opens upward inside the composer width and stays inside the window; no sideways scroll. |
+| `ux-panel-tabs` | Minimal PanelHost desktop: only open tabs (Changes active, Terminal) + `+`; single thread header toggle closes; no nested tab groups or extra bar rows; active tab close returns to the next open tab. |
+| `ux-panel-tabs-menu` | Minimal PanelHost `Open a tab` menu: all 8 built-in tabs remain — Changes, Terminal, Browser, Review, Activity, Tools, Crew, Devices; Crew only while Crew Preview is on, Devices only when the service reports devices. |
+| `ux-panel-tabs-narrow` | 390 px narrow PanelHost sheet in place of the thread: Changes active, Terminal, `+`, Close side panel; all 8 built-ins reachable from `+`; summary and file rows stack with counts at the right; no sideways scroll. |
+
+**Not claimed / follow-ups:** only #3975 design frames and their generator/CSS/brief/tests. #3976 telemetry receipts are out of scope; no app code, backend behavior, or motion was added. The composer menu values use existing app labels (Sonnet 4.6, Medium, Supervised, Snap Shot, Talk to Chief of Staff, Stashed prompts, Reply scope Team | Solo).
 
 ## UX Consolidation Wave 2 · Minimalist layout, To-do pill, Session panel & Settings sidebar (#3811, #3795, #3796, #3797)
 
@@ -1312,7 +1335,7 @@ Below 320 CSS px at high zoom, let the whole conversation scroll vertically in C
 
 In Reviews, align the empty state and connection notices with the heading, at least 16 px from the list divider. Match this alignment in Issues. On desktop and phone, show “No open pull requests” on an empty Open tab. Reserve “No matching pull requests” for a search or filter. A failed request offers Retry instead.
 
-## Chat · Pass 643
+## Chat · Pass 644
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1343,6 +1366,16 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `ux-sidebar-rail` | [Collapsed avatar rail](../../artifacts/engineer-designs.html#ux-sidebar-rail) | Collapsed pure expressive avatar rail (#3811): expand, new chat, search, pure Orbyn bot face identities, and a single settings icon at the foot with zero dense multi-badge chrome. |
 | `ux-thread-inline-receipts` | [Thread · one-icon header & inline receipts](../../artifacts/engineer-designs.html#ux-thread-inline-receipts) | Calm thread layout (#3811): one-icon header (identity left + single panel toggle right, zero dual Session/Panel buttons), calm inline work receipts (✓ Tool → outcome), cross-bot handoffs (Messages from @Builder and @Reviewer), inline approval and routine creation receipts (Created routine ↻ Morning checks), and a single clean composer pill. |
 | `ux-onboarding-card` | [Onboarding · calm single card](../../artifacts/engineer-designs.html#ux-onboarding-card) | Calm 1-card onboarding (#3811): [Chief Bot Face] + Chief of Staff + 1-line description + Start chat / Create my own. Simple mode first; zero multi-step setup walls or telemetry prose. |
+| `ux-sidebar-calm-narrow` | [Calm sidebar · teammate-first · narrow](../../artifacts/engineer-designs.html#ux-sidebar-calm-narrow) | 390px narrow expanded sidebar (#3811): teammate-first list opens as a 260px drawer over the thread with a scrim; Search + New chat, [Avatar] Name + Timestamp + 1-line preview rows (Builder active), quiet Atlas project link, and a single profile/settings footer stay reachable without sideways scroll. |
+| `ux-sidebar-rail-narrow` | [Collapsed avatar rail · narrow](../../artifacts/engineer-designs.html#ux-sidebar-rail-narrow) | 390px narrow collapsed avatar rail (#3811): the 56px rail keeps 40px expand, new chat, search, recent bot faces, separator and a single settings control while the thread keeps its one-icon header, inline receipts and clean composer; no overflow or dense badges. |
+| `ux-thread-inline-receipts-narrow` | [Thread · one-icon header & inline receipts · narrow](../../artifacts/engineer-designs.html#ux-thread-inline-receipts-narrow) | 390px narrow thread (#3811): one-icon header with only the panel toggle, inline ✓ Tool → outcome receipts, Messages from @Builder and @Reviewer handoff, inline approval and Created routine receipts, and the single composer pill [+], message, send; rows wrap and the composer + menu opens as ux-composer-menu-narrow with no sideways scroll. |
+| `ux-onboarding-card-narrow` | [Onboarding · calm single card · narrow](../../artifacts/engineer-designs.html#ux-onboarding-card-narrow) | 390px narrow calm 1-card onboarding (#3811): Chief Bot Face + Chief of Staff + 1-line description + Start chat / Create my own; the card fits within the narrow window with no sideways scroll and no setup walls or telemetry prose. |
+| `ux-sidebar-expanded` | [Expanded sidebar · teammate-first](../../artifacts/engineer-designs.html#ux-sidebar-expanded) | Teammate-first expanded sidebar list treatment (#3811): the 260px expanded sidebar lists teammates as [Avatar] Name + Timestamp + 1-line preview rows (active Chief of Staff, Builder face working, long Designer preview ellipsized, Researcher), with Search + New chat, quiet Atlas project link, and a single profile/settings footer; follows ux-sidebar-calm and uses ux-sidebar-calm-narrow for the 390px drawer. |
+| `ux-composer-menu` | [Composer · + menu](../../artifacts/engineer-designs.html#ux-composer-menu) | Composer + menu (#3811): + opens a calm popover above the composer anchored to its left edge; the pill stays [+], message, send. Rows cover Attach files, Model (Sonnet 4.6), Effort (Medium), Permissions (Supervised), Chief of Staff face with Reply scope Team | Solo, Snap Shot, Talk to Chief of Staff (voice), and Stashed prompts (2). Each value row shows its current value; Escape or an outside click closes and returns focus to +. |
+| `ux-composer-menu-narrow` | [Composer · + menu · narrow](../../artifacts/engineer-designs.html#ux-composer-menu-narrow) | 390px narrow composer + menu (#3811): the menu opens upward from + inside the composer width, stays within the window, and wraps values without sideways scroll; the pill keeps [+], message, send. Rows: Attach files, Model (Sonnet 4.6), Effort (Medium), Permissions (Supervised), Chief face + Reply scope Team | Solo, Snap Shot, Talk to Chief of Staff, Stashed prompts (2). Escape or an outside click closes and returns focus to +. |
+| `ux-panel-tabs` | [Panel · minimal tabs](../../artifacts/engineer-designs.html#ux-panel-tabs) | Minimal PanelHost tabs (#3811 follow-up): the focused panel shows only open tabs (Changes active, Terminal) plus +, and the thread header's single panel toggle closes it; all 8 built-in tabs remain available from + (Changes, Terminal, Browser, Review, Activity, Tools, Crew, Devices); no nested tab groups or extra bar rows; the active tab closes back to the next open tab. |
+| `ux-panel-tabs-menu` | [Panel · Open a tab](../../artifacts/engineer-designs.html#ux-panel-tabs-menu) | Minimal PanelHost tabs + menu (#3811 follow-up, 8 built-in tabs remain): + opens the Open a tab menu with Changes, Terminal, Browser, Review, Activity, Tools, Crew, and Devices; the strip stays just Changes, Terminal and +; choosing one opens or focuses that tab. Crew appears only while Crew Preview is on; Devices only when the service reports devices. |
+| `ux-panel-tabs-narrow` | [Panel · minimal tabs · narrow](../../artifacts/engineer-designs.html#ux-panel-tabs-narrow) | 390px narrow PanelHost (#3811 follow-up): the focused panel is a full-width sheet in place of the thread; the strip keeps Changes active, Terminal, +, and Close side panel; all 8 built-in tabs stay reachable from +; Changes summary and file rows stack with change counts at the right and no sideways scroll; closing returns to the thread. |
 | `todo-pill-collapsed` | [To-do pill · collapsed](../../artifacts/engineer-designs.html#todo-pill-collapsed) | Unified composer-tucked To-do pill (#3795): symmetrical floating pill above the composer with a single header row ([Checklist] To-dos · 3 done · 1 active · 6 pending · [Chevron]). Zero policy or projection telemetry; works identically across Solo, Chief, and Bot threads. |
 | `todo-pill-expanded` | [To-do pill · expanded](../../artifacts/engineer-designs.html#todo-pill-expanded) | Unified composer-tucked To-do pill expanded (#3795): single-line ellipsized items with 16×16 colored status dots (done/ongoing/idle/failed) and max-height: 180px scroll container. Identical layout across Solo, Chief, and Bot threads; zero policy telemetry. |
 | `todo-pill-narrow` | [To-do pill · 390px narrow](../../artifacts/engineer-designs.html#todo-pill-narrow) | 390px narrow To-do pill (#3795): symmetrical floating pill above the narrow composer with clean single-line header and item ellipsis truncation, 16×16 colored status dots, max-height: 180px, and zero horizontal overflow. |
@@ -1355,7 +1388,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `chat-long-prompts` | [Long chat · prompt navigation](../../artifacts/engineer-designs.html#chat-long-prompts) | The right edge reveals one vertical control for every prompt. Use the arrow keys to move one prompt at a time. |
 | `chat-git-checking` | [Git · checking repository](../../artifacts/engineer-designs.html#chat-git-checking) | The repository picker stays available while Git checks branches and remotes. Wait for a response before enabling actions. |
 
-## Run states · Pass 643
+## Run states · Pass 644
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1372,7 +1405,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-team-offline` | [Project Crew · Offline](../../artifacts/engineer-designs.html#crew-team-offline) | Project Crew → Team tab while the device is offline: reviewed copy keeps “Offline · Reconnect to refresh sessions”, shows last activity from 10:41 and offers no button because sessions refresh when the device reconnects. Role cards use an Offline waiting pill and responsibility text instead of stale Working labels. Last-known faces keep their durable face and settle once, then still; reduced motion keeps them still. Light, Dark and Dim. |
 | `crew-team-disconnected` | [Project Crew · Disconnected](../../artifacts/engineer-designs.html#crew-team-disconnected) | Project Crew → Team tab when the service does not answer: reviewed copy names Disconnected, explains “Can’t reach the Orbyn service”, shows last activity from 10:41 and offers Check again. Offline has no button; unavailable sessions keep Retry. Last-known faces settle once and are never X-eyed; role-card faces stay static; reduced motion keeps them still. Light, Dark and Dim. |
 
-## Panels · Pass 643
+## Panels · Pass 644
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1384,7 +1417,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `panel-closed` | [Files closed](../../artifacts/engineer-designs.html#panel-closed) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
 | `panel-mismatch` | [Pinned preview](../../artifacts/engineer-designs.html#panel-mismatch) | Drag the edge or use arrows and Shift. Double-click to reset. Escape closes and resets maximization. Files reopens with the saved width and draft. |
 
-## Code · Pass 643
+## Code · Pass 644
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1406,7 +1439,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `code-diff-error` | [Source Control](../../artifacts/engineer-designs.html#code-diff-error) | Retain the editor and isolate failures to the active tool. Use distinguishing checkout names. |
 | `code-diff-states` | [Changes](../../artifacts/engineer-designs.html#code-diff-states) | Retain the editor and isolate failures to the active tool. Use distinguishing checkout names. |
 
-## Startup · Pass 643
+## Startup · Pass 644
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1424,7 +1457,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `clone` | [Clone repository](../../artifacts/engineer-designs.html#clone) | Confirm the destination before cloning. Resolve trust separately. |
 | `switch-project` | [Switch projects](../../artifacts/engineer-designs.html#switch-project) | Preserve the active checkout and branch context across switches. |
 
-## Crew · Pass 643
+## Crew · Pass 644
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1452,7 +1485,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-setup-readiness-recheck` | [Team setup · Recheck and recheck error](../../artifacts/engineer-designs.html#crew-setup-readiness-recheck) | Crew setup recheck states: one provider’s Recheck is busy (row kept, one probe in flight); a failed Recheck keeps the last record with the error line and Recheck available again; another row stays unchanged. Success removes the row; a fully ready provider adds no row. Cache and in-flight probe are shared with the picker and Settings. App follow-up: keep the last record and error line instead of returning null on error. |
 | `crew-setup-readiness-narrow` | [Team setup · readiness narrow](../../artifacts/engineer-designs.html#crew-setup-readiness-narrow) | Narrow Team setup: readiness rows stack above the role cards; titles and hints wrap, Recheck stays reachable, and one vertical scroll owner keeps the page and role edits in place. Role cards reuse the narrow Crew setup pattern. Light, Dark and Dim. |
 
-## Settings · Pass 643
+## Settings · Pass 644
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1469,7 +1502,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `settings-sidebar-synced` | [Settings · synced sidebar](../../artifacts/engineer-designs.html#settings-sidebar-synced) | Synced Settings sidebar (#3797): matches Chat sidebar width (260px / var(--sidebar-w)), top padding, 32px row height, and hover tokens; single scroll container with hidden desktop scrollbar; distinct Return to workspace vs History Back label; bottom-right toast clearance above Settings switches. |
 | `settings-sidebar-narrow` | [Settings · 640px narrow](../../artifacts/engineer-designs.html#settings-sidebar-narrow) | 640px responsive Settings variant (#3797): synced 260px Settings sidebar drawer with 32px row height, single scroll container, Return to workspace label, and bottom-right toast clearance above Settings switches. |
 
-## Work · Pass 643
+## Work · Pass 644
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1500,7 +1533,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `inbox-resolved` | [Inbox · resolved](../../artifacts/engineer-designs.html#inbox-resolved) | Refresh a stale request without sending a duplicate answer. Move focus to the next item. |
 | `inbox-narrow` | [Inbox · ready](../../artifacts/engineer-designs.html#inbox-narrow) | Wrap long requests without displacing the action. |
 
-## Specialists · Pass 643
+## Specialists · Pass 644
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1511,7 +1544,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `launcher` | [Search chats](../../artifacts/engineer-designs.html#launcher) | Resume a specific session, open a file or review a pending request without losing context. |
 | `tray` | [Orbyn Engineering](../../artifacts/engineer-designs.html#tray) | Resume a specific session, open a file or review a pending request without losing context. |
 
-## Providers · Pass 643
+## Providers · Pass 644
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1618,7 +1651,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `provider-readiness-shared` | [One readiness record](../../artifacts/engineer-designs.html#provider-readiness-shared) | Settings, Crew setup and the chat picker read the same readiness record per executable, profile, account and host. Every surface shows the same failure, timestamp, capability and next action; one in-flight probe is shared. |
 | `provider-narrow` | [Antigravity · Narrow](../../artifacts/engineer-designs.html#provider-narrow) | Narrow layout keeps the first failing step, the required action and role capabilities reachable. Tabs scroll in one row; readiness steps and facts stack; nothing clips or scrolls sideways. |
 
-## Usage · Pass 643
+## Usage · Pass 644
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1641,7 +1674,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `usage-accounts-narrow` | [Usage · Accounts · Narrow](../../artifacts/engineer-designs.html#usage-accounts-narrow) | Narrow Accounts section: same heading/sub/summary/family rows and empty engine state with W3 exact rich fixture values (Claude 1,750,000 · 5 accounts: claude-work, claude-personal, claude-legacy, claude-bonus, hidden claude-dormant; Codex 2,300,000 · 2 accounts: codex, linux-ws; OpenCode 0 accounts); per-account cards stack the same copy (alias + {engine} account; processed total + Input/Output/reasoning/unknown; N read + hit % + write only >0; Estimated/Reported per currency; Unpriced/Unavailable/$0.00 honesty; models count + first 3 + +N more or Unavailable/no model attribution; Coverage/Engine notes/No caveat), 4-of-5 fold + Show all 5 accounts. **App narrow currently uses the existing .usage-table horizontal scroll + wrapped .usage-data-table cells (W3 known gap 7); this stacked card layout is the design proposal for a follow-up CSS change — align to W3/QA capture or keep as proposal per lead.** No sideways page scroll; no tab change. |
 | `chat-context-usage` | [Session stats and context meter](../../artifacts/engineer-designs.html#chat-context-usage) | One compact Context 34% meter trigger with ring sits in the composer toolbar and opens the #context-usage-pop popover above it, with no duplicate strip or Usage link above the composer. The popover separates Context window (43,520 of 128,000 tokens, current prompt and conversation, not spend, 34%, and secondary Compact conversation button) from Session usage (8,049,685 tokens, cache hit, speed, turns and steps across all model calls; missing data stays Unknown, never 0), with one Open Usage link in the footer. |
 
-## Crew session · Pass 643
+## Crew session · Pass 644
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1766,7 +1799,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `session-solo-clean` | [Session panel · Solo clean](../../artifacts/engineer-designs.html#session-solo-clean) | Simplified Solo Session panel (#3796): shows plan steps inline with Edit (no modal bounce), changed files, and a single collapsed Details disclosure. Zero 5× Unknown stats wall and zero empty Crew placeholders. |
 | `session-team-clean` | [Session panel · Team clean](../../artifacts/engineer-designs.html#session-team-clean) | Simplified Team Session panel (#3796): 3 calm sections (Workers with click-to-expand disclosure + reachable Continue, Shared tasks, Deliverables) plus a single collapsed Details disclosure. Zero internal jargon or duplicated metrics. |
 
-## Plugins · Pass 643
+## Plugins · Pass 644
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1798,7 +1831,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `plugins-detail-error` | [Plugins · detail error](../../artifacts/engineer-designs.html#plugins-detail-error) | Round-25 Pass 634 aligned to W11 scenario plugins-overview-error (GET /api/plugins → 500 {code:"plugins_unavailable", message:"Couldn't load plugins. The plugin service did not answer."}): plugin detail route when the overview read failed — Snap Shot fallback title/description with role=alert data-plugins-error="detail" StoreErrorBanner exact service message + Retry; toggle disabled (aria-disabled=true; no saved metadata/toggle state claimed); Snap Shot keeps the desktop-required banner; sem/browser/devices keep their local read errors; unknown id still routes to the not-found state; Retry re-reads overview only, never enables/installs; no new plugins-overview-error frame id; W11 landing hooks/captures pending; no saved metadata/toggle state claimed; Snap Shot keeps the desktop-required banner; sem/browser/devices keep their local read errors; unknown id still routes to the not-found state; Retry re-reads overview only, never enables/installs. Light/Dark/Dim; capture pending. |
 | `plugins-detail-error-narrow` | [Plugins · detail error · narrow](../../artifacts/engineer-designs.html#plugins-detail-error-narrow) | Pass 636 Round-27 narrow coverage: Snap Shot detail error at 420 px. Same landed copy/hooks as plugins-detail-error (W11 PR #3566/app main afeec6970; scenario plugins-overview-error): PluginDetailChrome title Snap Shot; banner role=alert data-plugins-error=detail with exact message Couldn't load plugins. The plugin service did not answer. + Retry; enable toggle disabled (Enable Snap Shot); Snap Shot desktop note still shows; no not-found. Narrow shows banner/Retry, desktop note and disabled toggle wrapping without sideways scroll; no new copy/hooks; coverage frame for prior-gap narrow. Light/Dark/Dim; 0 overflow. |
 
-## Bot motion · Pass 643
+## Bot motion · Pass 644
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1812,7 +1845,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `bot-motion-controls` | [Bot face animations](../../artifacts/engineer-designs.html#bot-motion-controls) | Subtle, Expressive and Off; reduced motion wins. Identities, faces, colours, halos and personalities are preserved; Pass 619 reconciles expressive halo, the waiting durable pose, the failure static alternative and reading lean. Twenty faces under synthetic load, static small icons, and validation checks for load, layout shift and hidden work. |
 | `bot-motion-spec` | [Bot motion specification](../../artifacts/engineer-designs.html#bot-motion-spec) | Complete motion spec: triggers, timings, easing, bounds, guards, dedupe by event and attempt, reduced-motion alternatives and the mapping from the current app reactions. Pass 619 reconciles reading, expressive halo, waiting, failure, handoff direction and Team-tab connection states. |
 
-## Futures · Pass 643
+## Futures · Pass 644
 
 | Frame | View | Interaction |
 |---|---|---|
@@ -1830,7 +1863,7 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `crew-futures-review` | [Review an experiment](../../artifacts/engineer-designs.html#crew-futures-review) | Compare consequences from the current plan. A preview never edits project files. |
 | `crew-futures-narrow` | [Narrow decision](../../artifacts/engineer-designs.html#crew-futures-narrow) | Compare consequences from the current plan. A preview never edits project files. |
 
-## Desktop quality · Pass 643
+## Desktop quality · Pass 644
 
 | Frame | View | Interaction |
 |---|---|---|
