@@ -470,6 +470,8 @@ crew-futures-conflict
 crew-futures-stress
 crew-futures-review
 crew-futures-narrow
+crew-decision-callout
+crew-decision-callout-narrow
 inbox-source
 crew-setup-narrow
 crew-evidence-missing

@@ -3154,6 +3154,60 @@ main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}main>secti
   .app .crew-page-row > div{flex-basis:100%}
   .app .crew-page-row button{justify-content:center}
 }
+/* Pass 644 · Inline Team thread callout for stale Living Decisions (#3939). */
+.app .dc-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 14px 0;
+  padding: 11px 12px;
+  border: 1px solid var(--wait);
+  border-radius: 12px;
+  background: var(--side);
+  font-size: 13px;
+  line-height: 1.45;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.app .dc-callout .dc-mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  margin-top: 1px;
+  border: 1px solid var(--line);
+  background: var(--raise);
+  color: var(--wait);
+}
+.app .dc-callout .dc-mark svg { width: 13px; height: 13px; display: block; }
+.app .dc-callout .dc-body { flex: 1; min-width: 0; }
+.app .dc-callout .dc-body b { display: block; font-size: 13px; font-weight: 600; color: var(--ink); }
+.app .dc-callout .dc-body p { margin: 3px 0 0; color: var(--ink); }
+.app .dc-callout .dc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 9px; }
+.app .dc-callout .dc-act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--main);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  white-space: normal;
+}
+.app .dc-callout .dc-act:hover { background: var(--sel); }
+.app .dc-callout .dc-act.dc-revise { border-color: var(--wait); color: var(--wait); }
+@container(max-width:520px) {
+  .app .dc-callout { gap: 8px; padding: 10px 11px; }
+  .app .dc-callout .dc-act { flex: 1 1 auto; }
+}
 
 /* Pass 619 · Bot reactions: transform and opacity only, inside fixed face slots. */
 .app .face .eyes{transform-box:fill-box;transform-origin:center}

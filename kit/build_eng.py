@@ -9,6 +9,7 @@ from engineering.crew_session import crew_session_frames
 from engineering.readiness import readiness_frames
 from engineering.simplification import simplification_frames
 from engineering.receipts import receipts_frames
+from engineering.decisions import decision_callout_frames
 from engineering.navigation import navigation_frames
 from engineering.providers import provider_frames
 from engineering.usage import usage_frames
@@ -909,6 +910,7 @@ def screens():
     simplification_frames(add=add, link=link, glyph=glyph, face=face, line=line, controls=controls, icon=icon)
     receipts_frames(add=add, link=link, glyph=glyph, face=face, line=line, controls=controls, icon=icon)
     futures(view)
+    decision_callout_frames(add=add, face=face, glyph=glyph, icon=icon)
 
 
 def futures(view):
@@ -943,7 +945,7 @@ def styles():
     css = ((SOURCE / "gallery.css").read_text() + (SOURCE / "quality.css").read_text() + (SOURCE / "crew.css").read_text()
            + (SOURCE / "readiness.css").read_text() + (SOURCE / "simplification.css").read_text()
            + (SOURCE / "receipts.css").read_text() + (SOURCE / "org_billing.css").read_text()
-           + (SOURCE / "navigation.css").read_text() + MOTION_CSS)
+           + (SOURCE / "navigation.css").read_text() + (SOURCE / "decisions.css").read_text() + MOTION_CSS)
     layout = TOKENS["layout"]
     motion = TOKENS["motion"]["engineering"]
     values = {name:str(layout[key]) + "px" for name,key in [

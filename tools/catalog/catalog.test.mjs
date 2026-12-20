@@ -3685,3 +3685,52 @@ test("Crew Settings entry rows and Sidebar Work frames (#3918) cover active subp
   assert.match(brief, /current Skills library/);
   assert.match(brief, /current Memory list/);
 });
+
+test("Inline Team thread stale-decision callout frames (#3939) stay inline with exact Futures copy", () => {
+  const newIds = ["crew-decision-callout", "crew-decision-callout-narrow"];
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  assert.ok(ids.length >= 488);
+  for (const id of newIds) {
+    assert.ok(ids.includes(id), "id: " + id);
+    assert.ok(frames.has(id), "frame: " + id);
+    const frame = frames.get(id);
+    assert.ok(frame.includes('data-th="light"'), id + " themed");
+    assert.ok(!/\/Users\/|\/home\/|C:\\\\|anhdang/.test(frame), id + " no private paths");
+    assert.ok(!frame.includes('aria-modal="true"'), id + " not a modal");
+    assert.match(frame, /class="dc-callout" role="status" data-decision-callout="stale"/);
+    assert.ok(frame.includes("An earlier decision may be affected"), id + " title");
+    assert.ok(frame.includes("The restart check passed on the previous revision. The new format has not been checked."), id + " stale sentence");
+    assert.match(frame, /<a class="dc-act" data-decision-action="view" href="#crew-futures-recorded">View original decision<\/a>/);
+    assert.match(frame, /<a class="dc-act dc-revise" data-decision-action="revise" href="#crew-futures-setup">Revise rule<\/a>/);
+    assert.ok(frame.includes('aria-label="Message Chief of Staff"'), id + " composer");
+    assert.ok(frame.includes("Atlas · Team"), id + " Team thread label");
+    assert.match(frame, /class="dc-callout"[\s\S]*class="ux-receipts"[\s\S]*class="reply"/);
+  }
+  const desktop = frames.get("crew-decision-callout");
+  assert.match(desktop, /class="app" data-th="light"/);
+  assert.ok(desktop.includes('class="ux-sidebar"'));
+  assert.ok(desktop.includes("Messages from <b>@Builder</b> and <b>@Reviewer</b>"));
+  const narrow = frames.get("crew-decision-callout-narrow");
+  assert.match(narrow, /class="app narrow"/);
+  assert.ok(narrow.includes('data-width="390"'));
+  assert.ok(!narrow.includes('class="ux-sidebar"'));
+  const crewGallery = readDesign("artifacts/crew-designs.html");
+  const engGallery = readDesign("artifacts/engineer-designs.html");
+  for (const id of newIds) {
+    assert.ok(crewGallery.includes('id="' + id + '"'), "crew gallery: " + id);
+    assert.ok(engGallery.includes('id="' + id + '"'), "engineering gallery: " + id);
+  }
+  const css = readDesign("kit/engineering/decisions.css");
+  for (const sel of [".app .dc-callout", ".app .dc-callout .dc-mark", ".app .dc-callout .dc-actions", ".app .dc-callout .dc-act", "var(--wait)", "@container(max-width:520px)"]) {
+    assert.ok(css.includes(sel), "decisions css: " + sel);
+  }
+  const generator = readDesign("kit/build_eng.py");
+  assert.ok(generator.includes("from engineering.decisions import decision_callout_frames"));
+  assert.ok(generator.includes('(SOURCE / "decisions.css").read_text()'));
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /## Inline Team thread stale-decision callout \(#3939\)/);
+  assert.match(brief, /2 new Engineering frames/);
+  assert.match(brief, /488 Engineering frames/);
+  for (const id of newIds) assert.ok(brief.includes("engineer-designs.html#" + id + ")"), "brief link: " + id);
+  assert.match(brief, /\| \`crew-decision-callout\` \| \[Stale decision callout\]\(..\/..\/artifacts\/engineer-designs\.html#crew-decision-callout\) \|/);
+});
