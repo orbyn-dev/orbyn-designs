@@ -118,6 +118,10 @@ crew-settings-execution-narrow
 crew-setup-readiness
 crew-setup-readiness-recheck
 crew-setup-readiness-narrow
+crew-activity-receipts
+crew-activity-receipts-states
+crew-activity-receipts-narrow
+crew-record-destinations
 chief-settings
 preferences
 preferences-chat

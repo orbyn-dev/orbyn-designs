@@ -8,6 +8,7 @@ from engineering.motion import MOTION_CSS, bot_motion_frames
 from engineering.crew_session import crew_session_frames
 from engineering.readiness import readiness_frames
 from engineering.simplification import simplification_frames
+from engineering.receipts import receipts_frames
 from engineering.providers import provider_frames
 from engineering.usage import usage_frames
 from engineering.triage import triage
@@ -900,6 +901,7 @@ def screens():
     readiness_frames(add=add, link=link, glyph=glyph, face=face, line=line, box=box, controls=controls,
                      chat=chat, chat_nav=chat_nav, icon=icon)
     simplification_frames(add=add, link=link, glyph=glyph, face=face, line=line, controls=controls, icon=icon)
+    receipts_frames(add=add, link=link, glyph=glyph, face=face, line=line, controls=controls, icon=icon)
     futures(view)
 
 
@@ -933,7 +935,8 @@ def futures(view):
 
 def styles():
     css = ((SOURCE / "gallery.css").read_text() + (SOURCE / "quality.css").read_text() + (SOURCE / "crew.css").read_text()
-           + (SOURCE / "readiness.css").read_text() + (SOURCE / "simplification.css").read_text() + MOTION_CSS)
+           + (SOURCE / "readiness.css").read_text() + (SOURCE / "simplification.css").read_text()
+           + (SOURCE / "receipts.css").read_text() + MOTION_CSS)
     layout = TOKENS["layout"]
     motion = TOKENS["motion"]["engineering"]
     values = {name:str(layout[key]) + "px" for name,key in [
