@@ -395,7 +395,7 @@ test("Engineering gallery, navigation, brief and focused views use one current i
   for (const artifact of ["engineer-designs-2", "engineering-phase-0", "crew-motion", "crew-designs"]) {
     const { sections } = extractSectionsWithBounds(readDesign("artifacts/" + artifact + ".html"));
     assert.ok(sections.length);
-    for (const { id, html } of sections) { const normalized = artifact === "crew-motion" ? html.replace("<p>Pass 642 · ", "<p>Pass 643 · ") : html; assert.equal(normalized, frames.get(id), artifact + "/" + id); }
+    for (const { id, html } of sections) { const normalized = artifact === "crew-motion" ? html.replace("<p>Pass 642 · ", "<p>Pass 644 · ") : html; assert.equal(normalized, frames.get(id), artifact + "/" + id); }
   }
   assert.ok(engineering.includes(".app :is(input,textarea)::placeholder{color:var(--sub);opacity:1}"));
   assert.ok(engineering.includes(readDesign("assets/engineering-logo/symbol-24.svg").trim()));
@@ -2818,7 +2818,7 @@ test("Pass 641 adds Crew execution policy, Chief wake ceiling, legacy and unknow
   assert.ok(css.includes("@container(max-width:520px)"));
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (641|642|643)$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (641|642|643|644)$/m);
   assert.match(brief, /^## Pass 641 · Round-33 Crew execution policy and wake ceiling settings$/m);
   assert.match(brief, /6 new frames; 2 existing frames updated; earlier ids stay stable\. 446 Engineering frames/);
   assert.match(brief, /63 pass \/ 0 fail/);
@@ -2845,7 +2845,7 @@ test("Pass 640 aligns Repair provider header Recheck from Round-33 web-preview c
   const upd = frames.get("update-unavailable");
   for (const t of ["Updates aren't set up for this build.","This build has no update channel.","0.1.0 · not checked yet","Check for updates",'data-update-state="unavailable"','data-update-note="no-channel"','data-update-track="unavailable"',"On; with no update channel no check runs and no update is offered."]) assert.ok(upd.includes(t), "update: " + t);
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (641|642|643)$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (641|642|643|644)$/m);
   assert.match(brief, /^## Pass 640 · Round-33 UI click-through alignment/m);
   assert.match(brief, /423 Engineering frames/);
   assert.match(brief, /4 existing frames/);
@@ -2930,13 +2930,13 @@ test("Pass 642 adds Crew run status, precise stop reasons, finite/continuous and
   for (const c of [".app .run-state-card",".app .run-stop-dialog",".app .todo-policy",".app .worker-policy"]) assert.ok(css.includes(c), c);
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass (642|643)$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (642|643|644)$/m);
   assert.match(brief, /^## Pass 642 · Round-35 Crew run status, precise stop reasons and fail-safe states$/m);
   assert.match(brief, /6 new frames; 11 existing frames updated; earlier ids stay stable\. 435 Engineering frames/);
   assert.match(brief, /61 pass \/ 0 fail/);
   assert.match(brief, /^## Pass 641 · Round-33 Crew execution policy and wake ceiling settings/m);
   assert.match(brief, /^## Pass 640 · Round-33 UI click-through alignment/m);
-  assert.doesNotMatch(brief, /Pass 644/);
+  assert.doesNotMatch(brief, /Pass 645/);
   assert.match(brief, /Pass 643/);
   assert.match(brief, /captions stay \*\*Pass 642\*\*/);
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
@@ -3012,14 +3012,14 @@ test("Pass 643 adds Crew goal activity and proof detail frames with explicit fre
   for (const c of [".app .goal-activity",".app .goal-grid",".app .proof-card",".app .proof-row"]) assert.ok(css.includes(c), c);
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
-  assert.match(brief, /^# Orbyn Engineering · Pass 643$/m);
+  assert.match(brief, /^# Orbyn Engineering · Pass (643|644)$/m);
   assert.match(brief, /^## Pass 643 · Round-36 Crew goal activity and proof detail$/m);
   assert.match(brief, /9 new frames \(7 prior ids \+ 2 added goal-paused frames\); 2 existing frames updated; earlier ids stay stable\. 444 Engineering frames/);
   assert.match(brief, /62 pass \/ 0 fail/);
   assert.match(brief, /^## Pass 642 · Round-35 Crew run status, precise stop reasons and fail-safe states/m);
   assert.match(brief, /^## Pass 641 · Round-33 Crew execution policy and wake ceiling settings/m);
   assert.match(brief, /^## Pass 640 · Round-33 UI click-through alignment/m);
-  assert.doesNotMatch(brief, /Pass 644/);
+  assert.doesNotMatch(brief, /Pass 645/);
   assert.match(brief, /captions stay \*\*Pass 642\*\*/);
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
   assert.ok(ids.length >= 444);
@@ -3061,7 +3061,7 @@ test("Wave 2 UX consolidation frames (#3811, #3795, #3796, #3797) keep Orbyn tok
     "settings-sidebar-narrow",
   ];
   const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
-  assert.equal(ids.length, 457);
+  assert.equal(ids.length, 467);
   for (const id of wave2Ids) {
     assert.ok(ids.includes(id), "id: " + id);
     assert.ok(frames.has(id), "frame: " + id);
@@ -3145,4 +3145,104 @@ test("Wave 2 UX consolidation frames (#3811, #3795, #3796, #3797) keep Orbyn tok
   for (const sel of [".app .ux-sidebar", ".app .ux-todo-pill", ".app .ux-todo-list", "max-height: 180px", ".app .ux-settings-aside", "min-height: 32px", "scrollbar-width: none", "@container(max-width:860px)", "background: #0005"]) {
     assert.ok(css.includes(sel), "css: " + sel);
   }
+});
+
+test("Pass 644 #3975 follow-ups add narrow #3811 frames, composer + menu, minimal PanelHost tabs and expanded sidebar", () => {
+  const followIds = [
+    "ux-sidebar-calm-narrow",
+    "ux-sidebar-rail-narrow",
+    "ux-thread-inline-receipts-narrow",
+    "ux-onboarding-card-narrow",
+    "ux-sidebar-expanded",
+    "ux-composer-menu",
+    "ux-composer-menu-narrow",
+    "ux-panel-tabs",
+    "ux-panel-tabs-menu",
+    "ux-panel-tabs-narrow",
+  ];
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  assert.equal(ids.length, 467);
+  for (const id of followIds) {
+    assert.ok(ids.includes(id), "id: " + id);
+    assert.ok(frames.has(id), "frame: " + id);
+    const frame = frames.get(id);
+    assert.ok(!/\/(Users|home)\//.test(frame) && !frame.includes("C:\\"), id + " no private paths");
+    assert.ok(frame.includes('data-th="light"'), id + " themed");
+  }
+
+  // Narrow #3811 frames
+  const calmNarrow = frames.get("ux-sidebar-calm-narrow");
+  assert.match(calmNarrow, /class="app narrow"/);
+  assert.ok(calmNarrow.includes('data-width="390"'));
+  assert.ok(calmNarrow.includes("ux-sidebar is-drawer"));
+  assert.ok(calmNarrow.includes("ux-scrim"));
+  for (const t of ["Search", "Builder", "Reviewer", "QA", "Designer", "Personal · Atlas", "Settings", "ux-sb-row active"]) {
+    assert.ok(calmNarrow.includes(t), "ux-sidebar-calm-narrow: " + t);
+  }
+  const railNarrow = frames.get("ux-sidebar-rail-narrow");
+  assert.match(railNarrow, /class="app narrow"/);
+  assert.ok(railNarrow.includes('data-width="390"'));
+  assert.ok(railNarrow.includes("ux-rail") && railNarrow.includes("Expand sidebar"));
+  assert.ok(railNarrow.includes('href="#ux-sidebar-calm-narrow"'));
+
+  const threadNarrow = frames.get("ux-thread-inline-receipts-narrow");
+  assert.match(threadNarrow, /class="app narrow"/);
+  assert.ok(threadNarrow.includes('data-width="390"'));
+  for (const t of ["ux-thread-head", "ux-receipt", "Messages from <b>@Builder</b> and <b>@Reviewer</b>", "Created routine", "Morning checks", "ux-composer-pill"]) {
+    assert.ok(threadNarrow.includes(t), "ux-thread-inline-receipts-narrow: " + t);
+  }
+  assert.equal((threadNarrow.match(/class="ux-panel-toggle"/g) ?? []).length, 1);
+
+  const onboardNarrow = frames.get("ux-onboarding-card-narrow");
+  assert.match(onboardNarrow, /class="app narrow"/);
+  assert.ok(onboardNarrow.includes('data-width="390"'));
+  for (const t of ["ux-onboard-card", "Chief of Staff", "Start chat", "Create my own"]) {
+    assert.ok(onboardNarrow.includes(t), "ux-onboarding-card-narrow: " + t);
+  }
+
+  // Teammate-first expanded sidebar list treatment
+  const expanded = frames.get("ux-sidebar-expanded");
+  for (const t of ["ux-sidebar", "Teammates", "class=\"ux-sb-row active\" href=\"#ux-sidebar-expanded\" aria-current=\"page\"", "Chief of Staff", "Builder", "face working", "Reviewer", "QA", "Designer", "Researcher", "Personal · Atlas", "Settings"]) {
+    assert.ok(expanded.includes(t), "ux-sidebar-expanded: " + t);
+  }
+
+  // Composer + menu (desktop and narrow)
+  for (const id of ["ux-composer-menu", "ux-composer-menu-narrow"]) {
+    const menu = frames.get(id);
+    for (const t of ["ux-plus-menu", 'aria-label="Composer actions"', 'aria-expanded="true"', "Attach files", "Model", "Sonnet 4.6", "Effort", "Medium", "Permissions", "Supervised", "Chief of Staff", "Reply scope", "Team", "Solo", "Snap Shot", "Talk to Chief of Staff", "Stashed prompts", "ux-composer-pill"]) {
+      assert.ok(menu.includes(t), id + ": " + t);
+    }
+    assert.equal((menu.match(/class="ux-plus-menu"/g) ?? []).length, 1);
+  }
+  assert.match(frames.get("ux-composer-menu-narrow"), /class="app narrow"/);
+  assert.ok(frames.get("ux-composer-menu-narrow").includes('data-width="390"'));
+
+  // Minimal PanelHost tabs
+  for (const id of ["ux-panel-tabs", "ux-panel-tabs-menu", "ux-panel-tabs-narrow"]) {
+    const panel = frames.get(id);
+    for (const t of ["ux-panelhost", 'role="tablist"', 'aria-label="Panel tabs"', "Changes", "Terminal", 'aria-label="Open a tab"', 'aria-label="Close side panel"', "2 files changed", "src/settings.ts", "src/settings.test.ts"]) {
+      assert.ok(panel.includes(t), id + ": " + t);
+    }
+  }
+  const panelMenu = frames.get("ux-panel-tabs-menu");
+  assert.ok(panelMenu.includes("ux-tabmenu"));
+  assert.ok(panelMenu.includes('aria-expanded="true"'));
+  for (const t of ["Changes", "Terminal", "Browser", "Review", "Activity", "Tools", "Crew", "Devices"]) {
+    assert.ok(panelMenu.includes(">" + t + "</span>"), "ux-panel-tabs-menu: " + t);
+  }
+  const panelNarrow = frames.get("ux-panel-tabs-narrow");
+  assert.match(panelNarrow, /class="app narrow"/);
+  assert.ok(panelNarrow.includes('data-width="390"'));
+  assert.ok(!panelNarrow.includes("ux-sidebar"));
+
+  const css = readDesign("kit/engineering/simplification.css");
+  for (const sel of [".app .ux-plus-menu", ".app .ux-pm-item", ".app .ux-pm-chief", ".app .ux-mode-toggle", ".app .ux-panelhost", ".app .ux-pstrip", ".app .ux-ptab", ".app .ux-tabmenu", ".app .ux-sidebar.is-drawer", ".app .ux-scrim"]) {
+    assert.ok(css.includes(sel), "css: " + sel);
+  }
+
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /^# Orbyn Engineering · Pass 644$/m);
+  assert.match(brief, /^## Pass 644 · #3975 narrow #3811 frames, composer \+ menu, minimal PanelHost tabs and expanded sidebar$/m);
+  assert.match(brief, /10 new Engineering frames\*\* \(\*\*467 Engineering frames/);
+  for (const id of followIds) assert.ok(brief.includes("engineer-designs.html#" + id + ")"), "brief link: " + id);
 });

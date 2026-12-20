@@ -1,4 +1,4 @@
-# Orbyn Engineering · Pass 643
+# Orbyn Engineering · Pass 644
 
 Design reference for the rebuilt desktop workspace. These are illustrative states, not a release or verification record. Open [the gallery](../../artifacts/engineer-designs.html), select a frame, and switch Light, Dark or Dim. Replay restarts the active motion example. Reduce motion and the operating system preference both disable movement. Links simulate navigation without sending data or performing operations.
 
@@ -18,6 +18,29 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Separate Crew setup, activity and status hubs | crew-team, crew-setup and inbox |
 | Settings presets and specialist pages | preferences, project-settings and account |
 
+
+## Pass 644 · #3975 narrow #3811 frames, composer + menu, minimal PanelHost tabs and expanded sidebar
+
+Adds **10 new Engineering frames** (**467 Engineering frames** total; all earlier frame IDs stay stable) for the #3811 follow-ups tracked in #3975: narrow/desktop frames for the existing #3811 set, the composer `+` menu, minimal PanelHost tabs with all 8 built-in tabs still reachable, and the teammate-first expanded sidebar list treatment. Light/Dark/Dim and 390 px narrow validation; Orbyn tokens, Geist/JetBrains Mono typography, Orbyn mark and Orbyn Bot Faces are unchanged. No #3976 telemetry-receipt scope is included.
+
+**Decision needed:** approve the composer `+` menu contents/placement (Attach files, Model, Effort, Permissions, Chief of Staff face + Reply scope Team | Solo, Snap Shot, Talk to Chief of Staff, Stashed prompts — secondary actions tucked behind `+` so the pill stays `[+], message, send`), the minimal PanelHost tab strip (only open tabs + `+`; the `Open a tab` menu keeps the 8 built-in tabs Changes, Terminal, Browser, Review, Activity, Tools, Crew and Devices), and the teammate-first expanded sidebar list treatment. **Owner/designer approval is required before app UI code starts.**
+
+**Look at first:** `ux-composer-menu` and `ux-composer-menu-narrow` (all secondary controls and placement), `ux-panel-tabs-menu` (all 8 built-in tabs remain), `ux-sidebar-expanded` (expanded teammate-first list), and the narrow set `ux-sidebar-calm-narrow`, `ux-sidebar-rail-narrow`, `ux-thread-inline-receipts-narrow`, `ux-onboarding-card-narrow`.
+
+| Frame | Change |
+|---|---|
+| `ux-sidebar-calm-narrow` | 390 px narrow expanded sidebar drawer over the thread with scrim; Search + New chat, teammate rows `[Avatar] Name + Timestamp + 1-line preview` (Builder active), quiet Atlas project link, single profile/settings footer; no sideways scroll. |
+| `ux-sidebar-rail-narrow` | 390 px narrow collapsed pure avatar rail (56 px, 40 px controls, recent bot faces, one settings control) beside the thread; clean header, inline receipts and composer; no dense badges. |
+| `ux-thread-inline-receipts-narrow` | 390 px narrow thread: one-icon header with one panel toggle, inline `✓ Tool → outcome` receipts, `Messages from @Builder and @Reviewer` handoff, inline approval and `Created routine` receipts, single composer pill `[+], message, send`; rows wrap without sideways scroll. |
+| `ux-onboarding-card-narrow` | 390 px narrow calm 1-card onboarding: Chief Bot Face + Chief of Staff + 1-line description + Start chat / Create my own; fits the window, no setup walls. |
+| `ux-sidebar-expanded` | Teammate-first expanded sidebar list treatment: 260 px expanded sidebar with `[Avatar] Name + Timestamp + 1-line preview` rows (active Chief of Staff, Builder working face, ellipsized long preview, Researcher), Search + New chat, quiet Atlas project link, single profile/settings footer. |
+| `ux-composer-menu` | Desktop composer `+` menu: opens above the composer anchored to `+`; pill stays `[+], message, send`; rows Attach files · Model (Sonnet 4.6) · Effort (Medium) · Permissions (Supervised) · Chief of Staff face + Reply scope Team \| Solo · Snap Shot · Talk to Chief of Staff (voice) · Stashed prompts (2); current values visible; Escape/outside click closes to `+`. |
+| `ux-composer-menu-narrow` | 390 px narrow `+` menu: same rows, opens upward inside the composer width and stays inside the window; no sideways scroll. |
+| `ux-panel-tabs` | Minimal PanelHost desktop: only open tabs (Changes active, Terminal) + `+`; single thread header toggle closes; no nested tab groups or extra bar rows; active tab close returns to the next open tab. |
+| `ux-panel-tabs-menu` | Minimal PanelHost `Open a tab` menu: all 8 built-in tabs remain — Changes, Terminal, Browser, Review, Activity, Tools, Crew, Devices; Crew only while Crew Preview is on, Devices only when the service reports devices. |
+| `ux-panel-tabs-narrow` | 390 px narrow PanelHost sheet in place of the thread: Changes active, Terminal, `+`, Close side panel; all 8 built-ins reachable from `+`; summary and file rows stack with counts at the right; no sideways scroll. |
+
+**Not claimed / follow-ups:** only #3975 design frames and their generator/CSS/brief/tests. #3976 telemetry receipts are out of scope; no app code, backend behavior, or motion was added. The composer menu values use existing app labels (Sonnet 4.6, Medium, Supervised, Snap Shot, Talk to Chief of Staff, Stashed prompts, Reply scope Team | Solo).
 
 ## UX Consolidation Wave 2 · Minimalist layout, To-do pill, Session panel & Settings sidebar (#3811, #3795, #3796, #3797)
 
