@@ -3333,7 +3333,7 @@ test("Inline project-record receipts and destination specs replace ActivityRecor
   assert.ok(brief.includes("engineer-designs.html#crew-record-destinations)"));
 });
 
-+test("Org Billing Connect, Disconnect and reconciliation frames (#3917) keep Light/Dark/Dim, narrow and fictional fixtures", () => {
+test("Org Billing Connect, Disconnect and reconciliation frames (#3917) keep Light/Dark/Dim, narrow and fictional fixtures", () => {
   const orgIds = [
     "usage-org-billing",
     "usage-org-billing-connect",
@@ -3500,9 +3500,13 @@ test("Inline project-record receipts and destination specs replace ActivityRecor
     assert.ok(discNarrow.includes(t), "usage-org-billing-narrow: " + t);
   }
   const disNarrow = frames.get("usage-org-billing-disconnect-narrow");
-  for (const t of ['class="app narrow"', "data-org-disconnect-dialog", "You can reconnect at any time with a new Admin API key.", 'class="danger">Disconnect</button>']) {
+  for (const t of ['class="app narrow"', "data-org-disconnect-dialog", "You can reconnect at any time with a new Admin API key.", 'class="danger">Disconnect</button>', 'class="data-table org-billing-table"']) {
     assert.ok(disNarrow.includes(t), "usage-org-billing-disconnect-narrow: " + t);
   }
+  for (const narrow of [recNarrow, disNarrow]) {
+    assert.ok(narrow.includes('class="data-table org-billing-table"'), "narrow connected table uses org-billing-table");
+  }
+  assert.ok(rec.includes('class="data-table org-billing-table"'), "connected table uses org-billing-table");
 
   const css = readDesign("kit/engineering/org_billing.css");
   for (const sel of [
@@ -3512,13 +3516,18 @@ test("Inline project-record receipts and destination specs replace ActivityRecor
     ".app .org-advanced",
     ".app .org-day-card",
     "@container(max-width:520px)",
+    ".app .org-billing-table td:first-child{min-width:92px}",
     '.app[data-th="dark"] .org-dialog button.danger',
     "color:var(--main)",
   ]) assert.ok(css.includes(sel), "css: " + sel);
 
   const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  const heading = "## Organization billing · Connect, Disconnect & reconciliation (#3917)";
+  assert.ok(brief.split("\n").includes(heading), "brief: heading at line start");
+  assert.ok(readDesign("kit/engineering/brief.md").split("\n").includes(heading), "source brief: heading at line start");
+  assert.ok(!brief.includes("+## Organization billing"), "brief: no stray plus heading");
   for (const t of [
-    "## Organization billing · Connect, Disconnect & reconciliation (#3917)",
+    heading,
     "**465 Engineering frames**",
     "GET /api/usage/billing/org",
     "PUT /api/usage/billing/org/{provider}",
@@ -3528,5 +3537,26 @@ test("Inline project-record receipts and destination specs replace ActivityRecor
     "Stored organization billing metadata is corrupt; reconnect or disconnect to reset.",
     "Provider organization billing statement hit the pagination page cap and was truncated; totals are partial.",
     'data-org-bucket="matched|unmatched_external|delayed"',
+    "**Reconciliation request failures.**",
+    "stores the key and metadata only and never calls the provider",
+    "InvalidBaseUrl",
+    "org_billing_auth_failed",
+    "org_billing_forbidden",
+    "org_billing_rate_limited",
+    "org_billing_upstream_error",
+    "unsupported_provider",
+    "store_error",
+    "not_connected",
+    "key_binding_mismatch",
+    "never returns HTTP 401/403",
+    "reopen the Connect dialog",
+    ".org-billing-table",
   ]) assert.ok(brief.includes(t), "brief: " + t);
+  assert.ok(!brief.includes("invalid_base_url"), "brief: invalid_base_url is not an API error code");
+  assert.ok(!connect.includes("invalid_base_url"), "connect frame note: invalid_base_url is not an API error code");
+  for (const t of ["org_billing_auth_failed", "org_billing_rate_limited", "org_billing_upstream_error"]) {
+    assert.ok(rec.includes(t), "reconcile frame note: " + t);
+  }
+  assert.ok(rec.includes("Reconcile GET errors surface inline in Organization reporting"), "reconcile frame defines error surface");
+  assert.ok(rec.includes("Organization statement"), "connected card names the organization statement");
 });
