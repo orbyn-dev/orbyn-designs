@@ -444,6 +444,10 @@ crew-proof-stale
 crew-proof-incomplete
 crew-proof-narrow
 crew-progress-report-narrow
+crew-wake-suppression-details
+crew-wake-suppression-details-narrow
+crew-wake-suppression-timeline
+crew-wake-suppression-timeline-narrow
 session-solo-clean
 session-team-clean
 plugins-hub
