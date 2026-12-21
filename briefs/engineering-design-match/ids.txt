@@ -464,6 +464,10 @@ session-solo-clean
 session-team-clean
 crew-parallel-overlap-inspector
 crew-parallel-overlap-inspector-narrow
+crew-live-board-wide
+crew-live-board-compact
+crew-live-board-narrow
+crew-live-board-states
 plugins-hub
 plugins-hub-narrow
 plugins-streaming-voice

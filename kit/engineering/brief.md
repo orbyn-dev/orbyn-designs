@@ -19,6 +19,16 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Settings presets and specialist pages | preferences, project-settings and account |
 
 
+## Live Crew Board & Worker Strip (#4433)
+
+Adds **4 new Engineering frames** (**535 Engineering frames** total; all earlier frame IDs stay stable) under `Crew session` for the `#4433` Live Crew Board & Worker Strip pilot, compatible with Light, Dark and Dim themes using Orbyn tokens and fictional Atlas placeholders only:
+
+- **`crew-live-board-wide` (`1440px`):** Goal-level Live Crew board with 5 stage columns (`Ready`, `Working`, `Checking`, `Needs you`, `Done`), compact task cards (step title, elapsed time, worker identity, blocker/dependency chip, strict 6-state evidence pills: `Queued`, `Executing`, `Waiting`, `Failed`, `Verified`, `Unknown evidence`), collapsible Lead (Chief) discussion drawer (`Show lead chat`), single Pause menu distinguishing `Stop new work`, `Pause worker input`, and `Cancel run`, collapsible bottom Worker Strip pairing `Builder · Code` (real changed file/diff snippet + bounded terminal output, zero fabricated cursor) with `Tester · Browser` (isolated browser preview thumbnail + labeled `Tester` action marker/cursor + `browser · gen 2` workspace lease badge), and reused `#4412` right inspector pane (`Screen`, `Changes`, `Checks`) with `Pin 2 for comparison`.
+- **`crew-live-board-compact` (`1024px / 768px`):** Horizontally scrollable 5-stage board with sticky stage headers, collapsed Lead discussion by default (`aria-expanded="false"`), selected worker preview tile, and single inspector drawer.
+- **`crew-live-board-narrow` (`420px / 360px`):** Vertical task list with stage count pills (`Ready · 1`, `Working · 2`, `Checking · 2`, `Needs you · 1`, `Done · 1`; no 5-column squeeze), tap-to-open detail sheet returning focus to source, and stacked worker strip cards with zero sideways scroll.
+- **`crew-live-board-states`:** Edge and safety states matrix explicitly covering `empty`, `queued`, `busy`, `disconnected` (stale timestamp + frozen static face), `paused` (Worker A paused while Worker B continues), `blocked` (dependency chain), `private screen` (blanked stream with `Private origin hidden` badge), `permission lost`, `checks failed`, and `verified`.
+
+
 ## Repository-scoped GitHub identity selector & pre-write preview (#4423)
 
 Adds **4 new Engineering frames** (**531 Engineering frames** total; all earlier frame IDs stay stable) covering repository-scoped GitHub identity selection and pre-write preview for `#4423`, each with desktop and 420 px narrow twins compatible with Light, Dark and Dim themes using Orbyn tokens and fictional Atlas placeholders only:
