@@ -203,6 +203,11 @@
   content: "⌄";
   margin-left: 4px;
   font-size: 12px;
+  display: inline-block;
+}
+
+.app .w4433-pause-menu[open] > summary::after {
+  transform: rotate(180deg);
 }
 
 .app .w4433-pause-popover {
@@ -251,7 +256,7 @@
 }
 
 .app .w4433-lead-drawer {
-  width: 220px;
+  width: 196px;
   flex: none;
   border-right: 1px solid var(--line);
   background: var(--side);
@@ -272,6 +277,7 @@
 }
 
 .app .w4433-main {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -290,7 +296,7 @@
 
 .app .w4433-board {
   display: grid;
-  grid-template-columns: repeat(5, minmax(152px, 1fr));
+  grid-template-columns: repeat(5, minmax(128px, 1fr));
   gap: 8px;
   align-items: start;
   min-width: 0;
@@ -494,7 +500,7 @@
 
 /* Reused #4412 right inspector pane */
 .app .w4433-inspector {
-  width: 292px;
+  width: 264px;
   flex: none;
   border-left: 1px solid var(--line);
   background: var(--main);
@@ -642,6 +648,10 @@
 }
 
 @container (max-width: 720px) {
+  .app .w4433-workspace {
+    flex-direction: column;
+    overflow: auto;
+  }
   .app .w4433-worker-grid,
   .app .w4433-code-split,
   .app .w4433-states-grid {
@@ -651,5 +661,16 @@
     width: 100%;
     border-left: 0;
     border-top: 1px solid var(--line);
+  }
+}
+
+@container (max-width: 560px) {
+  .app .w4433-pause-popover {
+    left: 0;
+    right: auto;
+    max-width: calc(100% - 20px);
+  }
+  .app .w4433-code-split {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

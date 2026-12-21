@@ -20,6 +20,7 @@ def wave4433_frames(*, add, chat_nav, link, face, icon):
         selected=False,
         focus_source=False,
         motion="",
+        listitem=False,
     ):
         cls = "w4433-task"
         if selected:
@@ -28,8 +29,9 @@ def wave4433_frames(*, add, chat_nav, link, face, icon):
             cls += " w4433-focus-ring"
         dep_html = f'<span class="w4433-dep-chip" data-dependency-chip="true">{dep}</span>' if dep else ""
         focus_attr = f' data-focus-source="{task_id}" tabindex="0"' if focus_source else ""
+        role_attr = ' role="listitem"' if listitem else ""
         return (
-            f'<article class="{cls}" data-task-id="{task_id}" data-evidence-state="{state_key}"{focus_attr}>'
+            f'<article class="{cls}"{role_attr} data-task-id="{task_id}" data-evidence-state="{state_key}"{focus_attr}>'
             f'<div class="w4433-head"><span class="w4433-task-title">{title}</span>'
             f'<span class="w4433-mono">{elapsed}</span></div>'
             f'<div class="w4433-head">'
@@ -56,10 +58,12 @@ def wave4433_frames(*, add, chat_nav, link, face, icon):
         )
 
     def topbar(active_key, *, lead_open=False, pause_open=False, narrow=False):
+        controls_attr = ' aria-controls="w4433-lead-drawer"' if lead_open else ""
+        lead_label = "Hide lead chat" if lead_open else "Show lead chat"
         lead_btn = (
             f'<button type="button" class="w4433-btn" data-lead-chat-toggle '
-            f'aria-expanded="{"true" if lead_open else "false"}" aria-controls="w4433-lead-drawer">'
-            f'{face("chief", "", 18)}<span>Show lead chat</span></button>'
+            f'aria-expanded="{"true" if lead_open else "false"}"{controls_attr}>'
+            f'{face("chief", "", 18)}<span>{lead_label}</span></button>'
         )
         nav_links = ""
         if not narrow:
@@ -164,7 +168,7 @@ def wave4433_frames(*, add, chat_nav, link, face, icon):
             + link("Activity", "crew-activity", "w4433-btn")
             + '</div></div>'
             '<div class="w4433-card">'
-            '<div class="w4433-head"><b>Recent checks</b>' + evidence_pill("verified", "2/3 passed") + '</div>'
+            '<div class="w4433-head"><b>Recent checks</b>' + evidence_pill("waiting", "2/3 passed · pending") + '</div>'
             '<p class="w4433-muted"><code>settings.test.ts</code> · rev <code>a41c9e2</code> · Tester waiting for final migration assertion.</p>'
             '</div>'
             '</aside>'
@@ -275,10 +279,10 @@ def wave4433_frames(*, add, chat_nav, link, face, icon):
         )
         vertical_list = (
             '<div class="w4433-stack" role="list" aria-label="Crew tasks">'
-            + task_card("u3", "U3 · Verify settings form", "1m 38s", "qa", "Tester", "executing", "Executing", dep="browser · gen 2", selected=True, focus_source=True, motion="working")
-            + task_card("u2", "U2 · Preserve explicit false", "2m 14s", "builder", "Builder", "executing", "Executing", dep="src/settings.ts", motion="working")
-            + task_card("u5", "U5 · Review settings diff", "0m 45s", "reviewer", "Reviewer", "waiting", "Waiting", dep="Blocked by U2", motion="waiting")
-            + task_card("u7", "U7 · Fixture schema check", "0m 32s", "qa", "QA", "failed", "Failed", dep="Exit 1 · needs input", motion="waiting")
+            + task_card("u3", "U3 · Verify settings form", "1m 38s", "qa", "Tester", "executing", "Executing", dep="browser · gen 2", selected=True, focus_source=True, motion="working", listitem=True)
+            + task_card("u2", "U2 · Preserve explicit false", "2m 14s", "builder", "Builder", "executing", "Executing", dep="src/settings.ts", motion="working", listitem=True)
+            + task_card("u5", "U5 · Review settings diff", "0m 45s", "reviewer", "Reviewer", "waiting", "Waiting", dep="Blocked by U2", motion="waiting", listitem=True)
+            + task_card("u7", "U7 · Fixture schema check", "0m 32s", "qa", "QA", "failed", "Failed", dep="Exit 1 · needs input", motion="waiting", listitem=True)
             + '</div>'
         )
         detail_sheet = (
@@ -324,7 +328,7 @@ def wave4433_frames(*, add, chat_nav, link, face, icon):
         cards = [
             # 1. empty
             '<section class="w4433-card" data-board-state="empty">'
-            '<div class="w4433-head"><b>1. Empty</b>' + evidence_pill("queued", "No active run") + '</div>'
+            '<div class="w4433-head"><b>1. Empty</b><span class="w4433-pill">No active run</span></div>'
             '<p class="w4433-muted">No Crew workers are running for Atlas. Ask Chief of Staff to start a multi-step goal.</p>'
             '<div class="w4433-row">' + link("Start with Chief of Staff", "chat-live", "w4433-btn primary") + '</div>'
             '</section>',

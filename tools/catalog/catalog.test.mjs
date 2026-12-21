@@ -4350,14 +4350,16 @@ test("#4433 Live Crew Board & Worker Strip frames cover wide, compact, narrow, s
     'data-layout="wide"',
     'data-stage="ready"', 'data-stage="working"', 'data-stage="checking"', 'data-stage="needs-you"', 'data-stage="done"',
     "Queued", "Executing", "Waiting", "Failed", "Verified", "Unknown evidence",
-    "Show lead chat", 'data-pause-menu="single"',
+    "Hide lead chat", 'aria-controls="w4433-lead-drawer"', 'data-pause-menu="single"',
     "Stop new work", "Pause worker input", "Cancel run",
     'data-worker-card="builder"', 'data-worker-surface="code-terminal"', "Builder · Code",
     'data-worker-card="tester"', 'data-worker-surface="isolated-browser"', "Tester · Browser",
     'data-action-marker="tester"', 'data-workspace-lease="browser · gen 2"', "browser · gen 2",
     'data-inspector-pane="4412"', "Pin 2 for comparison",
+    'data-evidence-state="waiting">2/3 passed · pending',
     'data-inspector-tab="screen"', 'data-inspector-tab="changes"', 'data-inspector-tab="checks"',
   ]) assert.ok(wide.includes(t), "crew-live-board-wide: " + t);
+  assert.doesNotMatch(wide, /data-evidence-state="verified">2\/3 passed/, "incomplete checks must not be marked verified");
 
   // Builder Code card must not contain a fabricated cursor marker
   const builderSection = wide.match(/<section[^>]*data-worker-card="builder"[\s\S]*?<\/section>/)?.[0] ?? "";
@@ -4370,26 +4372,31 @@ test("#4433 Live Crew Board & Worker Strip frames cover wide, compact, narrow, s
     'data-layout="compact"',
     'data-sticky-headers="true"',
     'data-lead-chat-toggle aria-expanded="false"',
+    "Show lead chat",
     'data-worker-strip="selected-tile"',
     'data-inspector-pane="4412"',
+    'data-evidence-state="waiting">2/3 passed · pending',
     "Inspector drawer",
   ]) assert.ok(compact.includes(t), "crew-live-board-compact: " + t);
+  assert.doesNotMatch(compact, /aria-controls="w4433-lead-drawer"/, "compact must not emit dangling aria-controls");
 
   // Narrow 420px / 360px frame
   const narrow = frames.get("crew-live-board-narrow");
   for (const t of [
     'data-layout="narrow"',
     'aria-label="Stage counts"', "Ready · 1", "Working · 2", "Checking · 2", "Needs you · 1", "Done · 1",
+    'role="listitem"',
     'role="dialog" aria-label="Task detail sheet" data-return-focus="u3"',
     'data-return-focus-target="u3"',
     'aria-label="Stacked worker strip"',
   ]) assert.ok(narrow.includes(t), "crew-live-board-narrow: " + t);
   assert.doesNotMatch(narrow, /class="w4433-board"/, "narrow frame must not squeeze 5-column board");
+  assert.doesNotMatch(narrow, /aria-controls="w4433-lead-drawer"/, "narrow must not emit dangling aria-controls");
 
   // Edge & safety states matrix frame
   const states = frames.get("crew-live-board-states");
   for (const t of [
-    'data-board-state="empty"',
+    'data-board-state="empty"', '<span class="w4433-pill">No active run</span>',
     'data-board-state="queued"',
     'data-board-state="busy"',
     'data-board-state="disconnected"', 'data-face-frozen="true"', "Last seen 10:41 UTC",
@@ -4400,6 +4407,8 @@ test("#4433 Live Crew Board & Worker Strip frames cover wide, compact, narrow, s
     'data-board-state="checks-failed"',
     'data-board-state="verified"',
   ]) assert.ok(states.includes(t), "crew-live-board-states: " + t);
+  assert.doesNotMatch(states, /data-evidence-state="queued">No active run/, "empty state must not use queued evidence pill");
+  assert.doesNotMatch(states, /aria-controls="w4433-lead-drawer"/, "states must not emit dangling aria-controls");
 
   const engGallery = readDesign("artifacts/engineer-designs.html");
   const crewGallery = readDesign("artifacts/crew-designs.html");
