@@ -19,6 +19,14 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Settings presets and specialist pages | preferences, project-settings and account |
 
 
+## Repository-scoped GitHub identity selector & pre-write preview (#4423)
+
+Adds **4 new Engineering frames** (**531 Engineering frames** total; all earlier frame IDs stay stable) covering repository-scoped GitHub identity selection and pre-write preview for `#4423`, each with desktop and 420 px narrow twins compatible with Light, Dark and Dim themes using Orbyn tokens and fictional Atlas placeholders only:
+
+- **`settings-github-identity-rules` & `settings-github-identity-rules-narrow` (`420px`):** Settings → Source Control → GitHub account rules preserving existing `Hosts` / `Turn off` / `Rescan` / `Check access` controls alongside `Host default`, `Org/Owner rule` and `Repository override` selectors built with `<NativeSelect>`-style combobox triggers (zero raw `<select>`), visible `:focus-visible` ring, and a revoked/unavailable pin warning pill with `role="alert"`.
+- **`scm-prewrite-identity-preview` & `scm-prewrite-identity-preview-narrow` (`420px`):** pre-write identity preview banner inside both a Git/PR write dialog and an agent approval card showing the Ready state (`github.com/team/a · @red · repository rule` with `Verified` badge and enabled primary write action) and Blocked state (`github.com/team/a · @red unavailable (logged out or revoked)` with `role="alert"` danger banner, disabled write action and `Manage accounts` action).
+
+
 ## Wave #4283 · Parallel inspector, queue reorder, scheduled checkout, worktree restore & paste key review (#4286, #4288, #4287, #4290, #4285)
 
 Adds **10 new Engineering frames** (**527 Engineering frames** total; all earlier frame IDs stay stable) covering the 5 missing design frame sets for `#4283`, each with desktop and 420 px narrow twins compatible with Light, Dark and Dim themes using Orbyn tokens and fictional Atlas placeholders only:
@@ -1547,6 +1555,8 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `narrow-code` | [Narrow editor](../../artifacts/engineer-designs.html#narrow-code) | Keep code usable with the tree closed. Toggle the tree with the sidebar control. |
 | `files-worktree-restore` | [Missing worktree restore](../../artifacts/engineer-designs.html#files-worktree-restore) | Files panel missing managed worktree callout (#4290) with explicit restore preview (branch tip, destination path, uncommitted-work note), Restore worktree confirmation action, retry/error state, and restored Explorer state. Light/Dark/Dim; narrow in files-worktree-restore-narrow. |
 | `files-worktree-restore-narrow` | [Missing worktree restore · narrow](../../artifacts/engineer-designs.html#files-worktree-restore-narrow) | 420 px narrow Files panel missing worktree restore (#4290): restore preview metadata, confirmation button, retry error card and restored Explorer rows stack cleanly with no sideways scroll. Light/Dark/Dim. |
+| `scm-prewrite-identity-preview` | [Pre-write GitHub identity preview](../../artifacts/engineer-designs.html#scm-prewrite-identity-preview) | Pre-write identity preview banner inside a Git/PR write dialog and agent approval card (#4423): Ready state (github.com/team/a · @red · repository rule with Verified badge and enabled primary write action) and Blocked state (github.com/team/a · @red unavailable (logged out or revoked) with role=alert danger banner, disabled write action and Manage accounts link). Light/Dark/Dim; narrow in scm-prewrite-identity-preview-narrow. |
+| `scm-prewrite-identity-preview-narrow` | [Pre-write GitHub identity preview · narrow](../../artifacts/engineer-designs.html#scm-prewrite-identity-preview-narrow) | 420 px narrow pre-write identity preview (#4423): Git/PR write dialog and agent approval card stack cleanly with Ready and Blocked banners, disabled write actions and Manage accounts link with no sideways scroll. Light/Dark/Dim. |
 | `code-recent` | [Recent folders](../../artifacts/engineer-designs.html#code-recent) | Retain the editor and isolate failures to the active tool. Use distinguishing checkout names. |
 | `code-diff-error` | [Source Control](../../artifacts/engineer-designs.html#code-diff-error) | Retain the editor and isolate failures to the active tool. Use distinguishing checkout names. |
 | `code-diff-states` | [Changes](../../artifacts/engineer-designs.html#code-diff-states) | Retain the editor and isolate failures to the active tool. Use distinguishing checkout names. |
@@ -1642,6 +1652,8 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `account` | [Account and usage](../../artifacts/engineer-designs.html#account) | Show actual capacity and an actionable connection error near model selection. |
 | `settings-sidebar-synced` | [Settings · synced sidebar](../../artifacts/engineer-designs.html#settings-sidebar-synced) | Synced Settings sidebar (#3797): matches Chat sidebar width (260px / var(--sidebar-w)), top padding, 32px row height, and hover tokens; single scroll container with hidden desktop scrollbar; distinct Return to workspace vs History Back label; bottom-right toast clearance above Settings switches. |
 | `settings-sidebar-narrow` | [Settings · 640px narrow](../../artifacts/engineer-designs.html#settings-sidebar-narrow) | 640px responsive Settings variant (#3797): synced 260px Settings sidebar drawer with 32px row height, single scroll container, Return to workspace label, and bottom-right toast clearance above Settings switches. |
+| `settings-github-identity-rules` | [GitHub account rules](../../artifacts/engineer-designs.html#settings-github-identity-rules) | Settings → Source Control → GitHub account rules (#4423): preserves Hosts / Turn off / Rescan / Check access controls alongside Host default, Org/Owner rule and Repository override using NativeSelect-style combobox triggers (zero raw <select>), visible :focus-visible ring, and revoked/unavailable pin warning pill. Light/Dark/Dim; narrow in settings-github-identity-rules-narrow. |
+| `settings-github-identity-rules-narrow` | [GitHub account rules · narrow](../../artifacts/engineer-designs.html#settings-github-identity-rules-narrow) | 420 px narrow Settings → Source Control → GitHub account rules (#4423): Hosts controls, Host default / Org/Owner / Repository override NativeSelect-style triggers and revoked/unavailable pin warning pill stack cleanly with no sideways scroll. Light/Dark/Dim. |
 
 ## Work · Pass 644
 

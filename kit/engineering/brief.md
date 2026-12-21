@@ -19,6 +19,14 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Settings presets and specialist pages | preferences, project-settings and account |
 
 
+## Repository-scoped GitHub identity selector & pre-write preview (#4423)
+
+Adds **4 new Engineering frames** (**531 Engineering frames** total; all earlier frame IDs stay stable) covering repository-scoped GitHub identity selection and pre-write preview for `#4423`, each with desktop and 420 px narrow twins compatible with Light, Dark and Dim themes using Orbyn tokens and fictional Atlas placeholders only:
+
+- **`settings-github-identity-rules` & `settings-github-identity-rules-narrow` (`420px`):** Settings → Source Control → GitHub account rules preserving existing `Hosts` / `Turn off` / `Rescan` / `Check access` controls alongside `Host default`, `Org/Owner rule` and `Repository override` selectors built with `<NativeSelect>`-style combobox triggers (zero raw `<select>`), visible `:focus-visible` ring, and a revoked/unavailable pin warning pill with `role="alert"`.
+- **`scm-prewrite-identity-preview` & `scm-prewrite-identity-preview-narrow` (`420px`):** pre-write identity preview banner inside both a Git/PR write dialog and an agent approval card showing the Ready state (`github.com/team/a · @red · repository rule` with `Verified` badge and enabled primary write action) and Blocked state (`github.com/team/a · @red unavailable (logged out or revoked)` with `role="alert"` danger banner, disabled write action and `Manage accounts` action).
+
+
 ## Wave #4283 · Parallel inspector, queue reorder, scheduled checkout, worktree restore & paste key review (#4286, #4288, #4287, #4290, #4285)
 
 Adds **10 new Engineering frames** (**527 Engineering frames** total; all earlier frame IDs stay stable) covering the 5 missing design frame sets for `#4283`, each with desktop and 420 px narrow twins compatible with Light, Dark and Dim themes using Orbyn tokens and fictional Atlas placeholders only:

@@ -4242,3 +4242,83 @@ test("Wave #4283 missing frames (#4286, #4288, #4287, #4290, #4285) cover wide, 
   assert.match(brief, /10 new Engineering frames\*\* \(\*\*527 Engineering frames/);
   for (const id of newIds) assert.ok(brief.includes("engineer-designs.html#" + id + ")"), "brief link: " + id);
 });
+
+test("#4423 GitHub identity rules and pre-write preview frames cover wide, narrow, accessibility, zero raw select and placeholder hygiene", () => {
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  const newIds = [
+    "settings-github-identity-rules", "settings-github-identity-rules-narrow",
+    "scm-prewrite-identity-preview", "scm-prewrite-identity-preview-narrow",
+  ];
+  assert.ok(ids.length >= 531);
+  for (const id of newIds) {
+    assert.ok(ids.includes(id), "missing id in ids.txt: " + id);
+    assert.ok(frames.has(id), "missing frame in engineer-designs.html: " + id);
+    const frame = frames.get(id);
+    assert.ok(!/\/(Users|home)\//.test(frame) && !frame.includes("C:\\"), id + " no private paths");
+    assert.ok(!frame.includes("anhdang"), id + " no local names");
+    assert.ok(frame.includes('data-th="light"'), id + " themed");
+    assert.ok(!/<select[\s>]/i.test(frame), id + " must not use raw <select>");
+    if (id.endsWith("-narrow")) {
+      assert.ok(frame.includes('class="app narrow"'), "narrow class missing: " + id);
+    }
+  }
+
+  for (const id of ["settings-github-identity-rules", "settings-github-identity-rules-narrow"]) {
+    const html = frames.get(id);
+    for (const t of [
+      'role="region" aria-label="GitHub hosts"',
+      'role="region" aria-label="GitHub account rules"',
+      "Hosts", "Turn off", "Rescan", "Check access",
+      "Host default", "Org/Owner rule", "Repository override",
+      'role="combobox" aria-haspopup="listbox"',
+      'data-native-select="host-default"',
+      'data-native-select="org-owner-rule"',
+      'data-native-select="repo-override-active"',
+      'data-native-select="repo-override-unavailable"',
+      'data-pin-warning="unavailable"', "Revoked / unavailable pin",
+      'role="alert" data-identity-status="blocked"',
+      'data-identity-status="ready"',
+    ]) assert.ok(html.includes(t), id + ": " + t);
+  }
+
+  for (const id of ["scm-prewrite-identity-preview", "scm-prewrite-identity-preview-narrow"]) {
+    const html = frames.get(id);
+    for (const t of [
+      'role="region" aria-label="Git and PR write dialog"',
+      'role="region" aria-label="Agent approval card"',
+      'role="region" aria-label="Pre-write identity preview" data-identity-status="ready"',
+      'role="region" aria-label="Agent pre-write identity preview" data-identity-status="ready"',
+      "github.com/team/a · @red · repository rule",
+      'data-identity-badge="verified">Verified',
+      'data-write-action="create-pr">Create pull request',
+      'data-approval-action="approve">Approve &amp; push',
+      'role="alert" data-identity-status="blocked"',
+      "github.com/team/a · @red unavailable (logged out or revoked)",
+      'disabled aria-disabled="true" data-write-action="create-pr-blocked"',
+      'disabled aria-disabled="true" data-approval-action="approve-blocked"',
+      "Manage accounts",
+    ]) assert.ok(html.includes(t), id + ": " + t);
+  }
+
+  const engGallery = readDesign("artifacts/engineer-designs.html");
+  const eng2Gallery = readDesign("artifacts/engineer-designs-2.html");
+  for (const id of newIds) assert.ok(engGallery.includes('id="' + id + '"'), "eng gallery: " + id);
+  for (const id of ["settings-github-identity-rules", "settings-github-identity-rules-narrow"]) {
+    assert.ok(eng2Gallery.includes('id="' + id + '"'), "eng2 gallery: " + id);
+  }
+
+  const css = readDesign("kit/engineering/wave4423.css");
+  for (const sel of [
+    ".app .w4423-select-trigger",
+    ".app .w4423-select-trigger:focus-visible",
+    '.app .w4423-banner[data-identity-status="ready"]',
+    '.app .w4423-banner[data-identity-status="blocked"]',
+  ]) {
+    assert.ok(css.includes(sel), "wave4423 css: " + sel);
+  }
+
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /^## Repository-scoped GitHub identity selector & pre-write preview \(#4423\)$/m);
+  assert.match(brief, /4 new Engineering frames\*\* \(\*\*531 Engineering frames/);
+  for (const id of newIds) assert.ok(brief.includes("engineer-designs.html#" + id + ")"), "brief link: " + id);
+});

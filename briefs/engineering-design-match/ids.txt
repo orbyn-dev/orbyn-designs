@@ -85,6 +85,8 @@ code-disconnected
 narrow-code
 files-worktree-restore
 files-worktree-restore-narrow
+scm-prewrite-identity-preview
+scm-prewrite-identity-preview-narrow
 code-recent
 code-diff-error
 code-diff-states
@@ -165,6 +167,8 @@ project-settings
 account
 settings-sidebar-synced
 settings-sidebar-narrow
+settings-github-identity-rules
+settings-github-identity-rules-narrow
 work-reviews
 work-diff
 work-review-failed

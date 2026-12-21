@@ -17,6 +17,7 @@ from engineering.providers import provider_frames
 from engineering.usage import usage_frames
 from engineering.triage import triage
 from engineering.wave4283 import wave4283_frames
+from engineering.wave4423 import wave4423_frames
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "kit/engineering"
@@ -927,6 +928,8 @@ def screens():
     decision_callout_frames(add=add, face=face, glyph=glyph, icon=icon)
     wave4283_frames(add=add, panel=panel, chat_nav=chat_nav, link=link, glyph=glyph,
                     face=face, line=line, controls=controls, field=field, icon=icon)
+    wave4423_frames(add=add, panel=panel, link=link, glyph=glyph,
+                    face=face, line=line, icon=icon)
 
 
 def futures(view):
@@ -963,7 +966,7 @@ def styles():
            + (SOURCE / "receipts.css").read_text() + (SOURCE / "org_billing.css").read_text()
            + (SOURCE / "navigation.css").read_text() + (SOURCE / "decisions.css").read_text()
            + (SOURCE / "crew_records.css").read_text() + (SOURCE / "nextgen.css").read_text()
-           + (SOURCE / "wave4283.css").read_text() + MOTION_CSS)
+           + (SOURCE / "wave4283.css").read_text() + (SOURCE / "wave4423.css").read_text() + MOTION_CSS)
     layout = TOKENS["layout"]
     motion = TOKENS["motion"]["engineering"]
     values = {name:str(layout[key]) + "px" for name,key in [
