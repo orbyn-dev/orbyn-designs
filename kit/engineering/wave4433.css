@@ -665,10 +665,17 @@
 }
 
 @container (max-width: 560px) {
+  .app .w4433-topbar {
+    position: relative;
+  }
+  .app .w4433-pause-menu {
+    position: static;
+  }
   .app .w4433-pause-popover {
-    left: 0;
-    right: auto;
-    max-width: calc(100% - 20px);
+    left: 14px;
+    right: 14px;
+    width: auto;
+    max-width: 248px;
   }
   .app .w4433-code-split {
     grid-template-columns: minmax(0, 1fr);
