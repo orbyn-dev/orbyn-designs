@@ -19,6 +19,23 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Settings presets and specialist pages | preferences, project-settings and account |
 
 
+## Multi-Project Orbyn Studio UI · Phase 0 (#4608, Master #4613)
+
+Adds **6 new Engineering frames** (**549 Engineering frames** total; all earlier frame IDs stay stable) under `Chat` for Phase 0 of the Multi-Project Orbyn Studio UI Redesign (`#4608`, Master `#4613`), covering wide (`1280px+`) and narrow (`390px`) layouts compatible with Light, Dark and Dim themes using Orbyn design tokens only, zero raw `<select>` elements, zero inline styles, and fictional placeholder projects (`Atlas`, `Prophet`, `Orbit`, `Harbor`) only:
+
+- **`studio-shell-workspace`:** Full 3-plane Multi-Project Studio — `64px` Multi-Project Dock (top Orbyn All Projects / Inbox button, monogram project tiles with active indicator bar, green live dot, amber approval badge, `+` add project, bottom global utilities for Workflows, Memory & Skills, Settings), `272px` focused Project Sidebar (project header with branch/worktree meta + circular Search & `+ New` buttons, compact horizontal Project Crew strip with 4 role faces + status rings, task-first `Active`/`Recent` threads with clustered mini-avatars preserving Chief of Staff parent ownership, cross-project amber attention nudge, `Connections` footer pill routing to `#/plugins`), floating inset main sheet (`8px` margin, `14px` radius), calm 2-zone `ThreadTopBar`, editorial multi-bot timeline, ONE unified Mission Dock above the single-row composer pill, and quiet composer footer strip.
+- **`studio-mission-dock-expanded`:** Expanded state of the unified Mission Dock above the single-row composer pill displaying To-dos steps, Queued prompts with `Edit` / `Steer` / `Remove` controls, `Pause` / `Stop` controls, and Workflow actions (`Save as workflow`, `Workflows`) integrated inside the expanded dock rather than floating above.
+- **`studio-all-projects-inbox`:** Global All Projects / Inbox triage view opened from the top Orbyn dock button displaying pending human approvals (`Prophet`, `Orbit`), failed threads needing attention (`Harbor`), and active runs across projects (`Atlas`, `Prophet`) with non-color-only status pills.
+- **`studio-topbar-git-popover`:** Streamlined 2-zone `ThreadTopBar` with the consolidated Git/PR/Issue status pill (`PR #4604 · 5/5`) open as a clean popover (branch, isolated worktree, PR checks, linked issues, Commit / Push / Open PR / Worktrees actions), keeping `Chat | Diff +48 -19` and the `Supervised` access shield unobstructed on the right.
+- **`studio-multibot-timeline`:** Detailed editorial multi-bot timeline — aligned `PR #4604 · CI 4/5` topbar warning pill, Chief of Staff prose directly on canvas, Builder and Reviewer Crew Dispatch Cards with inset hairline left accent bars, worktree/model meta, verified test pass proof (`✓ 283/283 sidebar Vitest`), `Inspect diff →`, inline `@Bot` mini-avatar handoff chips, explicit failed/waiting QA card with non-color-only icon+label pills (`✕ Check failed`, `⚠ Waiting for approval`), and calm `••• Reviewer is checking the updated diff · 9s` inline live activity line.
+- **`studio-narrow-drawer` (`390px`):** Narrow/phone layout with unified horizontal project switcher pills (`Inbox`, `Atlas`, `Prophet`, `Orbit`, `Harbor`) + focused Project Sidebar in one slide-over drawer over a flush main sheet, compact Mission Dock, and single-row composer pill with zero horizontal overflow.
+
+**Locked Phase 0 decisions:**
+- **Launch default:** Opens into the last active project in the Project Dock, with global All Projects / Inbox one click away at the top of the dock.
+- **Project Crew strip in Solo mode:** Auto-hides in Solo-only projects (remains visible when Project Crew is enabled).
+- **Implementation sequence:** Phase 1 (`#4609`, floating workspace sheet + unified Mission Dock) ships first, followed by Phases 2–4 (`#4610`, `#4611`, `#4612`).
+
+
 ## Settings Redesign · Phase 0 (#4587, Master #4593)
 
 Adds **8 new Engineering frames** (**543 Engineering frames** total; all earlier frame IDs stay stable) under `Settings` for Phase 0 of the Settings Redesign (`#4587`, Master `#4593`), covering wide (`1280px`) and narrow (`420px`) layouts compatible with Light, Dark and Dim themes using Orbyn tokens, zero raw `<select>` elements, zero outbound eject links, and fictional Atlas placeholders only:

@@ -4590,3 +4590,151 @@ test("#4587 Settings Redesign Phase 0 frames cover 3-cluster nav, General, Provi
   assert.match(brief, /8 new Engineering frames\*\* \(\*\*543 Engineering frames/);
   for (const id of newIds) assert.ok(brief.includes("engineer-designs.html#" + id + ")"), "brief link: " + id);
 });
+
+test("#4608 Multi-Project Orbyn Studio UI Phase 0 frames cover 3-plane shell, expanded Mission Dock, All Projects Inbox, Git popover, multi-bot timeline, 390px narrow drawer and token hygiene", () => {
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  const newIds = [
+    "studio-shell-workspace",
+    "studio-mission-dock-expanded",
+    "studio-all-projects-inbox",
+    "studio-topbar-git-popover",
+    "studio-multibot-timeline",
+    "studio-narrow-drawer",
+  ];
+  assert.ok(ids.length >= 549, "expected at least 549 total frames, got " + ids.length);
+  for (const id of newIds) {
+    assert.ok(ids.includes(id), "missing id in ids.txt: " + id);
+    assert.ok(frames.has(id), "missing frame in engineer-designs.html: " + id);
+    const frame = frames.get(id);
+    assert.ok(!/\/(Users|home)\//.test(frame) && !frame.includes("C:\\"), id + " no private paths");
+    assert.ok(!frame.includes("anhdang"), id + " no local names");
+    assert.ok(frame.includes('data-th="light"'), id + " themed");
+    assert.ok(!/<select[\s>]/i.test(frame), id + " must not use raw <select>");
+    assert.ok(!frame.includes(' style="'), id + " must not contain inline style overrides");
+  }
+
+  // 1: studio-shell-workspace
+  const shell = frames.get("studio-shell-workspace");
+  for (const t of [
+    'data-studio-shell="3-plane"',
+    'data-studio-plane="dock"', 'aria-label="Projects dock"',
+    'data-dock-action="inbox"', 'data-project-tile="atlas"', 'data-project-live="true" aria-hidden="true"',
+    'data-project-tile="prophet"', 'data-project-badge="1" aria-hidden="true"',
+    'data-project-tile="orbit"', 'data-project-tile="harbor"', 'data-project-badge="!" aria-hidden="true"',
+    'data-dock-action="add-project"', 'data-dock-utils="true"',
+    'data-studio-plane="sidebar"', 'data-sidebar-header="true"', 'main · 2 worktrees',
+    'data-crew-strip="true"', 'data-crew-role="chief"', 'data-crew-role="builder"', 'data-crew-role="reviewer"', 'data-crew-role="qa"',
+    'data-thread-list="task-first"', 'data-parent-owner="chief"',
+    'class="w4608-avatar-stack" role="group"',
+    'data-cross-project-nudge="true"', 'role="status"', '2 approvals · 1 failed', 'Inbox →',
+    'data-connections-pill="true"', 'href="#plugins-hub"', 'data-route="#/plugins"',
+    'data-studio-plane="sheet"', 'data-studio-topbar="2-zone"',
+    'data-git-pr-pill="true"', 'PR #4604 · 5/5', 'data-access-shield="supervised"', 'Supervised',
+    'data-mission-dock="collapsed"', 'data-composer-pill="single-row"', 'data-composer-footer="quiet"',
+    'class="w4608-comp-meter" role="img"',
+    'aria-label="Message Chief of Staff"',
+  ]) assert.ok(shell.includes(t), "studio-shell-workspace: " + t);
+  assert.doesNotMatch(shell, /<a\b[^>]*role="status"/, "studio-shell-workspace: anchor must not override link role with role=status");
+  assert.doesNotMatch(shell, /<a\b[^>]*aria-expanded=/, "studio-shell-workspace: plain anchor must not carry aria-expanded");
+
+  // 2: studio-mission-dock-expanded
+  const dockExpanded = frames.get("studio-mission-dock-expanded");
+  for (const t of [
+    'data-mission-dock="expanded"',
+    '<button type="button" class="w4608-mc-btn active" aria-expanded="true" aria-controls="w4608-dock-details">Details ▴</button>',
+    'id="w4608-dock-details" class="w4608-dock-panels"',
+    'data-dock-section="todos"', 'aria-label="To-dos"',
+    'data-dock-section="queued"', 'aria-label="Queued prompts"',
+    'data-queue-action="edit"', 'data-queue-action="steer"', 'data-queue-action="remove"',
+    'data-dock-section="workflows"', 'data-workflow-action="save">Save as workflow',
+    'data-workflow-action="open">Workflows',
+    '>Pause<', '>Stop<',
+  ]) assert.ok(dockExpanded.includes(t), "studio-mission-dock-expanded: " + t);
+
+  // 3: studio-all-projects-inbox
+  const inbox = frames.get("studio-all-projects-inbox");
+  for (const t of [
+    'class="w4608-dock-brand active"', 'data-dock-action="inbox"', 'aria-current="page"',
+    'data-studio-view="all-projects-inbox"',
+    'data-inbox-section="approvals"', 'Pending approvals',
+    'data-inbox-section="attention"', 'Needs attention',
+    'data-inbox-section="active-runs"', 'Active runs',
+    'PR · Prophet', 'OR · Orbit', 'HB · Harbor', 'AT · Atlas',
+  ]) assert.ok(inbox.includes(t), "studio-all-projects-inbox: " + t);
+
+  // 4: studio-topbar-git-popover
+  const gitPopover = frames.get("studio-topbar-git-popover");
+  for (const t of [
+    'data-git-pr-pill="true" aria-expanded="true" aria-controls="w4608-git-popover"',
+    'id="w4608-git-popover"', 'role="dialog"', 'data-git-popover="open"',
+    'fix/sidebar-chief', 'wt/sidebar-chief', 'Clean · 3 PR files', 'PR #4604', '#4604', '#4613',
+    '>Commit<', '>Push branch<', '>Open PR<', '>Worktrees<',
+    'Diff <span class="w4608-diff-add">+48</span> <span class="w4608-diff-del">-19</span>',
+    'data-access-shield="supervised"',
+  ]) assert.ok(gitPopover.includes(t), "studio-topbar-git-popover: " + t);
+
+  // 5: studio-multibot-timeline
+  const timeline = frames.get("studio-multibot-timeline");
+  for (const t of [
+    'data-timeline-showcase="full"',
+    'PR #4604 · CI 4/5',
+    'data-handoff-chip="builder"', 'data-handoff-chip="reviewer"', 'data-handoff-chip="qa"',
+    'data-dispatch-role="builder"', 'wt/sidebar-chief · Sonnet 4.6',
+    '✓ 283/283 sidebar Vitest', 'Inspect diff →',
+    'data-dispatch-role="reviewer"', 'read-only · 0 blockers',
+    'data-dispatch-role="qa" data-dispatch-state="failed-waiting"',
+    'data-non-color-status="failed">✕ Check failed',
+    'data-non-color-status="waiting">⚠ Waiting for approval',
+    'data-live-activity="true"', 'Reviewer</strong> is checking the updated diff · 9s',
+  ]) assert.ok(timeline.includes(t), "studio-multibot-timeline: " + t);
+
+  // 6: studio-narrow-drawer
+  const narrow = frames.get("studio-narrow-drawer");
+  for (const t of [
+    'class="app narrow drawer-open"',
+    'data-studio-shell="narrow-drawer" data-studio-width="390"',
+    'data-sheet-mode="flush"',
+    'role="dialog" aria-label="Projects and threads" data-narrow-drawer="open"',
+    '<nav class="w4608-drawer-projects" aria-label="Switch project" data-drawer-project-switcher="true">',
+    'data-drawer-project="atlas"', 'data-drawer-project="prophet"',
+    'data-drawer-project="orbit"', 'data-drawer-project="harbor"',
+    'data-mission-dock="collapsed"',
+    'data-composer-pill="single-row"',
+  ]) assert.ok(narrow.includes(t), "studio-narrow-drawer: " + t);
+
+  // Gallery inclusion
+  const engGallery = readDesign("artifacts/engineer-designs.html");
+  for (const id of newIds) {
+    assert.ok(engGallery.includes('id="' + id + '"'), "eng gallery: " + id);
+  }
+
+  // CSS selectors & strict token hygiene (zero hardcoded hex or rgb/rgba color literals)
+  const css = readDesign("kit/engineering/wave4608.css");
+  for (const sel of [
+    '.app.narrow:has([data-studio-width="390"])',
+    ".app .w4608-shell",
+    ".app .w4608-dock",
+    ".app .w4608-sidebar",
+    ".app .w4608-sheet",
+    ".app .w4608-topbar",
+    ".app .w4608-git-popover",
+    "left: clamp(16px, 224px, calc(100% - min(410px, calc(100% - 32px)) - 16px));",
+    "color: color-mix(in srgb, var(--wait) 80%, var(--ink));",
+    ".app .w4608-dispatch-card",
+    ".app .w4608-mission-card",
+    ".app .w4608-composer-pill",
+    ".app .w4608-narrow-drawer",
+  ]) {
+    assert.ok(css.includes(sel), "wave4608 css: " + sel);
+  }
+  const cssNoComments = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.doesNotMatch(cssNoComments, /#[0-9a-f]{3,8}\b/i, "wave4608.css must use design tokens only (no hardcoded hex colors)");
+  assert.doesNotMatch(cssNoComments, /\brgba?\(/i, "wave4608.css must use design tokens only (no hardcoded rgb/rgba colors)");
+
+  // BRIEF.md entries & locked Phase 0 decisions
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /^## Multi-Project Orbyn Studio UI · Phase 0 \(#4608, Master #4613\)$/m);
+  assert.match(brief, /6 new Engineering frames\*\* \(\*\*549 Engineering frames/);
+  assert.match(brief, /Locked Phase 0 decisions:/);
+  for (const id of newIds) assert.ok(brief.includes("engineer-designs.html#" + id + ")"), "brief link: " + id);
+});
