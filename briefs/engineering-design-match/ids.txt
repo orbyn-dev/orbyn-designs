@@ -42,6 +42,12 @@ chat-queued-reorder
 chat-queued-reorder-narrow
 chat-paste-key-review
 chat-paste-key-review-narrow
+studio-shell-workspace
+studio-mission-dock-expanded
+studio-all-projects-inbox
+studio-topbar-git-popover
+studio-multibot-timeline
+studio-narrow-drawer
 chat-unscoped
 chat-draft-narrow
 chat-collapsed
