@@ -48,6 +48,11 @@ studio-all-projects-inbox
 studio-topbar-git-popover
 studio-multibot-timeline
 studio-narrow-drawer
+overhaul-botfaces-palette
+overhaul-calm-workspace
+overhaul-settings-vault-bot
+overhaul-voice-duplex
+overhaul-computer-use-tcc
 chat-unscoped
 chat-draft-narrow
 chat-collapsed
