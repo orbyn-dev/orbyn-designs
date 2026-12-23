@@ -169,6 +169,14 @@ settings-sidebar-synced
 settings-sidebar-narrow
 settings-github-identity-rules
 settings-github-identity-rules-narrow
+settings-redesign-nav-general
+settings-redesign-nav-general-narrow
+settings-redesign-providers
+settings-redesign-providers-narrow
+settings-redesign-git-prs
+settings-redesign-git-prs-narrow
+settings-redesign-system-about
+settings-redesign-appearance
 work-reviews
 work-diff
 work-review-failed
