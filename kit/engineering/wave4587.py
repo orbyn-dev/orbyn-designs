@@ -1,7 +1,7 @@
 """Pass 644 — #4587 Settings Redesign Phase 0 frames (Master #4593)."""
 
 
-def wave4587_frames(*, add, link, glyph, icon, logo):
+def wave4587_frames(*, add, link, icon, logo):
     def native_select(select_id, aria_label, value, *, full=False):
         cls = "w4587-select-trigger full" if full else "w4587-select-trigger"
         return (
@@ -171,7 +171,7 @@ def wave4587_frames(*, add, link, glyph, icon, logo):
             '<div class="w4587-row-copy">'
             '<b>macOS Accessibility &amp; Screen Recording permissions</b>'
             '<small>Required for window focus handoff and local screen capture previews.</small>'
-            '<div class="w4587-inline-group" style="margin-top:6px">'
+            '<div class="w4587-inline-group w4587-perm-pills">'
             '<span class="w4587-pill good">Accessibility · Granted</span>'
             '<span class="w4587-pill wait">Screen Recording · Required</span>'
             '</div>'
@@ -213,7 +213,8 @@ def wave4587_frames(*, add, link, glyph, icon, logo):
     # ------------------------------------------------------------------
     # 3 & 4: Providers & Models (wide & narrow 420px)
     # ------------------------------------------------------------------
-    def providers_body():
+    def providers_body(*, narrow=False):
+        suffix = "-narrow" if narrow else ""
         model_defaults_card = (
             '<section class="w4587-card" role="region" aria-label="Model defaults" data-section="model-defaults">'
             '<div class="w4587-card-head">'
@@ -274,16 +275,16 @@ def wave4587_frames(*, add, link, glyph, icon, logo):
 
         provider_detail_card = (
             '<section class="w4587-detail-card" role="region" aria-label="Claude Code details" data-provider-detail="claude">'
-            '<div class="w4587-card-head" style="border-bottom:0;padding-bottom:0">'
+            '<div class="w4587-card-head plain">'
             '<div><h2 class="w4587-card-title">Claude Code</h2><p class="w4587-muted">Selected provider configuration</p></div>'
             '<span class="w4587-pill good">Ready</span>'
             '</div>'
             '<div class="w4587-tabs" role="tablist" aria-label="Provider detail tabs" data-provider-tabs="3">'
-            '<button type="button" class="w4587-tab" role="tab" aria-selected="true" data-detail-tab="account-connection">Account &amp; Connection</button>'
-            '<button type="button" class="w4587-tab" role="tab" aria-selected="false" data-detail-tab="models">Models</button>'
-            '<button type="button" class="w4587-tab" role="tab" aria-selected="false" data-detail-tab="advanced">Advanced</button>'
+            f'<button type="button" class="w4587-tab" id="w4587-prov-tab-account{suffix}" role="tab" aria-selected="true" tabindex="0" aria-controls="w4587-prov-panel-account{suffix}" data-detail-tab="account-connection">Account &amp; Connection</button>'
+            f'<button type="button" class="w4587-tab" id="w4587-prov-tab-models{suffix}" role="tab" aria-selected="false" tabindex="-1" data-detail-tab="models">Models</button>'
+            f'<button type="button" class="w4587-tab" id="w4587-prov-tab-advanced{suffix}" role="tab" aria-selected="false" tabindex="-1" data-detail-tab="advanced">Advanced</button>'
             '</div>'
-            '<div class="w4587-detail-panel" role="tabpanel" aria-label="Account and Connection">'
+            f'<div id="w4587-prov-panel-account{suffix}" class="w4587-detail-panel" role="tabpanel" aria-labelledby="w4587-prov-tab-account{suffix}">'
             '<div class="w4587-row">'
             '<div class="w4587-row-copy"><b>Connection</b><small>Personal OAuth session · credentials stored in OS keychain</small></div>'
             '<div class="w4587-inline-group">'
@@ -319,26 +320,28 @@ def wave4587_frames(*, add, link, glyph, icon, logo):
         "settings-redesign-providers",
         "Settings redesign · Providers & Models",
         "Settings redesign Phase 0 (#4587, Master #4593): Providers & Models with ScopeSentence (Applying settings for All projects), top Model defaults card (Default model, Effort, Fallback model, Utility model), single-column Providers master list (no nested left provider rail, no redundant amber SetupWatcher cards — inline readiness pills, Sign in / Add key / Locate actions, In use switches, single + Add provider button), and clean 3-tab detail layout (Account & Connection, Models, Advanced). Light/Dark/Dim; narrow in settings-redesign-providers-narrow.",
-        settings_shell("providers-models", "Providers &amp; Models", providers_body(), narrow=False),
+        settings_shell("providers-models", "Providers &amp; Models", providers_body(narrow=False), narrow=False),
     )
     add(
         "Settings",
         "settings-redesign-providers-narrow",
         "Settings redesign · Providers & Models · narrow",
         "420 px narrow Settings redesign Providers & Models (#4587): ScopeSentence, Model defaults, single-column Providers master list and 3-tab detail layout (Account & Connection, Models, Advanced) stack cleanly with zero sideways scroll. Light/Dark/Dim.",
-        settings_shell("providers-models", "Providers &amp; Models", providers_body(), narrow=True),
+        settings_shell("providers-models", "Providers &amp; Models", providers_body(narrow=True), narrow=True),
         narrow=True,
     )
 
     # ------------------------------------------------------------------
     # 5 & 6: Consolidated Git & Pull Requests (wide & narrow 420px)
     # ------------------------------------------------------------------
-    def git_prs_body():
+    def git_prs_body(*, narrow=False):
+        suffix = "-narrow" if narrow else ""
+        rules_target = "settings-github-identity-rules-narrow" if narrow else "settings-github-identity-rules"
         inner_tabs = (
             '<div class="w4587-tabs" role="tablist" aria-label="Git and Pull Requests sections" data-git-tabs="3">'
-            '<button type="button" class="w4587-tab" role="tab" aria-selected="true" data-inner-tab="git-prs">Git &amp; PRs</button>'
-            '<button type="button" class="w4587-tab" role="tab" aria-selected="false" data-inner-tab="worktrees">Worktrees</button>'
-            '<button type="button" class="w4587-tab" role="tab" aria-selected="false" data-inner-tab="forges-accounts">Forges &amp; Accounts</button>'
+            f'<button type="button" class="w4587-tab" id="w4587-git-tab-prs{suffix}" role="tab" aria-selected="true" tabindex="0" aria-controls="w4587-git-panel-prs{suffix}" data-inner-tab="git-prs">Git &amp; PRs</button>'
+            f'<button type="button" class="w4587-tab" id="w4587-git-tab-worktrees{suffix}" role="tab" aria-selected="false" tabindex="-1" data-inner-tab="worktrees">Worktrees</button>'
+            f'<button type="button" class="w4587-tab" id="w4587-git-tab-forges{suffix}" role="tab" aria-selected="false" tabindex="-1" data-inner-tab="forges-accounts">Forges &amp; Accounts</button>'
             '</div>'
         )
 
@@ -414,7 +417,7 @@ def wave4587_frames(*, add, link, glyph, icon, logo):
             '</div>'
             '<div class="w4587-row">'
             '<div class="w4587-row-copy"><b>Repository override</b><small class="w4587-mono">github.com/team/a → @red</small></div>'
-            + link("Manage rules", "settings-github-identity-rules", "w4587-btn")
+            + link("Manage rules", rules_target, "w4587-btn")
             + '</div>'
             '</div>'
             '</details>'
@@ -427,10 +430,12 @@ def wave4587_frames(*, add, link, glyph, icon, logo):
             '</div>'
             + scope_sentence("git-prs-scope")
             + inner_tabs
+            + f'<div id="w4587-git-panel-prs{suffix}" class="w4587-tabpanel-stack" role="tabpanel" aria-labelledby="w4587-git-tab-prs{suffix}">'
             + writing_card
             + attribution_card
             + workflow_card
             + github_rules_disclosure
+            + '</div>'
         )
 
     add(
@@ -438,14 +443,14 @@ def wave4587_frames(*, add, link, glyph, icon, logo):
         "settings-redesign-git-prs",
         "Settings redesign · Git & Pull Requests",
         "Settings redesign Phase 0 (#4587, Master #4593): consolidated Git & Pull Requests with ScopeSentence, 3 inner tabs (Git & PRs | Worktrees | Forges & Accounts), Writing style + PR/MR templates, unified Agent attribution, Auto-pull, PR merge method, Review guides, and collapsed Multi-account GitHub rules disclosure. Light/Dark/Dim; narrow in settings-redesign-git-prs-narrow.",
-        settings_shell("git-prs", "Git &amp; Pull Requests", git_prs_body(), narrow=False),
+        settings_shell("git-prs", "Git &amp; Pull Requests", git_prs_body(narrow=False), narrow=False),
     )
     add(
         "Settings",
         "settings-redesign-git-prs-narrow",
         "Settings redesign · Git & Pull Requests · narrow",
         "420 px narrow Settings redesign Git & Pull Requests (#4587): ScopeSentence, 3 inner tabs (Git & PRs | Worktrees | Forges & Accounts), Writing style, unified Agent attribution, Auto-pull, PR merge method, Review guides and collapsed Multi-account GitHub rules stack cleanly with zero sideways scroll. Light/Dark/Dim.",
-        settings_shell("git-prs", "Git &amp; Pull Requests", git_prs_body(), narrow=True),
+        settings_shell("git-prs", "Git &amp; Pull Requests", git_prs_body(narrow=True), narrow=True),
         narrow=True,
     )
 
@@ -455,7 +460,7 @@ def wave4587_frames(*, add, link, glyph, icon, logo):
     def system_about_body():
         version_card = (
             '<section class="w4587-card" role="region" aria-label="Version and platform" data-section="version-platform">'
-            '<div class="w4587-row" style="padding-top:2px">'
+            '<div class="w4587-row top">'
             '<div class="w4587-about-brand">'
             f'<div class="w4587-brand-badge">{logo}</div>'
             '<div class="w4587-row-copy">'
@@ -619,7 +624,7 @@ def wave4587_frames(*, add, link, glyph, icon, logo):
             '<div class="w4587-row-copy"><b>Theme</b><small>Match your operating system appearance or choose a fixed mode.</small></div>'
             + segmented("Theme", ["System", "Light", "Dark"], "System", data_group="theme-mode")
             + '</div>'
-            '<div class="w4587-row" style="flex-direction:column;align-items:stretch;gap:4px">'
+            '<div class="w4587-row stacked">'
             '<div class="w4587-row-copy"><b>Curated presets</b><small>Tuned surface and accent palettes with verified contrast.</small></div>'
             f'<div class="w4587-preset-grid" role="radiogroup" aria-label="Curated color presets" data-preset-chips="true">{preset_chips}</div>'
             '</div>'

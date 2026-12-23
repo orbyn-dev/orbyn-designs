@@ -934,7 +934,7 @@ def screens():
                     face=face, line=line, icon=icon)
     wave4433_frames(add=add, chat_nav=chat_nav, link=link,
                     face=face, icon=icon)
-    wave4587_frames(add=add, link=link, glyph=glyph,
+    wave4587_frames(add=add, link=link,
                     icon=icon, logo=LOGO)
 
 

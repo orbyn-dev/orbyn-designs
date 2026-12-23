@@ -214,6 +214,11 @@
   min-width: 0;
 }
 
+.app .w4587-card-head.plain {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
 .app .w4587-card-title {
   margin: 0;
   font-size: 14px;
@@ -234,6 +239,20 @@
 .app .w4587-row:last-child {
   border-bottom: 0;
   padding-bottom: 2px;
+}
+
+.app .w4587-row.top {
+  padding-top: 2px;
+}
+
+.app .w4587-row.stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.app .w4587-perm-pills {
+  margin-top: 6px;
 }
 
 .app .w4587-row-copy {
@@ -324,8 +343,8 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 2px #0003;
+  background: var(--button-ink);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
 .app .w4587-switch:checked {
@@ -480,7 +499,14 @@
   background: var(--main);
   color: var(--ink);
   font-weight: 600;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.app .w4587-tabpanel-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
 }
 
 /* Providers single-column master list */
@@ -745,11 +771,17 @@
     white-space: normal;
     max-width: 100%;
   }
+  .app .w4587-tabpanel-stack {
+    gap: 10px;
+  }
   .app .w4587-provider-item {
     padding: 9px 10px;
   }
   .app .w4587-provider-controls {
     width: 100%;
     justify-content: space-between;
+  }
+  .app .w4587-provider-controls .w4587-switch-label {
+    margin-left: auto;
   }
 }

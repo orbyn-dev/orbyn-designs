@@ -4457,6 +4457,7 @@ test("#4587 Settings Redesign Phase 0 frames cover 3-cluster nav, General, Provi
     assert.ok(frame.includes('data-th="light"'), id + " themed");
     assert.ok(!/<select[\s>]/i.test(frame), id + " must not use raw <select>");
     assert.ok(!frame.includes("↗"), id + " must not contain outbound eject link glyph");
+    assert.ok(!frame.includes(' style="'), id + " must not contain inline style overrides");
     if (id.endsWith("-narrow")) {
       assert.ok(frame.includes('class="app narrow"'), "narrow class missing: " + id);
     }
@@ -4491,6 +4492,7 @@ test("#4587 Settings Redesign Phase 0 frames cover 3-cluster nav, General, Provi
   // 3 & 4: Providers & Models
   for (const id of ["settings-redesign-providers", "settings-redesign-providers-narrow"]) {
     const html = frames.get(id);
+    const suffix = id.endsWith("-narrow") ? "-narrow" : "";
     for (const t of [
       'data-scope-sentence="true"', "Applying settings for", "All projects",
       'data-section="model-defaults"', "Model defaults",
@@ -4499,6 +4501,10 @@ test("#4587 Settings Redesign Phase 0 frames cover 3-cluster nav, General, Provi
       'data-action="add-provider">+ Add provider',
       "Sign in", "Add key", "Locate", "In use",
       'data-provider-tabs="3"',
+      `id="w4587-prov-tab-account${suffix}" role="tab" aria-selected="true" tabindex="0" aria-controls="w4587-prov-panel-account${suffix}"`,
+      `id="w4587-prov-tab-models${suffix}" role="tab" aria-selected="false" tabindex="-1"`,
+      `id="w4587-prov-tab-advanced${suffix}" role="tab" aria-selected="false" tabindex="-1"`,
+      `id="w4587-prov-panel-account${suffix}" class="w4587-detail-panel" role="tabpanel" aria-labelledby="w4587-prov-tab-account${suffix}"`,
       "Account &amp; Connection", "Models", "Advanced",
     ]) assert.ok(html.includes(t), id + ": " + t);
     assert.equal((html.match(/data-action="add-provider"/g) ?? []).length, 1, id + " single + Add provider button");
@@ -4509,14 +4515,23 @@ test("#4587 Settings Redesign Phase 0 frames cover 3-cluster nav, General, Provi
   // 5 & 6: Git & Pull Requests
   for (const id of ["settings-redesign-git-prs", "settings-redesign-git-prs-narrow"]) {
     const html = frames.get(id);
+    const suffix = id.endsWith("-narrow") ? "-narrow" : "";
+    const expectedRulesHref = id.endsWith("-narrow")
+      ? 'href="#settings-github-identity-rules-narrow"'
+      : 'href="#settings-github-identity-rules"';
     for (const t of [
       'data-scope-sentence="true"', "Applying settings for", "All projects",
       'data-git-tabs="3"', "Git &amp; PRs", "Worktrees", "Forges &amp; Accounts",
+      `id="w4587-git-tab-prs${suffix}" role="tab" aria-selected="true" tabindex="0" aria-controls="w4587-git-panel-prs${suffix}"`,
+      `id="w4587-git-tab-worktrees${suffix}" role="tab" aria-selected="false" tabindex="-1"`,
+      `id="w4587-git-tab-forges${suffix}" role="tab" aria-selected="false" tabindex="-1"`,
+      `id="w4587-git-panel-prs${suffix}" class="w4587-tabpanel-stack" role="tabpanel" aria-labelledby="w4587-git-tab-prs${suffix}"`,
       "Writing style", "PR / MR templates",
       'data-section="agent-attribution"', "Agent attribution",
       "Auto-pull", "PR merge method", "Review guides",
       '<details class="w4587-disclosure" data-section="multi-account-github-rules">',
       "Multi-account GitHub rules",
+      expectedRulesHref,
     ]) assert.ok(html.includes(t), id + ": " + t);
   }
 
@@ -4563,6 +4578,9 @@ test("#4587 Settings Redesign Phase 0 frames cover 3-cluster nav, General, Provi
     ".app .w4587-tabs",
     ".app .w4587-disclosure",
     ".app .w4587-preset-chip",
+    "background: var(--button-ink);",
+    "0 0 0 1px var(--border)",
+    ".app .w4587-provider-controls .w4587-switch-label",
   ]) {
     assert.ok(css.includes(sel), "wave4587 css: " + sel);
   }
