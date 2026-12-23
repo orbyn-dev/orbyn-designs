@@ -4768,7 +4768,15 @@ test("#4641 Orbyn Product Overhaul 5-phase frames cover BotFaces 14x10 palette, 
     'data-silhouettes="14"', 'data-palette-colors="10"',
   ]) assert.ok(f1.includes(t), "overhaul-botfaces-palette: " + t);
   assert.equal((f1.match(/data-silhouette="/g) || []).length, 14, "14 organic silhouettes");
-  assert.equal((f1.match(/data-palette-color="/g) || []).length, 10, "10 AA-contrast colors");
+  const swatches = [...f1.matchAll(/data-palette-color="([^"]+)" data-bg="(#[0-9A-Fa-f]{6})" data-ink="(#[0-9A-Fa-f]{6})" data-ratio="([0-9.]+:1)"/g)];
+  assert.equal(swatches.length, 10, "10 AA-contrast colors");
+  const lum = (hx) => [1, 3, 5].map((i) => { const v = parseInt(hx.slice(i, i + 2), 16) / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+  for (const [, name, bg, ink, printed] of swatches) {
+    const [la, lb] = [lum(bg), lum(ink)];
+    const ratio = (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+    assert.ok(ratio >= 4.5, `${name} (${bg} vs ${ink}) fails WCAG AA: ${ratio.toFixed(2)}:1`);
+    assert.equal(printed, `${ratio.toFixed(2)}:1`, `${name} printed contrast ratio mismatch`);
+  }
 
   const f2 = frames.get("overhaul-calm-workspace");
   for (const t of [
@@ -4779,13 +4787,14 @@ test("#4641 Orbyn Product Overhaul 5-phase frames cover BotFaces 14x10 palette, 
     'data-worker-meta="1-line"', 'data-worker-message-bar="single"',
   ]) assert.ok(f2.includes(t), "overhaul-calm-workspace: " + t);
   assert.ok(!f2.includes("<crew-worker-brief"), "Worker drawer must never render raw <crew-worker-brief> XML");
+  assert.ok(!f2.includes("#06241955"), "Frame 2 must use open-eye BotFace default (no legacy sunglasses visor)");
 
   const f3 = frames.get("overhaul-settings-vault-bot");
   for (const t of [
-    'data-settings-tabs="7"', 'General', 'Crew &amp; Bots', 'Providers &amp; Models',
+    'data-settings-tabs="7"', 'data-settings-tab="vault" aria-current="page"', 'General', 'Crew &amp; Bots', 'Providers &amp; Models',
     'Permissions &amp; Safety', 'Vault', 'Usage &amp; Budgets', 'System &amp; Shortcuts',
     'data-vault-categories="5"', 'Env secrets', 'API tokens', 'Logins', 'Contact info',
-    'data-usage-budgets="dollar-caps"', '$50.00', '⌘D', '⌥ Space',
+    'data-usage-budgets="dollar-caps"', 'aria-label="Monthly budget usage: $18.40 of $50.00"', '$50.00', '⌘D', '⌥ Space',
     'data-per-bot-editor="true"', 'data-add-mcp-modal="true"', '+ Add MCP Server',
   ]) assert.ok(f3.includes(t), "overhaul-settings-vault-bot: " + t);
 
@@ -4794,17 +4803,28 @@ test("#4641 Orbyn Product Overhaul 5-phase frames cover BotFaces 14x10 palette, 
     'data-dual-composer="empty"', 'Click or hold ⌘D to dictate', 'Start voice chat',
     'data-dual-composer="typing"', 'aria-label="Send message"',
     'data-voice-picker="2-col"', 'data-speed-slider="0.75-1.5"', '0.75x–1.5x',
+    'aria-label="Pause preview Sage" aria-pressed="true"',
     'data-active-bot-badge="true"', 'Language: Auto-detect', 'data-voice-overlay="full-duplex"',
   ]) assert.ok(f4.includes(t), "overhaul-voice-duplex: " + t);
 
   const f5 = frames.get("overhaul-computer-use-tcc");
   for (const t of [
     'data-macos-settings="tcc"', 'data-nspanel="non-activating"', 'data-step-dots="2"',
+    '1/2 · Accessibility → 2/2 · Screen Recording',
     'data-drag-grant="true"', 'Orbyn Computer Use ⋮⋮', 'Auto-dismisses immediately on grant',
     'data-computer-state="awake"', 'data-computer-state="asleep"', 'Bot’s computer',
   ]) assert.ok(f5.includes(t), "overhaul-computer-use-tcc: " + t);
 
   const css = readDesign("kit/engineering/wave4641.css");
+  for (const rule of [
+    "color:color-mix(in srgb,var(--wait) 80%,var(--ink))",
+    ".app button.w4641-voice-btn:hover,.app button.w4641-drag-pill:hover{background:var(--button);color:var(--button-ink);opacity:.88}",
+    ".app button.w4641-voice-btn{width:34px;height:34px;padding:0;gap:0;",
+    ".app button.w4641-mic-btn{width:30px;height:30px;padding:0;gap:0;",
+    ".app .w4641-comp input{min-width:0}",
+    "@container(max-width:520px)",
+    "@media(forced-colors:active)",
+  ]) assert.ok(css.includes(rule), "wave4641.css: " + rule);
   const cssNoComments = css.replace(/\/\*[\s\S]*?\*\//g, "");
   assert.doesNotMatch(cssNoComments, /#[0-9a-f]{3,8}\b/i, "wave4641.css must use design tokens only (no hex)");
   assert.doesNotMatch(cssNoComments, /\brgba?\(/i, "wave4641.css must use design tokens only (no rgb/rgba)");

@@ -939,7 +939,7 @@ def screens():
     wave4587_frames(add=add, link=link,
                     icon=icon, logo=LOGO)
     wave4608_frames(add=add, face=face)
-    wave4641_frames(add=add, face=face)
+    wave4641_frames(add=add)
 
 
 def futures(view):

@@ -16,16 +16,20 @@ SHAPES_14 = [
     ("Capsule", "M14 26A18 18 0 0 1 50 26V38A18 18 0 0 1 14 38Z"),
     ("Sprout", "M32 53C17 53 11 43 13 30C15 19 25 14 32 18C39 10 51 15 51 28C51 43 46 53 32 53Z"),
 ]
+# Fixed WCAG 2.1 AA (>= 4.5:1) bot-identity swatches (bg, eye_ink, computed ratio)
 PALETTE_10 = [
-    ("Amber", "#D97706", "#FFFFFF", "4.6:1"), ("Cobalt", "#2563EB", "#FFFFFF", "5.2:1"),
-    ("Emerald", "#059669", "#FFFFFF", "4.8:1"), ("Violet", "#7C3AED", "#FFFFFF", "5.7:1"),
-    ("Rose", "#E11D48", "#FFFFFF", "4.9:1"), ("Teal", "#0D9488", "#FFFFFF", "4.5:1"),
-    ("Indigo", "#4F46E5", "#FFFFFF", "6.3:1"), ("Terracotta", "#C2410C", "#FFFFFF", "5.1:1"),
-    ("Slate", "#334155", "#FFFFFF", "11.5:1"), ("Ochre", "#CA8A04", "#18181B", "5.8:1"),
+    ("Amber", "#B45309", "#FFFFFF", "5.02:1"), ("Cobalt", "#2563EB", "#FFFFFF", "5.17:1"),
+    ("Emerald", "#047857", "#FFFFFF", "5.48:1"), ("Violet", "#7C3AED", "#FFFFFF", "5.70:1"),
+    ("Rose", "#E11D48", "#FFFFFF", "4.70:1"), ("Teal", "#0F766E", "#FFFFFF", "5.47:1"),
+    ("Indigo", "#4F46E5", "#FFFFFF", "6.29:1"), ("Terracotta", "#C2410C", "#FFFFFF", "5.18:1"),
+    ("Slate", "#334155", "#FFFFFF", "10.35:1"), ("Ochre", "#CA8A04", "#18181B", "6.03:1"),
 ]
+SHAPE_MAP = dict(SHAPES_14)
+COLOR_MAP = {name: (bg, ink) for name, bg, ink, _ in PALETTE_10}
 
 
-def _bot_svg(path, fill, ink="#FFFFFF", size=34, state="idle", cls="", shades=False, label="Bot"):
+def _bot(shape, color, size=34, state="idle", cls="", shades=False, label="Bot"):
+    fill, ink = COLOR_MAP[color]
     if state == "thinking":
         eyes = f'<g fill="{ink}"><circle class="w4641-d1" cx="23" cy="32" r="2.7"/><circle class="w4641-d2" cx="32" cy="32" r="2.7"/><circle class="w4641-d3" cx="41" cy="32" r="2.7"/></g>'
     elif state == "verified":
@@ -36,35 +40,33 @@ def _bot_svg(path, fill, ink="#FFFFFF", size=34, state="idle", cls="", shades=Fa
         eyes = '<g fill="#111111" stroke="#FFFFFF" stroke-width="1.4"><rect x="17" y="26" width="13" height="9" rx="3"/><rect x="34" y="26" width="13" height="9" rx="3"/><path d="M30 30H34"/></g>'
     else:
         eyes = f'<g class="w4641-eyes" fill="{ink}"><rect x="22" y="26" width="5.5" height="10.5" rx="2.75"/><rect x="36.5" y="26" width="5.5" height="10.5" rx="2.75"/></g>'
-    return f'<svg class="{cls}" width="{size}" height="{size}" viewBox="4 4 56 56" role="img" aria-label="{label}"><path d="{path}" fill="{fill}"/>{eyes}</svg>'
+    return f'<svg class="{cls}" width="{size}" height="{size}" viewBox="4 4 56 56" role="img" aria-label="{label}"><path d="{SHAPE_MAP[shape]}" fill="{fill}"/>{eyes}</svg>'
 
 
 def _ico(d, size=15):
     return f'<svg width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{d}</svg>'
 
 
-def wave4641_frames(*, add, face):
-    shape_map = dict(SHAPES_14)
-
+def wave4641_frames(*, add):
     # Frame 1 (#4636 / #4637): Alive Crew BotFaces & 14x10 Avatar Palette
     states = [
-        ("idle", "Idle", "Staggered blink (4.6s, offset per bot)", "w4641-face-idle", "Diamond", "#D97706", "#FFFFFF", "Ready"),
-        ("thinking", "Thinking", "Calm ••• morph inside eye slot", "w4641-face-think", "Cloud", "#7C3AED", "#FFFFFF", "Planning…"),
-        ("working", "Working", "Eye-glance + shimmering 1-line tool label", "w4641-face-work", "Block", "#2563EB", "#FFFFFF", '<span class="w4641-shimmer">Reading src/settings.ts…</span>'),
-        ("verified", "Verified", "^ ^ smile flash once on verified pass", "", "Hexagon", "#059669", "#FFFFFF", '<span class="w4641-pill good">✓ 42/42 passed</span>'),
-        ("needs-you", "Needs you", "Attentive pulse + non-color amber pill", "w4641-face-needs", "Shield", "#CA8A04", "#18181B", '<span class="w4641-pill wait">⚠ Approval</span>'),
-        ("failed", "Failed", "Static X-eyes + subtle red status dot", "", "Squircle", "#E11D48", "#FFFFFF", '<span class="w4641-pill bad"><i class="w4641-dot bad"></i>Exit 1</span>'),
+        ("idle", "Idle", "Staggered blink (4.6s, offset per bot)", "w4641-face-idle", "Diamond", "Amber", "Ready"),
+        ("thinking", "Thinking", "Calm ••• morph inside eye slot", "w4641-face-think", "Cloud", "Violet", "Planning…"),
+        ("working", "Working", "Eye-glance + shimmering 1-line tool label", "w4641-face-work", "Block", "Cobalt", '<span class="w4641-shimmer">Reading src/settings.ts…</span>'),
+        ("verified", "Verified", "^ ^ smile flash once on verified pass", "", "Hexagon", "Emerald", '<span class="w4641-pill good">✓ 42/42 passed</span>'),
+        ("needs-you", "Needs you", "Attentive pulse + non-color amber pill", "w4641-face-needs", "Shield", "Ochre", '<span class="w4641-pill wait">⚠ Approval</span>'),
+        ("failed", "Failed", "Static X-eyes + subtle red status dot", "", "Squircle", "Rose", '<span class="w4641-pill bad"><i class="w4641-dot bad"></i>Exit 1</span>'),
     ]
     state_cards = "".join(
-        f'<div class="w4641-card" data-bot-state="{st}"><div class="w4641-row">{_bot_svg(shape_map[sh], col, ink, 38, st, cls, label=f"{t} bot")}<div><p class="w4641-title">{t}</p><p class="w4641-muted">{d}</p></div></div><div class="w4641-row">{b}</div></div>'
-        for st, t, d, cls, sh, col, ink, b in states
+        f'<div class="w4641-card" data-bot-state="{st}"><div class="w4641-row">{_bot(sh, col, 38, st, cls, label=f"{t} bot")}<div><p class="w4641-title">{t}</p><p class="w4641-muted">{d}</p></div></div><div class="w4641-row">{b}</div></div>'
+        for st, t, d, cls, sh, col, b in states
     )
     shapes_grid = "".join(
-        f'<div class="w4641-cell" data-silhouette="{n.lower()}">{_bot_svg(p, PALETTE_10[i % 10][1], PALETTE_10[i % 10][2], 32, "idle", f"w4641-face-idle s{(i % 3) + 1}", label=n)}<span>{n}</span></div>'
-        for i, (n, p) in enumerate(SHAPES_14)
+        f'<div class="w4641-cell" data-silhouette="{n.lower()}">{_bot(n, PALETTE_10[i % 10][0], 32, "idle", f"w4641-face-idle s{(i % 3) + 1}", label=n)}<span>{n}</span></div>'
+        for i, (n, _) in enumerate(SHAPES_14)
     )
     swatches_grid = "".join(
-        f'<div class="w4641-cell" data-palette-color="{n.lower()}"><svg width="28" height="28" viewBox="0 0 28 28" role="img" aria-label="{n} AA swatch"><rect width="28" height="28" rx="8" fill="{bg}"/><circle cx="10.5" cy="14" r="2.2" fill="{ink}"/><circle cx="17.5" cy="14" r="2.2" fill="{ink}"/></svg><b>{n}</b><span class="w4641-muted">{r} AA</span></div>'
+        f'<div class="w4641-cell" data-palette-color="{n.lower()}" data-bg="{bg}" data-ink="{ink}" data-ratio="{r}"><svg width="28" height="28" viewBox="0 0 28 28" role="img" aria-label="{n} AA swatch"><rect width="28" height="28" rx="8" fill="{bg}"/><circle cx="10.5" cy="14" r="2.2" fill="{ink}"/><circle cx="17.5" cy="14" r="2.2" fill="{ink}"/></svg><b>{n}</b><span class="w4641-muted">{r} AA</span></div>'
         for n, bg, ink, r in PALETTE_10
     )
     f1 = (
@@ -72,9 +74,9 @@ def wave4641_frames(*, add, face):
         '<div class="w4641-head"><div><p class="w4641-title">Alive Crew BotFaces · Expressive Open-Eye Defaults (#4636 / #4637)</p>'
         '<p class="w4641-muted">All roles default to expressive open eyes; sunglasses remain an optional per-bot accessory.</p></div>'
         '<div class="w4641-row" data-sunglasses-toggle="optional">'
-        + _bot_svg(shape_map["Shield"], "#059669", "#FFFFFF", 28, "idle", "w4641-face-idle", label="Reviewer open-eye default")
+        + _bot("Shield", "Emerald", 28, "idle", "w4641-face-idle", label="Reviewer open-eye default")
         + '<span class="w4641-pill good">Default: Open eyes</span>'
-        + _bot_svg(shape_map["Shield"], "#059669", "#FFFFFF", 28, "idle", "", shades=True, label="Reviewer optional sunglasses")
+        + _bot("Shield", "Emerald", 28, "idle", "", shades=True, label="Reviewer optional sunglasses")
         + '<span class="w4641-pill">Sunglasses: Optional</span></div></div>'
         f'<div class="w4641-grid3" data-state-table="6-states">{state_cards}</div>'
         f'<div class="w4641-card"><div class="w4641-head"><p class="w4641-title">14 Organic Silhouettes</p><span class="w4641-muted">Distinct forms with staggered idle blinks</span></div><div class="w4641-palette" data-silhouettes="14">{shapes_grid}</div></div>'
@@ -84,8 +86,8 @@ def wave4641_frames(*, add, face):
         "Orbyn Product Overhaul (#4641, Phases #4636/#4637): expressive open-eye BotFace defaults (sunglasses optional), 6-state micro-animation table (idle staggered blink, thinking ••• morph, working eye-glance + shimmering 1-line tool label, verified ^ ^ smile flash, needs-you attentive pulse, failed subtle dot), and 14 organic silhouettes × 10 AA-contrast colors. Light/Dark/Dim.", f1)
 
     # Frame 2 (#4637): Calm Core Workspace & Clean Worker Drawer
-    b_chip = f'<span class="w4641-chip" data-mention="builder">{face("builder", "", 14)}@Builder</span>'
-    r_chip = f'<span class="w4641-chip" data-mention="reviewer">{face("reviewer", "", 14)}@Reviewer</span>'
+    b_chip = f'<span class="w4641-chip" data-mention="builder">{_bot("Block", "Cobalt", 14, label="Builder")}@Builder</span>'
+    r_chip = f'<span class="w4641-chip" data-mention="reviewer">{_bot("Shield", "Emerald", 14, label="Reviewer")}@Reviewer</span>'
     f2 = (
         '<div class="w4641-wrap" data-overhaul-phase="2">'
         '<nav class="w4641-rail" aria-label="Calm workspace navigation" data-sidebar-mode="decluttered">'
@@ -99,12 +101,13 @@ def wave4641_frames(*, add, face):
         '<a class="w4641-nav" href="#chat-complete">Prepare beta release<span class="grow"></span><span class="w4641-muted">3h</span></a>'
         '<span class="grow"></span><a class="w4641-nav" href="#overhaul-settings-vault-bot">Settings</a></nav>'
         '<div class="workarea"><div class="w4641-topbar" data-topbar-budget="4">'
-        '<div class="w4641-row"><strong>Remember notifications</strong><span class="w4641-pill w4641-mono">main</span></div>'
-        '<div class="w4641-row"><a class="w4641-btn" href="#code-git">Git ▾</a><a class="w4641-btn" href="#crew-worker-record">Crew</a><button type="button" class="w4641-btn" aria-label="More thread actions">•••</button></div></div>'
+        '<div class="w4641-row grow"><strong>Remember notifications</strong><span class="w4641-pill w4641-mono">main</span></div>'
+        '<a class="w4641-btn" href="#code-git">Git ▾</a><a class="w4641-btn" href="#crew-worker-record">Crew</a>'
+        '<button type="button" class="w4641-btn" aria-label="More thread actions">•••</button></div>'
         '<div class="w4641-page">'
         f'<p class="w4641-muted">Chief of Staff handed the settings migration to {b_chip} and asked {r_chip} to check edge cases.</p>'
-        f'<div class="w4641-dispatch" data-dispatch-card="hairline"><div class="w4641-head"><div class="w4641-row">{face("builder", "", 22)}<b>Builder</b><span class="w4641-muted w4641-mono">wt/notify-prefs · Sonnet 4.6</span></div><span class="w4641-pill good">✓ 42/42 tests passed</span></div><div class="w4641-head"><span class="w4641-muted">Preserved explicit false preferences across team default sync.</span><a class="w4641-btn" href="#work-diff">Inspect diff →</a></div></div>'
-        '<div class="w4641-row" data-live-activity-line="true">' + _bot_svg(shape_map["Shield"], "#059669", "#FFFFFF", 22, "working", "w4641-face-work", label="Reviewer working") + '<b>Reviewer</b><span class="w4641-shimmer">Checking src/settings.ts · 6s</span></div>'
+        f'<div class="w4641-dispatch" data-dispatch-card="hairline"><div class="w4641-head"><div class="w4641-row">{_bot("Block", "Cobalt", 22, label="Builder")}<b>Builder</b><span class="w4641-muted w4641-mono">wt/notify-prefs · Sonnet 4.6</span></div><span class="w4641-pill good">✓ 42/42 tests passed</span></div><div class="w4641-head"><span class="w4641-muted">Preserved explicit false preferences across team default sync.</span><a class="w4641-btn" href="#work-diff">Inspect diff →</a></div></div>'
+        '<div class="w4641-row" data-live-activity-line="true">' + _bot("Shield", "Emerald", 22, "working", "w4641-face-work", label="Reviewer working") + '<b>Reviewer</b><span class="w4641-shimmer">Checking src/settings.ts · 6s</span></div>'
         '<div class="w4641-card raised" data-inline-choices="abc"><p class="w4641-title">How should team defaults merge on next sync?</p>'
         '<button type="button" class="w4641-choice rec"><span class="w4641-key">A</span><span>Keep explicit local choices</span><span class="grow"></span><span class="w4641-pill blue">Recommended</span></button>'
         '<button type="button" class="w4641-choice"><span class="w4641-key">B</span><span>Ask before overwriting</span></button>'
@@ -115,7 +118,7 @@ def wave4641_frames(*, add, face):
         '<div class="w4641-card" data-empty-launchpad="warm"><p class="w4641-title">Warm Empty Launchpad</p><p class="w4641-muted">What are we working on today?</p>'
         '<div class="w4641-row"><a class="w4641-btn primary" href="#chat-empty">Start a thread</a><a class="w4641-btn" href="#switch-project">Open project</a><a class="w4641-btn" href="#crew-team">Ask Crew</a></div></div></div></div></div>'
         '<aside class="w4641-drawer" aria-label="Worker drawer" data-worker-drawer="clean" data-no-raw-xml="true">'
-        '<div class="w4641-topbar"><div class="w4641-row">' + _bot_svg(shape_map["Block"], "#2563EB", "#FFFFFF", 24, "idle", "w4641-face-idle", label="Builder drawer") + '<strong>Builder · U2</strong></div><button type="button" class="w4641-btn" aria-expanded="false">Details</button></div>'
+        '<div class="w4641-topbar"><div class="w4641-row grow">' + _bot("Block", "Cobalt", 24, "idle", "w4641-face-idle", label="Builder drawer") + '<strong>Builder · U2</strong></div><button type="button" class="w4641-btn" aria-expanded="false">Details</button></div>'
         '<div class="w4641-page"><p class="w4641-muted w4641-mono" data-worker-meta="1-line">wt/notify-prefs · Sonnet 4.6 · 14k tok</p>'
         '<div class="w4641-card"><p class="w4641-title">Task summary</p><p class="w4641-muted">Updated resolveSettings to check local preference before falling back to team defaults. Added 3 regression tests.</p><span class="w4641-pill good">✓ Clean transcript · No raw XML</span></div>'
         '<span class="grow"></span><div class="w4641-comp" data-worker-message-bar="single"><input class="grow" aria-label="Message U2 directly" placeholder="Message U2 directly…"><button type="button" class="w4641-btn primary">Send</button></div></div></aside></div>'
@@ -125,7 +128,11 @@ def wave4641_frames(*, add, face):
 
     # Frame 3 (#4638): 7-Tab Settings, Local Encrypted Vault & Per-Bot Editor
     tabs_7 = [("general", "General"), ("crew-bots", "Crew & Bots"), ("providers", "Providers & Models"), ("safety", "Permissions & Safety"), ("vault", "Vault"), ("budgets", "Usage & Budgets"), ("shortcuts", "System & Shortcuts")]
-    nav_7 = "".join(f'<button type="button" class="w4641-nav{" active" if tid == "vault" else ""}" data-settings-tab="{tid}">{lbl}</button>' for tid, lbl in tabs_7)
+    nav_7 = "".join(
+        f'<button type="button" class="w4641-nav{" active" if tid == "vault" else ""}" data-settings-tab="{tid}"'
+        + (' aria-current="page"' if tid == "vault" else "") + f'>{lbl}</button>'
+        for tid, lbl in tabs_7
+    )
     f3 = (
         '<div class="w4641-wrap" data-overhaul-phase="3"><nav class="w4641-rail" aria-label="Consolidated 7-tab settings" data-settings-tabs="7">'
         '<a class="w4641-nav" href="#overhaul-calm-workspace">← Return to workspace</a><input class="field" type="search" aria-label="Search settings" placeholder="Search settings">' + nav_7 + '</nav>'
@@ -141,13 +148,13 @@ def wave4641_frames(*, add, face):
         '<tr><td>release-bot@atlas.test</td><td>Contact info</td><td>Atlas Release Bot</td><td><button type="button" class="w4641-btn">Edit</button></td></tr></tbody></table></div>'
         '<div class="w4641-grid2"><div class="w4641-card" data-usage-budgets="dollar-caps">'
         '<div class="w4641-head"><p class="w4641-title">Usage &amp; Budgets</p><span class="w4641-pill">$18.40 / $50.00</span></div>'
-        '<div class="w4641-meter" role="progressbar" aria-valuenow="36" aria-valuemin="0" aria-valuemax="100"><i></i></div>'
+        '<div class="w4641-meter" role="progressbar" aria-label="Monthly budget usage: $18.40 of $50.00" aria-valuenow="36" aria-valuemin="0" aria-valuemax="100"><i></i></div>'
         '<p class="w4641-muted">Monthly dollar cap $50.00 · Warn at 80% · Pause Crew runs at 100%.</p></div>'
         '<div class="w4641-card" data-system-shortcuts="true"><p class="w4641-title">System &amp; Shortcuts</p>'
         '<div class="w4641-head"><span>Dictate (push-to-talk / toggle)</span><span class="w4641-key">⌘D</span></div>'
         '<div class="w4641-head"><span>Point &amp; Chat (screen overlay)</span><span class="w4641-key">⌥ Space</span></div></div></div>'
         '<div class="w4641-grid2"><div class="w4641-card raised" data-per-bot-editor="true">'
-        '<div class="w4641-head"><div class="w4641-row">' + _bot_svg(shape_map["Block"], "#2563EB", "#FFFFFF", 34, "idle", "w4641-face-idle", label="Builder editor") + '<div><p class="w4641-title">Per-Bot Editor · Builder</p><p class="w4641-muted">Shape: Block · Cobalt AA · Sunglasses: Off</p></div></div><span class="w4641-pill">Sonnet 4.6 · Medium</span></div>'
+        '<div class="w4641-head"><div class="w4641-row">' + _bot("Block", "Cobalt", 34, "idle", "w4641-face-idle", label="Builder editor") + '<div><p class="w4641-title">Per-Bot Editor · Builder</p><p class="w4641-muted">Shape: Block · Cobalt AA · Sunglasses: Off</p></div></div><span class="w4641-pill">Sonnet 4.6 · Medium</span></div>'
         '<p class="w4641-muted">Voice: Cove (1.0x) · Permissions: Supervised · Instructions: Keep diffs focused and run tests.</p></div>'
         '<div class="w4641-card raised" role="dialog" aria-label="Add MCP Server" data-add-mcp-modal="true">'
         '<div class="w4641-head"><p class="w4641-title">+ Add MCP Server</p><span class="w4641-pill blue">Stdio · HTTP</span></div>'
@@ -164,7 +171,8 @@ def wave4641_frames(*, add, face):
     send_svg = _ico('<path d="M12 19V5M5 12l7-7 7 7"/>', 16)
     voices = [("Sage", "Warm & calm", "Chief of Staff", True), ("Cove", "Crisp & clear", "Builder", False), ("Juniper", "Bright & steady", "", False), ("Ember", "Low & focused", "Reviewer", False), ("Vale", "Neutral studio", "", False), ("Breeze", "Light & fast", "", False)]
     voice_cards = "".join(
-        f'<div class="w4641-card" data-voice-card="{v.lower()}"><div class="w4641-head"><div><b>{v}</b><p class="w4641-muted">{t}</p></div><button type="button" class="w4641-btn" aria-label="Preview {v}">{"❚❚" if pl else "▷"}</button></div>'
+        f'<div class="w4641-card" data-voice-card="{v.lower()}"><div class="w4641-head"><div><b>{v}</b><p class="w4641-muted">{t}</p></div>'
+        + f'<button type="button" class="w4641-btn" aria-label="{"Pause preview " + v if pl else "Preview " + v}" aria-pressed="{"true" if pl else "false"}">{"❚❚" if pl else "▷"}</button></div>'
         + (f'<span class="w4641-pill blue" data-active-bot-badge="true">Active: {b}</span>' if b else '<span class="w4641-muted">Available</span>') + '</div>'
         for v, t, b, pl in voices
     )
@@ -182,7 +190,7 @@ def wave4641_frames(*, add, face):
         f'<div class="w4641-grid2">{voice_cards}</div></div>'
         '<div class="w4641-voice-overlay" role="dialog" aria-label="Live Voice Call" data-voice-overlay="full-duplex">'
         '<span class="w4641-pill good"><i class="w4641-dot"></i>Full-duplex streaming · Listening</span><div class="w4641-aura">'
-        + _bot_svg(shape_map["Diamond"], "#D97706", "#FFFFFF", 46, "working", "w4641-face-work", label="Chief of Staff live call")
+        + _bot("Diamond", "Amber", 46, "working", "w4641-face-work", label="Chief of Staff live call")
         + '</div><p class="w4641-title">Chief of Staff · Sage (1.1x)</p><div class="w4641-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>'
         '<p class="w4641-muted">“Checking whether explicit false survives the next team sync — interrupt anytime.”</p>'
         '<div class="w4641-row"><button type="button" class="w4641-btn">Mute (M)</button><button type="button" class="w4641-btn">Interrupt</button><button type="button" class="w4641-btn danger">End call (Esc)</button></div></div></div></div></div>'
@@ -193,21 +201,21 @@ def wave4641_frames(*, add, face):
     # Frame 5 (#4640): Computer Use Native macOS Drag-to-Grant TCC & Live Preview
     f5 = (
         '<div class="w4641-wrap" data-overhaul-phase="5"><div class="w4641-page"><div class="w4641-card" data-macos-settings="tcc">'
-        '<div class="w4641-head"><p class="w4641-title">macOS System Settings › Privacy &amp; Security › Screen Recording</p><span class="w4641-pill wait">Drop target active</span></div>'
-        '<div class="w4641-card raised"><div class="w4641-head"><span>Allow applications below to record your screen and control desktop sessions:</span><span class="w4641-muted">Drop Orbyn.app here</span></div>'
+        '<div class="w4641-head"><p class="w4641-title">macOS System Settings › Privacy &amp; Security › Accessibility</p><span class="w4641-pill wait">Drop target active</span></div>'
+        '<div class="w4641-card raised"><div class="w4641-head"><span>Allow applications below to control your computer and record screen sessions:</span><span class="w4641-muted">Drop Orbyn.app here</span></div>'
         '<div class="w4641-head"><span>Orbyn.app</span><span class="w4641-pill wait">Waiting for grant…</span></div></div></div>'
         '<div class="w4641-nspanel" role="region" aria-label="Orbyn Computer Use permission panel" data-nspanel="non-activating">'
-        + _bot_svg(shape_map["Block"], "#2563EB", "#FFFFFF", 38, "working", "w4641-face-work", label="Watching BotFace")
-        + '<div class="grow"><div class="w4641-row"><p class="w4641-title">Grant Computer Use in 2 quick drops</p><span class="w4641-row" data-step-dots="2" aria-label="Step 1 of 2"><i class="w4641-dot"></i><i class="w4641-dot sub"></i><span class="w4641-muted">Step 1/2 · Screen Recording</span></span></div>'
+        + _bot("Block", "Cobalt", 38, "working", "w4641-face-work", label="Watching BotFace")
+        + '<div class="grow"><div class="w4641-row"><p class="w4641-title">Grant Computer Use in 2 quick drops</p><span class="w4641-row" data-step-dots="2" aria-label="Step 1 of 2: Accessibility, next Screen Recording"><i class="w4641-dot"></i><i class="w4641-dot sub"></i><span class="w4641-muted">1/2 · Accessibility → 2/2 · Screen Recording</span></span></div>'
         '<p class="w4641-muted">Borderless non-activating NSPanel docked below System Settings · Auto-dismisses immediately on grant.</p></div>'
         '<button type="button" class="w4641-drag-pill" draggable="true" data-drag-grant="true">Orbyn Computer Use ⋮⋮</button><button type="button" class="w4641-btn">Later</button></div>'
         '<div class="w4641-grid2" data-bots-computer-preview="awake-asleep">'
-        '<div class="w4641-thumb" data-computer-state="awake"><div class="w4641-head"><div class="w4641-row">' + _bot_svg(shape_map["Block"], "#2563EB", "#FFFFFF", 22, "working", "w4641-face-work", label="Builder awake") + '<b>Bot’s computer</b></div><span class="w4641-pill good"><i class="w4641-dot"></i>Awake</span></div>'
+        '<div class="w4641-thumb" data-computer-state="awake"><div class="w4641-head"><div class="w4641-row">' + _bot("Block", "Cobalt", 22, "working", "w4641-face-work", label="Builder awake") + '<b>Bot’s computer</b></div><span class="w4641-pill good"><i class="w4641-dot"></i>Awake</span></div>'
         '<div class="w4641-card"><span class="w4641-mono">localhost:3000/settings · 1280×800</span><span class="w4641-shimmer">Builder inspecting toggle contrast…</span></div>'
         '<div class="w4641-row"><a class="w4641-btn primary" href="#preview">Watch live</a><a class="w4641-btn" href="#crew-workspaces-takeover">Take control</a></div></div>'
-        '<div class="w4641-thumb asleep" data-computer-state="asleep"><div class="w4641-head"><div class="w4641-row">' + _bot_svg(shape_map["Block"], "#334155", "#FFFFFF", 22, "idle", "", label="Builder asleep") + '<b>Bot’s computer</b></div><span class="w4641-pill"><i class="w4641-dot sub"></i>Asleep</span></div>'
+        '<div class="w4641-thumb asleep" data-computer-state="asleep"><div class="w4641-head"><div class="w4641-row">' + _bot("Block", "Slate", 22, "idle", "", label="Builder asleep") + '<b>Bot’s computer</b></div><span class="w4641-pill"><i class="w4641-dot sub"></i>Asleep</span></div>'
         '<div class="w4641-card"><span class="w4641-muted">Isolated desktop paused · 0% CPU · Screen blanked</span></div>'
         '<div class="w4641-row"><button type="button" class="w4641-btn">Wake computer</button></div></div></div></div></div>'
     )
     add("Chat", "overhaul-computer-use-tcc", "Product Overhaul · Computer Use Drag-to-Grant TCC & Live Preview",
-        "Orbyn Product Overhaul (#4641, Phase #4640): borderless non-activating macOS NSPanel docked below System Settings with draggable Orbyn Computer Use ⋮⋮ pill, 2-step dots (Screen Recording & Accessibility), watching BotFace, auto-dismiss on grant, plus Bot's computer Awake and Asleep live mini-thumbnails. Light/Dark/Dim.", f5)
+        "Orbyn Product Overhaul (#4641, Phase #4640): borderless non-activating macOS NSPanel docked below System Settings with draggable Orbyn Computer Use ⋮⋮ pill, 2-step dots (Accessibility & Screen Recording), watching BotFace, auto-dismiss on grant, plus Bot's computer Awake and Asleep live mini-thumbnails. Light/Dark/Dim.", f5)
