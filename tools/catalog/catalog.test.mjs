@@ -4434,3 +4434,159 @@ test("#4433 Live Crew Board & Worker Strip frames cover wide, compact, narrow, s
   assert.match(brief, /4 new Engineering frames\*\* \(\*\*535 Engineering frames/);
   for (const id of newIds) assert.ok(brief.includes("engineer-designs.html#" + id + ")"), "brief link: " + id);
 });
+
+test("#4587 Settings Redesign Phase 0 frames cover 3-cluster nav, General, Providers, Git & PRs, System & About, Appearance, narrow 420px, zero raw select and zero eject links", () => {
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  const newIds = [
+    "settings-redesign-nav-general",
+    "settings-redesign-nav-general-narrow",
+    "settings-redesign-providers",
+    "settings-redesign-providers-narrow",
+    "settings-redesign-git-prs",
+    "settings-redesign-git-prs-narrow",
+    "settings-redesign-system-about",
+    "settings-redesign-appearance",
+  ];
+  assert.ok(ids.length >= 543);
+  for (const id of newIds) {
+    assert.ok(ids.includes(id), "missing id in ids.txt: " + id);
+    assert.ok(frames.has(id), "missing frame in engineer-designs.html: " + id);
+    const frame = frames.get(id);
+    assert.ok(!/\/(Users|home)\//.test(frame) && !frame.includes("C:\\"), id + " no private paths");
+    assert.ok(!frame.includes("anhdang"), id + " no local names");
+    assert.ok(frame.includes('data-th="light"'), id + " themed");
+    assert.ok(!/<select[\s>]/i.test(frame), id + " must not use raw <select>");
+    assert.ok(!frame.includes("↗"), id + " must not contain outbound eject link glyph");
+    assert.ok(!frame.includes(' style="'), id + " must not contain inline style overrides");
+    if (id.endsWith("-narrow")) {
+      assert.ok(frame.includes('class="app narrow"'), "narrow class missing: " + id);
+    }
+    // Shared 3-cluster, 9-core (+2 conditional) sidebar checks
+    for (const navToken of [
+      'data-settings-nav="3-cluster"',
+      "Return to workspace",
+      'placeholder="Search settings"',
+      'data-nav-cluster="preferences"', "Preferences", "General", "Appearance", "Keybindings",
+      'data-nav-cluster="workspace-ai"', "Workspace &amp; AI", "Chat &amp; Threads", "Providers &amp; Models", "Projects", "Git &amp; Pull Requests", "Crew",
+      'data-nav-cluster="privacy-system"', "Privacy &amp; System", "Privacy &amp; Redaction", "Account &amp; Sync", "System &amp; About",
+    ]) {
+      assert.ok(frame.includes(navToken), id + " nav: " + navToken);
+    }
+    assert.equal((frame.match(/data-nav-tier="core"/g) ?? []).length, 9, id + " 9 core nav items");
+    assert.equal((frame.match(/data-nav-tier="conditional"/g) ?? []).length, 2, id + " 2 conditional nav items");
+  }
+
+  // 1 & 2: Navigation & General
+  for (const id of ["settings-redesign-nav-general", "settings-redesign-nav-general-narrow"]) {
+    const html = frames.get(id);
+    for (const t of [
+      'data-section="notifications"', "Notifications",
+      "Threads", "In-app toasts", "Terminal agents waiting", "Scheduled runs",
+      'data-section="app-power"', "App &amp; Power",
+      "Keep awake", "Quit confirmation", "Activity profile",
+      'data-section="desktop"', "Desktop",
+      "Command line tool", "macOS Accessibility &amp; Screen Recording permissions",
+    ]) assert.ok(html.includes(t), id + ": " + t);
+  }
+
+  // 3 & 4: Providers & Models
+  for (const id of ["settings-redesign-providers", "settings-redesign-providers-narrow"]) {
+    const html = frames.get(id);
+    const suffix = id.endsWith("-narrow") ? "-narrow" : "";
+    for (const t of [
+      'data-scope-sentence="true"', "Applying settings for", "All projects",
+      'data-section="model-defaults"', "Model defaults",
+      "Default model", "Effort", "Fallback model", "Utility model",
+      'data-section="providers-list" data-layout-mode="single-column"',
+      'data-action="add-provider">+ Add provider',
+      "Sign in", "Add key", "Locate", "In use",
+      'data-provider-tabs="3"',
+      `id="w4587-prov-tab-account${suffix}" role="tab" aria-selected="true" tabindex="0" aria-controls="w4587-prov-panel-account${suffix}"`,
+      `id="w4587-prov-tab-models${suffix}" role="tab" aria-selected="false" tabindex="-1"`,
+      `id="w4587-prov-tab-advanced${suffix}" role="tab" aria-selected="false" tabindex="-1"`,
+      `id="w4587-prov-panel-account${suffix}" class="w4587-detail-panel" role="tabpanel" aria-labelledby="w4587-prov-tab-account${suffix}"`,
+      "Account &amp; Connection", "Models", "Advanced",
+    ]) assert.ok(html.includes(t), id + ": " + t);
+    assert.equal((html.match(/data-action="add-provider"/g) ?? []).length, 1, id + " single + Add provider button");
+    const appBody = html.slice(html.indexOf('<div class="app'));
+    assert.doesNotMatch(appBody, /SetupWatcher|provider-rail|setup-watcher/i, id + " must not include nested provider rail or SetupWatcher cards");
+  }
+
+  // 5 & 6: Git & Pull Requests
+  for (const id of ["settings-redesign-git-prs", "settings-redesign-git-prs-narrow"]) {
+    const html = frames.get(id);
+    const suffix = id.endsWith("-narrow") ? "-narrow" : "";
+    const expectedRulesHref = id.endsWith("-narrow")
+      ? 'href="#settings-github-identity-rules-narrow"'
+      : 'href="#settings-github-identity-rules"';
+    for (const t of [
+      'data-scope-sentence="true"', "Applying settings for", "All projects",
+      'data-git-tabs="3"', "Git &amp; PRs", "Worktrees", "Forges &amp; Accounts",
+      `id="w4587-git-tab-prs${suffix}" role="tab" aria-selected="true" tabindex="0" aria-controls="w4587-git-panel-prs${suffix}"`,
+      `id="w4587-git-tab-worktrees${suffix}" role="tab" aria-selected="false" tabindex="-1"`,
+      `id="w4587-git-tab-forges${suffix}" role="tab" aria-selected="false" tabindex="-1"`,
+      `id="w4587-git-panel-prs${suffix}" class="w4587-tabpanel-stack" role="tabpanel" aria-labelledby="w4587-git-tab-prs${suffix}"`,
+      "Writing style", "PR / MR templates",
+      'data-section="agent-attribution"', "Agent attribution",
+      "Auto-pull", "PR merge method", "Review guides",
+      '<details class="w4587-disclosure" data-section="multi-account-github-rules">',
+      "Multi-account GitHub rules",
+      expectedRulesHref,
+    ]) assert.ok(html.includes(t), id + ": " + t);
+  }
+
+  // 7: System & About
+  const sysAbout = frames.get("settings-redesign-system-about");
+  for (const t of [
+    'data-section="version-platform"', "Orbyn Engineering", "Version",
+    'data-section="updates" data-unified-updates="true"',
+    "Automatic", "Check &amp; notify", "Manual",
+    "Update track", "Continue threads after update",
+    'data-section="storage-retention"', "Storage retention",
+    '<details class="w4587-disclosure" data-section="service-diagnostics">', "Service &amp; Diagnostics",
+    '<details class="w4587-disclosure" data-section="opentelemetry">', "OpenTelemetry",
+    'data-section="legal-danger"', "Legal &amp; Danger zone", 'data-danger-zone="true"',
+  ]) assert.ok(sysAbout.includes(t), "settings-redesign-system-about: " + t);
+  assert.equal((sysAbout.match(/data-section="updates"/g) ?? []).length, 1, "one unified Updates section");
+
+  // 8: Appearance
+  const appearance = frames.get("settings-redesign-appearance");
+  for (const t of [
+    'data-segmented="theme-mode"',
+    "System", "Light", "Dark",
+    'data-preset-chips="true"',
+    'data-preset="orbyn"', 'data-preset="dim"', 'data-preset="dusk"', 'data-preset="forest"', 'data-preset="ember"',
+    'data-segmented="interface-scale"', "90%", "100%", "110%", "125%",
+    'data-segmented="contrast"', "Contrast",
+    'data-setting="reduce-motion"', "Reduce motion",
+    '<details class="w4587-disclosure" data-section="fonts-code-size">', "Fonts &amp; code size",
+  ]) assert.ok(appearance.includes(t), "settings-redesign-appearance: " + t);
+
+  const engGallery = readDesign("artifacts/engineer-designs.html");
+  const eng2Gallery = readDesign("artifacts/engineer-designs-2.html");
+  for (const id of newIds) {
+    assert.ok(engGallery.includes('id="' + id + '"'), "eng gallery: " + id);
+    assert.ok(eng2Gallery.includes('id="' + id + '"'), "eng2 gallery: " + id);
+  }
+
+  const css = readDesign("kit/engineering/wave4587.css");
+  for (const sel of [
+    ".app .w4587-aside",
+    ".app .w4587-scope",
+    ".app .w4587-select-trigger",
+    ".app .w4587-provider-list",
+    ".app .w4587-tabs",
+    ".app .w4587-disclosure",
+    ".app .w4587-preset-chip",
+    "background: var(--button-ink);",
+    "0 0 0 1px var(--border)",
+    ".app .w4587-provider-controls .w4587-switch-label",
+  ]) {
+    assert.ok(css.includes(sel), "wave4587 css: " + sel);
+  }
+
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /^## Settings Redesign · Phase 0 \(#4587, Master #4593\)$/m);
+  assert.match(brief, /8 new Engineering frames\*\* \(\*\*543 Engineering frames/);
+  for (const id of newIds) assert.ok(brief.includes("engineer-designs.html#" + id + ")"), "brief link: " + id);
+});

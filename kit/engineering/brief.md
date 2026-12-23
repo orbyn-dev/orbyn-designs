@@ -19,6 +19,17 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Settings presets and specialist pages | preferences, project-settings and account |
 
 
+## Settings Redesign · Phase 0 (#4587, Master #4593)
+
+Adds **8 new Engineering frames** (**543 Engineering frames** total; all earlier frame IDs stay stable) under `Settings` for Phase 0 of the Settings Redesign (`#4587`, Master `#4593`), covering wide (`1280px`) and narrow (`420px`) layouts compatible with Light, Dark and Dim themes using Orbyn tokens, zero raw `<select>` elements, zero outbound eject links, and fictional Atlas placeholders only:
+
+- **`settings-redesign-nav-general` & `settings-redesign-nav-general-narrow` (`420px`):** New 3-cluster, 9-core (+2 conditional) Settings sidebar — **Preferences** (`General`, `Appearance`, `Keybindings`), **Workspace & AI** (`Chat & Threads`, `Providers & Models`, `Projects`, `Git & Pull Requests`, `Crew`), and **Privacy & System** (`Privacy & Redaction`, `Account & Sync`, `System & About`) — with zero outbound eject links, clean `Return to workspace` and `Search settings`, paired with the streamlined `General` page (Notifications: `Threads`, `In-app toasts`, `Terminal agents waiting`, `Scheduled runs`; App & Power: `Keep awake`, `Quit confirmation`, `Activity profile`; visible `Desktop` group: `Command line tool`, `macOS Accessibility & Screen Recording permissions`).
+- **`settings-redesign-providers` & `settings-redesign-providers-narrow` (`420px`):** `Providers & Models` with `ScopeSentence` (`Applying settings for [All projects ▾]`), top **Model defaults** card (`Default model`, `Effort`, `Fallback model`, `Utility model`), single-column **Providers** master list (no nested left provider rail, no redundant amber SetupWatcher cards — inline readiness pills, `Sign in` / `Add key` / `Locate` actions, `In use` switches, single `+ Add provider` button), and clean 3-tab detail layout (`Account & Connection`, `Models`, `Advanced`) with zero narrow horizontal overflow.
+- **`settings-redesign-git-prs` & `settings-redesign-git-prs-narrow` (`420px`):** Consolidated `Git & Pull Requests` with `ScopeSentence`, 3 inner tabs (`Git & PRs` | `Worktrees` | `Forges & Accounts`), `Writing style` + `PR / MR templates`, unified `Agent attribution`, `Auto-pull`, `PR merge method`, `Review guides`, and collapsed `Multi-account GitHub rules` disclosure.
+- **`settings-redesign-system-about`:** `System & About` with `Version & platform` card, ONE unified `Updates` section (`Automatic` / `Check & notify` / `Manual`, `Update track`, `Continue threads after update`), `Storage retention`, collapsed `Service & Diagnostics` and `OpenTelemetry` disclosures, and `Legal & Danger zone`.
+- **`settings-redesign-appearance`:** `Appearance` with `System` | `Light` | `Dark` theme selector, curated preset chips (`Orbyn`, `Dim`, `Dusk`, `Forest`, `Ember`), `Interface scale` (`90%` / `100%` / `110%` / `125%`), `Contrast`, `Reduce motion` toggle, and collapsed `Fonts & code size` disclosure.
+
+
 ## Live Crew Board & Worker Strip (#4433)
 
 Adds **4 new Engineering frames** (**535 Engineering frames** total; all earlier frame IDs stay stable) under `Crew session` for the `#4433` Live Crew Board & Worker Strip pilot, compatible with Light, Dark and Dim themes using Orbyn tokens and fictional Atlas placeholders only:
