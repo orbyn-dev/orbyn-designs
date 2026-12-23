@@ -19,6 +19,17 @@ The main gallery replaces the previous Engineering collection. The second volume
 | Settings presets and specialist pages | preferences, project-settings and account |
 
 
+## Orbyn Product Overhaul · 5-Phase Spec (#4641)
+
+Adds **5 new Engineering frames** (**554 Engineering frames** total; all earlier frame IDs stay stable) under `Chat` documenting the 5-phase Orbyn Product Overhaul (Epic `#4641`; Phases `#4636`, `#4637`, `#4638`, `#4639`, `#4640`) across Light, Dark, and Dim themes using Orbyn design tokens only, zero raw `<select>`, zero inline styles, and fictional `Atlas` placeholders:
+
+- **`overhaul-botfaces-palette` (`#4636` / `#4637`):** Alive Crew BotFaces with expressive open-eye defaults (sunglasses optional), 6-state micro-animation table (`idle` staggered blink, `thinking` `•••` morph, `working` eye-glance + shimmering 1-line tool label, `verified` `^ ^` smile flash, `needs-you` attentive pulse, `failed` subtle dot), and 14 organic silhouettes × 10 AA-contrast colors.
+- **`overhaul-calm-workspace` (`#4637`):** Calm Core Workspace preserving OG shell simplicity + Phase 4 hairline-accented Crew Dispatch Cards (`@Builder`/`@Reviewer` chips + `LiveBotActivityLine`), decluttered left sidebar (`Inbox`, `Crew`, `Tools & Apps` hub), 4-element topbar, clean Worker Drawer (zero raw `<crew-worker-brief>` XML, 1-line metadata + `Details`, single message bar), inline `[A]/[B]/[C]` choice cards, 4-item composer `+` menu, and warm empty window launchpad.
+- **`overhaul-settings-vault-bot` (`#4638`):** 7-tab Settings consolidation (`General`, `Crew & Bots`, `Providers & Models`, `Permissions & Safety`, `Vault`, `Usage & Budgets` with dollar caps, `System & Shortcuts` with `⌘D` Dictate and `⌥ Space` Point & Chat), Local Encrypted Vault (`All`, `Env secrets`, `API tokens`, `Logins`, `Contact info`), Per-Bot editor, and in-app `+ Add MCP Server` modal.
+- **`overhaul-voice-duplex` (`#4639`):** Full-Duplex Streaming Voice & Dual Composer — secondary mic (`Click or hold ⌘D to dictate`) + empty-input primary circular `Start voice chat` waveform button morphing to `↑` Send on typing, curated 2-column Voice Picker (`Speed` slider `0.75x–1.5x`, 1-click preview `▷`, active bot badge, `Language: Auto-detect`), and sleek Live Voice Call overlay.
+- **`overhaul-computer-use-tcc` (`#4640`):** Native macOS drag-to-grant TCC borderless non-activating `NSPanel` docked below System Settings with draggable `Orbyn Computer Use ⋮⋮` pill, 2-step dots, watching BotFace, auto-dismiss on grant, plus `Bot's computer` Awake/Asleep live mini-thumbnails.
+
+
 ## Multi-Project Orbyn Studio UI · Phase 0 (#4608, Master #4613)
 
 Adds **6 new Engineering frames** (**549 Engineering frames** total; all earlier frame IDs stay stable) under `Chat` for Phase 0 of the Multi-Project Orbyn Studio UI Redesign (`#4608`, Master `#4613`), covering wide (`1280px+`) and narrow (`390px`) layouts compatible with Light, Dark and Dim themes using Orbyn design tokens only, zero raw `<select>` elements, zero inline styles, and fictional placeholder projects (`Atlas`, `Prophet`, `Orbit`, `Harbor`) only:

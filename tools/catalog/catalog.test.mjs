@@ -4738,3 +4738,78 @@ test("#4608 Multi-Project Orbyn Studio UI Phase 0 frames cover 3-plane shell, ex
   assert.match(brief, /Locked Phase 0 decisions:/);
   for (const id of newIds) assert.ok(brief.includes("engineer-designs.html#" + id + ")"), "brief link: " + id);
 });
+
+test("#4641 Orbyn Product Overhaul 5-phase frames cover BotFaces 14x10 palette, calm workspace, 7-tab settings/vault/bot/MCP, duplex voice, macOS drag-to-grant TCC and token hygiene", () => {
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  const newIds = [
+    "overhaul-botfaces-palette",
+    "overhaul-calm-workspace",
+    "overhaul-settings-vault-bot",
+    "overhaul-voice-duplex",
+    "overhaul-computer-use-tcc",
+  ];
+  assert.ok(ids.length >= 554, "expected at least 554 total frames, got " + ids.length);
+  for (const id of newIds) {
+    assert.ok(ids.includes(id), "missing id in ids.txt: " + id);
+    assert.ok(frames.has(id), "missing frame in engineer-designs.html: " + id);
+    const frame = frames.get(id);
+    assert.ok(!/\/(Users|home)\//.test(frame) && !frame.includes("C:\\"), id + " no private paths");
+    assert.ok(!frame.includes("anhdang"), id + " no local names");
+    assert.ok(frame.includes('data-th="light"'), id + " themed");
+    assert.ok(!/<select[\s>]/i.test(frame), id + " must not use raw <select>");
+    assert.ok(!frame.includes(' style="'), id + " must not contain inline style overrides");
+  }
+
+  const f1 = frames.get("overhaul-botfaces-palette");
+  for (const t of [
+    'data-sunglasses-toggle="optional"', 'Default: Open eyes', 'Sunglasses: Optional',
+    'data-bot-state="idle"', 'data-bot-state="thinking"', 'data-bot-state="working"',
+    'data-bot-state="verified"', 'data-bot-state="needs-you"', 'data-bot-state="failed"',
+    'data-silhouettes="14"', 'data-palette-colors="10"',
+  ]) assert.ok(f1.includes(t), "overhaul-botfaces-palette: " + t);
+  assert.equal((f1.match(/data-silhouette="/g) || []).length, 14, "14 organic silhouettes");
+  assert.equal((f1.match(/data-palette-color="/g) || []).length, 10, "10 AA-contrast colors");
+
+  const f2 = frames.get("overhaul-calm-workspace");
+  for (const t of [
+    'data-sidebar-mode="decluttered"', 'data-hub="inbox"', 'data-hub="crew"', 'data-hub="tools-apps"',
+    'data-topbar-budget="4"', 'data-dispatch-card="hairline"', 'data-mention="builder"', 'data-mention="reviewer"',
+    'data-live-activity-line="true"', 'data-inline-choices="abc"', 'data-composer-plus="4-items"',
+    'data-empty-launchpad="warm"', 'data-worker-drawer="clean"', 'data-no-raw-xml="true"',
+    'data-worker-meta="1-line"', 'data-worker-message-bar="single"',
+  ]) assert.ok(f2.includes(t), "overhaul-calm-workspace: " + t);
+  assert.ok(!f2.includes("<crew-worker-brief"), "Worker drawer must never render raw <crew-worker-brief> XML");
+
+  const f3 = frames.get("overhaul-settings-vault-bot");
+  for (const t of [
+    'data-settings-tabs="7"', 'General', 'Crew &amp; Bots', 'Providers &amp; Models',
+    'Permissions &amp; Safety', 'Vault', 'Usage &amp; Budgets', 'System &amp; Shortcuts',
+    'data-vault-categories="5"', 'Env secrets', 'API tokens', 'Logins', 'Contact info',
+    'data-usage-budgets="dollar-caps"', '$50.00', '⌘D', '⌥ Space',
+    'data-per-bot-editor="true"', 'data-add-mcp-modal="true"', '+ Add MCP Server',
+  ]) assert.ok(f3.includes(t), "overhaul-settings-vault-bot: " + t);
+
+  const f4 = frames.get("overhaul-voice-duplex");
+  for (const t of [
+    'data-dual-composer="empty"', 'Click or hold ⌘D to dictate', 'Start voice chat',
+    'data-dual-composer="typing"', 'aria-label="Send message"',
+    'data-voice-picker="2-col"', 'data-speed-slider="0.75-1.5"', '0.75x–1.5x',
+    'data-active-bot-badge="true"', 'Language: Auto-detect', 'data-voice-overlay="full-duplex"',
+  ]) assert.ok(f4.includes(t), "overhaul-voice-duplex: " + t);
+
+  const f5 = frames.get("overhaul-computer-use-tcc");
+  for (const t of [
+    'data-macos-settings="tcc"', 'data-nspanel="non-activating"', 'data-step-dots="2"',
+    'data-drag-grant="true"', 'Orbyn Computer Use ⋮⋮', 'Auto-dismisses immediately on grant',
+    'data-computer-state="awake"', 'data-computer-state="asleep"', 'Bot’s computer',
+  ]) assert.ok(f5.includes(t), "overhaul-computer-use-tcc: " + t);
+
+  const css = readDesign("kit/engineering/wave4641.css");
+  const cssNoComments = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.doesNotMatch(cssNoComments, /#[0-9a-f]{3,8}\b/i, "wave4641.css must use design tokens only (no hex)");
+  assert.doesNotMatch(cssNoComments, /\brgba?\(/i, "wave4641.css must use design tokens only (no rgb/rgba)");
+
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /^## Orbyn Product Overhaul · 5-Phase Spec \(#4641\)$/m);
+  for (const id of newIds) assert.ok(brief.includes("engineer-designs.html#" + id + ")"), "brief link: " + id);
+});
