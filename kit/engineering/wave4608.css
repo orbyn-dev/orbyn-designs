@@ -213,6 +213,11 @@
   border: 2px solid var(--side);
 }
 
+.app .w4608-proj-live.secondary {
+  right: auto;
+  left: -3px;
+}
+
 .app .w4608-proj-badge {
   position: absolute;
   top: -4px;
@@ -229,6 +234,11 @@
   display: grid;
   place-items: center;
   border: 2px solid var(--side);
+}
+
+.app .w4608-proj-badge.bad {
+  background: var(--bad);
+  color: var(--button-ink);
 }
 
 .app a.w4608-dock-add {
@@ -618,7 +628,7 @@
 }
 
 .app .w4608-tr-warn-tag {
-  color: var(--wait);
+  color: color-mix(in srgb, var(--wait) 80%, var(--ink));
   font-size: 11px;
   font-weight: 600;
   flex: none;
@@ -664,13 +674,14 @@
   background: color-mix(in srgb, var(--wait) 11%, var(--main));
   border: 1px solid color-mix(in srgb, var(--wait) 34%, transparent);
   font-size: 11.5px;
-  color: var(--wait);
+  color: color-mix(in srgb, var(--wait) 80%, var(--ink));
   font-weight: 600;
   flex: none;
 }
 
 .app a.w4608-cross-alert:hover {
   background: color-mix(in srgb, var(--wait) 16%, var(--main));
+  color: color-mix(in srgb, var(--wait) 80%, var(--ink));
 }
 
 .app .w4608-cross-alert-copy {
@@ -839,6 +850,13 @@
   font-weight: 600;
 }
 
+.app .w4608-chip.pr-warn {
+  background: color-mix(in srgb, var(--wait) 12%, var(--main));
+  border-color: color-mix(in srgb, var(--wait) 34%, transparent);
+  color: color-mix(in srgb, var(--wait) 80%, var(--ink));
+  font-weight: 600;
+}
+
 .app .w4608-chip.pr.open {
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--good) 24%, transparent);
 }
@@ -933,9 +951,9 @@
 .app .w4608-git-popover {
   position: absolute;
   top: 52px;
-  left: 224px;
+  left: clamp(16px, 224px, calc(100% - min(410px, calc(100% - 32px)) - 16px));
   z-index: 6;
-  width: min(410px, calc(100% - 36px));
+  width: min(410px, calc(100% - 32px));
   background: var(--main);
   border: 1px solid var(--border);
   border-radius: 14px;
@@ -1037,7 +1055,7 @@
 .app .w4608-status-pill.wait {
   background: color-mix(in srgb, var(--wait) 12%, var(--main));
   border-color: color-mix(in srgb, var(--wait) 34%, transparent);
-  color: var(--wait);
+  color: color-mix(in srgb, var(--wait) 80%, var(--ink));
 }
 
 .app .w4608-status-pill.bad {
@@ -1539,7 +1557,8 @@
   color: var(--ink);
 }
 
-.app a.w4608-mc-btn.active {
+.app a.w4608-mc-btn.active,
+.app button.w4608-mc-btn.active {
   background: var(--sel);
   color: var(--ink);
 }
@@ -1553,8 +1572,8 @@
 /* Expanded Mission Dock Panels (To-dos, Queued prompts, Workflow actions) */
 .app .w4608-dock-panels {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
   padding-top: 8px;
   border-top: 1px solid var(--line);
 }
@@ -1563,10 +1582,10 @@
   background: var(--side);
   border: 1px solid var(--line);
   border-radius: 10px;
-  padding: 9px 11px;
+  padding: 8px 10px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
 }
 
@@ -2001,6 +2020,11 @@
   place-items: center;
 }
 
+.app .w4608-dpill-badge.bad {
+  background: var(--bad);
+  color: var(--button-ink);
+}
+
 /* Focus rings using kit token */
 .app .w4608-shell :is(a, button, input):focus-visible {
   outline: 2px solid var(--blue);
@@ -2008,12 +2032,6 @@
 }
 
 /* Responsive container rules */
-@container (max-width: 960px) {
-  .app .w4608-dock-panels {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 @container (max-width: 520px) {
   .app .w4608-user-bubble {
     max-width: 92%;

@@ -84,25 +84,26 @@ def wave4608_frames(*, add, face):
         inbox_cur = ' aria-current="page"' if inbox_active else ""
 
         projects = [
-            ("atlas", "AT", "Atlas", "builder", True, 0, "studio-shell-workspace"),
-            ("prophet", "PR", "Prophet", "researcher", False, 1, "studio-all-projects-inbox"),
-            ("orbit", "OR", "Orbit", "reviewer", False, 0, "studio-shell-workspace"),
-            ("harbor", "HB", "Harbor", "chief", False, 0, "studio-shell-workspace"),
+            ("atlas", "AT", "Atlas", "builder", True, "", "studio-shell-workspace", "active run"),
+            ("prophet", "PR", "Prophet", "researcher", True, "1", "studio-all-projects-inbox", "1 approval waiting, active run"),
+            ("orbit", "OR", "Orbit", "reviewer", False, "1", "studio-all-projects-inbox", "1 approval waiting"),
+            ("harbor", "HB", "Harbor", "chief", False, "!", "studio-all-projects-inbox", "1 failed check"),
         ]
 
         tiles_html = []
-        for pid, mono, name, color_role, is_live, badge_count, target in projects:
+        for pid, mono, name, color_role, is_live, badge_text, target, status_text in projects:
             is_active = active == pid
             cls = "w4608-proj-tile active" if is_active else "w4608-proj-tile"
             cur = ' aria-current="page"' if is_active else ""
-            live_dot = '<span class="w4608-proj-live" data-project-live="true" title="Active run"></span>' if is_live else ""
+            live_cls = "w4608-proj-live secondary" if (is_live and badge_text) else "w4608-proj-live"
+            live_dot = f'<span class="{live_cls}" data-project-live="true" aria-hidden="true"></span>' if is_live else ""
+            badge_cls = "w4608-proj-badge bad" if badge_text == "!" else "w4608-proj-badge"
             badge = (
-                f'<span class="w4608-proj-badge" data-project-badge="{badge_count}" '
-                f'aria-label="{badge_count} approval waiting">{badge_count}</span>'
-                if badge_count
+                f'<span class="{badge_cls}" data-project-badge="{badge_text}" aria-hidden="true">{badge_text}</span>'
+                if badge_text
                 else ""
             )
-            status_desc = f", {badge_count} approval waiting" if badge_count else (", active run" if is_live else "")
+            status_desc = f", {status_text}" if status_text else ""
             tiles_html.append(
                 f'<a class="{cls}" href="#{target}" data-project-tile="{pid}" '
                 f'aria-label="{name}{status_desc}" title="{name}"{cur}>'
@@ -134,7 +135,7 @@ def wave4608_frames(*, add, face):
     # ------------------------------------------------------------------
     # Plane 2: Focused 272px Project Sidebar
     # ------------------------------------------------------------------
-    def project_sidebar(*, active_thread="sidebar-chief", is_drawer=False):
+    def project_sidebar(*, active_thread="sidebar-chief", is_drawer=False, live_tag="QA running"):
         crew_members = [
             ("chief", "Chief", "chief", True),
             ("builder", "Builder", "working-builder", False),
@@ -152,7 +153,7 @@ def wave4608_frames(*, add, face):
         )
 
         avatar_stack = (
-            '<span class="w4608-avatar-stack" aria-label="Chief of Staff, Builder and Reviewer">'
+            '<span class="w4608-avatar-stack" role="group" aria-label="Chief of Staff, Builder and Reviewer">'
             f'<span class="w4608-mini-face">{face("chief", "", 16)}</span>'
             f'<span class="w4608-mini-face">{face("builder", "", 16)}</span>'
             f'<span class="w4608-mini-face">{face("reviewer", "", 16)}</span>'
@@ -160,16 +161,20 @@ def wave4608_frames(*, add, face):
         )
 
         drawer_project_strip = (
-            '<div class="w4608-drawer-projects" role="navigation" aria-label="Switch project" data-drawer-project-switcher="true">'
+            '<nav class="w4608-drawer-projects" aria-label="Switch project" data-drawer-project-switcher="true">'
             '<a class="w4608-dpill" href="#studio-all-projects-inbox" data-drawer-project="inbox">Inbox</a>'
             '<a class="w4608-dpill active" href="#studio-shell-workspace" aria-current="page" data-drawer-project="atlas">'
             '<span class="w4608-dpill-dot builder" aria-hidden="true"></span>Atlas</a>'
-            '<a class="w4608-dpill" href="#studio-all-projects-inbox" data-drawer-project="prophet">'
+            '<a class="w4608-dpill" href="#studio-all-projects-inbox" data-drawer-project="prophet" aria-label="Prophet, 1 approval waiting">'
             '<span class="w4608-dpill-dot researcher" aria-hidden="true"></span>Prophet'
-            '<span class="w4608-dpill-badge">1</span></a>'
-            '<a class="w4608-dpill" href="#studio-shell-workspace" data-drawer-project="orbit">'
-            '<span class="w4608-dpill-dot reviewer" aria-hidden="true"></span>Orbit</a>'
-            '</div>'
+            '<span class="w4608-dpill-badge" aria-hidden="true">1</span></a>'
+            '<a class="w4608-dpill" href="#studio-all-projects-inbox" data-drawer-project="orbit" aria-label="Orbit, 1 approval waiting">'
+            '<span class="w4608-dpill-dot reviewer" aria-hidden="true"></span>Orbit'
+            '<span class="w4608-dpill-badge" aria-hidden="true">1</span></a>'
+            '<a class="w4608-dpill" href="#studio-all-projects-inbox" data-drawer-project="harbor" aria-label="Harbor, 1 failed check">'
+            '<span class="w4608-dpill-dot chief" aria-hidden="true"></span>Harbor'
+            '<span class="w4608-dpill-badge bad" aria-hidden="true">!</span></a>'
+            '</nav>'
         ) if is_drawer else ""
 
         cls = "w4608-sidebar w4608-narrow-drawer" if is_drawer else "w4608-sidebar"
@@ -210,7 +215,7 @@ def wave4608_frames(*, add, face):
             '</div>'
             '<div class="w4608-tr-meta">'
             + avatar_stack
-            + '<span class="w4608-tr-live-tag">QA running</span>'
+            + f'<span class="w4608-tr-live-tag">{live_tag}</span>'
             '</div>'
             '</a>'
             '<a class="w4608-thread-row" href="#studio-multibot-timeline" data-parent-owner="chief">'
@@ -245,9 +250,9 @@ def wave4608_frames(*, add, face):
             '</a>'
             '</div>'
             '</div>'
-            '<a class="w4608-cross-alert" href="#studio-all-projects-inbox" data-cross-project-nudge="true" role="status">'
-            f'<span class="w4608-cross-alert-copy">{ICO_ALERT}<span>Prophet · 1 approval</span></span>'
-            '<span class="w4608-cross-jump">Open →</span>'
+            '<a class="w4608-cross-alert" href="#studio-all-projects-inbox" data-cross-project-nudge="true">'
+            f'<span class="w4608-cross-alert-copy" role="status">{ICO_ALERT}<span>2 approvals · 1 failed</span></span>'
+            '<span class="w4608-cross-jump">Inbox →</span>'
             '</a>'
             '<a class="w4608-sb-foot" href="#plugins-hub" data-connections-pill="true" data-route="#/plugins" '
             'aria-label="Connections — open Plugins">'
@@ -323,7 +328,7 @@ def wave4608_frames(*, add, face):
     # ------------------------------------------------------------------
     # Calm 2-Zone ThreadTopBar
     # ------------------------------------------------------------------
-    def thread_topbar(*, git_popover_open=False, narrow=False):
+    def thread_topbar(*, git_popover_open=False, narrow=False, ci_warning=False):
         if narrow:
             return (
                 '<header class="w4608-topbar narrow" data-studio-topbar="2-zone">'
@@ -337,15 +342,22 @@ def wave4608_frames(*, add, face):
                 '</header>'
             )
 
-        pr_pill = (
-            f'<button type="button" class="w4608-chip pr open" data-git-pr-pill="true" '
-            f'aria-expanded="true" aria-controls="w4608-git-popover">'
-            f'{ICO_CHECK}<span>PR #4604 · 5/5</span>{ICO_CHEV_DOWN}</button>'
-        ) if git_popover_open else (
-            f'<a class="w4608-chip pr" href="#studio-topbar-git-popover" data-git-pr-pill="true" '
-            f'aria-expanded="false">'
-            f'{ICO_CHECK}<span>PR #4604 · 5/5</span></a>'
-        )
+        if git_popover_open:
+            pr_pill = (
+                f'<button type="button" class="w4608-chip pr open" data-git-pr-pill="true" '
+                f'aria-expanded="true" aria-controls="w4608-git-popover">'
+                f'{ICO_CHECK}<span>PR #4604 · 5/5</span>{ICO_CHEV_DOWN}</button>'
+            )
+        elif ci_warning:
+            pr_pill = (
+                f'<a class="w4608-chip pr-warn" href="#studio-topbar-git-popover" data-git-pr-pill="true">'
+                f'{ICO_ALERT}<span>PR #4604 · CI 4/5</span></a>'
+            )
+        else:
+            pr_pill = (
+                f'<a class="w4608-chip pr" href="#studio-topbar-git-popover" data-git-pr-pill="true">'
+                f'{ICO_CHECK}<span>PR #4604 · 5/5</span></a>'
+            )
 
         return (
             '<header class="w4608-topbar" data-studio-topbar="2-zone">'
@@ -379,8 +391,8 @@ def wave4608_frames(*, add, face):
             '<div class="w4608-gp-label">Branch &amp; worktree</div>'
             '<div class="w4608-gp-row">'
             '<div><b class="w4608-mono">fix/sidebar-chief</b>'
-            '<small>Isolated worktree · <span class="w4608-mono">wt/sidebar-chief</span> · 2 ahead of main</small></div>'
-            '<span class="w4608-status-pill good">Clean · 3 files</span>'
+            '<small><span class="w4608-mono">wt/sidebar-chief</span> · 2 ahead of main</small></div>'
+            '<span class="w4608-status-pill good">Clean · 3 PR files</span>'
             '</div>'
             '</div>'
             '<div class="w4608-gp-section">'
@@ -508,14 +520,15 @@ def wave4608_frames(*, add, face):
             '</article>'
         ) if include_failed_waiting else ""
 
+        live_role = "reviewer" if include_failed_waiting else "qa"
         live_text = (
-            '<strong>QA</strong> is checking screenshots · 14s'
+            '<strong>Reviewer</strong> is checking the updated diff · 9s'
             if include_failed_waiting
             else '<strong>QA</strong> is capturing matched before/after screenshots · 14s'
         )
         live_line = (
             '<div class="w4608-live-line" data-live-activity="true" role="status">'
-            f'{face("qa", "working", 20)}'
+            f'{face(live_role, "working", 20)}'
             '<span class="w4608-live-dots" aria-hidden="true"><i></i><i></i><i></i></span>'
             f'<span>{live_text}</span>'
             '</div>'
@@ -568,12 +581,12 @@ def wave4608_frames(*, add, face):
                 '</div>'
                 '</div>'
                 '<div class="w4608-mc-actions">'
-                '<a class="w4608-mc-btn active" href="#studio-shell-workspace" aria-expanded="true">Details ▴</a>'
+                '<button type="button" class="w4608-mc-btn active" aria-expanded="true" aria-controls="w4608-dock-details">Details ▴</button>'
                 '<button type="button" class="w4608-mc-btn">Pause</button>'
                 '<a class="w4608-mc-btn stop" href="#crew-run-stop-confirm">Stop</a>'
                 '</div>'
                 '</div>'
-                '<div class="w4608-dock-panels">'
+                '<div id="w4608-dock-details" class="w4608-dock-panels">'
                 '<div class="w4608-dock-panel" data-dock-section="todos" role="region" aria-label="To-dos">'
                 '<div class="w4608-dock-panel-hd">'
                 '<span class="w4608-sec-label">To-dos</span>'
@@ -640,7 +653,7 @@ def wave4608_frames(*, add, face):
                 '</div>'
                 '</div>'
                 '<div class="w4608-mc-actions">'
-                '<a class="w4608-mc-btn" href="#studio-mission-dock-expanded" aria-expanded="false">Details ▾</a>'
+                '<a class="w4608-mc-btn" href="#studio-mission-dock-expanded">Details ▾</a>'
                 '<a class="w4608-mc-btn stop" href="#crew-run-stop-confirm">Stop</a>'
                 '</div>'
                 '</section>'
@@ -660,7 +673,7 @@ def wave4608_frames(*, add, face):
                 '</div>'
                 '</div>'
                 '<div class="w4608-mc-actions">'
-                '<a class="w4608-mc-btn" href="#studio-mission-dock-expanded" aria-expanded="false">Details ▾</a>'
+                '<a class="w4608-mc-btn" href="#studio-mission-dock-expanded">Details ▾</a>'
                 '<button type="button" class="w4608-mc-btn">Pause</button>'
                 '<a class="w4608-mc-btn stop" href="#crew-run-stop-confirm">Stop</a>'
                 '</div>'
@@ -673,7 +686,7 @@ def wave4608_frames(*, add, face):
             else "Message Chief of Staff… @ files, $ skills, / commands"
         )
         meter = (
-            f'<span class="w4608-comp-meter" aria-label="Context usage 24 percent">{ICO_CONTEXT_RING}<span>24%</span></span>'
+            f'<span class="w4608-comp-meter" role="img" aria-label="Context usage 24 percent">{ICO_CONTEXT_RING}<span>24%</span></span>'
             if not narrow
             else ""
         )
@@ -908,10 +921,10 @@ def wave4608_frames(*, add, face):
     multibot_timeline = (
         '<div class="w4608-shell" data-studio-shell="3-plane">'
         + project_dock("atlas")
-        + project_sidebar(active_thread="sidebar-chief")
+        + project_sidebar(active_thread="sidebar-chief", live_tag="Reviewer checking")
         + '<div class="w4608-main-wrap">'
         '<div class="w4608-sheet" data-studio-plane="sheet" data-timeline-showcase="full">'
-        + thread_topbar()
+        + thread_topbar(ci_warning=True)
         + editorial_timeline(include_failed_waiting=True)
         + bottom_dock(expanded=False)
         + '</div></div></div>'
@@ -920,7 +933,7 @@ def wave4608_frames(*, add, face):
         "Chat",
         "studio-multibot-timeline",
         "Multi-Project Studio · Editorial multi-bot timeline",
-        "Multi-Project Orbyn Studio Phase 0 (#4608, Master #4613): detailed editorial multi-bot timeline showing Chief of Staff prose directly on canvas, Builder and Reviewer Crew Dispatch Cards with inset hairline left accent bars, worktree/model meta, verified test pass proof (283/283 sidebar Vitest), Inspect diff →, inline @Bot mini-avatar handoff chips, explicit failed/waiting QA card with non-color-only icon+label pills, and the calm inline live activity line (QA is checking screenshots · 14s). Light/Dark/Dim.",
+        "Multi-Project Orbyn Studio Phase 0 (#4608, Master #4613): detailed editorial multi-bot timeline showing aligned PR #4604 · CI 4/5 header pill, Chief of Staff prose directly on canvas, Builder and Reviewer Crew Dispatch Cards with inset hairline left accent bars, worktree/model meta, verified test pass proof (283/283 sidebar Vitest), Inspect diff →, inline @Bot mini-avatar handoff chips, explicit failed/waiting QA card with non-color-only icon+label pills, and the calm inline live activity line (Reviewer is checking the updated diff · 9s). Light/Dark/Dim.",
         multibot_timeline,
     )
 
