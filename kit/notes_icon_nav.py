@@ -43,9 +43,20 @@ CSS = MARK + """
 .phone .tabbar.il span.on .tl{font-weight:500}
 .phone .tabbar.il span:not(.on) .tl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .phone .tabbar.il span.on .tbadge{left:calc(50% + 14px)}
+.phone .tabbar.il span:not(.on) .tbadge{top:calc(50% - 20px)}
 """
 
 CONTRACTS = [("note", "Notes"), ("sun", "Journal"), ("cards", "Study"), ("clip", "Clips")]
+# Frames where the open page is not the area's first list item. "" lights no
+# list item: the page (a past day, search results) is not in the list.
+OPEN_ITEM = {
+    "st-progress": "Progress",
+    "clip-highlights": "Highlights",
+    "journal-history": "Month",
+    "journal-habits-any": "Month",
+    "journal-day": "",
+}
+SEARCH_FRAMES = {"search", "search-empty"}
 CONTRACT_LABEL = {"All notes": "note", "Journal": "sun", "Study": "cards", "Clips": "clip"}
 
 TAG = re.compile(r"<(/?)([a-zA-Z][\w-]*)\b[^>]*?(/?)>")
@@ -113,11 +124,12 @@ def nav(icon, label, on=False, n=None):
 def rb(icon, label, on=False, badge=None, tip=None):
     cur = ' aria-current="page"' if on else ""
     bd = f'<i class="rbd" aria-hidden="true">{badge}</i>' if badge else ""
-    return (f'<span class="rb{" on" if on else ""}" role="button" aria-label="{label}" '
+    name = f"{label}, {badge} due" if badge else label
+    return (f'<span class="rb{" on" if on else ""}" role="button" aria-label="{name}" '
             f'title="{tip or label}"{cur}>{ic(icon)}{bd}</span>')
 
 
-def rail_list(aside):
+def rail_list(aside, frame=""):
     """Rewrite one Notes or Settings <aside class="side"> as rail and list."""
     m = re.match(r'(<aside class="side)([^"]*)("[^>]*>)(.*)(</aside>)$', aside, re.S)
     if not m or "rl" in m.group(2).split():
@@ -130,14 +142,14 @@ def rail_list(aside):
     if not settings_mode and not ("All notes" in labels and "Journal" in labels):
         return aside  # Planner or another app's sidebar
 
-    head = search = None
+    head = None
     contract = {}
     rest, bottom = [], []
     for k in kids:
         if head is None and 'class="avatar"' in k and not contract:
             head = k
         elif 'class="search"' in k[:40]:
-            search = k
+            continue  # Search moves to the rail
         elif 'margin-top:auto' in k[:60]:
             bottom.append(k)
         elif not settings_mode and is_nav(k) and label_of(k) in CONTRACT_LABEL and icon_of(k) == CONTRACT_LABEL[label_of(k)]:
@@ -156,6 +168,7 @@ def rail_list(aside):
                 if not (is_nav(x) and label_of(x) == "Settings"):
                     status.append(x)
 
+    searching = frame in SEARCH_FRAMES
     if settings_mode:
         area = "Settings"
     else:
@@ -181,8 +194,8 @@ def rail_list(aside):
     rail = ['<div class="rail" role="navigation" aria-label="Notes areas">', avatar]
     for icon, lab in CONTRACTS:
         badge = due_n.group(1) if lab == "Study" and due_n else None
-        rail.append(rb(icon, lab, on=(area == lab), badge=badge))
-    rail.append(rb("search", "Search", tip="Search (⌘K)"))
+        rail.append(rb(icon, lab, on=(area == lab and not searching), badge=badge))
+    rail.append(rb("search", "Search", on=searching, tip="Search (⌘K)"))
     rail.append('<span class="rsp"></span>')
     rail.append(rb("gear", "Settings", on=settings_mode))
     rail.append("</div>")
@@ -203,14 +216,15 @@ def rail_list(aside):
         if area == "Notes":
             allnotes = contract.get("All notes") or nav("note", "All notes")
             lst += [allnotes, nav("pin", "Pinned")] + rest
-        elif area == "Journal":
-            lst += [nav("sun", "Today", on=True), nav("cal", "Calendar"), nav("clock", "On this day")] + tags
-        elif area == "Study":
-            lst += [nav("cards", "Due today", on=True, n=due),
-                    nav("layers", "Decks"), nav("chart", "Progress")] + tags
-        elif area == "Clips":
-            lst += [nav("clip", "All clips", on=True, n=count_of(contract.get("Clips", ""))),
-                    nav("quote", "Highlights")] + tags
+        else:
+            items = {
+                "Journal": [("sun", "Today", None), ("cal", "Month", None)],
+                "Study": [("cards", "Decks", due), ("chart", "Progress", None)],
+                "Clips": [("clip", "All clips", count_of(contract.get("Clips", ""))),
+                          ("quote", "Highlights", None)],
+            }[area]
+            current = OPEN_ITEM.get(frame, items[0][1])
+            lst += [nav(i, l, on=(l == current), n=n) for i, l, n in items] + tags
     if status:
         lst.append('<div class="lbot">' + "".join(status) + "</div>")
     lst.append("</div>")
@@ -226,6 +240,9 @@ def tabbar(tb):
     def cell(m):
         cls, inner = m.group(1), m.group(2)
         lab = text(re.sub(r'<i class="tbadge".*?</i>', "", inner, flags=re.S))
+        due = re.search(r'<i class="tbadge" aria-label="([^"]+)"', inner)
+        if due:
+            lab += ", " + due.group(1)
         inner = re.sub(r"(</svg>(?:<i class=\"tbadge\".*?</i>)?)([^<]+)$", r'\1<span class="tl">\2</span>', inner, flags=re.S)
         cur = ' aria-current="page"' if cls == "on" else ""
         return f'<span class="{cls}" aria-label="{lab}"{cur}>{inner}</span>'
@@ -240,7 +257,15 @@ COPY = [
 
 
 def apply(html):
-    html = re.sub(r'<aside class="side[^"]*"[^>]*>.*?</aside>', lambda m: rail_list(m.group(0)), html, flags=re.S)
+    frame = ""
+
+    def step(m):
+        nonlocal frame
+        if m.group(1):
+            frame = m.group(1)
+            return m.group(0)
+        return rail_list(m.group(0), frame)
+    html = re.sub(r'<section\b[^>]*\bid="([^"]+)"|<aside class="side[^"]*"[^>]*>.*?</aside>', step, html, flags=re.S)
     html = re.sub(r'<div class="tabbar"[^>]*>.*?</div>', lambda m: tabbar(m.group(0)), html, flags=re.S)
     for a, b in COPY:
         html = html.replace(a, b)
