@@ -53,6 +53,11 @@ overhaul-calm-workspace
 overhaul-settings-vault-bot
 overhaul-voice-duplex
 overhaul-computer-use-tcc
+chat-chief-quiet-live
+chat-chief-quiet-comms
+chat-chief-quiet-worklog
+chat-chief-quiet-narrow
+chief-settings-comms
 chat-unscoped
 chat-draft-narrow
 chat-collapsed
