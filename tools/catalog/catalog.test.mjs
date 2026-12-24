@@ -4833,3 +4833,124 @@ test("#4641 Orbyn Product Overhaul 5-phase frames cover BotFaces 14x10 palette, 
   assert.match(brief, /^## Orbyn Product Overhaul · 5-Phase Spec \(#4641\)$/m);
   for (const id of newIds) assert.ok(brief.includes("engineer-designs.html#" + id + ")"), "brief link: " + id);
 });
+
+test("#4668 Quiet Chief frames (#4674) cover live coordination, 4 message kinds + empty notice, Work log split + Session entry, 390px narrow sheet, settings + header toggle, and strict token discipline", () => {
+  const ids = readDesign("briefs/engineering-design-match/ids.txt").split("\n").filter(Boolean);
+  const newIds = [
+    "chat-chief-quiet-live",
+    "chat-chief-quiet-comms",
+    "chat-chief-quiet-worklog",
+    "chat-chief-quiet-narrow",
+    "chief-settings-comms",
+  ];
+  assert.ok(ids.length >= 559, "expected at least 559 total frames, got " + ids.length);
+  for (const id of newIds) {
+    assert.ok(ids.includes(id), "missing id in ids.txt: " + id);
+    assert.ok(frames.has(id), "missing frame in engineer-designs.html: " + id);
+    const frame = frames.get(id);
+    assert.ok(!/\/(Users|home)\//.test(frame) && !frame.includes("C:\\"), id + " no private paths");
+    assert.ok(!frame.includes("anhdang"), id + " no local names");
+    assert.ok(frame.includes('data-th="light"'), id + " themed");
+    assert.ok(!/<select[\s>]/i.test(frame), id + " must not use raw <select>");
+    assert.ok(!frame.includes(' style="'), id + " must not contain inline style overrides");
+    assert.doesNotMatch(frame, /<a\b[^>]*role="status"/, id + " anchor must not override link role with role=status");
+    assert.doesNotMatch(frame, /<a\b[^>]*aria-expanded=/, id + " plain anchor must not carry aria-expanded");
+  }
+
+  // 1: chat-chief-quiet-live
+  const live = frames.get("chat-chief-quiet-live");
+  for (const t of [
+    'data-topbar-budget="4"',
+    'data-topbar-slot="title"', 'data-topbar-slot="branch-diff"', 'data-topbar-slot="access"', 'data-topbar-slot="inspector"',
+    'data-chief-comms-mode="tool_only"', 'data-quiet-transcript="true"', 'data-raw-chief-steps-hidden="true"',
+    'data-chief-message-kind="update"', '>Update<',
+    'data-chief-live-status="coordinating"', 'Chief is coordinating… 14s',
+    'data-chief-live-status="drafting"', 'Drafting update…',
+    'data-live-bot-activity="true"', '2 bots working · Builder, Reviewer',
+  ]) assert.ok(live.includes(t), "chat-chief-quiet-live: " + t);
+  assert.equal((live.match(/data-topbar-slot="/g) || []).length, 4, "chat-chief-quiet-live preserves exact 4-slot top bar");
+  assert.ok(!live.includes("sem_impact") && !live.includes("Private scratchpad"), "chat-chief-quiet-live hides raw Chief tool rows and scratchpad from main chat");
+
+  // 2: chat-chief-quiet-comms
+  const comms = frames.get("chat-chief-quiet-comms");
+  for (const t of [
+    'data-topbar-budget="4"',
+    'data-chief-message-kind="update"', '>Update<',
+    'data-chief-message-kind="question"', 'data-decision-pill="true"', 'Needs your decision',
+    'data-chief-message-kind="final"', 'msg-assistant', 'data-worker-ref="builder"', 'data-worker-ref="reviewer"',
+    'data-chief-message-kind="fallback"', 'Captured from work log ·', '>Inspect<',
+    'data-notice-kind="crew.chief_empty_notice"', 'data-notice-tone="warn"',
+    'Chief finished without posting an update. Open Activity to inspect.',
+  ]) assert.ok(comms.includes(t), "chat-chief-quiet-comms: " + t);
+  assert.equal((comms.match(/data-topbar-slot="/g) || []).length, 4, "chat-chief-quiet-comms preserves exact 4-slot top bar");
+
+  // 3: chat-chief-quiet-worklog
+  const worklog = frames.get("chat-chief-quiet-worklog");
+  for (const t of [
+    'data-topbar-budget="4"',
+    'data-panel-host="docked"',
+    'data-activity-section="worklog"', '>Work log<',
+    'data-activity-section="events"', '>Events<',
+    'data-activity-section="details"', '>Details<',
+    'data-activity-section="linked"', '>Linked threads<',
+    'data-worklog-mode="tool_only"', '>Tool-only comms<',
+    'data-worklog-entry="internal-text"', 'Private scratchpad', 'chief.internal_text',
+    'data-worklog-entry="reasoning"', '>Reasoning<',
+    'data-tool-name="sem_impact"', 'data-tool-name="crew_delegate"',
+    'data-worklog-entry="wake"', '&lt;crew-bot-results&gt;',
+    'data-tool-name="crew_tell_user"', 'data-jump-to-chat="true"', '>Jump to chat<',
+    'data-worklog-filters="5"', '>All<', '>Scratchpad<', '>Tools<', '>Comms<', '>Failures<',
+    'aria-label="Search work log"',
+    'data-session-panel-preview="true"', 'data-session-chief-worklog="true"', 'Chief work log',
+  ]) assert.ok(worklog.includes(t), "chat-chief-quiet-worklog: " + t);
+
+  // 4: chat-chief-quiet-narrow (390px)
+  const narrow = frames.get("chat-chief-quiet-narrow");
+  for (const t of [
+    'class="app narrow"',
+    'data-quiet-width="390"',
+    'data-topbar-budget="4"',
+    'data-worker-refs="touch"', 'data-worker-ref="builder"', 'data-worker-ref="reviewer"',
+    'data-panel-mode="sheet"', 'aria-label="Activity Work log sheet"',
+    'data-activity-section="worklog"', '>Work log<',
+    'Private scratchpad', 'chief.internal_text', 'crew_delegate', 'crew_tell_user', 'Jump to chat',
+  ]) assert.ok(narrow.includes(t), "chat-chief-quiet-narrow: " + t);
+
+  // 5: chief-settings-comms
+  const settings = frames.get("chief-settings-comms");
+  for (const t of [
+    'data-crew-settings="comms"',
+    'data-crew-scope="global"', 'data-segmented="chief-comms-global"',
+    'data-crew-scope="project"', 'data-segmented="chief-comms-project"',
+    'Chief communication', '>Standard<', '>Comms only<',
+    "Keep Chief's steps in Activity and show only clear updates in chat. Engines without MCP automatically use Standard.",
+    'data-thread-header-menu-preview="true"', 'data-topbar-budget="4"',
+    'data-thread-menu="open"', 'data-menu-item="quiet-chief-toggle"',
+    'role="menuitemcheckbox" aria-checked="true"', 'Quiet Chief (comms only)',
+  ]) assert.ok(settings.includes(t), "chief-settings-comms: " + t);
+
+  // Gallery inclusion
+  const engGallery = readDesign("artifacts/engineer-designs.html");
+  for (const id of newIds) {
+    assert.ok(engGallery.includes('id="' + id + '"'), "eng gallery: " + id);
+  }
+
+  // Strict CSS token hygiene & three-color discipline (Ink + Amber + Red only)
+  const css = readDesign("kit/engineering/wave4668.css");
+  for (const rule of [
+    '.app.narrow:has([data-quiet-width="390"])',
+    "color:color-mix(in srgb,var(--wait) 80%,var(--ink))",
+    "@media(prefers-reduced-motion:reduce)",
+    "@media(forced-colors:active)",
+    "@container(max-width:520px)",
+  ]) assert.ok(css.includes(rule), "wave4668.css: " + rule);
+  const cssNoComments = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.doesNotMatch(cssNoComments, /#[0-9a-f]{3,8}\b/i, "wave4668.css must use design tokens only (no hex)");
+  assert.doesNotMatch(cssNoComments, /\brgba?\(/i, "wave4668.css must use design tokens only (no rgb/rgba)");
+  assert.doesNotMatch(cssNoComments, /--blue|--good|--color-faint/, "wave4668.css must honor three-color discipline (Ink/Amber/Red) and never use faint text");
+
+  const brief = readDesign("briefs/engineering-design-match/BRIEF.md");
+  assert.match(brief, /^## Quiet Chief · Tool-Call-Only User Comms & Work Log \(#4668, Slice 5 #4674\)$/m);
+  assert.match(brief, /5 new Engineering frames\*\* \(\*\*559 Engineering frames/);
+  for (const id of newIds) assert.ok(brief.includes("engineer-designs.html#" + id + ")"), "brief link: " + id);
+});
