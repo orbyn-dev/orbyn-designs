@@ -83,8 +83,8 @@ test("GET /api/products, /api/search, /api/artifacts, /api/frames, and /api/prev
     assert.equal(prodRes.status, 200);
     const prodData = await prodRes.json();
     assert.equal(prodData.totalProducts, 10);
-    assert.equal(prodData.totalArtifacts, 17);
-    assert.equal(prodData.totalFrames, 18);
+    assert.equal(prodData.totalArtifacts, 18);
+    assert.equal(prodData.totalFrames, 19);
 
     const searchRes = await fetch(`${srv.baseUrl}/api/search?product=crew&q=1234&limit=5`);
     assert.equal(searchRes.status, 200);

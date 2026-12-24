@@ -84,11 +84,11 @@ const SAMPLE_HTML = `<!doctype html>
 </html>
 `;
 
-test("PRODUCTS defines all 10 product lines and 17 artifacts including Orbyn Compute", () => {
+test("PRODUCTS defines all 10 product lines and 18 artifacts including Orbyn Compute", () => {
   assert.equal(PRODUCTS.length, 10);
   const allArtifacts = PRODUCTS.flatMap((p) => p.artifacts);
-  assert.equal(allArtifacts.length, 17);
-  assert.equal(new Set(allArtifacts).size, 17);
+  assert.equal(allArtifacts.length, 18);
+  assert.equal(new Set(allArtifacts).size, 18);
   const compute = PRODUCTS.find((p) => p.id === "compute");
   assert.ok(compute);
   assert.equal(compute.name, "Orbyn Compute");
@@ -144,8 +144,8 @@ test("round-trip extract -> assembleArtifact is 100% SHA-256 byte-identical", ()
 
     const { productsPayload, searchIndex } = extractAll(tmpDir);
     assert.equal(productsPayload.totalProducts, 10);
-    assert.equal(productsPayload.totalArtifacts, 17);
-    assert.equal(searchIndex.length, 22);
+    assert.equal(productsPayload.totalArtifacts, 18);
+    assert.equal(searchIndex.length, 23);
 
     const assembled = assembleArtifact(tmpDir, "crew", "crew-designs");
     assert.equal(assembled, SAMPLE_HTML);
@@ -156,7 +156,7 @@ test("round-trip extract -> assembleArtifact is 100% SHA-256 byte-identical", ()
 
     const report = verifyAll(tmpDir);
     assert.equal(report.ok, true);
-    assert.equal(report.passed, 17);
+    assert.equal(report.passed, 18);
     assert.equal(report.failed, 0);
 
     const built = buildArtifacts(tmpDir, "crew-designs");
@@ -300,6 +300,28 @@ test("extractAll falls back unlisted artifacts/*.html gracefully to shared produ
 
     const preview = renderSingleFramePreview(tmpDir, "shared", "new-experimental-designs", "future-one");
     assert.match(preview, /<section id="future-one">/);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("Notes title bar frames belong to Notes, keep their captions and carry what fills them", () => {
+  const html = fs.readFileSync(new URL("../../artifacts/notes-title-bar-tabs.html", import.meta.url), "utf8");
+  const tmpDir = makeTempRepo({ "notes-title-bar-tabs": html });
+  try {
+    const { searchIndex } = extractAll(tmpDir);
+    assert.equal(searchIndex.length, 12);
+    assert.ok(searchIndex.every((item) => item.product === "notes"));
+    assert.equal(assembleArtifact(tmpDir, "notes", "notes-title-bar-tabs"), html);
+
+    for (const frame of parseArtifact(html).frameMetas) {
+      const preview = renderSingleFramePreview(tmpDir, "notes", "notes-title-bar-tabs", frame.id);
+      const caption = preview.match(/<p class="note">([\s\S]*?)<\/p>/);
+      assert.ok(caption && preview.indexOf(caption[0]) < preview.indexOf('<div class="stage"'), frame.id);
+      assert.ok(frame.description && !frame.description.includes("Bom dia"), frame.id);
+      assert.match(preview, /<style data-app-css media="not all">/, frame.id);
+      assert.match(preview, /document\.currentScript\.parentElement/, frame.id);
+    }
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
