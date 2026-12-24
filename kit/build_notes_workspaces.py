@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build artifacts/notes-workspaces.html: the Planned workspace switcher in the Orbyn Notes profile menu (v1).
+"""Build artifacts/notes-workspaces.html: the Planned workspace switcher in the Orbyn Notes profile menu (v2).
 
 Each frame starts from a captured app frame in artifacts/notes-title-bar-tabs.html and replaces only the profile button and
 menu (and, for the last frame, adds the close dialog). The shell around it stays the app's own markup and stylesheet.
@@ -15,7 +15,7 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = os.path.join(ROOT, "artifacts", "notes-title-bar-tabs.html")
 OUT = os.path.join(ROOT, "artifacts", "notes-workspaces.html")
-VERSION = "v1 \u00b7 25 December 2026 \u00b7 Planned, not built"
+VERSION = "v2 \u00b7 25 December 2026 \u00b7 Planned, not built"
 
 WS_CSS = """
 /* Notes workspaces (Planned): the only new rules on this page. */
@@ -123,7 +123,34 @@ CLOSE_DIALOG = ('<div class="ws-scrim"><dialog open aria-labelledby="ws-close"><
                 "<p>All your local workspaces stay on this device. They are not backed up or synced. Export a copy to keep them.</p>"
                 '<button>Cancel</button> <button class="primary">Close workspaces</button></dialog></div>')
 
-LOCAL, ACCOUNT, NARROW = "notes-tabs-profile-local", "notes-tabs-profile", "notes-tabs-640"
+
+
+def settings_words(frame):
+    """The General page's first row, reworded for more than one local workspace."""
+    for old, new in (("<b>Local workspace</b>", "<b>Local workspaces</b>"),
+                     ("<button>Close workspace</button>", "<button>Close workspaces</button>")):
+        assert frame.count(old) == 1, f"expected one {old!r}"
+        frame = frame.replace(old, new)
+    return frame
+
+
+def closed_screen(frame):
+    """The shell with no library open: no areas, search or profile, and the account card in place of Notes."""
+    head, caption = frame.index('<header class="desktop-titlebar"'), frame.index('<div class="desktop-caption-controls">')
+    end = frame.index("</header>", caption) + len("</header>")
+    header = frame[head:end]
+    header = re.sub(r'<nav class="desktop-areas".*?</nav>', "", header, count=1, flags=re.S)
+    header = re.sub(r'<div class="desktop-profile-controls">.*(?=<div class="desktop-caption-controls">)',
+                    '<div class="desktop-profile-controls"></div>', header, count=1, flags=re.S)
+    header = re.sub(r'(<button class="desktop-chrome[^"]*"[^>]*?)(?: disabled="")?>', r'\1 disabled="">', header)
+    assert "desktop-areas" not in header and "desktop-profile-button" not in header
+    return ('<div id="root"><div class="desktop-shell" data-layout="single-pane" data-sidebar-visible="false" data-settings-open="false">'
+            + header + '<div class="desktop-editor-toolbar"></div><div class="desktop-content"><main class="account-page"><section class="account-card">'
+            "<h1>Local workspaces are closed</h1><p>Your saved local notes are still on this device.</p>"
+            '<button class="primary">Open local workspaces</button><button>Back</button></section></main></div></div></div>')
+
+
+LOCAL, ACCOUNT, NARROW, SETTINGS = "notes-tabs-profile-local", "notes-tabs-profile", "notes-tabs-640", "notes-tabs-settings"
 # id, heading, note, base frame, width, height, builder
 FRAMES = [
     ("notes-ws-menu", "Workspaces in the profile menu",
@@ -176,6 +203,14 @@ FRAMES = [
      "The existing Sign in step, reworded: it closes every local workspace, not one. The buttons were \u201cCancel\u201d and "
      "\u201cClose workspace\u201d.",
      LOCAL, 1000, 520, lambda f: with_switcher(f, THREE, 0).replace('<div class="desktop-shell"', CLOSE_DIALOG + '<div class="desktop-shell"', 1)),
+    ("notes-ws-settings", "Settings \u00b7 local use",
+     "The first row now says \u201cLocal workspaces\u201d and \u201cClose workspaces\u201d, because the button closes all of them. It opens the "
+     "close step above. The line under it and the signed-in row do not change.",
+     SETTINGS, 1000, 560, lambda f: settings_words(with_switcher(f, THREE, 0))),
+    ("notes-ws-closed-screen", "Local workspaces closed",
+     "Shown when local use is locked while Notes is open. The heading said \u201cLocal workspace is closed\u201d and the button \u201cOpen "
+     "local workspace\u201d. Closing from the menu or Settings goes to the sign-in page instead.",
+     LOCAL, 1000, 560, closed_screen),
 ]
 
 CONTRACT = [
@@ -217,7 +252,7 @@ def main():
         one(pattern, page)
         page = re.sub(pattern, lambda _: new, page, count=1, flags=re.S)
 
-    swap(r"<title>.*?</title>", "<title>Notes workspaces \u00b7 v1</title>")
+    swap(r"<title>.*?</title>", "<title>Notes workspaces \u00b7 v2</title>")
     swap(r"<h1>.*?</h1>\n<p>.*?</p>", "<h1>Workspaces in the profile menu.</h1>\n<p>Planned. Keep each project in its own workspace and "
          "switch from the title bar. This is the chosen option C: the switcher joins the profile menu, so the title bar gains no new button.</p>")
     swap(r'<div class="version">.*?</div>', f'<div class="version">{VERSION}</div>')
@@ -225,7 +260,7 @@ def main():
          "<summary>Interaction contract</summary><ul>" + "".join(f"<li>{c}</li>" for c in CONTRACT) + "</ul>")
     swap(r'<div id="frames">\n.*?\n</div>\n<p class="note">.*?</p></main>', '<div id="frames">\n' + "\n".join(sections) + "\n</div>\n"
          '<p class="note">The shell is the app\u2019s own markup and stylesheet, taken from notes-title-bar-tabs.html with fictional sample '
-         "data. Only the profile button, its workspace group and the close dialog are new. Fonts fall back to the system sans when Geist is "
+         "data. Only the profile button, its workspace group, the close dialog, the first Settings row and the closed screen's words are new. Fonts fall back to the system sans when Geist is "
          "not installed.</p></main>")
     end = page.index("</style></template>\n<script>")
     page = page[:end] + WS_CSS + page[end:]
