@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Build artifacts/notes-title-bar-tabs.html: the Orbyn Notes desktop shell with the areas in the title bar (v1).
+"""Build artifacts/notes-title-bar-tabs.html: the Orbyn Notes desktop shell with the areas in the title bar (v2).
 
-The frames are captured from the built app (orbyn-notes main 408a7de, the merge of pull request #243) by running it as the desktop
+The frames are captured from the built app (orbyn-notes 02e716c: main 408a7de, the merge of pull request #243, plus the narrow-window fix in
+pull request #246) by running it as the desktop
 app with fictional sample data at a fixed date and serialising each state's DOM with every stylesheet the app loaded. So the frames
 are the app's own markup and CSS, and an engineer can compare class for class.
 
@@ -20,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "artifacts", "notes-title-bar-tabs.html")
 SHELL = os.path.join(ROOT, "artifacts", "planner-desktop-shell.html")
 
-VERSION = "v1 \u00b7 24 December 2026 \u00b7 as built in orbyn-notes #243"
+VERSION = "v2 \u00b7 24 December 2026 \u00b7 as built in orbyn-notes #243 and #246"
 
 # id -> (heading, note). Order is the page order.
 FRAMES = [
@@ -49,6 +50,9 @@ FRAMES = [
     ("notes-tabs-900", "900px window",
      "Below 1110px only the current tab keeps its words and the profile drops its label; every tab keeps its accessible name. "
      "The logo and name stay until the window is narrower than 761px."),
+    ("notes-tabs-640", "640px window",
+     "Below 761px the logo and name go; the tabs, Search, the profile and the caption buttons stay in the one row. The sidebar "
+     "stays beside the note list at every desktop width; only the phone layout stacks. Needs orbyn-notes #246."),
     ("notes-tabs-web", "Browser \u00b7 1000px",
      "The browser keeps its sidebar layout, with no title bar: the account row, search and all four areas in the sidebar. "
      "It gets the new icons only."),
@@ -99,7 +103,7 @@ def main():
     app_css = css.replace("</", "<\\/")
 
     page = f"""<!doctype html>
-<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Notes title bar and tabs \u00b7 v1</title>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Notes title bar and tabs \u00b7 v2</title>
 <style>{tokens}
 :root{{--review-max:1120px}}
 *{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--t1);font:var(--fs-14)/1.45 var(--sans)}}
