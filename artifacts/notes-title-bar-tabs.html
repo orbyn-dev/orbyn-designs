@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Notes title bar and tabs · v3</title>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Notes title bar and tabs · v4</title>
 <style>/*
  * Orbyn Planner design tokens.
  *
@@ -2210,7 +2210,7 @@ dialog p {
 [data-desktop="true"] .sidebar nav { position: relative; min-height: 0; overflow-y: auto; overflow-x: hidden; }
 [data-desktop="true"] .sidebar nav[data-sidebar-selection-ready="true"] .nav.active { background: transparent; }
 [data-desktop="true"] .desktop-new-note kbd { font-family: "JetBrains Mono", monospace; font-size: 11px; font-variant-ligatures: none; }
-[data-desktop="true"] .desktop-new-note { flex: none; display: flex; align-items: center; gap: 10px; width: 100%; height: 32px; padding: 0 10px; margin-bottom: 12px; border-radius: 8px; background: var(--btn); color: var(--btnt); font-weight: 500; white-space: nowrap; overflow: hidden; }
+[data-desktop="true"] .desktop-new-note { flex: none; display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; height: 32px; padding: 0 10px; margin-bottom: 12px; border-radius: 8px; background: var(--btn); color: var(--btnt); font-weight: 500; white-space: nowrap; overflow: hidden; }
 [data-desktop="true"] .desktop-new-note kbd { margin-left: auto; opacity: .7; }
 [data-desktop="true"] .sidebar[data-expanded="false"] .desktop-new-note :is(span, kbd) { opacity: 0; }
 
@@ -6670,7 +6670,7 @@ img.ProseMirror-separator {
 </style></head><body>
 <main class="page"><header class="review"><div><div class="eyebrow">ORBYN NOTES / DESKTOP SHELL</div><h1>Areas in the title bar.</h1>
 <p>The chosen layout C: Notes, Journal, Study and Clips move to the top row with the logo in the centre, the sidebar keeps the notes library, and a profile menu takes the account and Menu items.</p>
-<div class="version">v3 · 25 December 2026 · as built in orbyn-notes #243 and #246</div></div>
+<div class="version">v4 · 25 December 2026 · as built in orbyn-notes #243, #246 and #252</div></div>
 <div id="th" role="group" aria-label="Appearance"><button data-v="light" aria-pressed="true">Light</button><button data-v="dark" aria-pressed="false">Dark</button><button data-v="dim" aria-pressed="false">Dim</button></div></header>
 <details open><summary>Interaction contract</summary><ul><li>The area tabs are buttons with names; the current one has <code>aria-current="page"</code>. The Notes tab opens All notes.</li><li>Ctrl+N (⌘N on a Mac) makes a new note and Ctrl+, opens Settings in the desktop app; the keys shown follow the platform. In the browser Ctrl+N belongs to the browser.</li><li>The title row drags the window; a double click maximizes or restores. Caption buttons stay on the right on Windows.</li><li>The Menu button and the sidebar account row are gone; their items live in the profile menu.</li><li>Study’s due count updates on focus and after reviews; it shows 99+ above 99 and is never amber.</li></ul></details>
 <div id="frames">
@@ -6855,7 +6855,7 @@ new MutationObserver(theme).observe(root,{attributes:true,attributeFilter:['data
 new ResizeObserver(fit).observe(stage);
 })(document.currentScript.parentElement)</script></section>
 </div>
-<p class="note">The desktop frames are the shipped app’s own markup and stylesheet (orbyn-notes #243), captured at Saturday 7 November 2026 with fictional sample data. Fonts fall back to the system sans when Geist is not installed. The shell frames in notes-designs.html still show the earlier sidebar.</p></main>
+<p class="note">The desktop frames are the shipped app’s own markup and stylesheet (orbyn-notes #243), captured at Saturday 7 November 2026 with fictional sample data. The New note button rule is from #252. Fonts fall back to the system sans when Geist is not installed. The shell frames in notes-designs.html still show the earlier sidebar.</p></main>
 <script>
 document.querySelector('#th').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;
   document.documentElement.dataset.theme=b.dataset.v;document.querySelectorAll('#th button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Build artifacts/notes-title-bar-tabs.html: the Orbyn Notes desktop shell with the areas in the title bar (v3).
+"""Build artifacts/notes-title-bar-tabs.html: the Orbyn Notes desktop shell with the areas in the title bar (v4).
 
 The frames are captured from the built app (orbyn-notes 02e716c: main 408a7de, the merge of pull request #243, plus the narrow-window fix in
 pull request #246) by running it as the desktop
 app with fictional sample data at a fixed date and serialising each state's DOM with every stylesheet the app loaded. So the frames
-are the app's own markup and CSS, and an engineer can compare class for class.
+are the app's own markup and CSS, and an engineer can compare class for class. v4 updates one rule in that stylesheet,
+`.desktop-new-note`, to the merged pull request #252 (1c2beff); later app changes are not in these frames.
 
 Usage: python kit/build_notes_title_bar_tabs.py <frames.json>
 frames.json is {"css": str, "frames": [{"id", "attrs", "html", "w", "h"}]} from the capture script; it is a scratch input and is
@@ -22,7 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "artifacts", "notes-title-bar-tabs.html")
 SHELL = os.path.join(ROOT, "artifacts", "planner-desktop-shell.html")
 
-VERSION = "v3 \u00b7 25 December 2026 \u00b7 as built in orbyn-notes #243 and #246"
+VERSION = "v4 \u00b7 25 December 2026 \u00b7 as built in orbyn-notes #243, #246 and #252"
 
 # id -> (heading, note). Order is the page order.
 FRAMES = [
@@ -119,7 +120,7 @@ def main():
     app_css = css.replace("</", "<\\/")
 
     page = f"""<!doctype html>
-<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Notes title bar and tabs \u00b7 v3</title>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Notes title bar and tabs \u00b7 v4</title>
 <style>{tokens}
 :root{{--review-max:1120px}}
 *{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--t1);font:var(--fs-14)/1.45 var(--sans)}}
@@ -151,7 +152,7 @@ details{{margin:var(--sp-24) 0;color:var(--t2)}}summary{{cursor:pointer;color:va
 <div id="frames">
 {sections}
 </div>
-<p class="note">The desktop frames are the shipped app\u2019s own markup and stylesheet (orbyn-notes #243), captured at Saturday 7 November 2026 with fictional sample data. Fonts fall back to the system sans when Geist is not installed. The shell frames in notes-designs.html still show the earlier sidebar.</p></main>
+<p class="note">The desktop frames are the shipped app\u2019s own markup and stylesheet (orbyn-notes #243), captured at Saturday 7 November 2026 with fictional sample data. The New note button rule is from #252. Fonts fall back to the system sans when Geist is not installed. The shell frames in notes-designs.html still show the earlier sidebar.</p></main>
 <script>
 document.querySelector('#th').addEventListener('click',e=>{{const b=e.target.closest('button[data-v]');if(!b)return;
   document.documentElement.dataset.theme=b.dataset.v;document.querySelectorAll('#th button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}});
