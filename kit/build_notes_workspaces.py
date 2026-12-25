@@ -48,7 +48,7 @@ WS_CSS = """
 @media (max-width: 760px) { .ws-trigger .ws-current { max-width: 72px; } }
 .ws-scrim { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(0,0,0,.16); }
 [data-theme="dark"] .ws-scrim, [data-theme="dim"] .ws-scrim { background: rgba(0,0,0,.5); }
-.ws-scrim dialog { position: static; margin: 0; }
+.ws-scrim dialog { position: static; margin: 0; font-size: 13px; } /* The app opens these inside its 13px workspace. */
 .ws-scrim dialog h2 { overflow-wrap: anywhere; }
 @media (forced-colors: active) { .ws-tile { outline: 1px solid; } }
 """
@@ -122,7 +122,7 @@ def with_switcher(frame, names, current, menu=None):
 
 CLOSE_DIALOG = ('<div class="ws-scrim"><dialog open aria-labelledby="ws-close"><h2 id="ws-close">Close your local workspaces?</h2>'
                 "<p>All your local workspaces stay on this device. They are not backed up or synced. Export a copy to keep them.</p>"
-                '<button>Cancel</button> <button class="primary">Close workspaces</button></dialog></div>')
+                '<button>Cancel</button><button class="primary">Close workspaces</button></dialog></div>')
 
 
 
