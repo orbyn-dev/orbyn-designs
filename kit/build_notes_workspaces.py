@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Build artifacts/notes-workspaces.html: the Planned workspace switcher in the Orbyn Notes profile menu (v2).
+"""Build artifacts/notes-workspaces.html: the Planned workspace switcher in the Orbyn Notes profile menu (v3).
 
 Each frame starts from a captured app frame in artifacts/notes-title-bar-tabs.html and replaces only the profile button and
-menu (and, for the last frame, adds the close dialog). The shell around it stays the app's own markup and stylesheet.
+menu, or the Settings words and dialogs that name workspaces. The shell around it stays the app's own markup and stylesheet.
 New rules are in WS_CSS; everything else in the frames is the shipped app's.
 
 Usage: python kit/build_notes_workspaces.py
@@ -15,7 +15,7 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = os.path.join(ROOT, "artifacts", "notes-title-bar-tabs.html")
 OUT = os.path.join(ROOT, "artifacts", "notes-workspaces.html")
-VERSION = "v2 \u00b7 25 December 2026 \u00b7 Planned, not built"
+VERSION = "v3 \u00b7 25 December 2026 \u00b7 Planned, not built"
 
 WS_CSS = """
 /* Notes workspaces (Planned): the only new rules on this page. */
@@ -49,6 +49,7 @@ WS_CSS = """
 .ws-scrim { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(0,0,0,.16); }
 [data-theme="dark"] .ws-scrim, [data-theme="dim"] .ws-scrim { background: rgba(0,0,0,.5); }
 .ws-scrim dialog { position: static; margin: 0; }
+.ws-scrim dialog h2 { overflow-wrap: anywhere; }
 @media (forced-colors: active) { .ws-tile { outline: 1px solid; } }
 """
 
@@ -150,6 +151,46 @@ def closed_screen(frame):
             '<button class="primary">Open local workspaces</button><button>Back</button></section></main></div></div></div>')
 
 
+def data_page(frame):
+    """Settings on Data and export, as the app builds it, with the reworded erase row."""
+    general = '<button data-settings-section="general" title="General" aria-label="General" aria-current="page">'
+    data = '<button data-settings-section="data" title="Data and export" aria-label="Data and export">'
+    assert frame.count(general) == 1 and frame.count(data) == 1
+    frame = frame.replace(general, general.replace(' aria-current="page"', "")).replace(data, data[:-1] + ' aria-current="page">')
+    # The indicator moves down six rows.
+    old = "width: 207px; height: 29px; transform: translate(0px, 0px);"
+    assert frame.count(old) == 1
+    frame = frame.replace(old, f"width: 207px; height: 29px; transform: translate(0px, {DATA_ROW}px);")
+    pane = ('data-section="data" data-phase="stable"><header class="settings-heading"><h3>Data and export</h3></header><div class="settings-content">'
+            '<div class="settings-row"><div><b>Import Markdown</b></div><button>Import Markdown</button></div>'
+            '<div class="settings-row"><div><b>Export all notes</b><small>Local only. Clearing this app\u2019s data removes your notes. Export a copy first.</small></div>'
+            "<button>Export all notes</button></div>"
+            '<div class="settings-row"><div><b>Export Journal</b><small>Open Journal, then choose Export Journal from its menu.</small></div>'
+            "<button>Open Journal to export</button></div>"
+            '<div class="settings-row"><div><b>Erase this workspace</b></div><button class="danger">Erase this workspace</button></div>'
+            "</div></div></div></div></section>")
+    frame, n = re.subn(r'data-section="general" data-phase="stable">.*?</section>', lambda _: pane, frame, count=1, flags=re.S)
+    assert n == 1, "General page not found"
+    return frame
+
+
+def erase_dialog(frame, name, others, account, typed=False):
+    """The app's own erase dialog. Only the title, first two paragraphs and the red button's words are new."""
+    stays = "Your other workspaces and all workspace names stay on this device." if others else "The workspace name stays on this device."
+    value, disabled = (' value="ERASE"', "") if typed else ("", ' disabled=""')
+    dialog = (f'<div class="ws-scrim"><dialog open aria-labelledby="ws-erase"><h2 id="ws-erase">Erase everything in \u201c{html.escape(name)}\u201d?</h2>'
+              "<p>This permanently removes this workspace\u2019s notes and Trash, tags, pins and version history, Study decks, cards and reviews, "
+              "saved Clips, and protected Journal entries, habits and recovery drafts from this device. There is no synced copy. This can\u2019t be undone."
+              + (" Your account stays signed in." if account else "") + f"</p><p>{stays}</p>"
+              "<p>Notes Markdown export does not include Study, Journal, Clips, tag colors, pins or version history. Export Journal, Study and Clips "
+              "separately before erasing. Their exports do not provide automatic restoration.</p>"
+              '<div class="stack"><button>Export all notes</button><button>Open Journal to export</button><button>Open Study to export decks</button>'
+              f'<button>Open Clips to export</button><label>Type ERASE to confirm<input{value}></label>'
+              f'<button class="danger"{disabled}>Erase this workspace</button><button>Cancel</button></div></dialog></div>')
+    return frame.replace('<div class="desktop-shell"', dialog + '<div class="desktop-shell"', 1)
+
+
+DATA_ROW = 180
 LOCAL, ACCOUNT, NARROW, SETTINGS = "notes-tabs-profile-local", "notes-tabs-profile", "notes-tabs-640", "notes-tabs-settings"
 # id, heading, note, base frame, width, height, builder
 FRAMES = [
@@ -211,6 +252,17 @@ FRAMES = [
      "Shown when local use is locked while Notes is open. The heading said \u201cLocal workspace is closed\u201d and the button \u201cOpen "
      "local workspace\u201d. Closing from the menu or Settings goes to the sign-in page instead.",
      LOCAL, 1000, 560, closed_screen),
+    ("notes-ws-erase-row", "Settings \u00b7 erase",
+     "The row and button said \u201cErase this app\u2019s data\u201d, but only the open workspace is erased. Desktop only; the browser keeps "
+     "\u201cErase this browser\u201d.",
+     SETTINGS, 1000, 560, lambda f: data_page(with_switcher(f, THREE, 0))),
+    ("notes-ws-erase", "Erase one workspace",
+     "The title names the open workspace. New: the first two paragraphs and the red button. With only one workspace the second paragraph is "
+     "\u201cThe workspace name stays on this device.\u201d The rest is the app\u2019s own dialog.",
+     SETTINGS, 1000, 860, lambda f: erase_dialog(data_page(with_switcher(f, THREE, 0)), THREE[0], True, False)),
+    ("notes-ws-erase-account", "Erase one workspace \u00b7 signed in",
+     "The same, with \u201cYour account stays signed in.\u201d kept for accounts only. Typing ERASE turns the red button on.",
+     SETTINGS, 1000, 860, lambda f: erase_dialog(data_page(with_switcher(f, ["My notes", "Thesis"], 1)), "Thesis", True, True, True)),
 ]
 
 CONTRACT = [
@@ -221,7 +273,8 @@ CONTRACT = [
     "The menu uses its existing open and close motion. Switching adds none, and reduced motion changes nothing here.",
     "Theme, sidebar width and editor choices apply to every workspace.",
     "The menu never grows past the window; when it is taller, the whole menu scrolls.",
-    "Desktop app only. The browser and phone keep one library. There is no delete yet; erasing a workspace\u2019s contents stays in Settings.",
+    "Desktop app only. The browser and phone keep one library. There is no delete yet: erasing in Settings empties the open workspace and leaves it in the list. No button erases every workspace at once.",
+    "If the list of workspaces can\u2019t be read, the erase title is \u201cErase everything in this workspace?\u201d",
 ]
 
 
@@ -235,24 +288,25 @@ def main():
     page = open(BASE, encoding="utf-8").read()
 
     def base_frame(fid):
-        section = one(rf'<section id="{fid}">.*?</template>', page)
-        return one(r'data-attrs="([^"]*)"', section), one(r"<template>(.*?)</template>", section)
+        section = page[page.index(f'<section id="{fid}">'):]
+        section = section[: section.index("</script></section>") + len("</script>")]
+        return one(r'data-attrs="([^"]*)"', section), one(r"<template>(.*?)</template>", section), section[section.rindex("<script>"):]
 
     sections = []
     for fid, heading, note, base, w, h, build in FRAMES:
-        attrs, body = base_frame(base)
+        attrs, body, script = base_frame(base)
         scale = min(1, round(1020 / w, 4))
         sections.append(
-            f'<section id="{fid}"><h2>{html.escape(heading)}</h2><div class="stage" style="--fw:{w}px;--fh:{h}px;--fs:{scale}">'
+            f'<section id="{fid}"><h2>{html.escape(heading)}</h2><p class="note">{html.escape(note)}</p><div class="stage" style="--fw:{w}px;--fh:{h}px;--fs:{scale}">'
             f'<div class="box"><iframe title="{html.escape(heading)}" tabindex="-1" width="{w}" height="{h}" data-attrs="{attrs}"></iframe>'
-            f'<template>{build(body)}</template></div></div><p class="note">{html.escape(note)}</p></section>')
+            f'<template>{build(body)}</template></div></div>{script}</section>')
 
     def swap(pattern, new):
         nonlocal page
         one(pattern, page)
         page = re.sub(pattern, lambda _: new, page, count=1, flags=re.S)
 
-    swap(r"<title>.*?</title>", "<title>Notes workspaces \u00b7 v2</title>")
+    swap(r"<title>.*?</title>", "<title>Notes workspaces \u00b7 v3</title>")
     swap(r"<h1>.*?</h1>\n<p>.*?</p>", "<h1>Workspaces in the profile menu.</h1>\n<p>Planned. Keep each project in its own workspace and "
          "switch from the title bar. This is the chosen option C: the switcher joins the profile menu, so the title bar gains no new button.</p>")
     swap(r'<div class="version">.*?</div>', f'<div class="version">{VERSION}</div>')
@@ -260,9 +314,9 @@ def main():
          "<summary>Interaction contract</summary><ul>" + "".join(f"<li>{c}</li>" for c in CONTRACT) + "</ul>")
     swap(r'<div id="frames">\n.*?\n</div>\n<p class="note">.*?</p></main>', '<div id="frames">\n' + "\n".join(sections) + "\n</div>\n"
          '<p class="note">The shell is the app\u2019s own markup and stylesheet, taken from notes-title-bar-tabs.html with fictional sample '
-         "data. Only the profile button, its workspace group, the close dialog, the first Settings row and the closed screen's words are new. Fonts fall back to the system sans when Geist is "
+         "data. Only the profile button, its workspace group, the close and erase dialogs' words, two Settings rows and the closed screen's words are new. Fonts fall back to the system sans when Geist is "
          "not installed.</p></main>")
-    end = page.index("</style></template>\n<script>")
+    end = page.index("</style></head>", page.index("<style data-app-css"))
     page = page[:end] + WS_CSS + page[end:]
     for bad in ("localhost", "/Users/", "H:/", "H:\\", "claude.ai/artifact"):
         assert bad not in page, f"page contains {bad!r}"
