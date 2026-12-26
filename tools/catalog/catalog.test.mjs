@@ -84,11 +84,11 @@ const SAMPLE_HTML = `<!doctype html>
 </html>
 `;
 
-test("PRODUCTS defines all 10 product lines and 18 artifacts including Orbyn Compute", () => {
+test("PRODUCTS defines all 10 product lines and 19 artifacts including Orbyn Compute", () => {
   assert.equal(PRODUCTS.length, 10);
   const allArtifacts = PRODUCTS.flatMap((p) => p.artifacts);
-  assert.equal(allArtifacts.length, 18);
-  assert.equal(new Set(allArtifacts).size, 18);
+  assert.equal(allArtifacts.length, 19);
+  assert.equal(new Set(allArtifacts).size, 19);
   const compute = PRODUCTS.find((p) => p.id === "compute");
   assert.ok(compute);
   assert.equal(compute.name, "Orbyn Compute");
@@ -144,8 +144,8 @@ test("round-trip extract -> assembleArtifact is 100% SHA-256 byte-identical", ()
 
     const { productsPayload, searchIndex } = extractAll(tmpDir);
     assert.equal(productsPayload.totalProducts, 10);
-    assert.equal(productsPayload.totalArtifacts, 18);
-    assert.equal(searchIndex.length, 23);
+    assert.equal(productsPayload.totalArtifacts, 19);
+    assert.equal(searchIndex.length, 24);
 
     const assembled = assembleArtifact(tmpDir, "crew", "crew-designs");
     assert.equal(assembled, SAMPLE_HTML);
@@ -156,7 +156,7 @@ test("round-trip extract -> assembleArtifact is 100% SHA-256 byte-identical", ()
 
     const report = verifyAll(tmpDir);
     assert.equal(report.ok, true);
-    assert.equal(report.passed, 18);
+    assert.equal(report.passed, 19);
     assert.equal(report.failed, 0);
 
     const built = buildArtifacts(tmpDir, "crew-designs");
@@ -305,17 +305,17 @@ test("extractAll falls back unlisted artifacts/*.html gracefully to shared produ
   }
 });
 
-test("Notes title bar frames belong to Notes, keep their captions and carry what fills them", () => {
-  const html = fs.readFileSync(new URL("../../artifacts/notes-title-bar-tabs.html", import.meta.url), "utf8");
-  const tmpDir = makeTempRepo({ "notes-title-bar-tabs": html });
+for (const [name, count] of [["notes-title-bar-tabs", 12], ["notes-workspaces", 18]]) test(`${name} frames belong to Notes, keep their captions and carry what fills them`, () => {
+  const html = fs.readFileSync(new URL(`../../artifacts/${name}.html`, import.meta.url), "utf8");
+  const tmpDir = makeTempRepo({ [name]: html });
   try {
     const { searchIndex } = extractAll(tmpDir);
-    assert.equal(searchIndex.length, 12);
+    assert.equal(searchIndex.length, count);
     assert.ok(searchIndex.every((item) => item.product === "notes"));
-    assert.equal(assembleArtifact(tmpDir, "notes", "notes-title-bar-tabs"), html);
+    assert.equal(assembleArtifact(tmpDir, "notes", name), html);
 
     for (const frame of parseArtifact(html).frameMetas) {
-      const preview = renderSingleFramePreview(tmpDir, "notes", "notes-title-bar-tabs", frame.id);
+      const preview = renderSingleFramePreview(tmpDir, "notes", name, frame.id);
       const caption = preview.match(/<p class="note">([\s\S]*?)<\/p>/);
       assert.ok(caption && preview.indexOf(caption[0]) < preview.indexOf('<div class="stage"'), frame.id);
       assert.ok(frame.description && !frame.description.includes("Bom dia"), frame.id);
