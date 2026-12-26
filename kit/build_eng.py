@@ -5,6 +5,7 @@ import json
 import re
 from engineering.quality import quality_frames
 from engineering.point_chat import point_chat_frames
+from engineering.voice_agent import voice_agent_frames
 from engineering.motion import MOTION_CSS, bot_motion_frames
 from engineering.crew_session import crew_session_frames
 from engineering.readiness import readiness_frames
@@ -944,6 +945,7 @@ def screens():
     wave4641_frames(add=add)
     wave4668_frames(add=add, face=face)
     point_chat_frames(add, link, icon)
+    voice_agent_frames(add, link, face, icon)
 
 
 def futures(view):
@@ -984,6 +986,7 @@ def styles(include_wave4641=False, include_wave4668=False, include_settings_find
            + (SOURCE / "wave4433.css").read_text() + (SOURCE / "wave4587.css").read_text()
            + ((SOURCE / "settings-find.css").read_text() if include_settings_find else "")
            + ((SOURCE / "point_chat.css").read_text() if include_point_chat else "")
+           + ((SOURCE / "voice_agent.css").read_text() if include_point_chat else "")
            + (SOURCE / "wave4608.css").read_text()
            + ((SOURCE / "wave4641.css").read_text() if include_wave4641 else "")
            + ((SOURCE / "wave4668.css").read_text() if include_wave4668 else "") + MOTION_CSS)

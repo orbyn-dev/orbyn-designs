@@ -1,0 +1,16 @@
+.app .va-stage { padding: clamp(12px, 3vw, 28px); }
+.app .va-sheet { width: min(100%, 540px); font-size: 13px; line-height: 1.5; }
+.va-line, .va-tools, .va-field, .va-consent { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.va-line, .va-field { justify-content: space-between; }
+.va-field, .va-tools, .va-consent { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
+.va-consent { align-items: start; flex-wrap: nowrap; }
+.va-consent input { flex: none; margin-top: 3px; }
+.va-sheet select, .va-field input { width: min(100%, 230px); min-width: 0; border: 1px solid var(--border); border-radius: 8px; padding: 7px; font: inherit; color: var(--ink); background: var(--raise); }
+.app .va-sheet textarea { display: block; width: 100%; resize: vertical; color: inherit; background: transparent; font: inherit; font-size: 16px; padding: 10px 0; margin: 10px 0; border: 0; }
+.va-sheet :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.va-line > a:not(.pc-button):not(.primary), .va-note a { text-decoration: underline; text-underline-offset: 3px; }
+.va-note { background: var(--side); padding: 12px 14px; margin: 14px 0; border-radius: 12px; }
+.va-note p:last-child { margin-bottom: 0; }
+.va-tools small { margin-right: auto; }
+.va-tools button { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; }
+.va-call { display: grid; justify-items: center; gap: 14px; }
