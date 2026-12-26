@@ -41,13 +41,16 @@ def hl(text, q):
     return text if i < 0 else f'{text[:i]}<mark class="hl">{text[i:i + len(q)]}</mark>{text[i + len(q):]}'
 
 
+LOCK = ic("lock").replace('aria-hidden="true"', 'role="img" aria-label="Locked"')
+
+
 def note(title, date, text="", tags=(), cls="", q="", tq="", locked=False, pin=False):
     order = sorted(tags, key=lambda t: not (tq and tq in t))  # matching tags first
     pills = "".join(f'<span class="nlt" role="button" aria-label="Show notes tagged {t}"{tint(t)}>#{hl(t, tq)}</span>' for t in order[:2])
     if len(tags) > 2:
         pills += f'<span class="nlm">+{len(tags) - 2}</span>'
     return (f'<div class="nln{" " + cls if cls else ""}"{tint(tags[0]) if tags else ""}{" aria-current=page" if "on" in cls.split() else ""}>'
-            f'<span class="nl1">{ic("lock") if locked else ""}<b>{hl(title, q)}</b>'
+            f'<span class="nl1">{LOCK if locked else ""}<b>{hl(title, q)}</b>'
             + (icb("pin", f"Pin {title}") if pin else f"<time>{date}</time>") + "</span>"
             + (f'<span class="nls">{text}</span>' if text else "")
             + (f'<span class="nlts">{pills}</span>' if pills else "") + "</div>")
@@ -63,7 +66,7 @@ def head(count, field=None, tips=(), sort="Edited"):
            + icb("search", "Search this list", "on" if field is not None else "", f' aria-expanded="{"false" if field is None else "true"}"')
            + icb("sort", f"Sort notes, {sort}") + "</div>")
     if field is not None:
-        out += f'<div class="nlf">{ic("search")}<span class="v">{field}</span><i class="caret"></i></div>'
+        out += f'<div class="nlf" role="searchbox" aria-label="Search by title or #tag">{ic("search")}<span class="v">{field}</span><i class="caret"></i></div>'
     if tips:
         out += '<div class="nltips">' + "".join(f'<span role="button">#{t}<span>{n}</span></span>' for t, n in tips) + "</div>"
     return out + "</div>"
@@ -75,16 +78,19 @@ BIOLOGY = ("Biology: chapter 5", "Yesterday", "Cell respiration: glycolysis, the
 EXAM = ("Exam study plan", "3 Nov", "Week 1: chapters 1 to 3. Week 2: past papers and the weak spots.", ["study"])
 PRIYA = ("Meeting with Priya", "2 Nov", "Review the onboarding flow. She sends her notes by Friday.", ["launch"])
 READING = ("Reading list", "30 Oct", "Three books for the flight, one for after.", ["home"])
+PASTEL = ("Pastel de nata", "28 Oct", "Recipe from Maya: 250 ml cream, 4 yolks, a very hot oven.", ["home"])
 PACKING = ("Packing list", "3 Nov", "Passport, charger, the blue jacket, adapters.", ["trip"])
 PASSPORT = ("Passport and insurance", "1 Nov", "", ["trip"])
 PORTO = ("Porto day trip", "27 Oct", "Train from Santa Apolónia at 08:39, back by 21:00.", ["trip"])
 
+PINNED = [note(*LISBON, cls="on"), note(*LAUNCH), note(*EXAM), note(*READING)]  # the 4 pinned in library-filters
+
 # ---------------------------------------------------------------- layout-desktop
 LIST = ('<div class="l nl">' + head("48") + '<div class="nlist2">'
-        + group("Pinned", note(*LISBON, cls="on"), note(*LAUNCH))
+        + group("Pinned", *PINNED)
         + group("Yesterday", note(*BIOLOGY))
-        + group("November", note(*EXAM), note(*PRIYA))
-        + group("October", note(*READING), count=9) + "</div></div>")
+        + group("November", note(*PRIYA))
+        + group("October", note(*PASTEL)) + "</div></div>")
 k, e = section("layout-desktop")
 sec = s[k:e]
 new, n = re.subn(r'<div class="l(?: nl)?"[^>]*>.*?(?=<div class="r ecol">)', lambda m: LIST, sec, count=1, flags=re.S)
@@ -102,30 +108,30 @@ def rows(*groups):
 
 PANES = [
     pane("Search by title or tag", head("4 of 48", "list") + rows(
-        group("Pinned", note(*LAUNCH, q="list")),
+        group("Pinned", note(*LAUNCH, q="list"), note(*READING, q="list")),
         group("November", note(*PACKING, q="list")),
-        group("October", note(*READING, q="list"), note("Hostel shortlist", "18 Oct", "Three in Alfama under 90 a night, two near the tram.", ["trip"], q="list")))),
+        group("October", note("Hostel shortlist", "18 Oct", "Three in Alfama under 90 a night, two near the tram.", ["trip"], q="list")))),
     pane("Search by hashtag", head("6 of 48", "#tr", [("trip", 6)]) + rows(
         group("Pinned", note(*LISBON, cls="on", tq="tr")),
         group("November", note(*PACKING, tq="tr"), note(*PASSPORT, tq="tr", locked=True)),
         group("October", note(*PORTO, tq="tr"), count=3))),
     pane("Every tag", head("34 of 48", "#", COUNTS) + rows(
-        group("Pinned", note(*LISBON, cls="on"), note(*LAUNCH)),
+        group("Pinned", *PINNED),
         group("Yesterday", note(*BIOLOGY)))),
     pane("No match", head("0 of 48", "kyoto") +
          f'<div class="nl0"><h4>No matching notes</h4><span class="ghost">Clear search</span></div>'),
     pane("Sorted by title", head("48", sort="Title") + rows(
-        group("Pinned", note(*LISBON, cls="on"), note(*LAUNCH)),
-        group("Notes", note(*BIOLOGY), note(*EXAM), count=46))),
-    pane("Rows: hover, keyboard focus, no text, more tags", head("48") + rows(
+        group("Pinned", PINNED[2], PINNED[0], PINNED[3], PINNED[1]),
+        group("Notes", note(*BIOLOGY), count=44))),
+    pane("Row examples: hover, focus, no text, more tags", rows(
         group("Today", note("Coffee places", "Today", "Four near the office with good light.", ["home"], cls="hov", pin=True)),
-        group("Yesterday", note("Team offsite", "Yesterday", "Two days in Sintra, twelve people.", ["trip", "launch", "home"], cls="foc")),
+        group("Yesterday", note("Team offsite", "Yesterday", "Two days in Sintra, twelve people.", ["trip", "launch", "home"], cls="foc", pin=True)),
         group("Previous 7 days", note("Untitled", "Fri"), note("Wifi and door codes", "Thu", "For the flat in Alfama.", ["admin"])))),
 ]
 FRAME = (f'<section id="{SID}"><h2>{TITLE}</h2>'
          "<p>The list beside an open note. Search finds titles and tags, not note text; a # finds tags only. "
          "The bar takes the colour of the note’s first tag, and a tag without a colour stays grey. "
-         "The header stays in place while the list scrolls.</p>"
+         "The header stays in place while the list scrolls. The last pane shows example rows, not the sample library.</p>"
          f'<div class="stage"><div class="gpns nlset">{"".join(PANES)}</div></div></section>')
 k, e = section(SID)
 if k >= 0:
@@ -140,7 +146,7 @@ if 'id="i-sort"' not in s:
     s = s.replace(a, '<symbol id="i-sort" viewBox="0 0 24 24"><path d="M4 16l4 4 4-4M8 20V4M20 8l-4-4-4 4M16 4v16"/></symbol>' + a, 1)
 
 CSS = """/* list-colour-tags */
-.app.nlw{width:300px;height:500px;grid-template-rows:minmax(0,1fr);border-radius:12px}
+.app.nlw{width:300px;height:580px;grid-template-rows:minmax(0,1fr);border-radius:12px}
 .nlset{gap:28px 24px}
 .split>.l.nl,.nl{--tag0:var(--t4);display:flex;flex-direction:column;gap:0;min-width:0;min-height:0;padding:0;background:var(--bg);overflow:hidden}
 .nlh{flex:none;padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -178,7 +184,8 @@ CSS = """/* list-colour-tags */
 /* end list-colour-tags */
 """
 s = re.sub(r"/\* list-colour-tags \*/.*?/\* end list-colour-tags \*/\n", "", s, count=1, flags=re.S)
-i = s.rfind("</style>")
+i = s.rfind("</style>", 0, s.find("<section"))  # the page styles, not a frame's own block
+assert i > 0
 s = s[:i] + CSS + s[i:]
 
 s = s.replace(f'<a href="#{SID}">{TITLE}</a>', "")
