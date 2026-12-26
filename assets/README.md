@@ -35,7 +35,7 @@ Same file set as `engineering-logo/` (its README describes each file in full). `
 ## Rules
 
 - Clear space is the dot's diameter (12% of the mark) on every side. Smallest size is 16 px.
-- One app mark per place. The unified 44 px title bar carries no mark on any platform. No attribution line is added to pull requests.
+- One app mark per place. The unified 44 px title bar carries no mark, except in Orbyn Notes and Orbyn Planner as house rules section 3 allows. No attribution line is added to pull requests.
 - Planner and Notes share the ink dot at 12 o'clock; Notes adds two text lines. Other apps use their own glyph, a free dot position (eight, 45° apart; five are taken) and an accent from `c1` to `c4`. Never grey, red or amber.
 - Never recolour the dot, stretch the mark, or add a shadow, outline or gradient.
 - Copyright line in About panels: "© 2026 Anh Dang".
