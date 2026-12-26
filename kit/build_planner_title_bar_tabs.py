@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build artifacts/planner-title-bar-tabs.html: the Planner "Tabs and sidebar" desktop shell (v4).
+"""Build artifacts/planner-title-bar-tabs.html: the Planner "Tabs and sidebar" desktop shell (v5).
 
 The frames are captured from the built app (orbyn-planner pull request #243, head 9525438) by rendering its match kit
 (web/tools/match) at a fixed date and serialising each state's DOM with the stylesheet the app actually loaded. So the frames are
@@ -8,6 +8,7 @@ the app's own markup and CSS, and an engineer can compare class for class.
 Usage: python kit/build_planner_title_bar_tabs.py <frames.json>
 frames.json is {"css": str, "frames": [{"id", "attrs", "html", "w", "h"}]} from the capture script; it is a scratch input and is
 not committed. Each frame renders in its own iframe, so the app's global rules and ids never touch the review page or each other.
+Every section carries the script that fills its own iframe, because the Design Manager shows one section with the page's styles only.
 """
 import html
 import json
@@ -19,7 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "artifacts", "planner-title-bar-tabs.html")
 SHELL = os.path.join(ROOT, "artifacts", "planner-desktop-shell.html")
 
-VERSION = "v4 · 24 December 2026 · implementation reference"
+VERSION = "v5 · 26 December 2026 · implementation reference"
 
 # id -> (heading, note). Order is the page order.
 FRAMES = [
@@ -66,18 +67,49 @@ CONTRACT = [
 ]
 
 
+# Fills one frame, follows the page's data-theme, and scales the frame to the stage. Repeated per section on purpose (see above).
+FRAME_SCRIPT = """(function(s){
+var root=document.documentElement,stage=s.querySelector('.stage'),f=stage.querySelector('iframe'),d=f.contentDocument;
+var css=document.querySelector('style[data-app-css]').textContent;
+d.open();d.write('<!doctype html><html lang="en" '+f.dataset.attrs+'><head><meta charset="utf-8"><style>'+css+'</style></head><body inert>'+stage.querySelector('template').innerHTML+'</body></html>');d.close();
+function theme(){d.documentElement.dataset.theme=root.dataset.theme||'light'}
+function fit(){var c=getComputedStyle(stage),w=stage.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight);if(w>0)stage.style.setProperty('--fs',Math.min(1,w/f.width))}
+theme();fit();
+new MutationObserver(theme).observe(root,{attributes:true,attributeFilter:['data-theme']});
+new ResizeObserver(fit).observe(stage);
+})(document.currentScript.parentElement)"""
+
+
 def frame_section(fid, heading, note, frame, scale):
     w, h = frame["w"], frame["h"]
     doc_body = frame["html"]
     attrs = frame["attrs"]
-    # The frame's DOM rides in a template; the page script writes it into the iframe with the shared stylesheet.
+    # The caption comes first: the catalog takes a section's first paragraph as the frame's description.
+    # The frame's DOM rides in a template; FRAME_SCRIPT writes it into the iframe with the shared stylesheet.
     return (
         f'<section id="{fid}"><h2>{html.escape(heading)}</h2>'
+        f'<p class="note">{html.escape(note)}</p>'
         f'<div class="stage" style="--fw:{w}px;--fh:{h}px;--fs:{scale}">'
         f'<div class="box"><iframe title="{html.escape(heading)}" tabindex="-1" width="{w}" height="{h}" data-attrs="{html.escape(attrs)}"></iframe>'
         f'<template>{doc_body}</template></div></div>'
-        f'<p class="note">{html.escape(note)}</p></section>'
+        f'<script>{FRAME_SCRIPT}</script></section>'
     )
+
+# Local capture details that must never reach a shared page: dev-server addresses, file URLs, drive-letter paths with either
+# separator, Unix and macOS home folders, their percent-encoded forms, and artifact links.
+LEAKS = re.compile(
+    r"localhost|127\.0\.0\.1|\[::1\]|file:/|claude\.ai/artifact"
+    r"|(?<![A-Za-z0-9])[A-Za-z]:(?:\\|/)"
+    r"|/(?:Users|home)/"
+    r"|%5C|%2F(?:Users|home)%2F|[A-Za-z]%3A%2F",
+    re.I,
+)
+
+
+def check_no_local_details(page):
+    text = html.unescape(page)
+    found = sorted({m.group(0) for m in LEAKS.finditer(text)})
+    assert not found, f"page contains local details: {found}"
 
 
 def main():
@@ -93,7 +125,7 @@ def main():
     tokens = re.search(r"<style>(.*?)</style>", shell, re.S).group(1)
     tokens = tokens[: tokens.index(":root{--shell-header")]  # Planner tokens only, not the v3 page's own rules.
 
-    stage_w = 1020  # review column (1120) less main padding (48), stage padding (48) and border (2)
+    stage_w = 1020  # Starting scale only; FRAME_SCRIPT refits. Review column (1120) less main padding (48), stage padding (48) and border (2)
     sections = "\n".join(
         frame_section(fid, head, note, by_id[fid], min(1, round(stage_w / by_id[fid]["w"], 4))) for fid, head, note in FRAMES
     )
@@ -101,12 +133,12 @@ def main():
     app_css = css.replace("</", "<\\/")
 
     page = f"""<!doctype html>
-<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Planner title bar and tabs \u00b7 v4</title>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Planner title bar and tabs \u00b7 v5</title>
 <style>{tokens}
 :root{{--review-max:1120px}}
 *{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--t1);font:var(--fs-14)/1.45 var(--sans)}}
 button{{font:inherit;color:inherit;border:0;background:none;cursor:pointer}}button:focus-visible{{outline:var(--bw-2) solid var(--t1);outline-offset:var(--sp-2)}}
-main{{max-width:var(--review-max);margin:auto;padding:var(--sp-40) var(--sp-24) var(--sp-64)}}
+main.page{{max-width:var(--review-max);margin:auto;padding:var(--sp-40) var(--sp-24) var(--sp-64)}}
 h1{{font-size:var(--fs-30);font-weight:500;letter-spacing:var(--ls-title);margin:0 0 var(--sp-8)}}
 h2{{font-size:var(--fs-18);font-weight:500;margin:0 0 var(--sp-8)}}
 p{{margin:0 0 var(--sp-8);color:var(--t2)}}code{{font:var(--fs-12) var(--mono)}}
@@ -120,11 +152,12 @@ section{{margin-bottom:var(--sp-36)}}
 .stage{{border:var(--bw) solid var(--line2);border-radius:var(--r-10);overflow:hidden;padding:var(--sp-24);background:var(--bg)}}
 .box{{position:relative;width:calc(var(--fw) * var(--fs));height:calc(var(--fh) * var(--fs));box-shadow:var(--sh-pop);border-radius:var(--r-8);overflow:hidden}}
 .box iframe{{position:absolute;top:0;left:0;display:block;border:0;width:var(--fw);height:var(--fh);transform:scale(var(--fs));transform-origin:0 0;pointer-events:none}}
-.note{{font-size:var(--fs-12);color:var(--t3);margin-top:var(--sp-10);max-width:var(--sp-640)}}
+.note{{font-size:var(--fs-12);color:var(--t3);margin:0 0 var(--sp-10);max-width:var(--sp-640)}}
 details{{margin:var(--sp-24) 0;color:var(--t2)}}summary{{cursor:pointer;color:var(--t1)}}li{{margin:var(--sp-6) 0}}
-@media (max-width:767px){{.review{{flex-direction:column}}main{{padding:var(--sp-24) var(--sp-16)}}h1{{font-size:var(--fs-24)}}}}
-</style></head><body>
-<main><header class="review"><div><div class="eyebrow">ORBYN PLANNER / DESKTOP SHELL</div><h1>Pages in the title bar.</h1>
+@media (max-width:767px){{.review{{flex-direction:column}}main.page{{padding:var(--sp-24) var(--sp-16)}}h1{{font-size:var(--fs-24)}}}}
+</style>
+<style data-app-css media="not all">{app_css}</style></head><body>
+<main class="page"><header class="review"><div><div class="eyebrow">ORBYN PLANNER / DESKTOP SHELL</div><h1>Pages in the title bar.</h1>
 <p>The chosen \u201cTabs and sidebar\u201d layout: the pages move to the top row, the sidebar keeps New task, a month, Lists and Calendars.</p>
 <div class="version">{VERSION}</div></div>
 <div id="th" role="group" aria-label="Appearance"><button data-v="light" aria-pressed="true">Light</button><button data-v="dark" aria-pressed="false">Dark</button><button data-v="dim" aria-pressed="false">Dim</button></div></header>
@@ -133,21 +166,12 @@ details{{margin:var(--sp-24) 0;color:var(--t2)}}summary{{cursor:pointer;color:va
 {sections}
 </div>
 <p class="note">Replaces the v3 header (planner-desktop-shell.html) once orbyn-planner #243 merges. The frames are the built app\u2019s own markup and stylesheet, captured at Saturday 7 November 2026 with fictional sample data. Fonts fall back to the system sans when Geist is not installed.</p></main>
-<template id="app-css"><style>{app_css}</style></template>
 <script>
-const appCss=document.querySelector('#app-css').content.firstElementChild.textContent;
-const frames=[...document.querySelectorAll('.stage iframe')];
-function paint(theme){{for(const f of frames){{const d=f.contentDocument;if(!d)continue;d.documentElement.dataset.theme=theme}}}}
-for(const f of frames){{
-  const d=f.contentDocument,body=f.parentElement.querySelector('template').innerHTML;
-  d.open();d.write('<!doctype html><html lang="en" data-theme="light" '+f.dataset.attrs+'><head><meta charset="utf-8"><style>'+appCss+'</style></head><body inert>'+body+'</body></html>');d.close();
-}}
 document.querySelector('#th').addEventListener('click',e=>{{const b=e.target.closest('button[data-v]');if(!b)return;
-  document.documentElement.dataset.theme=b.dataset.v;document.querySelectorAll('#th button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));paint(b.dataset.v)}});
+  document.documentElement.dataset.theme=b.dataset.v;document.querySelectorAll('#th button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}});
 </script></body></html>
 """
-    for bad in ("localhost", "/Users/", "H:/", "H:\\\\", "C:/Users", "claude.ai/artifact"):
-        assert bad not in page, f"page contains {bad!r}"
+    check_no_local_details(page)
     open(OUT, "w", encoding="utf-8", newline="\n").write(page)
     print(f"wrote {os.path.relpath(OUT, ROOT)}: {len(FRAMES)} frames, {len(page.encode()) // 1024} KB")
 
