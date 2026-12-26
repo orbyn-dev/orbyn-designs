@@ -749,7 +749,7 @@ def wave4587_frames(*, add, link, icon, logo):
         ),
         "system": (
             row("Update mode", "Orbyn checks in the background and waits for you to install updates.",
-                native_select("updates", "Update mode", "Check &amp; notify"))
+                segmented("Update mode", ["Automatic", "Check &amp; notify", "Manual"], "Check &amp; notify"))
             + switch_row("Continue threads after an update", "Resume interrupted threads after an update", checked=True)
             + row("OpenTelemetry export", "Choose where to send traces, metrics and logs", "›")
         ),
