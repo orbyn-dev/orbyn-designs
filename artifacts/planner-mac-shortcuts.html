@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbyn Planner · Mac shortcuts and right-click menus · v1</title>
+<style>
+* {box-sizing:border-box}
+:root {
+  --sidebar:#f9f9fa; --main:#fff; --raise:rgb(0 0 0 / 3.5%); --line:rgb(0 0 0 / 6.5%);
+  --t1:rgb(0 0 0 / 92%); --t2:rgb(0 0 0 / 74%); --t3:rgb(0 0 0 / 60%);
+  --primary:#111; --on-primary:#fff; --warn:#8f5004; --selected:var(--main);
+  --shadow:0 0 0 .5px rgb(0 0 0 / 6%),0 1px 2px rgb(0 0 0 / 14%);
+  --sel: rgba(0,0,0,.065); --line2: rgba(0,0,0,.12);
+  --c1: #3b82f6; --c2: #16a34a; --c3: #a855f7; --c4: #f97316;
+  --surface-pop: rgb(255 255 255 / 96%);
+  --sh-pop: 0 10px 28px rgba(0,0,0,.1), 0 1px 3px rgba(0,0,0,.06);
+}
+:root:not([data-theme="light"]), .dark {
+  color-scheme:dark; --sidebar:#0a0a0a; --main:#000; --raise:rgb(255 255 255 / 5%); --line:rgb(255 255 255 / 7.5%);
+  --t1:rgb(255 255 255 / 94%); --t2:rgb(255 255 255 / 74%); --t3:rgb(255 255 255 / 58%);
+  --primary:#fff; --on-primary:#000; --warn:#fbbf24; --selected:rgb(255 255 255 / 16%); --shadow:none;
+  --sel: rgba(255,255,255,.085); --line2: rgba(255,255,255,.14);
+  --c1: #60a5fa; --c2: #4ade80; --c3: #c084fc; --c4: #fb923c;
+  --surface-pop: rgba(18,18,20,.92);
+  --sh-pop: 0 12px 32px rgba(0,0,0,.62), 0 0 0 1px rgba(255,255,255,.06);
+}
+:root[data-theme="dim"] {
+  --sidebar:#101010; --main:#161616; --raise:rgb(255 255 255 / 4%); --line:rgb(255 255 255 / 8%);
+  --t1:rgb(255 255 255 / 92%); --t2:rgb(255 255 255 / 78%); --t3:rgb(255 255 255 / 64%);
+  --primary:#f2f2f2; --on-primary:#101010; --warn:hsl(40 78% 63%);
+  --sel: rgba(255,255,255,.08); --line2: rgba(255,255,255,.14);
+  --c1: #60a5fa; --c2: #4ade80; --c3: #c084fc; --c4: #fb923c;
+  --surface-pop: rgba(26,26,28,.94);
+  --sh-pop: 0 12px 30px rgba(0,0,0,.48), 0 0 0 1px rgba(255,255,255,.06);
+}
+body {margin:32px auto; padding:0 24px; max-width:1330px; background:var(--sidebar); color:var(--t1); font:13px "Geist Variable",Geist,-apple-system,system-ui,sans-serif}
+@media (max-width:1329px) {
+  body {padding-inline:0}
+  body>h1, body>p, body>#th, h2 {margin-inline:16px}
+  body section {padding-inline:0}
+}
+h1 {font-size:24px; margin:0}
+h2 {font-size:14px; margin:28px 0 10px}
+p {max-width:82ch; line-height:1.6; color:var(--t2)}
+button {font:inherit; background:none; border:0; color:inherit; cursor:pointer}
+section {overflow-x:auto; padding:0 1px 3px}
+.app {outline:1px solid var(--line)}
+.app {container-type:inline-size; position:relative; min-width:900px; --side:260px; background:var(--main); white-space:nowrap}
+header, .row, .switch, .switch>*, .brand, .tools, .lights, .new, .profile, .rail {display:flex; align-items:center}
+header {height:44px; padding:0 16px; position:relative; border-bottom:1px solid var(--line)}
+aside {position:absolute; inset:0 auto 0 0; width:var(--side); background:var(--sidebar); border-right:1px solid var(--line); padding:52px 10px 0; z-index:1}
+.rail {position:relative; z-index:2; gap:14px; width:calc(var(--side) + 6px)}
+.lights {gap:8px; margin-right:2px}
+.lights i {width:12px; height:12px; border-radius:50%; background:#ff5f57; box-shadow:inset 0 0 0 .5px #0002}
+.lights i+i {background:#febc2e}
+.lights i:last-child {background:#28c840}
+svg {width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; color:var(--t3)}
+.rail>svg+svg {opacity:.55}
+.switch {background:var(--raise); padding:2px; border-radius:7px; width:max-content; color:var(--t2)}
+.switch>* {height:24px; padding:0 10px; gap:5px; border-radius:5px}
+.tabs>* {padding:0 9px}
+.tabs svg {width:14px; height:14px}
+.switch [aria-pressed=true], .switch b {background:var(--selected); box-shadow:var(--shadow); font-weight:500; color:var(--t1)}
+.switch b svg {color:inherit}
+em {font-style:normal; color:var(--warn)}
+.brand {padding:0 24px; font-weight:600; gap:6px}
+.brand svg {color:inherit}
+.tools {margin-left:auto; gap:14px}
+.profile {gap:6px; color:var(--t2)}
+.profile svg:first-child {width:20px; height:20px; padding:3px; background:var(--line); border-radius:50%}
+.icon-down {width:12px; height:12px}
+.new {height:32px; background:var(--primary); color:var(--on-primary); border-radius:8px; gap:10px; padding:0 10px; font-size:14px; font-weight:500}
+.new svg {color:inherit}
+.new small {font-size:11px; opacity:.6; margin-left:auto}
+.month {margin:16px 8px; font-size:14px; font-weight:500}
+
+.app {color:var(--t1)}
+aside {display:flex; flex-direction:column; padding-bottom:10px}
+.month, .nav, .binding, .message, .intro {display:flex; align-items:center; gap:8px}
+.month svg:first-child {margin-left:auto}
+.binding>span, .intro span, .message span {margin-right:auto}
+.dates {display:grid; grid-template-columns:repeat(7,1fr); text-align:center; line-height:26px; color:var(--t2); font-variant-numeric:tabular-nums}
+.dates b, .use {background:var(--primary); color:var(--on-primary); border-radius:6px; font-weight:500}
+.nav {height:32px; padding:0 10px; border-radius:8px; font-size:14px; color:var(--t2)}
+.active {background:var(--sel); color:var(--t1); font-weight:500}
+aside .nav.active {margin-top:auto}
+h3 {font-size:14px; font-weight:500; margin:24px 0 18px}
+aside h3 {margin:18px 8px 8px; font-size:13px; color:var(--t3)}
+.settings {margin-left:var(--side); display:grid; grid-template-columns:164px 1fr; gap:26px; padding:14px 26px 40px 24px}
+.nav+.nav {margin-top:2px}
+.find {background:var(--raise); color:var(--t3); height:36px; margin-bottom:8px; font-size:13px}
+strong {font-size:17px; font-weight:600; line-height:22px; letter-spacing:-.01em}
+.intro {margin-top:8px; color:var(--t3)}
+.card {background:var(--raise); padding:0 14px; border-radius:12px}
+.entry+.entry {border-top:1px solid var(--line)}
+.binding {height:39px}
+.app button {height:26px; padding:0 8px; color:var(--t2); cursor:default}
+.app .key {background:var(--main); border:1px solid var(--line2); border-radius:6px; min-width:52px; color:var(--t1); font:13px -apple-system,system-ui,sans-serif; letter-spacing:.04em}
+.app .record {box-shadow:inset 0 0 0 1.5px var(--t1); color:var(--t3)}
+.app .add {border-style:dashed; color:var(--t3)}
+.app .use {background:var(--primary); color:var(--on-primary)}
+.message {color:var(--t2); padding-bottom:10px; white-space:normal}
+@container (width < 1100px) {.brand {display:none}}
+@container (width <= 1100px) {.profile span {display:none}}
+@container (width <= 960px) {.settings {grid-template-columns:160px 1fr; gap:16px; padding-inline:16px} .tools {gap:10px}}
+.stage {display:flex; align-items:flex-start; flex-wrap:wrap; gap:28px; padding:28px 32px 40px; background:var(--raise); color:var(--t1)}
+.stage.dark {background:var(--sidebar)}
+figure {margin:0}
+figcaption {margin-bottom:10px; font-weight:500}
+.pair {display:flex; gap:2px; align-items:flex-start; flex-wrap:wrap}
+.dot {display:inline-block; width:9px; height:9px; border-radius:50%}
+.ctx{width:260px;max-width:100%;padding:5px;background:var(--surface-pop);border:1px solid var(--line2);border-radius:10px;box-shadow:var(--sh-pop);color:var(--t1);font-size:13px;line-height:1;box-sizing:border-box}
+.ctx hr{border:0;height:1px;background:var(--line);margin:5px 8px}
+.ctx-i{display:flex;align-items:center;height:26px;padding:0 8px;border-radius:6px;white-space:nowrap}
+.ctx-i.hot{background:var(--sel)}
+.ctx .tk{width:18px;margin-left:-2px;display:inline-flex}.ctx svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ctx .dot{width:9px;height:9px;border-radius:50%;margin-right:8px}.ctx .tx{line-height:18px}
+.ctx .ky{margin-left:auto;padding-left:24px;color:var(--t3)}.ctx .ar{margin-left:auto;color:var(--t3)}
+.ctx{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.ctx .ky{font:13px -apple-system,system-ui,sans-serif;letter-spacing:.04em}
+
+.ctx svg {color:inherit}
+.ctx.sub {width:188px; margin-top:var(--offset)}
+@media (max-width:540px) {.ctx.sub {margin-top:2px} .stage {padding-inline:16px}}
+</style>
+<h1>Planner for Mac · Shortcuts and right-click menus</h1>
+<p>v1 · Choose a theme to preview the frames. The two Dark examples stay dark for comparison.</p>
+<div class="switch" id="th" aria-label="Preview theme">
+  <button data-v="light" aria-pressed="true">Light</button>
+  <button data-v="dark" aria-pressed="false">Dark</button>
+  <button data-v="dim" aria-pressed="false">Dim</button>
+</div>
+<section id="mac-settings-shortcuts"><h2>Settings · Shortcuts</h2></section>
+<section id="mac-settings-shortcuts-changing" data-changing><h2>Settings · Changing a shortcut</h2></section>
+<section id="mac-settings-shortcuts-dark" class="fixed-dark"><h2>Settings · Shortcuts · Dark</h2></section>
+<section id="mac-menu-tabs" data-menus="today tasks calendar projects"><h2>Tabs</h2></section>
+<section id="mac-menu-arrows" data-menus="history forward"><h2>History · Newest first</h2></section>
+<section id="mac-menu-bell" data-menus="bell"><h2>Bell</h2></section>
+<section id="mac-menu-profile" data-menus="profile account"><h2>Profile</h2></section>
+<section id="mac-menu-new-task" data-menus="newtask"><h2>New task button</h2></section>
+<section id="mac-menu-day" data-menus="day"><h2>A day in the month</h2></section>
+<section id="mac-menu-list" data-menus="inbox list all"><h2>Lists</h2></section>
+<section id="mac-menu-calendar" data-menus="cal"><h2>Calendars</h2></section>
+<section id="mac-menu-settings" data-menus="settings"><h2>Settings</h2></section>
+<section id="mac-menu-dark" data-menus="list calendar bell" class="fixed-dark"><h2>Right-click menus · Dark</h2></section>
+
+<p>Only the focused list, calendar or day receives selected-item shortcuts. Return and Space always activate a focused control. Escape cancels recording.</p>
+<p>Menus show the current shortcut and leave the space empty for removed shortcuts. A tick marks the current choice. Menu rows are 26 px high with 13 px text and 10 px outer corners.</p>
+<script>
+const paths = {
+  Today:'M3 11 12 3l9 8v10h-7v-7h-4v7H3Z',
+  Tasks:'M4 3h16q1 0 1 1v16q0 1-1 1H4q-1 0-1-1V4q0-1 1-1M8 12l3 3 5-6',
+  Calendar:'M3 5h18v16H3ZM7 3v4m10-4v4M3 10h18',
+  Projects:'M3 5h7l2 3h9v12H3Z',
+  sidebar:'M3 4h18v16H3ZM10 4v16', back:'m14 7-5 5 5 5', forward:'m10 7 5 5-5 5',
+  search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6',
+  bell:'M5 10a7 7 0 0 1 14 0c0 5 2 5 2 7H3c0-2 2-2 2-7m5 10q2 3 4 0',
+  laptop:'M5 6h14v10H5ZM5 16l-2 3h18l-2-3', down:'m7 10 5 5 5-5', plus:'M5 12h14M12 5v14',
+  Shortcuts:'M2 5h20v14H2ZM6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8',
+  Account:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 6 0 0 1 16 0',
+  Planning:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 6v6l4 2',
+  link:'M9 14l6-6M8 9l-4 4a5 5 0 0 0 7 7l4-4M16 15l4-4a5 5 0 0 0-7-7l-4 4',
+  Tags:'M3 3h9l10 10-9 9L3 12ZM8 8h.1', Privacy:'M12 2l9 4v6q0 6-9 10-9-4-9-10V6Z',
+  Inbox:'M2 13l5-9h10l5 9v7H2ZM2 13h6l2 3h4l2-3h6',
+  lists:'M3 6h1m4 0h13M3 12h1m4 0h13M3 18h1m4 0h13',
+  Settings:'M3 6h6m4 0h8M3 12h12m4 0h2M3 18h3m4 0h11M10 4v4m6 2v4m-9 2v4',
+  mark:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM9 7v10m3-10h4m-4 5h3m-3 5h4',
+}
+const icon = name => `<svg class="icon-${name}" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}"/></svg>`
+const groups = {
+  "Create": {
+    newTask:["New task","⌘N"],
+    newEvent:["New event","⇧⌘E"],
+    newProject:["New project","⇧⌘P"],
+    newList:["New list","⇧⌘L"]
+  },
+  "Go to": {
+    search:["Search","⌘K"],
+    today:["Today","⌘1"],
+    tasks:["Tasks","⌘2"],
+    calendar:["Calendar","⌘3"],
+    projects:["Projects","⌘4"],
+    inbox:["Inbox","⌘5"],
+    lists:["All lists","⌘6"],
+    bell:["Notifications","⌘7"],
+    done:["Completed and deleted","⇧⌘D"],
+    settings:["Settings","⌘,"],
+    back:["Back","⌘["],
+    forward:["Forward","⌘]"]
+  },
+  "View": {
+    sidebar:["Show or hide sidebar","⌃⌘S"],
+    vList:["Tasks as List","⌃⌘1"],
+    vBoard:["Tasks as Board","⌃⌘2"],
+    vMonth:["Calendar by Month","⌃⌘3"],
+    vWeek:["Calendar by Week","⌃⌘4"],
+    vDay:["Calendar by Day","⌃⌘5"],
+    vAgenda:["Calendar as Agenda","⌃⌘6"],
+    vActive:["Active projects","⌃⌘7"],
+    vDone:["Done projects","⌃⌘8"],
+    goToday:["Go to today in Calendar","⌘T"],
+    manage:["Manage calendars","⇧⌘M"],
+    read:["Mark all as read","⇧⌘R"]
+  },
+  "On the selected list, calendar or day": {
+    open:["Open","↩"],
+    taskHere:["New task here","⌥⌘N"],
+    eventHere:["New event here","⌥⌘E"],
+    rename:["Rename","⌥⌘R"],
+    toggle:["Show or hide calendar","Space"],
+    only:["Show only this calendar","⌥⌘O"]
+  },
+}
+const actions = Object.assign({}, ...Object.values(groups))
+const key = id => actions[id][1]
+
+function entry(id, changing) {
+  const [label, keys] = actions[id]
+  let controls = `<button class="key">${keys}</button>`
+  let message = ''
+  if (changing) {
+    switch (id) {
+      case 'newEvent':
+        controls = '<button>Remove</button><button>Cancel</button><button class="key record">Press keys…</button>'
+        break
+      case 'newProject':
+        controls = `<button class="key">${key('calendar')}</button>`
+        message = '<span>Calendar already uses ⌘3.</span><button>Cancel</button><button class="use">Use here instead</button>'
+        break
+      case 'newList':
+        controls = '<button class="key add">Add</button>'
+        break
+      case 'search':
+        message = '<span>macOS uses ⌘Q to quit. Choose another shortcut.</span><button>OK</button>'
+        break
+      case 'today':
+        controls = '<button>Reset</button><button class="key">⌥⌘T</button>'
+    }
+  }
+  return `<div class="entry"><div class="binding"><span>${label}</span>${controls}</div>
+    ${message ? '<div class="message">' + message + '</div>' : ''}</div>`
+}
+
+function settings(changing) {
+  const days = ['M','T','W','T','F','S','S',30,...Array.from({length:31},(_,i) => i+1),1,2,3]
+  const categories = {Account:'Account', Planning:'Planning', Shortcuts:'Shortcuts', Notifications:'bell',
+    'Connected apps':'link', Calendars:'Calendar', Tags:'Tags', Privacy:'Privacy'}
+  const cards = Object.entries(groups).map(([name,rows]) =>
+    `<h3>${name}</h3><div class="card">${Object.keys(rows).map(id => entry(id,changing)).join('')}</div>`
+  )
+  return `<aside>
+    <div class="new">${icon('plus')} New task <small>${key('newTask')}</small></div>
+    <div class="month">December 2026 ${icon('back')}${icon('forward')}</div>
+    <div class="dates">${days.map(d => d === 26 ? '<b>26</b>' : '<span>'+d+'</span>').join('')}</div>
+    <h3>Lists</h3><div class="nav">${icon('Inbox')} Inbox</div><div class="nav">${icon('lists')} All lists</div>
+    <h3>Calendars</h3><div class="nav"><i class="dot" style="background:var(--c2)"></i>Personal</div>
+    <div class="nav active">${icon('Settings')} Settings</div>
+  </aside>
+  <header>
+    <div class="rail"><div class="lights"><i></i><i></i><i></i></div>${icon('sidebar')}${icon('back')}${icon('forward')}</div>
+    <div class="switch tabs">${['Today','Tasks','Calendar','Projects'].map(n => '<span>'+icon(n)+n+'</span>').join('')}</div>
+    <div class="brand">${icon('mark')} Orbyn Planner</div>
+    <div class="tools">${icon('search')}${icon('bell')}<div class="profile">${icon('laptop')}<span>Local</span>${icon('down')}</div></div>
+  </header>
+  <div class="settings">
+    <div><div class="nav find">${icon('search')} Find a setting</div>
+      ${Object.entries(categories).map(([name,glyph]) =>
+        `<div class="nav${name === 'Shortcuts' ? ' active' : ''}">${icon(glyph)}${name}</div>`).join('')}
+    </div>
+    <div><strong>Shortcuts</strong><div class="intro"><span>Click a shortcut to change it.</span><button>Reset all</button></div>
+      ${cards.join('')}
+    </div>
+  </div>`
+}
+
+const item = (label,id,checked) => ({label,id,checked})
+const theme = {label:'Theme',sub:true}
+const colour = {label:'Colour',sub:true}
+const menus = {
+  today:["Today tab",[item("Open Today","today"), null,
+    item("New task","newTask"),item("New event","newEvent")]],
+  tasks:["Tasks tab",[item("Open Tasks","tasks"), null,
+    item("New task","newTask"),item("Search tasks","search"), null,
+    item("As List","vList",true),item("As Board","vBoard",false), null,
+    item("Completed and deleted","done")]],
+  calendar:["Calendar tab",[item("Open Calendar","calendar"), null,
+    item("New event","newEvent"),item("Go to today","goToday"), null,
+    item("Month","vMonth",false),item("Week","vWeek",true),item("Day","vDay",false),item("Agenda","vAgenda",false), null,
+    item("Manage calendars","manage")]],
+  projects:["Projects tab",[item("Open Projects","projects"), null,
+    item("New project","newProject"), null,
+    item("Active","vActive",true),item("Done","vDone",false)]],
+  history:["Back arrow",[item("Calendar","back"),item("Work"),item("Today")]],
+  forward:["Forward arrow",[item("Calendar","forward"),item("Work"),item("Today")]],
+  bell:["Bell",[item("Open Notifications","bell"), null,
+    item("Mark all as read","read")]],
+  profile:["Profile · Signed out",[item("Sign in"), null,
+    theme,item("Settings","settings")]],
+  account:["Profile · Signed in",[item("Account"),null,theme,item("Settings","settings")]],
+  newtask:["New task button",[item("New task","newTask"),item("New event","newEvent"),item("New project","newProject"),item("New list","newList")]],
+  day:["A day in the month",[item("Open Tue 29 Dec","open"), null,
+    item("New event on this day","eventHere"),item("New task for this day","taskHere")]],
+  inbox:["Inbox",[item("Open Inbox","inbox"), null,
+    item("New task in Inbox","taskHere"), null,
+    item("Completed and deleted","done")]],
+  list:["One of your lists",[item("Open Work","open"), null,
+    item("New task in Work","taskHere"), null,
+    item("Rename","rename"),colour, null,
+    item("Completed and deleted","done")]],
+  all:["All lists",[item("Open All lists","lists"), null,
+    item("New list","newList")]],
+  cal:["One of your calendars",[item("Shown","toggle",true),item("Show only this","only"), null,
+    item("Rename","rename"),colour, null,
+    item("Manage calendars","manage")]],
+  settings:["Settings",[item("Open Settings","settings"), null,
+    theme]],
+}
+const choices = {
+  Theme: ['System','Light','Dark','Dim'].map(label => item(label,null,label === 'System')),
+  Colour: ['Blue','Green','Purple','Orange'].map((label,i) =>
+    ({...item(label,null,label === 'Green'), swatch:'--c'+(i+1)}))
+}
+const tick = '<svg viewBox="0 0 12 12"><path d="M2.5 6.5 5 9l4.5-6"/></svg>'
+const arrow = '<svg class="ar" viewBox="0 0 12 12"><path d="m4.5 2.5 3.5 3.5-3.5 3.5"/></svg>'
+function rows(items) {
+  const gutter = items.some(row => row?.checked !== undefined)
+  return items.map(row => {
+    if (row === null) return '<hr>'
+    const {label,id,checked,swatch,sub} = row
+    return `<div class="ctx-i${sub ? ' hot' : ''}">
+      ${gutter ? '<span class="tk">'+(checked ? tick : '')+'</span>' : ''}
+      ${swatch ? '<i class="dot" style="background:var('+swatch+')"></i>' : ''}
+      <span class="tx">${label}</span>
+      ${sub ? arrow : id ? '<span class="ky">'+key(id)+'</span>' : ''}
+    </div>`
+  }).join('')
+}
+function menu(name) {
+  const [caption,items] = menus[name]
+  const sub = items.find(row => row?.sub)
+  const offset = items.slice(0,items.indexOf(sub)).reduce((y,row) => y + (row === null ? 11 : 26),0)
+  return `<figure><figcaption>${caption}</figcaption><div class="pair">
+    <div class="ctx">${rows(items)}</div>
+    ${sub ? `<div class="ctx sub" style="--offset:${offset}px">${rows(choices[sub.label])}</div>` : ''}
+  </div></figure>`
+}
+for (const frame of document.querySelectorAll('section')) {
+  const names = frame.dataset.menus
+  const preview = document.createElement('div')
+  preview.className = names ? 'stage' : 'app'
+  if (frame.classList.contains('fixed-dark')) preview.classList.add('dark')
+  preview.inert = true
+  preview.innerHTML = names ? names.split(' ').map(menu).join('') : settings(frame.hasAttribute('data-changing'))
+  frame.append(preview)
+}
+for (const button of document.querySelectorAll('#th button')) {
+  button.onclick = () => {
+    document.documentElement.dataset.theme = button.dataset.v
+    for (const choice of button.parentElement.children) choice.setAttribute('aria-pressed',choice === button)
+  }
+}
+</script>
+</html>
