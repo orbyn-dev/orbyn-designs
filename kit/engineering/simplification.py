@@ -130,7 +130,7 @@ def simplification_frames(*, add, link, glyph, face, line, controls, icon):
             + '<button type="button" role="tab" aria-selected="true" tabindex="0">Team</button>'
             + '<button type="button" role="tab" aria-selected="false" tabindex="-1">Solo</button>'
             + '</span></div>'
-            f'<a class="ux-pm-item" role="menuitem" href="#plugins-snap-shot">{ux_icon("snapshot")}<span class="ux-pm-label">Snap Shot</span></a>'
+            f'<a class="ux-pm-item" role="menuitem" href="#point-chat-composer-pick">{ux_icon("snapshot")}<span class="ux-pm-label">Point and Chat</span></a>'
             f'<a class="ux-pm-item" role="menuitem" href="#plugins-streaming-voice">{ux_icon("voice")}<span class="ux-pm-label">Talk to Chief of Staff</span></a>'
             f'<a class="ux-pm-item" role="menuitem" href="#chat-queued">{ux_icon("stash")}<span class="ux-pm-label">Stashed prompts</span><span class="ux-pm-val">2</span></a>'
             '</div>'
@@ -274,12 +274,12 @@ def simplification_frames(*, add, link, glyph, face, line, controls, icon):
         + f'<div class="workarea">{thread_header("Remember notifications", "Atlas · Chief of Staff")}{calm_thread_body()}{clean_composer()}</div>')
 
     add("Chat", "ux-composer-menu", "Composer · + menu",
-        "Composer + menu (#3811): + opens a calm popover above the composer anchored to its left edge; the pill stays [+], message, send. Rows cover Attach files, Model (Sonnet 4.6), Effort (Medium), Permissions (Supervised), Chief of Staff face with Reply scope Team | Solo, Snap Shot, Talk to Chief of Staff (voice), and Stashed prompts (2). Each value row shows its current value; Escape or an outside click closes and returns focus to +.",
+        "Composer + menu (#3811): + opens a calm popover above the composer anchored to its left edge; the pill stays [+], message, send. Rows cover Attach files, Model (Sonnet 4.6), Effort (Medium), Permissions (Supervised), Chief of Staff face with Reply scope Team | Solo, Point and Chat, Talk to Chief of Staff (voice), and Stashed prompts (2). Each value row shows its current value; Escape or an outside click closes and returns focus to +.",
         calm_sidebar()
         + f'<div class="workarea">{thread_header()}{short_thread_body()}{clean_composer(menu_open=True)}</div>')
 
     add("Chat", "ux-composer-menu-narrow", "Composer · + menu · narrow",
-        "390px narrow composer + menu (#3811): the menu opens upward from + inside the composer width, stays within the window, and wraps values without sideways scroll; the pill keeps [+], message, send. Rows: Attach files, Model (Sonnet 4.6), Effort (Medium), Permissions (Supervised), Chief face + Reply scope Team | Solo, Snap Shot, Talk to Chief of Staff, Stashed prompts (2). Escape or an outside click closes and returns focus to +.",
+        "390px narrow composer + menu (#3811): the menu opens upward from + inside the composer width, stays within the window, and wraps values without sideways scroll; the pill keeps [+], message, send. Rows: Attach files, Model (Sonnet 4.6), Effort (Medium), Permissions (Supervised), Chief face + Reply scope Team | Solo, Point and Chat, Talk to Chief of Staff, Stashed prompts (2). Escape or an outside click closes and returns focus to +.",
         f'<div class="workarea" data-width="390">{thread_header(panel_target="ux-panel-tabs-narrow")}{short_thread_body()}{clean_composer(menu_open=True, plus_target="ux-thread-inline-receipts-narrow", close_target="ux-thread-inline-receipts-narrow")}</div>',
         narrow=True)
 
