@@ -4,6 +4,8 @@ from pathlib import Path
 import json
 import re
 from engineering.quality import quality_frames
+from engineering.point_chat import point_chat_frames
+from engineering.voice_agent import voice_agent_frames
 from engineering.motion import MOTION_CSS, bot_motion_frames
 from engineering.crew_session import crew_session_frames
 from engineering.readiness import readiness_frames
@@ -22,6 +24,7 @@ from engineering.wave4433 import wave4433_frames
 from engineering.wave4587 import wave4587_frames
 from engineering.wave4608 import wave4608_frames
 from engineering.wave4641 import wave4641_frames
+from engineering.wave4668 import WAVE4668_IDS, wave4668_frames
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "kit/engineering"
@@ -940,6 +943,9 @@ def screens():
                     icon=icon, logo=LOGO)
     wave4608_frames(add=add, face=face)
     wave4641_frames(add=add)
+    wave4668_frames(add=add, face=face)
+    point_chat_frames(add, link, icon)
+    voice_agent_frames(add, link, face, icon)
 
 
 def futures(view):
@@ -970,7 +976,7 @@ def futures(view):
         view("Futures", "crew-futures-" + key, title, "Compare consequences from the current plan. A preview never edits project files.", body, "session", narrow=key=="narrow")
 
 
-def styles(include_wave4641=False):
+def styles(include_wave4641=False, include_wave4668=False, include_settings_find=False, include_point_chat=False):
     css = ((SOURCE / "gallery.css").read_text() + (SOURCE / "quality.css").read_text() + (SOURCE / "crew.css").read_text()
            + (SOURCE / "readiness.css").read_text() + (SOURCE / "simplification.css").read_text()
            + (SOURCE / "receipts.css").read_text() + (SOURCE / "org_billing.css").read_text()
@@ -978,8 +984,12 @@ def styles(include_wave4641=False):
            + (SOURCE / "crew_records.css").read_text() + (SOURCE / "nextgen.css").read_text()
            + (SOURCE / "wave4283.css").read_text() + (SOURCE / "wave4423.css").read_text()
            + (SOURCE / "wave4433.css").read_text() + (SOURCE / "wave4587.css").read_text()
+           + ((SOURCE / "settings-find.css").read_text() if include_settings_find else "")
+           + ((SOURCE / "point_chat.css").read_text() if include_point_chat else "")
+           + ((SOURCE / "voice_agent.css").read_text() if include_point_chat else "")
            + (SOURCE / "wave4608.css").read_text()
-           + ((SOURCE / "wave4641.css").read_text() if include_wave4641 else "") + MOTION_CSS)
+           + ((SOURCE / "wave4641.css").read_text() if include_wave4641 else "")
+           + ((SOURCE / "wave4668.css").read_text() if include_wave4668 else "") + MOTION_CSS)
     layout = TOKENS["layout"]
     motion = TOKENS["motion"]["engineering"]
     values = {name:str(layout[key]) + "px" for name,key in [
@@ -1022,11 +1032,13 @@ def build(filename, name, subset=None, caption_pass=None):
             options.append(f'<option value="{key}">{group} · {title}</option>')
             sections.append(f'<section id="{key}"><h2>{title}</h2><p>{caption_pass or "Pass 644"} · {escape(note)}</p>{body}</section>')
     newline = "\n"
+    has_settings_find = subset is None or any(k.startswith("settings-find-") for k in subset)
     has_w4641 = subset is None or any(k.startswith("overhaul-") for k in subset)
+    has_w4668 = subset is None or any(k in WAVE4668_IDS for k in subset)
     html = f'''<!doctype html>
 <html lang="en" data-theme="light"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{name}</title><style>{styles(include_wave4641=has_w4641)}</style></head>
+<title>{name}</title><style>{styles(include_wave4641=has_w4641, include_wave4668=has_w4668, include_settings_find=has_settings_find, include_point_chat=subset is None)}</style></head>
 <body data-subset="{"yes" if subset is not None else ""}">
 <header class="gallery">{LOGO}<b>{name}</b>{SPACER}
 <select aria-label="Frame" id="frame">{"".join(options)}</select>

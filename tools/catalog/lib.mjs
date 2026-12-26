@@ -25,7 +25,7 @@ export const PRODUCTS = [
     id: "notes",
     name: "Orbyn Notes",
     description: "Notes editor, journal, study, linked tasks",
-    artifacts: ["notes-designs"],
+    artifacts: ["notes-designs", "notes-title-bar-tabs", "notes-workspaces"],
   },
   {
     id: "studio",
