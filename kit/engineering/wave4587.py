@@ -309,7 +309,7 @@ def wave4587_frames(*, add, link, icon, logo):
             '<h1>Providers &amp; Models</h1>'
             '<p class="w4587-muted">Default models, provider readiness, and connection details in one column.</p>'
             '</div>'
-            + scope_sentence("providers-scope")
+            + scope_sentence("providers-scope", hint="")
             + model_defaults_card
             + providers_list_card
             + provider_detail_card
@@ -686,3 +686,103 @@ def wave4587_frames(*, add, link, icon, logo):
         "Settings redesign Phase 0 (#4587, Master #4593): Appearance with System | Light | Dark theme selector, curated preset chips (Orbyn, Dim, Dusk, Forest, Ember), Interface scale (90% / 100% / 110% / 125%), Contrast, Reduce motion toggle, and collapsed Fonts & code size disclosure. Light/Dark/Dim.",
         settings_shell("appearance", "Appearance", appearance_body(), narrow=False),
     )
+
+    # The shipping eight-page layout is separate from the Phase 0 exploration above.
+    groups = [
+        ("Preferences", [("general", "General", "settings"), ("keys", "Keybindings", "focus")]),
+        ("Workspace", [("crew", "Crew &amp; Bots", "account"), ("providers", "Providers &amp; Models", "work"),
+                       ("projects", "Projects", "folder")]),
+        ("Access &amp; system", [("safety", "Permissions &amp; Safety", "shield"),
+                                ("vault", "Vault", "files"), ("system", "System", "refresh")]),
+    ]
+    shortcuts = {
+        "general": ["Appearance", "Readability", "Notifications", "App &amp; power", "Chat"],
+        "providers": ["Saved logins", "Harness APIs", "Git &amp; PRs", "Worktrees", "Issue trackers"],
+        "system": ["Updates", "Storage", "Diagnostics", "Support"],
+    }
+
+    def row(label, help_text, control=""):
+        return (f'<div class="w4587-row"><div class="w4587-row-copy"><b>{label}</b>'
+                f'<small>{help_text}</small></div>{control}</div>')
+
+    def heading(title):
+        return f'<h2 class="w4587-card-title">{title}</h2>'
+
+    sections = {
+        "general": (
+            heading("Readability")
+            + row("Interface scale", "Zoom level for the sidebar, settings, and menus.",
+                  segmented("Interface scale", ["90%", "100%", "110%", "125%"], "100%"))
+            + switch_row("Reduce motion", "Turns off panel slide animations.")
+            + heading("Notifications")
+            + row("Thread notifications", "Desktop alerts appear when Orbyn is in the background. Sound can play while you work.",
+                  segmented("Thread notifications", ["Off", "Notifications", "Sound", "Both"], "Off"))
+            + switch_row("In-app toasts", "Show a banner in Orbyn when another thread finishes, fails or needs input.", checked=True)
+        ),
+        "keys": (
+            '<input class="w4587-search" aria-label="Filter keybindings" placeholder="Find a shortcut" value="F19">'
+            + row("No matching shortcuts.", "", '<button class="w4587-seg-btn">Clear filter</button>')
+        ),
+        "crew": (
+            '<p class="w4587-muted">Set team roles and safety limits. Projects with custom teams keep their own settings.</p>'
+            + scope_sentence("crew-project", scope_value="Atlas", hint="Changes apply only to Atlas.")
+        ),
+        "providers": (
+            scope_sentence("providers-scope", hint="")
+            + switch_row("Prefer saved logins", "", checked=True)
+            + row("Git, pull requests &amp; accounts", "Commit style, PR templates, worktrees, repository access and issue trackers", "›")
+        ),
+        "projects": (
+            row("Base directory", "New projects start in this folder. Existing projects stay where they are.")
+            + '<p class="w4587-muted">No projects yet. Add one from the workspace to manage it here.</p>'
+        ),
+        "safety": (
+            heading("Access and workspace for new threads")
+            + row("New threads start in", "Use the current checkout to edit files in place. A new worktree keeps changes separate.",
+                  native_select("checkout", "New threads start in", "Current checkout"))
+            + row("Stall &amp; crash-loop protection", "Orbyn pauses workers that get stuck or repeatedly crash. Your worktree stays intact.", "Active")
+        ),
+        "vault": (
+            '<p class="w4587-muted">Orbyn stores secrets encrypted on this device. Open Redaction rules to choose which values to mask.</p>'
+            + row("No saved secrets yet.", "", '<button class="w4587-seg-btn">Add item</button>')
+            + heading("Redaction rules")
+        ),
+        "system": (
+            row("Update mode", "Orbyn checks in the background and waits for you to install updates.",
+                native_select("updates", "Update mode", "Check &amp; notify"))
+            + switch_row("Continue threads after an update", "Resume interrupted threads after an update", checked=True)
+            + row("OpenTelemetry export", "Choose where to send traces, metrics and logs", "›")
+        ),
+    }
+    notes = {
+        "general": "Readability and notification rows. Keep theme and chat on General. Each shortcut reveals and focuses its row.",
+        "keys": "Match a command or displayed shortcut. Clear filter restores focus to the search field.",
+        "crew": "Keep the selected project visible. For defaults show “Choose a project to customize its team.”",
+        "providers": "Open the matching disclosure for Git, worktrees or issue trackers without losing scope.",
+        "projects": "When projects exist show “Choose Manage to change a project’s name, icon, checkouts or actions.”",
+        "safety": "Explain isolation before selection. Show the Chief wake ceiling for the selected project.",
+        "vault": "Show storage details only after a successful read. Replace the empty state with Try again on read failure.",
+        "system": "Describe the effective update mode. Show diagnostics and export settings on demand.",
+    }
+    for _, items in groups:
+        for key, title, _ in items:
+            rail = link("Return to workspace", "chat-live", "w4587-return", "back")
+            rail += '<input class="w4587-search" type="search" aria-label="Search settings" placeholder="Search settings">'
+            for group, entries in groups:
+                rail += f'<div class="w4587-cluster"><p class="w4587-cluster-label">{group}</p>'
+                for target, label, glyph in entries:
+                    current = ' aria-current="page"' if target == key else ""
+                    rail += f'<a class="w4587-nav-item" href="#settings-find-{target}"{current}>{icon(glyph)}{label}</a>'
+                rail += '</div>'
+            jumps = ""
+            if key in shortcuts:
+                jumps = '<div class="find-jumps">' + "".join(f'<span>{text}</span>' for text in shortcuts[key]) + '</div>'
+            for narrow in ([False, True] if key == "general" else [False]):
+                strip = ('<div class="w4587-narrow-bar">' + icon("back") + '<b>General</b>Keybindings'
+                         + icon("search") + '</div>') if narrow else ""
+                body = (f'<aside class="w4587-aside find-rail" aria-label="Settings navigation">{rail}</aside>'
+                        f'<div class="w4587-workarea">{strip}<div class="w4587-scroll"><div class="w4587-page find-page">'
+                        f'<div class="w4587-page-head"><h1>{title}</h1></div>{jumps}<div>{sections[key]}</div></div></div></div>')
+                add("Settings", "settings-find-" + key + ("-narrow" if narrow else ""),
+                    "Settings · " + title.replace("&amp;", "&") + (" · narrow" if narrow else ""),
+                    notes[key], body, narrow=narrow)

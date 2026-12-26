@@ -193,6 +193,15 @@ settings-redesign-git-prs
 settings-redesign-git-prs-narrow
 settings-redesign-system-about
 settings-redesign-appearance
+settings-find-general
+settings-find-general-narrow
+settings-find-keys
+settings-find-crew
+settings-find-providers
+settings-find-projects
+settings-find-safety
+settings-find-vault
+settings-find-system
 work-reviews
 work-diff
 work-review-failed
