@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbyn Planner · Mac header and page buttons · v1</title>
+<style>
+* {box-sizing:border-box}
+:root {
+  --sidebar:#f9f9fa; --main:#fff; --raise:rgb(0 0 0 / 3.5%); --line:rgb(0 0 0 / 6.5%);
+  --t1:rgb(0 0 0 / 92%); --t2:rgb(0 0 0 / 74%); --t3:rgb(0 0 0 / 60%);
+  --primary:#111; --on-primary:#fff; --warn:#8f5004; --selected:var(--main);
+  --shadow:0 0 0 .5px rgb(0 0 0 / 6%),0 1px 2px rgb(0 0 0 / 14%);
+}
+:root:not([data-theme="light"]) {
+  color-scheme:dark; --sidebar:#0a0a0a; --main:#000; --raise:rgb(255 255 255 / 5%); --line:rgb(255 255 255 / 7.5%);
+  --t1:rgb(255 255 255 / 94%); --t2:rgb(255 255 255 / 74%); --t3:rgb(255 255 255 / 58%);
+  --primary:#fff; --on-primary:#000; --warn:#fbbf24; --selected:rgb(255 255 255 / 16%); --shadow:none;
+}
+:root[data-theme="dim"] {
+  --sidebar:#101010; --main:#161616; --raise:rgb(255 255 255 / 4%); --line:rgb(255 255 255 / 8%);
+  --t1:rgb(255 255 255 / 92%); --t2:rgb(255 255 255 / 78%); --t3:rgb(255 255 255 / 64%);
+  --primary:#f2f2f2; --on-primary:#101010; --warn:hsl(40 78% 63%);
+}
+body {margin:32px auto; padding:0 24px; max-width:1330px; background:var(--sidebar); color:var(--t1); font:13px "Geist Variable",Geist,-apple-system,system-ui,sans-serif}
+@media (max-width:1329px) {
+  body {padding-inline:0}
+  body>h1, body>p, body>#th, h2 {margin-inline:16px}
+  body section {padding-inline:0}
+}
+h1 {font-size:24px; margin:0}
+h2 {font-size:14px; margin:28px 0 10px}
+p {max-width:82ch; line-height:1.6; color:var(--t2)}
+button {font:inherit; background:none; border:0; color:inherit; cursor:pointer}
+section {overflow-x:auto; padding:0 1px 3px}
+.app {outline:1px solid var(--line)}
+.app {container-type:inline-size; position:relative; width:1280px; --side:260px; background:var(--main); white-space:nowrap}
+header, .row, .switch, .switch>*, .brand, .action, .tools, .chip, .search, .lights, .new, .profile, .rail {display:flex; align-items:center}
+header {height:44px; padding:0 16px; position:relative; border-bottom:1px solid var(--line)}
+aside {position:absolute; inset:0 auto 0 0; width:var(--side); background:var(--sidebar); border-right:1px solid var(--line); padding:52px 10px 0; z-index:1}
+.rail {position:relative; z-index:2; gap:14px; width:calc(var(--side) + 6px)}
+.lights {gap:8px; margin-right:2px}
+.lights i {width:12px; height:12px; border-radius:50%; background:#ff5f57; box-shadow:inset 0 0 0 .5px #0002}
+.lights i+i {background:#febc2e}
+.lights i:last-child {background:#28c840}
+svg {width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; color:var(--t3)}
+.rail>svg+svg {opacity:.55}
+.switch {background:var(--raise); padding:2px; border-radius:7px; width:max-content; color:var(--t2)}
+.switch>* {height:24px; padding:0 10px; gap:5px; border-radius:5px}
+.tabs>* {padding:0 9px}
+.tabs svg {width:14px; height:14px}
+.switch [aria-pressed=true], .switch b {background:var(--selected); box-shadow:var(--shadow); font-weight:500; color:var(--t1)}
+.switch b svg {color:inherit}
+em {font-style:normal; color:var(--warn)}
+.brand {padding:0 24px; font-weight:600; gap:6px}
+.brand svg {color:inherit}
+.tools {margin-left:auto; gap:14px}
+.profile {gap:6px; color:var(--t2)}
+.profile svg:first-child {width:20px; height:20px; padding:3px; background:var(--line); border-radius:50%}
+.action,.chip,.search {height:28px; padding:0 10px; border-radius:6px; gap:6px; color:var(--t2)}
+.action {border:1px solid var(--line); font-weight:500; color:var(--t1)}
+.chip,.search {background:var(--raise)}
+.chip {gap:5px; padding-right:8px}
+.icon-down {width:12px; height:12px}
+.new {height:32px; background:var(--primary); color:var(--on-primary); border-radius:8px; gap:10px; padding:0 10px; font-size:14px; font-weight:500}
+.new svg {color:inherit}
+.new small {font-size:11px; opacity:.6; margin-left:auto}
+.month {margin:16px 8px; font-size:14px; font-weight:500}
+article {margin-left:var(--side); padding:0 24px 18px; min-height:114px}
+.row {gap:12px; height:48px; color:var(--t3)}
+strong {font-size:17px; font-weight:600; line-height:22px; letter-spacing:-.01em; color:var(--t1)}
+.controls {height:28px; gap:6px}
+.controls .switch {margin-right:6px}
+.right {margin-left:auto; color:var(--t2)}
+.row + .row.controls .range {margin-left:0}
+.row .switch + .calendar-menu {margin-left:4px}
+.find {width:136px; margin-right:6px}
+#mac-collapsed .app {--side:48px}
+#mac-collapsed header {background:var(--sidebar)}
+#mac-collapsed .rail {width:161px}
+#mac-collapsed aside {top:44px; padding:8px 6px}
+#mac-collapsed .new {height:36px; justify-content:center}
+#mac-collapsed .brand {position:absolute; left:50%; transform:translateX(-50%)}
+@container (width < 1100px) {.brand {display:none}}
+@container (width <= 1100px) {.profile span {display:none}}
+@container (width <= 900px) {article {padding-inline:20px} .tools {gap:10px}}
+</style>
+<h1>Planner for Mac · Header and page buttons</h1>
+<p>v1 · The sidebar runs behind the window controls. Collapsing it joins the header into one band. All four tab names stay visible at 900 px. The mark and name appear from 1100 px.</p>
+<div class="switch" id="th" aria-label="Preview theme">
+  <button data-v="light" aria-pressed="true">Light</button>
+  <button data-v="dark" aria-pressed="false">Dark</button>
+  <button data-v="dim" aria-pressed="false">Dim</button>
+</div>
+<section id="mac-tasks" data-page="Tasks"><h2>Tasks · 1280 px</h2></section>
+<section id="mac-calendar" data-page="Calendar"><h2>Calendar · 1280 px</h2></section>
+<section id="mac-projects" data-page="Projects"><h2>Projects · 1280 px</h2></section>
+<section id="mac-today" data-page="Today"><h2>Today · 1280 px</h2></section>
+<section id="mac-minimum" data-page="Calendar" data-width="900"><h2>Calendar · 900 px</h2></section>
+<section id="mac-brand" data-page="Calendar" data-width="1100"><h2>Calendar · 1100 px</h2></section>
+<section id="mac-collapsed" data-page="Tasks"><h2>Tasks · Sidebar collapsed</h2></section>
+<p>Use the same 17 px semibold title in a 48 px row inside individual projects and lists. One-choice controls use 24 px segments in a 28 px track. Filters, search and page actions use 28 px controls with 6 px corners. New task keeps its primary fill.</p>
+<script>
+const paths = {
+  Today:'M3 11 12 3l9 8v10h-7v-7h-4v7H3Z',
+  Tasks:'M4 3h16q1 0 1 1v16q0 1-1 1H4q-1 0-1-1V4q0-1 1-1M8 12l3 3 5-6',
+  Calendar:'M3 5h18v16H3ZM7 3v4m10-4v4M3 10h18',
+  Projects:'M3 5h7l2 3h9v12H3Z',
+  sidebar:'M3 4h18v16H3ZM10 4v16', back:'m14 7-5 5 5 5', forward:'m10 7 5 5-5 5',
+  search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6',
+  bell:'M5 10a7 7 0 0 1 14 0c0 5 2 5 2 7H3c0-2 2-2 2-7m5 10q2 3 4 0',
+  laptop:'M5 6h14v10H5ZM5 16l-2 3h18l-2-3', down:'m7 10 5 5 5-5', plus:'M5 12h14M12 5v14',
+  mark:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM9 7v10m3-10h4m-4 5h3m-3 5h4',
+}
+const icon = name => `<svg class="icon-${name}" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}"/></svg>`
+function group(names, selected, tabs = false) {
+  const items = names.map(name => {
+    const tag = name === selected ? 'b' : 'span'
+    return `<${tag}>${tabs ? icon(name) : ''}${name}${name === 'Tasks' ? '<em>2</em>' : ''}</${tag}>`
+  })
+  return `<div class="switch ${tabs ? 'tabs' : ''}">${items.join('')}</div>`
+}
+function content(page, narrow) {
+  if (page === 'Today') return '<div class="row"><strong>Good evening</strong> Saturday 26 December · 2 tasks</div>'
+  if (page === 'Projects') return `<div class="row"><strong>Projects</strong> 0 active</div>
+    <div class="row controls"><span class="search find">${icon('search')} Find a project</span>${group(['Active','Done'],'Active')}</div>`
+  if (page === 'Calendar') {
+    const range = `<span class="row right range">${icon('back')} ${narrow ? 'Sat 26 – Mon 28 Dec' : '21 – 27 Dec'} ${icon('forward')}</span>`
+    const views = group(['Month','Week','Day','Agenda'],'Week')
+    const menu = `<span class="row right calendar-menu">${icon('Calendar')} Calendars ${icon('down')}</span>`
+    return `<div class="row"><strong>December 2026</strong> Week 52 ${narrow ? menu : range + views + menu}</div>
+      ${narrow ? '<div class="row controls">' + range + '<span class="right"></span>' + views + '</div>' : ''}`
+  }
+  const filters = ['Any due date','Any priority','Any list'].map(x => `<span class="chip">${x}${icon('down')}</span>`).join('')
+  return `<div class="row"><strong>Tasks</strong> 5 open <span class="right">View options ${icon('down')}</span></div>
+    <div class="row controls">${group(['List','Board'],'List')}${filters}<span class="search right">${icon('search')} Search tasks</span></div>`
+}
+for (const frame of document.querySelectorAll('section')) {
+  const {page,width='1280'} = frame.dataset
+  const collapsed = frame.id === 'mac-collapsed'
+  const action = {Calendar:'New event',Projects:'New project'}[page]
+  frame.insertAdjacentHTML('beforeend',`<div class="app" style="width:${width}px">
+    <aside><div class="new">${icon('plus')}${collapsed ? '' : 'New task <small>⌘N</small>'}</div>
+      ${collapsed ? '' : '<div class="month">December 2026</div>'}</aside>
+    <header>
+      <div class="rail"><div class="lights"><i></i><i></i><i></i></div>${icon('sidebar')}${icon('back')}${icon('forward')}</div>
+      ${group(['Today','Tasks','Calendar','Projects'],page,true)}
+      <div class="brand">${icon('mark')} Orbyn Planner</div>
+      <div class="tools">${action ? '<span class="action">' + icon('plus') + action + '</span>' : ''}
+        ${icon('search')}${icon('bell')}<div class="profile">${icon('laptop')}<span>Local</span>${icon('down')}</div>
+      </div>
+    </header>
+    <article>${content(page,width === '900')}</article>
+  </div>`)
+}
+for (const button of document.querySelectorAll('#th button')) {
+  button.onclick = () => {
+    document.documentElement.dataset.theme = button.dataset.v
+    for (const choice of button.parentElement.children) choice.setAttribute('aria-pressed',choice === button)
+  }
+}
+</script>
+</html>
