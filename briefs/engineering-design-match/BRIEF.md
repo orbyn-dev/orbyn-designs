@@ -2186,6 +2186,26 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `point-chat-expiring` | [Selection about to expire](../../artifacts/engineer-designs.html#point-chat-expiring) | Warn before clearing the local selection. Retain the question. |
 | `point-chat-expired` | [Selection expired](../../artifacts/engineer-designs.html#point-chat-expired) | Clear the thumbnail and text on expiry. Retake never captures automatically. |
 
+## Voice · Pass 644
+
+| Frame | View | Interaction |
+|---|---|---|
+| `voice-smart-settings` | [Smart Dictation · Settings](../../artifacts/engineer-designs.html#voice-smart-settings) | Start with Dictation. Balanced is the first Smart Dictation preset. Ask again when the remote connection changes. Preview uses sample text only. |
+| `voice-origin-chat` | [Login investigation · Chat composer](../../artifacts/engineer-designs.html#voice-origin-chat) | Discard removes only dictated text. Use dictation returns to this same composer. Only the chat picker changes the conversation model. |
+| `voice-smart-pending` | [Smart Dictation · Correcting](../../artifacts/engineer-designs.html#voice-smart-pending) | Show the raw text immediately. Stop correction keeps it and ignores late suggestions. |
+| `voice-smart-review` | [Smart Dictation · Editable draft](../../artifacts/engineer-designs.html#voice-smart-review) | Only replace the dictated span. Preserve existing text and attachments. Send stays a separate action. |
+| `voice-smart-compare` | [Smart Dictation · Compare](../../artifacts/engineer-designs.html#voice-smart-compare) | Keep the original visible beside the editable correction. Undo restores only the dictated span. |
+| `voice-smart-original` | [Smart Dictation · Original restored](../../artifacts/engineer-designs.html#voice-smart-original) | Keep the original editable. A new recording starts a separate correction. |
+| `voice-smart-conflict` | [Smart Dictation · Draft changed](../../artifacts/engineer-designs.html#voice-smart-conflict) | Never overwrite newer edits. Offer the suggestion separately in the original chat only. |
+| `voice-smart-unavailable` | [Smart Dictation · Original retained](../../artifacts/engineer-designs.html#voice-smart-unavailable) | Ignore late results after three seconds. Keep the text available to edit or discard. |
+| `voice-chief-call` | [Voice Agent · Chief chat](../../artifacts/engineer-designs.html#voice-chief-call) | Use the current chat’s provider and model. A change takes effect on the next turn. No voice model picker. |
+| `voice-chief-handoff` | [Voice Agent · Running](../../artifacts/engineer-designs.html#voice-chief-handoff) | Display the accepted request and run destination. Interrupt stops speech only. Ending the call leaves accepted work running. |
+| `voice-chief-paused` | [Voice Agent · Chat changed](../../artifacts/engineer-designs.html#voice-chief-paused) | Pause capture on navigation. Start fresh in the selected chat after confirmation. Drop the previous conversation context. |
+| `voice-chief-unavailable` | [Voice Agent · Model unavailable](../../artifacts/engineer-designs.html#voice-chief-unavailable) | Never switch providers automatically. Use the chat picker to choose a compatible model. |
+| `voice-chief-missing` | [Voice Agent · No Chief chat](../../artifacts/engineer-designs.html#voice-chief-missing) | Keep the microphone off. Offer an explicit destination without sending the existing draft. |
+| `voice-origin-solo` | [Login investigation · Solo composer](../../artifacts/engineer-designs.html#voice-origin-solo) | Keep the Solo draft in the originating chat. Dictation never requires a Chief. |
+| `voice-chief-select` | [Voice Agent · Choose chat](../../artifacts/engineer-designs.html#voice-chief-select) | Only show eligible Chief chats. Confirm the selected destination before capture resumes. |
+
 ## Desktop quality · Pass 644
 
 | Frame | View | Interaction |
