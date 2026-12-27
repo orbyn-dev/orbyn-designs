@@ -21,7 +21,7 @@ Applies across all Orbyn product repositories: `orbyn-engineering`, `orbyn-plann
 
 ## 3. Top-Bar Control Budget
 
-- **Unified `44px` chrome:** Desktop window controls share the `44px` top row cleanly. Never place an app mark, logo, or decorative wordmark in the titlebar. **Exception, Orbyn Notes desktop:** the Notes mark and name sit centred in the row, non-interactive, and go below `761px` (`notes-title-bar-tabs.html`).
+- **Unified `44px` chrome:** Desktop window controls share the `44px` top row cleanly. Never place an app mark, logo, or decorative wordmark in the titlebar. **Exceptions:** the app's own mark and name sit centred in the row, non-interactive, in two apps only. **Orbyn Notes desktop:** they go below `761px` (`notes-title-bar-tabs.html`). **Orbyn Planner desktop and web:** they go at `980px` and below (`planner-title-bar-tabs.html`).
 - **Max 3 right-side controls on content headers:** Thread and view top bars carry title + branch/context pill on the left and **at most 3 controls** on the right (in Engineering: `Git ▾`, Right-panel toggle `⌘\`, and `…` overflow menu). Secondary actions (`Details`, `Terminal`, `Memory`, archive) live inside the `…` menu or right-panel `+` picker — never as competing top-bar buttons.
 
 ## 4. Less-Text Policy
