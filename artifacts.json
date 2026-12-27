@@ -3,6 +3,7 @@
   "artifacts": [
     {"file": "artifacts/planner-designs.html", "title": "Orbyn Planner Designs", "url": "https://claude.ai/artifact/7DCiHUzLLfBa3t8ojwiPVM"},
     {"file": "artifacts/planner-native-feel.html", "title": "Orbyn Planner · Native feel"},
+    {"file": "artifacts/planner-title-bar-tabs.html", "title": "Orbyn Planner · Title bar and tabs"},
     {"file": "artifacts/engineer-designs.html", "title": "Orbyn Engineering", "url": "https://claude.ai/artifact/3eQpeKJkUAYqLZM84HuqJS"},
     {"file": "artifacts/notes-designs.html", "title": "Orbyn Notes Designs", "url": "https://claude.ai/artifact/2XHLdGD3EGn8PVckxpf7BE"},
     {"file": "artifacts/notes-title-bar-tabs.html", "title": "Orbyn Notes · Title bar and tabs"},

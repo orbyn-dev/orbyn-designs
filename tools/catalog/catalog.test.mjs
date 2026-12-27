@@ -84,11 +84,11 @@ const SAMPLE_HTML = `<!doctype html>
 </html>
 `;
 
-test("PRODUCTS defines all 10 product lines and 19 artifacts including Orbyn Compute", () => {
+test("PRODUCTS defines all 10 product lines and 20 artifacts including Orbyn Compute", () => {
   assert.equal(PRODUCTS.length, 10);
   const allArtifacts = PRODUCTS.flatMap((p) => p.artifacts);
-  assert.equal(allArtifacts.length, 19);
-  assert.equal(new Set(allArtifacts).size, 19);
+  assert.equal(allArtifacts.length, 20);
+  assert.equal(new Set(allArtifacts).size, 20);
   const compute = PRODUCTS.find((p) => p.id === "compute");
   assert.ok(compute);
   assert.equal(compute.name, "Orbyn Compute");
@@ -144,8 +144,8 @@ test("round-trip extract -> assembleArtifact is 100% SHA-256 byte-identical", ()
 
     const { productsPayload, searchIndex } = extractAll(tmpDir);
     assert.equal(productsPayload.totalProducts, 10);
-    assert.equal(productsPayload.totalArtifacts, 19);
-    assert.equal(searchIndex.length, 24);
+    assert.equal(productsPayload.totalArtifacts, 20);
+    assert.equal(searchIndex.length, 25);
 
     const assembled = assembleArtifact(tmpDir, "crew", "crew-designs");
     assert.equal(assembled, SAMPLE_HTML);
@@ -156,7 +156,7 @@ test("round-trip extract -> assembleArtifact is 100% SHA-256 byte-identical", ()
 
     const report = verifyAll(tmpDir);
     assert.equal(report.ok, true);
-    assert.equal(report.passed, 19);
+    assert.equal(report.passed, 20);
     assert.equal(report.failed, 0);
 
     const built = buildArtifacts(tmpDir, "crew-designs");

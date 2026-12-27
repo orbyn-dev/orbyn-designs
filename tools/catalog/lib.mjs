@@ -19,7 +19,7 @@ export const PRODUCTS = [
     id: "planner",
     name: "Orbyn Planner",
     description: "Planning, calendar, booking, desktop shell, task flows",
-    artifacts: ["planner-designs", "planner-desktop-shell"],
+    artifacts: ["planner-designs", "planner-desktop-shell", "planner-title-bar-tabs"],
   },
   {
     id: "notes",
