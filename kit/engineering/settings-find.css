@@ -1,0 +1,14 @@
+/* Eight-page navigation and representative rows in the shipping layout. */
+.app .find-rail .w4587-nav-item { justify-content: flex-start; }
+.app .find-rail [aria-current="page"] { background: var(--sel); font-weight: 600; }
+.app .w4587-page.find-page { width: min(calc(100% - 64px), 920px); }
+.app .find-page h2 { margin: 18px 0 0; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.app .find-jumps { display: flex; flex-wrap: wrap; gap: 2px 6px; }
+.app .find-jumps span {
+  display: inline-flex; align-items: center; min-height: 32px; padding: 2px 9px;
+  background: var(--side); color: var(--ink); font-size: 12px; font-weight: 500; border-radius: 8px;
+}
+@container (max-width: 767px) {
+  .app .w4587-page.find-page { width: calc(100% - 32px); }
+  .app .find-page .w4587-row { flex-direction: column; align-items: flex-start; gap: 8px; }
+}
