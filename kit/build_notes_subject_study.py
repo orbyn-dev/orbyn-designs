@@ -9,6 +9,7 @@ Run it again after notes-designs.html changes.
 import os
 import re
 
+import notes_subject_study_builder as builder
 import notes_subject_study_home as home
 import notes_subjects_create as create
 import notes_subjects_graph as graph
@@ -17,7 +18,7 @@ from notes_subjects_lib import CSS, EXTRA_ICONS, ROOT, base_parts, esc
 
 OUT = os.path.join(ROOT, "artifacts", "notes-subject-study.html")
 SHARED = [graph, create, space]
-GROUPS = [("Study home", home)]
+GROUPS = [("Study home", home), ("Quiz builder", builder)]
 
 
 def main():
