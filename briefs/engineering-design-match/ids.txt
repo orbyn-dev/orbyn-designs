@@ -50,6 +50,12 @@ ux-worker-failure-details
 ux-worker-failure-details-narrow
 ux-worker-failure-missing
 ux-worker-failure-missing-narrow
+ux-approval-unconfirmed
+ux-approval-unconfirmed-narrow
+ux-approval-unconfirmed-320
+ux-approval-unconfirmed-checking
+ux-approval-unconfirmed-checking-narrow
+ux-approval-unconfirmed-checking-320
 ux-prompt-history
 ux-prompt-history-narrow
 ux-prompt-history-empty

@@ -1,0 +1,12 @@
+.app.narrow:has([data-approval-width="320"]) { max-width: 320px }
+.app .approval-status { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--side); font-size: 13px; overflow-wrap: anywhere }
+.app .approval-status > b { color: var(--wait) }
+.app .approval-status code { display: block; padding: 10px; margin-top: 14px; background: var(--sel); border-radius: 8px; white-space: normal }
+.app .approval-status dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; margin: 12px 0 16px }
+.app .approval-status dd { margin: 0 }
+.app .approval-status dt, .app .approval-status [role="status"] { color: var(--sub) }
+.app .approval-status footer { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px 12px }
+.app .approval-status button { min-height: 36px; border: 1px solid var(--border); border-radius: 20px; padding: 6px 12px }
+.app .approval-status button:disabled { opacity: .6 }
+.app.narrow .approval-status footer { align-items: flex-start; flex-direction: column }
+.app.narrow .approval-status button { align-self: flex-end; min-height: 44px }
