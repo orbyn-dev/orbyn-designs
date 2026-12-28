@@ -27,7 +27,7 @@
   for (const select of document.querySelectorAll("[data-scope]")) {
     select.onchange = () => location.hash = select.value;
   }
-  for (const dialog of document.querySelectorAll(".quality-dialog")) {
+  for (const dialog of document.querySelectorAll(".quality-dialog:not(.prompt-history)")) {
     const input = dialog.querySelector("input");
     const matches = dialog.querySelector(".matches");
     const results = [...matches.querySelectorAll(".line")];

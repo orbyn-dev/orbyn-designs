@@ -4,6 +4,14 @@ Design reference for the rebuilt desktop workspace. These are illustrative state
 
 Regenerate with `python3 kit/build_eng.py` from the repository root. Edit the generator, `kit/engineering/` or [the tokens](../../tokens/orbyn-native-feel-tokens.json). The generator reads [the existing Orbyn mark](../../assets/engineering-logo/symbol-24.svg) unchanged. The same source writes this index, `ids.txt`, and the four focused galleries. No earlier pass or local scratch directory is required.
 
+## Reuse a prompt in this chat · #5914
+
+Open **Search previous prompts** after **Stashed prompts** in the composer menu. Focus **Search this chat** and show the current chat’s loaded user prompts, newest first. Search only their text. Omit past attachments, system events and worker messages. With no query show all available prompts.
+
+Up and Down or a tap select a result. The selected row expands to show line breaks and wraps long words. Keep other results on one line. Scroll the results independently and keep **Insert** reachable. Disable it without a match. Enter outside IME composition or **Insert** replaces the selection once, as one undoable text edit. Keep current attachments. Never send from the picker.
+
+Close, Escape or an outside click restores the untouched draft, selection and editor focus. Return focus after insertion with the caret after the inserted text. Reject stale selections after switching chats, projects or editing the draft elsewhere. Leave existing shortcuts alone.
+
 ## Migration
 
 The main gallery replaces the previous Engineering collection. The second volume opens Work, preferences, providers and usage. Phase 0 opens Startup and recovery. Crew Designs and Crew Motion are focused views of the same current frames. Legacy anchors with no direct equivalent open the first current frame. Historical snapshots remain in Git.
@@ -126,7 +134,7 @@ Adds **10 new Engineering frames** (**467 Engineering frames** total; all earlie
 | `ux-thread-inline-receipts-narrow` | 390 px narrow thread: one-icon header with one panel toggle, inline `✓ Tool → outcome` receipts, `Messages from @Builder and @Reviewer` handoff, inline approval and `Created routine` receipts, single composer pill `[+], message, send`; rows wrap without sideways scroll. |
 | `ux-onboarding-card-narrow` | 390 px narrow calm 1-card onboarding: Chief Bot Face + Chief of Staff + 1-line description + Start chat / Create my own; fits the window, no setup walls. |
 | `ux-sidebar-expanded` | Teammate-first expanded sidebar list treatment: 260 px expanded sidebar with `[Avatar] Name + Timestamp + 1-line preview` rows (active Chief of Staff, Builder working face, ellipsized long preview, Researcher), Search + New chat, quiet Atlas project link, single profile/settings footer. |
-| `ux-composer-menu` | Desktop composer `+` menu: opens above the composer anchored to `+`; pill stays `[+], message, send`; rows Attach files · Model (Sonnet 4.6) · Effort (Medium) · Permissions (Supervised) · Chief of Staff face + Reply scope Team \| Solo · Snap Shot · Talk to Chief of Staff (voice) · Stashed prompts (2); current values visible; Escape/outside click closes to `+`. |
+| `ux-composer-menu` | Desktop composer `+` menu: opens above the composer anchored to `+`; pill stays `[+], message, send`; rows Attach files · Model (Sonnet 4.6) · Effort (Medium) · Permissions (Supervised) · Chief of Staff face + Reply scope Team \| Solo · Snap Shot · Talk to Chief of Staff (voice) · Stashed prompts (2) · Search previous prompts; current values visible; Escape/outside click closes to `+`. |
 | `ux-composer-menu-narrow` | 390 px narrow `+` menu: same rows, opens upward inside the composer width and stays inside the window; no sideways scroll. |
 | `ux-panel-tabs` | Minimal PanelHost desktop: only open tabs (Changes active, Terminal) + `+`; single thread header toggle closes; no nested tab groups or extra bar rows; active tab close returns to the next open tab. |
 | `ux-panel-tabs-menu` | Minimal PanelHost `Open a tab` menu: all 8 built-in tabs remain — Changes, Terminal, Browser, Review, Activity, Tools, Crew, Devices; Crew only while Crew Preview is on, Devices only when the service reports devices. |
