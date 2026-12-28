@@ -11,11 +11,12 @@ import re
 
 import notes_subjects_create as create
 import notes_subjects_graph as graph
+import notes_subjects_note as note
 import notes_subjects_space as space
 from notes_subjects_lib import CSS, EXTRA_ICONS, ROOT, base_parts, esc
 
 OUT = os.path.join(ROOT, "artifacts", "notes-subjects.html")
-GROUPS = [("Graph", graph), ("Details and new subject", create), ("One subject", space)]
+GROUPS = [("Graph", graph), ("Details and new subject", create), ("One subject", space), ("New note", note)]
 
 
 def main():

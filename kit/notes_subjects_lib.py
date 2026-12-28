@@ -77,7 +77,7 @@ def phone(body, tab="Notes", over=""):
     tabs = "".join(f'<span class="{"on" if label == tab else ""}">{icon(ic, "")}{label}</span>'
                    for ic, label in (("note", "Notes"), ("sun", "Journal"), ("cards", "Study"), ("clip", "Clips"), ("search", "Search")))
     return (f'<div class="phone app"><div class="top"><span>9:41</span><span>●●●</span></div>{body}'
-            f'<div class="tabbar" style="grid-template-columns:repeat(5,1fr)">{tabs}</div>{over}</div>')
+            + (f'<div class="tabbar" style="grid-template-columns:repeat(5,1fr)">{tabs}</div>' if tab else "") + f'{over}</div>')
 
 
 def back(label, action="search", action_label="Find an item"):
