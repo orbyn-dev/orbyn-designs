@@ -9,11 +9,12 @@ Run it again after notes-designs.html changes.
 import os
 import re
 
+import notes_subjects_create as create
 import notes_subjects_graph as graph
 from notes_subjects_lib import CSS, EXTRA_ICONS, ROOT, base_parts, esc
 
 OUT = os.path.join(ROOT, "artifacts", "notes-subjects.html")
-GROUPS = [("Graph", graph)]
+GROUPS = [("Graph", graph), ("Details and new subject", create)]
 
 
 def main():
