@@ -1,0 +1,32 @@
+section[id^="ux-run-report"] .app.narrow { max-width: 320px }
+.app .run-report { display: flex; flex-direction: column; gap: 12px; font-size: 13px; line-height: 1.5 }
+.app .run-report h3 { margin: 0; font-size: 15px }
+.app .run-report .report-body { overflow-y: auto; min-height: 0; overflow-wrap: anywhere }
+.app .run-report small { color: var(--sub); display: block; font-size: 12px }
+.app .run-report p { margin: 10px 0; font-size: inherit }
+.app .run-report summary { cursor: pointer; padding: 6px 0; font-weight: 550 }
+.app .run-report dl { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 6px 14px; margin: 8px 0 }
+.app .run-report dt { color: var(--sub) }
+.app .run-report dd { margin: 0 }
+.app .run-report footer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 10px; border-top: 1px solid var(--border) }
+.app .run-report footer button { font-size: 12px; min-height: 32px; padding: 5px 8px }
+.app .run-report footer button:first-child { margin-right: auto }
+.app.narrow .run-report dl { display: block }
+.app.narrow .run-report dt { margin-top: 6px }
+.app.narrow .run-report footer button:first-child { margin-right: 0 }
+.app .run-report summary:focus-visible { outline-offset: -2px }
+.app .run-report details { margin-bottom: 6px }
+.app .run-report summary { padding-inline: 6px }
+.report-print-sample { padding: 24px; width: min(100%, 720px); margin: auto; overflow-wrap: anywhere }
+.report-print-sample article { border-top: 1px solid var(--border); padding: 6px 0; break-inside: avoid }
+.report-print-sample article p { margin: 4px 0 0 }
+.report-print-sample h3 { break-after: avoid }
+@media print {
+  body:has(#ux-run-report-print:not([hidden])) > :not(main),
+  #ux-run-report-print > :not(.app), #ux-run-report-print .title { display: none }
+  body:has(#ux-run-report-print:not([hidden])) :is(main, #ux-run-report-print, .app, .body, .report-print-sample) {
+    container-type: normal; height: auto; max-height: none; width: auto; margin: 0; padding: 0;
+    border: 0; border-radius: 0; overflow: visible; background: white; color: black; box-shadow: none;
+  }
+  #ux-run-report-print :is(.app, .body) { display: block }
+}

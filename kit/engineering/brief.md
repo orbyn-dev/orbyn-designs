@@ -1533,6 +1533,13 @@ Below 320 CSS px at high zoom, let the whole conversation scroll vertically in C
 
 In Reviews, align the empty state and connection notices with the heading, at least 16 px from the list divider. Match this alignment in Issues. On desktop and phone, show “No open pull requests” on an empty Open tab. Reserve “No matching pull requests” for a search or filter. A failed request offers Retry instead.
 
+### Run report preview (#5922)
+
+- Extend the existing Save or copy preview. Lead with the result, owner, revision, open items and next action. Expand **Technical details** for the same check and recorded sources. Keep section headings navigable by keyboard. Never calculate a better outcome from incomplete, stale or unsigned data.
+- Show one revision as text. Offer a recorded revision picker only when authorized history provides multiple snapshots. Keep each export fixed to its selected receipt. If it disappears, show **This revision is unavailable.** and require a new selection. Never switch automatically.
+- Keep inclusion choices and redaction across HTML, Markdown, **Print** and **Save JSON**. A short copy retains the outcome, revision and references before optional text. The print view includes expanded sections and avoids splitting evidence rows. Hide controls on paper. Offer only formats the client supports.
+- Back restores the choices. Escape or cancelling the system dialog keeps the preview intact as appropriate. Return focus to the invoking action. No automatic copy, publication or upload. Buttons in these frames illustrate placement only.
+
 ### Subagent transcripts (#5918)
 
 - Extend the existing tc-subagent footer. Keep timing and Raw result. Replace any transcript path with **Open transcript** only when the current parent, call, project, access and child match. Use the task as accessible context for same-name siblings. A path, label or index never selects a child.
