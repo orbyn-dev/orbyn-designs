@@ -50,7 +50,7 @@ def nav(label, ic="", on=False, count="", mark=""):
 def side(current, tags=False, subjects=True):
     """The library sidebar, plus the Subjects group. Subjects are rows inside the workspace, never a switcher."""
     rows = [nav("All notes", "note", current == "all", 9), nav("Inbox", "inbox", count=3), nav("Journal", "sun"),
-            nav("Study", "cards", count="7 due" if subjects else ""), nav("Clips", "clip"), nav("Graph", "graph", current == "graph")]
+            nav("Study", "cards", current == "study", count="7 due" if subjects else ""), nav("Clips", "clip"), nav("Graph", "graph", current == "graph")]
     rows.append(f'<div class="grp" style="display:flex;align-items:center;justify-content:space-between;padding-bottom:0">Subjects'
                 f'<span class="icb" role="button" aria-label="New subject">{icon("plus")}</span></div>')
     if subjects:
