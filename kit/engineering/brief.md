@@ -1533,6 +1533,12 @@ Below 320 CSS px at high zoom, let the whole conversation scroll vertically in C
 
 In Reviews, align the empty state and connection notices with the heading, at least 16 px from the list divider. Match this alignment in Issues. On desktop and phone, show “No open pull requests” on an empty Open tab. Reserve “No matching pull requests” for a search or filter. A failed request offers Retry instead.
 
+### Approval recovery (#5920)
+
+- After a lost reply, keep the original request and draft in place. Show **Decision not confirmed.** and **Check status** instead of the approval controls. Do not repeat the decision.
+- **Check status** only reads the current state. Announce **Checking status…** and disable the button until the read finishes. Show an authoritative receipt when available. Only the same pending request with unchanged scope can restore decision controls.
+- A failed or inconclusive read leaves the decision unconfirmed. Never infer success from a missing request. Stack the status above the action at narrow widths.
+
 ### Run report preview (#5922)
 
 - Extend the existing Save or copy preview. Lead with the result, owner, revision, open items and next action. Expand **Technical details** for the same check and recorded sources. Keep section headings navigable by keyboard. Never calculate a better outcome from incomplete, stale or unsigned data.

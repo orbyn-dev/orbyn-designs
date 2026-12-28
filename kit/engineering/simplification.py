@@ -375,6 +375,29 @@ def simplification_frames(*, add, link, glyph, face, line, controls, icon):
                 ("" if narrow else calm_sidebar()) + '<div class="workarea">'
                 + thread_header() + body + composer + '</div>', narrow=narrow)
 
+    for checking in (False, True):
+        status = "Checking status…" if checking else "Decision not confirmed."
+        disabled = " disabled" if checking else ""
+        note = ("Announce the read once. Keep Check status disabled and never replay the decision." if checking else
+                "Keep the request visible. Check status only reads the decision. Hide all decision controls until verified.")
+        for suffix, width in (("", None), ("-narrow", 390), ("-320", 320)):
+            narrow = width is not None
+            rail = "" if narrow else calm_sidebar()
+            size = f' data-width="{width}" data-approval-width="{width}"' if narrow else ""
+            body = (
+                '<div class="scroll"><div class="measure copy">'
+                '<p class="user">Check notification settings.</p>'
+                '<article class="approval-status" aria-label="Run the core test suite">'
+                '<b>Needs you · command</b><code>npm test</code>'
+                '<dl><dt>Why</dt><dd>Run the core test suite</dd><dt>Runs in</dt><dd>Atlas</dd></dl>'
+                f'<footer><span role="status">{status}</span><button type="button"{disabled}>Check status</button></footer>'
+                '</article></div></div>'
+            )
+            add("Chat", "ux-approval-unconfirmed" + ("-checking" if checking else "") + suffix,
+                "Approval · " + status + (f" · {width} px" if narrow else ""), note,
+                rail + f'<div class="workarea"{size}>' + thread_header("Check notification settings")
+                + body + clean_composer("Check dark mode too.") + '</div>', narrow=narrow)
+
     for suffix, title, query, note in [
         ("", "Previous prompts", "notification", "Search the current chat, newest first. Select a prompt to preview its full text. Insert returns to the unsent draft."),
         ("-narrow", "Previous prompts · narrow", "notification", "Tap a row to preview it. Insert replaces the selected draft text. Close preserves the draft."),

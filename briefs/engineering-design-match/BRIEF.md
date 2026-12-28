@@ -1533,6 +1533,12 @@ Below 320 CSS px at high zoom, let the whole conversation scroll vertically in C
 
 In Reviews, align the empty state and connection notices with the heading, at least 16 px from the list divider. Match this alignment in Issues. On desktop and phone, show “No open pull requests” on an empty Open tab. Reserve “No matching pull requests” for a search or filter. A failed request offers Retry instead.
 
+### Approval recovery (#5920)
+
+- After a lost reply, keep the original request and draft in place. Show **Decision not confirmed.** and **Check status** instead of the approval controls. Do not repeat the decision.
+- **Check status** only reads the current state. Announce **Checking status…** and disable the button until the read finishes. Show an authoritative receipt when available. Only the same pending request with unchanged scope can restore decision controls.
+- A failed or inconclusive read leaves the decision unconfirmed. Never infer success from a missing request. Stack the status above the action at narrow widths.
+
 ### Run report preview (#5922)
 
 - Extend the existing Save or copy preview. Lead with the result, owner, revision, open items and next action. Expand **Technical details** for the same check and recorded sources. Keep section headings navigable by keyboard. Never calculate a better outcome from incomplete, stale or unsigned data.
@@ -1616,6 +1622,12 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `ux-worker-failure-details-narrow` | [Failed worker · details · 320 px](../../artifacts/engineer-designs.html#ux-worker-failure-details-narrow) | Keep the approved explanation as plain text. Hide private identifiers, paths and credentials. |
 | `ux-worker-failure-missing` | [Failed worker · missing session](../../artifacts/engineer-designs.html#ux-worker-failure-missing) | Keep the result after the worker becomes unavailable. Hide stale controls and omit Details when there is no safe context. |
 | `ux-worker-failure-missing-narrow` | [Failed worker · missing session · 320 px](../../artifacts/engineer-designs.html#ux-worker-failure-missing-narrow) | Keep the result after the worker becomes unavailable. Hide stale controls and omit Details when there is no safe context. |
+| `ux-approval-unconfirmed` | [Approval · Decision not confirmed.](../../artifacts/engineer-designs.html#ux-approval-unconfirmed) | Keep the request visible. Check status only reads the decision. Hide all decision controls until verified. |
+| `ux-approval-unconfirmed-narrow` | [Approval · Decision not confirmed. · 390 px](../../artifacts/engineer-designs.html#ux-approval-unconfirmed-narrow) | Keep the request visible. Check status only reads the decision. Hide all decision controls until verified. |
+| `ux-approval-unconfirmed-320` | [Approval · Decision not confirmed. · 320 px](../../artifacts/engineer-designs.html#ux-approval-unconfirmed-320) | Keep the request visible. Check status only reads the decision. Hide all decision controls until verified. |
+| `ux-approval-unconfirmed-checking` | [Approval · Checking status…](../../artifacts/engineer-designs.html#ux-approval-unconfirmed-checking) | Announce the read once. Keep Check status disabled and never replay the decision. |
+| `ux-approval-unconfirmed-checking-narrow` | [Approval · Checking status… · 390 px](../../artifacts/engineer-designs.html#ux-approval-unconfirmed-checking-narrow) | Announce the read once. Keep Check status disabled and never replay the decision. |
+| `ux-approval-unconfirmed-checking-320` | [Approval · Checking status… · 320 px](../../artifacts/engineer-designs.html#ux-approval-unconfirmed-checking-320) | Announce the read once. Keep Check status disabled and never replay the decision. |
 | `ux-prompt-history` | [Previous prompts](../../artifacts/engineer-designs.html#ux-prompt-history) | Search the current chat, newest first. Select a prompt to preview its full text. Insert returns to the unsent draft. |
 | `ux-prompt-history-narrow` | [Previous prompts · narrow](../../artifacts/engineer-designs.html#ux-prompt-history-narrow) | Tap a row to preview it. Insert replaces the selected draft text. Close preserves the draft. |
 | `ux-prompt-history-empty` | [Previous prompts · no match](../../artifacts/engineer-designs.html#ux-prompt-history-empty) | Keep the query editable. Clearing it shows recent prompts again. |
