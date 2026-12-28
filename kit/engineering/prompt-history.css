@@ -1,0 +1,36 @@
+.app .ux-plus-menu {
+  max-height: min(64vh, 440px);
+  overflow-y: auto;
+}
+.app .ux-plus-menu > * { flex-shrink: 0 }
+.app .prompt-history {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 18px 18px;
+}
+.app .prompt-history h3 { margin: 0 }
+.app .prompt-history [role=listbox] {
+  max-height: 36vh;
+  overflow-y: auto;
+}
+.app .prompt-history [role=option] {
+  padding: 10px 12px;
+  border-radius: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.app .prompt-history [role=option]:hover { background: var(--side) }
+.app .prompt-history [aria-selected=true] {
+  background: var(--sel);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.app .prompt-history [role=status] { color:var(--sub); padding: 12px; text-align: center }
+.app .prompt-history .primary { min-height: 34px; min-width: 76px }
+@container (max-width: 480px) {
+  .app .prompt-history { padding: 10px 12px 12px }
+  .app .prompt-history [role=option] { padding: 12px 8px }
+}

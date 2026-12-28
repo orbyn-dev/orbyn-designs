@@ -114,7 +114,8 @@ def simplification_frames(*, add, link, glyph, face, line, controls, icon):
             '</div>'
         )
 
-    def plus_menu():
+    def plus_menu(narrow):
+        history = "ux-prompt-history-narrow" if narrow else "ux-prompt-history"
         return (
             '<div class="ux-plus-menu" role="menu" aria-label="Composer actions">'
             f'<a class="ux-pm-item" role="menuitem" href="#chat-attachments">{ux_icon("attach")}<span class="ux-pm-label">Attach files</span></a>'
@@ -133,11 +134,12 @@ def simplification_frames(*, add, link, glyph, face, line, controls, icon):
             f'<a class="ux-pm-item" role="menuitem" href="#point-chat-composer-pick">{ux_icon("snapshot")}<span class="ux-pm-label">Point and Chat</span></a>'
             f'<a class="ux-pm-item" role="menuitem" href="#plugins-streaming-voice">{ux_icon("voice")}<span class="ux-pm-label">Talk to Chief of Staff</span></a>'
             f'<a class="ux-pm-item" role="menuitem" href="#chat-queued">{ux_icon("stash")}<span class="ux-pm-label">Stashed prompts</span><span class="ux-pm-val">2</span></a>'
+            f'<a class="ux-pm-item" role="menuitem" href="#{history}">{icon("search")}<span class="ux-pm-label">Search previous prompts</span></a>'
             '</div>'
         )
 
     def clean_composer(placeholder="Message Chief of Staff…", *, menu_open=False, plus_target="ux-composer-menu", close_target="ux-thread-inline-receipts"):
-        menu = plus_menu() if menu_open else ""
+        menu = plus_menu(close_target.endswith("-narrow")) if menu_open else ""
         plus_cls = "ux-pill-btn open" if menu_open else "ux-pill-btn"
         expanded = "true" if menu_open else "false"
         target = close_target if menu_open else plus_target
@@ -274,14 +276,48 @@ def simplification_frames(*, add, link, glyph, face, line, controls, icon):
         + f'<div class="workarea">{thread_header("Remember notifications", "Atlas · Chief of Staff")}{calm_thread_body()}{clean_composer()}</div>')
 
     add("Chat", "ux-composer-menu", "Composer · + menu",
-        "Composer + menu (#3811): + opens a calm popover above the composer anchored to its left edge; the pill stays [+], message, send. Rows cover Attach files, Model (Sonnet 4.6), Effort (Medium), Permissions (Supervised), Chief of Staff face with Reply scope Team | Solo, Point and Chat, Talk to Chief of Staff (voice), and Stashed prompts (2). Each value row shows its current value; Escape or an outside click closes and returns focus to +.",
+        "Composer + menu (#3811): + opens a calm popover above the composer anchored to its left edge; the pill stays [+], message, send. Rows cover Attach files, Model (Sonnet 4.6), Effort (Medium), Permissions (Supervised), Chief of Staff face with Reply scope Team | Solo, Point and Chat, Talk to Chief of Staff (voice), Stashed prompts (2), and Search previous prompts. Each value row shows its current value; Escape or an outside click closes and returns focus to +.",
         calm_sidebar()
         + f'<div class="workarea">{thread_header()}{short_thread_body()}{clean_composer(menu_open=True)}</div>')
 
     add("Chat", "ux-composer-menu-narrow", "Composer · + menu · narrow",
-        "390px narrow composer + menu (#3811): the menu opens upward from + inside the composer width, stays within the window, and wraps values without sideways scroll; the pill keeps [+], message, send. Rows: Attach files, Model (Sonnet 4.6), Effort (Medium), Permissions (Supervised), Chief face + Reply scope Team | Solo, Point and Chat, Talk to Chief of Staff, Stashed prompts (2). Escape or an outside click closes and returns focus to +.",
+        "390px narrow composer + menu (#3811): the menu opens upward from + inside the composer width, stays within the window, and wraps values without sideways scroll; the pill keeps [+], message, send. Rows: Attach files, Model (Sonnet 4.6), Effort (Medium), Permissions (Supervised), Chief face + Reply scope Team | Solo, Point and Chat, Talk to Chief of Staff, Stashed prompts (2), Search previous prompts. Escape or an outside click closes and returns focus to +.",
         f'<div class="workarea" data-width="390">{thread_header(panel_target="ux-panel-tabs-narrow")}{short_thread_body()}{clean_composer(menu_open=True, plus_target="ux-thread-inline-receipts-narrow", close_target="ux-thread-inline-receipts-narrow")}</div>',
         narrow=True)
+
+    for suffix, title, query, note in [
+        ("", "Previous prompts", "notification", "Search the current chat, newest first. Select a prompt to preview its full text. Insert returns to the unsent draft."),
+        ("-narrow", "Previous prompts · narrow", "notification", "Tap a row to preview it. Insert replaces the selected draft text. Close preserves the draft."),
+        ("-empty", "Previous prompts · no match", "calendar", "Keep the query editable. Clearing it shows recent prompts again."),
+        ("-none", "Previous prompts · new chat", "", "This chat has no earlier prompts. Keep Close available and Insert disabled."),
+    ]:
+        narrow = suffix == "-narrow"
+        key = "ux-prompt-history" + suffix
+        back = "ux-thread-inline-receipts" + ("-narrow" if narrow else "")
+        prompts = [] if suffix == "-none" else [
+            "Check notification settings after restart.\nKeep my choices when the team changes its defaults.",
+            "Show the diff for the notification settings.",
+            "Which notification rules apply to new teammates?",
+            "How often does Atlas sync?",
+        ]
+        rows = "".join(
+            f'<div id="{key}-{idx}" role="option" aria-selected="{str(idx == 0).lower()}">{prompt}</div>'
+            for idx, prompt in enumerate(prompts)
+        )
+        picker = (
+            '<div class="quality-dialog prompt-history" role="dialog" aria-modal="true" aria-label="Previous prompts">'
+            '<div class="row"><h3>Previous prompts</h3><span class="grow"></span>'
+            + link("Close", back, "close-search") + '</div>'
+            f'<input class="field" type="search" role="combobox" aria-expanded="true" aria-controls="{key}-list" '
+            f'aria-label="Search this chat" placeholder="Search this chat" value="{query}">'
+            f'<div id="{key}-list" role="listbox" aria-label="Previous prompts">{rows}</div>'
+            f'<p role="status">{"No matching prompts" if prompts else "No previous prompts in this chat"}</p>'
+            '<div class="row"><span class="grow"></span><button class="primary">Insert</button></div></div>'
+        )
+        context = '<div class="scroll"></div>' if not prompts else short_thread_body()
+        composer = clean_composer().replace("</textarea>", "Also check dark mode.</textarea>") if prompts else clean_composer()
+        add("Chat", key, title, note, ("" if narrow else calm_sidebar())
+            + f'<div class="workarea">{thread_header()}{context}{composer}</div>' + picker, narrow=narrow)
 
     def panel_host(*, menu_open=False, close_target="ux-thread-inline-receipts"):
         plus_target = "ux-panel-tabs" if menu_open else "ux-panel-tabs-menu"

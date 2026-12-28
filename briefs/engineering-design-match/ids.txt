@@ -32,6 +32,10 @@ ux-onboarding-card-narrow
 ux-sidebar-expanded
 ux-composer-menu
 ux-composer-menu-narrow
+ux-prompt-history
+ux-prompt-history-narrow
+ux-prompt-history-empty
+ux-prompt-history-none
 ux-panel-tabs
 ux-panel-tabs-menu
 ux-panel-tabs-narrow
