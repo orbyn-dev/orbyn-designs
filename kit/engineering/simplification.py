@@ -641,3 +641,41 @@ def simplification_frames(*, add, link, glyph, face, line, controls, icon):
         "640px responsive Settings variant (#3797): synced 260px Settings sidebar drawer with 32px row height, single scroll container, Return to workspace label, and bottom-right toast clearance above Settings switches.",
         settings_sidebar(drawer=True) + '<div class="ux-settings-scrim" aria-hidden="true"></div>' + settings_content(narrow_bar=True, width_attr="640"),
         narrow=True)
+
+    for narrow in (False, True):
+        suffix = "-narrow" if narrow else ""
+        rail = "" if narrow else calm_sidebar()
+        current, unavailable, draft = [f"ux-proof-{part}{suffix}" for part in ("saved", "missing", "draft")]
+        for key, title, pos, caption, body in [
+            (current, "Keyboard focus", 1, "Saved preview · settings.ts · line 42",
+             '<code>closeDialog()</code><p>Focus moved to the page instead of the Settings button.</p>'),
+            (unavailable, "Tab order", 2, "Preview unavailable.",
+             '<p>The saved file has expired.</p>'),
+        ]:
+            previous = link("Previous", current) if pos == 2 else '<button disabled>Previous</button>'
+            following = link("Next", unavailable) if pos == 1 else '<button disabled>Next</button>'
+            action = link("Draft follow-up", draft, "primary") if pos == 1 else ""
+            content = (
+                '<div class="proof-card proof-visit"><div class="proof-head"><div>'
+                '<b>Run proof · settings.ts</b><small>Reviewer · a41c9e2 · 11:58</small></div>'
+                '<span class="pill wait">Needs work</span></div>'
+                f'<nav aria-label="Check evidence">{previous}<span>{pos} of 2</span>{following}</nav>'
+                f'<div class="proof-rows"><div class="proof-row"><small>Check</small><div><b>{title}</b>'
+                '<p>Keyboard navigation · Failed</p></div></div>'
+                f'<div class="proof-row"><small>Evidence</small><div><b>{caption}</b>{body}</div></div></div>'
+                '<details><summary>Open check</summary><p>11:57 · Reviewer started the keyboard check.</p>'
+                '<p>11:58 · Two findings recorded on a41c9e2.</p></details>'
+                + ('<div class="controls">' + action + '</div>' if action else '') + '</div>'
+            )
+            add("Chat", key, title + (" · 320 px" if narrow else ""),
+                "Move between recorded items without running a check. Missing files expose no link. Open check illustrates the historical receipt.",
+                rail + '<div class="workarea">' + thread_header("Run proof")
+                + '<div class="scroll"><div class="measure copy">' + content + '</div></div></div>', narrow=narrow)
+        composer = clean_composer(plus_target="ux-composer-menu" + suffix).replace(
+            'rows="1"', 'rows="4"').replace('</textarea>',
+            'Keep the current layout.\n\nFix keyboard focus in settings.ts (a41c9e2, line 42).</textarea>')
+        add("Chat", draft, "Follow-up draft" + (" · 320 px" if narrow else ""),
+            "The original draft remains editable above the reference. Return to the same evidence. The gallery sends nothing.",
+            rail + '<div class="workarea">' + thread_header() + '<div class="scroll"><div class="measure copy">'
+            '<p class="user">Check keyboard navigation.</p><p class="reply">Closing Settings loses focus.</p>'
+            + link("Back to evidence", current) + '</div></div><div class="proof-draft">' + composer + '</div></div>', narrow=narrow)
