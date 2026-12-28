@@ -1032,7 +1032,7 @@ def build(filename, name, subset=None, caption_pass=None):
             options.append(f'<option value="{key}">{group} · {title}</option>')
             sections.append(f'<section id="{key}"><h2>{title}</h2><p>{caption_pass or "Pass 644"} · {escape(note)}</p>{body}</section>')
     newline = "\n"
-    chat_styles = "".join((SOURCE / css).read_text() for css in ("prompt-history.css", "worker-failure.css")) if subset is None else ""
+    chat_styles = "".join((SOURCE / css).read_text() for css in ("prompt-history.css", "worker-failure.css", "transcripts.css")) if subset is None else ""
     has_settings_find = subset is None or any(k.startswith("settings-find-") for k in subset)
     has_w4641 = subset is None or any(k.startswith("overhaul-") for k in subset)
     has_w4668 = subset is None or any(k in WAVE4668_IDS for k in subset)
@@ -1047,7 +1047,7 @@ def build(filename, name, subset=None, caption_pass=None):
 <label><input id="reduce" type="checkbox">Reduce motion</label><button id="replay">Replay</button></header>
 <nav class="toc">{"".join(toc)}</nav>
 <main>{newline.join(sections)}</main>
-<script>{(SOURCE / "gallery.js").read_text()}</script><script>{(SOURCE / "quality.js").read_text()}</script>{'<script>' + (SOURCE / "prompt-history.js").read_text() + '</script>' if subset is None else ''}</body></html>
+<script>{(SOURCE / "gallery.js").read_text()}</script><script>{(SOURCE / "quality.js").read_text()}</script>{'<script>' + (SOURCE / "prompt-history.js").read_text() + (SOURCE / "transcripts.js").read_text() + '</script>' if subset is None else ''}</body></html>
 '''
     (ART / (filename + ".html")).write_text(html)
 

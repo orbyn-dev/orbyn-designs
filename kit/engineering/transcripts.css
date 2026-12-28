@@ -1,0 +1,34 @@
+section[id^="ux-transcript"] .app.narrow { max-width: 320px }
+.app .transcript-calls article {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin: 12px 0;
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.transcript-calls article b { display: block; padding: 9px 12px; background: var(--side); border-radius: 10px 10px 0 0 }
+.transcript-calls dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 10px 12px }
+.transcript-calls dd { margin: 0 }
+.transcript-calls dt, .transcript-calls footer, .transcript-parent { color: var(--sub) }
+.transcript-calls footer, .transcript-parent {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  border-top: 1px solid var(--border);
+  padding: 4px 10px;
+  font-size: 12px;
+}
+.transcript-parent { border-bottom: 1px solid var(--border); border-top: none }
+.app :is(.transcript-calls, .transcript-parent) a {
+  padding: 7px 5px;
+  font-weight: 550;
+  text-decoration: none;
+  color: var(--ink);
+  border-radius: 6px;
+}
+.app :is(.transcript-calls, .transcript-parent) a:hover { background: var(--side) }
+.app :is(.transcript-calls, .transcript-parent) a:focus-visible { outline: 2px solid currentColor }
+.app .transcript-calls footer button { font-size: inherit; color: var(--sub); padding: 6px 4px }
+.transcript-parent a, .transcript-calls footer button { margin-left: auto }

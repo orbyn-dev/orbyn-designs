@@ -1532,3 +1532,10 @@ The Git menu opens immediately with disabled actions and “Checking branches…
 Below 320 CSS px at high zoom, let the whole conversation scroll vertically in Chat and Reading. Reserve at least 192 px or 45% of the visible window height, whichever is greater, for the transcript area including its controls. Keep the full header, message links, file names and composer reachable by touch and keyboard. At the ends of the transcript, scrolling continues to the header or composer.
 
 In Reviews, align the empty state and connection notices with the heading, at least 16 px from the list divider. Match this alignment in Issues. On desktop and phone, show “No open pull requests” on an empty Open tab. Reserve “No matching pull requests” for a search or filter. A failed request offers Retry instead.
+
+### Subagent transcripts (#5918)
+
+- Extend the existing tc-subagent footer. Keep timing and Raw result. Replace any transcript path with **Open transcript** only when the current parent, call, project, access and child match. Use the task as accessible context for same-name siblings. A path, label or index never selects a child.
+- Show **Transcript unavailable.** for missing, mismatched or denied history. Omit the link and all private locators. Recheck access on activation. If verification fails, keep the parent visible and announce that status in place. Leave existing live chips and Activity fallback intact.
+- Use the existing child thread and Open parent. Open parent, Back and Escape after any nested overlay closes return to the originating call, preserving scroll, filters, draft and selection. Focus the opener or its row if access changed. Restore by stable identity across reloads and retries. Direct child visits without a return origin retain normal thread navigation.
+- The gallery shows synthetic siblings and a shared unavailable state. Raw result is a placement sample. Navigation uses fixture links only.

@@ -285,6 +285,42 @@ def simplification_frames(*, add, link, glyph, face, line, controls, icon):
         f'<div class="workarea" data-width="390">{thread_header(panel_target="ux-panel-tabs-narrow")}{short_thread_body()}{clean_composer(menu_open=True, plus_target="ux-thread-inline-receipts-narrow", close_target="ux-thread-inline-receipts-narrow")}</div>',
         narrow=True)
 
+    for narrow in (False, True):
+        suffix = "-narrow" if narrow else ""
+        parent = "ux-transcripts" + suffix
+        rail = "" if narrow else calm_sidebar()
+        rows = ""
+        children = []
+        for key, task, result, duration in [
+            ("defaults", "Check team defaults", "The team default is on.", "6s"),
+            ("saved", "Check saved preferences", "A saved choice takes priority.", "9s"),
+            ("", "Check email delivery", "Email delivery is enabled.", "4s"),
+        ]:
+            child = "ux-transcript-" + key + suffix
+            action = (f'<a href="#{child}" aria-label="Open transcript for {task}">Open transcript</a>'
+                      if key else '<span>Transcript unavailable.</span>')
+            rows += (
+                f'<article aria-label="Reviewer · {task}"><b>Reviewer</b>'
+                f'<dl><dt>Task</dt><dd>{task}</dd><dt>Result</dt><dd>{result}</dd></dl>'
+                f'<footer>{duration}{action}<button type="button">Raw result</button></footer></article>'
+            )
+            if key:
+                children.append((child, task, result))
+        composer = clean_composer(plus_target="ux-composer-menu" + suffix)
+        add("Chat", parent, "Subagent history" + (" · 320 px" if narrow else ""),
+            "Open either Reviewer by task. Missing or denied history has no link. Raw result is shown for placement only.",
+            rail + '<div class="workarea">' + thread_header()
+            + '<div class="scroll"><div class="measure copy transcript-calls">'
+            '<p class="user">Check my notification settings.</p>' + rows + '</div></div>'
+            + composer + '</div>', narrow=narrow)
+        for child, task, result in children:
+            add("Chat", child, task + (" · 320 px" if narrow else ""),
+                "Return with Open parent, Back or Escape. Keep the selected call and draft in the parent conversation.",
+                rail + '<div class="workarea">' + thread_header("Reviewer")
+                + f'<div class="transcript-parent"><span>Completed</span><a href="#{parent}">Open parent</a></div>'
+                + f'<div class="scroll"><div class="measure copy"><p class="user">{task}</p>'
+                + f'<p class="reply">{result}</p></div></div></div>', narrow=narrow)
+
     for state, label, note in [
         ("", "Failed worker", "Open session inspects the recorded Researcher attempt. Details expands in place without repeating the request."),
         ("-details", "Failed worker · details", "Keep the approved explanation as plain text. Hide private identifiers, paths and credentials."),
