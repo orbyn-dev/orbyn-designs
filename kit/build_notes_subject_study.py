@@ -11,6 +11,7 @@ import re
 
 import notes_subject_study_builder as builder
 import notes_subject_study_home as home
+import notes_subject_study_take as take
 import notes_subjects_create as create
 import notes_subjects_graph as graph
 import notes_subjects_space as space
@@ -18,7 +19,7 @@ from notes_subjects_lib import CSS, EXTRA_ICONS, ROOT, base_parts, esc
 
 OUT = os.path.join(ROOT, "artifacts", "notes-subject-study.html")
 SHARED = [graph, create, space]
-GROUPS = [("Study home", home), ("Quiz builder", builder)]
+GROUPS = [("Study home", home), ("Quiz builder", builder), ("Taking a quiz", take)]
 
 
 def main():
