@@ -32,6 +32,12 @@ ux-onboarding-card-narrow
 ux-sidebar-expanded
 ux-composer-menu
 ux-composer-menu-narrow
+ux-turn-routing
+ux-turn-routing-confirmed
+ux-turn-routing-partial
+ux-turn-routing-narrow
+ux-turn-routing-confirmed-narrow
+ux-turn-routing-partial-narrow
 ux-transcripts
 ux-transcript-defaults
 ux-transcript-saved

@@ -1539,3 +1539,10 @@ In Reviews, align the empty state and connection notices with the heading, at le
 - Show **Transcript unavailable.** for missing, mismatched or denied history. Omit the link and all private locators. Recheck access on activation. If verification fails, keep the parent visible and announce that status in place. Leave existing live chips and Activity fallback intact.
 - Use the existing child thread and Open parent. Open parent, Back and Escape after any nested overlay closes return to the originating call, preserving scroll, filters, draft and selection. Focus the opener or its row if access changed. Restore by stable identity across reloads and retries. Direct child visits without a return origin retain normal thread navigation.
 - The gallery shows synthetic siblings and a shared unavailable state. Raw result is a placement sample. Navigation uses fixture links only.
+
+### Turn model details (#5916)
+
+- Use the existing work summary for the selected turn. Keep the summary collapsed by default. The gallery opens it to show the recorded values. Never add a footer, usage meter or second warning.
+- **Requested** is the original selection. **Driver** is the choice accepted at driver start. Show **Sent** only from a recorded outgoing request and **Provider confirmed** only from an explicit response. An omitted effort is not proof the provider ignored it. Omit missing values, labels and empty groups.
+- Use a single existing neutral notice for a recorded fallback. Do not infer a reason from differing names. Keep each attempt separate and in order on retry. Require the same run and attempt for every value, including after reload. Never substitute current settings, usage estimates or a later response.
+- At phone width stack labels above values. Wrap long model IDs. Use plain text and preserve the draft and reading position when closing details.
