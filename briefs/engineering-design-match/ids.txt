@@ -60,6 +60,12 @@ ux-panel-tabs-narrow
 todo-pill-collapsed
 todo-pill-expanded
 todo-pill-narrow
+ux-proof-saved
+ux-proof-missing
+ux-proof-draft
+ux-proof-saved-narrow
+ux-proof-missing-narrow
+ux-proof-draft-narrow
 chat-queued-reorder
 chat-queued-reorder-narrow
 chat-paste-key-review

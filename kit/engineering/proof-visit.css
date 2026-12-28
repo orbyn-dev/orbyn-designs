@@ -1,0 +1,7 @@
+section[id^="ux-proof-"] .app.narrow { max-width: 320px }
+.app .proof-visit nav { display: flex; align-items: center; gap: 12px; font-size: 13px }
+.app .proof-visit nav button { color: var(--sub); padding: 6px; font: inherit }
+.app .proof-visit nav button:disabled { opacity: .6 }
+.app.narrow .proof-visit .proof-row { grid-template-columns: minmax(0,1fr) }
+.app .proof-visit .controls { display: flex; flex-wrap: wrap; gap: 8px }
+.app .proof-draft textarea { min-height: 112px; overflow: auto }
