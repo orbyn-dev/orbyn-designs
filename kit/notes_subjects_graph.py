@@ -106,10 +106,14 @@ def graph_svg(w, h, shown, small=False, selected=None):
         if key == selected:
             dots.append(f'<circle class="g-ring" cx="{p["x"]:.1f}" cy="{p["y"]:.1f}" r="{p["r"] * 1.3 + 4:.1f}"/>')
     for p in sorted(placed, key=lambda p: -p["n"]):
-        title = p["title"][:27] + "…" if small and len(p["title"]) > 28 else p["title"]
-        tw, r = len(title) * 5.9, p["r"] * 1.25
-        for x, y, anchor in ((p["x"], p["y"] + r + 14, "middle"), (p["x"] + r + 6, p["y"] + 4, "start"),
-                             (p["x"] - r - 6, p["y"] + 4, "end"), (p["x"], p["y"] - r - 7, "middle")):
+        r = p["r"] * 1.25
+        spots = ((p["x"], p["y"] + r + 14, "middle"), (p["x"] + r + 6, p["y"] + 4, "start"),
+                 (p["x"] - r - 6, p["y"] + 4, "end"), (p["x"], p["y"] - r - 7, "middle"))
+        # A phone shortens a name until it fits, so no item is left unnamed.
+        sizes = (28, 20, 15, 11, 8) if small else (99,)
+        for (size, (x, y, anchor)) in ((n, spot) for n in sizes for spot in spots):
+            title = p["title"][:size - 1].rstrip() + "…" if len(p["title"]) > size else p["title"]
+            tw = len(title) * 5.9
             lx = x - tw / 2 if anchor == "middle" else x if anchor == "start" else x - tw
             box = (lx, y - 11, lx + tw, y + 4)
             foreign = any(s != p["sid"] and math.hypot(cx - max(box[0], min(box[2], cx)), cy - max(box[1], min(box[3], cy))) < rr + 2
