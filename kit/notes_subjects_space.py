@@ -236,13 +236,14 @@ CSS = """
 .fact{align-items:flex-start;padding:11px 0}.fact b{font-size:18px;font-weight:500}.fact .check{margin-top:2px;flex:none}
 .scope{display:flex;gap:8px;align-items:center;color:var(--t3);font-size:12.5px;margin:14px 0 0}
 .phone .ov{grid-template-columns:minmax(0,1fr);gap:22px;padding:14px 16px}.phone .ov .up{order:-1}
-.app .filters{flex-wrap:wrap;padding:14px 28px 4px;align-items:center}.app .filters .bare{margin-left:auto}
+.app .filters:has(>.bare){flex-wrap:wrap;padding:14px 28px 4px;align-items:center}.app .filters .bare{margin-left:auto}
 .phone .filters .bare{flex:none;height:40px}.mats{padding:6px 28px 24px;min-height:0;overflow-y:auto;scrollbar-width:none}.phone .mats{padding:6px 16px 20px;overflow:visible}
 .topic{margin-top:10px}.topic .bh div{display:flex;gap:2px}
 .item{display:flex;align-items:center;gap:10px;min-height:48px;border-top:1px solid var(--line)}.item>.check{flex:none;margin:0 1px}.item>.ic{color:var(--t3);margin:0 1px}
 .app .item .open,.phone .item .open{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:6px 8px;border-radius:8px}
 .item .open b{font-weight:500;font-size:13.5px}.item small{grid-column:1;color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item .mt{grid-column:2;grid-row:1/3;align-self:center;display:flex;gap:12px;color:var(--t3);font-size:12px}
+.item .open.focusring{outline-offset:-2px}
 .item.done b{color:var(--t3);text-decoration:line-through}
 .phone .item .open{grid-template-columns:minmax(0,1fr)}.phone .item .mt{grid-column:1;grid-row:auto}.phone .item small{white-space:normal}
 .none{margin:0;color:var(--t3);border-top:1px solid var(--line);min-height:44px;display:flex;align-items:center}
