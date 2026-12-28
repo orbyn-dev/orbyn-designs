@@ -1,0 +1,48 @@
+section[id^="ux-worker-failure"] .app.narrow { max-width: 320px }
+.app .bot-result.worker-failure {
+  --failure-border: color-mix(in srgb, var(--bad) 24%, transparent);
+  --failure-text: color-mix(in srgb, var(--bad) 70%, var(--ink));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  border: 1px solid var(--failure-border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--bad) 5%, var(--side));
+  padding: 9px 14px 10px 18px;
+  font-size: 13px;
+}
+.worker-failure::before {
+  content: "";
+  position: absolute;
+  inset: 11px auto 11px 6px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--bad);
+}
+.app .worker-failure .bot-result-head { flex-basis: 100%; margin-bottom: 0 }
+.worker-failure :is(.worker-role,.worker-outcome) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 1px 7px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sub);
+  background: var(--main);
+}
+.worker-failure .worker-outcome {
+  color: var(--failure-text);
+  border-color: var(--failure-border);
+  background: color-mix(in srgb, var(--bad) 6%, transparent);
+}
+.worker-failure [role=alert] { flex-basis: 100%; color: var(--failure-text) }
+.worker-failure details[open] { flex-basis: 100%; min-width: 0 }
+.app .worker-failure summary { width: fit-content; padding: 4px 5px; margin-left: -5px; gap: 2px }
+.app .worker-failure summary::after { order: -1; margin: 0 5px 0 0 }
+.worker-failure details div { padding: 8px 10px; border-radius: 8px; background: var(--main) }
+.worker-failure footer { display: flex; margin-left: auto }
+.app .worker-failure footer button { border: 1px solid var(--border); background: var(--main) }

@@ -4,6 +4,22 @@ Design reference for the rebuilt desktop workspace. These are illustrative state
 
 Regenerate with `python3 kit/build_eng.py` from the repository root. Edit the generator, `kit/engineering/` or [the tokens](../../tokens/orbyn-native-feel-tokens.json). The generator reads [the existing Orbyn mark](../../assets/engineering-logo/symbol-24.svg) unchanged. The same source writes this index, `ids.txt`, and the four focused galleries. No earlier pass or local scratch directory is required.
 
+## Failed worker in chat · #5915
+
+Keep one existing result card. Preserve the bot face, name, distinct role, Failed pill, trusted worktree label and any review warning. Show one concise cause. Keep the header, alert, disclosure and action readable at 320 px. In the collapsed card, **Details** shares a wrapping row with **Open session**. **Details** expands in place with keyboard or pointer and keeps focus on its summary. Show only safe plain text. Omit the disclosure without useful, redacted details. Never expose raw paths, credentials, provider markup or untrusted commands.
+
+| Confirmed reason | Cause |
+|---|---|
+| Read-only refusal | Read-only access blocked this action. |
+| Expired sign-in | This connection needs sign-in. |
+| Connection lost | The worker lost its connection. |
+| Refresh failed | Couldn’t refresh the worker’s status. |
+| Missing acknowledgement | The change hasn’t been confirmed. |
+| Unknown | The worker couldn’t finish this task. |
+| Crew turn allowance spent | The crew has spent its turn budget. Review it in Settings › Crew & Bots › Advanced. |
+
+Use **Open session** for the same authorized attempt. The gallery button illustrates this action only. In the app return to the same draft, row and focus on close. Show **Session unavailable.** when the destination is missing. If a trusted handoff remains available, **Ask Chief of Staff** may replace the unavailable state and prepare an unsent draft. Never duplicate actions. Retire stale actions and details if access, worker or attempt changes. A read failure may offer a read-only refresh. Check history after a lost write reply and never replay a write automatically.
+
 ## Reuse a prompt in this chat · #5914
 
 Open **Search previous prompts** after **Stashed prompts** in the composer menu. Focus **Search this chat** and show the current chat’s loaded user prompts, newest first. Search only their text. Omit past attachments, system events and worker messages. With no query show all available prompts.
@@ -1555,6 +1571,12 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `ux-sidebar-expanded` | [Expanded sidebar · teammate-first](../../artifacts/engineer-designs.html#ux-sidebar-expanded) | Teammate-first expanded sidebar list treatment (#3811): the 260px expanded sidebar lists teammates as [Avatar] Name + Timestamp + 1-line preview rows (active Chief of Staff, Builder face working, long Designer preview ellipsized, Researcher), with Search + New chat, quiet Atlas project link, and a single profile/settings footer; follows ux-sidebar-calm and uses ux-sidebar-calm-narrow for the 390px drawer. |
 | `ux-composer-menu` | [Composer · + menu](../../artifacts/engineer-designs.html#ux-composer-menu) | Composer + menu (#3811): + opens a calm popover above the composer anchored to its left edge; the pill stays [+], message, send. Rows cover Attach files, Model (Sonnet 4.6), Effort (Medium), Permissions (Supervised), Chief of Staff face with Reply scope Team | Solo, Point and Chat, Talk to Chief of Staff (voice), Stashed prompts (2), and Search previous prompts. Each value row shows its current value; Escape or an outside click closes and returns focus to +. |
 | `ux-composer-menu-narrow` | [Composer · + menu · narrow](../../artifacts/engineer-designs.html#ux-composer-menu-narrow) | 390px narrow composer + menu (#3811): the menu opens upward from + inside the composer width, stays within the window, and wraps values without sideways scroll; the pill keeps [+], message, send. Rows: Attach files, Model (Sonnet 4.6), Effort (Medium), Permissions (Supervised), Chief face + Reply scope Team | Solo, Point and Chat, Talk to Chief of Staff, Stashed prompts (2), Search previous prompts. Escape or an outside click closes and returns focus to +. |
+| `ux-worker-failure` | [Failed worker](../../artifacts/engineer-designs.html#ux-worker-failure) | Open session inspects the recorded Researcher attempt. Details expands in place without repeating the request. |
+| `ux-worker-failure-narrow` | [Failed worker · 320 px](../../artifacts/engineer-designs.html#ux-worker-failure-narrow) | Open session inspects the recorded Researcher attempt. Details expands in place without repeating the request. |
+| `ux-worker-failure-details` | [Failed worker · details](../../artifacts/engineer-designs.html#ux-worker-failure-details) | Keep the approved explanation as plain text. Hide private identifiers, paths and credentials. |
+| `ux-worker-failure-details-narrow` | [Failed worker · details · 320 px](../../artifacts/engineer-designs.html#ux-worker-failure-details-narrow) | Keep the approved explanation as plain text. Hide private identifiers, paths and credentials. |
+| `ux-worker-failure-missing` | [Failed worker · missing session](../../artifacts/engineer-designs.html#ux-worker-failure-missing) | Keep the result after the worker becomes unavailable. Hide stale controls and omit Details when there is no safe context. |
+| `ux-worker-failure-missing-narrow` | [Failed worker · missing session · 320 px](../../artifacts/engineer-designs.html#ux-worker-failure-missing-narrow) | Keep the result after the worker becomes unavailable. Hide stale controls and omit Details when there is no safe context. |
 | `ux-prompt-history` | [Previous prompts](../../artifacts/engineer-designs.html#ux-prompt-history) | Search the current chat, newest first. Select a prompt to preview its full text. Insert returns to the unsent draft. |
 | `ux-prompt-history-narrow` | [Previous prompts · narrow](../../artifacts/engineer-designs.html#ux-prompt-history-narrow) | Tap a row to preview it. Insert replaces the selected draft text. Close preserves the draft. |
 | `ux-prompt-history-empty` | [Previous prompts · no match](../../artifacts/engineer-designs.html#ux-prompt-history-empty) | Keep the query editable. Clearing it shows recent prompts again. |
