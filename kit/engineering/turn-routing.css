@@ -1,0 +1,17 @@
+section[id^="ux-turn-routing"] .app.narrow { max-width: 320px }
+.app .turn-routing {
+  border-left: 1px solid var(--border);
+  margin: 16px 0;
+  padding-left: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.app .turn-routing summary { cursor: pointer; width: fit-content; padding: 5px 12px 5px 0; color: var(--sub) }
+.app .turn-routing summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px }
+.app .turn-routing dl { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 4px 16px; margin: 6px 0 }
+.app .turn-routing dd { margin: 0 }
+.app .turn-routing dt, .app .turn-routing .notice { color: var(--sub) }
+.app .turn-routing .notice { font-size: inherit; margin: 6px 0 }
+.app.narrow .turn-routing dl { display: block }
+.app.narrow .turn-routing dt { margin-top: 8px }

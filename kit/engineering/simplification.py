@@ -287,6 +287,29 @@ def simplification_frames(*, add, link, glyph, face, line, controls, icon):
 
     for narrow in (False, True):
         suffix = "-narrow" if narrow else ""
+        for state, title, notice, stages in [
+            ("", "Model fallback", "Atlas is unavailable. This turn uses Vega.", [
+                ("Requested", "Atlas · High effort"), ("Driver", "Vega · Medium effort")]),
+            ("-confirmed", "Provider response", "", [
+                ("Requested", "Vega · High effort"), ("Driver", "Vega · High effort"),
+                ("Sent", "Vega · High effort"), ("Provider confirmed", "Vega · Medium effort")]),
+            ("-partial", "Partial model details", "", [
+                ("Requested", "Atlas"), ("Driver", "Atlas")]),
+        ]:
+            rows = "".join(f"<dt>{label}</dt><dd>{value}</dd>" for label, value in stages)
+            warning = f'<p class="notice">{notice}</p>' if notice else ""
+            add("Chat", "ux-turn-routing" + state + suffix, title + (" · 320 px" if narrow else ""),
+                "Close the work summary to return to chat. Only fields recorded for this attempt appear. The examples use fictional models.",
+                ("" if narrow else calm_sidebar()) + '<div class="workarea">' + thread_header()
+                + '<div class="scroll"><div class="measure copy">'
+                '<p class="user">Check my notification settings.</p>'
+                '<details open class="turn-routing"><summary>Worked for 8s</summary>'
+                + warning + f'<dl aria-label="Model details">{rows}</dl></details>'
+                '<p class="reply">Email notifications are on.</p></div></div>'
+                + clean_composer(plus_target="ux-composer-menu" + suffix) + '</div>', narrow=narrow)
+
+    for narrow in (False, True):
+        suffix = "-narrow" if narrow else ""
         parent = "ux-transcripts" + suffix
         rail = "" if narrow else calm_sidebar()
         rows = ""
