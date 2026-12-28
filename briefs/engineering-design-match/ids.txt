@@ -54,6 +54,13 @@ ux-prompt-history
 ux-prompt-history-narrow
 ux-prompt-history-empty
 ux-prompt-history-none
+ux-run-report
+ux-run-report-technical
+ux-run-report-historical
+ux-run-report-narrow
+ux-run-report-technical-narrow
+ux-run-report-historical-narrow
+ux-run-report-print
 ux-panel-tabs
 ux-panel-tabs-menu
 ux-panel-tabs-narrow

@@ -409,6 +409,52 @@ def simplification_frames(*, add, link, glyph, face, line, controls, icon):
         add("Chat", key, title, note, ("" if narrow else calm_sidebar())
             + f'<div class="workarea">{thread_header()}{context}{composer}</div>' + picker, narrow=narrow)
 
+    for narrow in (False, True):
+        suffix = "-narrow" if narrow else ""
+        rail = "" if narrow else calm_sidebar()
+        for state, title in [("", "Report summary"), ("-technical", "Technical details"), ("-historical", "Historical report")]:
+            historical = state == "-historical"
+            status = ("Historical · The current revision is e7d03bb." if historical
+                      else "Needs work · Two findings remain.")
+            report = (
+                '<div class="quality-dialog run-report" role="dialog" aria-modal="true" aria-label="Run report">'
+                '<h3>Preview what is saved or copied</h3>'
+                '<div class="report-body"><header><strong>Keyboard navigation</strong>'
+                '<small>Reviewer · a41c9e2 · 11:58</small></header>'
+                f'<p class="proof-banner warn">{status}</p>'
+                '<p>Closing Settings loses focus. Restore focus to the Settings button and check the tab order.</p>'
+                '<details' + (' open' if state else '') + '><summary>Technical details</summary>'
+                '<dl><dt>Check</dt><dd>Keyboard navigation · Failed</dd>'
+                '<dt>Evidence</dt><dd>settings.ts · line 42 · a41c9e2</dd>'
+                '<dt>Review</dt><dd>2 open findings · Reviewer</dd></dl></details>'
+                '<small>Prompt and diff excluded. Secrets hidden.</small></div>'
+                '<footer><button>Back</button><button>Copy PR comment</button>'
+                '<button>Print</button><button>Save JSON</button><button class="primary">Save as file…</button></footer></div>'
+            )
+            add("Chat", "ux-run-report" + state + suffix, title + (" · 320 px" if narrow else ""),
+                "Expand Technical details. One saved revision has no version picker. The footer illustrates placement only. No files are written.",
+                rail + '<div class="workarea">' + thread_header("Run proof") + '<div class="scroll"></div></div>' + report,
+                narrow=narrow)
+
+    samples = [
+        ("Open Settings", "Focus entered the dialog."),
+        ("Change tabs", "The active tab received focus."),
+        ("Close Settings", "Focus moved to the page instead of the Settings button."),
+        ("Return to navigation", "Tab skipped the next control."),
+    ]
+    records = "".join(
+        f'<article><b>Check {i} · {task} · {width} px</b>'
+        f'<p>{finding}</p><small>Receipt {i} · Reviewer · a41c9e2</small></article>'
+        for i, (width, task, finding) in enumerate(
+            ((width, task, finding) for width in (320, 390, 768, 1120, 1440) for task, finding in samples), 1)
+    )
+    add("Chat", "ux-run-report-print", "Run report · print",
+        "Print this frame to preview two recurring findings across five widths. Each check stays with its receipt.",
+        '<div class="scroll report-print-sample"><h3>Keyboard navigation</h3>'
+        '<p>Needs work · Reviewer · a41c9e2 · 11:58</p>'
+        '<p>Restore focus to the Settings button and check the tab order.</p>'
+        '<h3>Technical details</h3>' + records + '</div>', plain=True)
+
     def panel_host(*, menu_open=False, close_target="ux-thread-inline-receipts"):
         plus_target = "ux-panel-tabs" if menu_open else "ux-panel-tabs-menu"
         menu = ""
