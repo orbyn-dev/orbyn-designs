@@ -32,6 +32,12 @@ ux-onboarding-card-narrow
 ux-sidebar-expanded
 ux-composer-menu
 ux-composer-menu-narrow
+ux-worker-failure
+ux-worker-failure-narrow
+ux-worker-failure-details
+ux-worker-failure-details-narrow
+ux-worker-failure-missing
+ux-worker-failure-missing-narrow
 ux-prompt-history
 ux-prompt-history-narrow
 ux-prompt-history-empty

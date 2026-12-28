@@ -4,6 +4,22 @@ Design reference for the rebuilt desktop workspace. These are illustrative state
 
 Regenerate with `python3 kit/build_eng.py` from the repository root. Edit the generator, `kit/engineering/` or [the tokens](../../tokens/orbyn-native-feel-tokens.json). The generator reads [the existing Orbyn mark](../../assets/engineering-logo/symbol-24.svg) unchanged. The same source writes this index, `ids.txt`, and the four focused galleries. No earlier pass or local scratch directory is required.
 
+## Failed worker in chat · #5915
+
+Keep one existing result card. Preserve the bot face, name, distinct role, Failed pill, trusted worktree label and any review warning. Show one concise cause. Keep the header, alert, disclosure and action readable at 320 px. In the collapsed card, **Details** shares a wrapping row with **Open session**. **Details** expands in place with keyboard or pointer and keeps focus on its summary. Show only safe plain text. Omit the disclosure without useful, redacted details. Never expose raw paths, credentials, provider markup or untrusted commands.
+
+| Confirmed reason | Cause |
+|---|---|
+| Read-only refusal | Read-only access blocked this action. |
+| Expired sign-in | This connection needs sign-in. |
+| Connection lost | The worker lost its connection. |
+| Refresh failed | Couldn’t refresh the worker’s status. |
+| Missing acknowledgement | The change hasn’t been confirmed. |
+| Unknown | The worker couldn’t finish this task. |
+| Crew turn allowance spent | The crew has spent its turn budget. Review it in Settings › Crew & Bots › Advanced. |
+
+Use **Open session** for the same authorized attempt. The gallery button illustrates this action only. In the app return to the same draft, row and focus on close. Show **Session unavailable.** when the destination is missing. If a trusted handoff remains available, **Ask Chief of Staff** may replace the unavailable state and prepare an unsent draft. Never duplicate actions. Retire stale actions and details if access, worker or attempt changes. A read failure may offer a read-only refresh. Check history after a lost write reply and never replay a write automatically.
+
 ## Reuse a prompt in this chat · #5914
 
 Open **Search previous prompts** after **Stashed prompts** in the composer menu. Focus **Search this chat** and show the current chat’s loaded user prompts, newest first. Search only their text. Omit past attachments, system events and worker messages. With no query show all available prompts.

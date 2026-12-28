@@ -285,6 +285,37 @@ def simplification_frames(*, add, link, glyph, face, line, controls, icon):
         f'<div class="workarea" data-width="390">{thread_header(panel_target="ux-panel-tabs-narrow")}{short_thread_body()}{clean_composer(menu_open=True, plus_target="ux-thread-inline-receipts-narrow", close_target="ux-thread-inline-receipts-narrow")}</div>',
         narrow=True)
 
+    for state, label, note in [
+        ("", "Failed worker", "Open session inspects the recorded Researcher attempt. Details expands in place without repeating the request."),
+        ("-details", "Failed worker · details", "Keep the approved explanation as plain text. Hide private identifiers, paths and credentials."),
+        ("-missing", "Failed worker · missing session", "Keep the result after the worker becomes unavailable. Hide stale controls and omit Details when there is no safe context."),
+    ]:
+        for narrow in (False, True):
+            missing = state == "-missing"
+            cause = "The worker couldn’t finish this task." if missing else "Read-only access blocked this action."
+            disclosure = "" if missing else (
+                '<details' + (' open' if state == "-details" else '') + '><summary>Details</summary>'
+                '<div>The worker requested a tool outside its allowed set.</div></details>'
+            )
+            destination = ('<span class="sub">Session unavailable.</span>' if missing else
+                           '<button type="button">Open session <span aria-hidden="true">›</span></button>')
+            card = (
+                '<article class="bot-result worker-failure" aria-label="Researcher result: Failed">'
+                '<div class="bot-result-head">' + face("researcher", "", 24, failed=True)
+                + '<b>Researcher</b><span class="worker-role">Research</span>'
+                '<span class="worker-outcome"><span aria-hidden="true">×</span> Failed</span></div>'
+                f'<div role="alert">{cause}</div>{disclosure}<footer>{destination}</footer></article>'
+            )
+            body = ('<div class="scroll"><div class="measure copy">'
+                    '<p class="user">Check how Atlas saves notification preferences.</p>'
+                    '<p class="reply">I asked Researcher to check the settings code.</p>'
+                    + card + '</div></div>')
+            composer = clean_composer(plus_target="ux-composer-menu-narrow" if narrow else "ux-composer-menu")
+            add("Chat", "ux-worker-failure" + state + ("-narrow" if narrow else ""),
+                label + (" · 320 px" if narrow else ""), note,
+                ("" if narrow else calm_sidebar()) + '<div class="workarea">'
+                + thread_header() + body + composer + '</div>', narrow=narrow)
+
     for suffix, title, query, note in [
         ("", "Previous prompts", "notification", "Search the current chat, newest first. Select a prompt to preview its full text. Insert returns to the unsent draft."),
         ("-narrow", "Previous prompts · narrow", "notification", "Tap a row to preview it. Insert replaces the selected draft text. Close preserves the draft."),
