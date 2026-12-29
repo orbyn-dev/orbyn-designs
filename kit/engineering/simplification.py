@@ -262,6 +262,24 @@ def simplification_frames(*, add, link, glyph, face, line, controls, icon):
         "390px narrow calm 1-card onboarding (#3811): Chief Bot Face + Chief of Staff + 1-line description + Start chat / Create my own; the card fits within the narrow window with no sideways scroll and no setup walls or telemetry prose.",
         onboarding_body_narrow, narrow=True)
 
+    def browser_drop(destination, count):
+        return (
+            '<div class="browser-drop"><div role="status">'
+            '<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" '
+            'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+            '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>'
+            '<path d="M14 2v4a2 2 0 0 0 2 2h4M12 18v-7m-3 3 3-3 3 3"/></svg>'
+            f'<strong>{destination}</strong><span>{count}</span></div></div>'
+        )
+
+    add("Chat", "browser-drop-thread", "Browser · attach to this thread",
+        "Dragging two files over the conversation shows the destination. Dropping adds both to the draft without sending.",
+        calm_sidebar() + f'<div class="workarea">{thread_header()}{calm_thread_body()}{clean_composer()}</div>'
+        + browser_drop("Attach to Remember notifications", "2 files"))
+    add("Chat", "browser-drop-new", "Browser · new thread · narrow",
+        "Outside a thread, show where the file will go. Dropping opens an editable draft.",
+        onboarding_body_narrow + browser_drop("Start a new thread", "1 file"), narrow=True)
+
     expanded_rows = [
         ("chief", "Chief of Staff", "2m", "Keep explicit notification choices", "ux-sidebar-expanded"),
         ("builder", "Builder", "14m", "Added focus trap to settings.ts", "ux-sidebar-calm", "working"),
