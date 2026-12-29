@@ -754,6 +754,18 @@ def wave4587_frames(*, add, link, icon, logo):
             + row("OpenTelemetry export", "Choose where to send traces, metrics and logs", "›")
         ),
     }
+    planner_button = '<button type="button" class="w4587-btn{}">{}</button>'
+
+    def planner_row(help_text, *buttons, code=False):
+        controls = "".join(planner_button.format(" quiet-red" if text == "Remove" else "", text) for text in buttons)
+        secret = '<code class="planner-code">orbyn_planner_EXAMPLE</code>' if code else ""
+        return heading("Connected apps") + row("Connect Orbyn Planner", help_text + secret, f'<div class="planner-actions">{controls}</div>')
+
+    planner_states = {
+        "": ("", planner_row("Planner on this computer can see which coding work ran, is open or merged. It can’t change anything.", "Create code")),
+        "-code": (" · code", planner_row("Paste this code in Planner, Settings, Connected apps. It is shown only once.", "Copy", "Done", code=True)),
+        "-connected": (" · connected", planner_row("Code created 29 Dec 2026.", "New code", "Remove")),
+    }
     notes = {
         "general": "Readability and notification rows. Keep theme and chat on General. Each shortcut reveals and focuses its row.",
         "keys": "Match a command or displayed shortcut. Clear filter restores focus to the search field.",
@@ -786,3 +798,12 @@ def wave4587_frames(*, add, link, icon, logo):
                 add("Settings", "settings-find-" + key + ("-narrow" if narrow else ""),
                     "Settings · " + title.replace("&amp;", "&") + (" · narrow" if narrow else ""),
                     notes[key], body, narrow=narrow)
+                if key != "general":
+                    continue
+                for state, (label, content) in planner_states.items():
+                    if narrow and state != "-code":
+                        continue
+                    add("Settings", "settings-connect-planner" + ("-narrow" if narrow else state),
+                        "Settings · Connect Orbyn Planner" + (" · narrow" if narrow else label),
+                        "One row on General after App & power. The code shows once. New code and Remove ask first, because the earlier code stops at once.",
+                        body.replace(sections[key], content), narrow=narrow)

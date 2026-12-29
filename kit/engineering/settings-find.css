@@ -11,4 +11,8 @@
 @container (max-width: 767px) {
   .app .w4587-page.find-page { width: calc(100% - 32px); }
   .app .find-page .w4587-row { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .app .w4587-row:has(.planner-actions) > .w4587-row-copy { flex: none; width: 100% }
 }
+.planner-actions { display: flex; flex-shrink: 0; gap: 8px }
+.app .planner-actions .w4587-btn.quiet-red { color: var(--bad) }
+.planner-code { display: block; margin-top: 8px; font-family: "JetBrains Mono", ui-monospace, monospace; overflow-wrap: anywhere; user-select: all }

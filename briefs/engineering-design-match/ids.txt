@@ -235,7 +235,11 @@ settings-redesign-git-prs-narrow
 settings-redesign-system-about
 settings-redesign-appearance
 settings-find-general
+settings-connect-planner
+settings-connect-planner-code
+settings-connect-planner-connected
 settings-find-general-narrow
+settings-connect-planner-narrow
 settings-find-keys
 settings-find-crew
 settings-find-providers
