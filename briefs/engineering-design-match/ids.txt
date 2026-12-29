@@ -29,6 +29,8 @@ ux-sidebar-calm-narrow
 ux-sidebar-rail-narrow
 ux-thread-inline-receipts-narrow
 ux-onboarding-card-narrow
+browser-drop-thread
+browser-drop-new
 ux-sidebar-expanded
 ux-composer-menu
 ux-composer-menu-narrow

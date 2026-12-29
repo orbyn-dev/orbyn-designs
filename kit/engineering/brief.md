@@ -4,6 +4,12 @@ Design reference for the rebuilt desktop workspace. These are illustrative state
 
 Regenerate with `python3 kit/build_eng.py` from the repository root. Edit the generator, `kit/engineering/` or [the tokens](../../tokens/orbyn-native-feel-tokens.json). The generator reads [the existing Orbyn mark](../../assets/engineering-logo/symbol-24.svg) unchanged. The same source writes this index, `ids.txt`, and the four focused galleries. No earlier pass or local scratch directory is required.
 
+## Browser file drop · #3364
+
+- Show the destination while external files hover over an unclaimed area. Omit the count when unavailable. Leave dialogs, internal drags, dedicated drop targets and desktop file handling alone.
+- Dismiss on exit, Escape or drop. Preserve drafts and never submit. Refuse folders and unavailable destinations. Never carry an occupied draft across projects.
+- These frames show the held state. With motion enabled the upload icon rises 5px and returns three times over 900ms each. On drop, move the file label toward the composer. Skip both effects with reduced motion.
+
 ## Failed worker in chat · #5915
 
 Keep one existing result card. Preserve the bot face, name, distinct role, Failed pill, trusted worktree label and any review warning. Show one concise cause. Keep the header, alert, disclosure and action readable at 320 px. In the collapsed card, **Details** shares a wrapping row with **Open session**. **Details** expands in place with keyboard or pointer and keeps focus on its summary. Show only safe plain text. Omit the disclosure without useful, redacted details. Never expose raw paths, credentials, provider markup or untrusted commands.
