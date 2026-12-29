@@ -1039,7 +1039,7 @@ def build(filename, name, subset=None, caption_pass=None):
     html = f'''<!doctype html>
 <html lang="en" data-theme="light"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{name}</title><style>{styles(include_wave4641=has_w4641, include_wave4668=has_w4668, include_settings_find=has_settings_find, include_point_chat=subset is None)}{chat_styles}</style></head>
+<title>{name}</title><style>{styles(include_wave4641=has_w4641, include_wave4668=has_w4668, include_settings_find=has_settings_find, include_point_chat=subset is None)}{chat_styles}{(SOURCE / "harness-keys.css").read_text() if subset is None or "harness-keys" in subset else ""}</style></head>
 <body data-subset="{"yes" if subset is not None else ""}">
 <header class="gallery">{LOGO}<b>{name}</b>{SPACER}
 <select aria-label="Frame" id="frame">{"".join(options)}</select>

@@ -1,0 +1,30 @@
+.app.narrow:has(.hk) { max-width: 320px }
+.app .hk { max-width: 680px; margin: auto; padding: 24px; font-size: 14px; overflow-wrap: anywhere }
+.app .hk h3 { font-size: 18px; margin: 4px 0 16px }
+.app .hk article { border: 1px solid var(--line); border-radius: 12px; padding: 8px 16px; margin-bottom: 12px }
+.app .hk :is(header,footer) { display: flex; align-items: center; flex-wrap: wrap; gap: 6px }
+.app .hk footer { justify-content: space-between; margin-top: 4px; font-size: 13px }
+.app .hk footer span { flex: 1 1 160px }
+.app .hk :is(small,code) { display: block; font-size: 13px; color: var(--sub) }
+.app .hk code { color: var(--ink); white-space: normal; margin: 4px 0 14px }
+.app .hk :is(button,a,summary) { width: fit-content; min-height: 32px }
+.app .hk footer :is(a,button):not(.primary) { border: 1px solid var(--line) }
+.app .hk details:not(.hk-menu) summary { margin-left: -9px; color: var(--sub) }
+.app .hk .hk-menu { position: relative }
+.app .hk .hk-menu :is(a,button) { position: absolute; right: 0; background: var(--side); border: 1px solid var(--line); white-space: nowrap; z-index: 1 }
+.app .hk input { width: 100%; display: block; margin: 5px 0; border: 1px solid var(--border); border-radius: 7px; padding: 9px }
+.app .hk a + small { margin: 12px 0 }
+@container (max-width: 480px) {
+  .app .hk { padding: 12px }
+  .app .hk article { padding: 10px 12px }
+  .app .hk :is(a,button,summary) { min-height: 44px }
+}
+.app .hk .hk-menu summary::after { display: none }
+.app .hk select { padding: 6px; border: 1px solid var(--line); border-radius: 7px }
+@container (min-width: 560px) {
+  .app .hk article:has(header) { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 14px }
+  .app .hk article > header { grid-column: 1 / -1 }
+  .app .hk article > footer:has(span) { max-width: 300px; margin: 0 }
+  .app .hk article > footer span { flex: 0 1 auto }
+  .app .hk article > details { grid-column: 1 / -1 }
+}

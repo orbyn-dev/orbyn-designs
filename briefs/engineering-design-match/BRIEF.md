@@ -1566,6 +1566,13 @@ In Reviews, align the empty state and connection notices with the heading, at le
 - Label archived material **Saved preview**. Never run commands, refresh a live tool or open an unverified path when viewing it. Keep the check visible if the preview expired or access changed. Hide protected metadata and unsupported actions. Show a specific reason only when recorded.
 - **Draft follow-up** returns to the original editable composer. Preserve text and attachments. Append only the permitted reference, once, with no submission. Disable insertion if the destination or selection is no longer valid. Returning from the draft restores the same evidence.
 
+### Orbyn Harness · Local provider keys (#6007)
+
+- Keep one next step beside the default model and count. Revoked and rejected keys offer **Replace key**. A missing model offers **Choose model**. Unsupported tools stay with that model in Details. While testing, show **Stop test**. Never test automatically.
+- Keep the full destination visible above the masked field. Explain plaintext storage once before saving. Disable duplicate submissions while saving. On failure announce **Couldn’t save the key. Your previous settings are unchanged.** Keep the selected model and draft for retry.
+- Offer **Import from Keychain** only for an unchanged legacy binding. Confirm access, verify the local copy and leave the original untouched. Explicit removal targets only the old copy. On failure say **A copy may remain in Keychain. Your local key still works.** Removing the active local key uses separate confirmation and never restores the old copy.
+- Use the provider name in accessible control names. Escape cancels the current layer and returns focus to its trigger. Announce status once. The gallery fields are read-only examples. No keys or provider calls are needed.
+
 ## Chat · Pass 644
 
 | Frame | View | Interaction |
@@ -2003,6 +2010,30 @@ In Reviews, align the empty state and connection notices with the heading, at le
 | `provider-readiness-states` | [Provider readiness states](../../artifacts/engineer-designs.html#provider-readiness-states) | Show the first failing step, keep later steps Not checked, and offer only the action that fixes the failure. Stale and offline views keep the last known result and timestamp. One in-flight probe is shared across views; never send paid model traffic during discovery. |
 | `provider-readiness-shared` | [One readiness record](../../artifacts/engineer-designs.html#provider-readiness-shared) | Settings, Crew setup and the chat picker read the same readiness record per executable, profile, account and host. Every surface shows the same failure, timestamp, capability and next action; one in-flight probe is shared. |
 | `provider-narrow` | [Antigravity · Narrow](../../artifacts/engineer-designs.html#provider-narrow) | Narrow layout keeps the first failing step, the required action and role capabilities reachable. Tabs scroll in one row; readiness steps and facts stack; nothing clips or scrolls sideways. |
+| `harness-keys` | [API provider keys](../../artifacts/engineer-designs.html#harness-keys) | Show one next step. Enter key opens the editor without requesting Keychain access. Delete provider requires confirmation. |
+| `harness-recovery` | [Recover a provider](../../artifacts/engineer-designs.html#harness-recovery) | Retry only reads local storage. A changed destination requires a fresh key. Keep the last usable settings on failure. |
+| `harness-editor` | [Enter an API key](../../artifacts/engineer-designs.html#harness-editor) | Legacy editor. Focus the empty key field. Omit import when the destination changes. Save validates local storage without sending a test request. |
+| `harness-import` | [Import a key](../../artifacts/engineer-designs.html#harness-import) | Only confirmation may open Keychain. On denial keep the draft and offer Enter key. Verify the local copy before switching. |
+| `harness-destination` | [Review the new destination](../../artifacts/engineer-designs.html#harness-destination) | Compare both routes before entering a fresh key. Do not offer import or reuse a key from the previous endpoint. |
+| `harness-saved` | [Imported key](../../artifacts/engineer-designs.html#harness-saved) | Verify the local write before showing success. Testing is optional. Removing the original is a separate decision. |
+| `harness-details` | [Provider details](../../artifacts/engineer-designs.html#harness-details) | Example after a manual test. Model results belong to the selected route and key. Separate tool support from connection status. |
+| `harness-manage` | [Edit a saved key](../../artifacts/engineer-designs.html#harness-manage) | Never reveal the stored value. Replace key opens an empty field with the destination and storage notice. Removal requires confirmation. |
+| `harness-revoke` | [Remove the local key](../../artifacts/engineer-designs.html#harness-revoke) | Keep models and endpoint. Removing a key must never reactivate an earlier Keychain binding. |
+| `harness-failure` | [Import failed](../../artifacts/engineer-designs.html#harness-failure) | Retain the model, settings and typed draft in memory. Cancel or Enter key never retries Keychain automatically. |
+| `harness-delete` | [Delete a provider](../../artifacts/engineer-designs.html#harness-delete) | Opened from More actions. Cancel returns focus to the trigger. A failed delete preserves settings and reports the reason. |
+| `harness-remove` | [Remove the old copy](../../artifacts/engineer-designs.html#harness-remove) | Confirm only the legacy copy. Cancel leaves both copies intact. On failure keep the local key active and offer another removal attempt. |
+| `harness-keys-narrow` | [API provider keys · 320 px](../../artifacts/engineer-designs.html#harness-keys-narrow) | Show one next step. Enter key opens the editor without requesting Keychain access. Delete provider requires confirmation. |
+| `harness-recovery-narrow` | [Recover a provider · 320 px](../../artifacts/engineer-designs.html#harness-recovery-narrow) | Retry only reads local storage. A changed destination requires a fresh key. Keep the last usable settings on failure. |
+| `harness-editor-narrow` | [Enter an API key · 320 px](../../artifacts/engineer-designs.html#harness-editor-narrow) | Legacy editor. Focus the empty key field. Omit import when the destination changes. Save validates local storage without sending a test request. |
+| `harness-import-narrow` | [Import a key · 320 px](../../artifacts/engineer-designs.html#harness-import-narrow) | Only confirmation may open Keychain. On denial keep the draft and offer Enter key. Verify the local copy before switching. |
+| `harness-destination-narrow` | [Review the new destination · 320 px](../../artifacts/engineer-designs.html#harness-destination-narrow) | Compare both routes before entering a fresh key. Do not offer import or reuse a key from the previous endpoint. |
+| `harness-saved-narrow` | [Imported key · 320 px](../../artifacts/engineer-designs.html#harness-saved-narrow) | Verify the local write before showing success. Testing is optional. Removing the original is a separate decision. |
+| `harness-details-narrow` | [Provider details · 320 px](../../artifacts/engineer-designs.html#harness-details-narrow) | Example after a manual test. Model results belong to the selected route and key. Separate tool support from connection status. |
+| `harness-manage-narrow` | [Edit a saved key · 320 px](../../artifacts/engineer-designs.html#harness-manage-narrow) | Never reveal the stored value. Replace key opens an empty field with the destination and storage notice. Removal requires confirmation. |
+| `harness-revoke-narrow` | [Remove the local key · 320 px](../../artifacts/engineer-designs.html#harness-revoke-narrow) | Keep models and endpoint. Removing a key must never reactivate an earlier Keychain binding. |
+| `harness-failure-narrow` | [Import failed · 320 px](../../artifacts/engineer-designs.html#harness-failure-narrow) | Retain the model, settings and typed draft in memory. Cancel or Enter key never retries Keychain automatically. |
+| `harness-delete-narrow` | [Delete a provider · 320 px](../../artifacts/engineer-designs.html#harness-delete-narrow) | Opened from More actions. Cancel returns focus to the trigger. A failed delete preserves settings and reports the reason. |
+| `harness-remove-narrow` | [Remove the old copy · 320 px](../../artifacts/engineer-designs.html#harness-remove-narrow) | Confirm only the legacy copy. Cancel leaves both copies intact. On failure keep the local key active and offer another removal attempt. |
 
 ## Usage · Pass 644
 

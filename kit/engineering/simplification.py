@@ -1,5 +1,7 @@
 """Wave 2 UX simplification frames (#3811, #3795, #3796, #3797)."""
 
+from .harness_keys import harness_frames
+
 _CHECKLIST_SVG = (
     '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" '
     'stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
@@ -748,3 +750,5 @@ def simplification_frames(*, add, link, glyph, face, line, controls, icon):
             rail + '<div class="workarea">' + thread_header() + '<div class="scroll"><div class="measure copy">'
             '<p class="user">Check keyboard navigation.</p><p class="reply">Closing Settings loses focus.</p>'
             + link("Back to evidence", current) + '</div></div><div class="proof-draft">' + composer + '</div></div>', narrow=narrow)
+
+    harness_frames(add, link, settings_sidebar)
