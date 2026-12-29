@@ -4,6 +4,12 @@ Design reference for the rebuilt desktop workspace. These are illustrative state
 
 Regenerate with `python3 kit/build_eng.py` from the repository root. Edit the generator, `kit/engineering/` or [the tokens](../../tokens/orbyn-native-feel-tokens.json). The generator reads [the existing Orbyn mark](../../assets/engineering-logo/symbol-24.svg) unchanged. The same source writes this index, `ids.txt`, and the four focused galleries. No earlier pass or local scratch directory is required.
 
+## Browser file drop · #3364
+
+- Show the destination while external files hover over an unclaimed area. Omit the count when unavailable. Leave dialogs, internal drags, dedicated drop targets and desktop file handling alone.
+- Dismiss on exit, Escape or drop. Preserve drafts and never submit. Refuse folders and unavailable destinations. Never carry an occupied draft across projects.
+- These frames show the held state. With motion enabled the upload icon rises 5px and returns three times over 900ms each. On drop, move the file label toward the composer. Skip both effects with reduced motion.
+
 ## Failed worker in chat · #5915
 
 Keep one existing result card. Preserve the bot face, name, distinct role, Failed pill, trusted worktree label and any review warning. Show one concise cause. Keep the header, alert, disclosure and action readable at 320 px. In the collapsed card, **Details** shares a wrapping row with **Open session**. **Details** expands in place with keyboard or pointer and keeps focus on its summary. Show only safe plain text. Omit the disclosure without useful, redacted details. Never expose raw paths, credentials, provider markup or untrusted commands.
@@ -1565,3 +1571,10 @@ In Reviews, align the empty state and connection notices with the heading, at le
 - In the existing Run proof detail, keep worker, revision, outcome and check visible while moving through available evidence in recorded order. Show Previous and Next only for siblings. Preserve the item, filters, focus and scroll when returning from the source check or chat.
 - Label archived material **Saved preview**. Never run commands, refresh a live tool or open an unverified path when viewing it. Keep the check visible if the preview expired or access changed. Hide protected metadata and unsupported actions. Show a specific reason only when recorded.
 - **Draft follow-up** returns to the original editable composer. Preserve text and attachments. Append only the permitted reference, once, with no submission. Disable insertion if the destination or selection is no longer valid. Returning from the draft restores the same evidence.
+
+### Orbyn Harness · Local provider keys (#6007)
+
+- Keep one next step beside the default model and count. Revoked and rejected keys offer **Replace key**. A missing model offers **Choose model**. Unsupported tools stay with that model in Details. While testing, show **Stop test**. Never test automatically.
+- Keep the full destination visible above the masked field. Explain plaintext storage once before saving. Disable duplicate submissions while saving. On failure announce **Couldn’t save the key. Your previous settings are unchanged.** Keep the selected model and draft for retry.
+- Offer **Import from Keychain** only for an unchanged legacy binding. Confirm access, verify the local copy and leave the original untouched. Explicit removal targets only the old copy. On failure say **A copy may remain in Keychain. Your local key still works.** Removing the active local key uses separate confirmation and never restores the old copy.
+- Use the provider name in accessible control names. Escape cancels the current layer and returns focus to its trigger. Announce status once. The gallery fields are read-only examples. No keys or provider calls are needed.

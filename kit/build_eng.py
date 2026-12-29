@@ -1032,14 +1032,14 @@ def build(filename, name, subset=None, caption_pass=None):
             options.append(f'<option value="{key}">{group} · {title}</option>')
             sections.append(f'<section id="{key}"><h2>{title}</h2><p>{caption_pass or "Pass 644"} · {escape(note)}</p>{body}</section>')
     newline = "\n"
-    chat_styles = "".join((SOURCE / css).read_text() for css in ("prompt-history.css", "worker-failure.css", "transcripts.css", "turn-routing.css", "proof-visit.css", "run-report.css", "approval-status.css")) if subset is None else ""
+    chat_styles = "".join((SOURCE / css).read_text() for css in ("prompt-history.css", "worker-failure.css", "transcripts.css", "turn-routing.css", "proof-visit.css", "run-report.css", "approval-status.css", "browser-drop.css")) if subset is None else ""
     has_settings_find = subset is None or any(k.startswith("settings-find-") for k in subset)
     has_w4641 = subset is None or any(k.startswith("overhaul-") for k in subset)
     has_w4668 = subset is None or any(k in WAVE4668_IDS for k in subset)
     html = f'''<!doctype html>
 <html lang="en" data-theme="light"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{name}</title><style>{styles(include_wave4641=has_w4641, include_wave4668=has_w4668, include_settings_find=has_settings_find, include_point_chat=subset is None)}{chat_styles}</style></head>
+<title>{name}</title><style>{styles(include_wave4641=has_w4641, include_wave4668=has_w4668, include_settings_find=has_settings_find, include_point_chat=subset is None)}{chat_styles}{(SOURCE / "harness-keys.css").read_text() if subset is None or "harness-keys" in subset else ""}</style></head>
 <body data-subset="{"yes" if subset is not None else ""}">
 <header class="gallery">{LOGO}<b>{name}</b>{SPACER}
 <select aria-label="Frame" id="frame">{"".join(options)}</select>
