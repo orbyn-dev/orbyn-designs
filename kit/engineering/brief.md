@@ -1571,3 +1571,10 @@ In Reviews, align the empty state and connection notices with the heading, at le
 - In the existing Run proof detail, keep worker, revision, outcome and check visible while moving through available evidence in recorded order. Show Previous and Next only for siblings. Preserve the item, filters, focus and scroll when returning from the source check or chat.
 - Label archived material **Saved preview**. Never run commands, refresh a live tool or open an unverified path when viewing it. Keep the check visible if the preview expired or access changed. Hide protected metadata and unsupported actions. Show a specific reason only when recorded.
 - **Draft follow-up** returns to the original editable composer. Preserve text and attachments. Append only the permitted reference, once, with no submission. Disable insertion if the destination or selection is no longer valid. Returning from the draft restores the same evidence.
+
+### Orbyn Harness · Local provider keys (#6007)
+
+- Keep one next step beside the default model and count. Revoked and rejected keys offer **Replace key**. A missing model offers **Choose model**. Unsupported tools stay with that model in Details. While testing, show **Stop test**. Never test automatically.
+- Keep the full destination visible above the masked field. Explain plaintext storage once before saving. Disable duplicate submissions while saving. On failure announce **Couldn’t save the key. Your previous settings are unchanged.** Keep the selected model and draft for retry.
+- Offer **Import from Keychain** only for an unchanged legacy binding. Confirm access, verify the local copy and leave the original untouched. Explicit removal targets only the old copy. On failure say **A copy may remain in Keychain. Your local key still works.** Removing the active local key uses separate confirmation and never restores the old copy.
+- Use the provider name in accessible control names. Escape cancels the current layer and returns focus to its trigger. Announce status once. The gallery fields are read-only examples. No keys or provider calls are needed.
