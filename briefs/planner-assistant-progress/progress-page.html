@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Progress page mock, Orbyn Planner</title>
+<link rel="icon" href="data:,">
+<style>
+/* Colour sets copied from orbyn-planner/web/src/styles/tokens.css. They sit on the frame, so the review bar never changes. */
+.frame {
+  --sans: "Geist Variable","Geist",system-ui,-apple-system,"Segoe UI",sans-serif; --mono: "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --m-fast: 150ms; --m-out: cubic-bezier(.2,.8,.2,1);
+}
+.frame[data-theme="light"] {
+  color-scheme: light; --bg:#f6f6f6; --main:#fff; --raise:rgba(0,0,0,.035); --sel:rgba(0,0,0,.065); --line:rgba(0,0,0,.07); --line2:rgba(0,0,0,.12);
+  --t1:rgba(0,0,0,.92); --t2:rgba(0,0,0,.74); --t3:rgba(0,0,0,.56); --t4:rgba(0,0,0,.44); --btn:#111; --btnt:#fff;
+  --amber:#c2710a; --amber-text:#9a5705; --amber-bg:rgba(245,158,11,.07); --amber-line:rgba(217,119,6,.32);
+  --c1:#3b82f6; --c2:#16a34a; --c3:#a855f7; --c4:#f97316; --sh-pop:0 10px 30px rgba(0,0,0,.14),0 0 0 1px var(--line2);
+}
+.frame[data-theme="dark"] {
+  color-scheme: dark; --bg:#000; --main:#0a0a0a; --raise:rgba(255,255,255,.05); --sel:rgba(255,255,255,.085); --line:rgba(255,255,255,.075); --line2:rgba(255,255,255,.14);
+  --t1:rgba(255,255,255,.94); --t2:rgba(255,255,255,.74); --t3:rgba(255,255,255,.56); --t4:rgba(255,255,255,.42); --btn:#fff; --btnt:#000;
+  --amber:#fbbf24; --amber-text:#fbbf24; --amber-bg:rgba(245,158,11,.08); --amber-line:rgba(251,191,36,.3);
+  --c1:#60a5fa; --c2:#4ade80; --c3:#c084fc; --c4:#fb923c; --sh-pop:0 10px 30px rgba(0,0,0,.6),0 0 0 1px var(--line2);
+}
+.frame[data-theme="dim"] {
+  color-scheme: dark; --bg:#101010; --main:#161616; --raise:rgba(255,255,255,.04); --sel:rgba(255,255,255,.08); --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
+  --t1:rgba(255,255,255,.92); --t2:rgba(255,255,255,.78); --t3:rgba(255,255,255,.62); --t4:rgba(255,255,255,.48); --btn:#f2f2f2; --btnt:#101010;
+  --amber:hsl(40 78% 63%); --amber-text:hsl(40 78% 63%); --amber-bg:hsl(40 72% 50% / .1); --amber-line:hsl(40 68% 54% / .32);
+  --c1:#60a5fa; --c2:#4ade80; --c3:#c084fc; --c4:#fb923c; --sh-pop:0 10px 30px rgba(0,0,0,.6),0 0 0 1px var(--line2);
+}
+
+*,*::before,*::after { box-sizing: border-box; }
+html,body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; height: 100dvh; background: #cfd3d8; font: 400 13px/1.45 system-ui,"Segoe UI",sans-serif; }
+h1,h2,h3,p,ul { margin: 0; } ul { padding: 0; list-style: none; }
+button,input { font: inherit; color: inherit; } button { cursor: pointer; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Review bar: not part of the app */
+.review { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 5px 12px; background: #20304a; color: #fff; font-size: 12px; }
+.review .g { display: flex; flex-wrap: wrap; gap: 2px; }
+.review button { height: 26px; padding: 0 8px; border: 0; border-radius: 5px; background: transparent; color: #d3dcea; font-size: 12px; white-space: nowrap; }
+.review button:hover { background: #2f4364; }
+.review button[aria-pressed="true"] { background: #fff; color: #14213a; }
+.review button:focus-visible { outline: 2px solid #ffd479; outline-offset: 1px; }
+.review .end { margin-left: auto; }
+@media (max-width: 767px) { .review { gap: 2px 8px; padding: 4px 8px; } .review button { padding: 0 6px; } .review .long, .review .dev { display: none; } }
+
+.stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.frame { container: app / inline-size; position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--t1); font: 400 13px/1.45 var(--sans); -webkit-font-smoothing: antialiased; }
+.frame[data-dev="phone"] { width: 390px; max-width: 100%; height: min(844px, 100% - 24px); border-radius: 26px; box-shadow: 0 0 0 7px #17191d, 0 18px 40px rgba(0,0,0,.3); }
+@media (max-width: 420px) { .frame[data-dev="phone"] { height: 100%; border-radius: 0; box-shadow: none; } }
+
+/* App shell, after app.css */
+.app { height: 100%; display: grid; grid-template-columns: 224px minmax(0,1fr); }
+.app :focus-visible { outline: 2px solid var(--t1); outline-offset: 2px; }
+.app h1:focus { outline: none; }
+.ic { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.ic.sm { width: 13px; height: 13px; }
+.side { display: flex; flex-direction: column; gap: 1px; padding: 12px 8px 8px; background: var(--bg); min-height: 0; overflow-y: auto; }
+.nav,.search { display: flex; align-items: center; gap: 12px; height: 36px; flex: none; padding: 0 10px; border-radius: 6px; color: var(--t2); cursor: default; }
+.nav .ic { width: 18px; height: 18px; }
+.search { height: 32px; margin-bottom: 8px; background: var(--raise); color: var(--t3); border-radius: 9px; }
+.search kbd { margin-left: auto; font: 10.5px var(--mono); }
+.nav.on { background: var(--sel); color: var(--t1); } .nav.bottom { margin-top: auto; }
+.sheet { min-width: 0; min-height: 0; overflow: auto; background: var(--main); border: solid var(--line); border-width: 1px 0 0 1px; border-radius: 12px 0 0 0; padding-bottom: 40px; }
+.tabbar { display: none; }
+
+.ph { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 22px 28px 6px; }
+.ph h1 { font-size: 22px; font-weight: 500; letter-spacing: -.015em; }
+.ph .sub { color: var(--t3); }
+.ph .acts { margin-left: auto; display: flex; gap: 6px; }
+.btn,.ghost,.pill { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; border: 0; }
+.btn { height: 30px; padding: 0 13px; border-radius: 9px; background: var(--btn); color: var(--btnt); font-size: 12.5px; font-weight: 500; }
+.ghost { height: 30px; padding: 0 12px; border-radius: 9px; background: var(--raise); color: var(--t2); font-size: 12.5px; }
+.ghost:hover { background: var(--sel); color: var(--t1); }
+.ghost.icon { padding: 0; width: 30px; justify-content: center; }
+.seg { display: flex; padding: 2px; border-radius: 9px; background: var(--raise); }
+.seg button { height: 26px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; color: var(--t2); font-size: 12.5px; }
+.seg button[aria-pressed="true"] { background: var(--main); color: var(--t1); box-shadow: 0 0 0 1px var(--line2); }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 28px 4px; }
+.pill { height: 28px; padding: 0 11px; border-radius: 999px; background: var(--raise); color: var(--t2); font-size: 12px; }
+.pill:hover { background: var(--sel); }
+.pill[aria-pressed="true"] { background: var(--btn); color: var(--btnt); }
+.sw { width: 8px; height: 8px; border-radius: 3px; flex: none; display: inline-block; }
+.mono { font: 11.5px/1.45 var(--mono); } .t2 { color: var(--t2); } .t3 { color: var(--t3); } .amber { color: var(--amber-text); }
+.pad { padding: 10px 28px 0; }
+.off { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 8px 28px 4px; padding: 6px 6px 6px 12px; min-height: 42px; border-radius: 12px; background: var(--sel); }
+.off span { flex: 1; min-width: 0; }
+
+/* Counts. The number of squares is the number of tasks, never a share. */
+.nums { display: flex; gap: 40px; padding: 14px 0 6px; }
+.nums div { min-width: 64px; }
+.nums b { display: block; font-size: 30px; line-height: 1.15; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.nums span { color: var(--t3); font-size: 12px; }
+.units { display: inline-flex; flex-wrap: wrap; gap: 3px; vertical-align: middle; }
+.units i { width: 10px; height: 10px; border-radius: 3px; border: 1.5px solid var(--t4); }
+.units i.d { background: var(--t1); border-color: var(--t1); }
+.units.big i { width: 28px; height: 8px; }
+.last .units i.d { background: var(--t4); border-color: var(--t4); }
+.last .nums .known { color: var(--t2); }
+
+.bh { display: flex; align-items: baseline; gap: 8px; padding: 20px 0 6px; font-size: 13px; font-weight: 500; }
+.bh span { font-weight: 400; font-size: 12px; color: var(--t3); font-variant-numeric: tabular-nums; }
+input.check { appearance: none; position: relative; flex: none; width: 15px; height: 15px; margin: 0; border-radius: 5px; border: 1.5px solid var(--t4); cursor: pointer; }
+input.check:checked { background: var(--t1); border-color: var(--t1); }
+input.check:checked::after { content: ""; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px; border: solid var(--main); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+input.check:disabled { cursor: default; }
+input.check::before { content: ""; position: absolute; inset: -14px; }
+
+/* A: ledger rows */
+.row { display: grid; grid-template-columns: 15px minmax(0,1fr) 170px 84px 190px; align-items: center; gap: 0 12px; min-height: 42px; border-top: 1px solid var(--line); }
+.row:last-child { border-bottom: 1px solid var(--line); }
+.row .what { overflow-wrap: anywhere; }
+.row .who { display: flex; align-items: center; gap: 7px; color: var(--t2); font-size: 12px; min-width: 0; }
+.row .ref { color: var(--t3); }
+.row .st { text-align: right; font-size: 12px; color: var(--t3); }
+.row .st.amber { color: var(--amber-text); font-weight: 500; }
+.done .what { color: var(--t2); }
+.none { padding: 10px 0; color: var(--t3); }
+
+/* B: blocks */
+.sum { display: flex; flex-wrap: wrap; gap: 2px 18px; padding: 10px 0 14px; font-size: 16px; }
+.sum b { font-weight: 500; font-variant-numeric: tabular-nums; } .sum span { color: var(--t3); }
+.sum em { font-style: normal; font-size: 12px; color: var(--t3); align-self: center; }
+.blocks { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; align-items: start; }
+.card { background: var(--raise); border-radius: 12px; padding: 14px 16px 8px; min-width: 0; }
+.card header { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 1px 12px; padding-bottom: 10px; }
+.card h2 { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; }
+.card .cnt { font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.card .repo { color: var(--t3); padding-left: 16px; overflow-wrap: anywhere; min-height: 17px; }
+.card header .units { justify-self: end; align-self: center; }
+.brow { display: grid; grid-template-columns: 15px minmax(0,1fr) auto; gap: 0 10px; align-items: center; min-height: 42px; border-top: 1px solid var(--line); padding: 5px 0; }
+.brow .meta { font-size: 12px; color: var(--t3); text-align: right; } .brow .meta.amber { color: var(--amber-text); font-weight: 500; }
+.brow .meta .mono { display: block; }
+.card h3 { font-size: 12px; font-weight: 400; color: var(--t3); padding: 10px 0 5px; }
+
+/* C: plan | actual */
+.pa { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 0 28px; }
+.pa.head { padding: 10px 0 0; }
+.pa.head h2 { font-size: 12px; font-weight: 400; color: var(--t3); }
+.pa.head p { font-size: 16px; display: flex; flex-wrap: wrap; gap: 0 14px; } .pa.head p b { font-size: 22px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.pa.pair { position: relative; padding: 3px 0; }
+.pa.pair::before { content: ""; position: absolute; left: calc(50% - 14px); width: 28px; top: 50%; border-top: 1.5px solid var(--line2); }
+.pa.pair.gap::before { border-top-style: dashed; }
+.cell { min-height: 46px; display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-radius: 10px; background: var(--raise); min-width: 0; }
+.cell > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.cell small { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--t3); }
+.cell.void { background: none; color: var(--t3); border: 1.5px dashed var(--t4); padding: 4.5px 10.5px; }
+.cell.act { background: var(--amber-bg); box-shadow: inset 0 0 0 1px var(--amber-line); }
+.cell .mono { color: var(--t3); }
+
+/* Week */
+table { width: 100%; max-width: 820px; border-collapse: collapse; margin-top: 16px; font-variant-numeric: tabular-nums; }
+th { font-weight: 400; text-align: left; } thead th { font-size: 12px; color: var(--t3); padding: 0 0 6px; }
+td,tbody th { height: 42px; border-top: 1px solid var(--line); } tbody tr:last-child > * { border-bottom: 1px solid var(--line); }
+td.n,th.n { text-align: right; width: 76px; padding-right: 16px; } td.u,th.u { padding-left: 24px; width: 200px; }
+tr.now th, .now .day { font-weight: 500; } .sofar { font-weight: 400; white-space: nowrap; }
+.days { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 8px; }
+.dayc { background: var(--raise); border-radius: 12px; padding: 12px; min-height: 142px; display: flex; flex-direction: column; gap: 4px; }
+.dayc .big { font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; } .dayc .big small { font-size: 13px; font-weight: 400; color: var(--t3); }
+.dayc.nil { background: none; border: 1px solid var(--line); } .dayc.now { box-shadow: inset 0 0 0 1.5px var(--t1); }
+.dayc .day { font-size: 12px; color: var(--t2); } .dayc .left { margin-top: auto; font-size: 12px; color: var(--t3); }
+.mir { display: grid; grid-template-columns: minmax(0,1fr) 92px minmax(0,1fr); gap: 0 16px; align-items: center; min-height: 48px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.mir:last-child { border-bottom: 1px solid var(--line); } .mir .p { display: flex; align-items: center; justify-content: flex-end; gap: 6px 12px; }
+.mir .a { display: flex; align-items: center; gap: 2px 12px; } .mir .day { text-align: center; } .mir .day small { display: block; color: var(--t3); font-weight: 400; }
+.mir.headr { min-height: 30px; border: 0; color: var(--t3); font-size: 12px; } .mir .p .units i { border-color: var(--t2); }
+.mir .w { min-width: 52px; }
+
+/* Links */
+.why { color: var(--t2); padding: 4px 0 2px; }
+.lrow { display: flex; align-items: center; gap: 12px; min-height: 48px; border-top: 1px solid var(--line); } .lrow:last-child { border-bottom: 1px solid var(--line); }
+.lrow .mono, .rchip .mono { font-size: 12.5px; }
+.lrow > .mono { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pop { position: relative; display: inline-flex; min-width: 0; }
+.menu { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; min-width: 190px; padding: 4px; border-radius: 12px; background: var(--main); box-shadow: var(--sh-pop); }
+.menu button { color: var(--t1); display: flex; align-items: center; gap: 9px; width: 100%; min-height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: none; text-align: left; white-space: nowrap; font-size: 13px; }
+.menu button:hover,.menu button:focus-visible { background: var(--sel); outline-offset: -2px; } .menu .ic { margin-left: auto; }
+.rchip { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; border-top: 1px solid var(--line); }
+.linkcard { padding-bottom: 12px; } .linkcard > .pop { margin-top: 4px; }
+.pa.pair .cell .mono { color: var(--t1); font-size: 12.5px; } .pa.pair .cell small.mono, .pa.pair .cell small .mono { color: var(--t3); font-size: 11.5px; }
+.lnk .cell { justify-content: space-between; }
+
+/* First open */
+.empty { min-height: 56cqh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 14px; }
+.empty h2, .conn h2 { font-size: 18px; font-weight: 500; }
+.conn { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; margin: 8px 0 14px; border-radius: 12px; border: 1px solid var(--line2); }
+.hole { border: 1.5px dashed var(--t4); border-radius: 12px; min-height: 240px; padding: 20px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 14px; }
+.hole h2 { font-size: 18px; font-weight: 500; }
+.plain { display: flex; align-items: center; gap: 10px; min-height: 40px; border-top: 1px solid var(--line); } .plain span:nth-child(2) { flex: 1; min-width: 0; } .plain .t3 { font-size: 12px; }
+
+.toast { position: absolute; z-index: 30; right: 16px; bottom: 16px; max-width: calc(100% - 32px); display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; border-radius: 12px; background: var(--main); box-shadow: var(--sh-pop); font-size: 12.5px; }
+@media (prefers-reduced-motion: no-preference) { .toast { animation: in var(--m-fast) var(--m-out); } @keyframes in { from { opacity: 0; transform: translateY(6px); } } }
+
+@container app (max-width: 1000px) { .row { grid-template-columns: 15px minmax(0,1fr) 140px 64px 160px; } .days { grid-template-columns: repeat(4, minmax(0,1fr)); } }
+@container app (max-width: 767px) {
+  .app { grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1fr) auto; }
+  .side { display: none; } .sheet { background: var(--bg); border: 0; border-radius: 0; padding-bottom: 80px; }
+  .tabbar { display: grid; grid-template-columns: repeat(5,1fr); padding: 8px 6px 14px; border-top: 1px solid var(--line); background: var(--main); }
+  .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 44px; font-size: 10.5px; color: var(--t3); cursor: default; } .tab.on { color: var(--t1); } .tab .ic { width: 20px; height: 20px; }
+  .ph { padding: 14px 16px 6px; gap: 2px 10px; } .ph h1 { font-size: 24px; letter-spacing: -.02em; } .ph .sub { width: 100%; order: 1; } .ph .acts { order: 2; margin: 6px 0 0; width: 100%; justify-content: space-between; }
+  .pad { padding: 6px 16px 0; } .pills { padding: 8px 16px 2px; } .off { margin: 8px 16px 2px; }
+  .btn,.ghost,.pill,.seg button,.menu button { min-height: 44px; } .ghost.icon { width: 44px; } .btn,.ghost { font-size: 13px; } .seg button { padding: 0 18px; }
+  .nums { gap: 0; justify-content: space-between; } .nums div { flex: 1; } .units.big i { width: 22px; }
+  .row { grid-template-columns: 15px minmax(0,1fr) auto; gap: 1px 12px; padding: 9px 0; } .row .check, .row .dot { grid-row: 1 / span 2; }
+  .row .what { grid-column: 2; } .row .who { grid-column: 2; grid-row: 2; } .row .ref { grid-column: 3; grid-row: 1; text-align: right; } .row .st { grid-column: 3; grid-row: 2; }
+  .row.un .st { grid-row: 1 / span 2; align-self: center; } .row.un .who { flex-wrap: wrap; } .row.un .ref { grid-column: 2; grid-row: 3; text-align: left; }
+  .row.un .check, .row.un .dot { grid-row: 1 / span 3; } .row.un .st { grid-row: 1 / span 3; }
+  .blocks { grid-template-columns: minmax(0,1fr); }
+  .pa.pair { grid-template-columns: minmax(0,1fr); gap: 4px; padding: 6px 0; } .pa.pair::before { left: 14px; width: 0; top: 0; bottom: 0; border-top: 0; border-left: 1.5px solid var(--line2); z-index: 0; height: calc(100% - 28px); top: 20px; }
+  .pa.pair.gap::before { border-left-style: dashed; } .pa.pair .cell { position: relative; z-index: 1; } .pa.pair .cell:last-child { margin-left: 26px; }
+  .pa.pair .cell:not(.void):not(.act) { background: linear-gradient(var(--raise),var(--raise)), var(--bg); } .pa.pair .cell.void { background: var(--bg); } .pa.pair .cell.act { background: linear-gradient(var(--amber-bg),var(--amber-bg)), var(--bg); }
+  .pa.head { gap: 0 12px; grid-template-columns: 90px minmax(0,1fr); } .pa.first { grid-template-columns: minmax(0,1fr); gap: 14px; } .pa.first .hole { min-height: 170px; order: -1; }
+  .days { grid-template-columns: minmax(0,1fr); gap: 6px; } .dayc { min-height: 0; display: grid; grid-template-columns: 74px 58px minmax(0,1fr) auto; align-items: center; gap: 8px; padding: 8px 12px; min-height: 48px; } .dayc .left { margin: 0; text-align: right; } .dayc.nil .big { display: none; } .dayc.nil .left { grid-column: 2 / -1; text-align: left; }
+  td.n,th.n { width: 58px; padding-right: 8px; } td.u,th.u { width: 118px; padding-left: 8px; } td .units i { width: 8px; height: 8px; } td .units { gap: 2px; }
+  .mir { grid-template-columns: minmax(0,1fr) 62px minmax(0,1.15fr); gap: 0 8px; min-height: 54px; } .mir .a, .mir .p { flex-wrap: wrap; } .mir .units { gap: 2px; } .mir .w { min-width: 0; }
+  .sofar { display: block; font-size: 12px; line-height: 1.2; } .lrow { min-height: 60px; } .lrow.on { flex-wrap: wrap; padding: 8px 0; } .lrow.on > .mono { flex: 1 0 100%; }
+  .toast { left: 16px; right: 16px; bottom: 82px; justify-content: space-between; }
+}
+</style>
+</head>
+<body>
+<div class="review" role="toolbar" aria-label="Mock review controls, not part of the app"></div>
+<div class="stage"><div class="frame"></div></div>
+<div class="vh" role="status" aria-live="polite" id="live"></div>
+<script>
+"use strict";
+const P = (...d) => d.map(x => `<path d="${x}"/>`).join("");
+const ICON = {
+  search: `<circle cx="11" cy="11" r="6.5"/>` + P("M16 16l4.5 4.5"), home: P("M4 11l8-6.5 8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z", "M9.5 20.5v-6h5v6"),
+  chat: P("M5.5 5h13a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H12l-4.5 3.5V17h-2a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"), check: `<rect x="4" y="4" width="16" height="16" rx="3.5"/>` + P("M8.5 12.5l2.5 2.5 4.5-5"),
+  cal: `<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/>` + P("M3.5 10h17M8 3v4M16 3v4"), list: P("M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"),
+  folder: P("M3.5 7.5a2 2 0 0 1 2-2h3.8l2 2h7.2a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"), progress: P("M4 20h16M7 16.5v-5M12 16.5v-10M17 16.5v-7"),
+  bell: P("M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z", "M10 20.5h4"), gear: P("M4 7h9M17 7h3M4 17h3M11 17h9") + `<circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>`,
+  plus: P("M12 5v14M5 12h14"), left: P("M14.5 6l-6 6 6 6"), down: P("M7 10l5 5 5-5"), check2: P("M5.5 12.5l4 4 9-9"), cloudoff: P("M4 4l16 16M8 7.5A5.5 5.5 0 0 1 17.4 10 4 4 0 0 1 19.6 17M15 18H7.5a4 4 0 0 1-1.2-7.8"),
+  link: P("M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"),
+};
+const ic = (n, sm) => `<svg class="ic${sm ? " sm" : ""}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+
+/* ---- Sample data (BRIEF.md) ---- */
+const LAST = "16:05", NOW = "16:40";
+const PROJ = { eng: ["Orbyn Engineering", "c1"], pl: ["Orbyn Planner", "c2"], en: ["Orbyn Engine", "c3"], per: ["Personal", "c4"] };
+const REPOS = ["orbyn-engineering", "orbyn-planner", "orbyn-engine", "orbyn-designs", "orbyn-notes"];
+const LINKS = { "orbyn-engineering": "eng", "orbyn-planner": "pl", "orbyn-engine": "en" };
+const [E, L, G] = REPOS;
+const TASKS = [
+  { id: "sync", t: "Fix sync retry", proj: "eng", repo: E, ref: "PR 4301", done: true, by: "merge", at: "10:12" },
+  { id: "worktree", t: "Clean up worktree report", proj: "eng", repo: E, ref: "PR 4305", done: true, by: "merge", at: "11:40" },
+  { id: "copy", t: "Trim settings copy", proj: "eng", repo: E, ref: "PR 4308", done: true, by: "merge", at: "14:05" },
+  { id: "crew", t: "Review crew dashboard", proj: "eng", repo: E, ref: "PR 4312", work: "review" },
+  { id: "cards", t: "Today project cards", proj: "pl", repo: L, ref: "PR 251", done: true, by: "merge", at: "15:20" },
+  { id: "snooze", t: "Reminder snooze bug", proj: "pl", repo: L, ref: "Thread", work: "running" },
+  { id: "types", t: "Update contract types", proj: "en", repo: G, due: "18:00" },
+  { id: "acct", t: "Call the accountant", proj: "per", done: true, by: "tick", at: "09:30" },
+  { id: "flaky", t: "Fix flaky pairing test", repo: E, ref: "PR 4310", done: true, by: "merge", extra: true },
+  { id: "tauri", t: "Bump Tauri", repo: L, ref: "PR 253", done: true, by: "merge", extra: true },
+];
+const PAST = [["Wed 23", 7, 6], ["Thu 24", 4, 4], ["Fri 25", 0, 0], ["Sat 26", 3, 2], ["Sun 27", 1, 1], ["Mon 28", 8, 5]];
+
+const OPTS = { A: "Today ledger", B: "By project", C: "Plan against actual" };
+const STATES = { today: "Today", week: "Week", link: "Links", unlinked: "First open", offline: "Offline" };
+const THEMES = { light: "Light", dark: "Dark", dim: "Dim" }, DEVS = { desktop: "Desktop", phone: "Phone" };
+const clone = x => JSON.parse(JSON.stringify(x));
+const S = { opt: "A", state: "today", theme: "light", dev: "desktop" };
+function reset() { Object.assign(S, { sub: "today", filter: "all", tasks: clone(TASKS), links: { ...LINKS }, menu: null, toast: null, tried: false }); }
+reset();
+
+/* ---- Rules ---- */
+const off = () => S.state === "offline";
+const view = () => off() ? S.sub : S.state;
+const go = v => { if (off()) S.sub = v; else S.state = v; S.menu = null; };
+const tracked = t => !t.repo || S.links[t.repo] === t.proj;
+const plan = f => S.tasks.filter(t => !t.extra && (f === "all" || t.proj === f));
+const extraProj = t => S.links[t.repo] || null;
+const extras = f => S.tasks.filter(t => t.extra && (f === "all" || extraProj(t) === f));
+const count = l => { const d = l.filter(t => t.done).length; return { p: l.length, d, l: l.length - d }; };
+const week = () => { const c = count(plan("all")); return [...PAST, ["Today", c.p, c.d]].map(([day, p, d]) => ({ day, p, d, l: p - d, now: day === "Today" })); };
+/* What is known about a task: text, whether the person must act, and which kind of row it is. */
+function status(t) {
+  if (t.done) return { s: (t.by === "tick" ? "Ticked" : "Merged") + (t.at ? " " + t.at : ""), k: "done" };
+  if (!tracked(t)) return { s: "Repository not linked", k: "none" };
+  if (t.work === "review") return off() ? { s: `In review at ${LAST}`, k: "going" } : { s: "Waiting for your review", k: "going", act: true };
+  if (t.work === "running") return { s: off() ? `Running at ${LAST}` : "In progress", k: "going" };
+  return { s: "Not started" + (off() ? ` at ${LAST}` : "") + (t.due ? `, due ${t.due}` : ""), k: "none" };
+}
+
+/* ---- Pieces ---- */
+const sw = p => p ? `<span class="sw" style="background:var(--${PROJ[p][1]})"></span>` : "";
+const name = p => p ? PROJ[p][0] : "No project";
+const units = (d, l, big) => `<span class="units${big ? " big" : ""}" aria-hidden="true">${'<i class="d"></i>'.repeat(d)}${"<i></i>".repeat(l)}</span>`;
+const box = t => `<input type="checkbox" class="check" data-k="tick-${t.id}" data-do="tick" data-v="${t.id}" aria-label="${t.t}${t.by === "merge" && t.done ? ", done when its pull request merged" : ""}" ${t.done ? "checked" : ""} ${t.done && t.by === "merge" ? "disabled" : ""}>`;
+const addBtn = t => `<button class="ghost" data-k="add-${t.id}" data-do="add" data-v="${t.id}" aria-label="Add ${t.t} to today's plan">${ic("plus", 1)}Add to plan</button>`;
+const added = t => t.added ? ` <span class="t3">added ${t.added}</span>` : "";
+const sect = (h, n) => `<h2 class="bh">${h}<span>${n}</span></h2>`;
+const order = l => [...l].sort((a, b) => !!status(b).act - !!status(a).act);
+
+function nums(c, wk) {
+  const k = off() ? ` as of ${LAST}` : "";
+  return `<div class="nums"><div><b>${c.p}</b><span>Planned</span></div><div><b class="known">${c.d}</b><span>Done${k}</span></div><div><b class="known">${c.l}</b><span>Left${k}</span></div></div>${wk ? "" : units(c.d, c.l, 1)}`;
+}
+function sum(c, x) {
+  return `<p class="sum"><span><b>${c.p}</b> planned</span><span><b>${c.d}</b> done</span><span><b>${c.l}</b> left</span>${x ? `<span><b>${x}</b> not planned</span>` : ""}${off() ? `<em>Last known ${LAST}</em>` : ""}</p>`;
+}
+
+/* ---- Today ---- */
+const TODAY = {
+  A(p, x) {
+    const row = t => { const s = status(t); return `<li class="row${t.done ? " done" : ""}">${box(t)}<span class="what">${t.t}${added(t)}</span><span class="who">${sw(t.proj)}${name(t.proj)}</span><span class="ref mono">${t.ref || ""}</span><span class="st${s.act ? " amber" : ""}">${s.s}</span></li>`; };
+    const left = order(p.filter(t => !t.done)), done = p.filter(t => t.done);
+    return nums(count(p)) + sect("Left", left.length) + (left.length ? `<ul>${left.map(row).join("")}</ul>` : `<p class="none">Nothing left</p>`)
+      + (done.length ? sect("Done", done.length) + `<ul>${done.map(row).join("")}</ul>` : "")
+      + (x.length ? sect("Finished, not planned", x.length) + `<ul>${x.map(t => `<li class="row un"><span class="dot"></span><span class="what">${t.t}</span><span class="who">${extraProj(t) ? sw(extraProj(t)) + name(extraProj(t)) : t.repo}</span><span class="ref mono">${t.ref}</span><span class="st">${addBtn(t)}</span></li>`).join("")}</ul>` : "");
+  },
+  B(p, x) {
+    const keys = [...Object.keys(PROJ), null].filter(k => p.some(t => (t.proj || null) === k) || x.some(t => extraProj(t) === k));
+    return sum(count(p), x.length) + `<div class="blocks">` + keys.map(k => {
+      const ts = p.filter(t => (t.proj || null) === k), xs = x.filter(t => extraProj(t) === k), c = count(ts), repos = REPOS.filter(r => k && S.links[r] === k);
+      return `<section class="card"><header><h2>${sw(k)}${k ? name(k) : "No project"}</h2><span class="cnt">${c.p ? `${c.d} of ${c.p}` : ""}</span><span class="repo mono">${repos.join(", ") || (ts.some(t => t.repo) || !k ? "Repository not linked" : "")}</span>${units(c.d, c.l)}</header><ul>`
+        + [...order(ts.filter(t => !t.done)), ...ts.filter(t => t.done)].map(t => { const s = status(t); return `<li class="brow${t.done ? " done" : ""}">${box(t)}<span class="what">${t.t}${added(t)}</span><span class="meta${s.act ? " amber" : ""}">${s.s}${t.ref ? `<span class="mono t3">${t.ref}</span>` : ""}</span></li>`; }).join("") + `</ul>`
+        + (xs.length ? `<h3>Finished, not planned</h3><ul>${xs.map(t => `<li class="brow"><span></span><span class="what">${t.t}<br><span class="mono t3">${t.ref}</span></span>${addBtn(t)}</li>`).join("")}</ul>` : "") + `</section>`;
+    }).join("") + `</div>`;
+  },
+  C(p, x) {
+    const c = count(p), known = off() ? `, last known ${LAST}` : "";
+    const row = t => {
+      const s = status(t), gap = s.k === "none";
+      return `<li class="pa pair${gap ? " gap" : ""}"><div class="cell">${box(t)}<div>${t.t}<small>${sw(t.proj)}${name(t.proj)}${t.added ? `, added ${t.added}` : ""}</small></div></div><div class="cell${gap ? " void" : s.act ? " act" : ""}"><div class="${s.act ? "amber" : ""}">${s.s}</div>${t.ref ? `<span class="mono">${t.ref}</span>` : ""}</div></li>`;
+    };
+    const g = (h, l, f) => l.length ? sect(h, l.length) + `<ul>${l.map(f).join("")}</ul>` : "";
+    const by = k => order(p.filter(t => status(t).k === k));
+    return `<div class="pa head"><div><h2>Plan</h2><p><span><b>${c.p}</b> planned</span></p></div><div><h2>Actual${known}</h2><p><span><b>${c.d}</b> done</span><span><b>${c.l}</b> left</span></p></div></div>`
+      + g("Planned, not touched", by("none"), row) + g("Under way", by("going"), row)
+      + g("Finished, not planned", x, t => `<li class="pa pair gap"><div class="cell void"><div>Not in the plan</div>${addBtn(t)}</div><div class="cell"><div>${t.t}<small>${extraProj(t) ? sw(extraProj(t)) + name(extraProj(t)) : t.repo}, merged</small></div><span class="mono">${t.ref}</span></div></li>`)
+      + g("Done", by("done"), row);
+  },
+};
+
+/* ---- Week ---- */
+const said = d => d.p ? `${d.d} of ${d.p}` : "Nothing planned";
+const WEEK = {
+  A(w, c) {
+    return nums(c, 1) + `<table><caption class="vh">Planned, done and left for each of the last 7 days</caption><thead><tr><th scope="col">Day</th><th scope="col" class="n">Planned</th><th scope="col" class="n">Done</th><th scope="col" class="n">Left</th><td class="u" style="border:0;height:auto"></td></tr></thead><tbody>`
+      + [...w].reverse().map(d => `<tr class="${d.now ? "now" : ""}"><th scope="row">${d.day}${d.now ? ` <span class="t3 sofar">so far</span>` : ""}</th>${d.p ? `<td class="n">${d.p}</td><td class="n">${d.d}</td><td class="n">${d.l}</td><td class="u">${units(d.d, d.l)}</td>` : `<td class="t3" colspan="4" style="text-align:right">Nothing planned</td>`}</tr>`).join("") + `</tbody></table>`;
+  },
+  B(w, c) {
+    return sum(c) + `<ul class="days">` + w.map(d => `<li class="dayc${d.now ? " now" : ""}${d.p ? "" : " nil"}"><span class="day">${d.day}</span><span class="big">${d.p ? `${d.d} <small>of ${d.p}</small>` : ""}</span>${d.p ? units(d.d, d.l) : ""}<span class="left">${d.p ? (d.l ? `${d.l} left` : "All done") + (d.now ? " so far" : "") : "Nothing planned"}</span></li>`).join("") + `</ul>`;
+  },
+  C(w, c) {
+    return sum(c) + `<div class="mir headr" aria-hidden="true"><span class="p">Plan</span><span></span><span class="a">Actual</span></div><ul>` + [...w].reverse().map(d => `<li class="mir${d.now ? " now" : ""}"><span class="p">${d.p ? `<span>${d.p}<span class="vh"> planned,</span></span>${units(0, d.p)}` : `<span class="t3">Nothing planned</span>`}</span><span class="day">${d.day}${d.now ? "<small>so far</small>" : ""}</span><span class="a">${d.p ? `${units(d.d, d.l)}<span><span class="w">${d.d} done</span>${d.l ? `<span class="t3">, ${d.l} left</span>` : ""}</span>` : ""}</span></li>`).join("") + `</ul>`;
+  },
+};
+
+/* ---- Links ---- */
+function menu(key, label, opts, act, html, cls = "ghost") {
+  const open = S.menu === key;
+  return `<span class="pop"><button class="${cls}" data-k="${key}" data-do="menu" data-v="${key}" aria-haspopup="menu" aria-expanded="${open}" aria-label="${label}">${html}${ic("down", 1)}</button>${open ? `<span class="menu" role="menu" aria-label="${label}">${opts.map(o => `<button role="menuitemradio" aria-checked="${!!o.on}" tabindex="-1" data-do="${act}" data-v="${o.v}" data-back="${key}">${o.dot || ""}<span class="${o.mono ? "mono" : ""}">${o.t}</span>${o.on ? ic("check2", 1) : ""}</button>`).join("")}</span>` : ""}</span>`;
+}
+const pickProj = r => { const cur = S.links[r]; return menu("pick-" + r, cur ? `Change project for ${r}, now ${name(cur)}` : `Link ${r} to a project`, Object.keys(PROJ).map(p => ({ v: `${r}|${p}`, t: name(p), dot: sw(p), on: p === cur })), "link", cur ? sw(cur) + name(cur) : "Link to project"); };
+const unlink = r => `<button class="ghost" data-k="un-${r}" data-do="unlink" data-v="${r}" aria-label="Unlink ${r}">Unlink</button>`;
+const LINK = {
+  A(on, offl) {
+    return (on.length ? sect("Linked", on.length) + `<ul>${on.map(r => `<li class="lrow on"><span class="mono">${r}</span>${pickProj(r)}${unlink(r)}</li>`).join("")}</ul>` : "")
+      + (offl.length ? sect("Not linked", offl.length) + `<ul>${offl.map(r => `<li class="lrow"><span class="mono">${r}</span>${pickProj(r)}</li>`).join("")}</ul>` : "");
+  },
+  B(on, offl) {
+    return `<div class="blocks" style="margin-top:12px">` + Object.keys(PROJ).map(p => {
+      const rs = on.filter(r => S.links[r] === p);
+      return `<section class="card linkcard"><header><h2>${sw(p)}${name(p)}</h2></header>${rs.map(r => `<div class="rchip">${pickRepoMove(r)}${unlink(r)}</div>`).join("")}${offl.length ? menu("repo-" + p, `Link a repository to ${name(p)}`, offl.map(r => ({ v: `${r}|${p}`, t: r, mono: 1 })), "link", "Link repository") : ""}</section>`;
+    }).join("") + `</div>` + (offl.length ? sect("Not linked", offl.length) + `<p class="mono t2">${offl.join(", ")}</p>` : "");
+  },
+  C(on, offl) {
+    return `<div class="pa head" style="padding-bottom:6px"><h2>Repository</h2><h2>Planner project</h2></div><ul>` + REPOS.map(r => `<li class="pa pair lnk${S.links[r] ? "" : " gap"}"><div class="cell"><span class="mono">${r}</span></div><div class="cell${S.links[r] ? "" : " void"}">${pickProj(r)}${S.links[r] ? unlink(r) : ""}</div></li>`).join("") + `</ul>`;
+  },
+};
+const pickRepoMove = r => menu("pick-" + r, `Change project for ${r}, now ${name(S.links[r])}`, Object.keys(PROJ).map(p => ({ v: `${r}|${p}`, t: name(p), dot: sw(p), on: p === S.links[r] })), "link", `<span class="mono">${r}</span>`);
+
+/* ---- First open: only what Planner itself knows ---- */
+const connect = `<button class="btn" data-k="connect" data-do="connect">Connect Engineering</button>`;
+const fact = t => t.by === "tick" && t.done ? `Ticked ${t.at}` : t.due ? `Due ${t.due}` : "";
+const FIRST = {
+  A: () => `<div class="empty"><h2>Engineering is not connected</h2>${connect}</div>`,
+  B: () => `<div class="conn"><h2>Engineering is not connected</h2>${connect}</div><div class="blocks">` + Object.keys(PROJ).map(p => { const ts = plan(p); return `<section class="card"><header><h2>${sw(p)}${name(p)}</h2><span class="cnt">${ts.length} planned</span></header><ul>${ts.map(t => `<li class="plain"><span></span><span>${t.t}</span><span class="t3">${fact(t)}</span></li>`).join("")}</ul></section>`; }).join("") + `</div>`,
+  C: () => { const ts = plan("all"); return `<div class="pa first" style="padding-top:10px"><div><h2 class="bh" style="padding-top:0">Plan<span>${ts.length}</span></h2><ul>${ts.map(t => `<li class="plain">${sw(t.proj)}<span>${t.t}</span><span class="t3">${fact(t)}</span></li>`).join("")}</ul></div><div class="hole"><h2>Engineering is not connected</h2>${connect}</div></div>`; },
+};
+
+/* ---- Page ---- */
+const NAV = [["home", "Today"], ["chat", "Assistant"], ["check", "Tasks"], ["cal", "Calendar"], ["list", "Lists"], ["folder", "Projects"], ["progress", "Progress"], ["bell", "Notifications"], ["gear", "Settings"]];
+function page() {
+  const v = view();
+  const bar = off() ? `<div class="off">${ic("cloudoff")}<span>${S.tried ? "Engineering is still closed." : "Engineering is closed."} Last known ${LAST}.</span><button class="ghost" data-k="retry" data-do="retry">Try again</button></div>` : "";
+  if (v === "link") {
+    const on = REPOS.filter(r => S.links[r]), offl = REPOS.filter(r => !S.links[r]);
+    return `<div class="ph"><button class="ghost icon" data-k="back" data-do="go" data-v="today" aria-label="Back to Progress">${ic("left")}</button><h1 tabindex="-1">Linked projects</h1></div>${bar}<div class="pad"><p class="why">A merged pull request ticks its planned task. Other work shows as not planned.</p>${LINK[S.opt](on, offl)}</div>`;
+  }
+  if (v === "unlinked") return `<div class="ph"><h1 tabindex="-1">Progress</h1><span class="sub">Tuesday 29 December</span></div><div class="pad">${FIRST[S.opt]()}</div>`;
+  const head = `<div class="ph"><h1 tabindex="-1">Progress</h1><span class="sub">${v === "week" ? "Last 7 days, all projects" : "Tuesday 29 December"}${off() ? "" : `, updated ${NOW}`}</span><div class="acts"><div class="seg" role="group" aria-label="Period">${["today", "week"].map(k => `<button data-k="v-${k}" data-do="go" data-v="${k}" aria-pressed="${v === k}">${STATES[k]}</button>`).join("")}</div><button class="ghost" data-k="links" data-do="go" data-v="link">${ic("link", 1)}Links</button></div></div>${bar}`;
+  if (v === "week") { const w = week(), c = w.reduce((a, d) => ({ p: a.p + d.p, d: a.d + d.d, l: a.l + d.l }), { p: 0, d: 0, l: 0 }); return `${head}<div class="pad">${WEEK[S.opt](w, c)}</div>`; }
+  const pills = `<div class="pills" role="group" aria-label="Filter by project">${["all", ...Object.keys(PROJ)].map(k => `<button class="pill" data-k="f-${k}" data-do="filter" data-v="${k}" aria-pressed="${S.filter === k}">${k === "all" ? "All" : sw(k) + name(k)}</button>`).join("")}</div>`;
+  return `${head}${pills}<div class="pad">${TODAY[S.opt](plan(S.filter), extras(S.filter))}</div>`;
+}
+const frame = document.querySelector(".frame"), review = document.querySelector(".review"), live = document.getElementById("live");
+let shown = "";
+function render(focus) {
+  const grp = (key, map, label, f = (k, t) => t, cls = "") => `<div class="g ${cls}" role="group" aria-label="${label}">${Object.entries(map).map(([k, t]) => `<button data-set="${key}" data-v="${k}" aria-pressed="${S[key] === k}">${f(k, t)}</button>`).join("")}</div>`;
+  const had = document.activeElement, rk = had && review.contains(had) ? [had.dataset.set, had.dataset.v] : null, fk = focus || (had && frame.contains(had) ? had.dataset.k : null);
+  review.innerHTML = grp("opt", OPTS, "Layout", (k, t) => `${k}<span class="long"> ${t}</span>`) + grp("state", STATES, "State") + grp("theme", THEMES, "Theme") + grp("dev", DEVS, "Device", undefined, "dev") + `<div class="g end"><button data-set="reset" data-v="1">Reset data</button></div>`;
+  if (rk) review.querySelector(`[data-set="${rk[0]}"][data-v="${rk[1]}"]`)?.focus();
+  frame.dataset.theme = S.theme; frame.dataset.dev = S.dev;
+  const here = [S.opt, S.state, S.sub, S.dev].join(), top = here === shown ? frame.querySelector(".sheet")?.scrollTop || 0 : 0; shown = here;
+  frame.innerHTML = `<div class="app"><aside class="side" aria-label="Sidebar"><div class="search">${ic("search")}Search<kbd>Ctrl K</kbd></div>${NAV.map(([i, t]) => `<div class="nav${t === "Progress" ? " on" : ""}${t === "Settings" ? " bottom" : ""}"${t === "Progress" ? ' aria-current="page"' : ""}>${ic(i)}${t}</div>`).join("")}</aside><main class="sheet${off() ? " last" : ""}">${page()}</main><div class="tabbar">${[NAV[0], NAV[1], NAV[2], NAV[6], ["search", "Search"]].map(([i, t]) => `<div class="tab${t === "Progress" ? " on" : ""}">${ic(i)}${t}</div>`).join("")}</div></div>${S.toast ? `<div class="toast"><span>${S.toast.text}</span>${S.toast.undo ? `<button class="ghost" data-k="undo" data-do="undo">Undo</button>` : ""}</div>` : ""}`;
+  frame.querySelector(".sheet").scrollTop = top;
+  const m = frame.querySelector(".menu");
+  if (m) {
+    const f = frame.getBoundingClientRect(), r = m.getBoundingClientRect(), over = r.right - (f.right - 12); if (over > 0) m.style.left = -over + "px";
+    if (r.bottom > f.bottom - 12) { m.style.top = "auto"; m.style.bottom = "calc(100% + 4px)"; }
+    (m.querySelector('[aria-checked="true"]') || m.querySelector("button")).focus();
+  } else if (fk) (frame.querySelector(`[data-k="${fk}"]:not(:disabled)`) || frame.querySelector("h1")).focus({ preventScroll: true });
+  const hash = `#${S.opt}/${S.state}/${S.theme}/${S.dev}`; if (location.hash !== hash) history.replaceState(null, "", hash);
+}
+
+let timer;
+function say(text, undo) { S.toast = { text, undo }; live.textContent = text; clearTimeout(timer); const end = () => { if (frame.querySelector(".toast")?.contains(document.activeElement)) { timer = setTimeout(end, 2000); return; } S.toast = null; frame.querySelector(".toast")?.remove(); }; timer = setTimeout(end, 6000); }
+const snap = () => { const t = clone(S.tasks), l = { ...S.links }; return () => { S.tasks = t; S.links = l; }; };
+const DO = {
+  go(v) { go(v); return "h"; },
+  filter(v) { S.filter = v; const c = count(plan(v)); live.textContent = `${c.p} planned, ${c.d} done, ${c.l} left`; },
+  tick(id) { const t = S.tasks.find(x => x.id === id); t.done = !t.done; if (t.done) { t.by = "tick"; t.at = NOW; } const c = count(plan(S.filter)); live.textContent = `${c.d} done, ${c.l} left`; },
+  add(id) { const u = snap(), t = S.tasks.find(x => x.id === id); t.proj = extraProj(t); t.extra = false; t.added = NOW; const c = count(plan("all")); say(`Added. ${c.p} planned, ${c.d} done, ${c.l} left`, u); return "undo"; },
+  menu(k) { S.menu = S.menu === k ? null : k; },
+  link(v) { const [r, p] = v.split("|"), was = S.links[r]; S.menu = null; if (was !== p) { const u = snap(); S.links[r] = p; say(`${r} linked to ${name(p)}`, u); } return "pick-" + r; },
+  unlink(r) { const u = snap(); delete S.links[r]; say(`${r} unlinked`, u); return S.opt === "B" ? "undo" : "pick-" + r; },
+  undo() { S.toast.undo(); S.toast = null; live.textContent = "Undone"; return "h"; },
+  connect() { S.links = { ...LINKS }; S.state = "link"; say("Connected. 3 projects linked by name"); return "h"; },
+  retry() { S.tried = true; live.textContent = "Engineering is still closed"; },
+};
+function closeMenu() { const k = S.menu; S.menu = null; render(k); }
+frame.addEventListener("click", e => {
+  const b = e.target.closest("[data-do]");
+  if (!b) { if (S.menu && !e.target.closest(".menu")) closeMenu(); return; }
+  if (S.menu && b.dataset.do !== "menu" && b.dataset.do !== "link") S.menu = null;
+  render(DO[b.dataset.do](b.dataset.v) || b.dataset.k);
+});
+frame.addEventListener("keydown", e => {
+  if (!S.menu) return;
+  if (e.key === "Escape" || e.key === "Tab") { e.preventDefault(); closeMenu(); return; }
+  const items = [...frame.querySelectorAll(".menu button")], at = items.indexOf(document.activeElement), n = items.length;
+  const to = { ArrowDown: (at + 1) % n, ArrowUp: (at - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+  if (to !== undefined && n) { e.preventDefault(); items[to].focus(); }
+});
+review.addEventListener("click", e => {
+  const b = e.target.closest("[data-set]"); if (!b) return;
+  if (b.dataset.set === "reset") reset(); else { S[b.dataset.set] = b.dataset.v; S.menu = null; if (b.dataset.set === "state") { S.sub = "today"; S.toast = null; S.tried = false; } }
+  render();
+});
+function fromHash() {
+  const [o, s, t, d] = location.hash.slice(1).split("/");
+  if (o in OPTS) S.opt = o; if (s in STATES) S.state = s; if (t in THEMES) S.theme = t; if (d in DEVS) S.dev = d;
+}
+addEventListener("hashchange", () => { fromHash(); S.menu = null; S.toast = null; S.sub = "today"; render(); });
+fromHash(); render();
+</script>
+</body>
+</html>
