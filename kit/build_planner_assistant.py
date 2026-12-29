@@ -396,7 +396,7 @@ def styles():
 .ap input:checked:disabled{appearance:none;background:var(--t2);border-radius:var(--r-3);display:grid;place-items:center}
 .ap input:checked:disabled:after{content:"✓";color:var(--main);font-size:var(--fs-12);line-height:1}
 .ap-compact .ap-content{padding-block:var(--sp-8)}
-.ap .ap-wait{color:var(--amber)}
+.ap .ap-wait{color:var(--amber-text)}
 .ap .ap-failure{color:var(--red);background:var(--red-bg);padding:var(--sp-10);margin:var(--sp-8) 0;border-radius:var(--r-8)}
 .ap-failure button{color:var(--t1);background:var(--main)}
 .ap-tools{flex-wrap:wrap}
@@ -405,7 +405,7 @@ def styles():
 .ap-marks{display:flex;gap:var(--sp-4);margin-bottom:var(--sp-12)}
 .ap-marks i{flex:1;height:var(--sp-6);border-radius:var(--r-3);background:var(--sel)}
 .ap-marks .ap-filled,.ap-caret{background:var(--t1)}
-.ap table{width:100%;border-collapse:collapse;text-align:right;font:inherit}
+.ap table{width:100%;border-collapse:collapse;text-align:right;font:inherit;color:inherit}
 .ap :is(td,th){border-bottom:var(--line-ap);height:var(--sp-44);font-weight:400}
 .ap :is(th,td):first-child{text-align:left}
 .ap :is(th,td[colspan]){color:var(--t2)}
