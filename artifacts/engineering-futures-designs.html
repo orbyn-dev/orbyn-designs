@@ -862,13 +862,14 @@ main.cx-main>section>p{margin:0 0 14px;line-height:1.5;max-width:980px;font-size
 
 <section id="crew-futures-upgrade-states">
   <h2>Futures · Upgrade rehearsal states</h2>
-  <p>#6020 · Loading, active cancellation, PausedUncertainEffect crash retention, empty, and blocked error states.</p>
+  <p>#6020 · Loading, stopped waiting, confirmed cancellation, PausedUncertainEffect crash retention, empty, and blocked error states.</p>
   <div class="stage"><div class="app" data-th="light">
     <div class="title"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="wide">Atlas · Upgrade rehearsal states</span></div>
     <div class="body"><div class="workarea"><div class="scroll"><div class="fluid-wrap">
       <div class="ef-states-grid">
-        <div class="cng-card" aria-busy="true"><div class="cng-line"><h3 class="cng-title">Loading</h3><span class="cx-pill preview">aria-busy="true"</span></div><div class="cx-skel"></div><div class="cng-actions"><button type="button" class="cng-btn" disabled>Start</button><button type="button" class="cng-btn" disabled>Record decision</button></div></div>
-        <div class="cng-card"><div class="cng-line"><h3 class="cng-title">Active cancellation</h3><span class="cx-pill preview">Cancelled</span></div><p class="cng-body">Stopped before return to vB — not a verdict.</p></div>
+        <div class="cng-card" aria-busy="true"><div class="cng-line"><h3 class="cng-title">Loading</h3><span class="cx-pill preview">aria-busy="true"</span></div><div class="cx-skel"></div><div class="cng-actions"><button type="button" class="cng-btn" disabled>Start</button><button type="button" class="cng-btn" disabled>Record decision</button><button type="button" class="cng-btn cng-btn-danger">Stop waiting</button></div></div>
+        <div class="cng-card"><div class="cng-line"><h3 class="cng-title">Stopped waiting</h3></div><p class="cng-body" role="status">Stopped waiting. The rehearsal may still be running.</p></div>
+        <div class="cng-card"><div class="cng-line"><h3 class="cng-title">Server confirmation</h3><span class="cx-pill preview">Cancelled</span></div><p class="cng-body" role="status">Rehearsal cancelled before completion. No verdict is available.</p></div>
         <div class="cng-card cng-card-amber"><div class="cng-line"><h3 class="cng-title">PausedUncertainEffect</h3><span class="cx-pill waiting">Interrupted</span></div><p class="cng-body">Disposable profile retained for inspection.</p><div class="cng-actions"><button type="button" class="cng-btn">Inspect partial log</button><button type="button" class="cng-btn cng-btn-danger">Discard &amp; rerun</button></div></div>
         <div class="cng-card"><div class="cng-line"><h3 class="cng-title">Empty</h3><span class="cx-pill preview">0 runs</span></div><p class="cng-body">No upgrade rehearsals for this revision.</p><div class="cng-actions"><button type="button" class="cng-btn cng-btn-primary">Rehearse upgrade</button></div></div>
         <div class="cng-card cng-card-red" role="alert"><div class="cng-line"><h3 class="cng-title">Error</h3><span class="cx-pill failed">Blocked</span></div><p class="cng-body">Rehearsal blocked — no files modified.</p></div>
@@ -1179,13 +1180,13 @@ main.cx-main>section>p{margin:0 0 14px;line-height:1.5;max-width:980px;font-size
 
 <section id="crew-workspace-time-machine-states">
   <h2>Workspaces · Time machine states</h2>
-  <p>#6023 · Loading, active cancellation, PausedUncertainEffect, stale branch HEAD, empty input, and cleaned-up error states.</p>
+  <p>#6023 · Loading, stopped waiting, PausedUncertainEffect, stale branch HEAD, empty input, and cleaned-up error states.</p>
   <div class="stage"><div class="app" data-th="light">
     <div class="title"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="wide">Atlas · Time machine states</span></div>
     <div class="body"><div class="workarea"><div class="scroll"><div class="fluid-wrap">
       <div class="ef-states-grid">
-        <div class="cng-card" aria-busy="true"><div class="cng-line"><h3 class="cng-title">Loading</h3><span class="cx-pill preview">aria-busy="true"</span></div><div class="cx-skel"></div><div class="cng-actions"><button type="button" class="cng-btn cng-btn-danger">Cancel replay</button></div></div>
-        <div class="cng-card"><div class="cng-line"><h3 class="cng-title">Active cancellation</h3><span class="cx-pill preview">Cancelled</span></div><p class="cng-muted">Completed survivingCapabilities kept; remaining commits Cancelled.</p></div>
+        <div class="cng-card" aria-busy="true"><div class="cng-line"><h3 class="cng-title">Loading</h3><span class="cx-pill preview">aria-busy="true"</span></div><div class="cx-skel"></div><div class="cng-actions"><button type="button" class="cng-btn cng-btn-danger">Stop waiting</button></div></div>
+        <div class="cng-card"><div class="cng-line"><h3 class="cng-title">Stopped waiting</h3></div><p class="cng-body" role="status">Stopped waiting. The replay may still be running.</p></div>
         <div class="cng-card cng-card-amber"><div class="cng-line"><h3 class="cng-title">PausedUncertainEffect</h3><span class="cx-pill waiting">Paused after restart</span></div><p class="cng-body">Source branch untouched.</p><div class="cng-actions"><button type="button" class="cng-btn cng-btn-primary">Resume replay</button><button type="button" class="cng-btn cng-btn-danger">Tear down</button></div></div>
         <div class="cng-card cng-card-amber"><div class="cng-line"><h3 class="cng-title">Stale evidence</h3><span class="cx-pill waiting">Source branch advanced</span></div><p class="cng-muted">Replay reflects a41c9e2.</p><div class="cng-actions"><button type="button" class="cng-btn">Rerun on current HEAD</button></div></div>
         <div class="cng-card"><div class="cng-line"><h3 class="cng-title">Empty</h3><span class="cx-pill preview">Idle</span></div><p class="cng-body">No regression replay active.</p><div class="cng-actions"><button type="button" class="cng-btn cng-btn-primary">Start bounded replay</button></div></div>
