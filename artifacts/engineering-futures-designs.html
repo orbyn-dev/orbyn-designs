@@ -1,0 +1,1386 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="artifact-version" content="v1">
+<title>Engineering · Futures &amp; Autonomous Maintenance</title>
+<style>
+*{box-sizing:border-box}
+:root{font:14px Geist,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f2f2f3;color:#242424;--outer:#f2f2f3;--outline:#0001;--hover:#0001}
+:root[data-theme=dark],:root[data-theme=dim]{background:#19191b;color:#f9f9fa;--outer:#19191b;--outline:#fff2;--hover:#fff1;color-scheme:dark}
+body{margin:0}
+button,input,select,textarea{font:inherit;color:inherit;background:transparent;border:0}
+a{color:inherit;text-decoration:none}
+:where(a,button,summary,select):hover{background:var(--hover);cursor:pointer}
+:focus-visible,.ef-focus-ring{outline:2px solid #4285ef;outline-offset:2px}
+
+/* Gallery chrome */
+.gallery{display:flex;align-items:center;gap:12px;padding:10px 18px;border-bottom:1px solid var(--outline);min-height:56px;flex-wrap:wrap;position:sticky;top:0;z-index:10;background:var(--outer)}
+.gallery select,.gallery button{background:var(--hover);padding:6px 9px;border-radius:7px}
+.gallery #frame{display:none;max-width:280px}
+.gallery label{display:flex;align-items:center;gap:5px}
+.grow{flex:1}
+.cx-version{font-size:12px;font-weight:600;padding:2px 7px;border:1px solid var(--outline);border-radius:999px}
+.cx-date{font-size:12px;opacity:.68}
+.cx-seg{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.cx-seg>span{opacity:.72;font-size:12px}
+.cx-seg>div{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--outline);border-radius:9px}
+.cx-seg button{padding:4px 9px;border-radius:7px;font-size:13px}
+.cx-seg button[aria-pressed=true]{background:var(--hover);font-weight:600}
+.cx-reduce-toggle{display:flex;align-items:center;gap:5px;font-size:13px}
+
+.toc{position:fixed;top:58px;bottom:0;width:220px;padding:8px 10px 42px;overflow:auto;font-size:12.5px}
+.toc a{display:block;padding:5px 9px;border-radius:7px;line-height:1.35}
+.toc a[aria-current=true]{background:var(--hover);font-weight:600}
+.toc b{display:block;font-size:11.5px;margin:14px 9px 5px;opacity:.68}
+main.cx-main{margin-left:220px;padding:0 24px 36px}
+main.cx-main>section{max-width:1440px;margin:0 auto;scroll-margin-top:70px}
+main.cx-main>.group-h{font-size:12px;letter-spacing:.04em;text-transform:uppercase;font-weight:600;opacity:.6;margin:30px auto 4px;max-width:1440px}
+main.cx-main>section>h2{font-size:18px;letter-spacing:-.3px;margin:20px 0 6px}
+main.cx-main>section>p{margin:0 0 14px;line-height:1.5;max-width:980px;font-size:13.5px;opacity:.86}
+.cx-intro{max-width:980px;line-height:1.6;margin:18px 0 10px;font-size:14px;opacity:.9}
+.stage{width:100%}
+
+/* Theme tokens */
+.app[data-th="light"]{
+  --reading:760px;--sidebar:224px;
+  --side:#f9f9fa;--main:#ffffff;--ink:rgba(0,0,0,0.90);--sub:rgba(0,0,0,0.68);
+  --sel:rgba(0,0,0,0.06);--line:rgba(0,0,0,0.065);--border:rgba(0,0,0,0.08);
+  --raise:rgba(0,0,0,0.032);--button:#111111;--button-ink:#ffffff;
+  --composer:0 6px 20px rgba(0,0,0,0.05),0 1px 2px rgba(0,0,0,0.03);
+  --blue:#1d4ed8;--wait:#8f5004;--bad:#c22020;--good:#046c4e;
+  --addition:rgba(16,185,129,0.10);--removal:rgba(239,68,68,0.09);
+  --cx-working-bg:rgba(37,99,235,0.09);--cx-working-text:#1d4ed8;
+  --cx-done-bg:rgba(16,185,129,0.10);--cx-done-text:#046c4e;
+  --cx-waiting-bg:rgba(245,158,11,0.12);--cx-waiting-text:#8f5004;
+  --cx-failed-bg:rgba(239,68,68,0.09);--cx-failed-text:#c22020;
+  --cx-preview-bg:rgba(0,0,0,0.055);--cx-preview-text:rgba(0,0,0,0.68);
+  --chief:#f59e0b;--builder:#2563eb;--reviewer:#059669;--researcher:#7c3aed;
+  color-scheme:light;
+}
+.app[data-th="dark"]{
+  --reading:760px;--sidebar:224px;
+  --side:#000000;--main:#0a0a0a;--ink:rgba(255,255,255,0.94);--sub:rgba(255,255,255,0.72);
+  --sel:rgba(255,255,255,0.085);--line:rgba(255,255,255,0.075);--border:rgba(255,255,255,0.10);
+  --raise:rgba(255,255,255,0.05);--button:#ffffff;--button-ink:#000000;
+  --composer:0 10px 28px rgba(0,0,0,0.55),0 0 0 1px rgba(255,255,255,0.08);
+  --blue:#60a5fa;--wait:#fbbf24;--bad:#f87171;--good:#34d399;
+  --addition:rgba(16,185,129,0.14);--removal:rgba(239,68,68,0.15);
+  --cx-working-bg:rgba(59,130,246,0.15);--cx-working-text:#60a5fa;
+  --cx-done-bg:rgba(16,185,129,0.14);--cx-done-text:#34d399;
+  --cx-waiting-bg:rgba(245,158,11,0.15);--cx-waiting-text:#fbbf24;
+  --cx-failed-bg:rgba(239,68,68,0.15);--cx-failed-text:#f87171;
+  --cx-preview-bg:rgba(255,255,255,0.08);--cx-preview-text:rgba(255,255,255,0.74);
+  --chief:#fbbf24;--builder:#3b82f6;--reviewer:#10b981;--researcher:#8b5cf6;
+  color-scheme:dark;
+}
+.app[data-th="dim"]{
+  --reading:760px;--sidebar:224px;
+  --side:#101010;--main:#161616;--ink:rgba(255,255,255,0.92);--sub:rgba(255,255,255,0.76);
+  --sel:rgba(255,255,255,0.09);--line:rgba(255,255,255,0.08);--border:rgba(255,255,255,0.11);
+  --raise:rgba(255,255,255,0.05);--button:#f2f2f2;--button-ink:#101010;
+  --composer:0 8px 24px rgba(0,0,0,0.40),0 0 0 1px rgba(255,255,255,0.08);
+  --blue:#93c5fd;--wait:#fcd34d;--bad:#fca5a5;--good:#6ee7b7;
+  --addition:rgba(52,211,153,0.14);--removal:rgba(248,113,113,0.15);
+  --cx-working-bg:rgba(96,165,250,0.15);--cx-working-text:#93c5fd;
+  --cx-done-bg:rgba(52,211,153,0.14);--cx-done-text:#6ee7b7;
+  --cx-waiting-bg:rgba(251,191,36,0.15);--cx-waiting-text:#fcd34d;
+  --cx-failed-bg:rgba(248,113,113,0.15);--cx-failed-text:#fca5a5;
+  --cx-preview-bg:rgba(255,255,255,0.085);--cx-preview-text:rgba(255,255,255,0.76);
+  --chief:#fbbf24;--builder:#60a5fa;--reviewer:#34d399;--researcher:#a78bfa;
+  color-scheme:dark;
+}
+
+/* App shell (Pass 644 + House Rules) */
+.app{container-type:inline-size;width:100%;background:var(--main);color:var(--ink);font:13px/1.45 Geist,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;border-radius:14px;box-shadow:0 0 0 1px var(--line),0 14px 38px #0000000d;overflow:hidden;position:relative}
+.app.narrow{width:390px;max-width:100%;margin-inline:auto}
+.app.narrow-settings{width:420px;max-width:100%;margin-inline:auto}
+.app svg{flex:none;display:block}
+.app .ico{width:16px;height:16px;stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.app .title{display:flex;align-items:center;gap:8px;padding:0 14px;height:44px;border-bottom:1px solid var(--line);font-size:13px;background:var(--side)}
+.lights{display:flex;gap:7px;margin-right:8px;flex:none}
+.lights i{background:#ff5f57;width:12px;height:12px;border-radius:50%;display:block}
+.lights i+i{background:#febc2e}
+.lights i:last-child{background:#28c840}
+.app .title button,.app .title a{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:7px;font-size:13px;font-weight:500;min-height:28px;white-space:nowrap}
+.app .title .tabs{display:flex;align-items:center;gap:2px;margin-left:auto}
+.app .title .active{background:var(--sel);font-weight:600}
+.app [data-drawer]{display:none}
+.app .body{display:flex;position:relative;height:auto;min-height:540px}
+
+/* Left sidebar (House Rules: 224px, Quick jump 32px, 28px rows, pinned Settings footer) */
+.body>aside{background:var(--side);width:var(--sidebar);padding:10px;display:flex;flex-flow:column;gap:2px;flex:none;border-right:1px solid var(--line);min-width:0}
+.body>aside .quick-jump{height:32px;min-height:32px;border:0;border-radius:9px;background:var(--raise);padding:0 10px;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub);margin-bottom:4px}
+.body>aside .quick-jump kbd{margin-left:auto;font:11.5px "JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-ligatures:none;color:var(--sub)}
+.body>aside a,.body>aside button,.body>aside summary{display:flex;align-items:center;gap:8px;min-height:28px;padding:4px 8px;border-radius:6px;font-size:13px;font-weight:500;text-align:left;overflow-wrap:anywhere}
+.body>aside a:hover,.body>aside button:hover,.body>aside summary:hover{background:var(--sel)}
+.body>aside .active{background:var(--sel);font-weight:600}
+.body>aside .nested{padding-left:26px}
+.body>aside .over{color:var(--sub);font-size:11.5px;font-weight:600;margin:12px 8px 4px;display:flex;align-items:center;justify-content:space-between}
+.body>aside .rail-meta{margin-left:auto;color:var(--sub);font-size:11.5px;font-variant-numeric:tabular-nums}
+.body>aside .dot{width:7px;height:7px;border-radius:50%;flex:none;margin-left:auto;background:var(--ink)}
+.body>aside .dot.wait{background:var(--wait)}
+.body>aside .dot.bad{background:var(--bad)}
+.body>aside .rail-footer{margin-top:auto;padding-top:8px;border-top:1px solid var(--line);display:grid;gap:2px}
+.app summary::-webkit-details-marker{display:none}
+
+/* Workarea & fluid layout */
+.app .workarea{display:flex;flex-flow:column;min-width:0;flex:1}
+.app .team-bar{display:flex;align-items:center;gap:8px;padding:0 18px;height:44px;border-bottom:1px solid var(--line);font-size:13px;min-width:0;flex-wrap:nowrap}
+.app .team-bar .sub,.app .sub{color:var(--sub);font-size:12px}
+.app .team-bar .sep{color:var(--sub)}
+.app .team-bar strong{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app .team-bar .grow{flex:1;min-width:8px}
+.app .team-bar-actions{display:flex;align-items:center;gap:6px;flex:none}
+.app .scroll{flex:1;min-width:0;overflow:visible}
+.app .fluid-wrap{width:100%;max-width:none;padding:20px 28px 28px;display:grid;gap:14px;min-width:0}
+.app .fluid-head{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.app .fluid-head h1{font-size:20px;font-weight:600;letter-spacing:-.025em;margin:0;line-height:1.25}
+.app .fluid-sub{color:var(--sub);font-size:12.5px;margin:3px 0 0}
+.app :is(code,pre,.mono,.cng-mono){font:12px/1.6 "JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-ligatures:none}
+.app code{padding:1px 5px;background:var(--raise);border-radius:4px}
+.app .wait{color:var(--wait)}.app .bad{color:var(--bad)}.app .good{color:var(--good)}.app .blue{color:var(--blue)}
+
+/* Shared cards, pills, buttons, tables (matching crew-designs & counterexamples-designs) */
+.app .cng-section{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0;color:var(--sub);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.app .cng-card{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;padding:12px 15px;border-radius:14px;background:var(--side);border:1px solid var(--border);min-width:0}
+.app .cng-card-main{background:var(--main)}
+.app .cng-card-amber{border-color:var(--wait)}
+.app .cng-card-red{border-color:var(--bad)}
+.app .cng-card-good{border-color:var(--good)}
+.app .cng-line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;min-width:0}
+.app .cng-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}
+.app .cng-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0}
+.app .cng-title{margin:0;font-size:14.5px;font-weight:600;letter-spacing:-.01em;line-height:1.3;color:var(--ink)}
+.app .cng-lead{margin:0;font-size:13px;font-weight:600;line-height:1.35;color:var(--ink)}
+.app .cng-body{margin:0;font-size:13px;line-height:1.5;color:var(--ink)}
+.app .cng-muted{margin:0;font-size:12px;line-height:1.45;color:var(--sub)}
+.app .cng-mono{color:var(--sub);overflow-wrap:anywhere}
+.app .cng-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.app .cng-btn,.app .cx-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:5px 12px;border:1px solid var(--border);border-radius:8px;background:var(--main);color:var(--ink);font-size:12.5px;font-weight:550;line-height:1.35;white-space:nowrap}
+.app .cng-btn:hover,.app .cx-btn:hover{background:var(--sel)}
+.app .cng-btn-primary,.app .cx-btn-primary{background:var(--button);color:var(--button-ink);border-color:var(--button)}
+.app .cng-btn-primary:hover,.app .cx-btn-primary:hover{background:var(--button);opacity:.86}
+.app .cng-btn-danger{color:var(--bad);border-color:var(--bad);background:var(--main)}
+.app .cng-btn-danger:hover{background:var(--removal)}
+.app .cng-btn:disabled,.app .cx-btn:disabled{opacity:.5;cursor:not-allowed}
+.app .cng-btn[aria-pressed=true],.app .cx-btn[aria-pressed=true]{background:var(--sel);font-weight:600}
+
+.app .cx-pill,.app .pill{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;line-height:1.4;white-space:nowrap;background:var(--cx-preview-bg);color:var(--cx-preview-text)}
+.app .cx-pill.done,.app .pill.good{background:var(--cx-done-bg);color:var(--cx-done-text)}
+.app .cx-pill.failed,.app .pill.bad{background:var(--cx-failed-bg);color:var(--cx-failed-text)}
+.app .cx-pill.waiting,.app .pill.wait{background:var(--cx-waiting-bg);color:var(--cx-waiting-text)}
+.app .cx-pill.working,.app .pill.info{background:var(--cx-working-bg);color:var(--cx-working-text)}
+.app .cx-pill.preview,.app .pill.muted{background:var(--cx-preview-bg);color:var(--cx-preview-text)}
+
+.app .cng-list{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:0;padding:0;list-style:none}
+.app .cng-item{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;min-width:0;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:var(--main)}
+.app .cng-item>div{min-width:0;flex:1 1 180px}
+.app .cng-item b{display:block;font-size:13px;font-weight:600;color:var(--ink)}
+.app .cng-item small{display:block;font-size:12px;color:var(--sub);margin-top:1px}
+
+.app .settings-scope{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--side);font-size:12.5px;color:var(--sub)}
+.app .settings-scope .value{padding:3px 8px;border:1px solid var(--line);border-radius:7px;background:var(--main);color:var(--ink);font-size:12px;font-weight:600}
+.app .settings-scope .grow{flex:1}
+
+.app .ef-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.app .ef-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.app .ef-grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+
+/* Surface 1: Maintenance radiogroup + counters + alertdialog */
+.app .ef-radiogroup{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.app .ef-radio{display:grid;gap:3px;align-content:start;padding:9px 10px;border:1px solid var(--border);border-radius:10px;background:var(--main);text-align:left;min-width:0}
+.app .ef-radio[aria-checked=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--sel)}
+.app .ef-radio b{font-size:12.5px;font-weight:600;color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:6px}
+.app .ef-radio small{font-size:11.5px;color:var(--sub);line-height:1.35;white-space:normal}
+.app .ef-field-box{display:grid;gap:3px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--main);min-width:0}
+.app .ef-field-box label{font-size:11.5px;color:var(--sub);font-weight:500}
+.app .ef-field-val{font-size:13px;font-weight:600;color:var(--ink)}
+.app .ef-check-list{display:flex;flex-wrap:wrap;gap:6px}
+.app .ef-check-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border:1px solid var(--line);border-radius:8px;background:var(--main);font-size:12px;color:var(--ink)}
+.app .ef-kpis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.app .ef-kpi{padding:8px 9px;border:1px solid var(--line);border-radius:9px;background:var(--main);min-width:0}
+.app .ef-kpi small{display:block;font-size:11px;color:var(--sub)}
+.app .ef-kpi b{display:block;font-size:14.5px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:2px}
+.app .ef-alertdialog{border:1px solid var(--bad);border-radius:12px;padding:12px 14px;background:var(--main);display:grid;gap:8px;box-shadow:var(--composer)}
+.app .ef-banner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--main);font-size:12.5px}
+.app .ef-banner.warn{border-color:var(--wait);background:var(--cx-waiting-bg)}
+.app .ef-banner.bad{border-color:var(--bad);background:var(--cx-failed-bg)}
+.app .ef-banner.good{border-color:var(--good);background:var(--cx-done-bg)}
+.app .ef-banner b{color:var(--ink);font-weight:600}
+
+/* Surface 2: Counterexamples Immunity */
+.app .cx-card{border:1px solid var(--border);border-radius:14px;padding:14px;background:var(--side);display:grid;gap:10px;min-width:0}
+.app .cx-tabs{display:flex;flex-wrap:wrap;gap:4px}
+.app .cx-tabs button{padding:4px 10px;border-radius:7px;font-size:12.5px;font-weight:500;min-height:28px}
+.app .cx-tabs button[aria-selected=true]{background:var(--sel);font-weight:600}
+.app .cx-panes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.app .cx-pane{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--main);display:grid;gap:7px;min-width:0;align-content:start}
+.app .ef-trace{margin:0;padding-left:18px;display:grid;gap:4px;font-size:12.5px;color:var(--ink)}
+.app .ef-trace li.added{background:var(--addition);padding:2px 6px;border-radius:5px}
+.app .ef-trace li.removed{background:var(--removal);padding:2px 6px;border-radius:5px}
+.app .cx-skel{height:8px;border-radius:99px;background:var(--raise);width:84%}
+.app .cx-skel.short{width:52%}
+.app .cx-saved{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 11px;border:1px solid var(--border);border-radius:10px;background:var(--main);font-size:12.5px}
+
+/* Surface 3: Upgrade Rehearsal Stepper */
+.app .ef-stepper{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.app .ef-step{display:grid;gap:4px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--main);min-width:0;text-align:left;width:100%;align-content:start}
+.app .ef-step[aria-current=step]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.app .ef-step.diverged{border-color:var(--bad);background:var(--removal)}
+.app .ef-step b{font-size:12px;font-weight:600;color:var(--ink)}
+.app .ef-step small{font-size:11.5px;color:var(--sub);line-height:1.35}
+.app .ef-ol{margin:0;padding-left:20px;display:grid;gap:4px;font-size:12.5px;color:var(--ink)}
+
+/* Tables & Conflict Diffs (Surfaces 2, 4, 5, 6) */
+.app .ef-table-scroll{border:1px solid var(--border);border-radius:11px;background:var(--main);overflow-x:auto}
+.app .cng-table{width:100%;border-collapse:collapse;font-size:12.5px;color:var(--ink);text-align:left}
+.app .cng-table th,.app .cng-table td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+.app .cng-table thead th{background:var(--side);color:var(--sub);font-size:11.5px;font-weight:600}
+.app .cng-table tbody tr:last-child th,.app .cng-table tbody tr:last-child td{border-bottom:0}
+.app .cng-table .col-rejected{background:var(--cx-failed-bg)}
+.app .cng-table .cell-fail{background:var(--removal);color:var(--bad);font-weight:600}
+.app .cng-table .cell-pass{color:var(--good);font-weight:600}
+
+/* Surface 4: Epistemic Definition List */
+.app .ef-dl{margin:0;display:grid;gap:6px}
+.app .ef-dl>div{display:grid;grid-template-columns:168px minmax(0,1fr);gap:10px;align-items:start;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--main)}
+.app .ef-dl dt{margin:0}
+.app .ef-dl dd{margin:0;font-size:12.5px;color:var(--ink);overflow-wrap:anywhere}
+
+/* Surface 6: Time machine commit chain + redacted diff hunk */
+.app .ef-commits{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.app .ef-commit{padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--main);display:grid;gap:4px;min-width:0;align-content:start}
+.app .ef-commit.conflict{border-color:var(--bad);background:var(--removal)}
+.app .ef-commit b{font-size:12.5px;font-weight:600;color:var(--ink)}
+.app .ef-commit small{font-size:11.5px;color:var(--sub)}
+.app pre.ef-diff{margin:0;padding:8px 0;border:1px solid var(--border);border-radius:10px;background:var(--main);overflow-x:auto;font-size:12px;line-height:1.65}
+.app pre.ef-diff span{display:block;padding:0 12px;min-width:max-content}
+.app pre.ef-diff em{display:inline-block;width:30px;font-style:normal;color:var(--sub);user-select:none}
+.app pre.ef-diff .added{background:var(--addition)}
+.app pre.ef-diff .removed{background:var(--removal)}
+
+/* States grid inside state showcase frames */
+.app .ef-states-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+
+/* Responsive container queries */
+@container (max-width:860px){
+  .body>aside{display:none}
+  .app.drawer-open .body>aside{display:flex;position:absolute;inset:0 auto 0 0;z-index:5;max-width:82%;box-shadow:16px 0 48px #0004}
+  .app [data-drawer]{display:inline-flex}
+  .app .wide{display:none}
+  .app .fluid-wrap{padding:14px}
+  .app .ef-radiogroup{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .app .ef-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .app .ef-stepper{grid-template-columns:minmax(0,1fr)}
+  .app .ef-commits{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .app .ef-states-grid{grid-template-columns:minmax(0,1fr)}
+}
+@container (max-width:520px){
+  .app .lights{display:none}
+  .app .team-bar{padding:0 10px}
+  .app .fluid-wrap{padding:12px}
+  .app .ef-grid2,.app .ef-grid3,.app .ef-grid4,.app .cx-panes,.app .ef-commits,.app .ef-radiogroup{grid-template-columns:minmax(0,1fr)}
+  .app .ef-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .app .ef-dl>div{grid-template-columns:minmax(0,1fr);gap:4px}
+  .app .cng-actions{flex-direction:column;align-items:stretch}
+  .app .cng-actions .cng-btn,.app .cng-actions .cx-btn{width:100%;min-height:44px}
+  .app .title button,.app .team-bar button,.app .team-bar a,.app .cx-tabs button{min-height:44px}
+}
+@media (max-width:1150px){
+  .toc{display:none}
+  .gallery #frame{display:block}
+  main.cx-main{margin:0;padding:0 12px 24px}
+}
+@media (prefers-reduced-motion:reduce){.app *{animation:none!important;transition:none!important}}
+.still .app *{animation:none!important;transition:none!important}
+</style>
+</head>
+<body>
+<header class="gallery cx-gallery">
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" role="img"><title>Orbyn Engineering</title><circle cx="12" cy="12" r="9.75" fill="none" stroke="currentColor" stroke-width="2.5"/><polyline points="8.2,8.2 11.6,11.6 8.2,15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="13.6" y1="15" x2="16.2" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="18.89" cy="5.11" r="3.3" fill="#3b82f6"/></svg>
+  <b>Engineering · Futures &amp; Maintenance</b>
+  <span class="cx-version">v1 · #6018</span>
+  <span class="cx-date">29 Dec 2026</span>
+  <select id="frame" aria-label="Jump to frame"></select>
+  <span class="grow"></span>
+  <div class="cx-seg"><span>Theme</span><div id="th" role="group" aria-label="Theme"><button type="button" data-v="light" aria-pressed="true">Light</button><button type="button" data-v="dark" aria-pressed="false">Dark</button><button type="button" data-v="dim" aria-pressed="false">Dim</button></div></div>
+  <label class="cx-reduce-toggle"><input id="reduce" type="checkbox"> Reduce motion</label>
+</header>
+
+<nav class="toc" aria-label="Frames">
+  <b>1 · Maintenance (#6038)</b>
+  <a href="#crew-settings-maintenance-policy">Policy &amp; bounds</a>
+  <a href="#crew-settings-maintenance-narrow">Policy · narrow</a>
+  <a href="#crew-return-briefing-maintenance">Return briefing</a>
+  <a href="#inbox-maintenance-escalations">Needs you escalations</a>
+  <a href="#crew-maintenance-paused-uncertain">PausedUncertainEffect</a>
+  <a href="#crew-maintenance-states">States matrix</a>
+  <b>2 · Bug Immunity (#6019)</b>
+  <a href="#cx-immunity-rules">Immunity rules</a>
+  <a href="#cx-immunity-transfer-diff">Transfer evidence diff</a>
+  <a href="#cx-immunity-ledger">Effectiveness ledger</a>
+  <a href="#cx-immunity-narrow">Immunity · narrow</a>
+  <a href="#cx-immunity-states">States matrix</a>
+  <b>3 · Upgrade Simulator (#6020)</b>
+  <a href="#crew-futures-upgrade-timeline">Upgrade timeline</a>
+  <a href="#crew-futures-upgrade-refusal">Downgrade refusal</a>
+  <a href="#crew-futures-upgrade-stale">Stale revision</a>
+  <a href="#crew-futures-upgrade-narrow">Upgrade · narrow</a>
+  <a href="#crew-futures-upgrade-states">States matrix</a>
+  <b>4 · Intent Debugger (#6021)</b>
+  <a href="#crew-decisions-intent-debugger">Intent debugger</a>
+  <a href="#crew-decisions-intent-unknown">Unknown citation</a>
+  <a href="#crew-decisions-intent-narrow">Intent · narrow</a>
+  <a href="#crew-decisions-intent-states">States matrix</a>
+  <b>5 · Complexity (#6022)</b>
+  <a href="#crew-reality-complexity-delta">Complexity delta</a>
+  <a href="#crew-reality-complexity-rejected">Rejected shortcuts</a>
+  <a href="#crew-reality-complexity-narrow">Complexity · narrow</a>
+  <a href="#crew-reality-complexity-states">States matrix</a>
+  <b>6 · Time Machine (#6023)</b>
+  <a href="#crew-workspace-time-machine">Bounded replay</a>
+  <a href="#crew-workspace-time-machine-conflict">Conflict &amp; diff hunk</a>
+  <a href="#crew-workspace-time-machine-narrow">Time machine · narrow</a>
+  <a href="#crew-workspace-time-machine-states">States matrix</a>
+  <b>Accessibility</b>
+  <a href="#ef-keyboard-focus">Keyboard &amp; focus</a>
+</nav>
+
+<main class="cx-main">
+<p class="cx-intro">Embedded Crew surfaces for Autonomous Maintenance (#6038) and the five Engineering Futures (#6019–#6023). Every capability embeds into an existing Crew surface (Settings, Return Briefing, Inbox, Counterexamples, Futures, Decisions, Reality Compare, Workspaces) with Light, Dark, and Dim themes, narrow viewports, keyboard navigation, and all required lifecycle states.</p>
+
+<p class="group-h">1 · Autonomous Maintenance (#6038)</p>
+
+<section id="crew-settings-maintenance-policy">
+  <h2>Crew settings · Autonomous maintenance policy</h2>
+  <p>#6038 · Project Settings policy drawer inside CrewSettingsPage: Off / Observe / Autonomous / Continuous radiogroup, budget/concurrency/quiet-hours bounds, approved runner digest, and destructive Pause &amp; Revoke control.</p>
+  <div class="stage"><div class="app" data-th="light">
+    <div class="title"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><button type="button" data-drawer aria-expanded="false" aria-label="Toggle sidebar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H21V20H3ZM9 4V20"/></svg></button><span class="wide">Atlas</span><div class="tabs"><button type="button">Chat</button><button type="button">Code</button><button type="button" class="active">Crew</button></div></div>
+    <div class="body">
+      <aside>
+        <button type="button" class="quick-jump"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21"/></svg>Quick jump<kbd>⌘K</kbd></button>
+        <a href="#crew-settings-maintenance-policy">New thread</a>
+        <a href="#inbox-maintenance-escalations">Inbox<span class="rail-meta">2</span></a>
+        <a href="#crew-return-briefing-maintenance">Crew<span class="dot"></span></a>
+        <div class="over">Projects<span>1</span></div>
+        <a href="#crew-settings-maintenance-policy">Atlas<span class="rail-meta">1</span></a>
+        <a class="nested active" href="#crew-settings-maintenance-policy">Settings · Maintenance</a>
+        <div class="rail-footer"><a class="active" href="#crew-settings-maintenance-policy">Settings</a></div>
+      </aside>
+      <div class="workarea">
+        <div class="team-bar"><span class="sub">Crew</span><span class="sep">/</span><span class="sub">Atlas</span><span class="sep">/</span><strong>Autonomous maintenance policy</strong><span class="grow"></span><div class="team-bar-actions"><button type="button" class="cng-btn">Back to Crew</button></div></div>
+        <div class="scroll"><div class="fluid-wrap">
+          <div class="settings-scope"><span>Applying settings for</span><span class="value">Atlas</span><span class="pill info">Project override</span><span class="grow"></span><button type="button" class="cng-btn">Reset to global defaults</button></div>
+          <div class="cng-card">
+            <div class="cng-line"><h3 class="cng-title">Execution mode</h3><span class="cx-pill working">Autonomous · isolated verifier required</span></div>
+            <div class="ef-radiogroup" role="radiogroup" aria-label="Maintenance mode" data-ef-radiogroup>
+              <button type="button" class="ef-radio" role="radio" aria-checked="false" tabindex="-1"><b>Off <span class="cx-pill preview">Default</span></b><small>Zero background checks or edits.</small></button>
+              <button type="button" class="ef-radio" role="radio" aria-checked="false" tabindex="-1"><b>Observe <span class="cx-pill working">Read-only</span></b><small>Sandboxed discovery only; zero edits.</small></button>
+              <button type="button" class="ef-radio" role="radio" aria-checked="true" tabindex="0"><b>Autonomous <span class="cx-pill working">Bounded</span></b><small>Reproduce, isolated repair, independent verifier.</small></button>
+              <button type="button" class="ef-radio" role="radio" aria-checked="false" tabindex="-1"><b>Continuous <span class="cx-pill waiting">Charges apply</span></b><small>Scheduled rechecks; confirmation required.</small></button>
+            </div>
+            <div class="ef-grid4">
+              <div class="ef-field-box"><label>Time budget / run</label><span class="ef-field-val cng-mono">1800 s</span></div>
+              <div class="ef-field-box"><label>Daily spend cap</label><span class="ef-field-val cng-mono">$8.00</span></div>
+              <div class="ef-field-box"><label>Max concurrency</label><span class="ef-field-val cng-mono">2 workers</span></div>
+              <div class="ef-field-box"><label>Quiet hours (UTC)</label><span class="ef-field-val cng-mono">22:00 – 07:00</span></div>
+            </div>
+            <div class="ef-grid2">
+              <div class="ef-field-box"><label>Allowed workflows</label><div class="ef-check-list"><span class="ef-check-pill">✓ Counterexamples pilot</span><span class="ef-check-pill">✓ Bug immunity (#6019)</span><span class="ef-check-pill">✓ Complexity (#6022)</span></div></div>
+              <div class="ef-field-box"><label>Allowed paths &amp; tools</label><span class="ef-field-val cng-mono">src/**, tests/** · cargo test, vitest</span></div>
+            </div>
+            <div class="ef-banner">
+              <div><b>Approved runner digest</b> <span class="cng-mono">sha256:9f4c2b18d30a71ae</span></div>
+              <span class="cx-pill done">Verified · local_only write</span>
+            </div>
+            <div class="ef-banner bad">
+              <div><b>Emergency stop</b> <span class="cng-muted">Cancels queued work, stops active workers, retains sanitized evidence.</span></div>
+              <button type="button" class="cng-btn cng-btn-danger" data-ef-open-revoke>Pause &amp; Revoke</button>
+            </div>
+            <div class="ef-alertdialog" role="alertdialog" aria-modal="true" aria-labelledby="revoke-h" hidden data-ef-revoke-dialog>
+              <h3 id="revoke-h" class="cng-title">Pause &amp; Revoke autonomous maintenance?</h3>
+              <p class="cng-body">Cancels 2 queued runs, stops active workers on Atlas, and locks dispatch until a person re-enables maintenance. Sanitized evidence stays intact.</p>
+              <div class="cng-actions"><button type="button" class="cng-btn cng-btn-primary" data-ef-close-revoke>Keep paused</button><button type="button" class="cng-btn cng-btn-danger" data-ef-close-revoke>Confirm revoke</button></div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<section id="crew-settings-maintenance-narrow">
+  <h2>Crew settings · Maintenance policy · narrow (420 px)</h2>
+  <p>#6038 · Narrow CrewSettingsPage layout with auto-collapsed rail, stacked radio cards, and 44 px tap targets.</p>
+  <div class="stage"><div class="app narrow-settings" data-th="light">
+    <div class="title"><button type="button" data-drawer aria-expanded="false" aria-label="Toggle sidebar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H21V20H3ZM9 4V20"/></svg></button><strong>Maintenance policy</strong><div class="tabs"><button type="button" class="active">Crew</button></div></div>
+    <div class="body">
+      <aside>
+        <button type="button" class="quick-jump"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21"/></svg>Quick jump<kbd>⌘K</kbd></button>
+        <a href="#crew-settings-maintenance-policy">Back to Crew</a>
+        <div class="rail-footer"><a class="active" href="#crew-settings-maintenance-narrow">Settings</a></div>
+      </aside>
+      <div class="workarea"><div class="scroll"><div class="fluid-wrap">
+        <div class="settings-scope"><span>Scope</span><span class="value">Atlas</span><span class="pill info">Override</span></div>
+        <div class="cng-card">
+          <h3 class="cng-title">Execution mode</h3>
+          <div class="ef-radiogroup" role="radiogroup" aria-label="Maintenance mode narrow">
+            <button type="button" class="ef-radio" role="radio" aria-checked="false"><b>Off</b><small>Zero background edits.</small></button>
+            <button type="button" class="ef-radio" role="radio" aria-checked="false"><b>Observe</b><small>Sandboxed discovery only.</small></button>
+            <button type="button" class="ef-radio" role="radio" aria-checked="true"><b>Autonomous <span class="cx-pill working">Active</span></b><small>Isolated repair + independent verifier.</small></button>
+            <button type="button" class="ef-radio" role="radio" aria-checked="false"><b>Continuous <span class="cx-pill waiting">Confirm</span></b><small>Scheduled rechecks.</small></button>
+          </div>
+          <div class="ef-field-box"><label>Budgets &amp; quiet hours</label><span class="ef-field-val cng-mono">1800 s · $8.00/d · 2 workers · 22:00–07:00 UTC</span></div>
+          <div class="ef-field-box"><label>Approved runner digest</label><span class="ef-field-val cng-mono">sha256:9f4c2b18d30a71ae</span></div>
+          <div class="cng-actions"><button type="button" class="cng-btn cng-btn-danger">Pause &amp; Revoke</button></div>
+        </div>
+      </div></div></div>
+    </div>
+  </div></div>
+</section>
+
+<section id="crew-return-briefing-maintenance">
+  <h2>Return briefing · Autonomous outcomes ledger</h2>
+  <p>#6038 · Deterministic SQLite-aggregated Autonomous outcomes strip placed directly below Ledger outcomes inside ReturnBriefingCard (0 LLM calls), including stale-revision outcome pill.</p>
+  <div class="stage"><div class="app" data-th="light">
+    <div class="title"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><button type="button" data-drawer aria-expanded="false" aria-label="Toggle sidebar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H21V20H3ZM9 4V20"/></svg></button><span class="wide">Atlas</span><div class="tabs"><button type="button">Chat</button><button type="button">Code</button><button type="button" class="active">Crew</button></div></div>
+    <div class="body">
+      <aside>
+        <button type="button" class="quick-jump"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21"/></svg>Quick jump<kbd>⌘K</kbd></button>
+        <a href="#inbox-maintenance-escalations">Inbox<span class="rail-meta">2</span></a>
+        <a class="active" href="#crew-return-briefing-maintenance">Crew<span class="dot"></span></a>
+        <div class="rail-footer"><a href="#crew-settings-maintenance-policy">Settings</a></div>
+      </aside>
+      <div class="workarea">
+        <div class="team-bar"><span class="sub">Crew</span><span class="sep">/</span><strong>While you were away · Atlas</strong><span class="grow"></span><span class="cng-mono">HEAD a41c9e2</span></div>
+        <div class="scroll"><div class="fluid-wrap">
+          <div class="cng-card">
+            <div class="cng-line"><h3 class="cng-title">Ledger outcomes</h3><span class="cx-pill done">Current head a41c9e2</span></div>
+            <ul class="cng-list">
+              <li class="cng-item"><div><b>Verified outcomes</b><small>3 checks passed on current head</small></div><a class="cng-btn" href="#crew-workspace-time-machine">Evidence</a></li>
+              <li class="cng-item"><div><b>Unresolved escalations</b><small>2 items need a person</small></div><a class="cng-btn" href="#inbox-maintenance-escalations">Review</a></li>
+            </ul>
+          </div>
+          <div class="cng-card">
+            <div class="cng-line"><h3 class="cng-title">Autonomous outcomes</h3><div class="cng-row"><span class="cx-pill preview">SQLite aggregate · 0 LLM calls</span><span class="cx-pill working">Autonomous</span></div></div>
+            <div class="ef-kpis" role="region" aria-label="Autonomous maintenance counters">
+              <div class="ef-kpi"><small>Investigated</small><b>6</b></div>
+              <div class="ef-kpi"><small>Tested</small><b>5</b></div>
+              <div class="ef-kpi"><small>Failed</small><b class="bad">1</b></div>
+              <div class="ef-kpi"><small>Repaired</small><b>2</b></div>
+              <div class="ef-kpi"><small>Verified</small><b class="good">2</b></div>
+              <div class="ef-kpi"><small>Skipped</small><b>3</b></div>
+              <div class="ef-kpi"><small>Spend / cap</small><b>$1.42 / $8</b></div>
+            </div>
+            <ul class="cng-list">
+              <li class="cng-item"><div><b>fix(reviews): ignore stale reply #41</b><small>Owner run-804 · Verifier run-805 · 3/3 repeats clear</small></div><span class="cx-pill done">Independently verified</span></li>
+              <li class="cng-item"><div><b>fix(cache): guard offline token refresh</b><small>Recorded against older revision; excluded from current Verified count</small></div><span class="cx-pill muted">Stale · rev 90b4e12</span></li>
+              <li class="cng-item"><div><b>3 runs skipped during quiet hours / budget cap</b><small>22:00 – 07:00 UTC window respected</small></div><span class="cx-pill preview">Skipped</span></li>
+            </ul>
+          </div>
+        </div></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<section id="inbox-maintenance-escalations">
+  <h2>Inbox · Maintenance escalations grouped by causeKey</h2>
+  <p>#6038 · NeedsYou escalations deduplicated by causeKey: 2-attempt exhaustion and conflicting rules, with expandable repeat details and cross-links to Intent Debugger.</p>
+  <div class="stage"><div class="app" data-th="light">
+    <div class="title"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><button type="button" data-drawer aria-expanded="false" aria-label="Toggle sidebar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H21V20H3ZM9 4V20"/></svg></button><span class="wide">Atlas</span><div class="tabs"><button type="button">Chat</button><button type="button" class="active">Crew</button></div></div>
+    <div class="body">
+      <aside>
+        <button type="button" class="quick-jump"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21"/></svg>Quick jump<kbd>⌘K</kbd></button>
+        <a class="active" href="#inbox-maintenance-escalations">Inbox<span class="rail-meta">2</span></a>
+        <a href="#crew-return-briefing-maintenance">Crew<span class="dot wait"></span></a>
+        <div class="rail-footer"><a href="#crew-settings-maintenance-policy">Settings</a></div>
+      </aside>
+      <div class="workarea">
+        <div class="team-bar"><span class="sub">Work</span><span class="sep">/</span><strong>Inbox · Maintenance escalations</strong><span class="grow"></span><span class="cx-pill waiting">2 grouped causes</span></div>
+        <div class="scroll"><div class="fluid-wrap">
+          <div class="cng-card cng-card-red">
+            <div class="cng-line"><h3 class="cng-title">Repair stopped after 2 attempts</h3><div class="cng-row"><span class="cx-pill failed">AttemptsExhausted</span><span class="cx-pill preview">causeKey: ce-auth-race-41 · ×3</span></div></div>
+            <p class="cng-body">Both repair attempts failed independent verification on minimized counterexample <code>reviews.switch-identity.v1</code>.</p>
+            <details open>
+              <summary class="cng-lead">Attempt trace &amp; repeat receipts (3 grouped)</summary>
+              <ul class="cng-list" style="margin-top:8px">
+                <li class="cng-item"><div><b>Owner run-812 · Verifier run-813</b><small>Attempt 2 · Token refresh cleared state while #42 header stayed mounted</small></div><span class="cng-mono">a41c9e2</span></li>
+                <li class="cng-item"><div><b>Owner run-809 · Verifier run-810</b><small>Attempt 1 · Guard blocked #41 but dropped offline queue</small></div><span class="cng-mono">a41c9e2</span></li>
+              </ul>
+            </details>
+            <div class="cng-actions"><button type="button" class="cng-btn cng-btn-primary">Assign manually</button><button type="button" class="cng-btn">Dismiss</button></div>
+          </div>
+          <div class="cng-card cng-card-amber">
+            <div class="cng-line"><h3 class="cng-title">Conflicting rules or specs</h3><div class="cng-row"><span class="cx-pill waiting">ConflictingRequirements</span><span class="cx-pill preview">causeKey: intent-cache-offline</span></div></div>
+            <p class="cng-body">Rule <code>dec-019</code> (relax cache limit) conflicts with measured offline consumer obligation in <code>sync/offline.ts</code>.</p>
+            <div class="cng-actions"><a class="cng-btn cng-btn-primary" href="#crew-decisions-intent-debugger">Open Intent Debugger</a><a class="cng-btn" href="#crew-futures-upgrade-timeline">Open Futures</a></div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<section id="crew-maintenance-paused-uncertain">
+  <h2>Maintenance · PausedUncertainEffect restart recovery</h2>
+  <p>#6038 · Amber warning pinned when service restarts mid-effect: dispatch locked paused until person reconciles the named receipt.</p>
+  <div class="stage"><div class="app" data-th="light">
+    <div class="title"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><button type="button" data-drawer aria-expanded="false" aria-label="Toggle sidebar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H21V20H3ZM9 4V20"/></svg></button><span class="wide">Atlas</span><div class="tabs"><button type="button">Chat</button><button type="button" class="active">Crew</button></div></div>
+    <div class="body">
+      <aside>
+        <button type="button" class="quick-jump"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21"/></svg>Quick jump<kbd>⌘K</kbd></button>
+        <a class="active" href="#crew-maintenance-paused-uncertain">Inbox<span class="dot wait"></span></a>
+        <a href="#crew-settings-maintenance-policy">Crew settings</a>
+        <div class="rail-footer"><a href="#crew-settings-maintenance-policy">Settings</a></div>
+      </aside>
+      <div class="workarea">
+        <div class="team-bar"><span class="sub">Crew</span><span class="sep">/</span><strong>Restart recovery · Atlas</strong><span class="grow"></span><span class="cx-pill waiting">Dispatch locked paused</span></div>
+        <div class="scroll"><div class="fluid-wrap">
+          <div class="cng-card cng-card-amber" role="status" aria-live="polite">
+            <div class="cng-line"><h3 class="cng-title">Paused — prior effect uncertain after restart</h3><span class="cx-pill waiting">PausedUncertainEffect</span></div>
+            <p class="cng-body">Host restarted while worker was committing branch <code>maint/fix-reviews-41</code>. Dispatch remains locked paused until receipt <span class="cng-mono">rcpt-0194e2</span> is reconciled.</p>
+            <div class="ef-grid3">
+              <div class="ef-field-box"><label>Receipt ID</label><span class="ef-field-val cng-mono">rcpt-0194e2</span></div>
+              <div class="ef-field-box"><label>Disposable worktree</label><span class="ef-field-val cng-mono">wt-maint-812</span></div>
+              <div class="ef-field-box"><label>Policy lock</label><span class="ef-field-val wait">Pause locked on</span></div>
+            </div>
+            <div class="cng-actions"><button type="button" class="cng-btn cng-btn-primary">Confirm effect &amp; resume</button><button type="button" class="cng-btn cng-btn-danger">Discard candidate</button></div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<section id="crew-maintenance-states">
+  <h2>Maintenance · Loading, cancellation, empty &amp; error states</h2>
+  <p>#6038 · Remaining required lifecycle states: loading skeleton (aria-busy), active cancellation, Off/empty ledger, and missing-runner error preserving unsaved edits.</p>
+  <div class="stage"><div class="app" data-th="light">
+    <div class="title"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="wide">Atlas · Maintenance states</span></div>
+    <div class="body"><div class="workarea"><div class="scroll"><div class="fluid-wrap">
+      <div class="ef-states-grid">
+        <div class="cng-card" aria-busy="true">
+          <div class="cng-line"><h3 class="cng-title">Loading</h3><span class="cx-pill preview">aria-busy="true"</span></div>
+          <div class="cx-skel"></div><div class="cx-skel short"></div>
+          <div class="cng-actions"><button type="button" class="cng-btn" disabled>Save policy</button></div>
+        </div>
+        <div class="cng-card">
+          <div class="cng-line"><h3 class="cng-title">Active cancellation</h3><span class="cx-pill waiting">Cancelling active workers…</span></div>
+          <p class="cng-muted">Queued run #815: <b>Cancelled</b> · Sanitized trace remains readable.</p>
+          <div class="cng-actions"><a class="cng-btn" href="#crew-return-briefing-maintenance">Open evidence</a></div>
+        </div>
+        <div class="cng-card">
+          <div class="cng-line"><h3 class="cng-title">Empty (Off)</h3><span class="cx-pill preview">Off</span></div>
+          <p class="cng-body">Maintenance is off for Atlas.</p>
+          <p class="cng-muted">No autonomous runs recorded · Counters: 0.</p>
+        </div>
+        <div class="cng-card cng-card-red" role="alert">
+          <div class="cng-line"><h3 class="cng-title">Error</h3><span class="cx-pill failed">Blocked</span></div>
+          <p class="cng-body">Missing verified runner — dispatch blocked. Unsaved cap ($10.00) kept for retry.</p>
+          <div class="cng-actions"><button type="button" class="cng-btn cng-btn-primary">Retry save</button></div>
+        </div>
+      </div>
+    </div></div></div></div>
+  </div></div>
+</section>
+
+<p class="group-h">2 · Bug Immunity (#6019)</p>
+
+<section id="cx-immunity-rules">
+  <h2>Counterexamples · Immunity rules</h2>
+  <p>#6019 · Embedded inside the Counterexamples project/thread surface below Findings and Comparisons. Filterable status tabs clearly separate Provisional executions from Accepted immunity rules.</p>
+  <div class="stage"><div class="app" data-th="light">
+    <div class="title"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><button type="button" data-drawer aria-expanded="false" aria-label="Toggle sidebar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H21V20H3ZM9 4V20"/></svg></button><span class="wide">Atlas · Review flash</span><div class="tabs"><button type="button" class="active">Chat</button><button type="button">Code</button></div></div>
+    <div class="body">
+      <aside>
+        <button type="button" class="quick-jump"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21"/></svg>Quick jump<kbd>⌘K</kbd></button>
+        <a href="#cx-immunity-rules">New thread</a>
+        <a class="active" href="#cx-immunity-rules">Review flash</a>
+        <div class="rail-footer"><a href="#crew-settings-maintenance-policy">Settings</a></div>
+      </aside>
+      <div class="workarea">
+        <div class="team-bar"><span class="sub">Counterexamples</span><span class="sep">/</span><strong>Immunity rules · Atlas</strong><span class="grow"></span><span class="cng-mono">e421c7a</span></div>
+        <div class="scroll"><div class="fluid-wrap">
+          <details class="cx-card" open>
+            <summary class="cng-line"><h3 class="cng-title">Immunity rules</h3><span class="cx-pill working">4 rules · 2 provisional</span></summary>
+            <div class="cx-tabs" role="tablist" aria-label="Filter immunity rules" data-ef-tablist>
+              <button type="button" role="tab" aria-selected="true" tabindex="0">All (4)</button>
+              <button type="button" role="tab" aria-selected="false" tabindex="-1">Proposed (2)</button>
+              <button type="button" role="tab" aria-selected="false" tabindex="-1">Active (1)</button>
+              <button type="button" role="tab" aria-selected="false" tabindex="-1">Rejected (1)</button>
+              <button type="button" role="tab" aria-selected="false" tabindex="-1">Retired (0)</button>
+            </div>
+            <div class="cng-stack">
+              <strong class="cng-lead">Provisional executions (automatic · non-binding)</strong>
+              <ul class="cng-list">
+                <li class="cng-item"><div><b>imm-stale-owner-reply · billing &amp; permission_polling</b><small>2/2 repro on parent rev · 0/2 on fix rev · Person approval required</small></div><div class="cng-row"><span class="cx-pill waiting">Proposed</span><a class="cng-btn" href="#cx-immunity-transfer-diff">Inspect diff</a></div></li>
+                <li class="cng-item"><div><b>imm-abort-in-flight · settings_drawer</b><small>1/2 repro on parent rev · awaiting clean control</small></div><span class="cx-pill waiting">Proposed</span></li>
+              </ul>
+              <strong class="cng-lead">Accepted &amp; historical immunity rules</strong>
+              <ul class="cng-list">
+                <li class="cng-item"><div><b>imm-selection-identity · reviews.switch-identity.v1</b><small>3 true catches · 0 false positives · Person-accepted by A. Patel</small></div><span class="cx-pill done">Active</span></li>
+                <li class="cng-item"><div><b>imm-eager-reset · profile_drafts</b><small>Flagged valid cached read (1 false positive)</small></div><span class="cx-pill failed">Rejected</span></li>
+              </ul>
+            </div>
+          </details>
+        </div></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<section id="cx-immunity-transfer-diff">
+  <h2>Counterexamples · Transfer evidence diff</h2>
+  <p>#6019 · Side-by-side 2-pane transfer diff mapping the source 3-step counterexample trace to analogous targets, with digest-locked Person-only Accept / Reject / Retire controls.</p>
+  <div class="stage"><div class="app" data-th="light">
+    <div class="title"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="wide">Atlas · Immunity rule imm-stale-owner-reply</span><div class="tabs"><button type="button" class="active">Chat</button><button type="button">Code</button></div></div>
+    <div class="body"><div class="workarea"><div class="scroll"><div class="fluid-wrap">
+      <div class="cx-card">
+        <div class="cng-line"><h3 class="cng-title">Transfer evidence · imm-stale-owner-reply</h3><span class="cx-pill waiting">Proposed · Provisional</span></div>
+        <div class="cx-panes">
+          <div class="cx-pane">
+            <div class="cng-line"><b>Source fix</b><span class="cng-mono">e421c7a · sha256:4b12</span></div>
+            <ol class="ef-trace">
+              <li>1. Start work (<code>fetchReview(#41)</code>)</li>
+              <li class="removed">2. Change ownership (<code>select(#42)</code>)</li>
+              <li>3. Late completion (<code>#41 reply lands last</code>)</li>
+            </ol>
+            <p class="cng-muted">Fix check: ignore reply when active owner != request owner.</p>
+          </div>
+          <div class="cx-pane">
+            <div class="cng-line"><b>Analogous targets</b><span class="cx-pill done">0/2 on fix rev</span></div>
+            <ol class="ef-trace">
+              <li>Target: <code>billing</code> &amp; <code>permission_polling</code></li>
+              <li class="added">Mapped ops: <code>switchWorkspace</code> → <code>pollToken</code></li>
+              <li>2/2 repro on parent rev · valid current-owner reply passes</li>
+            </ol>
+            <p class="cng-muted">Digest lock: <code>sha256:88d1f09a</code></p>
+          </div>
+        </div>
+        <div class="cng-actions">
+          <button type="button" class="cng-btn cng-btn-primary">Accept rule</button>
+          <button type="button" class="cng-btn cng-btn-danger">Reject</button>
+          <button type="button" class="cng-btn">Retire</button>
+        </div>
+        <div class="cx-saved" role="status"><span class="cx-pill preview">Person-only</span><span>Decision requires verified digest <code>sha256:88d1f09a</code>; provisional runs never auto-repair.</span></div>
+      </div>
+    </div></div></div></div>
+  </div></div>
+</section>
+
+<section id="cx-immunity-ledger">
+  <h2>Counterexamples · Immunity effectiveness ledger</h2>
+  <p>#6019 · Compact effectiveness and false-positive ledger tracking true catches, clean-control alarms, authoring delta, and runner digest.</p>
+  <div class="stage"><div class="app" data-th="light">
+    <div class="title"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="wide">Atlas · Immunity ledger</span><div class="tabs"><button type="button" class="active">Crew</button></div></div>
+    <div class="body"><div class="workarea"><div class="scroll"><div class="fluid-wrap">
+      <div class="ef-table-scroll">
+        <table class="cng-table">
+          <thead><tr><th scope="col">Rule</th><th scope="col">Status</th><th scope="col">True catches</th><th scope="col">False positives</th><th scope="col">Authoring delta</th><th scope="col">Runner digest</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">imm-selection-identity</th><td><span class="cx-pill done">Active</span></td><td>3</td><td>0</td><td>-42 min / finding</td><td class="cng-mono">sha256:9f4c…71ae</td></tr>
+            <tr><th scope="row">imm-stale-owner-reply</th><td><span class="cx-pill waiting">Proposed</span></td><td>2</td><td>0</td><td>Provisional</td><td class="cng-mono">sha256:9f4c…71ae</td></tr>
+            <tr><th scope="row">imm-eager-reset</th><td><span class="cx-pill failed">Rejected</span></td><td>0</td><td class="bad">1 (clean control)</td><td>—</td><td class="cng-mono">sha256:31aa…08c2</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div></div></div></div>
+  </div></div>
+</section>
+
+<section id="cx-immunity-narrow">
+  <h2>Counterexamples · Immunity · narrow (390 px)</h2>
+  <p>#6019 · 390 px viewport with stacked transfer panes and full-width equal-weight decision buttons.</p>
+  <div class="stage"><div class="app narrow" data-th="light">
+    <div class="title"><button type="button" data-drawer aria-expanded="false" aria-label="Toggle sidebar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H21V20H3ZM9 4V20"/></svg></button><strong>Immunity diff</strong><div class="tabs"><button type="button" class="active">Chat</button></div></div>
+    <div class="body">
+      <aside>
+        <button type="button" class="quick-jump"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21"/></svg>Quick jump<kbd>⌘K</kbd></button>
+        <a class="active" href="#cx-immunity-narrow">Review flash</a>
+        <a href="#cx-immunity-rules">Immunity rules</a>
+        <div class="rail-footer"><a href="#crew-settings-maintenance-policy">Settings</a></div>
+      </aside>
+      <div class="workarea"><div class="scroll"><div class="fluid-wrap">
+      <div class="cx-card">
+        <div class="cng-line"><h3 class="cng-title">imm-stale-owner-reply</h3><span class="cx-pill waiting">Proposed</span></div>
+        <div class="cx-panes">
+          <div class="cx-pane"><b>Source fix (e421c7a)</b><span class="cng-muted">1. Start → 2. Ownership change → 3. Late reply</span></div>
+          <div class="cx-pane"><b>Target: billing, permission_polling</b><span class="cng-muted">2/2 parent · 0/2 fix · valid reply passes</span></div>
+        </div>
+        <div class="cng-actions"><button type="button" class="cng-btn cng-btn-primary">Accept rule</button><button type="button" class="cng-btn cng-btn-danger">Reject</button><button type="button" class="cng-btn">Retire</button></div>
+      </div>
+    </div></div></div></div>
+  </div></div>
+</section>
+
+<section id="cx-immunity-states">
+  <h2>Counterexamples · Immunity lifecycle states</h2>
+  <p>#6019 · Loading, active cancellation, PausedUncertainEffect, stale evidence, empty, and runner-unavailable error states.</p>
+  <div class="stage"><div class="app" data-th="light">
+    <div class="title"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="wide">Atlas · Immunity states</span></div>
+    <div class="body"><div class="workarea"><div class="scroll"><div class="fluid-wrap">
+      <div class="ef-states-grid">
+        <div class="cng-card" aria-busy="true"><div class="cng-line"><h3 class="cng-title">Loading</h3><span class="cx-pill preview">aria-busy="true"</span></div><div class="cx-skel"></div><div class="cx-skel short"></div></div>
+        <div class="cng-card"><div class="cng-line"><h3 class="cng-title">Active cancellation</h3><span class="cx-pill preview">Cancelled</span></div><p class="cng-body">3 of 5 fixtures checked — not a pass.</p></div>
+        <div class="cng-card cng-card-amber"><div class="cng-line"><h3 class="cng-title">PausedUncertainEffect</h3><span class="cx-pill waiting">Proposed (unreconciled)</span></div><p class="cng-muted">Restart interrupted provisional replay; Accept rule disabled.</p></div>
+        <div class="cng-card cng-card-amber"><div class="cng-line"><h3 class="cng-title">Stale evidence</h3><span class="cx-pill waiting">Needs replay</span></div><p class="cng-muted">Target fixture changed; Accept rule disabled; prior diff read-only.</p></div>
+        <div class="cng-card"><div class="cng-line"><h3 class="cng-title">Empty</h3><span class="cx-pill preview">0 rules</span></div><p class="cng-body">No immunity rules proposed yet.</p></div>
+        <div class="cng-card cng-card-red" role="alert"><div class="cng-line"><h3 class="cng-title">Error</h3><span class="cx-pill failed">Runner unavailable</span></div><p class="cng-body">Runner unavailable — no transfer verdict recorded.</p><div class="cng-actions"><button type="button" class="cng-btn">Retry</button></div></div>
+      </div>
+    </div></div></div></div>
+  </div></div>
+</section>
+
+<p class="group-h">3 · Future State Simulator (#6020)</p>
+
+<section id="crew-futures-upgrade-timeline">
+  <h2>Futures · Upgrade rehearsal timeline</h2>
+  <p>#6020 · 5-step upgrade rehearsal stepper inside Futures compared against an uninterrupted clean control, pinning the firstDivergentWrite marker and minimized replay steps.</p>
+  <div class="stage"><div class="app" data-th="light">
+    <div class="title"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><button type="button" data-drawer aria-expanded="false" aria-label="Toggle sidebar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H21V20H3ZM9 4V20"/></svg></button><span class="wide">Atlas · Futures</span><div class="tabs"><button type="button" class="active">Crew</button></div></div>
+    <div class="body">
+      <aside>
+        <button type="button" class="quick-jump"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21"/></svg>Quick jump<kbd>⌘K</kbd></button>
+        <a href="#crew-futures-upgrade-timeline">Return to workspace</a>
+        <div class="over">Remember notifications</div>
+        <a class="active" href="#crew-futures-upgrade-timeline">Upgrade rehearsal</a>
+        <a href="#crew-decisions-intent-debugger">Decisions</a>
+        <div class="rail-footer"><a href="#crew-settings-maintenance-policy">Settings</a></div>
+      </aside>
+      <div class="workarea">
+        <div class="team-bar"><span class="sub">Futures</span><span class="sep">/</span><strong>Upgrade rehearsal · v1 → v2</strong><span class="grow"></span><span class="cx-pill done">Disposable SQLite store · Live store untouched</span><span class="cng-mono">origin a41c9e2</span></div>
+        <div class="scroll"><div class="fluid-wrap">
+          <div class="cng-card">
+            <div class="cng-line"><h3 class="cng-title">5-step upgrade sequence</h3><span class="cx-pill failed">firstDivergentWrite at step 4</span></div>
+            <ol class="ef-stepper" aria-label="Upgrade rehearsal steps" data-ef-stepper>
+              <li><button type="button" class="ef-step" data-step="1" aria-current="false" data-tone="good" data-badge="Pass" data-badge-tone="done" data-detail="1. Seed vA · Disposable SQLite store seeded with notifyMode = &quot;off&quot;. Clean control: Pass."><b>1. Seed vA</b><span class="cx-pill done">Pass</span><small>notifyMode = "off"</small></button></li>
+              <li><button type="button" class="ef-step" data-step="2" aria-current="false" data-tone="good" data-badge="Pass" data-badge-tone="done" data-detail="2. Upgrade to vB · Schema v2 migrated cleanly without mutating live store. Clean control: Pass."><b>2. Upgrade to vB</b><span class="cx-pill done">Pass</span><small>Schema v2 migrated</small></button></li>
+              <li><button type="button" class="ef-step" data-step="3" aria-current="false" data-tone="warn" data-badge="Interrupted" data-badge-tone="waiting" data-detail="3. Save &amp; interrupt · Partial settings.put write flushed before simulated restart barrier."><b>3. Save &amp; interrupt</b><span class="cx-pill waiting">Interrupted</span><small>Partial write flushed</small></button></li>
+              <li><button type="button" class="ef-step diverged" data-step="4" aria-current="step" data-tone="bad" data-badge="Reproduced 2/2" data-badge-tone="failed" data-detail="firstDivergentWrite · settings.put on field notifyMode · expected &quot;off&quot; vs observed &quot;team_default&quot; · clean control remained &quot;off&quot;"><b>4. Reopen vA</b><span class="cx-pill failed">Lost update</span><small>Overwrote explicit off</small></button></li>
+              <li><button type="button" class="ef-step" data-step="5" aria-current="false" data-tone="bad" data-badge="Diverged" data-badge-tone="failed" data-detail="5. Return vB · Store returned with notifyMode = &quot;team_default&quot; (diverged from clean control &quot;off&quot;)."><b>5. Return vB</b><span class="cx-pill failed">Diverged</span><small>Clean control: Pass</small></button></li>
+            </ol>
+            <div class="ef-banner bad" data-ef-step-detail role="status">
+              <div><b>firstDivergentWrite</b> · <code>settings.put</code> on field <code>notifyMode</code> · expected <code>"off"</code> vs observed <code>"team_default"</code> · clean control remained <code>"off"</code></div>
+              <span class="cx-pill failed">Reproduced 2/2</span>
+            </div>
+            <div class="ef-grid2">
+              <div class="cng-card cng-card-main">
+                <h3 class="cng-lead">Minimized replay steps</h3>
+                <ol class="ef-ol">
+                  <li>Seed disposable store v1 with <code>notifyMode="off"</code>.</li>
+                  <li>Upgrade to v2, start <code>settings.put</code>, abort at barrier.</li>
+                  <li>Reopen v1 store: fallback overwrites <code>notifyMode</code>.</li>
+                </ol>
+              </div>
+              <div class="cng-card cng-card-main">
+                <details open>
+                  <summary class="cng-lead">Raw durable-state diff</summary>
+                  <pre class="ef-diff" style="margin-top:8px"><span><em>1</em>  "schemaVersion": 2,</span><span class="removed"><em>2</em>- "notifyMode": "off" // control</span><span class="added"><em>3</em>+ "notifyMode": "team_default"</span></pre>
+                </details>
+              </div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<section id="crew-futures-upgrade-refusal">
+  <h2>Futures · Fail-closed downgrade refusal</h2>
+  <p>#6020 · Explicit badge verifying whether unsupported downgrade refused before mutating storage, plus store-fixture-only notice when desktop binaries are unavailable.</p>
+  <div class="stage"><div class="app" data-th="light">
+    <div class="title"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="wide">Atlas · Downgrade refusal verification</span></div>
+    <div class="body"><div class="workarea"><div class="scroll"><div class="fluid-wrap">
+      <div class="ef-banner good"><div><b>Disposable SQLite store · Live store untouched</b> · Rehearsal runs against an isolated copy.</div><span class="cx-pill done">Isolated</span></div>
+      <div class="ef-banner"><div><b>Desktop binary unavailable</b> · Store fixtures only (desktop recovery unverified).</div><span class="cx-pill preview">Fixture mode</span></div>
+      <div class="ef-grid2">
+        <div class="cng-card cng-card-good">
+          <div class="cng-line"><h3 class="cng-title">Candidate B · Guarded</h3><span class="cx-pill done">Fail-closed verified</span></div>
+          <p class="cng-body">Unsupported v2 → v1 open refused before mutating durable store; explicit <code>notifyMode="off"</code> preserved.</p>
+        </div>
+        <div class="cng-card cng-card-red">
+          <div class="cng-line"><h3 class="cng-title">Candidate A · Unchecked</h3><span class="cx-pill failed">Unsafe write allowed</span></div>
+          <p class="cng-body">v1 reopen wrote fallback defaults over v2 preferences before schema version check ran.</p>
+        </div>
+      </div>
+    </div></div></div></div>
+  </div></div>
+</section>
+
+<section id="crew-futures-upgrade-stale">
+  <h2>Futures · Stale-revision invalidation banner</h2>
+  <p>#6020 · Pinned amber banner when Git HEAD advances past experiment.originRevision, locking Record decision until rerun.</p>
+  <div class="stage"><div class="app" data-th="light">
+    <div class="title"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="wide">Atlas · Upgrade rehearsal</span></div>
+    <div class="body"><div class="workarea"><div class="scroll"><div class="fluid-wrap">
+      <div class="ef-banner warn" role="status">
+        <div><b>Git HEAD moved since this rehearsal</b> — rerun against <span class="cng-mono">f92b014</span> before recording a decision (experiment ran on <span class="cng-mono">a41c9e2</span>).</div>
+        <span class="cx-pill waiting">Stale revision</span>
+      </div>
+      <div class="cng-card">
+        <div class="cng-line"><h3 class="cng-title">Rehearsal exp-204 · v1 → v2</h3><div class="cng-row"><span class="cx-pill done">Disposable SQLite store · Live store untouched</span><span class="cx-pill muted">Record locked</span></div></div>
+        <div class="cng-actions">
+          <button type="button" class="cng-btn cng-btn-primary">Rerun on f92b014</button>
+          <button type="button" class="cng-btn" disabled>Record decision</button>
+          <button type="button" class="cng-btn">Defer</button>
+          <button type="button" class="cng-btn">Dismiss</button>
+        </div>
+      </div>
+    </div></div></div></div>
+  </div></div>
+</section>
+
+<section id="crew-futures-upgrade-narrow">
+  <h2>Futures · Upgrade rehearsal · narrow (390 px)</h2>
+  <p>#6020 · 390 px vertical stepper and stacked divergent-write marker.</p>
+  <div class="stage"><div class="app narrow" data-th="light">
+    <div class="title"><button type="button" data-drawer aria-expanded="false" aria-label="Toggle sidebar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H21V20H3ZM9 4V20"/></svg></button><strong>Upgrade rehearsal</strong></div>
+    <div class="body">
+      <aside>
+        <button type="button" class="quick-jump"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21"/></svg>Quick jump<kbd>⌘K</kbd></button>
+        <a class="active" href="#crew-futures-upgrade-narrow">Upgrade rehearsal</a>
+        <a href="#crew-decisions-intent-narrow">Decisions</a>
+        <div class="rail-footer"><a href="#crew-settings-maintenance-policy">Settings</a></div>
+      </aside>
+      <div class="workarea"><div class="scroll"><div class="fluid-wrap">
+      <span class="cx-pill done">Disposable SQLite store · Live store untouched</span>
+      <ol class="ef-stepper" aria-label="Upgrade steps narrow">
+        <li><button type="button" class="ef-step"><b>1. Seed vA</b><span class="cx-pill done">Pass</span></button></li>
+        <li><button type="button" class="ef-step"><b>2. Upgrade vB</b><span class="cx-pill done">Pass</span></button></li>
+        <li><button type="button" class="ef-step"><b>3. Save &amp; interrupt</b><span class="cx-pill waiting">Interrupted</span></button></li>
+        <li><button type="button" class="ef-step diverged" aria-current="step"><b>4. Reopen vA · firstDivergentWrite</b><span class="cx-pill failed">Lost update</span><small>notifyMode: "off" → "team_default"</small></button></li>
+        <li><button type="button" class="ef-step"><b>5. Return vB</b><span class="cx-pill failed">Diverged</span></button></li>
+      </ol>
+      <div class="cng-actions"><button type="button" class="cng-btn cng-btn-primary">Rerun on current HEAD</button></div>
+    </div></div></div></div>
+  </div></div>
+</section>
+
+<section id="crew-futures-upgrade-states">
+  <h2>Futures · Upgrade rehearsal states</h2>
+  <p>#6020 · Loading, stopped waiting, confirmed cancellation, PausedUncertainEffect crash retention, empty, and blocked error states.</p>
+  <div class="stage"><div class="app" data-th="light">
+    <div class="title"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="wide">Atlas · Upgrade rehearsal states</span></div>
+    <div class="body"><div class="workarea"><div class="scroll"><div class="fluid-wrap">
+      <div class="ef-states-grid">
+        <div class="cng-card" aria-busy="true"><div class="cng-line"><h3 class="cng-title">Loading</h3><span class="cx-pill preview">aria-busy="true"</span></div><div class="cx-skel"></div><div class="cng-actions"><button type="button" class="cng-btn" disabled>Start</button><button type="button" class="cng-btn" disabled>Record decision</button><button type="button" class="cng-btn cng-btn-danger">Stop waiting</button></div></div>
+        <div class="cng-card"><div class="cng-line"><h3 class="cng-title">Stopped waiting</h3></div><p class="cng-body" role="status">Stopped waiting. The rehearsal may still be running.</p></div>
+        <div class="cng-card"><div class="cng-line"><h3 class="cng-title">Server confirmation</h3><span class="cx-pill preview">Cancelled</span></div><p class="cng-body" role="status">Rehearsal cancelled before completion. No verdict is available.</p></div>
+        <div class="cng-card cng-card-amber"><div class="cng-line"><h3 class="cng-title">PausedUncertainEffect</h3><span class="cx-pill waiting">Interrupted</span></div><p class="cng-body">Disposable profile retained for inspection.</p><div class="cng-actions"><button type="button" class="cng-btn">Inspect partial log</button><button type="button" class="cng-btn cng-btn-danger">Discard &amp; rerun</button></div></div>
+        <div class="cng-card"><div class="cng-line"><h3 class="cng-title">Empty</h3><span class="cx-pill preview">0 runs</span></div><p class="cng-body">No upgrade rehearsals for this revision.</p><div class="cng-actions"><button type="button" class="cng-btn cng-btn-primary">Rehearse upgrade</button></div></div>
+        <div class="cng-card cng-card-red" role="alert"><div class="cng-line"><h3 class="cng-title">Error</h3><span class="cx-pill failed">Blocked</span></div><p class="cng-body">Rehearsal blocked — no files modified.</p></div>
+      </div>
+    </div></div></div></div>
+  </div></div>
+</section>
+
+<p class="group-h">4 · Architectural Intent Debugger (#6021)</p>
+
+<section id="crew-decisions-intent-debugger">
+  <h2>Decisions · Architectural intent debugger</h2>
+  <p>#6021 · Embedded inside Living Engineering Memory (ProjectDecisions) detail drawer with persistent Read-only badge, 4 epistemic premise chips, and consumer obligations table.</p>
+  <div class="stage"><div class="app" data-th="light">
+    <div class="title"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><button type="button" data-drawer aria-expanded="false" aria-label="Toggle sidebar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H21V20H3ZM9 4V20"/></svg></button><span class="wide">Atlas · Decisions</span><div class="tabs"><button type="button" class="active">Crew</button></div></div>
+    <div class="body">
+      <aside>
+        <button type="button" class="quick-jump"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21"/></svg>Quick jump<kbd>⌘K</kbd></button>
+        <a href="#crew-decisions-intent-debugger">Compare approaches</a>
+        <a class="active" href="#crew-decisions-intent-debugger">Decisions</a>
+        <div class="rail-footer"><a href="#crew-settings-maintenance-policy">Settings</a></div>
+      </aside>
+      <div class="workarea">
+        <div class="team-bar"><span class="sub">Decisions</span><span class="sep">/</span><strong>dec-019 · Cache limit &amp; offline sync</strong><span class="grow"></span><span class="cx-pill preview">Read-only analysis · Human amendment required</span></div>
+        <div class="scroll"><div class="fluid-wrap">
+          <div class="cng-card">
+            <div class="cng-line"><h3 class="cng-title">Premise epistemic trace</h3><span class="cng-mono">CrewDecisionVersion v2</span></div>
+            <dl class="ef-dl">
+              <div><dt><span class="cx-pill done">DocumentedFact</span></dt><dd>Explicit user preferences persist across team default updates (cited <code>ADR-014 §3</code>).</dd></div>
+              <div><dt><span class="cx-pill working">MeasuredObservation</span></dt><dd>Offline consumer reads cached profile on cold start (<code>chk-offline-02 @ a41c9e2</code>).</dd></div>
+              <div><dt><span class="cx-pill waiting">Hypothesis</span></dt><dd>Cache limit relaxed to 32 MB avoids eviction during batch export (awaiting check).</dd></div>
+              <div><dt><span class="cx-pill failed">Unknown</span></dt><dd>Third-party export consumer eviction tolerance unobserved.</dd></div>
+            </dl>
+          </div>
+          <div class="cng-card">
+            <h3 class="cng-title">Remaining consumer obligations</h3>
+            <div class="ef-table-scroll">
+              <table class="cng-table">
+                <thead><tr><th scope="col">Consumer</th><th scope="col">Scope</th><th scope="col">Obligation</th><th scope="col">Premise</th><th scope="col">Check · Revision</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">settings_cache</th><td>Cache TTL</td><td>Cache limit relaxed</td><td><span class="cx-pill waiting">Hypothesis</span></td><td class="cng-mono">unverified</td></tr>
+                  <tr><th scope="row">offline_sync</th><td>Cold start</td><td>Offline consumer obligation still required</td><td><span class="cx-pill working">MeasuredObservation</span></td><td class="cng-mono">chk-offline-02 · a41c9e2</td></tr>
+                  <tr><th scope="row">export_batch</th><td>Stream</td><td>Third consumer retention limit</td><td><span class="cx-pill failed">Unknown</span></td><td class="cng-mono">none</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="cng-actions"><button type="button" class="cng-btn cng-btn-primary">Revise (Supersede)</button><button type="button" class="cng-btn cng-btn-danger">Delete</button><span class="cx-pill preview">Person-only</span></div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<section id="crew-decisions-intent-unknown">
+  <h2>Decisions · Unknown citation callout</h2>
+  <p>#6021 · When rationale citation is absent or removed, render the unmissable Unknown callout without synthesizing or displaying model-guessed intent.</p>
+  <div class="stage"><div class="app" data-th="light">
+    <div class="title"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="wide">Atlas · Decision dec-007</span></div>
+    <div class="body"><div class="workarea"><div class="scroll"><div class="fluid-wrap">
+      <div class="ef-banner bad" role="note">
+        <div><b>Unknown — citation missing (never inferred from code)</b> · No ADR, commit, or spec section is linked to this rule.</div>
+        <span class="cx-pill failed">Unknown</span>
+      </div>
+      <div class="cng-card">
+        <div class="cng-line"><h3 class="cng-title">dec-007 · Legacy polling interval</h3><span class="cx-pill preview">Read-only analysis · Human amendment required</span></div>
+        <p class="cng-muted">Existing CrewDecisionVersion summary stays readable; Person-only controls remain enabled.</p>
+        <div class="cng-actions"><button type="button" class="cng-btn cng-btn-primary">Supersede</button><button type="button" class="cng-btn">Attach citation</button></div>
+      </div>
+    </div></div></div></div>
+  </div></div>
+</section>
+
+<section id="crew-decisions-intent-narrow">
+  <h2>Decisions · Intent debugger · narrow (390 px)</h2>
+  <p>#6021 · 390 px drawer layout with stacked premise chips and scrollable obligations table.</p>
+  <div class="stage"><div class="app narrow" data-th="light">
+    <div class="title"><button type="button" data-drawer aria-expanded="false" aria-label="Toggle sidebar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H21V20H3ZM9 4V20"/></svg></button><strong>Intent debugger</strong></div>
+    <div class="body">
+      <aside>
+        <button type="button" class="quick-jump"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21"/></svg>Quick jump<kbd>⌘K</kbd></button>
+        <a class="active" href="#crew-decisions-intent-narrow">Decisions</a>
+        <a href="#crew-futures-upgrade-narrow">Upgrade rehearsal</a>
+        <div class="rail-footer"><a href="#crew-settings-maintenance-policy">Settings</a></div>
+      </aside>
+      <div class="workarea"><div class="scroll"><div class="fluid-wrap">
+      <span class="cx-pill preview">Read-only analysis · Human amendment required</span>
+      <dl class="ef-dl">
+        <div><dt><span class="cx-pill done">DocumentedFact</span></dt><dd>ADR-014 §3 explicit choice rule.</dd></div>
+        <div><dt><span class="cx-pill working">MeasuredObservation</span></dt><dd>Offline cold-start check @ a41c9e2.</dd></div>
+        <div><dt><span class="cx-pill waiting">Hypothesis</span></dt><dd>Cache limit relaxed (awaiting check).</dd></div>
+        <div><dt><span class="cx-pill failed">Unknown</span></dt><dd>Third consumer unobserved.</dd></div>
+      </dl>
+      <div class="cng-actions"><button type="button" class="cng-btn cng-btn-primary">Revise (Supersede)</button><button type="button" class="cng-btn cng-btn-danger">Delete</button><span class="cx-pill preview">Person-only</span></div>
+    </div></div></div></div>
+  </div></div>
+</section>
+
+<section id="crew-decisions-intent-states">
+  <h2>Decisions · Intent debugger states</h2>
+  <p>#6021 · Loading, active cancellation, PausedUncertainEffect, stale evidence, empty obligations, and fetch error states.</p>
+  <div class="stage"><div class="app" data-th="light">
+    <div class="title"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="wide">Atlas · Intent debugger states</span></div>
+    <div class="body"><div class="workarea"><div class="scroll"><div class="fluid-wrap">
+      <div class="ef-states-grid">
+        <div class="cng-card" aria-busy="true"><div class="cng-line"><h3 class="cng-title">Loading</h3><span class="cx-pill preview">aria-busy="true"</span></div><div class="cx-skel"></div><div class="cx-skel short"></div></div>
+        <div class="cng-card"><div class="cng-line"><h3 class="cng-title">Active cancellation</h3><span class="cx-pill preview">Cancelled — obligations unverified</span></div><p class="cng-muted">Prior classifications preserved.</p></div>
+        <div class="cng-card cng-card-amber"><div class="cng-line"><h3 class="cng-title">PausedUncertainEffect</h3><span class="cx-pill waiting">Recheck paused after restart</span></div><p class="cng-body">Obligations reflect last completed revision.</p></div>
+        <div class="cng-card cng-card-amber"><div class="cng-line"><h3 class="cng-title">Stale evidence</h3><span class="cx-pill waiting">Stale</span></div><p class="cng-muted">MeasuredObservation older than HEAD.</p><div class="cng-actions"><button type="button" class="cng-btn">Revalidate</button></div></div>
+        <div class="cng-card"><div class="cng-line"><h3 class="cng-title">Empty</h3><span class="cx-pill preview">0 obligations</span></div><p class="cng-body">No consumer obligations mapped.</p></div>
+        <div class="cng-card cng-card-red" role="alert"><div class="cng-line"><h3 class="cng-title">Error</h3><span class="cx-pill failed">Trace unavailable</span></div><p class="cng-muted">Decision summary and Supersede remain usable.</p><div class="cng-actions"><button type="button" class="cng-btn">Retry</button></div></div>
+      </div>
+    </div></div></div></div>
+  </div></div>
+</section>
+
+<p class="group-h">5 · Autonomous Complexity Reduction (#6022)</p>
+
+<section id="crew-reality-complexity-delta">
+  <h2>Compare evidence · Complexity delta matrix</h2>
+  <p>#6022 · Embedded inside RealityCompareCard .cng-table: decision points include extracted helpers so complexity cannot hide, with zero AI-preference wording.</p>
+  <div class="stage"><div class="app" data-th="light">
+    <div class="title"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><button type="button" data-drawer aria-expanded="false" aria-label="Toggle sidebar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H21V20H3ZM9 4V20"/></svg></button><span class="wide">Atlas · Reality compare</span><div class="tabs"><button type="button" class="active">Crew</button></div></div>
+    <div class="body">
+      <aside>
+        <button type="button" class="quick-jump"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21"/></svg>Quick jump<kbd>⌘K</kbd></button>
+        <a href="#crew-reality-complexity-delta">Team</a>
+        <a class="active" href="#crew-reality-complexity-delta">Compare evidence</a>
+        <div class="rail-footer"><a href="#crew-settings-maintenance-policy">Settings</a></div>
+      </aside>
+      <div class="workarea">
+        <div class="team-bar"><span class="sub">Crew</span><span class="sep">/</span><strong>Compare evidence · Complexity reduction</strong><span class="grow"></span><span class="cx-pill preview">Comparison complete · Owner decision required</span></div>
+        <div class="scroll"><div class="fluid-wrap">
+          <div class="ef-table-scroll" tabindex="0" aria-label="Candidate comparison matrix">
+            <table class="cng-table">
+              <thead><tr><th scope="col">Gate / Complexity metric</th><th scope="col">Baseline</th><th scope="col">Shared helper</th><th scope="col">Inline tweak</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Functional &amp; Existing tests</th><td>Pass</td><td class="cell-pass">Pass</td><td class="cell-pass">Pass</td></tr>
+                <tr><th scope="row">Migration · Security · Offline · A11y</th><td>Pass</td><td class="cell-pass">Pass</td><td class="cell-pass">Pass</td></tr>
+                <tr><th scope="row">Latency p95 · Memory peak</th><td>42 ms · 64 MB</td><td>40 ms · 63 MB</td><td>42 ms · 64 MB</td></tr>
+                <tr><th scope="row">Decision points <small class="cng-muted">(Includes extracted helpers)</small></th><td>24</td><td class="cell-pass">17 (-29%, incl. +5 helper pts)</td><td>21 (-12.5%)</td></tr>
+                <tr><th scope="row">Dependencies delta</th><td>0</td><td class="cell-pass">+0 deps</td><td class="wait">+1 dep</td></tr>
+                <tr><th scope="row">20% threshold</th><td>—</td><td><span class="cx-pill done">Meets &gt;= 20% reduction</span></td><td><span class="cx-pill preview">Below threshold (&lt; 20%)</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="cng-card">
+            <div class="cng-line"><h3 class="cng-title">Inspected candidate · Shared helper</h3><span class="cng-mono">base a41c9e2</span></div>
+            <p class="cng-body">All hard gates passed and cancellation remains preserved. Review the candidate diff before opening a PR.</p>
+            <div class="cng-actions"><button type="button" class="cng-btn cng-btn-primary">Open candidate branch for review</button></div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<section id="crew-reality-complexity-rejected">
+  <h2>Compare evidence · Rejected shortcut &amp; gate failure</h2>
+  <p>#6022 · Candidates that drop cancellation handling or fail hard gates are flagged Rejected in column headers and highlighted in red.</p>
+  <div class="stage"><div class="app" data-th="light">
+    <div class="title"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="wide">Atlas · Reality compare · Rejected candidates</span></div>
+    <div class="body"><div class="workarea"><div class="scroll"><div class="fluid-wrap">
+      <div class="ef-table-scroll" tabindex="0" aria-label="Rejected candidate comparison matrix">
+        <table class="cng-table">
+          <thead>
+            <tr><th scope="col">Metric</th><th scope="col">Baseline</th><th scope="col" class="col-rejected">Shortcut <span class="cx-pill failed">Rejected · Cancellation dropped</span></th><th scope="col" class="col-rejected">Timeout skip <span class="cx-pill failed">Rejected · Gate failed</span></th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Cancellation preserved</th><td>Yes</td><td class="cell-fail">Dropped (AbortSignal ignored)</td><td>Yes</td></tr>
+            <tr><th scope="row">Offline &amp; Migration gate</th><td>Pass</td><td>Pass</td><td class="cell-fail">Failed (timeout budget)</td></tr>
+            <tr><th scope="row">Decision points <small class="cng-muted">(Includes helpers)</small></th><td>24</td><td>11 (-54%, disqualified)</td><td>15 (-37%, disqualified)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div></div></div></div>
+  </div></div>
+</section>
+
+<section id="crew-reality-complexity-narrow">
+  <h2>Compare evidence · Complexity delta · narrow (390 px)</h2>
+  <p>#6022 · 390 px horizontally scrollable matrix (tabindex="0") paired with stacked inspected candidate.</p>
+  <div class="stage"><div class="app narrow" data-th="light">
+    <div class="title"><button type="button" data-drawer aria-expanded="false" aria-label="Toggle sidebar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H21V20H3ZM9 4V20"/></svg></button><strong>Compare evidence</strong></div>
+    <div class="body">
+      <aside>
+        <button type="button" class="quick-jump"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21"/></svg>Quick jump<kbd>⌘K</kbd></button>
+        <a href="#crew-reality-complexity-delta">Team</a>
+        <a class="active" href="#crew-reality-complexity-narrow">Compare evidence</a>
+        <div class="rail-footer"><a href="#crew-settings-maintenance-policy">Settings</a></div>
+      </aside>
+      <div class="workarea"><div class="scroll"><div class="fluid-wrap">
+      <span class="cx-pill preview">Comparison complete · Owner decision required</span>
+      <div class="ef-table-scroll" tabindex="0" aria-label="Candidate comparison matrix">
+        <table class="cng-table" style="table-layout:fixed;width:100%;font-size:11.5px">
+          <thead><tr><th scope="col" style="width:28%">Metric</th><th scope="col" style="width:18%">Base</th><th scope="col" style="width:28%">Shared helper</th><th scope="col" style="width:26%">Shortcut</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Decision pts</th><td>24</td><td class="cell-pass">17 (-29%)</td><td class="cell-fail">11 (Rejected)</td></tr>
+            <tr><th scope="row">Deps delta</th><td>0</td><td>+0 deps</td><td>+0 deps</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="cng-actions"><button type="button" class="cng-btn cng-btn-primary">Open candidate branch for review</button></div>
+    </div></div></div></div>
+  </div></div>
+</section>
+
+<section id="crew-reality-complexity-states">
+  <h2>Compare evidence · Complexity reduction states</h2>
+  <p>#6022 · Loading, active cancellation, PausedUncertainEffect, stale base rev, empty, and disagreeing-checks error banner.</p>
+  <div class="stage"><div class="app" data-th="light">
+    <div class="title"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="wide">Atlas · Complexity states</span></div>
+    <div class="body"><div class="workarea"><div class="scroll"><div class="fluid-wrap">
+      <div class="ef-states-grid">
+        <div class="cng-card" aria-busy="true"><div class="cng-line"><h3 class="cng-title">Loading</h3><span class="cx-pill preview">Queued / Running</span></div><p class="cng-muted">Candidate columns show — until measurements import completes.</p></div>
+        <div class="cng-card"><div class="cng-line"><h3 class="cng-title">Active cancellation</h3><span class="cx-pill preview">Comparison cancelled</span></div><p class="cng-body">Incomplete — baseline kept.</p></div>
+        <div class="cng-card cng-card-amber"><div class="cng-line"><h3 class="cng-title">PausedUncertainEffect</h3><span class="cx-pill waiting">Unreconciled after restart</span></div><p class="cng-muted">Open candidate branch disabled until re-measured on baseRevision.</p></div>
+        <div class="cng-card cng-card-amber"><div class="cng-line"><h3 class="cng-title">Stale evidence</h3><span class="cx-pill waiting">Stale base rev</span></div><p class="cng-muted">HEAD advanced past run.baseRevision; rerun required.</p></div>
+        <div class="cng-card"><div class="cng-line"><h3 class="cng-title">Empty</h3><span class="cx-pill preview">0 runs</span></div><p class="cng-body">No complexity comparisons for this feature.</p><div class="cng-actions"><button type="button" class="cng-btn">Start comparison</button></div></div>
+        <div class="cng-card cng-card-amber" role="alert"><div class="cng-line"><h3 class="cng-title">Error</h3><span class="cx-pill waiting">Inconclusive</span></div><p class="cng-body">Checks disagreed or coverage missing — keeping baseline.</p></div>
+      </div>
+    </div></div></div></div>
+  </div></div>
+</section>
+
+<p class="group-h">6 · Engineering Time Machine (#6023)</p>
+
+<section id="crew-workspace-time-machine">
+  <h2>Workspaces · Engineering time machine replay</h2>
+  <p>#6023 · Embedded in Project Workspace / Regression Investigation drawer with persistent Disposable checkout trust badge, bounded commit replay strip, survivingCapabilities, and Direct git revert comparison.</p>
+  <div class="stage"><div class="app" data-th="light">
+    <div class="title"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><button type="button" data-drawer aria-expanded="false" aria-label="Toggle sidebar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H21V20H3ZM9 4V20"/></svg></button><span class="wide">Atlas · Time machine</span><div class="tabs"><button type="button" class="active">Crew</button></div></div>
+    <div class="body">
+      <aside>
+        <button type="button" class="quick-jump"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21"/></svg>Quick jump<kbd>⌘K</kbd></button>
+        <a href="#crew-workspace-time-machine">Team</a>
+        <a class="active" href="#crew-workspace-time-machine">Workspace access</a>
+        <div class="rail-footer"><a href="#crew-settings-maintenance-policy">Settings</a></div>
+      </aside>
+      <div class="workarea">
+        <div class="team-bar"><span class="sub">Workspaces</span><span class="sep">/</span><strong>Regression investigation · Time machine</strong><span class="grow"></span><span class="cx-pill done">Disposable checkout · Source Git history untouched</span></div>
+        <div class="scroll"><div class="fluid-wrap">
+          <div class="ef-banner good">
+            <div><b>Disposable checkout · Source Git history untouched</b> · <span class="cng-mono">/tmp/ef-worktrees/atlas-tm-01</span></div>
+            <span class="cx-pill working">Read-only report</span>
+          </div>
+          <div class="cng-card">
+            <div class="cng-line"><h3 class="cng-title">Bounded commit replay</h3><div class="cng-row"><span class="cx-pill preview">Git replay: 2 clean apply · 1 conflict</span><span class="cx-pill working">Build/test verification: 2 passed · 1 failed</span><span class="cng-mono">target a19f02d · max 4</span></div></div>
+            <ol class="ef-commits" aria-label="Bounded commit replay">
+              <li class="ef-commit"><b>c4019ab · Search index</b><span class="cx-pill done">Git replay: Clean apply</span><span class="cx-pill done">Verify: Passed</span><small>chk-search-12 passed</small></li>
+              <li class="ef-commit"><b>d88a21e · Prefs save</b><span class="cx-pill done">Git replay: Clean apply</span><span class="cx-pill done">Verify: Passed</span><small>chk-prefs-04 passed</small></li>
+              <li class="ef-commit conflict"><b>b7e310c · Export cache</b><span class="cx-pill failed">Git replay: Conflict</span><span class="cx-pill failed">Verify: Failed</span><small>firstIncompatibleCommit · chk-export-09</small></li>
+              <li class="ef-commit"><b>f92b014 · Docs sync</b><span class="cx-pill preview">Git replay: Not reached</span><span class="cx-pill preview">Verify: Not run</span><small>Halted before conflict</small></li>
+            </ol>
+          </div>
+          <div class="ef-grid3">
+            <div class="cng-card"><h3 class="cng-lead">Tip (f92b014)</h3><p class="cng-muted">Regression active in settings reset.</p></div>
+            <div class="cng-card cng-card-amber"><h3 class="cng-lead">Direct git revert</h3><p class="cng-muted wait">Loses Search index (c4019ab) &amp; Prefs save (d88a21e) on naive revert.</p></div>
+            <div class="cng-card cng-card-good"><h3 class="cng-lead">Time Machine replay</h3><p class="cng-body">Git replay: 2 clean apply, 1 conflict. Build/test verification: 2 capabilities passed.</p></div>
+          </div>
+          <div class="cng-actions"><button type="button" class="cng-btn cng-btn-primary">Export read-only report</button><button type="button" class="cng-btn cng-btn-danger">Discard disposable checkout</button></div>
+        </div></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<section id="crew-workspace-time-machine-conflict">
+  <h2>Workspaces · Time machine conflict &amp; redacted hunk</h2>
+  <p>#6023 · Deterministic halt at firstIncompatibleCommit with read-only dependency trace and redacted unified diff hunk (never auto-resolves or rewrites source branch).</p>
+  <div class="stage"><div class="app" data-th="light">
+    <div class="title"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="wide">Atlas · Conflict boundary b7e310c</span></div>
+    <div class="body"><div class="workarea"><div class="scroll"><div class="fluid-wrap">
+      <div class="cng-card cng-card-red">
+        <div class="cng-line"><h3 class="cng-title">Halted at firstIncompatibleCommit · b7e310c</h3><div class="cng-row"><span class="cx-pill failed">Git replay: Conflict</span><span class="cx-pill failed">Build/test verification: Failed</span></div></div>
+        <p class="cng-body">Export depends on removed cache · Dependency trace: <code>a19f02d (target)</code> → <code>src/export/cache.ts · exportCsv()</code> → <code>Broken check chk-export-09</code></p>
+        <pre class="ef-diff" tabindex="0" aria-label="Redacted conflict hunk"><span><em>14</em> @@ -14,4 +14,4 @@ export async function exportCsv(token: string) {</span><span class="removed"><em>15</em>-  const cached = legacyCache.get(token); // auth=[REDACTED_TOKEN]</span><span class="added"><em>15</em>+  const cached = await store.readSnapshot();</span><span><em>16</em>   return formatRows(cached);</span></pre>
+        <div class="cng-actions"><button type="button" class="cng-btn cng-btn-primary">Export read-only report</button><button type="button" class="cng-btn cng-btn-danger">Discard disposable checkout</button></div>
+      </div>
+    </div></div></div></div>
+  </div></div>
+</section>
+
+<section id="crew-workspace-time-machine-narrow">
+  <h2>Workspaces · Time machine · narrow (390 px)</h2>
+  <p>#6023 · 390 px vertical replay commit list, scrollable redacted conflict hunk, and full-width read-only actions.</p>
+  <div class="stage"><div class="app narrow" data-th="light">
+    <div class="title"><button type="button" data-drawer aria-expanded="false" aria-label="Toggle sidebar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H21V20H3ZM9 4V20"/></svg></button><strong>Time machine</strong></div>
+    <div class="body">
+      <aside>
+        <button type="button" class="quick-jump"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21"/></svg>Quick jump<kbd>⌘K</kbd></button>
+        <a href="#crew-workspace-time-machine">Team</a>
+        <a class="active" href="#crew-workspace-time-machine-narrow">Workspace access</a>
+        <div class="rail-footer"><a href="#crew-settings-maintenance-policy">Settings</a></div>
+      </aside>
+      <div class="workarea"><div class="scroll"><div class="fluid-wrap">
+      <span class="cx-pill done">Disposable checkout · Source untouched</span>
+      <ol class="ef-commits" aria-label="Replay narrow">
+        <li class="ef-commit"><b>c4019ab · Search</b><span class="cx-pill done">Git replay: Clean apply</span><span class="cx-pill done">Verify: Passed</span></li>
+        <li class="ef-commit"><b>d88a21e · Prefs</b><span class="cx-pill done">Git replay: Clean apply</span><span class="cx-pill done">Verify: Passed</span></li>
+        <li class="ef-commit conflict"><b>b7e310c · Export cache</b><span class="cx-pill failed">Git replay: Conflict</span><span class="cx-pill failed">Verify: Failed</span></li>
+      </ol>
+      <pre class="ef-diff" tabindex="0" aria-label="Redacted conflict hunk narrow"><span class="removed"><em>15</em>- legacyCache.get([REDACTED_TOKEN])</span><span class="added"><em>15</em>+ store.readSnapshot()</span></pre>
+      <div class="cng-actions"><button type="button" class="cng-btn cng-btn-primary">Export read-only report</button><button type="button" class="cng-btn cng-btn-danger">Discard disposable checkout</button></div>
+    </div></div></div></div>
+  </div></div>
+</section>
+
+<section id="crew-workspace-time-machine-states">
+  <h2>Workspaces · Time machine states</h2>
+  <p>#6023 · Loading, stopped waiting, PausedUncertainEffect, stale branch HEAD, empty input, and cleaned-up error states.</p>
+  <div class="stage"><div class="app" data-th="light">
+    <div class="title"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="wide">Atlas · Time machine states</span></div>
+    <div class="body"><div class="workarea"><div class="scroll"><div class="fluid-wrap">
+      <div class="ef-states-grid">
+        <div class="cng-card" aria-busy="true"><div class="cng-line"><h3 class="cng-title">Loading</h3><span class="cx-pill preview">aria-busy="true"</span></div><div class="cx-skel"></div><div class="cng-actions"><button type="button" class="cng-btn cng-btn-danger">Stop waiting</button></div></div>
+        <div class="cng-card"><div class="cng-line"><h3 class="cng-title">Stopped waiting</h3></div><p class="cng-body" role="status">Stopped waiting. The replay may still be running.</p></div>
+        <div class="cng-card cng-card-amber"><div class="cng-line"><h3 class="cng-title">PausedUncertainEffect</h3><span class="cx-pill waiting">Paused after restart</span></div><p class="cng-body">Source branch untouched.</p><div class="cng-actions"><button type="button" class="cng-btn cng-btn-primary">Resume replay</button><button type="button" class="cng-btn cng-btn-danger">Tear down</button></div></div>
+        <div class="cng-card cng-card-amber"><div class="cng-line"><h3 class="cng-title">Stale evidence</h3><span class="cx-pill waiting">Source branch advanced</span></div><p class="cng-muted">Replay reflects a41c9e2.</p><div class="cng-actions"><button type="button" class="cng-btn">Rerun on current HEAD</button></div></div>
+        <div class="cng-card"><div class="cng-line"><h3 class="cng-title">Empty</h3><span class="cx-pill preview">Idle</span></div><p class="cng-body">No regression replay active.</p><div class="cng-actions"><button type="button" class="cng-btn cng-btn-primary">Start bounded replay</button></div></div>
+        <div class="cng-card cng-card-red" role="alert"><div class="cng-line"><h3 class="cng-title">Error</h3><span class="cx-pill failed">Stopped</span></div><p class="cng-body">Replay stopped — disposable workspace cleaned up.</p></div>
+      </div>
+    </div></div></div></div>
+  </div></div>
+</section>
+
+<p class="group-h">Accessibility · Keyboard &amp; Motion</p>
+
+<section id="ef-keyboard-focus">
+  <h2>Keyboard focus states &amp; reduced motion</h2>
+  <p>Visible 2 px #4285ef focus rings across radiogroups, tablists, steppers, scrollable conflict hunks, and prefers-reduced-motion instant transitions.</p>
+  <div class="stage"><div class="app" data-th="light">
+    <div class="title"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="wide">Accessibility · Keyboard &amp; focus parity</span></div>
+    <div class="body"><div class="workarea"><div class="scroll"><div class="fluid-wrap">
+      <div class="cng-card">
+        <div class="cng-line"><h3 class="cng-title">:focus-visible 2 px #4285ef ring &amp; keyboard order</h3><span class="cx-pill done">Reduced motion safe</span></div>
+        <div class="ef-grid2">
+          <div class="cng-card cng-card-main">
+            <b class="cng-lead">1. Maintenance radiogroup (ArrowLeft / ArrowRight)</b>
+            <div class="ef-radiogroup" role="radiogroup" aria-label="Focus demo">
+              <button type="button" class="ef-radio" role="radio" aria-checked="false"><b>Off</b></button>
+              <button type="button" class="ef-radio" role="radio" aria-checked="false"><b>Observe</b></button>
+              <button type="button" class="ef-radio ef-focus-ring" role="radio" aria-checked="true"><b>Autonomous</b></button>
+              <button type="button" class="ef-radio" role="radio" aria-checked="false"><b>Continuous</b></button>
+            </div>
+          </div>
+          <div class="cng-card cng-card-main">
+            <b class="cng-lead">2. Immunity filter tablist &amp; Upgrade stepper</b>
+            <div class="cx-tabs" role="tablist" aria-label="Focus tablist demo">
+              <button type="button" role="tab" aria-selected="true" class="ef-focus-ring">Proposed (2)</button>
+              <button type="button" role="tab" aria-selected="false">Active (1)</button>
+              <button type="button" role="tab" aria-selected="false">Rejected (1)</button>
+            </div>
+            <ol class="ef-stepper" aria-label="Upgrade stepper focus demo" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+              <li><button type="button" class="ef-step" aria-current="false"><b>2. Upgrade vB</b><span class="cx-pill done">Pass</span></button></li>
+              <li><button type="button" class="ef-step diverged ef-focus-ring" aria-current="step"><b>4. Reopen vA</b><span class="cx-pill failed">Lost update</span></button></li>
+              <li><button type="button" class="ef-step" aria-current="false"><b>5. Return vB</b><span class="cx-pill failed">Diverged</span></button></li>
+            </ol>
+            <p class="cng-muted"><code>prefers-reduced-motion: reduce</code> disables transitions; <code>role="status"</code> updates announce immediately.</p>
+          </div>
+        </div>
+        <pre class="ef-diff ef-focus-ring" tabindex="0" aria-label="Focused redacted conflict hunk"><span><em>15</em>  &lt;pre tabindex="0"&gt; receives 2px #4285ef focus outline without clipping</span></pre>
+      </div>
+    </div></div></div></div>
+  </div></div>
+</section>
+
+</main>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const apps = [...document.querySelectorAll(".app")];
+  const themeButtons = [...document.querySelectorAll("#th button[data-v]")];
+  function setTheme(value) {
+    root.dataset.theme = value;
+    for (const app of apps) app.dataset.th = value;
+    for (const btn of themeButtons) btn.setAttribute("aria-pressed", String(btn.dataset.v === value));
+  }
+  for (const btn of themeButtons) btn.addEventListener("click", () => setTheme(btn.dataset.v));
+  setTheme(root.dataset.theme || "light");
+
+  const reduceBox = document.getElementById("reduce");
+  if (reduceBox) {
+    reduceBox.addEventListener("change", () => root.classList.toggle("still", reduceBox.checked));
+  }
+
+  const frameSelect = document.getElementById("frame");
+  const sections = [...document.querySelectorAll("main > section[id]")];
+  if (frameSelect && sections.length) {
+    for (const sec of sections) {
+      const opt = document.createElement("option");
+      opt.value = sec.id;
+      opt.textContent = sec.querySelector("h2")?.textContent || sec.id;
+      frameSelect.appendChild(opt);
+    }
+    frameSelect.addEventListener("change", () => {
+      const target = document.getElementById(frameSelect.value);
+      if (target) target.scrollIntoView({ block: "start" });
+    });
+  }
+
+  document.addEventListener("click", (event) => {
+    const toggle = event.target.closest("[data-drawer]");
+    if (toggle) {
+      const app = toggle.closest(".app");
+      const open = app.classList.toggle("drawer-open");
+      toggle.setAttribute("aria-expanded", String(open));
+      return;
+    }
+    if (event.target.closest("[data-ef-open-revoke]")) {
+      const card = event.target.closest(".cng-card");
+      const dlg = card?.querySelector("[data-ef-revoke-dialog]");
+      if (dlg) { dlg.hidden = false; dlg.querySelector("button")?.focus(); }
+      return;
+    }
+    if (event.target.closest("[data-ef-close-revoke]")) {
+      const dlg = event.target.closest("[data-ef-revoke-dialog]");
+      if (dlg) { dlg.hidden = true; dlg.closest(".cng-card")?.querySelector("[data-ef-open-revoke]")?.focus(); }
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    const dlg = document.querySelector("[data-ef-revoke-dialog]:not([hidden])");
+    if (dlg) { dlg.hidden = true; dlg.closest(".cng-card")?.querySelector("[data-ef-open-revoke]")?.focus(); return; }
+    const open = document.querySelector(".app.drawer-open");
+    if (open) {
+      open.classList.remove("drawer-open");
+      const t = open.querySelector("[data-drawer]");
+      if (t) { t.setAttribute("aria-expanded", "false"); t.focus(); }
+    }
+  });
+
+  for (const rg of document.querySelectorAll("[data-ef-radiogroup]")) {
+    const items = [...rg.querySelectorAll('[role="radio"]')];
+    const select = (idx) => items.forEach((el, i) => {
+      el.setAttribute("aria-checked", String(i === idx));
+      el.tabIndex = i === idx ? 0 : -1;
+      if (i === idx) el.focus();
+    });
+    items.forEach((el, i) => {
+      el.addEventListener("click", () => select(i));
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); select((i + 1) % items.length); }
+        else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); select((i - 1 + items.length) % items.length); }
+      });
+    });
+  }
+
+  for (const tl of document.querySelectorAll("[data-ef-tablist]")) {
+    const tabs = [...tl.querySelectorAll('[role="tab"]')];
+    const select = (idx) => tabs.forEach((el, i) => {
+      el.setAttribute("aria-selected", String(i === idx));
+      el.tabIndex = i === idx ? 0 : -1;
+      if (i === idx) el.focus();
+    });
+    tabs.forEach((el, i) => {
+      el.addEventListener("click", () => select(i));
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") { e.preventDefault(); select((i + 1) % tabs.length); }
+        else if (e.key === "ArrowLeft") { e.preventDefault(); select((i - 1 + tabs.length) % tabs.length); }
+      });
+    });
+  }
+
+  for (const stepper of document.querySelectorAll("[data-ef-stepper]")) {
+    const steps = [...stepper.querySelectorAll(".ef-step")];
+    const detail = stepper.parentElement?.querySelector("[data-ef-step-detail]");
+    const select = (idx) => {
+      steps.forEach((s, i) => s.setAttribute("aria-current", i === idx ? "step" : "false"));
+      const step = steps[idx];
+      if (detail && step) {
+        const tone = step.dataset.tone || "good";
+        const badgeText = step.dataset.badge || "";
+        const badgeTone = step.dataset.badgeTone || "preview";
+        const detailText = step.dataset.detail || `${step.querySelector("b")?.textContent || ""} · ${step.querySelector("small")?.textContent || ""}`;
+        detail.className = "ef-banner " + tone;
+        if (detail.firstElementChild) detail.firstElementChild.textContent = detailText;
+        const badgeEl = detail.querySelector(".cx-pill");
+        if (badgeEl) {
+          badgeEl.className = "cx-pill " + badgeTone;
+          badgeEl.textContent = badgeText;
+        }
+      }
+      step?.focus();
+    };
+    steps.forEach((s, i) => {
+      s.addEventListener("click", () => select(i));
+      s.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); select((i + 1) % steps.length); }
+        else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); select((i - 1 + steps.length) % steps.length); }
+      });
+    });
+  }
+
+  const tocLinks = [...document.querySelectorAll('.toc a[href^="#"]')];
+  if (tocLinks.length && sections.length && "IntersectionObserver" in window) {
+    const seen = new Map();
+    const pick = () => {
+      let cur = null;
+      for (const s of sections) if (seen.get(s.id)) cur = s.id;
+      if (cur) for (const a of tocLinks) a.setAttribute("aria-current", String(a.hash === "#" + cur));
+    };
+    const obs = new IntersectionObserver((entries) => {
+      for (const e of entries) seen.set(e.target.id, e.isIntersecting);
+      pick();
+    }, { rootMargin: "-15% 0px -70% 0px" });
+    for (const s of sections) obs.observe(s);
+  }
+})();
+</script>
+</body>
+</html>
