@@ -145,7 +145,8 @@ def task(item, actions="", status="", compact=False, touch=False):
     detail = status or proof
     tone = ' class="ap-wait"' if "Waiting" in detail else ""
     if compact:
-        title = f'{name}<small>{project} · <span{tone}>{detail}</span></small>'
+        between = "</small><small>" if tone else " · "
+        title = f'{name}<small>{project}{between}<span{tone}>{detail}</span></small>'
         return line(mark + title, actions, "ap-task")
     return line(f'{mark}{name}<small>{project}</small>', f'<small{tone}>{detail}</small>{actions}', "ap-task")
 
@@ -284,7 +285,7 @@ def proposal(saved, stale=False):
     result = ask(START[1]) + answer + f'<div class="ap-card">{card}</div>'
     if saved:
         return result + line("Reminders are off", button("Settings", "gear"), "ap-wait")
-    return result + ask("Remind me to call Sam") + '<div class="ap-card">' + heading("call Sam", "Not saved") + line(
+    return result + ask("Remind me to call Sam") + '<div class="ap-card">' + heading("Call Sam", "Not saved") + line(
         "Add a time to get a reminder.", actions) + "</div>"
 
 
