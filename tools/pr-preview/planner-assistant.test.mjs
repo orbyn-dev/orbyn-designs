@@ -7,6 +7,69 @@ const page = readFileSync(new URL("../../artifacts/planner-designs.html", import
 const frames = extractSections(page);
 const frame = id => frames.find(f => f.id === id).html;
 
+test("One chat keeps history, references and decisions in the same thread", () => {
+  const states = {
+    first: ["Meet your assistant", "Start with Orb"],
+    thread: ["Show earlier", "Mon 28 Dec", "Today", "Use in chat", "Activity"],
+    find: ["Find in this chat", "2 found"],
+    found: ["<mark>release check</mark>", "Back to now"],
+    bring: ["In your message", "Take out", "Is all of this done?"],
+    mention: ["@", "Tue 15 Dec", "Mon 28 Dec"],
+    linked: ['href="#p-assistant-found"', "From Tue 15 Dec", "Changelog"],
+    shortcuts: ["/plan", "/review"],
+    "speaks-first": ["Open task", "Not now", "Why now?", "Turn these off"],
+    dismissed: ["Not now", "I won't bring this up again today."],
+    tomorrow: ["Not saved", "Edit", "Discard", "Apply"],
+    stale: ["1 task changed since. It was left alone.", "2 tasks", "Undo"],
+    evening: ["Tomorrow", "Pick a date", "Drop", "Last 7 days"],
+    immediate: ["Without asking", "Saved", "Undo"],
+    activity: ["Needs you", "In progress"],
+    browser: ["Open Planner on your computer to link Engineering"],
+    profile: ["Set reminders", "Move tasks", "Ask me first", "Only while Planner is open"],
+    paused: ["Paused", "Resume"],
+    "no-model": ["I need a model for that.", "Plan tomorrow"],
+    "panel-phone": ["Today", "Activity", "5 of 8 done · 3 left"],
+    "profile-phone": ["About Orb", "What it remembers"],
+  };
+  for (const [state, labels] of Object.entries(states)) {
+    const id = `p-assistant-${state}`;
+    assert.ok(page.includes(`href="#${id}"`), id);
+    const html = frame(id);
+    for (const label of labels) assert.ok(html.includes(label), `${id} missing ${label}`);
+    assert.doesNotMatch(html, /New chat|Find a chat|\/new|\/clear|\/chats|Start contract types|Working on/);
+  }
+});
+
+test("Desktop keeps Orb and Projects under New task unless Orb moves to the title bar", () => {
+  for (const { id, html } of frames.filter(f => /^p-(assistant|progress)-/.test(f.id))) {
+    if (id === "p-assistant-settings" || id.endsWith("-phone")) continue;
+    for (const [, bar] of html.matchAll(/class="ap-bar">(.*?)<\/div>/g)) {
+      assert.match(bar, /Today.*Tasks.*Calendar.*Progress/, id);
+      assert.ok(!bar.includes("Projects"), id);
+      assert.equal(bar.includes("Orb, assistant"), id === "p-assistant-tabs", id);
+    }
+    if (id !== "p-assistant-tabs") {
+      assert.match(html, /class="ap-rail">.*New task.*Orb, assistant.*ap-face.*Projects.*(?:ap-month|footer)/, id);
+    }
+  }
+  for (const id of ["p-assistant-thread", "p-assistant-tabs", "p-assistant-collapsed"]) {
+    assert.ok(frame(id).includes('Orb, assistant, needs you'), id);
+    assert.ok(frame(id).includes('fill="var(--amber)"'), id);
+  }
+  assert.match(frame("p-assistant-collapsed"), /ap-compact.*ap-rail.*<\/svg><\/button>.*Projects/);
+});
+
+test("Orb is second on phones and Lists moves into the round menu", () => {
+  for (const state of ["thread-phone", "menu-phone"]) {
+    const html = frames.find(f => f.id === `p-assistant-${state}`)?.html;
+    assert.ok(html, state);
+    const bar = html.split('class="ap-tabs"')[1];
+    assert.match(bar, /Today.*Orb.*Tasks.*Calendar.*Search/);
+    assert.doesNotMatch(bar, /Lists/);
+    if (state === "menu-phone") assert.match(html, /Projects.*Lists.*Progress/);
+  }
+});
+
 test("Settings selects Assistant only in the category rail and omits chat actions", () => {
   const html = frame("p-assistant-settings");
   assert.equal(html.match(/class="ap-on" aria-label="Assistant"/g)?.length, 4);
