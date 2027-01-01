@@ -47,43 +47,70 @@ def heading(text, count=""):
     return line(text, f"<small>{count}</small>", "ap-heading")
 
 
-def chrome(page, phone, narrow):
+SHAPES = {
+    "Round": '<circle cx="24" cy="24" r="17"/>',
+    "Soft": '<rect x="8" y="8" width="32" height="32" rx="11"/>',
+    "Wide": '<rect x="4" y="11" width="40" height="27" rx="13.5"/>',
+    "Drop": '<path d="M24 5c3 6 16 12 16 22a16 15 0 0 1-32 0C8 17 21 11 24 5z"/>',
+}
+
+
+def face(status="Here", shape="Round"):
+    eyes = ('<path d="M16 25h5M27 25h5" stroke="var(--main)" stroke-width="2" stroke-linecap="round"/>'
+            if status == "Paused" else '<ellipse cx="18" cy="24" rx="2.3" ry="3.4"/><ellipse cx="30" cy="24" rx="2.3" ry="3.4"/>')
+    dot = '<circle cx="39" cy="10" r="6" fill="var(--amber)" stroke="var(--main)" stroke-width="2"/>' if status == "Needs you" else ""
+    return (f'<svg class="ap-face" aria-hidden="true" viewBox="0 0 48 48"><g fill="var(--btn)">{SHAPES[shape]}</g>'
+            f'<g fill="var(--main)">{eyes}</g>{dot}</svg>')
+
+
+def orb_item(page, status, compact=False):
+    hint = {"Needs you": ", needs you", "Paused": ", paused"}.get(status, "")
+    selected = "ap-on" if page in ("Orb", "Assistant") else ""
+    return (f'<button class="{selected}" aria-label="Orb, assistant{hint}" title="Orb">'
+            f'{face(status)}{"" if compact else "Orb"}</button>')
+
+
+def chrome(page, phone, narrow, status="Here", orb_tab=False):
     if page == "Settings":
         return f'<div class="ap-bar">{icon("sidebar")}{icon("left")}{icon("right")}</div>'
-    tabs = [("Today", "home"), ("Tasks", "check"), ("Calendar", "cal")]
+    nav = button("Today", "home", page == "Today")
+    if phone or orb_tab:
+        nav += orb_item(page, status, narrow and page != "Orb")
+    nav += button("Tasks", "check") + button("Calendar", "cal")
     if phone:
-        tabs += [("Lists", "list"), ("Search", "search")]
-        return '<div class="ap-tabs">' + "".join(button(t, g, t == page) for t, g in tabs) + "</div>"
-    tabs.insert(1, ("Assistant", "chat"))
-    tabs += [("Projects", "folder"), ("Progress", "progress")]
-    nav = "".join(button(t, g, t == page) for t, g in tabs)
+        return f'<div class="ap-tabs">{nav}{button("Search", "search")}</div>'
+    nav += button("Progress", "progress", page == "Progress")
     brand = "" if narrow else '<svg class="ap-mark"><use href="#m-planner-20"/></svg>Orbyn Planner'
     return (f'<div class="ap-bar">{icon("sidebar")}{icon("left")}{icon("right")}{nav}'
             f'<b>{brand}</b>{icon("search")}{icon("bell")}<small>Synced</small>'
             '<strong class="ap-user">A</strong>−　□　×</div>')
 
 
-def rail(settings, narrow):
-    if settings:
+def rail(page, narrow, status):
+    if page == "Settings":
         categories = ["Account", "Planning", "Assistant", "Notifications", "Connected apps", "Calendars", "Tags", "Privacy"]
         return (f'<div class="ap-rail"><b>{icon("left")} Settings</b><small>{icon("search")} Find a setting</small>' +
                 "".join(button(t, selected=t == "Assistant") for t in categories) + "</div>")
+    start = (f'<div class="ap-rail"><button class="ap-primary" aria-label="New task">'
+             f'{icon("plus")}{"" if narrow else "New task"}</button>')
+    start += orb_item(page, status, narrow) + button("Projects", "folder", compact=narrow)
     if narrow:
-        return f'<div class="ap-rail">{icon("plus")}{icon("list")}<footer>{icon("gear")}</footer></div>'
+        return (start + button("All lists", "list", compact=True) +
+                f'<footer>{button("Settings", "gear", compact=True)}</footer></div>')
     days = ["M", "T", "W", "T", "F", "S", "S", ""] + list(range(1, 32))
     month = "".join(f'<span class="{"ap-user" if d == 29 else ""}">{d}</span>' for d in days)
-    return (f'<div class="ap-rail"><button class="ap-primary">{icon("plus")}New task</button>'
+    return (start +
             f'{heading("December 2026", icon("left") + icon("right"))}<div class="ap-month">{month}</div>'
             f'{heading("Lists", icon("plus"))}{button("Personal","list")}{button("Work","list")}{button("Home","list")}'
             f'{heading("Calendars", icon("plus"))}{button("Work","cal")}{button("Family","cal")}'
             f'<footer>{button("Settings","gear")}</footer></div>')
 
 
-def window(page, body, phone=False, narrow=False, settings=False):
+def window(page, body, phone=False, narrow=False, settings=False, status="Here"):
     size = "mobile" if phone else "settings" if settings else "compact" if narrow else "wide"
-    top = "" if phone else chrome(page, False, narrow or settings)
-    side = "" if phone else rail(settings, narrow)
-    bottom = chrome(page, True, False) if phone else ""
+    top = "" if phone else chrome(page, False, narrow or settings, status)
+    side = "" if phone else rail(page, narrow, status)
+    bottom = chrome(page, True, False, status) if phone else ""
     return (f'<div class="stage"><div class="app ap ap-{size}">{top}<div class="ap-body">{side}'
             f'<div class="ap-sheet">{body}</div></div>{bottom}</div></div>')
 
@@ -107,16 +134,19 @@ def week_table():
             f'<tbody>{rows}</tbody></table>')
 
 
-def task(item, actions="", status="", compact=False):
+def task(item, actions="", status="", compact=False, touch=False):
     name, project, proof = item
     mark = ""
     if item not in EXTRA and status != "Dropped":
         attrs = " checked disabled" if item == DONE[0] else " checked" if item in DONE else ""
         mark = f'<input type="checkbox" aria-label="{name}"{attrs}>'
+        if touch:
+            mark = f'<label>{mark}</label>'
     detail = status or proof
     tone = ' class="ap-wait"' if "Waiting" in detail else ""
     if compact:
-        title = f'{name}<small>{project} · <span{tone}>{detail}</span></small>'
+        between = "</small><small>" if tone else " · "
+        title = f'{name}<small>{project}{between}<span{tone}>{detail}</span></small>'
         return line(mark + title, actions, "ap-task")
     return line(f'{mark}{name}<small>{project}</small>', f'<small{tone}>{detail}</small>{actions}', "ap-task")
 
@@ -143,8 +173,8 @@ def ledger(review=False, phone=False, offline=False):
 
 
 def phone_menu():
-    head = line("<strong>Today</strong>", '<strong class="ap-user">A</strong>', "ap-head")
-    items = [("Notifications", "bell"), ("Projects", "folder"), ("Assistant", "chat"),
+    head = line("<strong>Today</strong>", '<button class="ap-user" aria-label="Menu">A</button>', "ap-head")
+    items = [("Notifications", "bell"), ("Projects", "folder"), ("Lists", "list"),
              ("Progress", "progress"), ("Settings", "gear")]
     menu = "".join(line(icon(glyph) + name) for name, glyph in items)
     menu += line('<strong class="ap-user">A</strong>sam@example.com', "Synced")
@@ -224,11 +254,13 @@ def chats(phone):
     return f'<div class="ap-chats">{content}<small>Chats are kept on this device.</small></div>'
 
 
-def commands():
+def commands(current=False):
     items = [("new", "Start a new chat. This one stays in your chats"), ("clear", "Clear the messages in this chat"),
              ("chats", "Find an earlier chat"), ("plan", "Plan tomorrow from what is left"), ("review", "Review today")]
+    if current:
+        items = items[-2:]
     return '<div class="ap-card">' + "".join(
-        line(f"<code>/{cmd}</code>{help_text}", style="ap-on" if cmd == "new" else "") for cmd, help_text in items
+        line(f"<code>/{cmd}</code>{help_text}", style="ap-on" if cmd == items[0][0] else "") for cmd, help_text in items
     ) + "</div>"
 
 
@@ -236,19 +268,24 @@ def ask(text):
     return f'<div class="ap-ask">{text}</div>'
 
 
-def proposal(saved):
+def proposal(saved, stale=False):
     answer = "Saved. Tomorrow is planned." if saved else "Here is tomorrow, from what is still open today. Nothing is saved yet."
     card = heading("Wednesday 30 December", "Saved" if saved else "Not saved")
     for time, item, reminder in PLAN:
+        if stale and item == LEFT[2]:
+            continue
         detail = item[1] + (" · was due today 18:00" if item == LEFT[2] else "")
         card += line(f"{time}　{item[0]}<small>{detail}</small>", f'{icon("bell")}{reminder}' +
                      ("" if saved else button("Edit", "edit", compact=True)))
     actions = button("Undo") if saved else button("Discard") + '<button class="ap-primary">Apply</button>'
+    if stale:
+        card += line("1 task changed since. It was left alone.")
+        return ask(START[1]) + '<div class="ap-card">' + card + line("2 tasks, 2 reminders saved", actions) + "</div>"
     card += line("3 tasks, 3 reminders" + (" saved" if saved else ""), actions)
     result = ask(START[1]) + answer + f'<div class="ap-card">{card}</div>'
     if saved:
         return result + line("Reminders are off", button("Settings", "gear"), "ap-wait")
-    return result + ask("Remind me to call Sam") + '<div class="ap-card">' + heading("call Sam", "Not saved") + line(
+    return result + ask("Remind me to call Sam") + '<div class="ap-card">' + heading("Call Sam", "Not saved") + line(
         "Add a time to get a reminder.", actions) + "</div>"
 
 
@@ -340,7 +377,192 @@ def assistant(state, mode="connected"):
     return window("Assistant", head + f'<div class="ap-body">{main}</div>', phone)
 
 
-def draw(frame):
+HISTORY = [
+    ("Mon 28 Dec", START[1]),
+    ("Wed 23 Dec", "What does the accountant need from me?"),
+    ("Tue 22 Dec", "Remember: no reminders after 19:00"),
+    ("Tue 15 Dec", "What has to happen before the release check?"),
+]
+QUESTION = "What should I finish before the release check?"
+REFERENCE = "Tue 15 Dec: " + HISTORY[-1][1]
+DRAFT = "Is all of this done?"
+
+
+def identity(status):
+    shapes = "".join(f'<button aria-label="{name}" aria-pressed="{str(name == "Round").lower()}">'
+                     f'{face(shape=name)}</button>' for name in SHAPES)
+    colours = "".join(f'<button aria-label="{label}" aria-pressed="{str(i == 0).lower()}">'
+                      f'<i style="background:var(--{f"c{i}" if i else "btn"})"></i></button>'
+                      for i, label in enumerate(("Ink", "Blue", "Green", "Violet", "Orange")))
+    return (f'<div class="ap-look">{face(status)}<div><label>Name <input value="Orb" maxlength="16"></label>'
+            f'<div>{shapes}</div><div>{colours}</div></div></div>')
+
+
+def profile(status, phone):
+    head = line(button("Back", "left", compact=True) + "<strong>About Orb</strong>",
+                button("Resume" if status == "Paused" else "Pause"), "ap-head")
+    rows = identity(status) + heading("What it may do")
+    for rule in ("Set reminders", "Move tasks"):
+        rows += line(rule, button("Ask me first", "down"))
+    rows += heading("When it speaks first") + line("Messages", button("When something needs me", "down"))
+    rows += heading("What it remembers")
+    rows += "<small>" + ("Used when you connect a model." if phone else
+                         "Sent with your questions to the model you connected.") + "</small>"
+    for note, date in [("No reminders after 19:00", "22 Dec"), ("Release check comes before new work", "15 Dec")]:
+        rows += line(f"{note}<small>You said this on {date}</small>", button("Forget " + note, "x", compact=True))
+    rows += heading("Scheduled")
+    for name, time in [("Morning plan", "Weekdays 08:30"), ("Evening review", "Every day 18:30")]:
+        rows += line(f"{name}<small>{time}</small>", button("Turn off"))
+    rows += heading("Where it runs") + line(("This browser" if phone else "This computer") +
+                                           "<small>Only while Planner is open</small>")
+    return head + rows
+
+
+def highlight(text):
+    return text.replace("release check", "<mark>release check</mark>")
+
+
+def panel(state, status, phone):
+    close = button("Close panel", "x", compact=True)
+    if state in ("profile", "paused"):
+        rows = profile(status, phone)
+    elif state in ("find", "found", "bring"):
+        rows = line(icon("search") + '<input aria-label="Find in this chat" value="release check">', close, "ap-head")
+        rows += heading("2 found")
+        for day_name, question in [("Today", QUESTION), HISTORY[-1]]:
+            selected = day_name != "Today" and state != "find"
+            action = "" if day_name == "Today" else button("In your message" if state == "bring" else "Use in chat")
+            rows += line(f"<small>{day_name}</small><span>{highlight(question)}</span>", action,
+                         "ap-result ap-on" if selected else "ap-result")
+    else:
+        activity = state in ("activity", "browser")
+        badge = "" if state == "browser" else '<b class="ap-wait">1</b>'
+        tabs = button("Today", selected=not activity)
+        tabs += f'<button class="{"ap-on" if activity else ""}">Activity{badge}</button>'
+        rows = line(tabs, close if phone else "", "ap-head")
+        if state == "browser":
+            rows += line("Open Planner on your computer to link Engineering")
+        elif activity:
+            rows += heading("Needs you", 1) + line(LEFT[0][0] + '<small class="ap-wait">PR 4312 · Waiting for your review</small>')
+            rows += heading("In progress", 1) + line(LEFT[1][0] + "<small>Orbyn Planner · Thread</small>")
+        else:
+            rows += line(SUMMARY)
+            if state != "evening":
+                rows += heading("Next") + line("Release check<small>30 min</small>", "17:30")
+            rows += heading("Left", 3)
+            for item in (LEFT[2], LEFT[0], LEFT[1]):
+                detail = "Due today" if item == LEFT[2] else item[2]
+                if state == "stale":
+                    detail = "Moved to Thu 31" if item == LEFT[2] else "Moved to Wed 30"
+                rows += task(item, "18:00" if item == LEFT[2] and state != "stale" else "", detail, True, touch=phone)
+            rows += heading("Done", 5)
+            for title, _, proof in DONE:
+                rows += line(icon("check2") + title, f"<small>{proof[-5:]}</small>")
+            rows += heading("Finished, not planned", 2)
+            for title, _, proof in EXTRA:
+                rows += line(icon("check2") + title, f"<small>{proof.split(' merged')[0]}</small>")
+    return f'<aside class="ap-panel">{rows}</aside>'
+
+
+def stamp(text):
+    return f'<small class="ap-stamp">{text}</small>'
+
+
+def messages(state):
+    if state in ("found", "bring"):
+        old = line("10:20", button("In your message" if state == "bring" else "Use in chat"))
+        old += ask(HISTORY[-1][1]) + "Three things: the tests pass on Windows, the changelog is written, and the crew dashboard is reviewed."
+        old += ask("Remember: release check comes before new work") + "<div>I'll remember: release check comes before new work.</div>"
+        return (stamp("Tue 15 Dec") + f'<div class="ap-match">{highlight(old)}</div>' +
+                stamp("Tue 22 Dec") + ask(HISTORY[2][1]) + "I'll remember: no reminders after 19:00." +
+                '<div class="ap-now">' + button("Back to now", "down") + "</div>")
+    time = {"evening": "18:30", "tomorrow": "16:45", "stale": "16:46", "immediate": "14:10"}.get(state, "16:40")
+    today = stamp("Today " + time)
+    if state in ("tomorrow", "stale"):
+        return today + proposal(state == "stale", stale=state == "stale")
+    if state == "evening":
+        return (today + "Your day: 8 planned, 5 done, 3 left. 2 more finished that were not planned." +
+                ledger(review=True) + heading("Last 7 days") + week_table())
+    if state == "immediate":
+        return (today + ask("Remind me to call Sam at 3pm") + '<div class="ap-card">' +
+                heading("Call Sam", "Saved") + line("Today, 15:00", icon("bell") + "14:45") +
+                line("Set reminders · Without asking", button("Undo")) + "</div>")
+    if state in ("speaks-first", "dismissed"):
+        text = today + ("Release check starts at 17:30. Two things are still open before it: contract types, "
+                        "due 18:00, and the crew dashboard, which is waiting for your review.")
+        if state == "dismissed":
+            return text + ask("Not now") + "OK. I won't bring this up again today."
+        return (text + line(button("Open task") + button("Review tomorrow instead") + button("Not now")) +
+                heading("Why now?") + "50 minutes are left before your next event. Read from today's tasks and calendar." +
+                line(button("Turn these off")))
+    if state == "no-model":
+        return (today + ask("Write a reply to the accountant") + "I need a model for that. Connect one in Settings."
+                "<div>Without one I can still do these.</div>" + line(button("Plan tomorrow") + button("Review my day")))
+    text = ""
+    if state == "thread":
+        text = ('<div class="ap-now">' + button("Show earlier") + "</div>" + stamp("Wed 23 Dec") +
+                ask(HISTORY[1][1]) + "You wrote it in the task: the October to December invoices and the new bank form." +
+                stamp("Mon 28 Dec") + line("17:30", button("Use in chat")) + ask(START[1]) +
+                "Saved. 8 tasks for Tue 29 Dec, around the design review and the release check.")
+    text += today + ask(QUESTION) + "Update contract types first. It is due at 18:00. The crew dashboard is waiting for your review."
+    if state == "linked":
+        text += ask(f'<a href="#p-assistant-found">{REFERENCE}</a><br>{DRAFT}')
+        text += ("From Tue 15 Dec, three things come before the release check. Windows tests: PR 4301 is merged. "
+                 "Crew dashboard: still open, waiting for your review. Changelog: I see no task for it.")
+    return text
+
+
+def composer(state):
+    before = ""
+    draft = "Message Orb, or @ to bring one in"
+    if state == "bring":
+        before = line(REFERENCE, button("Take out", "x", compact=True), "ap-on ap-held")
+        draft = DRAFT
+    elif state == "mention":
+        before = '<div class="ap-card">' + "".join(
+            line(f"<small>{date}</small>{title}", style="ap-on" if i == 0 else "")
+            for i, (date, title) in enumerate(HISTORY)) + "</div>"
+        draft = "@"
+    elif state == "shortcuts":
+        before, draft = commands(current=True), "/"
+    elif state == "no-model":
+        before = "<small>No model connected</small>"
+    return before + line(draft, button("Send", "up", compact=True), "ap-field")
+
+
+def one_chat(state):
+    if state == "first":
+        return window("Assistant", '<div class="ap-center"><strong>Meet your assistant</strong>' +
+                      identity("Here") + '<button class="ap-primary">Start with Orb</button></div>')
+    if state == "tabs":
+        return "".join(f'<div class="stage"><div class="app ap ap-strip ap-{"compact" if narrow else "wide"}">'
+                       f'{chrome("Today", False, narrow, status, orb_tab=True)}</div></div>'
+                       for status, narrow in [("Here", False), ("Needs you", False), ("Paused", False), ("Here", True)])
+    if state == "menu-phone":
+        return phone_menu()
+    if state == "panel-phone":
+        return f'<div class="phones">{one_chat("today-phone")}{one_chat("activity-phone")}</div>'
+    phone = state.endswith("-phone")
+    state = state.removesuffix("-phone")
+    status = "Here" if state in ("browser", "profile") else "Needs you"
+    if state == "paused":
+        status = "Paused"
+    if phone and state != "thread":
+        return window("Orb", panel(state, status, phone), phone=True, status=status)
+    find = button("Find in this chat", "search", compact=True)
+    tone = ' class="ap-wait"' if status == "Needs you" else ""
+    who = f'<button aria-label="About Orb">{face(status)}<strong>Orb</strong><small{tone}>{status}</small></button>'
+    toggle = button("Today and activity", "list", compact=True) if phone else ""
+    head = f'<div class="ap-who">{find}{who}{toggle}</div>'
+    chat = (f'<div class="ap-chat ap-one">{head}<div class="ap-thread">{messages(state)}</div>'
+            f'{composer(state)}</div>')
+    side = "" if phone else panel(state, status, phone)
+    return window("Orb", f'<div class="ap-body">{chat}{side}</div>', phone, narrow=state == "collapsed", status=status)
+
+
+def draw(frame, current):
+    if current:
+        return one_chat(frame.removeprefix("p-assistant-"))
     if frame == "p-assistant-empty":
         return "".join(assistant("empty", mode) for mode in ("connected", "desktop", "browser"))
     if frame == "p-assistant-settings":
@@ -358,6 +580,7 @@ def styles():
   display:flex;flex-direction:column;text-align:left;font-variant-numeric:tabular-nums}
 .ap-wide{width:var(--wide);height:var(--desktop);zoom:.9}
 .ap-compact{width:var(--compact);height:var(--short)}
+#p-assistant-collapsed .ap-compact{height:var(--desktop)}
 .ap-settings{width:var(--compact);height:var(--sp-540)}
 .ap-mobile{width:var(--phone);height:var(--tall);position:relative}
 .ap-mobile>.ap-body{position:static}
@@ -368,6 +591,7 @@ def styles():
 .ap button{flex:none;display:inline-flex;justify-content:center;min-height:var(--sp-28);background:none;
   border:0;border-radius:var(--r-6);padding:0 var(--sp-8);white-space:nowrap}
 .ap :is(.ap-on,button:hover){background:var(--sel)}
+.ap-held{padding:0 var(--sp-8);border-radius:var(--r-6)}
 .ap .ap-primary,.ap .ap-user,.ap .ap-toast{background:var(--btn);color:var(--btnt)}
 .ap .ap-user{border-radius:50%;justify-content:center;width:var(--sp-24);height:var(--sp-24);font-size:var(--fs-12)}
 .ap-bar{height:var(--sp-44);padding:0 var(--sp-12);gap:var(--sp-6);white-space:nowrap}
@@ -380,7 +604,8 @@ def styles():
 .ap-rail{width:var(--sp-224);padding:var(--sp-12);gap:var(--sp-4)}
 .ap-rail button{justify-content:flex-start}
 .ap-rail footer{margin-top:auto;border-top:var(--line-ap);padding-top:var(--sp-8)}
-.ap-compact .ap-rail{width:var(--sp-48);align-items:center;gap:var(--sp-24)}
+.ap-compact .ap-rail{width:var(--sp-48);padding-inline:var(--sp-6);align-items:center}
+.ap-compact .ap-rail button{width:var(--sp-36);height:var(--sp-36);justify-content:center;padding:0}
 .ap-month{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center;font-size:var(--fs-12)}
 .ap-month span{line-height:var(--sp-24)}
 .ap-line{min-height:var(--sp-32);gap:var(--sp-6)}
@@ -433,9 +658,9 @@ def styles():
 .ap-toast{align-self:flex-end;padding:var(--sp-6) var(--sp-12);border-radius:var(--r-8)}
 .ap-last{white-space:nowrap}
 .ap-caret{display:inline-block;vertical-align:middle;width:var(--sp-6);height:var(--sp-15)}
-#p-assistant-review .ap-wide{height:calc(var(--desktop) + var(--sp-340))}
-#p-assistant-review .ap-thread :is(td,th){height:var(--sp-32)}
-#p-assistant-review .ap-task{font-size:var(--fs-12)}
+:is(#p-assistant-review,#p-assistant-evening) .ap-wide{height:calc(var(--desktop) + var(--sp-340))}
+:is(#p-assistant-review,#p-assistant-evening) .ap-thread :is(td,th){height:var(--sp-32)}
+:is(#p-assistant-review,#p-assistant-evening) .ap-task{font-size:var(--fs-12)}
 .ap-mobile .ap-sheet{border:0;border-radius:0}
 .ap-mobile .ap-day{width:100%;border:0}
 .ap-overlay{position:absolute;inset:0;background:var(--line2);display:flex;align-items:end}
@@ -458,6 +683,50 @@ def styles():
 .ap-tabs{justify-content:space-around;padding:var(--sp-6);border-top:var(--line-ap)}
 .ap-tabs button{flex-direction:column;gap:var(--sp-4);font-size:var(--fs-11)}
 .ap-tabs .ic{width:var(--sp-20);height:var(--sp-20)}
+.ap.ap-strip{height:auto;margin-bottom:var(--sp-12)}
+.ap-face{width:var(--sp-20);height:auto;flex:none}
+.ap-tabs .ap-face{width:var(--sp-24)}
+.ap-who{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-bottom:var(--line-ap);padding-bottom:var(--sp-10)}
+.ap-who button:first-child{justify-self:start}
+.ap-who button:nth-child(3){justify-self:end}
+.ap-who .ap-face{width:var(--sp-44)}
+.ap-one .ap-thread{gap:var(--sp-8);overflow:auto}
+#p-assistant-evening .ap-thread{gap:0}
+.ap-one .ap-thread button,.ap-panel button,.ap-now button{border:var(--edge)}
+.ap-one a{color:inherit;font-size:var(--fs-12);text-decoration:underline}
+.ap-one .ap-ask{max-width:85%;margin:var(--sp-6) 0}
+.ap-one .ap-card{margin:var(--sp-4) 0}
+.ap-one .ap-field button{background:var(--btn);color:var(--btnt)}
+.ap-stamp,.ap-now{align-self:center;padding:var(--sp-6) 0}
+.ap-now{position:sticky;bottom:0}
+.ap-now button{background:var(--main)}
+.ap-match{display:flex;flex-direction:column;padding:var(--sp-12);border:var(--edge);border-radius:var(--r-12)}
+.ap mark{background:var(--sel);color:inherit;font-weight:600;text-decoration:underline}
+.ap-panel{width:var(--sp-360);padding:0 var(--sp-16);border-left:var(--line-ap);overflow:auto}
+.ap-panel .ap-head{padding:0}
+.ap-panel .ap-line:not(.ap-heading){min-height:var(--sp-40);border-bottom:var(--line-ap)}
+.ap-panel .ap-result{padding:var(--sp-12) var(--sp-8);border-radius:var(--r-8)}
+.ap-panel .ap-line>div>small{flex-basis:100%}
+.ap-panel .ap-task small{padding-left:var(--sp-24)}
+.ap-panel .ap-wait{background:var(--amber-bg);padding:0 var(--sp-6);border-radius:var(--r-6)}
+.ap-panel input:not([type]),.ap-look input:not([type]){font:inherit;color:inherit;background:var(--main);
+  border:var(--edge);border-radius:var(--r-6);padding:var(--sp-6);width:var(--sp-160)}
+.ap-look{display:flex;align-items:center;justify-content:center;gap:var(--sp-16);margin:var(--sp-12) 0}
+.ap-look>.ap-face{width:var(--sp-70)}
+.ap-center .ap-look>.ap-face{width:var(--sp-80)}
+.ap-look>div{display:grid;gap:var(--sp-6)}
+.ap-look button{padding:0;width:var(--sp-36);border:0}
+.ap-look button[aria-pressed=true]{background:var(--sel);border:var(--edge)}
+.ap-look button .ap-face{width:var(--sp-28)}
+.ap-look i{width:var(--sp-15);height:var(--sp-15);border-radius:50%}
+.ap-mobile .ap-panel{width:100%;border:0;padding:0 var(--sp-12)}
+.ap-mobile .ap-panel .ap-line{padding:0}
+.ap-mobile .ap-panel .ap-line:not(.ap-heading){min-height:var(--sp-48)}
+.ap-mobile .ap-look input{min-height:var(--sp-44)}
+.ap-mobile .ap-panel input:not([type]){min-height:var(--sp-44)}
+.ap-mobile .ap-panel .ap-task label{display:grid;place-items:center;width:var(--sp-44);height:var(--sp-44)}
+.ap-mobile .ap-one .ap-field{padding:var(--sp-6)}
+.ap-mobile .ap-user:is(button){border-radius:50%}
 """
     source = (ROOT / "artifacts/planner-title-bar-tabs.html").read_text(encoding="utf-8")
     names = sorted(set(re.findall(r"var\((--(?:sp|r|fs)-\d+)\)", css)))
@@ -481,14 +750,19 @@ def update_block(page, name, target, content):
 
 def main():
     brief = BRIEF.read_text(encoding="utf-8")
-    frames = re.findall(r"^\| `(p-[\w-]+)` \| (.*?) \|$", brief, re.M)
-    if len(frames) != 20 or len(dict(frames)) != 20:
-        raise ValueError("Expected 20 distinct Assistant and Progress frames")
+    table = re.compile(r"^\| `(p-[\w-]+)` \| (.*?) \|$", re.M)
+    current, shipped = map(table.findall, brief.split("## Shipped references"))
+    frames = current + shipped
+    if len(current) != 26 or len(shipped) != 20 or len(dict(frames)) != len(frames):
+        raise ValueError("Expected 46 distinct Assistant and Progress frames")
     links, sections = [], []
     for frame, caption in frames:
         title = frame[2:].replace("-", " · ", 1).replace("-", " ").title()
+        active = (frame, caption) in current
+        if not active and frame.startswith("p-assistant-"):
+            title += " · Shipped reference"
         links.append(f'<a href="#{frame}">{title}</a>')
-        sections.append(f'<section id="{frame}"><h2>{title}</h2><p>{escape(caption)}</p>{draw(frame)}</section>')
+        sections.append(f'<section id="{frame}"><h2>{title}</h2><p>{escape(caption)}</p>{draw(frame, active)}</section>')
     page = PAGE.read_text(encoding="utf-8")
     page = update_block(page, "styles", "</style>", styles())
     page = update_block(page, "links", "</nav>", "".join(links))
